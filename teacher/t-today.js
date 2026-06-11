@@ -1978,15 +1978,6 @@ function showDatePicker() {
     }, 100);
 }
 
-/**
- * Date 객체를 YYYY-MM-DD 형식으로 변환
- */
-function formatDate(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
 
 /**
  * 오늘 우리반 감정상태 분석 생성 (제미나이 AI 사용, 캐시 적용)

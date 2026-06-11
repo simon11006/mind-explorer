@@ -1314,25 +1314,6 @@ function getSecurityQuestionText(questionKey) {
     return questions[questionKey] || '알 수 없음';
 }
 
-// 유틸리티 함수들
-function formatDate(timestamp) {
-    if (!timestamp) return '-';
-    
-    let date;
-    if (timestamp.toDate) {
-        date = timestamp.toDate();
-    } else if (typeof timestamp === 'string') {
-        date = new Date(timestamp);
-    } else {
-        date = timestamp;
-    }
-    
-    if (isNaN(date.getTime())) return '-';
-    
-    return date.toLocaleDateString('ko-KR', {
-        year: 'numeric', month: '2-digit', day: '2-digit'
-    });
-}
 
 // 최근 로그인 상태 판단
 function getLoginStatus(lastLogin) {

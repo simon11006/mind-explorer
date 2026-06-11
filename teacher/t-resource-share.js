@@ -3265,44 +3265,6 @@ function sortResourcePosts(sortType) {
     renderResourcePostList(sortedPosts);
 }
 
-/**
- * 날짜 포맷팅
- */
-function formatDate(date) {
-    if (!date) return '-';
-    
-    try {
-        let d;
-        
-        // Firestore Timestamp인 경우
-        if (date && typeof date.toDate === 'function') {
-            d = date.toDate();
-        }
-        // 이미 Date 객체인 경우
-        else if (date instanceof Date) {
-            d = date;
-        }
-        // 문자열이나 숫자인 경우
-        else {
-            d = new Date(date);
-        }
-        
-        // 유효하지 않은 날짜인지 확인
-        if (isNaN(d.getTime())) {
-            console.warn('Invalid date:', date);
-            return '-';
-        }
-        
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        
-        return `${year}-${month}-${day}`;
-    } catch (error) {
-        console.error('Date formatting error:', error, date);
-        return '-';
-    }
-}
 
 // 전역 함수로 노출
 window.renderResourceShareTab = renderResourceShareTab;

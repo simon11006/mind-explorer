@@ -1868,14 +1868,6 @@ function formatDateKorean(date) {
     return `${d.getMonth() + 1}월 ${d.getDate()}일`;
 }
 
-function formatDate(date) {
-    const d = new Date(date);
-    // 로컬 시간대로 변환하여 날짜 오차 방지
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
 
 function getCurrentDate() {
     const now = new Date();

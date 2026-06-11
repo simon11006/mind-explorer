@@ -5616,16 +5616,6 @@ function refreshProfileDataIfNeeded() {
 // 전역 함수로 등록
 window.refreshProfileDataIfNeeded = refreshProfileDataIfNeeded;
 
-// 도우미 함수들
-function formatDate(dateString) {
-    const date = new Date(dateString);
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    const weekDays = ['일', '월', '화', '수', '목', '금', '토'];
-    const weekDay = weekDays[date.getDay()];
-
-    return `${month}월 ${day}일 (${weekDay})`;
-}
 
 function getCurrentDate() {
     const now = new Date();

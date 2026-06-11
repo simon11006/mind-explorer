@@ -2364,34 +2364,6 @@ function hideNotification(notification) {
     }, 300);
 }
 
-/**
- * 날짜 포맷팅 함수
- */
-function formatDate(dateInput) {
-    if (!dateInput) return '';
-
-    let date;
-
-    // dateInput이 이미 Date 객체인 경우
-    if (dateInput instanceof Date) {
-        date = dateInput;
-    } else {
-        // 문자열인 경우 Date 객체로 변환
-        date = new Date(dateInput);
-    }
-
-    // 유효한 날짜인지 확인
-    if (isNaN(date.getTime())) {
-        console.error('Invalid date in formatDate:', dateInput);
-        return '';
-    }
-
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
-}
 
 /**
  * 한국어 날짜 포맷팅
