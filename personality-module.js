@@ -2773,72 +2773,7 @@ function savePersonalityReflectionInline() {
 }
 
 
-/**
- * 성격 차트 그리기
- */
-function drawPersonalityChart(scores) {
-    const canvas = document.getElementById('personality-chart');
-    if (!canvas) return;
-    
-    const ctx = canvas.getContext('2d');
-    
-    if (typeof Chart === 'undefined') {
-        console.error('Chart.js가 로드되지 않았습니다');
-        return;
-    }
-    
-    const chartData = {
-        labels: ['외향성', '친화성', '성실성', '정서안정성', '개방성'],
-        datasets: [{
-            label: '나의 성격',
-            data: [
-                scores.extraversion * 20,
-                scores.agreeableness * 20,
-                scores.conscientiousness * 20,
-                (5 - scores.neuroticism) * 20,
-                scores.openness * 20
-            ],
-            backgroundColor: 'rgba(54, 162, 235, 0.2)',
-            borderColor: 'rgba(54, 162, 235, 1)',
-            borderWidth: 2,
-            pointBackgroundColor: 'rgba(54, 162, 235, 1)',
-            pointBorderColor: '#fff',
-            pointHoverBackgroundColor: '#fff',
-            pointHoverBorderColor: 'rgba(54, 162, 235, 1)'
-        }]
-    };
-    
-    new Chart(ctx, {
-        type: 'radar',
-        data: chartData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                r: {
-                    beginAtZero: true,
-                    max: 100,
-                    ticks: {
-                        stepSize: 20
-                    }
-                }
-            },
-            plugins: {
-                legend: {
-                    display: false
-                }
-            }
-        }
-    });
-}
 
-/**
- * 성찰일기 이벤트 설정
- */
-function setupPersonalityReflectionEvents() {
-    // 성찰일기 관련 이벤트 리스너 설정
-    console.log('성찰일기 이벤트 설정');
-}
 
 
 
@@ -4510,31 +4445,6 @@ function getLevelText(level) {
 }
 
 
-/**
- * 기본 종합 분석 제공
- */
-function getDefaultComprehensiveAnalysis(studentName, convertedScores) {
-    const maxDomain = Object.entries(convertedScores).reduce((a, b) => a[1] > b[1] ? a : b);
-    const minDomain = Object.entries(convertedScores).reduce((a, b) => a[1] < b[1] ? a : b);
-    
-    const domainNames = {
-        'extraversion': '외향성',
-        'agreeableness': '친화성', 
-        'conscientiousness': '성실성',
-        'neuroticism': '정서안정성',
-        'openness': '개방성'
-    };
-
-    return `
-${studentName} 학생의 성격검사 결과를 종합적으로 분석해보면, 특히 ${domainNames[maxDomain[0]]} 영역에서 높은 점수(${maxDomain[1]}점)를 보이며 이는 학생의 주요 강점으로 나타납니다. 반면 ${domainNames[minDomain[0]]} 영역은 상대적으로 낮은 점수(${minDomain[1]}점)를 보여 이 부분에 대한 이해와 지원이 필요함을 시사합니다.
-
-전반적으로 이 학생은 균형잡힌 성격 특성을 가지고 있으며, 각 영역의 점수 분포를 통해 학생만의 독특한 성격 프로필을 확인할 수 있습니다. 이러한 특성들이 조화롭게 발현될 때 학생의 잠재력이 최대한 발휘될 것으로 예상됩니다.
-
-교실에서 이 학생은 자신의 성격 특성에 따라 다양한 모습을 보일 것으로 예상됩니다. 높은 ${domainNames[maxDomain[0]]} 특성으로 인해 관련된 활동이나 상황에서 적극적이고 긍정적인 참여를 보일 가능성이 높습니다. 친구들과의 관계에서도 이러한 특성이 긍정적으로 작용하여 조화로운 관계 형성에 도움이 될 것입니다.
-
-학습 지도 시에는 학생의 강점인 ${domainNames[maxDomain[0]]} 특성을 활용한 접근법이 효과적일 것입니다. 동시에 상대적으로 낮은 ${domainNames[minDomain[0]]} 영역에 대해서는 학생이 부담을 느끼지 않도록 단계적이고 지지적인 접근이 필요합니다. 이를 통해 학생의 전인적 성장을 도모할 수 있을 것입니다.
-    `.trim();
-}
 
 /**
  * 목록으로 돌아가기
