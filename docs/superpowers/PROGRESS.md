@@ -7,11 +7,17 @@
 > 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조
 > (새 세션은 `ROADMAP.md` → 이 파일 → `git log` 순으로 복원). `CLAUDE.md`가 모든 세션에 이를 안내함.
 
-- **다음 단계:** 1-4의 **교차파일 중복 통일**(위험, 라이브 스모크 필요) 또는 **페이즈 2(데이터 접근 통일)** 착수.
-  - ✅ 1-4 안전 절반(2026-06-11): 같은 파일 top-level 중복 선언 20개 제거(호이스팅상 마지막만 유효, 앞은 죽음) +
-    연쇄 죽은함수 3개(round5~6: displayStudentList·refreshStudentInfo·getStudentTestStatus) 제거. build+vitest 통과.
-  - ⏸️ 1-4 교차파일 중복(formatDate 8개 등, 본문 상이)은 로드순서상 마지막 로드본만 실제 사용 → 통일 시 위험, 보류.
-    분석도구 `tools/dup-analyze.mjs`, 같은파일 제거도구 `tools/remove-earlier-dups.mjs`.
+- **다음 단계 후보:** ①남은 교차파일 중복 중 **DOM/상태형·이름충돌**(showLoading, editComment 등) — *진짜 중복이 아니라
+  기능별 이름충돌*인 경우가 많아 통합이 아니라 **네임스페이스 분리/개별판단** 필요 + 라이브 스모크. ②htp/t-relationship의
+  `/* */` 주석 안 죽은 코드 블록 통째 제거(별도 도구 필요). ③**페이즈 2(데이터 접근 통일)** 착수.
+- ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
+  - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
+  - **교차파일 순수유틸 15개를 `shared/legacy-utils.js`(맨 처음 로드)로 통합**(formatDate + 날짜6 + 감정/기타8).
+    도구 `tools/consolidate-fn.mjs`(주석/중첩 자동 ABORT). 매 묶음 `check-syntax` + 프리뷰 스모크 통과.
+  - **⚠️ 사고/수습:** dead-code 제거도구가 `/* */` 주석 안 함수까지 잘라 3파일 문법 깨짐→로그인 불가.
+    원인: `npm run build`가 클래식 스크립트 미파싱. 수습: 3파일 baseline 복원 후 **주석 인지 + `node tools/check-syntax.mjs`**
+    로 재정리. 이제 검증은 **반드시 `check-syntax`**(ROADMAP §4·CLAUDE.md 반영).
+  - 누계: JS 약 4,300줄 순삭제, 동작 보존(프리뷰 콘솔 0·dangling 참조 0).
   - ✅ 1-1 (commit `2d8613f`): 죽은 CSS `css/99-student-name-override.css` 제거(번들 크기 불변→영향 0).
   - ✅ 1-2: 고아 파일 추가 없음 확인(런타임 JS/CSS 전부 index.html 연결).
   - ✅ 1-3 (2026-06-11): **참조 0 `function` 선언 107개 제거**(4라운드 연쇄 고정점, 파일별 커밋, 매 커밋 build+vitest 통과).
