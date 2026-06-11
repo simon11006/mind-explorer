@@ -1022,64 +1022,6 @@ async function displayPersonalityResult(scores, analysis) {
     return await showPersonalityResult();
 }
 
-/**
- * 분석 완료 후 내용 업데이트 함수
- */
-async function updateAnalysisContent(scores, analysis, aiResults, useHardcodedFallback = false) {
-    // 로딩 상태를 완전히 숨기고 실제 내용으로 교체
-    const loadingElement = document.getElementById('ai-analysis-loading');
-    const comprehensiveSection = document.getElementById('comprehensive-analysis-content');
-    
-    // 로딩 화면 완전 제거
-    if (loadingElement) {
-        loadingElement.style.display = 'none';
-        loadingElement.style.visibility = 'hidden';
-        loadingElement.remove(); // 완전히 제거
-    }
-    
-    if (comprehensiveSection) {
-        comprehensiveSection.style.display = 'block';
-        comprehensiveSection.style.visibility = 'visible';
-        const content = aiResults?.comprehensiveAnalysis || (window.t ? window.t('personality.fallbacks.comprehensiveAnalysis') : '개인 맞춤 성격 분석을 통해 자신의 특성을 이해하고 성장하는 것이 중요하다.');
-        comprehensiveSection.innerHTML = `<p>${cleanMarkdownSymbols(content)}</p>`;
-    }
-    
-    // 추천 활동 업데이트 - 개별 카드 형태로 변경
-    const recommendationsSection = document.getElementById('recommendations-content');
-    if (recommendationsSection) {
-        const content = aiResults?.recommendations || (window.t ? window.t('personality.fallbacks.recommendations') : '성격에 맞는 다양한 활동을 통해 자신의 잠재력을 발휘하는 것이 효과적이다.');
-        recommendationsSection.innerHTML = formatRecommendationCards(cleanMarkdownSymbols(content));
-    }
-    
-    // 친구 관계 조언 업데이트 - 주제별 이모지 추가
-    const adviceSection = document.getElementById('advice-content');
-    if (adviceSection) {
-        const content = aiResults?.friendAdvice || (window.t ? window.t('personality.fallbacks.friendAdvice') : '또래와의 원만한 관계 형성을 위해 상호 이해와 협력이 중요하다.');
-        // 🎨 이제 formatAIAnalysisText에서 주제별 이모지를 자동으로 추가
-        adviceSection.innerHTML = `<div class="ai-content">${formatAIAnalysisText(cleanMarkdownSymbols(content))}</div>`;
-    }
-    
-
-    
-    // 성격 특성 상세 설명 업데이트
-    if (aiResults?.traitDescriptions) {
-        const traits = ['extraversion', 'agreeableness', 'conscientiousness', 'neuroticism', 'openness'];
-        traits.forEach(trait => {
-            const traitDescription = document.getElementById(`trait-description-${trait}`);
-            if (traitDescription && aiResults.traitDescriptions[trait]) {
-                traitDescription.textContent = cleanMarkdownSymbols(aiResults.traitDescriptions[trait]);
-            }
-        });
-    }
-    
-    // 이벤트 리스너 재설정
-        setupPersonalityReflectionEvents();
-    
-    // 차트 그리기
-        setTimeout(() => {
-            drawPersonalityChart(scores);
-        }, 100);
-}
 
 /**
  * 마크다운 기호 제거 함수
@@ -1433,21 +1375,6 @@ Analysis Points:
     }
 }
 
-/**
- * 하드코딩 기반 5가지 영역 분석 (빠르고 안정적)
- */
-function generateHardcodedTraitDescriptions(scores, currentUser) {
-    console.log('🔧 하드코딩 기반 특성 분석 생성');
-    
-    const descriptions = {};
-    const traits = ['extraversion', 'agreeableness', 'conscientiousness', 'neuroticism', 'openness'];
-    
-    for (const trait of traits) {
-        descriptions[trait] = getImprovedPersonalityDescription(trait, scores[trait] || 3);
-    }
-    
-    return descriptions;
-}
 
 /**
  * 개선된 폴백 특성 설명 생성 (% 반복 없음, 4-5문장)
@@ -2466,110 +2393,11 @@ function getDetailedPersonalityDescription(trait, score) {
     }
 }
 
-/**
- * 성격 특성별 강점 설명
- */
-function getStrengthDescription(trait) {
-    const strengths = {
-        extraversion: '사람들과 쉽게 어울리고, 활발한 에너지로 분위기를 밝게 만들어요',
-        agreeableness: '다른 사람을 배려하고 도우며, 갈등 상황에서 화해를 이끌어내요',
-        conscientiousness: '계획을 세워 꾸준히 실행하고, 맡은 일에 책임감을 가져요',
-        neuroticism: '감정이 풍부하고 섬세하여 다른 사람의 마음을 잘 이해해요',
-        openness: '새로운 아이디어에 관심이 많고 창의적인 발상을 잘 해요'
-    };
-    return strengths[trait] || '특별한 강점을 가지고 있어요';
-}
 
-/**
- * 성격 특성별 성장 포인트 설명
- */
-function getGrowthDescription(trait) {
-    const growth = {
-        extraversion: '때로는 혼자만의 시간을 가지며 깊이 생각해보는 것도 도움이 될 거예요',
-        agreeableness: '자신의 의견도 당당하게 표현하는 연습을 해보세요',
-        conscientiousness: '때로는 완벽하지 않아도 괜찮다는 마음으로 여유를 가져보세요',
-        neuroticism: '감정을 조절하는 방법을 배우면 더욱 안정감을 느낄 수 있어요',
-        openness: '새로운 경험과 함께 기본기도 탄탄히 다져보세요'
-    };
-    return growth[trait] || '균형잡힌 성장을 위해 노력해보세요';
-}
 
-/**
- * 성격 특성별 활동 추천
- */
-function getActivityRecommendation(trait) {
-    const activities = {
-        extraversion: '팀 활동, 발표, 친구들과 함께하는 게임이나 운동을 추천합니다. 학급 임원 활동이나 동아리 참여를 통해 리더십을 기를 수 있습니다.',
-        agreeableness: '봉사활동, 갈등 해결 역할, 친구 상담하기 등이 적합합니다. 또래 조정자 역할이나 멘토링 활동을 통해 타인을 돕는 능력을 발휘할 수 있습니다.',
-        conscientiousness: '계획 세우기, 목표 달성 프로젝트, 학습 계획표 만들기를 권장합니다. 프로젝트 관리나 체계적인 연구 활동이 성장에 도움이 됩니다.',
-        neuroticism: '감정 일기 쓰기, 명상이나 요가, 예술 활동으로 감정 표현하기를 추천합니다. 창의적 표현 활동이나 상담 관련 프로그램 참여가 도움이 됩니다.',
-        openness: '새로운 취미 도전, 창작 활동, 다양한 분야 독서를 권장합니다. 실험이나 탐구 활동, 창의적 프로젝트 참여가 적합합니다.'
-    };
-    return activities[trait] || '개인의 특성에 맞는 다양한 활동을 탐색해보세요.';
-}
 
-/**
- * 사회성 발달 조언
- */
-function getSocialDevelopmentTip(trait) {
-    const tips = {
-        extraversion: '다양한 친구들과 어울리는 것이 자연스럽지만, 때로는 깊이 있는 대화를 통해 진정한 우정을 쌓아보세요. 경청하는 능력을 기르면 더 좋은 친구가 될 수 있습니다.',
-        agreeableness: '타인을 배려하는 마음이 훌륭하지만, 자신의 의견도 당당하게 표현하는 연습을 해보세요. 균형잡힌 관계를 위해서는 때로는 거절할 줄도 알아야 합니다.',
-        conscientiousness: '약속을 잘 지키고 신뢰받는 친구가 되지만, 때로는 완벽하지 않아도 괜찮다는 마음으로 친구들과 자유롭게 어울려보세요.',
-        neuroticism: '섬세한 감정으로 친구들의 마음을 잘 이해하지만, 자신의 감정도 솔직하게 표현하는 연습을 해보세요. 감정을 공유하면 더 깊은 관계를 만들 수 있습니다.',
-        openness: '새로운 친구들과 다양한 활동을 즐기는 것이 좋지만, 기존 친구들과의 관계도 꾸준히 유지하는 것이 중요합니다.'
-    };
-    return tips[trait] || (window.t ? window.t('personality.fallbacks.traitTip') : '자신의 특성을 이해하고 다른 사람과 조화롭게 어울리는 방법을 찾아보세요.');
-}
 
-/**
- * 학습 방법 제안
- */
-function getStudyMethodTip(trait) {
-    const tips = {
-        extraversion: '그룹 스터디나 토론 학습이 효과적입니다. 친구들과 함께 공부하고 서로 가르쳐주면서 학습 효과를 높일 수 있습니다. 발표나 설명하기를 통해 기억력을 강화하세요.',
-        agreeableness: '협력 학습이나 페어 학습이 적합합니다. 친구들과 함께 문제를 해결하고 서로 도우면서 학습하면 더 즐겁게 공부할 수 있습니다.',
-        conscientiousness: '체계적인 계획을 세워 단계별로 학습하는 것이 좋습니다. 학습 목표를 명확히 하고 꾸준히 실행하면 좋은 성과를 얻을 수 있습니다.',
-        neuroticism: '자신만의 안정적인 학습 환경을 만드는 것이 중요합니다. 감정 상태를 체크하며 컨디션에 맞는 학습 방법을 선택하세요.',
-        openness: '다양한 학습 방법을 시도해보고 자신에게 맞는 방식을 찾는 것이 좋습니다. 창의적인 학습 도구나 새로운 기술을 활용해보세요.'
-    };
-    return tips[trait] || '자신의 성격에 맞는 최적의 학습 방법을 찾아 꾸준히 실천해보세요.';
-}
 
-/**
- * 점수별 상세 분석
- */
-function getScoreAnalysis(trait, score) {
-    switch(trait) {
-        case 'extraversion':
-            if (score >= 3.5) return '활발하고 사교적인 면이 두드러지며, 친구들과 어울리는 것을 좋아합니다.';
-            else if (score >= 3.0) return '사교적인 면과 내향적인 면이 균형잡혀 있어 상황에 따라 적절히 행동합니다.';
-            else return '조용하고 신중한 성격으로, 깊이 있는 사고를 선호합니다.';
-            
-        case 'agreeableness':
-            if (score >= 3.5) return '타인을 배려하고 협력하는 마음이 강하며, 갈등 상황에서 화해를 이끌어냅니다.';
-            else if (score >= 3.0) return '협력과 자기 주장이 적절히 균형을 이루어 상황에 맞게 행동합니다.';
-            else return '객관적이고 공정한 판단을 하며, 자신의 의견을 분명하게 표현합니다.';
-            
-        case 'conscientiousness':
-            if (score >= 3.5) return '계획적이고 체계적으로 일을 처리하며, 책임감이 강합니다.';
-            else if (score >= 3.0) return '계획성과 유연성이 적절히 조화를 이루어 상황에 맞게 대응합니다.';
-            else return '유연하고 창의적인 사고를 가지며, 즉흥적인 상황에 잘 적응합니다.';
-            
-        case 'neuroticism':
-            if (score >= 3.5) return '감정 기복이 다소 있고 스트레스에 민감하게 반응할 수 있습니다.';
-            else if (score >= 3.0) return '감정적으로 보통 수준의 안정성을 보이며, 대부분 상황에서 차분하게 대응합니다.';
-            else return '감정적으로 매우 안정되어 있고 스트레스를 잘 관리합니다.';
-            
-        case 'openness':
-            if (score >= 3.5) return '새로운 경험과 도전을 즐기며, 창의적이고 호기심이 많습니다.';
-            else if (score >= 3.0) return '새로운 것에 대한 관심과 안정성을 적절히 조화시킵니다.';
-            else return '안정적이고 전통적인 방식을 선호하며, 실용적인 사고를 가지고 있습니다.';
-            
-        default:
-            return '특별한 성격적 특성을 보입니다.';
-    }
-}
 
 /**
  * 학생용 Big Five 리포트 HTML 생성
@@ -2944,13 +2772,6 @@ function savePersonalityReflectionInline() {
     if (document.getElementById('personality-goals')) document.getElementById('personality-goals').value = '';
 }
 
-/**
- * 성찰일기 닫기
- */
-function closePersonalityReflection() {
-    // 성찰일기 섹션 숨기기 (필요시)
-    console.log('성찰일기를 나중에 작성합니다.');
-}
 
 /**
  * 성격 차트 그리기
@@ -3020,64 +2841,6 @@ function setupPersonalityReflectionEvents() {
 }
 
 
-/**
- * AI 성격 분석을 섹션별 카드로 렌더링
- */
-function renderAiAnalysisContainers(rawText) {
-    if (!rawText || typeof rawText !== 'string') {
-        return `<div class="analysis-content">-</div>`;
-    }
-
-    const lines = rawText
-        .split(/\r?\n/)
-        .map(s => s.trim())
-        .filter(Boolean);
-
-    const sections = [];
-    let current = { title: '요약', icon: '💬', body: [] };
-
-    const normalizeTitle = (t) => t
-        .replace(/^[-*•\s]+/, '')
-        .replace(/^\s*[:：-]\s*/, '')
-        .trim();
-
-    const commit = () => {
-        if (current && current.body.length) sections.push(current);
-    };
-
-    for (const line of lines) {
-        if (/^🌟/.test(line)) {
-            commit();
-            current = { title: normalizeTitle(line.replace(/^🌟\s*/, '종합 성격 특성 요약')), icon: '🌟', body: [] };
-            continue;
-        }
-        if (/^💫/.test(line)) {
-            commit();
-            current = { title: normalizeTitle(line.replace(/^💫\s*/, '강점과 특별한 점')), icon: '💫', body: [] };
-            continue;
-        }
-        if (/^🎯/.test(line)) {
-            commit();
-            current = { title: normalizeTitle(line.replace(/^🎯\s*/, '성장 가능성과 조언')), icon: '🎯', body: [] };
-            continue;
-        }
-        current.body.push(line);
-    }
-    commit();
-
-    if (!sections.length) {
-        return `<div class="analysis-card"><div class="analysis-card-header">💬 AI 분석</div><div class="analysis-card-body">${rawText}</div></div>`;
-    }
-
-    const html = sections.map(sec => `
-        <div class="analysis-card">
-            <div class="analysis-card-header">${sec.icon} ${sec.title}</div>
-            <div class="analysis-card-body">${sec.body.join(' ')}</div>
-        </div>
-    `).join('');
-
-    return `<div class="analysis-grid">${html}</div>`;
-}
 
 /**
  * 성찰일기 저장 (결과 화면 하단 인라인)
@@ -4746,93 +4509,6 @@ function getLevelText(level) {
     return levelTexts[level] || '보통';
 }
 
-/**
- * AI 종합 분석 생성
- */
-async function generateComprehensivePersonalityAnalysis(scores, convertedScores, answers, studentInfo) {
-    try {
-        const answerPatterns = analyzeAnswerPatterns(answers);
-        
-        const prompt = `
-초등교육 전문가로서 다음 학생의 Big Five 성격검사 결과를 바탕으로 종합적인 성격 분석을 작성해주세요.
-
-**학생 정보:** ${studentInfo.name} (${studentInfo.grade}학년 ${studentInfo.class}반)
-
-**Big Five 성격 점수 (100점 만점):**
-- 외향성: ${convertedScores.extraversion}점 (${scores.extraversion.toFixed(1)}/5.0)
-- 친화성: ${convertedScores.agreeableness}점 (${scores.agreeableness.toFixed(1)}/5.0)
-- 성실성: ${convertedScores.conscientiousness}점 (${scores.conscientiousness.toFixed(1)}/5.0)
-- 정서안정성: ${convertedScores.neuroticism}점 (${scores.neuroticism.toFixed(1)}/5.0)
-- 개방성: ${convertedScores.openness}점 (${scores.openness.toFixed(1)}/5.0)
-
-⚠️ 점수 해석 가이드라인 ⚠️
-- 0-25점: 매우 낮음 (해당 특성이 매우 약함)
-- 26-45점: 낮음 (해당 특성이 약함)  
-- 46-55점: 보통 (해당 특성이 평균적)
-- 56-75점: 높음 (해당 특성이 강함)
-- 76-100점: 매우 높음 (해당 특성이 매우 강함)
-
-중요한 해석 예시:
-- 외향성 30점: "내향적인 성격" (외향성이 낮아 조용하고 신중함)
-- 정서안정성 33점: "감정이 풍부한 성격" (정서안정성이 낮아 감정 표현이 풍부함)
-- 친화성 70점: "다정한 성격" (친화성이 높아 따뜻하고 배려심이 많음)
-
-**개별 응답 패턴:** ${answerPatterns}
-
-이 학생의 성격을 종합적으로 분석하여 다음과 같이 작성해주세요:
-
-1. **전체적인 성격 특성** (2-3문단)
-   - 5개 영역의 점수를 종합한 전반적인 성격 특성
-   - 특히 두드러지는 강점과 특성
-   - 각 영역 간의 상호작용과 균형
-
-2. **교실에서의 모습** (2문단)
-   - 학습 태도와 참여 방식
-   - 친구들과의 관계 형성 패턴
-   - 교사와의 상호작용 특성
-
-3. **성장 가능성과 지원 방향** (2문단)
-   - 이 학생이 가진 잠재력과 성장 가능성
-   - 효과적인 지도 방향과 접근법
-   - 특별히 주의하거나 격려해야 할 부분
-
-전문적이고 구체적인 분석을 2000자 내외의 연속된 글로 작성해주세요. 교사가 학생을 이해하고 지도하는 데 실질적으로 도움이 되는 내용으로 구성해주세요.
-        `;
-
-        const apiKey = await window.getActiveApiKey();
-        if (!apiKey) {
-            return getDefaultComprehensiveAnalysis(studentInfo.name, convertedScores);
-        }
-
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: {
-                    temperature: 0.7,
-                    topK: 40,
-                    topP: 0.95,
-                    maxOutputTokens: 2048,
-                    thinkingConfig: { thinkingBudget: 0 }
-                }
-            })
-        });
-
-        if (!response.ok) {
-            return getDefaultComprehensiveAnalysis(studentInfo.name, convertedScores);
-        }
-
-        const data = await response.json();
-        const analysisText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-
-        return analysisText || getDefaultComprehensiveAnalysis(studentInfo.name, convertedScores);
-
-    } catch (error) {
-        console.error('AI 종합 분석 생성 오류:', error);
-        return getDefaultComprehensiveAnalysis(studentInfo.name, convertedScores);
-    }
-}
 
 /**
  * 기본 종합 분석 제공
@@ -4877,39 +4553,6 @@ function goBackToPersonalityList() {
     }
 }
 
-/**
- * 보고서용 Big Five 7단계 하드코딩 분석 생성
- */
-function generateBigFive7LevelAnalysisForReport(scores, convertedScores) {
-    const analysis = {};
-    
-    // 각 영역별 7단계 분석
-    const domains = [
-        { key: 'extraversion', name: '외향성', icon: '👥' },
-        { key: 'agreeableness', name: '친화성', icon: '🤝' },
-        { key: 'conscientiousness', name: '성실성', icon: '📋' },
-        { key: 'neuroticism', name: '정서안정성', icon: '😌' },
-        { key: 'openness', name: '개방성', icon: '🎨' }
-    ];
-
-    domains.forEach(domain => {
-        const score = convertedScores[domain.key];
-        const level = get7LevelCategoryForReport(score);
-        const levelInfo = get7LevelDetailedInfo(domain.key, level, score);
-        
-        analysis[domain.key] = {
-            name: domain.name,
-            icon: domain.icon,
-            score: score,
-            level: level,
-            levelText: levelInfo.levelText,
-            description: levelInfo.description,
-            characteristics: levelInfo.characteristics
-        };
-    });
-
-    return analysis;
-}
 
 /**
  * 7단계 카테고리 결정 (보고서용)
