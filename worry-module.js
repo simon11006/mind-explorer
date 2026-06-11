@@ -2478,12 +2478,6 @@ function goBackToBoard() {
     }
 }
 
-// 메인 화면으로 돌아가기 함수
-function goBack() {
-    // 단순히 학생 대시보드로 이동
-    window.showScreen('student-dashboard');
-}
-
 // 고민망원경 모듈에서 돌아가기 기능 - 깜빡임 방지를 위한 최적화된 처리
 function goBackFromWorry() {
     console.log('🔙 고민망원경 모듈에서 돌아가기');

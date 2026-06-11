@@ -2104,15 +2104,6 @@ function showDatePicker() {
 }
 
 /**
- * 날짜에 일수 더하기 유틸리티
- */
-function addDays(dateString, days) {
-    const date = new Date(dateString);
-    date.setDate(date.getDate() + days);
-    return formatDate(date);
-}
-
-/**
  * Date 객체를 YYYY-MM-DD 형식으로 변환
  */
 function formatDate(date) {
@@ -2272,26 +2263,6 @@ function calculateEmotionHealthScore(emotionGroups) {
     }
     
     return { score: healthScore, status, color };
-}
-
-/**
- * 감정상태 분석 결과 표시
- */
-function displayClassEmotionAnalysis(analysisData) {
-    const contentContainer = document.getElementById('class-emotion-analysis-content');
-    
-    const analysisText = generateEmotionAnalysisText(analysisData);
-    
-    contentContainer.innerHTML = `
-        <div class="emotion-analysis-text-container">
-            <div class="analysis-icon">
-                <i class='bx bx-brain'></i>
-            </div>
-            <div class="analysis-content">
-                ${analysisText}
-            </div>
-        </div>
-    `;
 }
 
 /**

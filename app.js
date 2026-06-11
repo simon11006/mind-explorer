@@ -2710,34 +2710,6 @@ function setupTabEvents() {
     });
 }
 
-// 탭 내용 표시
-function showTabContent(tabId) {
-    // 현재 화면의 모든 탭 내용 숨기기
-    const currentScreen = document.querySelector('.screen:not(.hidden)');
-    if (currentScreen) {
-        const tabContents = currentScreen.querySelectorAll('.tab-content');
-        tabContents.forEach(content => {
-            content.classList.remove('active');
-            content.style.display = 'none'; // 명시적으로 숨기기
-        });
-
-        // 선택한 탭 내용 표시
-        const selectedTab = currentScreen.querySelector(`#${tabId}`);
-        if (selectedTab) {
-            selectedTab.classList.add('active');
-            selectedTab.style.display = 'block'; // 명시적으로 표시
-
-            // 탭 ID에 따라 필요한 데이터 로드 - 중복 호출 방지
-            // student-dashboard.js의 탭 이벤트에서 이미 처리하므로 주석 처리
-            // if (tabId === 'emotion-history' && typeof window.loadEmotionHistory === 'function') {
-            //     window.loadEmotionHistory();
-            // } else if (tabId === 'test-history' && typeof window.loadTestHistory === 'function') {
-            //     window.loadTestHistory();
-            // }
-        }
-    }
-}
-
 // 🔧 수정: 대시보드 관련 이벤트 설정 (중복 호출 방지)
 function setupDashboardEvents() {
     // 학생 대시보드 로그아웃 버튼 - student-dashboard.js에서 처리하므로 중복 제거
@@ -3845,40 +3817,6 @@ function downloadTeacherManual(event) {
         document.body.removeChild(link);
         
         showAlert('교사용 설명서 다운로드가 시작되었습니다.');
-    }
-}
-
-/**
- * 관리자용 설명서 다운로드 함수
- */
-function downloadAdminManual(event) {
-    // 이벤트 전파 방지 (화면 변경 방지)
-    if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-    }
-    
-    try {
-        // PDF 파일 경로 설정
-        const pdfPath = './documents/admin-manual.pdf';
-        
-        // 새창에서 PDF 열기 (브라우저 기본 동작에 의존)
-        window.open(pdfPath, '_blank', 'noopener,noreferrer');
-        
-    } catch (error) {
-        console.error('관리자용 설명서 열기 오류:', error);
-        
-        // 오류 발생시 강제 다운로드
-        const link = document.createElement('a');
-        link.href = './documents/admin-manual.pdf';
-        link.download = '마음탐험대_관리자용_설명서.pdf';
-        link.style.display = 'none';
-        
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        showAlert('관리자용 설명서 다운로드가 시작되었습니다.');
     }
 }
 
