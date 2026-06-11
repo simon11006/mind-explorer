@@ -7,7 +7,11 @@
 > 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조
 > (새 세션은 `ROADMAP.md` → 이 파일 → `git log` 순으로 복원). `CLAUDE.md`가 모든 세션에 이를 안내함.
 
-- **다음 단계 = ROADMAP §5 페이즈 1.** 1-1·1-2·1-3 완료. 다음은 **1-4(중복 유틸 합치기, 신중히)** 또는 페이즈 2 착수.
+- **다음 단계:** 1-4의 **교차파일 중복 통일**(위험, 라이브 스모크 필요) 또는 **페이즈 2(데이터 접근 통일)** 착수.
+  - ✅ 1-4 안전 절반(2026-06-11): 같은 파일 top-level 중복 선언 20개 제거(호이스팅상 마지막만 유효, 앞은 죽음) +
+    연쇄 죽은함수 3개(round5~6: displayStudentList·refreshStudentInfo·getStudentTestStatus) 제거. build+vitest 통과.
+  - ⏸️ 1-4 교차파일 중복(formatDate 8개 등, 본문 상이)은 로드순서상 마지막 로드본만 실제 사용 → 통일 시 위험, 보류.
+    분석도구 `tools/dup-analyze.mjs`, 같은파일 제거도구 `tools/remove-earlier-dups.mjs`.
   - ✅ 1-1 (commit `2d8613f`): 죽은 CSS `css/99-student-name-override.css` 제거(번들 크기 불변→영향 0).
   - ✅ 1-2: 고아 파일 추가 없음 확인(런타임 JS/CSS 전부 index.html 연결).
   - ✅ 1-3 (2026-06-11): **참조 0 `function` 선언 107개 제거**(4라운드 연쇄 고정점, 파일별 커밋, 매 커밋 build+vitest 통과).

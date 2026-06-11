@@ -72,8 +72,15 @@
 - [x] **1-2. 고아 파일 추가 발굴** — 완료. 런타임 JS 14개·CSS 30개 전부 `index.html`에 연결됨 확인 → 99번 외 추가 고아 **없음**.
 - [x] **1-3. 죽은 함수 제거** — 완료 2026-06-11. **참조 0인 `function` 선언 107개**를 4라운드(연쇄 고정점)에 걸쳐 제거.
   파일별 커밋, 매 커밋 build+vitest 통과. 상세·재현법: [cleanup-dead-functions.md](docs/superpowers/cleanup-dead-functions.md).
-- [ ] **1-4. 명백한 중복(반복 코드)** — `formatDate`(8곳)·`getEmotionIcon`/`getCurrentDate`(6곳)·`formatDateKorean`(5곳) 등
-  복붙 유틸 합치기. 로드순서·미세차이 위험 있어 *테스트로 동작 고정 후* 신중히. (위험하면 페이즈 2로.)
+- [~] **1-4. 중복(반복 코드) 정리** — *안전한 절반 완료(2026-06-11)*.
+  - [x] **같은 파일 내 top-level 중복 선언 제거(23개).** 클래식 스크립트에서 같은 이름 top-level `function`이
+    여러 개면 호이스팅상 *마지막만 유효*, 앞의 것은 불가달성→안전 제거. 도구 `tools/remove-earlier-dups.mjs`로
+    indent 0인 것만(중첩함수는 스킵) 처리, 연쇄 죽은함수 3개 추가 제거. build+vitest 통과.
+  - [ ] **교차 파일 중복(위험 — 보류):** `formatDate`(8개 파일, 본문 8종)·`getCurrentDate`·`getEmotionIcon`·
+    `getEmotionColor`·`formatDateKorean`·`showLoading`/`hideLoading` 등. 본문이 *서로 달라서* 로드순서상
+    **마지막 로드 파일 버전만 전역에서 실제로 쓰임**(나머지는 덮어써짐). 합치려면 ①승자(마지막 로드)로 통일
+    ②각 파일에 load-time(top-level) 호출 없는지 확인 ③**라이브 스모크** 필요. 분석도구 `tools/dup-analyze.mjs`
+    (IDENTICAL/DIFFER 판별). 안전 보장 어려워 사용자 라이브 확인과 함께 별도로 진행.
 - [ ] **1-5. (선택) 다른 형태 죽은 코드** — `const X=()=>…`/`window.X=function`/객체 메서드 형태, 죽은 CSS 규칙 등.
 
 ### 페이즈 2~4 — 아키텍처/기능 (연기, 청소 뒤)
