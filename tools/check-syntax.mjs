@@ -11,14 +11,18 @@ if (files.length === 0) {
   files = execSync(`git ls-files "*.js"`, { encoding: 'utf8' }).split('\n')
     .filter(f => f && !/^(node_modules|dist|tests|tools)\//.test(f) && !/(vite|vitest)\.config/.test(f));
 }
-let bad = 0;
+let bad = 0, skipped = 0;
 for (const f of files) {
+  const src = readFileSync(f, 'utf8');
+  // ESM(브라우저 클래식 스크립트 아님 — src/lib, src/data 등 import/export 모듈)은 sloppy 검사 대상 아님
+  if (/^\s*(export|import)\s/m.test(src)) { skipped++; continue; }
   try {
-    new vm.Script(readFileSync(f, 'utf8'), { filename: f });
+    new vm.Script(src, { filename: f });
   } catch (e) {
     bad++;
     console.log(`SYNTAX ERROR  ${f}: ${e.message}`);
   }
 }
+if (skipped) console.log(`(ESM ${skipped}개는 클래식 스크립트 아님 → 검사 제외)`);
 console.log(bad === 0 ? `OK — ${files.length}개 파일 문법 정상(sloppy)` : `\n${bad}개 파일에 문법 오류`);
 process.exit(bad ? 1 : 0);
