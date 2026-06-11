@@ -855,21 +855,6 @@ async function cleanupExpiredCounseling() {
     }
 }
 
-// 상담 알림 새로고침 함수 (교사가 새 상담을 등록했을 때 호출)
-async function refreshCounselingNotifications() {
-    const splitContainer = document.querySelector('.split-notification-container');
-    if (splitContainer) {
-        // 기존 상담 섹션만 새로고침
-        const counselingSection = splitContainer.querySelector('.counseling-notification-section');
-        if (counselingSection) {
-            counselingSection.remove();
-        }
-        
-        // 상담 알림 섹션 재생성
-        await createCounselingNotificationSection(splitContainer);
-        console.log("상담 알림이 새로고침됨");
-    }
-}
 
 // 전체 알림 컨테이너 새로고침 (언어 변경 시 호출)
 async function refreshAllNotifications() {
@@ -1072,72 +1057,6 @@ window.addEventListener('load', () => {
     }, 2000);
 });
 
-// 감정 상태 메시지 스타일 (새로 추가)
-function addEmotionStatusStyles() {
-    let styleElement = document.getElementById('emotion-status-styles');
-    if (!styleElement) {
-        styleElement = document.createElement('style');
-        styleElement.id = 'emotion-status-styles';
-        document.head.appendChild(styleElement);
-    }
-
-    styleElement.textContent = `
-        .emotion-status-message {
-            margin: 20px 0;
-            padding: 0;
-        }
-
-        .status-message {
-            display: flex;
-            align-items: center;
-            padding: 15px 20px;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            animation: slideInDown 0.5s ease-out;
-        }
-
-        .status-message.recorded {
-            background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
-            border: 2px solid #4CAF50;
-        }
-
-        .status-message.not-recorded {
-            background: linear-gradient(135deg, #fff3e0 0%, #fef8f0 100%);
-            border: 2px solid #FF9800;
-        }
-
-        .status-icon {
-            font-size: 3rem;
-            margin-right: 15px;
-            min-width: 60px;
-            text-align: center;
-        }
-
-        .status-text p {
-            margin: 5px 0;
-            color: #333;
-            line-height: 1.4;
-        }
-
-        .status-text .status-sub {
-            font-size: 0.9rem;
-            color: #666;
-            font-weight: normal;
-        }
-
-        @keyframes slideInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-    `;
-}
 
 // 과거 감정 데이터 불러오기
 async function loadPastEmotionData() {
@@ -1252,18 +1171,6 @@ function getCurrentDateTime() {
     return formatDateTimeFromDateObject(new Date());
 }
 
-// 날짜를 사용자 친화적인 형식으로 표시 (예: "5월 16일")
-function formatDisplayDate(dateStr) {
-    try {
-        const date = new Date(dateStr);
-        const month = date.getMonth() + 1;
-        const day = date.getDate();
-        return `${month}월 ${day}일`;
-    } catch (error) {
-        console.error('날짜 형식 변환 오류:', error);
-        return dateStr;
-    }
-}
 
 // 현재 학생의 학년에 맞는 감정 목록 가져오기
 function getEmotionsForGrade(grade) {
@@ -2148,23 +2055,6 @@ function addDashboardInfoBoxStyles() {
     `;
 }
 
-// 감정 활동 시작 (추가 기능)
-function startEmotionActivity(activity) {
-    // 간소화된 활동 연결
-    switch(activity) {
-        case 'drawing':
-            // 그리기 활동으로 연결
-            window.openModule('htp');
-            break;
-        case 'sharing':
-            // 고민 게시판으로 연결
-            window.openModule('worry');
-            break;
-        default:
-            console.log('선택한 활동:', activity);
-            window.showAlert('준비 중인 기능입니다.');
-    }
-}
 
 // 상담 옵션 페이지 이벤트 리스너
 function setupCounselingOptionListeners() {
