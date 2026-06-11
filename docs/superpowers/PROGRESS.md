@@ -3,10 +3,17 @@
 > 새 세션은 이 파일 + plan 문서 + `git log`로 컨텍스트를 복원한다.
 
 ## 다음에 할 일
-- Phase C 화면별 이전 작업 1차 완료 (C-1~C-6).
-- 사용자에게 `?shell=new` 플래그로 전체 화면을 시각 확인 요청.
-- 사용자 확인 후 Task C-말미: 정리 및 기본값 전환 진행
-  (확인 결과에 따라 추가 화면별 보강이 더 필요할 수도 있음 - 이 경우 새 Phase C 후속 태스크로 분리)
+- **(중요) Task C-V 발견**: `?shell=new`가 라이브 앱과 "1px 동일"이라는 가정이 자동 검증에서 깨졌다.
+  computed-style A/B 검증(브라우저)으로 login(C-1) 셸에서 실제 편차 2건을 찾아 수정함(아래 완료 기록 참고).
+  → 셸을 기본값으로 전환하기 전에 **모든 이전 화면을 동일 방식으로 검증**해야 한다.
+- 검증 완료(편차 0): login(C-1) 전 구간, §1 student-dashboard 헤더, §5 student-profile 전 구간(375/480/600/740/1100px).
+- **남은 검증 대상**: §3 teacher 통일 헤더(C-4) — JS로 교사 로그인 후 탭 렌더 시에만 DOM에 생성되므로
+  정적 마크업 A/B로 도달 불가. 교사 계정 로그인 상태에서 같은 computed-style A/B로 검증 필요(사용자 또는 자격증명 보유 세션).
+  C-1에서 실제 편차가 나왔으므로 §3도 미검증 상태로 기본값 전환하면 안 됨.
+- Task C-말미(구 force CSS 삭제 / 기본값 전환)는 **보류 유지**: (1) CSS 삭제 전제("모든 화면 이전 완료")
+  미충족(C-5/C-6 제외, C-2~C-4 부분), (2) §3 미검증. 둘 다 해소돼야 안전.
+- 자동 검증 도구: `.claude/launch.json`(vite-dev) + 브라우저 프리뷰의 computed-style A/B
+  (`.app-shell` 클래스/`app-shell.css` link를 토글하며 with/without 비교 → diff 0 확인). 재현 절차가 정착됨.
 
 ## 완료 기록
 - (2026-06-11) Task A1: git 초기화 + 원본 커밋 완료
@@ -31,3 +38,18 @@
   - `.htp-result-header-new`/`.personality-result-header-new`/`.relationship-result-header-new` 같은 "result-header-new" 계열도 각각 2~12개의 `!important` 규칙을 포함해 동일 사유로 제외.
   - 가장 단순해 보이는 일반 `<h2>`(예: `personality-intro h2`, `#relationship-intro h2`, emotion/sct/htp/worry 인트로의 plain `<h2>`)도 `css/13-responsive.css` 621번 줄(`@media` 768px)과 1210번 줄(480px)에 모듈 스코프 없는 전역 `h2 { font-size: ... !important }` 규칙이 있어, 반응형 구간에서 새 셸 규칙이 항상 패배함 → "1px도 다르지 않음" 보증 불가로 제외.
   - 결론: 변경 파일 없음(`index.html`, `src/shell/app-shell.css`, 6개 모듈 `*.js` 모두 미수정). `npm run build`(34 modules, 정상 빌드) / `npx vitest run`(2 tests passed) 베이스라인 재확인. dev 서버에서 `/`, `/?shell=new` 모두 200 응답 확인 후 종료.
+- 2026-06-11: Task C-V(검증) — `?shell=new` 충실도 자동 검증 + login 셸 편차 2건 수정.
+  - 방법: vite dev + 브라우저 프리뷰에서 `<html>.app-shell` 클래스와 `app-shell.css` `<link>`를 토글하며
+    동일 뷰포트에서 with-shell vs live(셸 off) computed-style을 직접 비교(스크린샷 아닌 정밀 비교). 여러 뷰포트에서 diff 측정.
+  - 발견·수정한 편차 2건(둘 다 `src/shell/app-shell.css` §2 login-bar, 플래그 OFF 기본값에는 영향 없음):
+    1) **로고 폰트**: 셸이 `.login-top-logo`에 `font-family: 'Jua'`를 하드코딩 → 라이브 실효값과 불일치.
+       라이브는 `css/16-i18n.css`의 `:lang(ko)`(Noto Sans KR)가 `css/01-foundation.css`의 'Jua'를
+       동일 specificity·후순위로 이겨 **Noto Sans KR**이 최종 승자(언어별로 바뀜). 셸이 더 높은 specificity로
+       'Jua'를 강제해 라이브와 달라지고 i18n 폰트 전환도 깨짐. → 셸에서 해당 `font-family` 선언 **제거**(언어 규칙이 결정하게 둠).
+    2) **헤더 padding 반응형 분기점**: 셸이 `@media (max-width: 768px)`에서 padding 축소 → 라이브(`01-foundation.css`)는
+       `@media (max-width: 480px)`에서만 축소. 481~768px 구간 불일치. → 셸 분기점을 **480px**로 수정.
+  - 수정 후 재검증: login-bar 7요소 × 다수 속성 A/B가 400/740/1100px에서 **diff 0**.
+    §1 student-dashboard 헤더, §5 student-profile도 같은 방식으로 375/480/600/1100px에서 **diff 0** 확인.
+  - `npx vitest run`(2 passed) / `npm run build`(정상) 통과. `.claude/launch.json`(vite-dev preset) 추가.
+  - 시사점: "audit 문서의 소스 규칙"을 옮기는 방식은 **최종 cascade 승자**(i18n/후순위 override/분기점)를 놓칠 수 있음.
+    기본값 전환 전 §3(teacher) 포함 모든 이전 화면을 computed-style A/B로 검증할 것.

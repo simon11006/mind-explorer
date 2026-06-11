@@ -64,7 +64,11 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-family: 'Jua', sans-serif;
+    /* font-family는 의도적으로 선언하지 않는다: 라이브 앱에서 로고 폰트는
+       16-i18n.css의 `:lang(ko)`(Noto Sans KR) 등 언어별 규칙이 최종 승자다
+       (01-foundation의 'Jua'를 동일 specificity·후순위로 이김). 여기서 'Jua'를
+       하드코딩하면 라이브와 달라지고 i18n 폰트 전환도 깨진다. 선언을 비워
+       라이브와 동일하게 언어 규칙이 폰트를 결정하게 둔다. */
     font-size: 1.35rem;
     font-weight: 900;
     color: #0D9488;
@@ -125,7 +129,10 @@
     font-size: 1.1rem;
 }
 
-@media (max-width: 768px) {
+/* 라이브 앱(css/01-foundation.css)은 이 padding 축소를 480px 이하에서만 적용한다
+   (해당 파일의 `@media (max-width: 480px)`). 768px로 두면 481~768px 구간에서
+   라이브와 달라지므로 480px로 맞춘다. */
+@media (max-width: 480px) {
     .app-shell .login-top-bar.app-shell__login-bar {
         padding: 12px 16px;
     }
