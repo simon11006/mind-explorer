@@ -446,62 +446,7 @@ function renderRequestCard(request) {
     `;
 }
 
-/**
- * 실제 신청 날짜 포맷 (더 정확하게)
- */
-function formatActualDate(dateString) {
-    if (!dateString) return '시간 정보 없음';
 
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    const hours = date.getHours();
-    const minutes = date.getMinutes();
-
-    const period = hours >= 12 ? '오후' : '오전';
-    const displayHours = hours > 12 ? hours - 12 : (hours === 0 ? 12 : hours);
-
-    return `${year}.${month}.${day} ${period} ${displayHours}:${minutes.toString().padStart(2, '0')} 신청`;
-}
-
-/**
- * 시간차 계산 (개선된 버전)
- */
-function getTimeAgo(dateString) {
-    if (!dateString) return '시간 정보 없음';
-
-    try {
-        const date = new Date(dateString);
-
-        // 유효하지 않은 날짜 체크
-        if (isNaN(date.getTime())) {
-            console.warn('유효하지 않은 날짜:', dateString);
-            return '시간 정보 오류';
-        }
-
-        const now = new Date();
-        const diffMs = now - date;
-
-        // 음수인 경우 (미래 시간) 처리
-        if (diffMs < 0) {
-            return '방금 전';
-        }
-
-        const diffMinutes = Math.floor(diffMs / (1000 * 60));
-        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-        if (diffDays > 0) return `${diffDays}일 전`;
-        if (diffHours > 0) return `${diffHours}시간 전`;
-        if (diffMinutes > 0) return `${diffMinutes}분 전`;
-        return '방금 전';
-
-    } catch (error) {
-        console.error('시간 계산 오류:', error, dateString);
-        return '시간 정보 오류';
-    }
-}
 
 /**
  * 월간 캘린더 뷰 렌더링
@@ -1800,17 +1745,6 @@ function getUrgencyText(urgency) {
     return texts[urgency] || '일반';
 }
 
-function getTimeAgo(dateString) {
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now - date;
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffDays > 0) return `${diffDays}일 전`;
-    if (diffHours > 0) return `${diffHours}시간 전`;
-    return '방금 전';
-}
 
 function getEmotionIcon(emotion) {
     const icons = {
@@ -1958,28 +1892,6 @@ function getCurrentTime() {
 }
 
 
-/**
- * 시간 옵션 생성 (5분 단위, 08:30~17:00)
- */
-function getTimeOptions(selectedTime = null) {
-    const options = [];
-
-    // 08:30부터 17:00까지, 5분 단위
-    for (let hour = 8; hour <= 17; hour++) {
-        // 시작 분 설정 (8시는 30분부터, 나머지는 0분부터)
-        let startMinute = (hour === 8) ? 30 : 0;
-        // 끝 분 설정 (17시는 0분까지, 나머지는 55분까지)
-        let endMinute = (hour === 17) ? 0 : 55;
-
-        for (let minute = startMinute; minute <= endMinute; minute += 5) {
-            const timeStr = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-            const isSelected = selectedTime && timeStr === selectedTime ? 'selected' : '';
-            options.push(`<option value="${timeStr}" ${isSelected}>${timeStr}</option>`);
-        }
-    }
-
-    return options.join('');
-}
 
 async function getStudentOptions() {
     // 교사 정보와 필터 정보 가져오기
@@ -3190,56 +3102,6 @@ async function deleteScheduledRecord(recordId) {
     }
 }
 
-/**
- * 완료된 상담 기록 삭제 
- */
-async function deleteCompletedRecord(recordId) {
-    console.log('🗑️ 완료된 상담 기록 삭제 시작:', recordId);
-    
-    const record = CounselingState.counselingRecords.find(r => r.id === recordId);
-    
-    if (!record) {
-        showAlert('상담 기록을 찾을 수 없습니다.');
-        return;
-    }
-
-    const confirmDelete = confirm(`${record.studentName} 학생의 상담 기록을 삭제하시겠습니까?\n\n날짜: ${formatDateKorean(record.date)} ${record.time}\n주제: ${record.topic}\n\n⚠️ 삭제된 기록은 복구할 수 없습니다.`);
-    
-    if (!confirmDelete) {
-        return;
-    }
-
-    showLoading('상담 기록 삭제 중...');
-
-    try {
-        // Firebase에서 삭제
-        const recordDoc = window.doc(window.db, "counselingRecords", recordId);
-        await window.deleteDoc(recordDoc);
-
-        // 로컬 상태에서 제거
-        CounselingState.counselingRecords = CounselingState.counselingRecords.filter(r => r.id !== recordId);
-
-        showAlert('상담 기록이 삭제되었습니다.');
-        hideModal();
-
-        // 데이터 새로고침
-        const teacherInfo = TeacherDashboard.teacherInfo;
-        await loadCounselingData(
-            TeacherDashboard.filters.school || teacherInfo.school,
-            TeacherDashboard.filters.grade || teacherInfo.grade,
-            TeacherDashboard.filters.class || teacherInfo.class
-        );
-
-        updateHeaderStats();
-        switchCounselingView('records');
-
-    } catch (error) {
-        console.error('❌ 상담 기록 삭제 오류:', error);
-        showAlert(`삭제 중 오류가 발생했습니다: ${error.message}`);
-    } finally {
-        hideLoading();
-    }
-}
 
 /**
  * 시간차 계산 (개선된 버전)

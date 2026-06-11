@@ -2740,68 +2740,7 @@ async function getSchoolList() {
     }
 }
 
-/**
- * 학교별 학년 목록 가져오기
- */
-async function getGradesBySchool(school) {
-    try {
-        console.log('🔍 학교별 학년 조회 시작:', { school });
-        
-        const studentsRef = collection(window.db, "students");
-        const q = query(studentsRef, where("school", "==", school));
-        const snapshot = await getDocs(q);
 
-        console.log('🔍 조회된 총 학생 수:', snapshot.size);
-        
-        const grades = new Set();
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            console.log('🔍 학생 학교/학년 데이터:', { 
-                school: data.school, 
-                grade: data.grade,
-                name: data.name,
-                gradeType: typeof data.grade 
-            });
-            if (data.grade) {
-                // 모든 학년을 문자열로 통일해서 저장
-                grades.add(data.grade.toString());
-            }
-        });
-
-        const gradeArray = Array.from(grades).sort((a, b) => a - b);
-        console.log('🔍 발견된 학년들:', gradeArray);
-        
-        return gradeArray;
-    } catch (error) {
-        console.error('학년 목록 조회 오류:', error);
-        return [];
-    }
-}
-
-/**
- * 학교/학년별 반 목록 가져오기
- */
-async function getClassesBySchoolAndGrade(school, grade) {
-    try {
-        const studentsRef = collection(window.db, "students");
-        const q = query(studentsRef, 
-            where("school", "==", school),
-            where("grade", "==", grade)
-        );
-        const snapshot = await getDocs(q);
-
-        const classes = new Set();
-        snapshot.forEach(doc => {
-            const cls = doc.data().class;
-            if (cls) classes.add(cls);
-        });
-
-        return Array.from(classes).sort((a, b) => a - b);
-    } catch (error) {
-        console.error('반 목록 조회 오류:', error);
-        return [];
-    }
-}
 
 /**
  * 설정 이벤트 설정

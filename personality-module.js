@@ -755,67 +755,6 @@ Developmental Characteristics and Growth Direction: [Advice from a psychological
     }
 }
 
-/**
- * 로컬 규칙 기반 성격 분석 (AI 실패 시)
- */
-function generatePersonalityAnalysisFallback(scores) {
-    const sortedScores = Object.entries(scores).sort((a, b) => b[1] - a[1]);
-    const topTraits = sortedScores.slice(0, 2);
-    
-    // 현재 언어 감지
-    const savedLanguage = localStorage.getItem('studentLanguage');
-    const currentLanguage = savedLanguage || window.I18n?.currentLanguage || 'ko';
-    
-    let traitNames = {};
-    let analysis = '';
-    
-    if (currentLanguage === 'en') {
-        traitNames = {
-            extraversion: 'Extraversion',
-            agreeableness: 'Agreeableness', 
-            conscientiousness: 'Conscientiousness',
-            neuroticism: 'Emotional Expression',
-            openness: 'Openness'
-        };
-        
-        analysis = `You are a special person who excels particularly in ${traitNames[topTraits[0][0]]} and ${traitNames[topTraits[1][0]]}!
-
-Your ${topTraits[0][1] >= 4 ? 'high' : 'moderate'} ${traitNames[topTraits[0][0]]} allows you to showcase your unique charm in various situations. You also show a balanced aspect in terms of ${traitNames[topTraits[1][0]]}.
-
-These personality traits are all precious strengths. Continue to be proud of your uniqueness and make good use of these strengths in your relationships with friends!`;
-    } else if (currentLanguage === 'th') {
-        traitNames = {
-            extraversion: 'การเป็นคนเปิดเผย',
-            agreeableness: 'ความเป็นมิตร', 
-            conscientiousness: 'ความมีระเบียบ',
-            neuroticism: 'การแสดงอารมณ์',
-            openness: 'ความเปิดกว้าง'
-        };
-        
-        analysis = `คุณเป็นคนพิเศษที่โดดเด่นในด้าน${traitNames[topTraits[0][0]]}และ${traitNames[topTraits[1][0]]}เป็นพิเศษ!
-
-${traitNames[topTraits[0][0]]}ที่${topTraits[0][1] >= 4 ? 'สูง' : 'ปานกลาง'}ของคุณทำให้คุณสามารถแสดงเสน่ห์เฉพาะตัวในสถานการณ์ต่างๆ ได้ นอกจากนี้คุณยังแสดงให้เห็นถึงความสมดุลในด้าน${traitNames[topTraits[1][0]]}ด้วย
-
-ลักษณะบุคลิกภาพเหล่านี้ล้วนเป็นจุดแข็งที่มีค่า ต่อไปนี้ให้ภาคภูมิใจในความเป็นเอกลักษณ์ของคุณและใช้จุดแข็งเหล่านี้ในความสัมพันธ์กับเพื่อนๆ ให้ดี!`;
-    } else {
-        // 한국어 (기본값)
-        traitNames = {
-            extraversion: '활발한 성격',
-            agreeableness: '다정한 성격', 
-            conscientiousness: '계획적인 성격',
-            neuroticism: '감정이 풍부한 성격',
-            openness: '새로운 것을 좋아하는 성격'
-        };
-        
-        analysis = `당신은 특히 ${traitNames[topTraits[0][0]]}과 ${traitNames[topTraits[1][0]]}이 뛰어난 특별한 사람이에요!
-
-${topTraits[0][1] >= 4 ? '높은' : '적당한'} ${traitNames[topTraits[0][0]]}으로 인해 여러 상황에서 자신만의 매력을 발휘할 수 있어요. 또한 ${traitNames[topTraits[1][0]]} 면에서도 균형잡힌 모습을 보여주고 있답니다.
-
-이러한 성격 특성들은 모두 소중한 장점이에요. 앞으로도 자신의 특별함을 자랑스럽게 여기고, 친구들과의 관계에서도 이런 장점들을 잘 활용해보세요!`;
-    }
-    
-    return analysis;
-}
 
 
 
@@ -2737,40 +2676,6 @@ function buildStudentBigFiveReportHTML(scores, analysis, options = {}) {
 }
 
 
-/**
- * 성격 검사 성찰일기 인라인 저장
- */
-function savePersonalityReflectionInline() {
-    const discovery = document.getElementById('personality-discovery')?.value || '';
-    const feelings = document.getElementById('personality-feelings')?.value || '';
-    const goals = document.getElementById('personality-goals')?.value || '';
-    
-    if (!discovery.trim() && !feelings.trim() && !goals.trim()) {
-        alert('최소 하나의 질문에는 답변해주세요.');
-        return;
-    }
-    
-    const reflectionData = {
-        testId: PersonalityModule.lastResultId,
-        testType: 'personality',
-        discovery,
-        feelings,
-        goals,
-        timestamp: new Date().toISOString()
-    };
-    
-    // 기존 성찰일기 목록 가져오기
-    const reflections = JSON.parse(localStorage.getItem('personalityReflections') || '[]');
-    reflections.push(reflectionData);
-    localStorage.setItem('personalityReflections', JSON.stringify(reflections));
-    
-    alert('성격 돋보기 소감일기가 저장되었습니다!');
-    
-    // 텍스트 영역 초기화
-    if (document.getElementById('personality-discovery')) document.getElementById('personality-discovery').value = '';
-    if (document.getElementById('personality-feelings')) document.getElementById('personality-feelings').value = '';
-    if (document.getElementById('personality-goals')) document.getElementById('personality-goals').value = '';
-}
 
 
 

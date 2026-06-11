@@ -2030,66 +2030,7 @@ function sortStudents() {
     });
 }
 
-/**
- * 페이지네이션 업데이트
- */
-function updatePagination() {
-    const totalPages = Math.ceil(
-        StudentManagement.filteredStudents.length / StudentManagement.itemsPerPage
-    );
-    const currentPage = StudentManagement.currentPage;
 
-    const paginationEl = document.getElementById('student-pagination');
-    if (!paginationEl) return;
-
-    let html = '';
-
-    // 이전 버튼
-    html += `
-        <button class="page-btn" onclick="goToPage(${currentPage - 1})" 
-                ${currentPage === 1 ? 'disabled' : ''}>
-            <i class='bx bx-chevron-left'></i>
-        </button>
-    `;
-
-    // 페이지 번호
-    for (let i = 1; i <= totalPages; i++) {
-        if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
-            html += `
-                <button class="page-btn ${i === currentPage ? 'active' : ''}" 
-                        onclick="goToPage(${i})">
-                    ${i}
-                </button>
-            `;
-        } else if (i === currentPage - 3 || i === currentPage + 3) {
-            html += '<span class="page-dots">...</span>';
-        }
-    }
-
-    // 다음 버튼
-    html += `
-        <button class="page-btn" onclick="goToPage(${currentPage + 1})" 
-                ${currentPage === totalPages ? 'disabled' : ''}>
-            <i class='bx bx-chevron-right'></i>
-        </button>
-    `;
-
-    paginationEl.innerHTML = html;
-}
-
-/**
- * 페이지 이동
- */
-function goToPage(page) {
-    const totalPages = Math.ceil(
-        StudentManagement.filteredStudents.length / StudentManagement.itemsPerPage
-    );
-
-    if (page < 1 || page > totalPages) return;
-
-    StudentManagement.currentPage = page;
-    displayStudentList();
-}
 
 /**
  * 날짜 상대 표시 (수정된 버전 - 음수 방지, Firebase Timestamp 지원)

@@ -588,31 +588,6 @@ async function getDailyEmotions(date, school, grade, classNum) {
     }
 }
 
-/**
- * 대기 중인 상담 요청 가져오기
- */
-async function getPendingCounselingRequests(school, grade, classNum) {
-    try {
-        const counselingRef = collection(window.db, "counselingRequests");
-        
-        const conditions = [where("status", "==", "requested")];
-        if (school) conditions.push(where("school", "==", school));
-        if (grade) conditions.push(where("grade", "==", grade));
-        if (classNum) conditions.push(where("class", "==", classNum));
-        
-        const q = query(counselingRef, ...conditions);
-        const snapshot = await getDocs(q);
-        
-        return snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        }));
-        
-    } catch (error) {
-        console.error('상담 요청 조회 오류:', error);
-        return [];
-    }
-}
 
 /**
  * 답변 대기 중인 고민 게시글 가져오기
@@ -642,93 +617,6 @@ async function getUnansweredWorryPosts(school, grade, classNum) {
     }
 }
 
-/**
- * 오늘의 AI 상담 세션 가져오기
- */
-async function getTodayAIChatSessions(school, grade, classNum, targetDate) {
-    try {
-        console.log('🔍 AI 상담 세션 조회 시작:', { school, grade, classNum, targetDate });
-        
-        // 필수 매개변수 유효성 검사
-        if (!school || !grade || !classNum || !targetDate) {
-            console.warn('⚠️ AI 상담 세션 조회: 필수 매개변수가 누락됨', {
-                school, grade, classNum, targetDate
-            });
-            return [];
-        }
-        
-        // 해당 학급의 모든 학생 ID 패턴 생성
-        const studentIdPrefix = `${school}_${grade}_${classNum}_`;
-        
-        // 오늘 날짜 범위 설정 (한국 시간 기준)
-        const startOfDay = new Date(targetDate + 'T00:00:00+09:00');
-        const endOfDay = new Date(targetDate + 'T23:59:59+09:00');
-        
-        // 날짜 객체 유효성 검사
-        if (isNaN(startOfDay.getTime()) || isNaN(endOfDay.getTime())) {
-            console.error('❌ 잘못된 날짜 형식:', targetDate);
-            return [];
-        }
-        
-        console.log('📅 검색 범위:', {
-            start: startOfDay.toISOString(),
-            end: endOfDay.toISOString(),
-            studentIdPrefix
-        });
-
-        // Firebase 쿼리 - 최근 AI 채팅 세션들을 가져와서 필터링
-        const q = window.query(
-            window.collection(window.db, 'aiChatSessions'),
-            window.limit(100) // 최근 100개 세션 가져오기
-        );
-
-        const snapshot = await window.getDocs(q);
-        const allSessions = snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        }));
-
-        // 해당 학급 학생들의 오늘 세션만 필터링
-        const todaySessions = allSessions.filter(session => {
-            // 학생 ID 체크
-            if (!session.studentId || typeof session.studentId !== 'string') {
-                return false;
-            }
-            
-            // 학급 체크
-            if (!session.studentId.startsWith(studentIdPrefix)) {
-                return false;
-            }
-            
-            // 날짜 체크
-            if (!session.startTime) {
-                return false;
-            }
-            
-            const sessionDate = new Date(session.startTime);
-            return sessionDate >= startOfDay && sessionDate <= endOfDay;
-        });
-
-        // JavaScript에서 시간순 정렬 (최신순)
-        todaySessions.sort((a, b) => {
-            const timeA = new Date(a.startTime || 0);
-            const timeB = new Date(b.startTime || 0);
-            return timeB - timeA;
-        });
-
-        console.log(`✅ AI 상담 세션 ${todaySessions.length}개 로드됨`);
-        console.log('📋 세션 목록:', todaySessions.map(s => ({ 
-            studentId: s.studentId, 
-            startTime: s.startTime,
-            messageCount: s.messages?.length || 0 
-        })));
-        return todaySessions;
-        
-    } catch (error) {
-        console.error('❌ AI 상담 세션 로드 오류:', error);
-        return [];
-    }
-}
 
 /**
  * 오늘의 통계 계산
@@ -1329,19 +1217,6 @@ function drawWeekEmotionTrend(weekEmotions) {
     });
 }
 
-/**
- * 날짜 한국어 포맷 (요일 포함)
- */
-function formatDateKoreanWithDay(dateString) {
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
-    const weekday = weekdays[date.getDay()];
-
-    return `${year}년 ${month}월 ${day}일 (${weekday})`;
-}
 
 // =======================
 // 액션 함수들
@@ -3860,60 +3735,7 @@ async function showAIChatSessionModal(sessionId) {
     }
 }
 
-/**
- * 세션 탭 전환
- */
-function switchSessionTab(tabName, event) {
-    // 탭 버튼 활성화
-    document.querySelectorAll('.ai-chat-session-modal .session-tabs .tab-btn').forEach(btn => {
-        btn.classList.remove('active');
-    });
-    if (event && event.target) {
-        event.target.classList.add('active');
-    }
-    
-    // 탭 콘텐츠 표시/숨김
-    document.querySelectorAll('.ai-chat-session-modal .tab-content').forEach(content => {
-        content.classList.remove('active');
-    });
-    
-    const targetTab = document.getElementById(`${tabName}-tab`);
-    if (targetTab) {
-        targetTab.classList.add('active');
-    }
-}
 
-/**
- * 채팅 메시지 렌더링
- */
-function renderChatMessages(messages) {
-    if (!messages || messages.length === 0) {
-        return '<p class="no-messages">대화 내용이 없습니다.</p>';
-    }
-    
-    return messages.map(message => {
-        const time = new Date(message.timestamp).toLocaleTimeString('ko-KR', {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-        
-        const isUser = message.role === 'user';
-        
-        return `
-            <div class="message-item ${isUser ? 'user' : 'ai'}">
-                <div class="message-header">
-                    <span class="sender ${isUser ? 'user' : 'ai'}">${isUser ? '👤 학생' : '🤖 AI 마음돌봄이'}</span>
-                    <span class="time">${time}</span>
-                </div>
-                <div class="message-bubble">
-                <div class="message-content">
-                    ${message.content.replace(/\n/g, '<br>')}
-                    </div>
-                </div>
-            </div>
-        `;
-    }).join('');
-}
 
 /**
  * 캐시된 요약 로드 또는 새로 생성
