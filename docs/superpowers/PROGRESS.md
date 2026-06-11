@@ -3,17 +3,19 @@
 > 새 세션은 이 파일 + plan 문서 + `git log`로 컨텍스트를 복원한다.
 
 ## 다음에 할 일
-- **(중요) Task C-V 발견**: `?shell=new`가 라이브 앱과 "1px 동일"이라는 가정이 자동 검증에서 깨졌다.
-  computed-style A/B 검증(브라우저)으로 login(C-1) 셸에서 실제 편차 2건을 찾아 수정함(아래 완료 기록 참고).
-  → 셸을 기본값으로 전환하기 전에 **모든 이전 화면을 동일 방식으로 검증**해야 한다.
-- 검증 완료(편차 0): login(C-1) 전 구간, §1 student-dashboard 헤더, §5 student-profile 전 구간(375/480/600/740/1100px).
-- **남은 검증 대상**: §3 teacher 통일 헤더(C-4) — JS로 교사 로그인 후 탭 렌더 시에만 DOM에 생성되므로
-  정적 마크업 A/B로 도달 불가. 교사 계정 로그인 상태에서 같은 computed-style A/B로 검증 필요(사용자 또는 자격증명 보유 세션).
-  C-1에서 실제 편차가 나왔으므로 §3도 미검증 상태로 기본값 전환하면 안 됨.
-- Task C-말미(구 force CSS 삭제 / 기본값 전환)는 **보류 유지**: (1) CSS 삭제 전제("모든 화면 이전 완료")
-  미충족(C-5/C-6 제외, C-2~C-4 부분), (2) §3 미검증. 둘 다 해소돼야 안전.
-- 자동 검증 도구: `.claude/launch.json`(vite-dev) + 브라우저 프리뷰의 computed-style A/B
-  (`.app-shell` 클래스/`app-shell.css` link를 토글하며 with/without 비교 → diff 0 확인). 재현 절차가 정착됨.
+> **방향 전환(2026-06-11):** 이제 메인 작업은 **"청소 우선(cleanup-first)"** — 죽은/미사용/중복 코드를
+> 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조
+> (새 세션은 `ROADMAP.md` → 이 파일 → `git log` 순으로 복원). `CLAUDE.md`가 모든 세션에 이를 안내함.
+
+- **다음 단계 = ROADMAP §5 페이즈 1 체크리스트.** 첫 항목 1-1(죽은 CSS `css/99-student-name-override.css` 제거)부터.
+- 아키텍처(데이터 계층/레지스트리/통계 비교화면)는 **연기** — 청소가 충분히 진행되고 실제 필요해질 때.
+  설계는 `specs/2026-06-11-test-extensibility-and-cleanup-design.md`, 첫 계획은
+  `plans/2026-06-11-test-data-access-foundation.md`(⏸️ DEFERRED).
+
+### (참고) 앱셸/레이아웃 작업 — 일시 정지
+- `?shell=new` 앱셸은 플래그 OFF로 정지. login(C-1)/§1/§5는 computed-style A/B로 편차0 검증됨,
+  §3 teacher 헤더는 교사 로그인 필요해 미검증. 기본값 전환/구 force CSS 삭제는 보류. 이 정리 작업과 분리.
+- 검증 도구: `.claude/launch.json`(vite-dev) + 프리뷰 computed-style A/B(`.app-shell` 토글 with/without diff).
 
 ## 완료 기록
 - (2026-06-11) Task A1: git 초기화 + 원본 커밋 완료

@@ -1,0 +1,98 @@
+# 마음탐험대 — 작업 로드맵 (START HERE)
+
+> 이 파일 하나로 **아무 맥락이 없는 새 세션(다른 Claude 계정/PC 포함)** 도 작업을 이어갈 수 있도록 만든 자체완결 안내서다.
+> 모든 맥락은 이 저장소(git) 안에 있다. 로컬 자동메모리에 의존하지 않는다.
+
+---
+
+## 0. 새 세션이 시작하는 법 (순서대로)
+
+1. **이 파일(`ROADMAP.md`)을 끝까지 읽는다.**
+2. `docs/superpowers/PROGRESS.md` 읽기 → 마지막으로 끝낸 일 / 다음 할 일.
+3. `git log --oneline -15` → 최근 커밋 상태 확인.
+4. 베이스라인이 멀쩡한지 검증:
+   ```bash
+   npm install        # 최초 1회 (node_modules 없을 때)
+   npx vitest run     # 단위 테스트 전부 통과해야 함
+   npm run build      # 에러 없이 빌드돼야 함
+   ```
+5. 아래 **§5 단계별 체크리스트**에서 첫 미완료 항목부터 진행.
+
+> **다른 계정/다른 PC에서 이어가려면:** 이 저장소를 원격(예: GitHub 비공개 repo)에 push 해두거나 폴더째 복사해야 한다. 현재 원격 미설정(로컬 전용). 모든 진행 맥락은 이 repo 파일에 있으므로, repo만 있으면 어떤 Claude 로그인이든 §0대로 복원된다.
+
+---
+
+## 1. 이 앱이 뭔가
+
+- **마음탐험대** — 초등학교 심리검사/상담 웹앱. 학생이 검사를 하고, 교사/관리자가 결과를 보고 상담·리포트에 쓴다.
+- **스택:** Vanilla JS(약 11만 줄, 빌드 도구 없이 자라옴) + **Firebase Firestore**(백엔드, SDK가 전부 `window.*` 전역) + Netlify 배포. 최근 **Vite + Vitest** 추가됨.
+- **검사 6종(현재):** 감정나침반(emotion), 생각탐험수첩(SCT), 마음그림여행(HTP), 고민망원경(worry), 성격돋보기(personality), 교우관계지도(relationship). 각 검사는 자기 Firestore 컬렉션을 쓰며 모양이 제각각이다.
+- **로드되는 방식:** `index.html`이 36개 클래식 `<script defer>` 로 모든 JS를 순서대로 로드(= ES `import` 불가). CSS도 `index.html`의 `<link>` 로 순서 로드.
+
+## 2. 우리가 결국 하려는 것 (큰 그림 = 왜 정리하는가)
+
+추가하려는 기능들:
+- **심리검사 2~3종 추가** — 빗속의 그림 검사(PITR), 가족 동적화 검사(KFD) 등. → **HTP(그림검사)와 같은 계열**이라 HTP 모듈을 재사용 패턴화하면 좋다.
+- **교사 리포트 강화.**
+- **학기초/학기말 변화 비교(보고서용)** — 학급 전체 / 학생 개인의 변화를 **"얼마나 변했는지" 통계 데이터(기술통계: 평균·증감·비율·위험도 분포 이동)** 로 제시. 교사 대시보드/관리자에 넣는다.
+
+문제: 지금 코드는 "검사"가 추상화돼 있지 않아 **검사 1개 추가 = 대시보드 카드 + 검사 모듈 + 교사 집계(overview·growth-trend·리포트·학생상세) 전부에 전용 코드를 또 박는 일**이라 무섭다. 그래서 **먼저 코드를 안전하게 정리**해 확장 가능하게 만든 뒤 기능을 올린다.
+
+## 3. ⛔ 절대 규칙 (모든 세션·모든 단계 적용)
+
+1. **동작(기능)은 절대 바뀌지 않는다.** 마크업/스타일/구조만 바꾸고 로직은 기존 함수를 그대로 호출. 점수·위험도 계산, Firestore 저장 데이터, i18n 키, 검사 흐름 불변.
+2. **운영 중인 앱이다(Firebase + 실제 학교 사용).** 모든 변경은 **작은 커밋·되돌리기 가능**. 의심되면 `git revert`.
+3. **리팩터링 커밋과 신규 기능 커밋을 섞지 않는다.**
+4. 사용자는 "매번 묻기"보다 **작은 단위로 검증하며 꾸준히 진행**하는 걸 선호한다. 단, 무엇을 바꿀지 한 줄로 알리고, 되돌릴 수 있게 커밋을 쪼갠다.
+5. **`?shell=new` 앱셸/레이아웃 이전 작업은 일시 정지 상태**다(플래그 OFF). 이 정리 작업과 무관하니 건드리지 않는다. (배경: [layout 설계](docs/superpowers/specs/2026-06-11-layout-modularization-design.md))
+
+## 4. 현재 전략 — "청소 먼저(cleanup-first)"
+
+- **지금 단계:** 죽은/미사용/중복 코드를 **가장 안전한 것부터 하나씩** 제거. (새 구조를 짓는 게 아니라, 실제로 코드를 줄이고 단순화.)
+- **나중 단계(연기):** 데이터 접근 계층 통일 → 검사 레지스트리 → 신규 검사·통계 비교화면. 이건 청소가 충분히 진행되고 *실제 필요해질 때* 착수.
+  - 상세 설계: [test-extensibility 설계](docs/superpowers/specs/2026-06-11-test-extensibility-and-cleanup-design.md)
+  - 연기된 첫 아키텍처 계획: [data-access foundation plan (DEFERRED)](docs/superpowers/plans/2026-06-11-test-data-access-foundation.md)
+
+### 안전 청소 루프 (제거 후보 1개마다 반드시 이대로)
+
+1. **죽었음을 증명:** 후보(파일/함수/블록)의 모든 참조를 grep으로 확인. 문자열 호출까지 본다 — 예: 함수명 그대로, `onclick="이름("`, `window['이름']`, 템플릿 리터럴 안, 동적 경로. **참조 0이어야 제거.** 조금이라도 의심되면 **건너뛴다(남겨둔다).**
+2. **제거**(작게, 한 항목씩).
+3. **검증:** `npm run build` + `npx vitest run` + 해당 화면 스모크([SMOKE-CHECKLIST](docs/superpowers/SMOKE-CHECKLIST.md)). 가능하면 dev 서버로 눈 확인.
+4. **커밋**(작게). PROGRESS.md에 한 줄 기록.
+5. 이상하면 즉시 `git revert`.
+
+> 주의: 이 앱은 전역 함수·동적 디스패치(innerHTML의 onclick, `window[...]`)가 많아 "안 쓰는 것처럼 보이는" 코드가 실제로 쓰일 수 있다. **증명 없이는 지우지 않는다.**
+
+## 5. 단계별 체크리스트 (여기서 이어서 진행)
+
+> 각 항목은 위 "안전 청소 루프"를 따른다. 끝내면 `[x]`로 체크하고 PROGRESS.md에 기록.
+
+### 페이즈 1 — 단순·안전한 청소 (지금)
+- [ ] **1-1. 죽은 CSS 파일 제거** — `css/99-student-name-override.css`. (index.html 미연결, 어떤 JS/CSS도 미참조, `docs/superpowers/HEADER-AUDIT.md`가 "미사용"으로 확인.) 제거 → build → 커밋.
+- [ ] **1-2. 고아 파일 추가 발굴** — `index.html`의 `<script src>`/`<link href>` 목록과 디스크의 `*.js`/`css/*.css`를 대조해 **링크 안 된 파일** 추가 확인. 각 후보는 루프대로 참조 0 증명 후 제거.
+- [ ] **1-3. 명백한 죽은 코드 블록** — 주석 처리된 큰 코드 덩어리, 정의됐지만 어디서도 호출 안 되는 함수(문자열 호출까지 grep으로 0 확인된 것만). 한 파일/한 함수씩 제거 커밋.
+- [ ] **1-4. 명백한 중복** — 같은 로직이 여러 파일에 복붙된 것 중 *행동 변화 없이* 합칠 수 있는 작은 것부터. (위험하면 페이즈 2로 미룸.)
+
+### 페이즈 2~4 — 아키텍처/기능 (연기, 청소 뒤)
+- [ ] **2. 데이터 접근 통일** — `gtFetch*`(teacher/t-growth-trend.js)류 흩어진 Firestore 읽기를 테스트로 고정하며 한 곳으로. (상세: deferred data-access plan)
+- [ ] **3. 검사 레지스트리** — "검사 목록"을 한 곳에 정의, 대시보드/집계가 순회.
+- [ ] **4. 신규 검사 + 통계 비교화면** — 빗속의그림·가족동적화(HTP 재사용) + 학기초/학기말 통계 비교(보고서용).
+
+## 6. 자주 쓰는 명령
+
+```bash
+npm install            # 의존성 (최초 1회)
+npm run dev            # 개발 서버 (http://localhost:5173)
+npx vitest run         # 단위 테스트
+npm run build          # 프로덕션 빌드 검증
+git log --oneline -15  # 최근 커밋
+```
+
+## 7. 참고 문서 지도
+
+- `docs/superpowers/PROGRESS.md` — **세션 간 진행 로그(매번 갱신).**
+- `docs/superpowers/SMOKE-CHECKLIST.md` — 기능 보존 수동 검증 목록.
+- `docs/superpowers/specs/2026-06-11-test-extensibility-and-cleanup-design.md` — 정리+확장 설계(통계 비교 요구 포함).
+- `docs/superpowers/plans/2026-06-11-test-data-access-foundation.md` — 데이터 계층 계획(⏸️ 연기).
+- `docs/superpowers/specs/2026-06-11-layout-modularization-design.md` + 같은 폴더 plan — 레이아웃/앱셸 작업(⏸️ 정지).
+- `docs/superpowers/HEADER-AUDIT.md` — 헤더 CSS cascade 감사 메모.
