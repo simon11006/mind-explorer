@@ -7,7 +7,8 @@
 > 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조
 > (새 세션은 `ROADMAP.md` → 이 파일 → `git log` 순으로 복원). `CLAUDE.md`가 모든 세션에 이를 안내함.
 
-- **다음 단계 = ROADMAP §5 페이즈 1 체크리스트.** 첫 항목 1-1(죽은 CSS `css/99-student-name-override.css` 제거)부터.
+- **다음 단계 = ROADMAP §5 페이즈 1 체크리스트.** 1-1 완료(아래). 다음은 **1-2(고아 파일 추가 발굴)**.
+  - ✅ 1-1 (2026-06-11, commit `2d8613f`): 죽은 CSS `css/99-student-name-override.css` 제거. build 번들 크기 불변 → 영향 0.
 - 아키텍처(데이터 계층/레지스트리/통계 비교화면)는 **연기** — 청소가 충분히 진행되고 실제 필요해질 때.
   설계는 `specs/2026-06-11-test-extensibility-and-cleanup-design.md`, 첫 계획은
   `plans/2026-06-11-test-data-access-foundation.md`(⏸️ DEFERRED).
