@@ -1,0 +1,222 @@
+/* 
+ * 교사 대시보드 통일된 탭 헤더 스타일
+ * 모든 탭의 헤더를 일관되게 만들기 위한 CSS
+ */
+
+/* 통일된 탭 헤더 클래스 */
+.unified-tab-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    padding: 24px 10px !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    border: none !important;
+    box-shadow: none !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+    height: 120px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+}
+
+/* 헤더 내용 컨테이너 */
+.unified-tab-header .header-content {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    gap: 15px !important;
+}
+
+/* 왼쪽 제목 섹션 */
+.unified-tab-header .title-section {
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+}
+
+/* 통일된 제목 스타일 */
+.unified-tab-header .tab-title {
+    margin: 0 0 8px 0 !important;
+    font-size: 1.8rem !important;
+    font-weight: 700 !important;
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    line-height: 1.3 !important;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif !important;
+}
+
+/* 통일된 부제목 스타일 */
+.unified-tab-header .tab-subtitle {
+    margin: 0 !important;
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    line-height: 1.5 !important;
+    opacity: 0.9 !important;
+    font-family: 'Noto Sans KR', sans-serif !important;
+}
+
+/* 오른쪽 액션 섹션 */
+.unified-tab-header .action-section {
+    flex-shrink: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 15px !important;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .unified-tab-header {
+        padding: 20px 24px !important;
+        min-height: 100px !important;
+        max-height: 100px !important;
+        height: 100px !important;
+    }
+    
+    .unified-tab-header .header-content {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 15px !important;
+    }
+    
+    .unified-tab-header .tab-title {
+        font-size: 1.5rem !important;
+    }
+    
+    .unified-tab-header .tab-subtitle {
+        font-size: 0.9rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .unified-tab-header {
+        padding: 16px 20px !important;
+        min-height: 90px !important;
+        max-height: 90px !important;
+        height: 90px !important;
+    }
+    
+    .unified-tab-header .tab-title {
+        font-size: 1.3rem !important;
+    }
+    
+    .unified-tab-header .tab-subtitle {
+        font-size: 0.85rem !important;
+    }
+}
+
+/* 기존 헤더 클래스들 오버라이드 */
+.dashboard-header,
+.section-header-main,
+.analysis-header,
+.emotion-analysis-header,
+.worry-telescope-header,
+.worry-board-header,
+.counseling-header,
+.resource-share-header,
+.settings-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    padding: 24px 10px !important;
+    margin: 0 !important;
+    border-radius: 12px !important;
+    border: none !important;
+    box-shadow: none !important;
+    min-height: 120px !important;
+    max-height: 120px !important;
+    height: 120px !important;
+}
+
+/* 모든 헤더 제목 글꼴 통일 */
+.dashboard-header h2,
+.section-header-main h2,
+.analysis-header h2,
+.emotion-analysis-header h2,
+.worry-telescope-header h2,
+.worry-board-header h2,
+.counseling-header h2,
+.resource-share-header h2,
+.settings-header h2,
+.dashboard-header .header-text h2,
+.section-header-main .header-text h2,
+.analysis-header .header-text h2,
+.emotion-analysis-header .header-text h2,
+.worry-telescope-header .header-text h2,
+.worry-board-header .header-text h2,
+.counseling-header .header-text h2,
+.resource-share-header .header-text h2,
+.settings-header .header-text h2 {
+    font-family: 'Noto Sans KR', sans-serif !important;
+    font-size: 1.8rem !important;
+    font-weight: 700 !important;
+    color: white !important;
+    margin: 0 0 8px 0 !important;
+    line-height: 1.3 !important;
+}
+
+/* 모든 헤더 부제목 글꼴 통일 */
+.dashboard-header p,
+.section-header-main p,
+.analysis-header p,
+.emotion-analysis-header p,
+.worry-telescope-header p,
+.worry-board-header p,
+.counseling-header p,
+.resource-share-header p,
+.settings-header p,
+.dashboard-header .header-text p,
+.section-header-main .header-text p,
+.analysis-header .header-text p,
+.emotion-analysis-header .header-text p,
+.worry-telescope-header .header-text p,
+.worry-board-header .header-text p,
+.counseling-header .header-text p,
+.resource-share-header .header-text p,
+.settings-header .header-text p {
+    font-family: 'Noto Sans KR', sans-serif !important;
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    margin: 0 !important;
+    line-height: 1.5 !important;
+    opacity: 0.9 !important;
+}
+
+/* 특정 탭별 아이콘 색상 통일 */
+.unified-tab-header i,
+.unified-tab-header .bx {
+    color: white !important;
+}
+
+/* 헤더 내 버튼 스타일 통일 */
+.unified-tab-header .btn,
+.unified-tab-header button,
+.dashboard-header.teacher-header-unified .btn,
+.dashboard-header.teacher-header-unified button,
+.analysis-header.teacher-header-unified .btn,
+.analysis-header.teacher-header-unified button {
+    background: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    padding: 8px 16px !important;
+    border-radius: 6px !important;
+    font-size: 0.9rem !important;
+    font-weight: 500 !important;
+    transition: all 0.3s ease !important;
+}
+
+.unified-tab-header .btn:hover,
+.unified-tab-header button:hover,
+.dashboard-header.teacher-header-unified .btn:hover,
+.dashboard-header.teacher-header-unified button:hover,
+.analysis-header.teacher-header-unified .btn:hover,
+.analysis-header.teacher-header-unified button:hover {
+    background: rgba(255, 255, 255, 0.3) !important;
+    border-color: rgba(255, 255, 255, 0.5) !important;
+    transform: translateY(-1px) !important;
+}

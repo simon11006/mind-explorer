@@ -1,0 +1,166 @@
+/* 
+ * 헤더 콘텐츠 강제 이동 CSS
+ * 모든 캐시와 우선순위 문제를 무시하고 강제 적용
+ */
+
+/* 최강 우선순위 - 헤더 콘텐츠 안쪽 이동 */
+html body div.teacher-header-unified div.header-content,
+html body .teacher-header-unified .header-content,
+html body .dashboard-header.teacher-header-unified .header-content,
+html body .analysis-header.teacher-header-unified .header-content,
+html body .counseling-header.teacher-header-unified .header-content,
+html body .worry-board-header.teacher-header-unified .header-content,
+html body .resource-share-header.teacher-header-unified .header-content {
+    padding: 0 12px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* 모든 탭의 오른쪽 콘텐츠를 상담관리 탭처럼 왼쪽으로 이동 */
+html body .teacher-header-unified .date-navigation,
+html body .teacher-header-unified .header-stats,
+html body .teacher-header-unified .month-selector {
+    margin-left: -30px !important;
+    padding-left: 30px !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* 검사결과 탭의 조회기간 선택기를 더 왼쪽으로 이동 */
+html body .teacher-header-unified .quarter-selector {
+    margin-left: -50px !important; /* -30px에서 -50px로 변경 (20px 더 왼쪽) */
+    padding-left: 50px !important; /* 30px에서 50px로 변경 */
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* 헤더 액션은 별도로 처리 (이미 -100px로 설정됨) */
+html body .teacher-header-unified .header-actions {
+    margin-left: -100px !important;
+    padding-left: 100px !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* 설정 탭의 계정 탈퇴 버튼을 더 오른쪽으로 이동 */
+html body .analysis-header .header-actions {
+    margin-left: -120px !important; /* -100px에서 -120px로 변경 (20px 더 왼쪽으로 이동하여 상대적으로 오른쪽 효과) */
+    padding-left: 120px !important; /* 100px에서 120px로 변경 */
+    margin-right: -20px !important; /* 오른쪽 마진 추가로 더 오른쪽으로 */
+    padding-right: 20px !important;
+}
+
+/* 오른쪽 마지막 버튼들 */
+html body .teacher-header-unified .date-nav-btn:last-child,
+html body .teacher-header-unified .header-actions .btn:last-child,
+html body .teacher-header-unified .header-stats .stat-item:last-child {
+    margin-right: 0 !important;
+    padding-right: 8px !important;
+}
+
+/* 왼쪽 콘텐츠 확실히 적용 - 더 왼쪽으로 이동 */
+html body .teacher-header-unified .title-section,
+html body .teacher-header-unified .header-text {
+    margin-left: -10px !important;
+    padding-left: 10px !important;
+}
+
+/* 브라우저별 호환성 */
+html body div[class*="teacher-header-unified"] .header-content {
+    padding: 0 12px !important;
+}
+
+/* 극단적 오른쪽 이동 - 모든 우측 요소들 */
+html body .teacher-header-unified .header-content > *:last-child {
+    margin-right: -30px !important;
+    padding-right: 30px !important;
+}
+
+
+/* 상담 관리 탭 통계 카드들 왼쪽으로 이동 */
+html body .counseling-header.teacher-header-unified .header-stats {
+    margin-left: -30px !important;
+    padding-left: 30px !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* 모든 탭의 날짜 선택기를 왼쪽으로 조금 이동 */
+html body div[class*="teacher-header-unified"] .date-navigation {
+    margin-left: auto !important;
+    padding-left: 0 !important;
+    margin-right: auto !important;
+    padding-right: 20px !important; /* 오른쪽 패딩 추가로 왼쪽으로 이동 효과 */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    position: relative !important;
+}
+
+/* 날짜 네비게이션 내부 요소들 가운데 정렬 강화 */
+html body .date-navigation .date-nav-btn,
+html body .date-navigation .date-display {
+    flex-shrink: 0 !important;
+}
+
+/* 오늘 마음 날씨 탭 날짜 네비게이션 특별 처리 - 왼쪽으로 이동 */
+html body .today-dashboard .date-navigation {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 auto !important;
+    width: auto !important;
+    gap: 0px !important; /* 간격 제거 */
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    border-radius: 35px !important;
+    padding: 6px 12px !important; /* 8px 16px에서 6px 12px로 축소 */
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    position: relative !important;
+    margin-right: 20px !important; /* 오른쪽 마진 추가로 왼쪽으로 이동 */
+}
+
+/* 날짜 네비게이션 버튼 강제 스타일 적용 - 컴팩트한 크기 */
+html body .today-dashboard .date-nav-btn {
+    background: rgba(255, 255, 255, 0.9) !important;
+    border: none !important;
+    border-radius: 10px !important; /* 12px에서 10px로 축소 */
+    width: 32px !important; /* 36px에서 32px로 축소 */
+    height: 32px !important; /* 36px에서 32px로 축소 */
+    color: #667eea !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    margin: 0 3px !important; /* 4px에서 3px로 축소 */
+}
+
+/* 날짜 표시 강제 스타일 적용 - 컴팩트한 크기 */
+html body .today-dashboard .date-display {
+    font-weight: 600 !important;
+    color: white !important;
+    padding: 6px 14px !important; /* 8px 20px에서 6px 14px로 축소 */
+    border-radius: 20px !important; /* 25px에서 20px로 축소 */
+    min-width: 130px !important; /* 160px에서 130px로 축소 */
+    font-size: 0.9rem !important; /* 0.95rem에서 0.9rem로 축소 */
+    background-color: transparent !important;
+    margin: 0 6px !important; /* 8px에서 6px로 축소 */
+}
+
+/* 인라인 스타일과 동일한 우선순위 */
+.teacher-header-unified .header-content[style] {
+    padding: 0 12px !important;
+}
+
+.teacher-header-unified .date-navigation[style] {
+    margin-right: -12px !important;
+}
+
+/* 최후의 수단 - 모든 가능한 조합 */
+[class*="header"][class*="teacher-header-unified"] .header-content,
+[class*="teacher-header-unified"][class*="header"] .header-content {
+    padding: 0 12px !important;
+}
+
+[class*="header"][class*="teacher-header-unified"] .date-navigation,
+[class*="teacher-header-unified"][class*="header"] .date-navigation {
+    margin-right: -12px !important;
+}

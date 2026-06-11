@@ -1,0 +1,2072 @@
+/* 마음탐험대 - 교우관계지도 모듈 전용 스타일시트 */
+/* 파일: css/18-relationship-module.css */
+
+/* ========== 공통 스타일 ========== */
+#relationship-module {
+    min-height: 100vh;
+    color: #333;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+.relationship-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4px 20px 20px 20px;
+}
+
+/* ========== 안내 화면 (성격돋보기와 100% 동일한 하얀 배경 스타일) ========== */
+#relationship-intro {
+    text-align: center;
+    padding: 40px 20px;
+    color: #333;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+#relationship-intro .character-circle {
+    width: 120px;
+    height: 120px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 30px;
+    font-size: 60px;
+    animation: bounce 2s infinite;
+}
+
+#relationship-intro h2 {
+    font-size: 2rem;
+    margin-bottom: 15px;
+    color: #333;
+    font-weight: 700;
+}
+
+#relationship-intro p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+    opacity: 0.8;
+    line-height: 1.6;
+    color: #555;
+}
+
+/* example-box 스타일 (성격돋보기와 동일한 하얀 배경) */
+#relationship-intro .example-box {
+    background: rgba(102, 126, 234, 0.05);
+    border-radius: 15px;
+    padding: 25px;
+    margin: 30px 0;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+}
+
+#relationship-intro .example-box h3 {
+    font-size: 1.3rem;
+    margin-bottom: 15px;
+    font-weight: 600;
+    color: #667eea;
+}
+
+#relationship-intro .example-box p {
+    font-size: 1rem;
+    margin-bottom: 12px;
+    opacity: 0.8;
+    color: #555;
+}
+
+/* 교우관계지도 전용 카테고리 카드 스타일 - 성격돋보기보다 크게 표시 */
+#relationship-intro .personality-option-btn {
+    background: #ffffff;
+    border: 2px solid #e9ecef;
+    border-radius: 15px;
+    padding: 24px 16px !important;
+    font-size: 1rem !important;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+    min-height: 90px !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    flex: 1;
+    min-width: 0;
+}
+
+#relationship-intro .personality-option-btn .option-emoji {
+    font-size: 2.2rem;
+    line-height: 1;
+    margin-top: 8px;
+}
+
+#relationship-intro .personality-option-btn .option-text {
+    font-size: 1.1rem !important;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+#relationship-intro .personality-option-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    border-color: #bcd3ff;
+}
+
+/* 모바일에서도 카드 크기 유지 */
+@media (max-width: 768px) {
+    #relationship-intro .personality-option-btn {
+        padding: 20px 12px !important;
+        min-height: 80px !important;
+        font-size: 0.95rem !important;
+    }
+    
+    #relationship-intro .personality-option-btn .option-text {
+        font-size: 1rem !important;
+    }
+    
+    #relationship-intro .personality-option-btn .option-emoji {
+        font-size: 2rem;
+    }
+}
+
+/* 버튼 스타일 (성격돋보기와 동일한 민트색) */
+#relationship-intro .btn {
+    font-size: 1.1rem;
+    padding: 15px 30px;
+    background: linear-gradient(135deg, #4ECDC4, #44A08D);
+    border: none;
+    border-radius: 25px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+}
+
+#relationship-intro .btn:hover {
+    background: linear-gradient(135deg, #45B7AA, #3E8E7E);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+}
+
+/* ========== 진행률 표시 ========== */
+.relationship-progress-container {
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+.relationship-progress-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(102, 126, 234, 0.2);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.relationship-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #45a049);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+    width: 0%;
+}
+
+.relationship-progress-text {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #333;
+}
+
+.relationship-progress-label {
+    color: #667eea;
+}
+
+.relationship-progress-percent {
+    font-weight: 600;
+    color: #4CAF50;
+}
+
+/* ========== 네비게이션 버튼 ========== */
+.relationship-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 30px;
+    padding: 20px 0;
+}
+
+.relationship-nav-btn {
+    padding: 12px 24px !important;
+    border: 2px solid #ddd !important;
+    border-radius: 8px !important;
+    background: #f8f9fa !important;
+    color: #333 !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+}
+
+.relationship-nav-btn.primary {
+    background: linear-gradient(135deg, #4CAF50, #45a049) !important;
+    color: white !important;
+    border-color: #4CAF50 !important;
+}
+
+.relationship-nav-btn.secondary {
+    background: #6c757d !important;
+    color: white !important;
+    border-color: #6c757d !important;
+}
+
+.relationship-nav-btn.prev {
+    background: linear-gradient(135deg, #28a745, #20c997) !important;
+    color: white !important;
+    border-color: #28a745 !important;
+}
+
+.relationship-nav-btn.prev:hover:not(:disabled) {
+    background: linear-gradient(135deg, #218838, #1ea085) !important;
+}
+
+.relationship-nav-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+.relationship-nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    pointer-events: none;
+}
+
+/* ========== 문항 화면 ========== */
+.relationship-question-header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.relationship-question-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.1;
+    color: #333;
+}
+
+.relationship-question-description {
+    font-size: 0.95rem;
+    margin: 0;
+    opacity: 0.9;
+    color: #555;
+    line-height: 1.1;
+}
+
+.relationship-question-instruction {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    font-style: italic;
+    color: #666;
+    line-height: 1.1;
+    margin: 0;
+}
+
+/* ========== 친구 선택 카드 ========== */
+.friends-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.friend-card {
+    background: rgba(102, 126, 234, 0.1);
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 15px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    min-height: 65px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.friend-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    border-color: rgba(102, 126, 234, 0.4);
+}
+
+.friend-card.selected {
+    background: rgba(76, 175, 80, 0.3);
+    border-color: #4CAF50;
+    box-shadow: 0 0 20px rgba(76, 175, 80, 0.4);
+}
+
+.friend-number {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 3px;
+    color: #667eea;
+}
+
+.friend-name {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    margin-bottom: 5px;
+    color: #333;
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+.friend-check-icon {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-size: 1.2rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.friend-card.selected .friend-check-icon {
+    opacity: 1;
+}
+
+/* ========== "없음" 옵션 버튼 ========== */
+.none-option-container {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.none-option-btn {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    padding: 15px 30px;
+    font-size: 1rem;
+    color: #6c757d;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.none-option-btn:hover {
+    border-color: #adb5bd;
+    background: #e9ecef;
+    transform: translateY(-2px);
+}
+
+.none-option-btn.selected {
+    background: #dc3545;
+    border-color: #dc3545;
+    color: white;
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+}
+
+.none-option-btn.selected:hover {
+    background: #c82333;
+    border-color: #bd2130;
+}
+
+/* ========== 선택 상태 표시 ========== */
+.selection-status {
+    text-align: center;
+    margin: 20px 0;
+    padding: 15px;
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 10px;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.selection-count {
+    font-weight: 700;
+    color: #4CAF50;
+    font-size: 1.3rem;
+}
+
+/* ========== 네비게이션 버튼 ========== */
+.relationship-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 40px;
+    gap: 15px;
+}
+
+.relationship-nav-btn {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 120px;
+}
+
+.relationship-nav-btn.primary {
+    background: linear-gradient(45deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.relationship-nav-btn.secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.relationship-nav-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.relationship-nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    pointer-events: none;
+}
+
+/* ========== 완료 화면 ========== */
+.relationship-complete {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.complete-icon {
+    font-size: 5rem;
+    margin-bottom: 30px;
+    animation: bounce 1s ease-in-out;
+}
+
+.relationship-complete h2 {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+.relationship-complete p {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    opacity: 0.9;
+    line-height: 1.6;
+}
+
+/* 참여 현황 스타일 */
+.participation-status {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 25px;
+    margin: 25px 0;
+    border: 2px solid #e9ecef;
+}
+
+.participation-status p {
+    margin-bottom: 15px;
+    color: #495057;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 20px;
+    background-color: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 15px 0;
+    position: relative;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50, #8BC34A);
+    border-radius: 10px;
+    transition: width 0.8s ease-in-out;
+    position: relative;
+}
+
+/* 🔧 수정: 완료된 진행바는 애니메이션 제거 */
+.progress-fill.completed {
+    transition: none !important;
+    animation: none !important;
+}
+
+.progress-fill.completed::after {
+    display: none !important;
+}
+
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shine 1.5s ease-in-out forwards;
+    animation-delay: 0.5s;
+}
+
+.progress-text {
+    font-weight: 600;
+    color: #28a745;
+    font-size: 1.1rem;
+}
+
+/* 완료 화면 액션 버튼 */
+.complete-actions {
+    margin-top: 25px;
+    text-align: center;
+}
+
+.complete-actions .btn {
+    margin: 5px;
+    padding: 12px 24px;
+    font-size: 1rem;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.complete-actions .btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.complete-actions .btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+/* 완료 화면 버튼 행 (두 버튼을 같은 줄에 배치) */
+.complete-button-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-top: 30px;
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.complete-button-row .btn {
+    flex: 1;
+    padding: 12px 20px;
+    font-size: 1rem;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    text-align: center;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.complete-button-row .btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.complete-button-row .btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.complete-button-row .btn-primary {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.complete-button-row .btn-primary:hover {
+    background: linear-gradient(135deg, #45a049, #3d8b40);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+}
+
+@keyframes shine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* ========== 결과 화면 ========== */
+.relationship-result-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+    border: none;
+    font-family: 'Noto Sans KR', sans-serif;
+    padding: 0;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+/* ========== 헤더 스타일 (첨부파일과 동일한 녹색 디자인) ========== */
+.relationship-result-container .sct-title-container {
+    background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%) !important;
+    padding: 20px !important;
+    border-radius: 15px !important;
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+    margin-bottom: 20px !important;
+    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.2) !important;
+    position: relative !important;
+    max-width: 1200px !important;
+}
+
+.relationship-result-container .sct-title-icon {
+    font-size: 2rem !important;
+    flex-shrink: 0 !important;
+    color: white !important;
+    margin-bottom: 0 !important;
+    margin-right: 15px !important;
+}
+
+.relationship-result-container .sct-title-content {
+    flex: 1 !important;
+    text-align: left !important;
+    min-width: 0 !important;
+    margin-left: 15px !important;
+    margin-right: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 15px !important;
+    flex-wrap: wrap !important;
+}
+
+/* 🔥 최고 우선순위 - 교우관계지도 제목 스타일 (한 줄 배치) */
+.relationship-result-container .sct-title-content h2,
+.relationship-result-container .sct-title-content h2 *,
+div.relationship-result-container div.sct-title-content h2,
+div.relationship-result-container div.sct-title-content h2 *,
+.explorer-result.relationship-result-container .sct-title-content h2,
+.explorer-result.relationship-result-container .sct-title-content h2 * {
+    font-size: 1.4rem !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    color: white !important;
+    text-shadow: none !important;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    white-space: nowrap !important;
+}
+
+/* 🔥 최고 우선순위 - 교우관계지도 날짜 스타일 (한 줄 배치) */
+.relationship-result-container .sct-title-date,
+.relationship-result-container .sct-title-date *,
+div.relationship-result-container div.sct-title-date,
+div.relationship-result-container div.sct-title-date *,
+.explorer-result.relationship-result-container .sct-title-date,
+.explorer-result.relationship-result-container .sct-title-date * {
+    font-size: 0.9rem !important;
+    opacity: 0.9 !important;
+    margin: 0 !important;
+    background: rgba(255,255,255,0.2) !important;
+    padding: 8px 16px !important;
+    border-radius: 20px !important;
+    display: inline-block !important;
+    font-weight: 600 !important;
+    color: white !important;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    white-space: nowrap !important;
+}
+
+.relationship-result-container .sct-reanalyze-container {
+    display: flex !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+}
+
+/* 🔥 최고 우선순위 - 교우관계지도 재분석 버튼 스타일 */
+.relationship-result-container .reanalyze-btn,
+.relationship-result-container .reanalyze-btn *,
+div.relationship-result-container button.reanalyze-btn,
+div.relationship-result-container button.reanalyze-btn *,
+.explorer-result.relationship-result-container .reanalyze-btn,
+.explorer-result.relationship-result-container .reanalyze-btn * {
+    background: rgba(255,255,255,0.2) !important;
+    border: 1px solid rgba(255,255,255,0.4) !important;
+    color: white !important;
+    padding: 8px 16px !important;
+    border-radius: 20px !important;
+    font-size: 0.85rem !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-weight: 900 !important; /* 최대한 굵게 */
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.relationship-result-container .reanalyze-btn:hover {
+    background: rgba(255,255,255,0.3) !important;
+    border-color: rgba(255,255,255,0.6) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+}
+
+.relationship-result-container .reanalyze-btn i {
+    font-size: 0.9rem !important;
+}
+
+/* ========== 관계 스타일 발견 섹션 (컨테이너 외곽선 스타일) ========== */
+.relationship-style-section {
+    background: #F8F9FA;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 0 auto 15px auto;
+    border: 2px solid #E8EAED;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    position: relative;
+    max-width: 1200px;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+}
+
+.character-diagnosis {
+    text-align: left;
+}
+
+/* 섹션 제목 스타일 (첨부파일과 동일) */
+.relationship-style-section .section-title {
+    text-align: left;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #5a67d8;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-left: 0;
+}
+
+/* 메인 스타일 카드 (연한 초록색 디자인) */
+.character-header {
+    background: linear-gradient(135deg, #E8F5E8 0%, #C8E6C9 100%);
+    border-radius: 20px;
+    padding: 25px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.15);
+    border: 1px solid rgba(76, 175, 80, 0.2);
+}
+
+.character-icon {
+    font-size: 3rem;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    width: 65px;
+    height: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.character-info {
+    flex: 1;
+}
+
+.character-type {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #2E7D32;
+    margin-bottom: 8px;
+}
+
+.character-description {
+    font-size: 1rem;
+    color: #555;
+    line-height: 1.6;
+    margin-bottom: 0;
+    font-style: normal;
+    font-weight: 500;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.character-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 0;
+}
+
+/* 특별한 능력과 활동 섹션 (첨부파일과 동일한 연한 회색 카드 스타일) */
+.abilities-section,
+.activities-section {
+    background: #F1F3F4;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: left;
+    border: 1px solid #E8EAED;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+}
+
+.abilities-section h5,
+.activities-section h5 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #495057;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.ability-list,
+.activity-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+}
+
+.ability-list li,
+.activity-list li {
+    background: #FFFFFF;
+    margin-bottom: 8px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #555;
+    border: 1px solid #E8EAED;
+    transition: all 0.2s ease;
+    position: relative;
+    padding-left: 25px;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.ability-list li::before {
+    content: "•";
+    color: #5a67d8;
+    font-weight: bold;
+    position: absolute;
+    left: 10px;
+    top: 12px;
+    font-size: 1.2rem;
+}
+
+.activity-list li::before {
+    content: "•";
+    color: #5a67d8;
+    font-weight: bold;
+    position: absolute;
+    left: 10px;
+    top: 12px;
+    font-size: 1.2rem;
+}
+
+.ability-list li:hover,
+.activity-list li:hover {
+    background: #F1F3F4;
+    border-color: #DEE2E6;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+/* ========== 맞춤형 친구 사귀기 팁 섹션 ========== */
+.friendship-tips-section {
+    background: #F8F9FA;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 0 auto 15px auto;
+    border: 2px solid #E8EAED;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    max-width: 1200px;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.6;
+}
+
+.personalized-advice {
+    text-align: left;
+}
+
+.advice-header {
+    margin-bottom: 25px;
+}
+
+.advice-header h4 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #319795;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.style-summary {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(78, 205, 196, 0.1);
+}
+
+.style-summary h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d7d7d;
+    margin-bottom: 10px;
+}
+
+.style-summary p {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #4a5568;
+    margin: 0;
+}
+
+.practice-methods,
+.growth-suggestions {
+    margin-bottom: 15px;
+    background: #FFFFFF;
+    border-radius: 15px;
+    padding: 15px;
+    border: 1px solid #E8EAED;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.practice-methods h5,
+.growth-suggestions h5 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d7d7d;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+
+.practice-list,
+.growth-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.practice-list li,
+.growth-list li {
+    background: transparent;
+    margin-bottom: 4px;
+    padding: 4px 0;
+    border-radius: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+    color: #4a5568;
+    border: none;
+    position: relative;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: flex-start;
+}
+
+.practice-list li:hover,
+.growth-list li:hover {
+    background: transparent;
+    transform: none;
+}
+
+.practice-list li::before {
+    content: "☀️";
+    margin-right: 8px;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.growth-list li::before {
+    content: "☀️";
+    margin-right: 8px;
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.relationship-result-container .relationship-goal {
+    background: #F8F9FA !important;
+    border-radius: 20px !important;
+    padding: 20px !important;
+    text-align: center;
+    border: 2px solid #E8EAED !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+    margin: 0 auto 15px auto !important;
+    max-width: 1200px !important;
+}
+
+.relationship-result-container .relationship-goal h5 {
+    font-size: 1.2rem !important;
+    font-weight: 600 !important;
+    color: #2d7d7d !important;
+    margin-bottom: 15px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    text-align: left !important;
+}
+
+.relationship-result-container .goal-box {
+    background: #FFFFFF !important;
+    border-radius: 15px !important;
+    padding: 20px !important;
+    border: 1px solid #E8EAED !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+}
+
+.relationship-result-container .goal-box p {
+    font-size: 1.1rem !important;
+    font-weight: 500 !important;
+    color: #4a5568 !important;
+    line-height: 1.6 !important;
+    margin: 0 !important;
+}
+
+/* ========== 너만의 관계 목표 독립 섹션 ========== */
+.relationship-goal-section {
+    background: #F8F9FA;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 0 auto 15px auto;
+    border: 2px solid #E8EAED;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    max-width: 1200px;
+    text-align: center;
+}
+
+.relationship-goal-section .goal-content {
+    text-align: center;
+}
+
+.relationship-goal-section .goal-box {
+    background: #FFFFFF;
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid #E8EAED;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+.relationship-goal-section .goal-box p {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #4a5568;
+    line-height: 1.6;
+    margin: 0;
+    text-align: center;
+}
+
+/* ========== 너를 위한 응원 메시지 섹션 ========== */
+.encouragement-section {
+    background: #F8F9FA;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 0 auto 15px auto;
+    border: 2px solid #E8EAED;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    max-width: 1200px;
+    text-align: center;
+}
+
+.encouragement-section .encouragement-content {
+    text-align: center;
+}
+
+.encouragement-section .message-box {
+    background: #FFFFFF;
+    border-radius: 15px;
+    padding: 25px;
+    border: 1px solid #E8EAED;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    margin: 0 auto;
+    max-width: 100%;
+}
+
+.encouragement-section .message-box p {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #4a5568;
+    line-height: 1.6;
+    margin: 0;
+    text-align: center;
+}
+
+/* ========== 성격돋보기 추천 섹션 컨테이너 ========== */
+.personality-prompt-section {
+    background: #F8F9FA;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 0 auto 15px auto;
+    border: 2px solid #E8EAED;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    max-width: 1200px;
+}
+
+.personality-prompt-section h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #2d7d7d;
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.prompt-content {
+    text-align: center;
+}
+
+.prompt-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.prompt-content p {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #4a5568;
+    margin-bottom: 12px;
+}
+
+.prompt-content .btn {
+    margin-top: 15px;
+}
+
+/* ========== 관계 성장 스토리 섹션 ========== */
+.growth-story-section {
+    background: #F8F9FA;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 0 auto 15px auto;
+    border: 2px solid #E8EAED;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    max-width: 1200px;
+}
+
+.story-content {
+    text-align: left;
+}
+
+.growth-story {
+    margin-bottom: 25px;
+}
+
+.growth-story h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d7d7d;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+}
+
+.story-text {
+    background: linear-gradient(135deg, rgba(173, 216, 230, 0.15), rgba(221, 160, 221, 0.12));
+    border-radius: 12px;
+    padding: 22px;
+    border: 1px solid rgba(173, 216, 230, 0.3);
+}
+
+.story-text p {
+    font-size: 1.0rem;
+    line-height: 1.6;
+    color: #4a5568;
+    margin: 0;
+}
+
+.encouragement-message h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d7d7d;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    justify-content: flex-start;
+}
+
+.message-box {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.08), rgba(255, 152, 0, 0.08));
+    border-radius: 12px;
+    padding: 22px;
+    border: 1px solid rgba(255, 193, 7, 0.2);
+    text-align: justify;
+}
+
+.message-box p {
+    font-size: 1.0rem;
+    line-height: 1.6;
+    color: #4a5568;
+    margin: 0;
+    font-weight: 500;
+    text-align: justify;
+}
+
+/* ========== 반응형 디자인 ========== */
+@media (max-width: 768px) {
+    .character-details {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .character-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+    
+    .character-icon {
+        font-size: 2.5rem;
+        width: 55px;
+        height: 55px;
+    }
+    
+    .character-type {
+        font-size: 1.1rem;
+    }
+    
+    .character-description {
+        font-size: 0.9rem;
+    }
+    
+    .abilities-section,
+    .activities-section {
+        padding: 20px;
+    }
+    
+    .relationship-style-section {
+        padding: 20px;
+        margin: 0 auto 15px auto;
+        max-width: 1200px;
+    }
+    
+    .friendship-tips-section,
+    .growth-story-section {
+        padding: 20px;
+        margin: 0 auto 15px auto;
+        border-radius: 20px;
+        max-width: 1200px;
+    }
+    
+    .relationship-goal-section {
+        padding: 20px;
+        margin: 0 auto 15px auto;
+        max-width: 1200px;
+    }
+    
+    .personality-prompt-section {
+        padding: 20px;
+        margin: 0 auto 15px auto;
+        max-width: 1200px;
+    }
+    
+    .character-header {
+        padding: 20px;
+    }
+    
+    .relationship-result-container .sct-title-container {
+        flex-direction: column !important;
+        padding: 20px !important;
+        text-align: center !important;
+        gap: 15px !important;
+        margin-bottom: 20px !important;
+    }
+    
+    .relationship-result-container .sct-title-content {
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 10px !important;
+        text-align: center !important;
+    }
+    
+    .relationship-result-container .sct-title-content h2 {
+        font-size: 1.1rem !important;
+        white-space: normal !important;
+        font-weight: 800 !important; /* 모바일에서도 굵게 */
+    }
+    
+    .relationship-result-container .sct-title-date {
+        font-size: 0.8rem !important;
+        padding: 6px 12px !important;
+    }
+    
+    .relationship-result-container .sct-title-icon {
+        font-size: 2.5rem !important;
+    }
+    
+    .relationship-result-container .sct-title-content h2 {
+        font-size: 1.5rem !important;
+        font-weight: 700 !important;
+    }
+    
+    .relationship-result-container .sct-title-date {
+        font-size: 0.8rem !important;
+        font-weight: 700 !important; /* 모바일에서도 굵게 */
+    }
+    
+    .relationship-result-container .reanalyze-btn {
+        padding: 6px 12px !important;
+        font-size: 0.8rem !important;
+    }
+}
+
+/* ========== 공통 섹션 제목 스타일 ========== */
+.section-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.title-icon {
+    font-size: 1.5rem;
+}
+
+.mission-number {
+    background: #4CAF50;
+    color: white;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.mission-text {
+    flex: 1;
+    line-height: 1.5;
+}
+
+/* 성장 조언 */
+.growth-tip {
+    background: rgba(255, 193, 7, 0.2);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-left: 4px solid #FFC107;
+}
+
+.growth-tip h4 {
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #FFC107;
+}
+
+.growth-tip p {
+    line-height: 1.6;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+/* 특별 메시지 */
+.special-message {
+    background: rgba(233, 30, 99, 0.2);
+    border-radius: 15px;
+    padding: 20px;
+    border-left: 4px solid #E91E63;
+}
+
+.special-message h4 {
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #E91E63;
+}
+
+.special-message p {
+    line-height: 1.6;
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+/* ========== 결과 액션 버튼 ========== */
+.result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+}
+
+.result-actions .btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.result-actions .btn-primary {
+    background: linear-gradient(45deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.result-actions .btn-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.result-actions .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* ========== 반응형 디자인 ========== */
+@media (max-width: 768px) {
+    .relationship-container {
+        padding: 3px 15px 15px 15px;
+    }
+    
+    #relationship-intro {
+        padding: 30px 15px;
+    }
+    
+    #relationship-intro h2 {
+        font-size: 1.7rem;
+    }
+    
+    #relationship-intro p {
+        font-size: 1.1rem;
+    }
+    
+    #relationship-intro .character-circle {
+        width: 100px;
+        height: 100px;
+        font-size: 50px;
+        margin: 0 auto 20px;
+    }
+    
+    #relationship-intro .example-box {
+        padding: 20px;
+        margin: 20px 0;
+    }
+    
+    #relationship-intro .example-box h3 {
+        font-size: 1.2rem;
+    }
+    
+    #relationship-intro .example-box p {
+        font-size: 0.95rem;
+    }
+    
+    #relationship-intro .btn {
+        padding: 12px 30px;
+        font-size: 1rem;
+    }
+    
+    .relationship-question-title {
+        font-size: 1.5rem;
+    }
+    
+    .friends-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 8px;
+        margin: 15px 0;
+    }
+    
+    .friend-card {
+        padding: 12px 8px;
+        min-height: 75px;
+    }
+    
+    .friend-number {
+        font-size: 1.3rem;
+    }
+    
+    .relationship-navigation {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .relationship-nav-btn {
+        width: 100%;
+        min-width: auto;
+    }
+    
+    .complete-button-row {
+        flex-direction: column;
+        gap: 15px;
+        max-width: 280px;
+    }
+    
+    .complete-button-row .btn {
+        width: 100%;
+        min-height: 44px;
+    }
+    
+    .result-actions {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .result-actions .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+}
+
+@media (max-width: 480px) {
+    #relationship-intro .character-circle {
+        width: 90px;
+        height: 90px;
+        font-size: 45px;
+    }
+    
+    #relationship-intro h2 {
+        font-size: 1.5rem;
+    }
+    
+    #relationship-intro p {
+        font-size: 1rem;
+    }
+    
+    .relationship-question-title {
+        font-size: 1.3rem;
+    }
+    
+    .friends-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 6px;
+        margin: 10px 0;
+    }
+    
+    .friend-card {
+        padding: 10px 6px;
+        min-height: 65px;
+    }
+    
+    .friend-number {
+        font-size: 1.1rem;
+    }
+    
+    .style-character {
+        font-size: 3rem;
+    }
+    
+    .relationship-style-section {
+        padding: 20px 15px;
+    }
+}
+
+/* ========== 애니메이션 ========== */
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.friend-card {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+.friend-card:nth-child(odd) {
+    animation-delay: 0.1s;
+}
+
+.friend-card:nth-child(even) {
+    animation-delay: 0.2s;
+}
+
+/* ========== 접근성 향상 ========== */
+.friend-card:focus {
+    outline: 3px solid #4CAF50;
+    outline-offset: 2px;
+}
+
+.relationship-nav-btn:focus {
+    outline: 3px solid rgba(255, 255, 255, 0.6);
+    outline-offset: 2px;
+}
+
+/* ========== 대시보드로 돌아가기 버튼 스타일 ========== */
+.btn-back-dashboard {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    border: none !important;
+    color: white !important;
+    padding: 15px 30px !important;
+    font-size: 1.1rem !important;
+    font-weight: 600 !important;
+    border-radius: 25px !important;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3) !important;
+    transition: all 0.3s ease !important;
+    min-width: 200px !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+    margin: 20px auto !important;
+    display: block !important;
+}
+
+.btn-back-dashboard:hover {
+    background: linear-gradient(135deg, #5a67d8 0%, #6b46c1 100%) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
+    color: white !important;
+}
+
+.btn-back-dashboard:active {
+    transform: translateY(0) !important;
+    box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3) !important;
+}
+
+@media (max-width: 768px) {
+    .btn-back-dashboard {
+        min-width: 250px !important;
+        padding: 12px 25px !important;
+        font-size: 1rem !important;
+    }
+}
+
+/* ========== SCT와 동일한 학생용 결과 보고서 스타일 ========== */
+
+/* 전체 결과 컨테이너 - 배경 제거됨 */
+
+/* 중복된 헤더 스타일 제거됨 - 위의 스타일을 사용 */
+
+/* 안내 섹션 */
+.relationship-result-container .map-guide {
+    background: white;
+    padding: 20px 30px;
+    margin: 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.relationship-result-container .map-guide p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #555;
+}
+
+/* 요약 섹션 */
+.relationship-result-container .explorer-summary {
+    background: white;
+    padding: 30px;
+    margin: 0;
+    border-bottom: 1px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.relationship-result-container .explorer-icon {
+    font-size: 4rem;
+    flex-shrink: 0;
+}
+
+.relationship-result-container .summary-content h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+    color: #333;
+}
+
+.relationship-result-container .summary-content p {
+    margin: 0;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: #555;
+}
+
+/* 섹션 공통 스타일 */
+.relationship-result-container .comprehensive-analysis-section {
+    background: white;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 30px;
+    margin: 0;
+}
+
+.relationship-result-container .comprehensive-analysis-section:last-of-type {
+    border-bottom: none;
+    border-radius: 0 0 15px 15px;
+}
+
+.relationship-result-container .section-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 20px 0;
+    text-align: center;
+    color: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.relationship-result-container .title-icon {
+    font-size: 1.5rem;
+}
+
+.relationship-result-container .analysis-content {
+    line-height: 1.6;
+}
+
+.relationship-result-container .analysis-content p {
+    margin: 0;
+    color: #555;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* 강점 그리드 */
+.relationship-result-container .strengths-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+}
+
+.relationship-result-container .strength-card {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 20px;
+    border: 2px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s ease;
+}
+
+.relationship-result-container .strength-card:hover {
+    border-color: #667eea;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+}
+
+.relationship-result-container .strength-number {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.relationship-result-container .strength-text {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #333;
+}
+
+/* 미션 리스트 */
+.relationship-result-container .missions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.relationship-result-container .mission-item {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 15px 20px;
+    border: 2px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    transition: all 0.3s ease;
+}
+
+.relationship-result-container .mission-item:hover {
+    border-color: #28a745;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 10px rgba(40, 167, 69, 0.1);
+}
+
+.relationship-result-container .mission-number {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.relationship-result-container .mission-text {
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #333;
+}
+
+/* 특별 메시지 */
+.relationship-result-container .special-message-content {
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+    border: 2px solid #ffeaa7;
+    border-radius: 15px;
+    padding: 25px;
+    text-align: center;
+}
+
+.relationship-result-container .special-message-content p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #856404;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .relationship-result-container .sct-title-container {
+        padding: 20px;
+    }
+    
+    .relationship-result-container .sct-title-content h2 {
+        font-size: 1.5rem;
+        font-weight: 800 !important; /* 더 굵게 */
+    }
+    
+    .relationship-result-container .sct-reanalyze-container {
+        position: static;
+        margin-top: 15px;
+    }
+    
+    .relationship-result-container .explorer-summary {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px;
+    }
+    
+    .relationship-result-container .explorer-icon {
+        font-size: 3rem;
+    }
+    
+    .relationship-result-container .comprehensive-analysis-section {
+        padding: 20px 15px;
+    }
+    
+    .relationship-result-container .strengths-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .relationship-result-container .strength-card {
+        padding: 15px;
+    }
+    
+    /* 모바일에서 최외곽 컨테이너 패딩 조정 */
+    .relationship-result-container {
+        padding: 0;
+        margin: 15px auto;
+        max-width: 100%;
+    }
+}
+
+/* =================================================================
+   🔥 최고 우선순위 강제 적용 - 11-sct-module.css 덮어쓰기
+   ================================================================= */
+
+/* 11-sct-module.css의 헤더 컨테이너 덮어쓰기 */
+.relationship-result-container .sct-title-container,
+div.relationship-result-container div.sct-title-container,
+.explorer-result.relationship-result-container .sct-title-container {
+    background: linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%) !important;
+    padding: 20px !important;
+    border-radius: 15px !important;
+    color: white !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+    margin-bottom: 20px !important;
+    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.2) !important;
+    position: relative !important;
+    max-width: 1200px !important;
+}
+
+/* 11-sct-module.css의 .sct-title-content 덮어쓰기 */
+.relationship-result-container .sct-title-container .sct-title-content,
+div.relationship-result-container div.sct-title-container div.sct-title-content,
+.explorer-result.relationship-result-container .sct-title-container .sct-title-content {
+    flex: 1 !important;
+    text-align: left !important;
+    min-width: 0 !important;
+    margin-left: 15px !important;
+    margin-right: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 15px !important;
+    flex-wrap: wrap !important;
+    order: 2 !important;
+    flex-grow: 1 !important;
+}
+
+/* 11-sct-module.css의 .sct-title-icon 덮어쓰기 */
+.relationship-result-container .sct-title-container .sct-title-icon,
+div.relationship-result-container div.sct-title-container div.sct-title-icon,
+.explorer-result.relationship-result-container .sct-title-container .sct-title-icon {
+    font-size: 2rem !important;
+    flex-shrink: 0 !important;
+    color: white !important;
+    margin-bottom: 0 !important;
+    margin-right: 15px !important;
+    order: 1 !important;
+}
+
+/* 제목 강제 스타일 (11-sct-module.css 덮어쓰기) */
+.relationship-result-container .sct-title-container .sct-title-content h2,
+.relationship-result-container .sct-title-container .sct-title-content h2 span,
+div.relationship-result-container div.sct-title-container div.sct-title-content h2,
+div.relationship-result-container div.sct-title-container div.sct-title-content h2 span,
+.explorer-result.relationship-result-container .sct-title-container .sct-title-content h2,
+.explorer-result.relationship-result-container .sct-title-container .sct-title-content h2 span {
+    font-size: 1.4rem !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+    color: white !important;
+    text-shadow: none !important;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    white-space: nowrap !important;
+}
+
+/* 날짜 강제 스타일 (11-sct-module.css 덮어쓰기) */
+.relationship-result-container .sct-title-container .sct-title-date,
+.relationship-result-container .sct-title-container .sct-title-date span,
+div.relationship-result-container div.sct-title-container div.sct-title-date,
+div.relationship-result-container div.sct-title-container div.sct-title-date span,
+.explorer-result.relationship-result-container .sct-title-container .sct-title-date,
+.explorer-result.relationship-result-container .sct-title-container .sct-title-date span {
+    font-size: 0.9rem !important;
+    opacity: 0.9 !important;
+    margin: 0 !important;
+    background: rgba(255,255,255,0.2) !important;
+    padding: 8px 16px !important;
+    border-radius: 20px !important;
+    display: inline-block !important;
+    font-weight: 600 !important;
+    color: white !important;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    white-space: nowrap !important;
+}
+
+/* 🔥 교우관계지도 헤더 제목 하얀색 강제 적용 */
+.relationship-result-header-new .header-content h2,
+.relationship-result-header-new h2,
+div.relationship-result-header-new div.header-content h2,
+.relationship-result-header-new .header-content h2 *,
+.relationship-result-header-new .header-content h2 span {
+    color: white !important;
+    font-weight: 700 !important;
+    text-shadow: none !important;
+}
+
+/* 🔥 교우관계지도 헤더 검사일 하얀색 강제 적용 */
+.relationship-result-header-new .header-content .result-date,
+.relationship-result-header-new .result-date,
+div.relationship-result-header-new div.header-content div.result-date,
+.relationship-result-header-new .result-date *,
+.relationship-result-header-new .result-date span {
+    color: white !important;
+}
+
+/* 🔥 교우관계지도 섹션 제목들 볼드 강제 적용 */
+.relationship-result-container .section-title,
+.relationship-result-container .section-title strong,
+.relationship-result-container .section-title span,
+div.relationship-result-container .section-title,
+div.relationship-result-container .section-title strong,
+div.relationship-result-container .section-title span,
+.explorer-result.relationship-result-container .section-title,
+.explorer-result.relationship-result-container .section-title strong,
+.explorer-result.relationship-result-container .section-title span {
+    font-weight: 700 !important;
+    font-weight: bold !important;
+}
+
+/* 재분석 버튼 강제 스타일 */
+.relationship-result-container .reanalyze-btn,
+.relationship-result-container .reanalyze-btn span,
+.relationship-result-container .reanalyze-btn i,
+div.relationship-result-container button.reanalyze-btn,
+div.relationship-result-container button.reanalyze-btn span,
+div.relationship-result-container button.reanalyze-btn i,
+.explorer-result.relationship-result-container .reanalyze-btn,
+.explorer-result.relationship-result-container .reanalyze-btn span,
+.explorer-result.relationship-result-container .reanalyze-btn i {
+    font-weight: 900 !important;
+    color: white !important;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}

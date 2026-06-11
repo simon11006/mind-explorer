@@ -1,0 +1,3187 @@
+/* css/14-admin-dashboard.css */
+/* 관리자 대시보드 전용 스타일 */
+
+/* ============================================
+   관리자 전용 CSS 변수
+============================================ */
+:root {
+  /* 관리자 전용 색상 체계 */
+  --admin-primary: #2563eb;
+  --admin-primary-dark: #1d4ed8;
+  --admin-primary-light: #3b82f6;
+  --admin-secondary: #64748b;
+  --admin-accent: #06b6d4;
+  
+  /* 관리자 배경색 */
+  --admin-bg-primary: #f8fafc;
+  --admin-bg-secondary: #ffffff;
+  --admin-bg-card: #ffffff;
+  --admin-bg-hover: #f1f5f9;
+  
+  /* 관리자 테두리 색상 */
+  --admin-border: #e2e8f0;
+  --admin-border-light: #f1f5f9;
+  --admin-border-dark: #cbd5e1;
+  
+  /* 관리자 텍스트 색상 */
+  --admin-text-primary: #1e293b;
+  --admin-text-secondary: #64748b;
+  --admin-text-muted: #94a3b8;
+  
+  /* 상태 색상 */
+  --admin-success: #10b981;
+  --admin-warning: #f59e0b;
+  --admin-error: #ef4444;
+  --admin-info: #06b6d4;
+  
+  /* 그림자 */
+  --admin-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --admin-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --admin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --admin-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+/* ============================================
+   관리자 모드 전용 스타일
+============================================ */
+
+/* 관리자 모드일 때 전체 컨테이너 */
+.admin-mode {
+  background: var(--admin-bg-primary);
+  min-height: 100vh;
+}
+
+.admin-mode .teacher-dashboard {
+  background: var(--admin-bg-primary);
+}
+
+/* ============================================
+   상단 컨트롤 패널
+============================================ */
+.admin-control-panel {
+  background: var(--admin-bg-secondary);
+  border-bottom: 2px solid var(--admin-border);
+  padding: 1rem 2rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--admin-shadow-sm);
+}
+
+.control-panel-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.admin-title {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-title h2 {
+  color: var(--admin-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.admin-badge {
+  background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.control-selectors {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.selector-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.selector-group label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--admin-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.selector-group select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  background: var(--admin-bg-secondary);
+  color: var(--admin-text-primary);
+  font-size: 0.875rem;
+  min-width: 120px;
+  transition: all 0.2s ease;
+}
+
+.selector-group select:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* ============================================
+   교사 관리 컨테이너 - 학생 관리와 통일된 스타일
+============================================ */
+.teacher-management-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  /* 탭의 패딩(20px)과 맞추기 위해 패딩 제거 */
+  padding: 0;
+}
+
+/* 교사 관리 및 학교/학급 관리 탭의 메인 콘텐츠 여백 추가 */
+.teacher-management-container .tab-main-content,
+.school-management-container .tab-main-content {
+  padding: 0 20px; /* 다시 20px로 복원하여 헤더와 동일한 좌우 여백 */
+}
+
+/* 🔧 기존 teacher-management-header는 제거되고 analysis-header로 통일됨 */
+
+.header-left h3 {
+  color: var(--admin-text-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem 0;
+}
+
+.teacher-count {
+  color: var(--admin-text-secondary);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+/* 검색 컨테이너 */
+.search-container {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  height: 44px !important; /* 명시적 높이 설정 */
+}
+
+.search-container input {
+  padding: 0.75rem 1rem;
+  padding-right: 3rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  background: var(--admin-bg-secondary);
+  color: var(--admin-text-primary);
+  font-size: 0.875rem;
+  width: 250px;
+  height: 44px; /* 명시적 높이 설정 */
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.search-container input:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.search-btn {
+  position: absolute;
+  right: 0.5rem;
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  font-size: 1rem;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.search-btn:hover {
+  opacity: 1;
+}
+
+/* 필터 컨테이너 */
+.filter-container {
+  display: flex !important;
+  align-items: center !important;
+  height: 44px !important; /* 명시적 높이 설정 */
+}
+
+.filter-container select {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  background: var(--admin-bg-secondary);
+  color: var(--admin-text-primary);
+  font-size: 0.875rem;
+  min-width: 150px;
+  height: 44px; /* 명시적 높이 설정 */
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.filter-container select:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* 교사 추가 버튼 */
+.add-teacher-btn {
+  background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+  height: 44px; /* 명시적 높이 설정 */
+  box-sizing: border-box;
+}
+
+.add-teacher-btn:hover {
+  background: linear-gradient(135deg, var(--admin-primary-dark), var(--admin-primary));
+  transform: translateY(-1px);
+  box-shadow: var(--admin-shadow-md);
+}
+
+/* ============================================
+   교사 목록 테이블
+============================================ */
+.teacher-table-container {
+  background: var(--admin-bg-card);
+  border-radius: 1rem;
+  box-shadow: var(--admin-shadow);
+  border: 1px solid var(--admin-border);
+  overflow: hidden;
+  margin-bottom: 2rem; /* 좌우 마진 제거 - tab-main-content에서 처리 */
+}
+
+.table-header {
+  padding: 1.5rem 2rem; /* 패딩 증가 */
+  border-bottom: 2px solid var(--admin-border-light); /* 테두리 강화 */
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); /* 그라데이션 배경 */
+  position: relative;
+}
+
+.table-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+}
+
+.table-header p {
+  margin: 0;
+  color: var(--admin-text-primary); /* 더 진한 색상 */
+  font-size: 1rem; /* 크기 증가 */
+  font-weight: 600; /* 더 굵게 */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-header p::before {
+  content: '👥';
+  font-size: 1.2rem;
+}
+
+.teacher-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.teacher-table thead {
+  background: var(--admin-bg-hover);
+}
+
+.teacher-table thead th {
+  padding: 1rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+  border-bottom: 1px solid var(--admin-border);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.75rem;
+}
+
+.teacher-table tbody td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--admin-border-light);
+  color: var(--admin-text-primary);
+  vertical-align: middle;
+}
+
+.teacher-table tbody tr:hover {
+  background: var(--admin-bg-hover);
+}
+
+.teacher-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* 학생 수 뱃지 */
+.student-count-badge {
+  display: inline-block;
+  background: #e6f7f7;
+  color: #0D9488;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  border: 1px solid #b2e4e0;
+}
+
+/* 정렬 가능한 테이블 헤더 */
+.sortable-th {
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: background 0.15s;
+}
+
+.sortable-th:hover {
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.sort-icon {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.75rem;
+  color: var(--admin-text-muted);
+  vertical-align: middle;
+  transition: color 0.15s;
+}
+
+.sort-active .sort-icon {
+  color: var(--admin-primary);
+  font-weight: 700;
+}
+
+/* 교사 정보 셀 */
+.teacher-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.teacher-name {
+  font-weight: 600;
+  color: var(--admin-text-primary);
+}
+
+.teacher-id {
+  color: var(--admin-text-muted);
+  font-size: 0.75rem;
+}
+
+/* 상태 배지 */
+.status-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.status-badge.active {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--admin-success);
+}
+
+.status-badge.inactive {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--admin-error);
+}
+
+/* 로그인 배지 스타일 */
+.login-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: help;
+}
+
+/* 오늘 로그인 */
+.login-badge.today {
+  background: rgba(34, 197, 94, 0.1);
+  color: #16a34a;
+}
+
+/* 최근 7일 내 로그인 */
+.login-badge.recent {
+  background: rgba(59, 130, 246, 0.1);
+  color: #2563eb;
+}
+
+/* 이번 달 로그인 */
+.login-badge.month {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+}
+
+/* 오래된 로그인 */
+.login-badge.old {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+/* 로그인 기록 없음 */
+.login-badge.never {
+  background: rgba(107, 114, 128, 0.1);
+  color: #6b7280;
+}
+
+.last-login-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 교사 수정 모달의 로그인 정보 표시 */
+.login-info-display {
+  padding: 0.75rem;
+  background: var(--admin-bg-hover);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-status-text {
+  color: var(--admin-text-secondary);
+  font-style: italic;
+}
+
+/* 액션 버튼들 */
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-edit, .btn-delete {
+  padding: 0.5rem;
+  border: none;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+}
+
+.btn-edit {
+  background: rgba(6, 182, 212, 0.1);
+  color: var(--admin-info);
+}
+
+.btn-edit:hover {
+  background: rgba(6, 182, 212, 0.2);
+  transform: scale(1.05);
+}
+
+.btn-delete {
+  background: rgba(239, 68, 68, 0.1);
+  color: var(--admin-error);
+}
+
+.btn-delete:hover {
+  background: rgba(239, 68, 68, 0.2);
+  transform: scale(1.05);
+}
+
+/* 로딩 및 빈 데이터 행 */
+.loading-row td, .no-data-row td {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--admin-text-muted);
+  font-style: italic;
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.loading::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--admin-border);
+  border-top-color: var(--admin-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   통계 카드
+============================================ */
+.teacher-stats-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  /* padding: 0 20px; 제거 - tab-main-content에서 처리 */
+}
+
+/* 기존 teacher-stats-container도 유지 (호환성) */
+.teacher-stats-container {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--admin-bg-card);
+  border: 1px solid var(--admin-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--admin-shadow);
+  transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--admin-shadow-lg);
+}
+
+.teacher-management-container .stat-icon {
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
+  border-radius: 0.75rem;
+  font-size: 1.25rem;
+  color: white;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-number {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--admin-text-primary);
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: var(--admin-text-secondary);
+  font-weight: 500;
+  margin: 0;
+}
+
+/* ============================================
+   모달 스타일
+============================================ */
+.modal {
+  display: none;
+  position: fixed; /* fixed로 유지하여 뷰포트 기준으로 위치 */
+  z-index: 1000;
+  /* 뷰포트 전체를 완전히 덮도록 설정 */
+  left: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  background: rgba(0, 0, 0, 0.2);
+  /* 완전한 중앙 정렬을 위한 flexbox */
+  justify-content: center;
+  align-items: center;
+  overflow: hidden; /* 스크롤 방지 */
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  /* 스크롤바가 있어도 전체 화면을 덮도록 */
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* 모달이 표시될 때 flexbox로 중앙 정렬 */
+.modal[style*="display: block"] {
+  display: flex !important;
+}
+
+/* 모달이 열릴 때 body 스크롤 방지 (현재 위치 유지) */
+body.modal-open {
+  overflow: hidden !important;
+  /* position: fixed 제거하여 현재 스크롤 위치 유지 */
+}
+
+.modal-content {
+  background: var(--admin-bg-card);
+  margin: 20px; /* 뷰포트 가장자리에서 여백 확보 */
+  padding: 0;
+  border-radius: 1rem;
+  box-shadow: var(--admin-shadow-lg);
+  width: calc(100% - 40px); /* 좌우 20px씩 여백 */
+  max-width: 560px; /* 40px 여백을 고려한 최대 너비 */
+  max-height: calc(100vh - 40px); /* 상하 20px씩 여백 */
+  overflow-y: auto;
+  position: relative;
+  box-sizing: border-box;
+  /* 완전한 중앙 정렬을 위한 추가 설정 */
+  flex-shrink: 0;
+  /* 모달이 정확히 중앙에 위치하도록 */
+  align-self: center;
+  justify-self: center;
+}
+
+.modal-content.small {
+  max-width: 400px;
+}
+
+/* 교사 수정 모달 전용 스타일 */
+.modal-content.edit-modal {
+  max-width: 800px;
+  max-height: 85vh;
+  min-height: 600px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-bg-hover);
+}
+
+.modal-header h3 {
+  margin: 0;
+  color: var(--admin-text-primary);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.close {
+  color: var(--admin-text-muted);
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  line-height: 1;
+  padding: 0.25rem;
+}
+
+.close:hover {
+  color: var(--admin-text-primary);
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.edit-modal .modal-body {
+  padding: 1.2rem;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--admin-border);
+  background: var(--admin-bg-hover);
+}
+
+.modal-footer .footer-left {
+  flex: 1;
+}
+
+.modal-footer .footer-right {
+  display: flex;
+  gap: 1rem;
+}
+
+/* 기본 모달 footer (추가/삭제 확인 모달용) */
+.modal-footer:not(:has(.footer-left)):not(:has(.footer-right)) {
+  justify-content: flex-end;
+}
+
+/* ============================================
+ 교사 수정 모달 탭 스타일
+============================================ */
+.edit-tabs {
+  display: flex;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid var(--admin-border-light);
+  gap: 0;
+}
+
+.edit-tab-btn {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  background: var(--admin-bg-secondary);
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--admin-text-secondary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.edit-tab-btn:first-child {
+  border-top-left-radius: 0.5rem;
+}
+
+.edit-tab-btn:last-child {
+  border-top-right-radius: 0.5rem;
+}
+
+.edit-tab-btn:hover {
+  background: var(--admin-bg-hover);
+  color: var(--admin-text-primary);
+}
+
+.edit-tab-btn.active {
+  background: var(--admin-bg-card);
+  color: var(--admin-primary);
+  border-bottom-color: var(--admin-primary);
+}
+
+.edit-tab-content {
+  display: none;
+}
+
+.edit-tab-content.active {
+  display: block;
+}
+
+/* ============================================
+ 비밀번호 관리 스타일
+============================================ */
+.password-section {
+  background: var(--admin-bg-hover);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.password-section h4 {
+  margin: 0 0 1rem 0;
+  color: var(--admin-text-primary);
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.password-section h4 i {
+  color: var(--admin-primary);
+}
+
+.password-btn {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.password-btn.compact {
+  margin-top: 0;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  height: 2.4rem;
+}
+
+.password-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--admin-shadow-md);
+}
+
+.reset-info {
+  margin-bottom: 1rem;
+}
+
+.reset-description {
+  color: var(--admin-text-primary);
+  margin: 0 0 0.5rem 0;
+  font-weight: 500;
+}
+
+.reset-warning {
+  color: var(--admin-warning);
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.password-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--admin-border), transparent);
+  margin: 1.5rem 0;
+}
+
+/* ============================================
+ 컴팩트 폼 스타일 (수정 모달용)
+============================================ */
+.edit-modal .form-group {
+  margin-bottom: 1rem;
+}
+
+.edit-modal .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.edit-modal .security-question-group.compact {
+  background: rgba(37, 99, 235, 0.03);
+  border: 1px solid rgba(37, 99, 235, 0.15);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.edit-modal .security-question-group.compact label {
+  color: var(--admin-primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.edit-modal textarea {
+  resize: vertical;
+  min-height: 60px;
+  max-height: 120px;
+}
+
+/* ============================================
+ 경고 및 알림 스타일
+============================================ */
+.delete-warning {
+  text-align: center;
+  padding: 1rem;
+}
+
+.warning-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.delete-warning p {
+  margin: 0.5rem 0;
+  color: var(--admin-text-primary);
+}
+
+.warning-text {
+  color: var(--admin-error);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.modal-title-delete {
+  color: var(--admin-error);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ============================================
+   폼 스타일
+============================================ */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+  font-size: 0.875rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  background: var(--admin-bg-secondary);
+  color: var(--admin-text-primary);
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-group input:read-only {
+  background: var(--admin-bg-hover);
+  color: var(--admin-text-muted);
+  cursor: not-allowed;
+}
+
+.form-group small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--admin-text-muted);
+  font-size: 0.75rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+/* ============================================
+ 교사 수정 모달 전용 폼 스타일
+============================================ */
+
+/* 컴팩트 폼 그룹 (수정 모달용) */
+.edit-modal .form-group {
+  margin-bottom: 0.6rem;
+}
+
+.edit-modal .form-group label {
+  font-size: 0.8rem;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.edit-modal .form-group input,
+.edit-modal .form-group select,
+.edit-modal .form-group textarea {
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  height: 2.4rem;
+}
+
+.edit-modal .form-group textarea {
+  height: auto;
+  min-height: 2.4rem;
+  max-height: 4.8rem;
+}
+
+/* 3열 그리드 레이아웃 (학년/반/상태) */
+.edit-modal .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+/* 2열 그리드 레이아웃 (이름/아이디) */
+.edit-modal .form-row.two-columns {
+  grid-template-columns: 1fr 1fr;
+}
+
+/* 3열 레이아웃 */
+.edit-modal .form-row.three-columns {
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 1rem;
+}
+
+/* 컴팩트한 로그인 정보 표시 */
+.login-info-display.compact {
+  padding: 0.5rem;
+  min-height: 2.5rem;
+  font-size: 0.875rem;
+}
+
+.login-info-display.compact .login-badge {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+}
+
+/* 보안질문 컴팩트 스타일 */
+.security-question-group.compact {
+  background: rgba(37, 99, 235, 0.03);
+  border: 1px solid rgba(37, 99, 235, 0.15);
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 0.75rem 0;
+}
+
+.security-question-group.compact label {
+  color: var(--admin-primary);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+
+.security-question-group.compact .form-hint {
+  color: var(--admin-text-muted);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+/* 텍스트 영역 최적화 */
+.edit-modal textarea {
+  resize: vertical;
+  min-height: 60px;
+  max-height: 100px;
+}
+
+/* ============================================
+ 비밀번호 관리 폼 스타일
+============================================ */
+.password-section .form-group {
+  margin-bottom: 1rem;
+}
+
+.password-section .form-group:last-of-type {
+  margin-bottom: 0;
+}
+
+.password-section input[type="password"] {
+  background: var(--admin-bg-secondary);
+  border: 2px solid var(--admin-border);
+}
+
+.password-section input[type="password"]:focus {
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* 비밀번호 강도 표시 */
+.password-strength {
+  margin-top: 0.5rem;
+  height: 4px;
+  background: var(--admin-border-light);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.password-strength-bar {
+  height: 100%;
+  transition: all 0.3s ease;
+  border-radius: 2px;
+}
+
+.password-strength-bar.weak {
+  width: 33%;
+  background: var(--admin-error);
+}
+
+.password-strength-bar.medium {
+  width: 66%;
+  background: var(--admin-warning);
+}
+
+.password-strength-bar.strong {
+  width: 100%;
+  background: var(--admin-success);
+}
+
+/* ============================================
+ 폼 힌트 및 검증 스타일
+============================================ */
+.form-hint {
+  color: var(--admin-text-muted);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  font-style: italic;
+}
+
+.form-error {
+  color: var(--admin-error);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.form-error::before {
+  content: "⚠️";
+  font-size: 0.8rem;
+}
+
+.form-success {
+  color: var(--admin-success);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.form-success::before {
+  content: "✅";
+  font-size: 0.8rem;
+}
+
+/* 필수 입력 표시 */
+.required {
+  color: var(--admin-error);
+  font-weight: bold;
+}
+
+/* 폼 그룹 변형 스타일들 */
+.form-group.inline {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.form-group.inline label {
+  margin-bottom: 0;
+  flex-shrink: 0;
+  min-width: 100px;
+}
+
+.form-group.inline input,
+.form-group.inline select {
+  flex: 1;
+}
+
+/* 체크박스 및 라디오 버튼 스타일 */
+.form-group.checkbox,
+.form-group.radio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.form-group.checkbox input[type="checkbox"],
+.form-group.radio input[type="radio"] {
+  width: auto;
+  margin: 0;
+}
+
+.form-group.checkbox label,
+.form-group.radio label {
+  margin: 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* ============================================
+ 반응형 폼 스타일
+============================================ */
+@media (max-width: 768px) {
+  .form-row,
+  .edit-modal .form-row {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+  }
+  
+  .edit-modal .form-group {
+      margin-bottom: 0.75rem;
+  }
+  
+  .security-question-group.compact {
+      padding: 0.75rem;
+      margin: 0.5rem 0;
+  }
+  
+  .form-group.inline {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+  }
+  
+  .form-group.inline label {
+      min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .edit-modal .form-group input,
+  .edit-modal .form-group select,
+  .edit-modal .form-group textarea {
+      padding: 0.5rem;
+      font-size: 0.8rem;
+  }
+  
+  .edit-modal .form-group label {
+      font-size: 0.75rem;
+  }
+}
+
+/* ============================================
+   관리자 전용 버튼 스타일 (더 구체적인 선택자 사용)
+============================================ */
+.teacher-management-container .btn-primary,
+.modal .btn-primary {
+    background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.teacher-management-container .btn-primary:hover,
+.modal .btn-primary:hover {
+    background: linear-gradient(135deg, var(--admin-primary-dark), var(--admin-primary));
+    transform: translateY(-1px);
+    box-shadow: var(--admin-shadow-md);
+}
+
+.teacher-management-container .btn-secondary,
+.modal .btn-secondary {
+    background: var(--admin-bg-secondary);
+    color: var(--admin-text-secondary);
+    border: 1px solid var(--admin-border);
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.teacher-management-container .btn-secondary:hover,
+.modal .btn-secondary:hover {
+    background: var(--admin-bg-hover);
+    border-color: var(--admin-border-dark);
+}
+
+.teacher-management-container .btn-danger,
+.modal .btn-danger {
+    background: linear-gradient(135deg, var(--admin-error), #dc2626);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.teacher-management-container .btn-danger:hover,
+.modal .btn-danger:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    transform: translateY(-1px);
+    box-shadow: var(--admin-shadow-md);
+}
+
+/* 새로운 경고 버튼 스타일 (비밀번호 초기화용) */
+.teacher-management-container .btn-warning,
+.modal .btn-warning {
+    background: linear-gradient(135deg, var(--admin-warning), #d97706);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.teacher-management-container .btn-warning:hover,
+.modal .btn-warning:hover {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    transform: translateY(-1px);
+    box-shadow: var(--admin-shadow-md);
+}
+
+/* 액션 버튼들 (테이블 내 수정/삭제 버튼) */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-edit, .btn-delete {
+    padding: 0.4rem 0.6rem;
+    border: none;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    font-size: 0.875rem;
+    transition: all 0.2s ease;
+    min-width: 2rem;
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-edit {
+    background: rgba(6, 182, 212, 0.1);
+    color: var(--admin-info);
+    border: 1px solid rgba(6, 182, 212, 0.2);
+}
+
+.btn-edit:hover {
+    background: rgba(6, 182, 212, 0.2);
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+}
+
+.btn-delete {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--admin-error);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.btn-delete:hover {
+    background: rgba(239, 68, 68, 0.2);
+    transform: scale(1.05);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+/* 비밀번호 관리 전용 버튼 스타일 */
+.password-btn.btn-primary {
+    background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
+    color: white;
+}
+
+.password-btn.btn-primary:hover {
+    background: linear-gradient(135deg, var(--admin-primary-dark), var(--admin-primary));
+}
+
+.password-btn.btn-warning {
+    background: linear-gradient(135deg, var(--admin-warning), #d97706);
+    color: white;
+}
+
+.password-btn.btn-warning:hover {
+    background: linear-gradient(135deg, #d97706, #b45309);
+}
+
+/* 탭 내 폼 버튼 정렬 */
+.edit-tab-content .password-btn {
+    margin-top: 0.5rem;
+}
+
+/* 상태 표시 버튼 스타일 */
+.status-btn {
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border: none;
+    cursor: default;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-btn.active {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--admin-success);
+}
+
+.status-btn.inactive {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--admin-error);
+}
+
+/* 소형 버튼들 (아이콘 버튼) */
+.btn-sm {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    border-radius: 0.375rem;
+}
+
+.btn-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-icon:hover {
+    transform: scale(1.1);
+}
+
+/* 버튼 비활성화 상태 */
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.btn-danger:disabled,
+.btn-warning:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-primary:disabled:hover,
+.btn-secondary:disabled:hover,
+.btn-danger:disabled:hover,
+.btn-warning:disabled:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+/* 버튼 그룹 스타일 */
+.btn-group {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.btn-group.vertical {
+    flex-direction: column;
+}
+
+.btn-group.full-width .btn-primary,
+.btn-group.full-width .btn-secondary,
+.btn-group.full-width .btn-danger,
+.btn-group.full-width .btn-warning {
+    flex: 1;
+    justify-content: center;
+}
+
+/* ============================================
+   삭제 확인 모달
+============================================ */
+.delete-warning {
+  text-align: center;
+  padding: 1rem;
+}
+
+.warning-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.delete-warning p {
+  margin: 0.5rem 0;
+  color: var(--admin-text-primary);
+}
+
+.warning-text {
+  color: var(--admin-error);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ============================================
+   알림 시스템
+============================================ */
+.notification {
+  position: fixed;
+  top: 2rem;
+  right: 2rem;
+  z-index: 1100;
+  padding: 1rem 1.5rem;
+  border-radius: 0.5rem;
+  color: white;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: var(--admin-shadow-lg);
+  animation: slideIn 0.3s ease;
+}
+
+.notification.success {
+  background: linear-gradient(135deg, var(--admin-success), #059669);
+}
+
+.notification.error {
+  background: linear-gradient(135deg, var(--admin-error), #dc2626);
+}
+
+.notification.info {
+  background: linear-gradient(135deg, var(--admin-info), #0891b2);
+}
+
+.notification.warning {
+  background: linear-gradient(135deg, var(--admin-warning), #d97706);
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* ============================================
+   아이디/비밀번호 찾기 스타일
+============================================ */
+
+/* 교사 로그인 화면의 찾기 링크 */
+.find-account-links {
+  margin-top: 1rem;
+  text-align: center;
+  padding-top: 1rem;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* 버튼 크기 최적화 */
+.find-link-btn {
+  background: none;
+  border: none;
+  color: var(--admin-primary, #2563eb);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.5rem 0.75rem;
+  transition: color 0.2s ease;
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 0.25rem;
+}
+
+.find-link-btn:hover {
+  color: var(--admin-primary-dark, #1d4ed8);
+  text-decoration: underline;
+  background: rgba(37, 99, 235, 0.05);
+}
+
+.find-account-links .separator {
+  margin: 0 0.25rem;
+  color: #94a3b8;
+  font-weight: 300;
+  font-size: 0.875rem;
+}
+
+/* 아이디/비밀번호 찾기 모달 스타일 */
+.find-result {
+  margin-top: 1.5rem;
+  animation: slideDown 0.3s ease;
+}
+
+.find-result.hidden {
+  display: none;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 모달 액션 버튼 스타일 */
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.modal-actions .btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.modal-actions .btn-primary {
+  background: linear-gradient(135deg, var(--admin-primary, #2563eb), var(--admin-primary-light, #3b82f6));
+  color: white;
+}
+
+.modal-actions .btn-primary:hover {
+  background: linear-gradient(135deg, var(--admin-primary-dark, #1d4ed8), var(--admin-primary, #2563eb));
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.modal-actions .btn-secondary {
+  background: var(--admin-bg-secondary, #ffffff);
+  color: var(--admin-text-secondary, #64748b);
+  border: 1px solid var(--admin-border, #e2e8f0);
+}
+
+.modal-actions .btn-secondary:hover {
+  background: var(--admin-bg-hover, #f1f5f9);
+  border-color: var(--admin-border-dark, #cbd5e1);
+}
+
+/* ============================================
+   보안질문 관련 스타일
+============================================ */
+
+/* 보안질문 필드 강조 */
+.security-question-group {
+  background: rgba(37, 99, 235, 0.05);
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin: 1rem 0;
+}
+
+.security-question-group label {
+  color: var(--admin-primary, #2563eb);
+  font-weight: 600;
+}
+
+.security-question-group .form-hint {
+  color: var(--admin-text-muted, #94a3b8);
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+/* 교사 관리 테이블에서 보안질문 표시 */
+.security-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--admin-text-muted, #94a3b8);
+}
+
+.security-info .security-icon {
+  color: var(--admin-success, #10b981);
+}
+
+/* ============================================
+   비밀번호 초기화 관련 스타일
+============================================ */
+
+/* 비밀번호 초기화 버튼 */
+.reset-password-btn {
+  background: linear-gradient(135deg, var(--admin-warning, #f59e0b), #d97706);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.reset-password-btn:hover {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  transform: scale(1.05);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.reset-password-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* 비밀번호 초기화 확인 모달 */
+.reset-password-warning {
+  text-align: center;
+  padding: 1.5rem;
+}
+
+.reset-password-warning .warning-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: var(--admin-warning, #f59e0b);
+}
+
+.reset-password-warning p {
+  margin: 0.5rem 0;
+  color: var(--admin-text-primary, #1e293b);
+  line-height: 1.5;
+}
+
+.reset-password-warning .warning-text {
+  color: var(--admin-warning, #f59e0b);
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-top: 1rem;
+}
+
+.reset-password-warning .new-password {
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--admin-warning, #f59e0b);
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin: 1rem 0;
+  border: 2px solid rgba(245, 158, 11, 0.3);
+}
+
+/* ============================================
+   향상된 알림 스타일
+============================================ */
+
+/* 성공/실패 메시지 스타일 개선 */
+.result-message {
+  padding: 1rem 1.5rem;
+  border-radius: 0.75rem;
+  text-align: center;
+  font-weight: 600;
+  margin: 1rem 0;
+  animation: fadeInUp 0.3s ease;
+}
+
+.result-message.success {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+  border: 2px solid rgba(16, 185, 129, 0.3);
+  color: var(--admin-success, #10b981);
+}
+
+.result-message.error {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
+  border: 2px solid rgba(239, 68, 68, 0.3);
+  color: var(--admin-error, #ef4444);
+}
+
+.result-message .icon {
+  font-size: 1.5rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================
+   교사 대시보드 로딩 스타일
+============================================ */
+.teacher-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+    padding: 2rem;
+}
+
+.teacher-loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #2563eb;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1rem;
+}
+
+.teacher-loading-text {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.teacher-loading-dots {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.teacher-loading-dots .dot {
+    width: 4px;
+    height: 4px;
+    background: #2563eb;
+    border-radius: 50%;
+    animation: bounce 1.4s ease-in-out infinite both;
+}
+
+.teacher-loading-dots .dot:nth-child(1) { 
+    animation-delay: -0.32s; 
+}
+
+.teacher-loading-dots .dot:nth-child(2) { 
+    animation-delay: -0.16s; 
+}
+
+@keyframes bounce {
+    0%, 80%, 100% { 
+        transform: scale(0); 
+    }
+    40% { 
+        transform: scale(1); 
+    }
+}
+
+.teacher-loading-subtext {
+    color: #666;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+/* ============================================
+   모달 스타일 확장
+============================================ */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-backdrop.hidden {
+    display: none;
+}
+
+.modal-container {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-container.small {
+  max-width: 450px;
+  width: 90%;
+  margin: 2rem auto;
+}
+
+.modal-close {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #64748b;
+    padding: 0.25rem;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.modal-close:hover {
+    color: #1e293b;
+}
+
+/* ============================================
+   반응형 디자인
+============================================ */
+@media (max-width: 1200px) {
+  .control-panel-container {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  
+  .control-selectors {
+    justify-content: center;
+  }
+  
+  /* 1200px 이하에서는 4개 유지하되 더 작게 */
+  .teacher-stats-container,
+  .teacher-stats-cards {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .admin-control-panel {
+    padding: 1rem;
+  }
+  
+  .modal-container.small {
+    max-width: 95vw;
+    width: 95%;
+    margin: 1rem auto;
+  }
+
+  .teacher-management-container {
+    padding: 0 1rem;
+  }
+  
+  .teacher-management-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+  }
+  
+  .header-right {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  
+  .search-container input {
+    width: 100%;
+  }
+  
+  .teacher-table-container {
+    overflow-x: auto;
+  }
+  
+  .teacher-table {
+    min-width: 800px;
+  }
+  
+  /* 768px 이하에서는 2개씩 배치 */
+  .teacher-stats-container,
+  .teacher-stats-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .modal-content {
+    margin: 1rem;
+    width: calc(100% - 2rem);
+  }
+  
+  .notification {
+    top: 1rem;
+    right: 1rem;
+    left: 1rem;
+  }
+
+  .find-account-links {
+    flex-direction: row;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  
+  .find-account-links .separator {
+    display: inline;
+  }
+  
+  .modal-actions {
+    flex-direction: column-reverse;
+    gap: 0.75rem;
+  }
+  
+  .modal-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .security-question-group {
+    padding: 1rem;
+    margin: 0.5rem 0;
+  }
+  
+  .reset-password-btn {
+    font-size: 0.7rem;
+    padding: 0.4rem 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .control-selectors {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .modal-container.small {
+    max-width: 100vw;
+    width: 100%;
+    margin: 0.5rem auto;
+    border-radius: 0.5rem;
+  }
+  
+  .selector-group select {
+    min-width: auto;
+  }
+  
+  /* 480px 이하에서는 1개씩 세로로 배치 */
+  .teacher-stats-container,
+  .teacher-stats-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .find-link-btn {
+    display: inline-block;
+    margin: 0;
+    padding: 0.5rem 1rem;
+    background: rgba(37, 99, 235, 0.05);
+    border-radius: 0.5rem;
+    border: 1px solid rgba(37, 99, 235, 0.2);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  
+  .find-account-links {
+    border-top: 1px solid #e2e8f0;
+    background: transparent;
+    margin: 1rem 0 0 0;
+    padding: 1rem 0 0 0;
+    border-radius: 0;
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  
+  .find-account-links .separator {
+    display: inline;
+    font-size: 0.8rem;
+  }
+}
+
+/* ============================================
+   관리자 모드 탭 확장
+============================================ */
+
+/* 6개 탭을 위한 추가 스타일 */
+.admin-mode .tab-nav {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.5rem;
+}
+
+.admin-mode .tab-btn {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--admin-border);
+  background: var(--admin-bg-secondary);
+  color: var(--admin-text-secondary);
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.admin-mode .tab-btn.active {
+  background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
+  color: white;
+  border-color: var(--admin-primary);
+}
+
+.admin-mode .tab-btn:hover:not(.active) {
+  background: var(--admin-bg-hover);
+  border-color: var(--admin-border-dark);
+}
+
+/* 관리자 모드 탭 내용 */
+.admin-mode .tab-content {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  /* 화면 크기 변화 방지를 위한 최소 높이 설정 */
+  min-height: calc(100vh - 200px);
+  transition: opacity 0.2s ease-in-out;
+}
+
+/* 관리자 모드 콘텐츠 영역 */
+.admin-mode .teacher-content {
+  /* 최소 높이 유지 */
+  min-height: calc(100vh - 200px);
+  transition: opacity 0.2s ease-in-out;
+}
+
+.admin-mode .teacher-content.loading {
+  /* 로딩 중에도 투명도 유지 */
+  opacity: 1;
+  min-height: calc(100vh - 200px);
+}
+
+/* ============================================
+   접근성 개선
+============================================ */
+
+/* 포커스 스타일 개선 */
+.find-link-btn:focus,
+.modal-actions .btn:focus,
+.reset-password-btn:focus {
+  outline: 2px solid var(--admin-primary, #2563eb);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+}
+
+/* 고대비 모드 지원 */
+@media (prefers-contrast: high) {
+  .find-link-btn {
+    border: 1px solid currentColor;
+  }
+  
+  .result-message {
+    border-width: 3px;
+  }
+  
+  .security-question-group {
+    border-width: 2px;
+  }
+}
+
+/* 움직임 감소 모드 지원 */
+@media (prefers-reduced-motion: reduce) {
+  .find-result,
+  .result-message {
+    animation: none;
+  }
+  
+  .reset-password-btn:hover {
+    transform: none;
+  }
+  
+  .modal-actions .btn-primary:hover {
+    transform: none;
+  }
+}
+
+/* ============================================
+   다크 모드 지원 (선택사항)
+============================================ */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --admin-bg-primary: #0f172a;
+    --admin-bg-secondary: #1e293b;
+    --admin-bg-card: #1e293b;
+    --admin-bg-hover: #334155;
+    
+    --admin-border: #334155;
+    --admin-border-light: #475569;
+    --admin-border-dark: #64748b;
+    
+    --admin-text-primary: #f1f5f9;
+    --admin-text-secondary: #cbd5e1;
+    --admin-text-muted: #94a3b8;
+  }
+  
+  /* 다크모드 모달 스타일 */
+  .modal-container {
+    background: var(--admin-bg-card);
+  }
+  
+  .modal-header {
+    border-bottom-color: var(--admin-border);
+  }
+  
+  .modal-header h3 {
+    color: var(--admin-text-primary);
+  }
+  
+  .teacher-loading-text {
+    color: var(--admin-text-primary);
+  }
+  
+  .teacher-loading-subtext {
+    color: var(--admin-text-secondary);
+  }
+}
+
+/* ============================================
+   🏫 학교/학급 관리 스타일 - 다른 탭과 통일된 컨테이너 크기
+============================================ */
+.school-management-container {
+    max-width: 1400px; /* 다른 탭과 동일하게 1400px로 변경 */
+    margin: 0 auto;
+    padding: 0; /* 다른 탭과 동일하게 패딩 제거 */
+}
+
+.management-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.management-header h2 {
+    font-size: 2rem;
+    color: var(--admin-primary);
+    margin-bottom: 0.5rem;
+}
+
+.management-header p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--admin-primary);
+}
+
+.section-header h3 {
+    margin: 0;
+    color: var(--admin-primary);
+}
+
+/* 학교 카드 그리드 */
+.schools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.school-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.school-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+}
+
+.school-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.school-card-header h4 {
+    margin: 0;
+    color: var(--admin-primary);
+    font-size: 1.3rem;
+}
+
+.school-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* 운영중 배지 스타일 - 삭제 버튼과 크기 맞춤 */
+.school-actions .status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.375rem 0.75rem; /* 버튼과 동일한 패딩 */
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 0.375rem;
+    min-height: 32px; /* 버튼과 동일한 최소 높이 */
+    line-height: 1;
+    text-align: center;
+}
+
+.school-actions .status-badge.active {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+    border: 1px solid #059669;
+}
+
+/* 삭제 버튼과 크기 맞춤을 위한 조정 */
+.school-actions .btn {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.375rem 0.75rem;
+}
+
+.school-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.school-management-container .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.school-management-container .stat-icon {
+    font-size: 1.5rem;
+}
+
+.school-management-container .stat-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+}
+
+.school-management-container .stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--admin-primary);
+}
+
+.school-management-container .stat-label {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.school-grades {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.grades-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.grades-list {
+    display: flex;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.grade-badge {
+    background: var(--admin-primary);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+/* 관리 도구 그리드 */
+.management-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.tool-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    transition: transform 0.2s ease;
+}
+
+.tool-card:hover {
+    transform: translateY(-2px);
+}
+
+.tool-card .tool-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.tool-card h4 {
+    margin-bottom: 0.5rem;
+    color: var(--admin-primary);
+}
+
+.tool-card p {
+    color: #666;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+/* 접근 거부 스타일 */
+.access-denied {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #666;
+}
+
+.access-denied i {
+    font-size: 4rem;
+    color: #ef4444;
+    margin-bottom: 1rem;
+}
+
+.access-denied h3 {
+    color: #ef4444;
+    margin-bottom: 0.5rem;
+}
+
+/* 반응형 디자인 - 다른 탭과 통일 */
+@media (max-width: 768px) {
+    .school-management-container {
+        padding: 0; /* 다른 탭과 동일하게 패딩 제거, tab-main-content에서 여백 처리 */
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .schools-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .school-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .management-tools-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================
+   데이터 정리 도구 스타일
+============================================ */
+.data-cleanup-card {
+  border: 1px solid var(--admin-border);
+  background: var(--admin-bg-card);
+  border-radius: 1rem;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.data-cleanup-card:hover {
+  box-shadow: var(--admin-shadow-md);
+  transform: translateY(-2px);
+}
+
+.data-cleanup-icon {
+  background: linear-gradient(135deg, #8b5cf6, #a855f7);
+  color: white;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+.data-status-report {
+  background: var(--admin-bg-secondary);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+
+.data-status-report h4 {
+  color: var(--admin-text-primary);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.status-item h5 {
+  color: var(--admin-text-primary);
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.status-item ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.status-item li {
+  color: var(--admin-text-secondary);
+  font-size: 0.875rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--admin-border-light);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.status-item li:last-child {
+  border-bottom: none;
+}
+
+.warning-text {
+  background: rgba(245, 158, 11, 0.1);
+  color: #d97706;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.success-text {
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.error-text {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.info-text {
+  background: rgba(6, 182, 212, 0.1);
+  color: #0891b2;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(6, 182, 212, 0.2);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0;
+}
+
+.success-report {
+  background: rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  margin-top: 1rem;
+}
+
+.success-report h4 {
+  color: #059669;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.success-report ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem 0;
+}
+
+.success-report li {
+  color: #065f46;
+  font-size: 0.875rem;
+  padding: 0.25rem 0;
+  padding-left: 1.25rem;
+  position: relative;
+}
+
+.success-report li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: #059669;
+  font-weight: bold;
+}
+
+.loading-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--admin-text-secondary);
+  font-size: 0.875rem;
+  padding: 1rem;
+  background: var(--admin-bg-hover);
+  border-radius: 0.5rem;
+}
+
+.loading-mini::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--admin-border);
+  border-top: 2px solid var(--admin-primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 버튼 스타일 확장 */
+.btn.btn-warning {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  color: white;
+  border: none;
+}
+
+.btn.btn-warning:hover {
+  background: linear-gradient(135deg, #d97706, #ea580c);
+  transform: translateY(-1px);
+}
+
+.btn.btn-info {
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  color: white;
+  border: none;
+}
+
+.btn.btn-info:hover {
+  background: linear-gradient(135deg, #0891b2, #0e7490);
+  transform: translateY(-1px);
+}
+
+/* 반응형 데이터 정리 도구 */
+@media (max-width: 768px) {
+  .status-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .data-status-report {
+    padding: 1rem;
+  }
+  
+  .success-report {
+    padding: 1rem;
+  }
+}
+
+/* 🆕 학생 이전 모달 스타일 */
+.transfer-modal {
+  max-width: 700px;
+  width: 100%;
+}
+
+.transfer-modal .modal-description {
+  color: var(--admin-text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--admin-bg-hover);
+  border-radius: 0.5rem;
+  border-left: 4px solid var(--admin-primary);
+}
+
+/* 필터링 섹션 스타일 */
+.filter-section {
+  background: rgba(59, 130, 246, 0.05);
+  border: 1px solid rgba(59, 130, 246, 0.15);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-section h4 {
+  color: var(--admin-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 새 소속 정보 섹션 스타일 */
+.destination-section {
+  background: rgba(16, 185, 129, 0.05);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.destination-section h4 {
+  color: #059669;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* 폼 행 레이아웃 (가로 배치) */
+.transfer-modal .form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.transfer-modal .form-row .form-group {
+  margin-bottom: 0;
+}
+
+/* 폼 그룹 스타일 개선 */
+.transfer-modal .form-group {
+  margin-bottom: 1rem;
+}
+
+.transfer-modal .form-group label {
+  display: block;
+  font-weight: 600;
+  color: var(--admin-text-primary);
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.transfer-modal .form-group select,
+.transfer-modal .form-group input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--admin-border);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  background: white;
+  transition: all 0.2s ease;
+}
+
+.transfer-modal .form-group select:focus,
+.transfer-modal .form-group input:focus {
+  outline: none;
+  border-color: var(--admin-primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.transfer-modal .form-group select:disabled {
+  background: #f9fafb;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+/* 경고 박스 스타일 */
+.warning-box {
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  border-radius: 0.75rem;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.warning-box i {
+  color: #f59e0b;
+  font-size: 1.25rem;
+  margin-right: 0.5rem;
+}
+
+.warning-box p {
+  margin: 0 0 0.5rem 0;
+  color: #92400e;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.warning-box ul {
+  margin: 0;
+  padding-left: 1.25rem;
+  color: #92400e;
+  font-size: 0.875rem;
+}
+
+.warning-box li {
+  margin-bottom: 0.25rem;
+}
+
+/* 모달 액션 버튼 개선 */
+.transfer-modal .modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--admin-border-light);
+}
+
+.transfer-modal .modal-actions .btn {
+  min-width: 120px;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.transfer-modal .modal-actions .btn-primary {
+  background: linear-gradient(135deg, var(--admin-primary), #4338ca);
+  color: white;
+  border: none;
+}
+
+.transfer-modal .modal-actions .btn-primary:hover {
+  background: linear-gradient(135deg, #4338ca, #3730a3);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.transfer-modal .modal-actions .btn-secondary {
+  background: #f8fafc;
+  color: var(--admin-text-secondary);
+  border: 1px solid var(--admin-border);
+}
+
+.transfer-modal .modal-actions .btn-secondary:hover {
+  background: #f1f5f9;
+  color: var(--admin-text-primary);
+  border-color: var(--admin-border-dark);
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+  .transfer-modal {
+    max-width: 100%;
+    margin: 0;
+  }
+  
+  .transfer-modal .form-row {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  
+  .filter-section,
+  .destination-section {
+    padding: 1rem;
+  }
+  
+  .transfer-modal .modal-actions {
+    flex-direction: column-reverse;
+  }
+  
+  .transfer-modal .modal-actions .btn {
+    width: 100%;
+    min-width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .transfer-modal .form-group select,
+  .transfer-modal .form-group input {
+    padding: 0.625rem;
+    font-size: 0.8rem;
+  }
+  
+  .filter-section h4,
+  .destination-section h4 {
+    font-size: 0.9rem;
+  }
+}
+
+/* 📋 analysis-header 내의 검색 및 필터 컨테이너 스타일 조정 */
+.analysis-header .search-container input {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.analysis-header .search-container input::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.analysis-header .search-container input:focus {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+.analysis-header .search-btn {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.analysis-header .search-btn:hover {
+  color: white;
+}
+
+.analysis-header .filter-container select {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  backdrop-filter: blur(10px);
+}
+
+.analysis-header .filter-container select:focus {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+.analysis-header .filter-container select option {
+  background: #667eea;
+  color: white;
+}
+
+/* 📋 analysis-header 내의 header-actions 레이아웃 통일 */
+.analysis-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+/* 📋 반응형 디자인 */
+@media (max-width: 768px) {
+  .analysis-header .header-actions {
+    flex-direction: column;
+    gap: 10px;
+    align-items: stretch;
+  }
+  
+  .analysis-header .search-container input {
+    width: 100%;
+    min-width: auto;
+  }
+  
+  .analysis-header .filter-container select {
+    width: 100%;
+    min-width: auto;
+  }
+}
+
+/* ============================================
+   📋 모든 탭 공통 헤더 스타일 통일
+============================================ */
+
+/* analysis-header 공통 스타일 - 통일된 헤더 */
+.analysis-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+  color: white !important;
+  padding: 24px 10px !important;
+  margin: 0 0 25px 0 !important;
+  border-radius: 12px !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-height: 120px !important;
+  max-height: 120px !important;
+  height: 120px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.analysis-header .header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.analysis-header .title-section {
+  flex: 1;
+}
+
+.analysis-header .page-title {
+  margin: 0 0 8px 0 !important;
+  font-size: 1.8rem !important;
+  font-weight: 700 !important;
+  color: white !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  line-height: 1.3 !important;
+  font-family: 'Noto Sans KR', sans-serif !important;
+}
+
+.analysis-header .page-subtitle {
+  margin: 0 !important;
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 1rem !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  opacity: 0.9 !important;
+  font-family: 'Noto Sans KR', sans-serif !important;
+}
+
+.analysis-header .header-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 15px !important;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+/* 교사 관리 헤더의 정확한 정렬을 위한 강제 스타일 */
+.analysis-header .header-actions > * {
+  height: 44px !important;
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+
+.analysis-header .header-actions .search-container {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.analysis-header .header-actions .filter-container {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.analysis-header .header-actions .btn {
+  margin: 0 !important;
+  justify-content: center !important;
+}
+
+/* 헤더 액션 버튼들의 일관된 높이와 정렬 */
+.analysis-header .header-actions .search-container,
+.analysis-header .header-actions .filter-container,
+.analysis-header .header-actions .btn {
+  height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+/* 검색창과 필터 내부 요소들의 높이 통일 */
+.analysis-header .header-actions .search-container input,
+.analysis-header .header-actions .filter-container select {
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  padding: 0 16px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+}
+
+/* 검색창 스타일 */
+.analysis-header .header-actions .search-container input {
+  min-width: 250px;
+}
+
+.analysis-header .header-actions .search-container input::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.analysis-header .header-actions .search-container input:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* 필터 선택창 스타일 */
+.analysis-header .header-actions .filter-container select {
+  min-width: 140px;
+  cursor: pointer;
+}
+
+.analysis-header .header-actions .filter-container select:focus {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.analysis-header .header-actions .filter-container select option {
+  background: #333;
+  color: white;
+}
+
+/* 버튼 스타일 */
+.analysis-header .header-actions .btn {
+  height: 44px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.analysis-header .header-actions .btn.btn-primary {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.analysis-header .header-actions .btn.btn-primary:hover {
+  background: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.5);
+  transform: translateY(-1px);
+}
+

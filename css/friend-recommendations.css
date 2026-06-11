@@ -1,0 +1,302 @@
+/* 친구 추천 - 기존 보고서와 어울리는 단순한 스타일 */
+
+.friend-recommendations-section {
+    background: #F0F8FF;
+    border: 2px solid #D6E9FF;
+    border-radius: 20px;
+    padding: 20px;
+    margin: 0 auto 15px auto;
+    max-width: 1200px;
+    color: #333;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.recommendation-header {
+    text-align: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+}
+
+.recommendation-header h3 {
+    font-size: 20px;
+    margin: 0 0 10px 0;
+    color: #333;
+    font-weight: 600;
+}
+
+.recommendation-header p {
+    margin: 8px 0;
+    font-size: 17px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.recommendation-intro {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.intro-icon {
+    font-size: 20px;
+    margin-bottom: 5px;
+    display: inline-block;
+}
+
+
+/* 로딩 스피너 애니메이션 - 단순한 회전만 */
+.loading-spinner {
+    animation: simple-spin 1s linear infinite;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.2em;
+    height: 1.2em;
+    transform-origin: center center;
+    line-height: 1;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: none !important;
+    text-decoration: none !important;
+    position: relative;
+    z-index: 1;
+}
+
+/* 부모 요소들의 파란색 선 제거 */
+.prompt-icon.loading-spinner {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    text-decoration: none !important;
+}
+
+.prompt-icon.loading-spinner::before,
+.prompt-icon.loading-spinner::after {
+    display: none !important;
+}
+
+.loading-spinner::before,
+.loading-spinner::after {
+    display: none !important;
+}
+
+@keyframes simple-spin {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(90deg); }
+    50% { transform: rotate(180deg); }
+    75% { transform: rotate(270deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 전역적으로 모래시계 주변 파란색 선 제거 */
+*[class*="loading-spinner"] {
+    border: none !important;
+    outline: none !important;
+    text-decoration: none !important;
+}
+
+*[class*="loading-spinner"]::before,
+*[class*="loading-spinner"]::after {
+    content: none !important;
+    display: none !important;
+}
+
+.recommendation-intro p {
+    margin: 8px 0;
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.section-header {
+    margin-bottom: 15px;
+}
+
+.section-header h4 {
+    font-size: 19px;
+    margin: 0 0 8px 0;
+    color: #333;
+    font-weight: 600;
+}
+
+.section-desc {
+    font-size: 15px;
+    color: #666;
+    margin: 0;
+}
+
+.friend-compatibility-grid,
+.friend-recommendation-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.compatibility-card,
+.recommendation-card {
+    background: #fff;
+    color: #333;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.friend-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+    gap: 12px;
+}
+
+.friend-rank {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #667eea;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.friend-rank.new-friend {
+    background: #28a745;
+}
+
+.friend-details {
+    flex: 1;
+}
+
+.friend-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+.friend-number {
+    font-size: 13px;
+    color: #666;
+    margin-left: 8px;
+}
+
+.compatibility-badge {
+    padding: 6px 10px;
+    border-radius: 12px;
+    text-align: center;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    min-width: 60px;
+}
+
+.compatibility-score {
+    display: block;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.compatibility-level {
+    display: block;
+    font-size: 9px;
+    opacity: 0.9;
+    margin-top: 1px;
+}
+
+.compatibility-reason,
+.recommendation-reason {
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 12px;
+    margin: 10px 0;
+}
+
+.reason-icon {
+    font-size: 16px;
+    margin-right: 5px;
+    display: inline-block;
+}
+
+.compatibility-reason p,
+.recommendation-reason p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: #333;
+}
+
+.suggested-activities,
+.approach-tips {
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 12px;
+    border: 1px solid #e9ecef;
+    margin-top: 10px;
+}
+
+.activities-header,
+.tips-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    color: #333;
+    font-size: 15px;
+}
+
+.activities-icon,
+.tips-icon {
+    font-size: 14px;
+}
+
+.activities-list,
+.tips-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.activity-item,
+.tip-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #fff;
+    border-radius: 4px;
+    font-size: 14px;
+    border: 1px solid #e0e0e0;
+}
+
+.activity-dot,
+.tip-number {
+    font-size: 11px;
+    color: #667eea;
+}
+
+.existing-friends,
+.new-friends {
+    margin-top: 5px;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .friend-compatibility-grid,
+    .friend-recommendation-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .friend-recommendations-section {
+        padding: 15px;
+        margin: 10px;
+    }
+    
+    .recommendation-header h3 {
+        font-size: 18px;
+    }
+}

@@ -1,0 +1,83 @@
+/* 
+ * 아이콘 폰트 보호 전용 CSS
+ * 모든 다른 CSS 이후에 로드되어 아이콘 폰트를 확실히 보호
+ */
+
+/* 모든 i 태그는 boxicons 폰트 사용 */
+i {
+    font-family: 'boxicons' !important;
+}
+
+/* 모든 bx 클래스 아이콘들 */
+.bx,
+[class*="bx-"],
+[class^="bx-"],
+[class*=" bx-"],
+i[class*="bx"],
+i[class^="bx-"],
+i[class*=" bx-"] {
+    font-family: 'boxicons' !important;
+}
+
+/* 아이콘의 :before 가상 요소 */
+.bx:before,
+[class*="bx-"]:before,
+[class^="bx-"]:before,
+i[class*="bx"]:before,
+i[class^="bx-"]:before {
+    font-family: 'boxicons' !important;
+}
+
+/* 탭 네비게이션 아이콘들 */
+.tab-btn i,
+.tab-button i,
+.teacher-tabs i,
+.tabs-container i,
+.tab-navigation i {
+    font-family: 'boxicons' !important;
+}
+
+/* 헤더 아이콘들 */
+.dashboard-title i,
+.page-title i,
+.header-text i,
+.section-main-title i,
+.analysis-header i,
+.counseling-header i,
+.settings-header i,
+.resource-share-header i,
+.worry-board-header i {
+    font-family: 'boxicons' !important;
+}
+
+/* 버튼 아이콘들 */
+.btn i,
+button i,
+.button i {
+    font-family: 'boxicons' !important;
+}
+
+/* 카드 및 모듈 아이콘들 */
+.module-icon i,
+.card-icon i,
+.summary-card i,
+.today-card-icon i {
+    font-family: 'boxicons' !important;
+}
+
+/* 네비게이션 아이콘들 */
+nav i,
+.nav i,
+.navbar i,
+.navigation i {
+    font-family: 'boxicons' !important;
+}
+
+/* 기타 UI 아이콘들 */
+.icon,
+.boxicons,
+.date-nav-btn i,
+.search-btn i,
+.filter-btn i {
+    font-family: 'boxicons' !important;
+}

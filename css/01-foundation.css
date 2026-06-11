@@ -1,0 +1,2365 @@
+/* =================================================================
+   마음탐험대 - 기초 및 공통 스타일 (01-foundation.css)
+   ================================================================= */
+
+/* 🔒 읽기 전용 필드 스타일 */
+.readonly-notice {
+    font-size: 0.75rem;
+    color: #ef4444;
+    font-weight: normal;
+    margin-left: 0.5rem;
+}
+
+input[readonly], select[disabled] {
+    background-color: #f8f9fa !important;
+    color: #6b7280 !important;
+    cursor: not-allowed !important;
+    border-color: #d1d5db !important;
+}
+
+input[readonly]:focus, select[disabled]:focus {
+    box-shadow: none !important;
+    border-color: #d1d5db !important;
+}
+
+/* CSS 변수 */
+:root {
+    /* 색상 팔레트 */
+    --primary: #4DB6AC;
+    --primary-light: #B2DFDB;
+    --primary-dark: #00897B;
+    --secondary: #F57C00;
+    --secondary-light: #FFCC80;
+    --secondary-dark: #F57C00;
+
+    /* 텍스트 색상 */
+    --text-dark: #333333;
+    --text-medium: #666666;
+    --text-light: #888888;
+
+    /* 배경 색상 */
+    --bg-light: #F5F5F5;
+    --bg-white: #FFFFFF;
+    --bg-card: #FFFFFF;
+
+    /* 감정 색상 */
+    --emotion-happy: #FFD700;
+    --emotion-sad: #4169E1;
+    --emotion-calm: #98FB98;
+    --emotion-angry: #FF6347;
+    --emotion-excited: #FF69B4;
+    --emotion-annoyed: #8B0000;
+
+    /* 효과 */
+    --shadow-light: 0 2px 5px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 10px rgba(0, 0, 0, 0.15);
+    --shadow-large: 0 8px 20px rgba(0, 0, 0, 0.2);
+
+    /* 둥근 모서리 */
+    --radius-small: 8px;
+    --radius-medium: 12px;
+    --radius-large: 20px;
+    --radius-circle: 50%;
+
+    /* 폰트 크기 */
+    --font-small: 0.875rem;
+    --font-medium: 1rem;
+    --font-large: 1.25rem;
+    --font-xlarge: 1.5rem;
+    --font-xxlarge: 2rem;
+
+    /* 간격 */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+
+    /* 애니메이션 */
+    --transition-fast: 0.2s ease;
+    --transition-medium: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* 기본 스타일 */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    /* 🆕 스크롤 위치 초기화 */
+    scroll-behavior: auto;
+    position: relative;
+}
+
+body {
+    font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    line-height: 1.6;
+    min-height: 100vh;
+    font-size: var(--font-medium);
+    /* 모바일 최적화 */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    /* 🆕 화면 전환 시 위치 고정 */
+    position: relative;
+    transform: translateY(0);
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    color: var(--text-dark);
+    margin-bottom: var(--spacing-md);
+}
+
+p {
+    margin-bottom: var(--spacing-md);
+}
+
+button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+/* 앱 컨테이너 */
+.app-container {
+    max-width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    /* 🆕 앱 컨테이너도 맨 위에서 시작되도록 설정 */
+    position: relative;
+    top: 0;
+    transform: translateY(0);
+}
+
+/* 화면 스타일 */
+.screen {
+    flex: 1;
+    padding: var(--spacing-lg);
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    /* 🆕 화면이 뜰 때부터 맨 위에서 시작되도록 설정 */
+    position: relative;
+    top: 0;
+    transform: translateY(0);
+}
+
+.module-screen {
+    flex: 1;
+    padding: var(--spacing-lg);
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    /* 🆕 모듈 화면도 맨 위에서 시작되도록 설정 */
+    position: relative;
+    top: 0;
+    transform: translateY(0);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* 중간 크기 이상 화면에서 화면 전환 안정성 보장 */
+@media screen and (min-width: 769px) {
+    /* 화면 안정성 강화 */
+    .screen:not(.hidden) {
+        display: block !important;
+        position: relative !important;
+        z-index: 1 !important;
+    }
+    
+    /* 숨겨진 화면은 완전히 제거 */
+    .screen.hidden {
+        display: none !important;
+        position: absolute !important;
+        left: -9999px !important;
+        top: -9999px !important;
+        z-index: -999 !important;
+    }
+    
+    /* 모듈 화면 안정성 */
+    .module-screen:not(.hidden) {
+        display: block !important;
+        position: relative !important;
+        z-index: 1 !important;
+    }
+    
+    .module-screen.hidden {
+        display: none !important;
+        position: absolute !important;
+        left: -9999px !important;
+        top: -9999px !important;
+        z-index: -999 !important;
+    }
+}
+
+/* 비밀번호/아이디 찾기 모달 스타일 */
+#find-password-modal:not(.hidden),
+#find-id-modal:not(.hidden) {
+    display: flex !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.modal-container.small {
+    max-width: 450px;
+    width: 90%;
+}
+
+/* 계정 찾기 링크 스타일 */
+.find-account-links {
+    text-align: center;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.find-link-btn {
+    background: none;
+    border: none;
+    color: #666;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 5px;
+}
+
+.find-link-btn:hover {
+    color: var(--primary);
+}
+
+.find-account-links .separator {
+    color: #ccc;
+    margin: 0 10px;
+}
+
+/* 결과 표시 영역 */
+.find-result {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 5px;
+    text-align: center;
+}
+
+.find-result.success {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #4caf50;
+}
+
+.find-result.error {
+    background-color: #ffeaea;
+    color: #c62828;
+    border: 1px solid #f44336;
+}
+
+/* 버튼 스타일 */
+.btn {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: var(--font-medium);
+    font-weight: bold;
+    text-align: center;
+    transition: all var(--transition-fast);
+    box-shadow: var(--shadow-light);
+    margin: var(--spacing-sm);
+}
+
+.btn:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:disabled {
+    background-color: var(--text-light);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-secondary {
+    background-color: #E0E0E0;
+    color: var(--text-dark);
+}
+
+.btn-secondary:hover {
+    background-color: #BDBDBD;
+}
+
+.btn-success {
+    background-color: #4CAF50;
+}
+
+.btn-success:hover {
+    background-color: #388E3C;
+}
+
+.btn-danger {
+    background-color: #F44336;
+}
+
+.btn-danger:hover {
+    background-color: #D32F2F;
+}
+
+.btn-info {
+    background-color: #17a2b8;
+    color: white;
+}
+
+.btn-primary {
+    background-color: #4db6ac;
+    color: white;
+}
+
+.btn-sm {
+    padding: 4px 8px;
+    font-size: 0.85rem;
+}
+
+.btn-help {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #666;
+    font-size: 1.2rem;
+    padding: 4px;
+    border-radius: 50%;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.btn-help:hover {
+    background-color: #eee;
+    color: #333;
+}
+
+/* 로딩 오버레이 */
+.loading-overlay {
+    /* 답변 검증 모달과 동일한 방식으로 변경 */
+    background-color: transparent !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    pointer-events: none;
+}
+
+.loading-content {
+    text-align: center;
+    padding: 20px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    border: 2px solid #4CAF50;
+    width: 300px;
+    pointer-events: auto;
+    flex-shrink: 0;
+}
+
+.loading-spinner {
+    display: inline-block;
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50%;
+    border-top-color: var(--primary);
+    animation: spin 1s ease-in-out infinite;
+    margin-bottom: var(--spacing-md);
+}
+
+.loading-sub-text {
+    margin-top: var(--spacing-sm);
+    font-size: var(--font-small);
+    color: var(--text-light);
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+
+/* 폼 스타일 */
+.form-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.form-row {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-md);
+}
+
+.form-row .form-group {
+    flex: 1; /* 모든 입력 필드를 동일한 크기로 */
+    margin-bottom: 0;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-lg);
+}
+
+/* 학생 로그인 버튼만 가운데 정렬 */
+#student-login-form button[type="submit"] {
+    display: block;
+    margin: var(--spacing-lg) auto 0;
+}
+
+/* 교사 로그인 폼의 버튼들만 가운데 정렬 */
+#teacher-login-form button {
+    display: block;
+    margin: var(--spacing-sm) auto;
+    width: fit-content;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 480px) {
+    .form-row {
+        flex-direction: column;
+    }
+
+    .form-row .form-group {
+        flex: none;
+        width: 100%;
+    }
+}
+
+label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-weight: bold;
+    color: var(--text-dark);
+}
+
+input[type="text"], 
+input[type="password"], 
+input[type="number"],
+select, 
+textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid var(--primary-light);
+    border-radius: var(--radius-small);
+    font-size: 1rem;
+    transition: border var(--transition-fast);
+    min-height: 48px; /* 최소 높이 통일 */
+    box-sizing: border-box; /* 패딩과 보더 포함한 크기 계산 */
+    appearance: none; /* 기본 브라우저 스타일 제거 */
+    background-color: white;
+    /* 모바일 텍스트 오버플로우 방지 */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+}
+
+input[type="text"]:focus, 
+input[type="password"]:focus, 
+input[type="number"]:focus,
+select:focus, 
+textarea:focus {
+    border-color: var(--primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+/* 셀렉트 박스 화살표 스타일 통일 */
+select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    padding-right: 40px; /* 화살표 공간 확보 */
+}
+
+/* 로그인 폼 전용 스타일 개선 */
+#login-screen .form-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#login-screen .form-row .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+#login-screen .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--text-dark);
+    font-size: 0.9rem;
+}
+
+#login-screen .form-group input,
+#login-screen .form-group select {
+    width: 100%;
+    height: 48px; /* 고정 높이로 통일 */
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    background-color: white;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+#login-screen .form-group input:focus,
+#login-screen .form-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(77, 182, 172, 0.15);
+    outline: none;
+}
+
+/* 학생 로그인 폼 특별 스타일 */
+#student-login .form-row .form-group {
+    flex: 1;
+    min-width: 0; /* flex 아이템이 축소될 수 있도록 */
+}
+
+/* 모든 입력 요소의 텍스트 크기와 스타일 통일 */
+#student-login input,
+#student-login select {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 0.95rem;
+    color: #333;
+    text-align: center; /* 텍스트 가운데 정렬 */
+}
+
+#student-login select option {
+    text-align: left; /* 옵션은 왼쪽 정렬 */
+    padding: 8px;
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-hint {
+    font-size: var(--font-small);
+    color: var(--text-light);
+    margin-top: var(--spacing-xs);
+}
+
+.required {
+    color: #ff6b6b;
+    margin-left: 2px;
+}
+
+/* 입력 필드 포커스 스타일 개선 */
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(77, 182, 172, 0.2);
+    outline: none;
+}
+
+/* 탭 스타일 */
+.tabs {
+    display: flex;
+    margin-bottom: var(--spacing-lg);
+    background-color: #F0F0F0;
+    border-radius: 50px;
+    padding: 0.25rem;
+    position: relative;
+    z-index: 2;
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    text-align: center;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 50px;
+    font-weight: bold;
+    color: var(--text-medium);
+    transition: all var(--transition-fast);
+}
+
+.tab-btn.active {
+    background-color: var(--primary);
+    color: white;
+    box-shadow: var(--shadow-light);
+}
+
+.tab-content {
+    padding: 1px 0;
+    display: none !important;
+    visibility: hidden;
+    opacity: 0;
+    height: 0;
+    overflow: hidden;
+    transition: opacity 0.3s ease;
+}
+
+.tab-content.active {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+/* 학생 프로필 탭 콘텐츠 명시적 스타일 */
+#student-profile .tab-content {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+}
+
+#student-profile .tab-content.active {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: auto !important;
+    overflow: visible !important;
+    min-height: 400px !important;
+}
+
+/* 로그인 화면 탭 */
+#login-screen .tab-content {
+    display: none !important;
+}
+
+#login-screen .tab-content.active {
+    display: block !important;
+}
+
+/* 캐릭터 애니메이션 */
+.character-circle {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto var(--spacing-lg);
+    background-color: var(--primary-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.character-circle span {
+    font-size: 60px;
+}
+
+.bounce {
+    /* 애니메이션 제거 - 정적으로 표시 */
+}
+
+@keyframes bounce {
+    /* 키프레임 유지 (다른 곳에서 사용될 수 있음) */
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+/* 모달 스타일 */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-container {
+    background-color: white;
+    border-radius: 8px;
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+}
+
+.modal-header h3 {
+    margin: 0;
+}
+
+.modal-body {
+    padding: 16px;
+}
+
+.modal-footer {
+    padding: 16px;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #666;
+}
+
+/* 교사 대시보드 탭 메뉴 */
+.tab-menu {
+    display: flex;
+    gap: 1px;
+    margin-bottom: var(--spacing-lg);
+    background-color: #E0E0E0;
+    border-radius: var(--radius-small);
+    overflow: hidden;
+    flex-wrap: wrap;
+}
+
+.tab-menu .tab-btn {
+    flex: 1;
+    padding: var(--spacing-md);
+    border-radius: 0;
+    background-color: #F0F0F0;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.tab-menu .tab-btn.active {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* 상단 헤더 */
+header {
+    text-align: center;
+    margin-bottom: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-medium);
+    background-color: var(--bg-white);
+    box-shadow: var(--shadow-light);
+}
+
+header h1 {
+    color: var(--primary-dark);
+    font-size: var(--font-xxlarge);
+    margin-bottom: var(--spacing-xs);
+}
+
+header p {
+    color: var(--text-medium);
+    margin-bottom: var(--spacing-xs);
+}
+
+/* 모듈 공통 스타일 */
+.module-content {
+    background-color: var(--bg-white);
+    border-radius: var(--radius-medium);
+    padding: 24px; /* var(--spacing-xl)에서 20% 줄임 (30px -> 24px) */
+    margin-bottom: var(--spacing-lg);
+    box-shadow: var(--shadow-light);
+}
+
+.module-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--spacing-lg);
+}
+
+/* 성공/실패 알림 스타일 */
+.alert-success {
+    padding: 10px 15px;
+    background-color: #d4edda;
+    color: #155724;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+.alert-danger {
+    padding: 10px 15px;
+    background-color: #f8d7da;
+    color: #721c24;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+/* 섹션 타이틀 스타일 */
+.section-title {
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    font-size: 1.3rem;
+    color: var(--primary-dark);
+    margin-top: 20px;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-light);
+    text-align: center;
+}
+
+.section-container {
+    background-color: white;
+    border-radius: var(--radius-medium);
+    padding: 20px;
+    margin-bottom: 15px;
+    margin-top: 10px;
+    box-shadow: var(--shadow-light);
+}
+
+/* 초등학생 친화적 UI */
+.student-hint {
+    background-color: #FFF9C4;
+    border-left: 4px solid #FBC02D;
+    padding: 10px 15px;
+    margin: 15px 0;
+    border-radius: var(--radius-small);
+    font-size: 0.95rem;
+    color: #5D4037;
+}
+
+.student-hint:before {
+    content: "💡 ";
+}
+
+/* 성공 메시지 애니메이션 */
+.success-message {
+    animation: success-popup 0.5s ease forwards;
+    text-align: center;
+    background-color: #E8F5E9;
+    color: #2E7D32;
+    padding: 15px;
+    border-radius: var(--radius-medium);
+    margin: 15px 0;
+    box-shadow: var(--shadow-light);
+}
+
+.success-message:before {
+    content: "✨ ";
+    font-size: 1.2rem;
+}
+
+@keyframes success-popup {
+    0% { transform: scale(0.8); opacity: 0; }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* 로딩 스피너와 플레이스홀더 스타일 */
+.loading-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 50px;
+    text-align: center;
+}
+
+.placeholder-message {
+    text-align: center;
+    padding: 50px 20px;
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    margin: 20px;
+    color: #666;
+}
+
+.placeholder-message p {
+    margin-bottom: 15px;
+}
+
+.placeholder-message button {
+    margin-top: 10px;
+}
+
+.placeholder-message.positive {
+    color: #28a745;
+}
+
+/* 애니메이션 효과 */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease forwards;
+}
+
+/* 테마 적용을 위한 클래스 */
+body.theme-blue {
+    --primary: #64B5F6;
+    --primary-light: #E3F2FD;
+    --primary-dark: #1976D2;
+}
+
+body.theme-purple {
+    --primary: #BA68C8;
+    --primary-light: #F3E5F5;
+    --primary-dark: #7B1FA2;
+}
+
+body.theme-orange {
+    --primary: #FFB74D;
+    --primary-light: #FFF8E1;
+    --primary-dark: #F57C00;
+}
+
+/* =================================================================
+   로그인 화면 공통 스타일 (02-dashboards.css에서 이동)
+   ================================================================= */
+
+/* 로그인 화면 스타일 */
+.login-container {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: var(--spacing-xl);
+    background-color: var(--bg-white);
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-medium);
+}
+
+/* ==============================================
+   로그인 화면 - 새 디자인
+   ============================================== */
+
+#login-screen {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #f8f9fa;
+    overflow-y: auto;
+    padding: 0;
+    max-width: 100%;
+    margin: 0;
+}
+
+/* 상단 헤더 */
+.login-top-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 4px 24px rgba(0,106,108,0.07);
+    padding: 14px 24px;
+}
+.login-top-bar-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.login-top-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Jua', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #0D9488;
+}
+.login-top-icon {
+    font-size: 1.7rem;
+    color: #0D9488;
+}
+.login-top-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.login-lang-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #888;
+    font-size: 0.9rem;
+}
+.login-lang-wrap i { font-size: 1.1rem; }
+.login-lang-select {
+    border: none;
+    background: transparent;
+    font-size: 0.85rem;
+    color: #555;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+}
+.login-top-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    font-size: 0.85rem;
+    color: #777;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 0;
+}
+.login-top-btn:hover { color: #4DBABC; }
+.login-top-btn i { font-size: 1.1rem; }
+
+/* 메인 */
+.login-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 58px 24px 72px;
+    box-sizing: border-box;
+    background:
+        radial-gradient(ellipse 60% 40% at 15% 80%, rgba(132,238,239,0.13) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 35% at 85% 70%, rgba(77,186,188,0.10) 0%, transparent 70%);
+}
+.login-center-wrap {
+    width: 100%;
+    max-width: 680px;
+}
+
+/* 히어로 */
+.login-hero {
+    text-align: center;
+    margin-bottom: 20px;
+    padding-top: 0;
+}
+
+/* 카드 + 양옆 캐릭터 래퍼 */
+.login-card-wrap {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0;
+}
+.login-char-left {
+    width: 160px;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    flex-shrink: 0;
+    margin-right: -20px;
+    margin-bottom: -24px;
+    z-index: 3;
+    filter: drop-shadow(4px -2px 12px rgba(0,0,0,0.10));
+}
+.login-char-right {
+    width: 150px;
+    height: auto;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    flex-shrink: 0;
+    margin-left: -20px;
+    margin-bottom: -16px;
+    z-index: 3;
+    filter: drop-shadow(-4px -2px 12px rgba(0,106,108,0.14));
+}
+.login-hero-emblem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 10px;
+}
+.login-hero-deco {
+    font-size: 1.1rem;
+    color: #4DBABC;
+    opacity: 0.6;
+    line-height: 1;
+    margin-top: 6px;
+    padding: 0 8px;
+}
+.login-hero-compass {
+    font-size: 2.4rem;
+    vertical-align: middle;
+    margin-right: 2px;
+    background: linear-gradient(135deg, #0A7A70 0%, #2DD4BF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.login-hero-title {
+    font-family: 'Jua', sans-serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #0A7A70 0%, #0D9488 45%, #2DD4BF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+}
+.login-hero-heart {
+    font-size: 2.2rem;
+    vertical-align: middle;
+    margin-left: 2px;
+    background: linear-gradient(135deg, #F472B6 0%, #EC4899 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.login-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(13,148,136,0.07);
+    border: 1px solid rgba(13,148,136,0.18);
+    border-radius: 9999px;
+    padding: 5px 18px;
+}
+.login-hero-sub {
+    font-size: 0.9rem;
+    color: #0D9488;
+    opacity: 0.8;
+    font-weight: 500;
+    margin: 0;
+}
+
+/* 카드 */
+.login-card {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255,255,255,0.88);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 22px 28px 20px;
+    box-shadow: 0 12px 40px rgba(0,106,108,0.10);
+    border: 1px solid rgba(255,255,255,0.6);
+    position: relative;
+    z-index: 2;
+}
+
+/* 토글 */
+.login-toggle-wrap {
+    display: flex;
+    background: #e5e9eb;
+    border-radius: 9999px;
+    padding: 5px;
+    margin-bottom: 24px;
+    gap: 4px;
+}
+.login-toggle-btn {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 9999px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: transparent;
+    color: #888;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+.login-toggle-btn.active {
+    background: #006a6c;
+    color: white;
+    box-shadow: 0 2px 8px rgba(0,106,108,0.2);
+}
+
+/* 탭 콘텐츠 */
+.login-tab-content { display: none; }
+.login-tab-content.active { display: block; }
+
+/* 폼 헤더 */
+.login-form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+.login-form-header h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #2e3335;
+    margin: 0;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+.login-manual-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #f2f4f5;
+    font-size: 0.8rem;
+    color: #555;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+.login-manual-btn:hover { background: #e0e4e6; }
+.login-manual-btn-teacher.hidden { display: none; }
+
+/* 입력 필드 */
+.login-field-icon-wrap {
+    position: relative;
+    margin-bottom: 12px;
+}
+.login-field-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.1rem;
+    color: #aeb3b5;
+    pointer-events: none;
+}
+.login-input {
+    width: 100%;
+    padding: 13px 14px;
+    background: #f2f4f5;
+    border: none;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    color: #2e3335;
+    box-sizing: border-box;
+    outline: none;
+    transition: box-shadow 0.2s, background 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+.login-input.login-input-icon { padding-left: 42px; }
+.login-input:focus {
+    box-shadow: 0 0 0 2.5px #76dfe1;
+    background: #fff;
+}
+.login-input::placeholder { color: #aeb3b5; }
+
+/* 3칸 행 */
+.login-row3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+.login-row3-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.login-row3-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #6B7280;
+    padding-left: 2px;
+    letter-spacing: 0.03em;
+}
+.login-select-wrap { position: relative; }
+.login-select {
+    appearance: none;
+    padding-right: 30px;
+    cursor: pointer;
+}
+.login-select-arrow {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1rem;
+    color: #aeb3b5;
+    pointer-events: none;
+}
+
+/* 로그인 버튼 */
+.login-submit-btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 6px;
+    background: linear-gradient(135deg, #006a6c 0%, #005d5e 100%);
+    color: white;
+    border: none;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,106,108,0.22);
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+.login-submit-btn:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 24px rgba(0,106,108,0.3);
+}
+.login-submit-btn:active { transform: scale(0.97); }
+
+/* 선생님 버튼 행 */
+.login-teacher-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 6px;
+}
+.login-teacher-btns .login-submit-btn { flex: 1; margin-top: 0; }
+.login-secondary-btn {
+    flex: 1;
+    padding: 14px;
+    background: #f2f4f5;
+    color: #555;
+    border: none;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+.login-secondary-btn:hover { background: #e0e4e6; }
+
+/* 장식 */
+.login-deco {
+    text-align: center;
+    margin-top: 16px;
+    opacity: 0.25;
+    font-size: 1.8rem;
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+}
+.login-deco span:nth-child(2) { font-size: 1.3rem; align-self: center; }
+
+/* 하단 푸터 */
+.login-footer {
+    background: #f2f4f5;
+    padding: 16px 24px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+}
+.login-footer-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+.login-footer-mail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #777;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+.login-footer-mail:hover { color: #4DBABC; }
+.login-footer-copy {
+    font-size: 0.8rem;
+    color: #aaa;
+    margin: 0;
+}
+
+/* 반응형 */
+@media (max-width: 480px) {
+    .login-top-bar { padding: 12px 16px; }
+    .login-card { padding: 22px 18px 20px; }
+    .login-hero-title { font-size: 2rem; }
+    .login-row3 { grid-template-columns: 1fr 1fr; }
+}
+
+.logo-container {
+    text-align: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.app-title {
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    font-size: 2.5rem;
+    color: var(--primary-dark);
+    margin-bottom: var(--spacing-xs);
+}
+
+.app-subtitle {
+    color: var(--text-medium);
+    font-size: var(--font-medium);
+}
+
+/* 교사 회원가입 화면 스타일 */
+#teacher-register {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    background-color: var(--bg-light);
+}
+
+#teacher-register.hidden {
+    display: none !important;
+}
+
+.register-container {
+    max-width: 500px;
+    width: 100%;
+    background-color: white;
+    border-radius: var(--radius-large);
+    box-shadow: var(--shadow-medium);
+    padding: var(--spacing-xl);
+}
+
+.register-container h2 {
+    text-align: center;
+    color: var(--primary-dark);
+    margin-bottom: var(--spacing-lg);
+    font-size: 1.8rem;
+}
+
+/* =================================================================
+   공통 모달 및 컴포넌트 개선 (02-dashboards.css에서 이동)
+   ================================================================= */
+
+/* 모달 스타일 개선 */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #333;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+/* 폼 그룹 개선 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #1976d2;
+    box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.1);
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 25px;
+}
+
+/* 버튼 스타일 개선 */
+.btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background-color: #1976d2;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #1565c0;
+}
+
+.btn-secondary {
+    background-color: #e0e0e0;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background-color: #d0d0d0;
+}
+
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.btn-icon {
+    padding: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 교사용 추가 유틸리티 클래스 */
+.text-primary { color: var(--primary) !important; }
+.text-success { color: #4caf50 !important; }
+.text-warning { color: #F57C00 !important; }
+.text-danger { color: #f44336 !important; }
+
+.bg-primary { background-color: var(--primary) !important; }
+.bg-success { background-color: #4caf50 !important; }
+.bg-warning { background-color: #F57C00 !important; }
+.bg-danger { background-color: #f44336 !important; }
+
+.border-primary { border-color: var(--primary) !important; }
+.border-success { border-color: #4caf50 !important; }
+.border-warning { border-color: #F57C00 !important; }
+.border-danger { border-color: #f44336 !important; }
+
+/* 로딩 및 에러 컨테이너 */
+.loading-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #1976d2;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.loading-container p {
+    margin-top: 15px;
+    color: #666;
+    font-size: 0.95rem;
+}
+
+.error-container {
+    text-align: center;
+    padding: 60px;
+    color: #f44336;
+}
+
+.error-container i {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.error-container p {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+}
+
+/* 프린트 스타일 */
+@media print {
+    .btn,
+    .modal-backdrop {
+        display: none !important;
+    }
+
+    body {
+        font-size: 12pt;
+    }
+}
+/* =================================================================
+   학생 로그인 폼 개선 스타일
+   ================================================================= */
+
+/* 학생 로그인 폼의 균등한 레이아웃 */
+#student-login {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+/* 학생 로그인 헤더 */
+.student-login-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    gap: 15px;
+}
+
+/* 학생 로그인 제목 */
+.student-login-header h2 {
+    color: #333;
+    font-size: 1.5rem;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    margin: 0;
+    flex: 1;
+}
+
+/* 학생용 설명서 버튼 */
+.btn-manual {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+    border: none;
+    padding: 4px 5px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: baseline;
+    gap: 2px;
+    white-space: nowrap;
+    line-height: 1.3;
+}
+
+.btn-manual:hover {
+    background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+}
+
+.btn-manual i {
+    font-size: 0.7rem;
+}
+
+/* 교사 로그인 헤더 */
+.teacher-login-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    gap: 12px;
+}
+
+.teacher-login-header h2 {
+    color: #333;
+    font-size: 1.5rem;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    margin: 0;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* 교사용 설명서 버튼들 */
+.teacher-manual-buttons {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    align-items: baseline;
+    flex-shrink: 0;
+}
+
+/* 교사용 설명서 버튼 (녹색) */
+.btn-manual-teacher {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    font-size: 0.75rem;
+    padding: 4px 5px;
+    white-space: nowrap;
+    line-height: 1.3;
+    border-radius: 6px;
+    vertical-align: baseline;
+    display: inline-block;
+}
+
+.btn-manual-teacher:hover {
+    background: linear-gradient(135deg, #45a049 0%, #3d8b40 100%);
+    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+}
+
+/* 관리자용 설명서 버튼 (파란색) */
+.btn-manual-admin {
+    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+    font-size: 0.75rem;
+    padding: 4px 5px;
+    white-space: nowrap;
+    line-height: 1.3;
+    border-radius: 6px;
+    vertical-align: baseline;
+    display: inline-block;
+}
+
+.btn-manual-admin:hover {
+    background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%);
+    box-shadow: 0 4px 8px rgba(33, 150, 243, 0.3);
+}
+
+#student-login .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* 2열 균등 분할 */
+    gap: 12px;
+    margin-bottom: 14px; /* 적당한 줄간격 */
+}
+
+#student-login .form-group {
+    margin-bottom: 15px; /* 개별 폼 그룹 간격 */
+}
+
+/* 학교 입력 필드 특별 스타일 (단독 필드) */
+#student-login .form-group:first-of-type {
+    margin-bottom: 10px; /* 학교 필드 아래 적당한 간격 */
+}
+
+/* 마지막 행(번호/비밀번호) 아래 간격 조정 */
+#student-login .form-row:last-of-type {
+    margin-bottom: 6px; /* 로그인 버튼과의 간격 */
+}
+
+#student-login .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+/* 모든 입력 필드 크기 완전 통일 */
+#student-login input,
+#student-login select {
+    width: 100% !important;
+    height: 48px !important;
+    padding: 0 12px !important;
+    border: 2px solid #e0e0e0 !important;
+    border-radius: 8px !important;
+    font-size: 0.95rem !important;
+    background-color: white !important;
+    box-sizing: border-box !important;
+    appearance: none !important;
+    text-align: center !important;
+    font-family: 'Noto Sans KR', sans-serif !important;
+    color: #333 !important;
+    transition: all 0.3s ease !important;
+}
+
+#student-login input:focus,
+#student-login select:focus {
+    border-color: #4db6ac !important;
+    box-shadow: 0 0 0 3px rgba(77, 182, 172, 0.15) !important;
+    outline: none !important;
+}
+
+/* 셀렉트 박스 화살표 스타일 */
+#student-login select {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 16px !important;
+    padding-right: 35px !important;
+    cursor: pointer !important;
+}
+
+#student-login select option {
+    text-align: left !important;
+    padding: 8px 12px !important;
+    font-size: 0.9rem !important;
+}
+
+/* 플레이스홀더 스타일 */
+#student-login input::placeholder {
+    color: #999 !important;
+    text-align: center !important;
+}
+
+/* 반응형 대응 */
+@media (max-width: 480px) {
+    #student-login .form-row {
+        grid-template-columns: 1fr; /* 모바일에서는 1열로 */
+        gap: 12px;
+    }
+
+    #student-login input,
+    #student-login select {
+        height: 44px !important;
+        font-size: 0.9rem !important;
+    }
+}
+/* =================================================================
+   교사 로그인 버튼 스타일
+   ================================================================= */
+
+/* 교사 로그인 버튼 나란히 배치 */
+.teacher-login-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.teacher-login-buttons .btn {
+    flex: 1;
+    max-width: 150px;
+    margin: 0;
+    padding: 12px 20px;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.teacher-login-buttons .btn-primary {
+    background-color: #4db6ac;
+    color: white;
+}
+
+.teacher-login-buttons .btn-primary:hover {
+    background-color: #3a9d94;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(77, 182, 172, 0.3);
+}
+
+.teacher-login-buttons .btn-secondary {
+    background-color: #6c757d;
+    color: white;
+}
+
+.teacher-login-buttons .btn-secondary:hover {
+    background-color: #5a6268;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+}
+
+/* 모바일 반응형 */
+@media (max-width: 480px) {
+    .teacher-login-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .teacher-login-buttons .btn {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+/* 교사 로그인 폼 전체 스타일 개선 */
+#teacher-login {
+    max-width: 350px;
+    margin: 0 auto;
+}
+
+#teacher-login h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 1.5rem;
+}
+
+#teacher-login .form-group {
+    margin-bottom: 20px;
+}
+
+#teacher-login .form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #333;
+    font-size: 0.9rem;
+}
+
+#teacher-login .form-group input {
+    width: 100%;
+    height: 48px;
+    padding: 0 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    background-color: white;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+}
+
+#teacher-login .form-group input:focus {
+    border-color: #4db6ac;
+    box-shadow: 0 0 0 3px rgba(77, 182, 172, 0.15);
+    outline: none;
+}
+
+#teacher-login .form-group input::placeholder {
+    color: #999;
+}
+/* =================================================================
+   교사 회원가입 화면 스타일 보완
+   ================================================================= */
+
+/* 교사 회원가입 화면 전체 배경 */
+#teacher-register {
+    background-color: #f5f5f5 !important;
+    min-height: 100vh !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+    box-sizing: border-box !important;
+}
+
+/* 교사 회원가입 화면 hidden 클래스 비활성화 - JavaScript에서 직접 제어 */
+/* #teacher-register.hidden {
+    display: none !important;
+} */
+
+/* 교사 회원가입 화면 강제 표시 규칙 */
+#teacher-register.show-register {
+    display: flex !important;
+    visibility: visible !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: 99999 !important;
+    background-color: #f5f5f5 !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+    box-sizing: border-box !important;
+}
+
+/* 회원가입 컨테이너 */
+.register-container {
+    background-color: white !important;
+    max-width: 500px !important;
+    width: 100% !important;
+    padding: 40px !important;
+    border-radius: 16px !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+}
+
+.register-container h2 {
+    text-align: center !important;
+    color: #333 !important;
+    margin-bottom: 30px !important;
+    font-size: 1.8rem !important;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif !important;
+}
+
+/* 폼 그룹 스타일 */
+.register-container .form-group {
+    margin-bottom: 20px !important;
+}
+
+.register-container .form-group label {
+    display: block !important;
+    margin-bottom: 6px !important;
+    font-weight: 600 !important;
+    color: #333 !important;
+    font-size: 0.9rem !important;
+}
+
+.register-container .form-group input,
+.register-container .form-group select {
+    width: 100% !important;
+    height: 48px !important;
+    padding: 0 15px !important;
+    border: 2px solid #e0e0e0 !important;
+    border-radius: 8px !important;
+    font-size: 1rem !important;
+    background-color: white !important;
+    box-sizing: border-box !important;
+    transition: all 0.3s ease !important;
+}
+
+.register-container .form-group input:focus,
+.register-container .form-group select:focus {
+    border-color: #4db6ac !important;
+    box-shadow: 0 0 0 3px rgba(77, 182, 172, 0.15) !important;
+    outline: none !important;
+}
+
+/* 폼 힌트 */
+.register-container .form-hint {
+    font-size: 0.8rem !important;
+    color: #666 !important;
+    margin-top: 4px !important;
+    margin-bottom: 0 !important;
+}
+
+/* 필수 표시 */
+.register-container .required {
+    color: #f44336 !important;
+}
+
+/* 폼 행 (학년/반) */
+.register-container .form-row {
+    display: flex !important;
+    gap: 12px !important;
+    margin-bottom: 20px !important;
+}
+
+.register-container .form-row .form-group {
+    flex: 1 !important;
+    margin-bottom: 0 !important;
+}
+
+/* 학교/학년/반 행의 특별한 크기 조정 */
+.register-container .form-row:nth-of-type(3) .form-group:nth-child(1) {
+    flex: 1.5 !important; /* 학교명 칸을 적당히 크게 (비밀번호 칸과 비슷한 길이) */
+}
+
+.register-container .form-row:nth-of-type(3) .form-group:nth-child(2),
+.register-container .form-row:nth-of-type(3) .form-group:nth-child(3) {
+    flex: 0.75 !important; /* 학년, 반 칸을 작게 */
+}
+
+/* 버튼 액션 */
+.register-container .form-actions {
+    display: flex !important;
+    gap: 12px !important;
+    justify-content: center !important;
+    margin-top: 30px !important;
+}
+
+.register-container .form-actions .btn {
+    flex: 1 !important;
+    max-width: 150px !important;
+    padding: 12px 20px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+}
+
+.register-container .btn-primary {
+    background-color: #4db6ac !important;
+    color: white !important;
+}
+
+.register-container .btn-primary:hover {
+    background-color: #3a9d94 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(77, 182, 172, 0.3) !important;
+}
+
+.register-container .btn-secondary {
+    background-color: #6c757d !important;
+    color: white !important;
+}
+
+.register-container .btn-secondary:hover {
+    background-color: #5a6268 !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3) !important;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 480px) {
+    .register-container {
+        padding: 30px 20px !important;
+        margin: 10px !important;
+    }
+
+    .register-container .form-actions {
+        flex-direction: column !important;
+    }
+
+    .register-container .form-actions .btn {
+        max-width: none !important;
+    }
+
+    .register-container .form-row {
+        flex-direction: column !important;
+        gap: 16px !important;
+    }
+}
+
+/* ================================================================= 
+   성찰일기 실시간 피드백 스타일
+   ================================================================= */
+
+/* 성찰일기 기본 스타일 */
+.reflection-textarea {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* 완료된 필드: 초록색 테두리 */
+.reflection-textarea.reflection-completed {
+    border-color: #10B981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1) !important;
+    background-color: rgba(16, 185, 129, 0.02) !important;
+}
+
+/* 비어있는 필드: 기본 테두리 */
+.reflection-textarea.reflection-empty {
+    border-color: #e5e7eb;
+    box-shadow: none;
+    background-color: #ffffff;
+}
+
+/* 🆕 미완성 필드 강조: 빨간색 테두리 */
+.reflection-textarea.reflection-incomplete {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+    background-color: rgba(239, 68, 68, 0.02) !important;
+}
+
+/* 포커스 상태 */
+.reflection-textarea:focus {
+    outline: none;
+    border-color: #4DB6AC;
+    box-shadow: 0 0 0 3px rgba(77, 182, 172, 0.1);
+}
+
+/* 완료된 필드의 포커스 상태는 초록색 유지 */
+.reflection-textarea.reflection-completed:focus {
+    border-color: #10B981 !important;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2) !important;
+}
+
+/* 🆕 미완성 필드의 포커스 상태는 빨간색 유지 */
+.reflection-textarea.reflection-incomplete:focus {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
+}
+/* 캐릭터 섹션 스타일 */
+.character-section {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 20px 0;
+}
+
+/* ================================================
+   점수 정보 모달 스타일
+   ================================================ */
+
+.score-info-modal .modal-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px 25px;
+    border-radius: 15px 15px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.score-info-modal .modal-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.score-info-modal .modal-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: background-color 0.2s ease;
+}
+
+.score-info-modal .modal-close:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.score-info-modal .modal-body {
+    padding: 25px;
+    line-height: 1.6;
+}
+
+.score-calculation h4 {
+    color: #333;
+    font-size: 1.1rem;
+    margin: 20px 0 10px 0;
+    font-weight: 600;
+}
+
+.score-calculation h4:first-child {
+    margin-top: 0;
+}
+
+.score-calculation p {
+    margin: 10px 0;
+    color: #555;
+}
+
+.score-calculation ul {
+    margin: 10px 0 20px 20px;
+    color: #555;
+}
+
+.score-calculation li {
+    margin: 8px 0;
+}
+
+.score-scale-mini {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.score-scale-mini div {
+    padding: 5px 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+/* 빠른 툴팁 스타일 */
+.score-tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+/* 툴팁 기본 상태 - 아래쪽 표시 */
+.score-tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: 130%;
+    left: 0;
+    background-color: #2c3e50;
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    white-space: pre-line;
+    font-size: 0.85rem;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    transition: opacity 0.1s ease, visibility 0.1s ease;
+    min-width: 320px;
+    max-width: 400px;
+    text-align: left;
+    line-height: 1.4;
+}
+
+/* AI 종합보고서 툴팁만 별도 스타일 적용 */
+.comprehensive-tooltip::after {
+    min-width: 400px;
+    max-width: 450px;
+}
+
+/* 툴팁 화살표 - 위쪽 향함 */
+.score-tooltip::before {
+    content: "";
+    position: absolute;
+    top: 120%;
+    left: 15px;
+    border: 6px solid transparent;
+    border-bottom-color: #2c3e50;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.1s ease, visibility 0.1s ease;
+}
+
+/* 호버 시 툴팁 표시 */
+.score-tooltip:hover::after,
+.score-tooltip:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 호버 효과 */
+.score-tooltip:hover i {
+    color: #4CAF50 !important;
+    transform: scale(1.1);
+    transition: all 0.2s ease;
+}

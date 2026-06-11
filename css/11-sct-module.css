@@ -1,0 +1,1684 @@
+/* =================================================================
+   마음탐험대 - SCT(생각탐험수첩) 모듈 스타일 (11-sct-module.css)
+   ================================================================= */
+
+/* =================================================================
+   📝 1. 기본 스타일 및 공통 요소
+   ================================================================= */
+
+/* 예시 상자 */
+.example-box {
+    background-color: #F9F9F9;
+    border-radius: var(--radius-medium);
+    padding: var(--spacing-lg);
+    margin: var(--spacing-lg) 0;
+    border: 2px solid var(--primary-light);
+}
+
+.example-box h3 {
+    color: var(--primary-dark);
+    margin-bottom: var(--spacing-md);
+}
+
+/* 기존 진행 상태 표시기 (HTP와 호환) */
+.progress-container {
+    height: 10px;
+    background-color: var(--primary-light);
+    border-radius: 5px;
+    margin: var(--spacing-md) 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background-color: var(--primary);
+    width: 0%;
+    transition: width var(--transition-medium);
+}
+
+.question-count {
+    text-align: right;
+    color: var(--text-medium);
+    margin-bottom: var(--spacing-md);
+    font-size: var(--font-small);
+}
+
+.question-nav {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--spacing-lg);
+}
+
+/* =================================================================
+   📊 2. SCT 전용 진행바 스타일 (간단 버전)
+   ================================================================= */
+
+   .sct-progress-container {
+    margin: var(--spacing-md) 0;
+    padding: 10px 0;
+}
+
+.sct-progress-track {
+    width: 100%;
+    height: 20px;
+    background-color: #E0F2F1;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid #B2DFDB;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.sct-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4DB6AC 0%, #26A69A 100%);
+    width: 0%;
+    transition: width 0.4s ease-out;
+    position: relative;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.sct-progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+    border-radius: 8px;
+}
+
+.sct-progress-text {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: #00796B;
+    font-weight: 600;
+    white-space: nowrap; /* 줄바꿈 방지 */
+    display: flex; /* 플렉스박스로 한 줄 정렬 */
+    justify-content: center; /* 중앙 정렬 */
+    align-items: center; /* 세로 중앙 정렬 */
+}
+
+.sct-progress-label {
+    margin-right: 5px;
+}
+
+#sct-progress-percent {
+    color: #00695C;
+    font-weight: bold;
+}
+
+/* 진행률별 색상 변화 (간단 버전) */
+.sct-progress-fill[data-progress="low"] {
+    background: linear-gradient(90deg, #FF7043 0%, #FF5722 100%);
+}
+
+.sct-progress-fill[data-progress="medium"] {
+    background: linear-gradient(90deg, #FFB74D 0%, #FF9800 100%);
+}
+
+.sct-progress-fill[data-progress="high"] {
+    background: linear-gradient(90deg, #4DB6AC 0%, #26A69A 100%);
+}
+
+/* 완료 시 특별 효과 */
+.sct-progress-fill[data-progress="complete"] {
+    background: linear-gradient(90deg, #4CAF50 0%, #66BB6A 100%);
+    box-shadow: 0 0 8px rgba(76, 175, 80, 0.4);
+}
+
+/* SCT 문항 화면에서 중복 문항 번호 숨기기 */
+#sct-question .question-count {
+    display: none;
+}
+
+/* =================================================================
+   🗺️ 3. SCT 탐험 지도 결과 스타일
+   ================================================================= */
+
+.explorer-result {
+    background-color: #4DB6AC;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 1px -10px;  /* 좌우 음수 마진으로 부모 컨테이너 밖으로 확장 */
+    max-width: calc(100% + 20px);  /* 패딩만큼 더 넓게 */
+    width: calc(100% + 20px);
+    height: auto;  /* 내용에 맞춰 자동 조절 */
+    min-height: auto;  /* 최소 높이도 자동 */
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 10px;
+    color: #333333;
+}
+
+/* 배경 패턴 제거 */
+.explorer-result::before {
+    display: none;
+}
+
+/* SCT 결과 화면 전체 텍스트 가독성 개선 */
+.explorer-result * {
+    color: inherit;
+}
+
+.explorer-result h1, 
+.explorer-result h2, 
+.explorer-result h3, 
+.explorer-result h4, 
+.explorer-result h5, 
+.explorer-result h6 {
+    color: #00796B;
+    font-weight: bold;
+}
+
+.explorer-result p, 
+.explorer-result li, 
+.explorer-result span {
+    color: #333333;
+    font-weight: 500;
+}
+
+/* =================================================================
+   🏆 4. 제목 컨테이너 스타일
+   ================================================================= */
+
+.sct-title-container {
+    background-color: white;  /* 하얀 배경 */
+    border-radius: 20px;  /* 모든 모서리 둥글게 */
+    padding: 15px 20px;  /* 세로 패딩 줄임 */
+    margin: -10px -5px 20px -5px;  /* 아래쪽 마진 증가로 간격 만들기 */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;  /* 양쪽 끝 정렬로 변경 */
+    gap: 15px;
+    position: relative;
+    z-index: 1;
+}
+
+.sct-title-container .sct-title-icon {
+    order: 1;
+}
+
+.sct-title-container .sct-title-content {
+    order: 2;
+    flex-grow: 1;
+    text-align: center;
+}
+
+.sct-title-container .sct-reanalyze-container {
+    order: 3;
+}
+
+.sct-title-icon {
+    font-size: 2.5rem;
+    background-color: #4DB6AC;  /* 외부 컨테이너와 같은 청녹색 */
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: white;
+    box-shadow: 0 2px 6px rgba(77, 182, 172, 0.3);
+}
+
+.sct-title-content {
+    flex-grow: 1;
+}
+
+.sct-title-content h2 {
+    margin: 0 0 5px 0;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: #00695C;  /* 청녹색 톤의 짙은 색 */
+    letter-spacing: 0;
+}
+
+.sct-title-date {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #757575;
+    font-weight: normal;
+}
+
+/* 기존 제목 컨테이너 (호환성) */
+.explorer-title-container {
+    background-color: #4DB6AC;
+    border-radius: 15px 15px 0 0;
+    padding: 20px;
+    margin: -20px -20px 0 -20px;
+    text-align: center;
+    position: relative;
+}
+
+.explorer-title-container h2 {
+    margin: 0 0 8px 0;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: white;
+    text-shadow: none;
+    letter-spacing: 0;
+}
+
+.explorer-title-date {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+    font-weight: normal;
+    color: white;
+    text-shadow: none;
+}
+
+.explorer-title-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 2rem;
+    color: white;
+    opacity: 0.8;
+}
+
+.map-header {
+    text-align: center;
+    color: white;
+    padding: 0 0 15px 0;
+    margin-bottom: 15px;
+    position: relative;
+    z-index: 1;
+    background: none;
+    border-radius: 0;
+}
+
+.map-header h2 {
+    margin: 0 0 5px 0;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: white;
+    text-shadow: none;
+    letter-spacing: 0;
+}
+
+.map-date {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+    font-weight: normal;
+    color: white;
+    text-shadow: none;
+}
+
+/* =================================================================
+   📚 5. 가이드 및 범례 스타일
+   ================================================================= */
+
+.map-guide {
+    background-color: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 0 -5px 8px -5px;  /* 좌우 여백 확보 */
+    box-shadow: none;
+    position: relative;
+    z-index: 1;
+    color: #333333;
+    border: none;
+}
+
+.map-guide p {
+    margin: 0 0 8px 0;
+    line-height: 1.5;
+    color: #333333;
+    font-weight: normal;
+    font-size: 0.9rem;
+}
+
+.map-guide p:last-child {
+    margin-bottom: 0;
+}
+
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.map-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    font-size: 0.9rem;
+    background-color: #f9f9f9;
+    padding: 5px 10px;
+    border-radius: 15px;
+    color: #333333;
+    font-weight: 500;
+}
+
+.legend-icon {
+    margin-right: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    font-size: 14px;
+}
+
+.legend-icon.treasure {
+    background-color: #FFD700;
+}
+
+.legend-icon.explore {
+    background-color: #4DB6AC;
+    color: white;
+}
+
+.legend-icon.adventure {
+    background-color: #FF6347;
+    color: white;
+}
+
+.legend-icon.unknown {
+    background-color: #E0E0E0;
+}
+
+.explorer-summary {
+    display: flex;
+    align-items: center;
+    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 0 -5px 8px -5px;  /* 좌우 여백 확보 */
+    box-shadow: none;
+    position: relative;
+    z-index: 1;
+    color: #333333;
+    border: none;
+}
+
+.explorer-icon {
+    font-size: 24px;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.explorer-summary p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #333333;
+    font-weight: normal;
+}
+
+/* =================================================================
+   🗺️ 6. 지도 컨테이너 및 지도 요소
+   ================================================================= */
+
+.mind-map-container {
+    position: relative;
+    margin: 0 -5px 8px -5px;  /* 좌우 여백 확보 */
+    width: calc(100% + 10px);  /* width 조절 */
+    height: 300px;
+    z-index: 1;
+    background-color: white;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.mind-map {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    background-color: #e8f5f0;
+    border-radius: 10px;
+    box-shadow: none;
+    overflow: visible;
+}
+
+/* SVG 연결선 스타일 */
+.map-paths {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+path {
+    fill: none;
+    stroke-width: 2;
+    transition: all 0.3s ease;
+}
+
+.path-default {
+    stroke: #ccc;
+    stroke-dasharray: 5, 5;
+}
+
+.path-treasure {
+    stroke: #FFD700;
+    stroke-width: 3;
+}
+
+.path-adventure {
+    stroke: #FF6347;
+}
+
+.path-explore {
+    stroke: #4DB6AC;
+}
+
+.path-unknown {
+    stroke: #ccc;
+    stroke-dasharray: 5, 5;
+}
+
+.map-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: 100%;
+}
+
+.center-island {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    background-color: #FFD700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+    z-index: 10;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    text-align: center;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    padding: 5px;
+}
+
+.island-name {
+    color: #8B6914;
+    font-weight: bold;
+}
+
+.map-regions {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.map-region {
+    position: absolute;
+    cursor: pointer;
+}
+
+.map-region:hover {
+    /* 호버 효과 완전 제거 */
+}
+
+.region-card {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 15px 12px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border: 2px solid transparent;
+    min-width: 120px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.region-card:hover {
+    /* 호버 효과 완전 제거 */
+}
+
+.region-icon-container {
+    position: relative;
+    margin-bottom: 6px;
+}
+
+.region-icon {
+    font-size: 2rem;
+    display: block;
+    line-height: 1;
+}
+
+.region-name-container {
+    margin-bottom: 8px;
+}
+
+.region-name {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: #37474F;
+    line-height: 1.2;
+    margin: 0;
+}
+
+.thought-map .region-status-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: #546E7A;
+    font-weight: 600;
+    line-height: 1.2;
+    overflow: visible !important;
+}
+
+.status-icon {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+.thought-map .status-text {
+    white-space: nowrap;
+    overflow: visible !important;
+    text-overflow: none !important;
+}
+
+.region-search-icon {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
+    background-color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.region-name-container {
+    background-color: #4DB6AC;
+    height: 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.region-name {
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    padding: 0 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.region-status {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    font-size: 1rem;
+    background-color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+/* 영역 상태별 스타일 */
+.region-treasure {
+    background-color: #FFD700;
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+}
+
+.region-adventure {
+    background-color: #FF6347;
+    color: white;
+}
+
+.region-explore {
+    background-color: #4DB6AC;
+    color: white;
+}
+
+.region-unknown {
+    background-color: #E0E0E0;
+    opacity: 0.7;
+}
+
+/* 영역 상태 뱃지 */
+.region-badge {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+    border: 2px solid;
+    z-index: 5;
+}
+
+.treasure-badge {
+    border-color: #FFC107;
+}
+
+.adventure-badge {
+    border-color: #F44336;
+}
+
+.explore-badge {
+    border-color: #4CAF50;
+}
+
+.unknown-badge {
+    border-color: #9E9E9E;
+}
+
+/* =================================================================
+   🧭 7. SCT 탐험 지도 스타일
+   ================================================================= */
+
+.thought-map-container {
+    position: relative;
+    margin: 0 -5px 8px -5px;
+    width: calc(100% + 10px);
+    height: auto;
+    z-index: 1;
+    background-color: white;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.thought-map {
+    position: relative;
+    width: 100%;
+    height: 350px;
+    background-color: #e8f5f0;
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    border: 3px solid #c19a6b;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 2px;
+}
+
+/* 4개 영역 구분 */
+.map-region {
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background-color: rgba(255, 255, 255, 0.9);
+}
+
+.map-region:hover {
+    /* 호버 효과 완전 제거 */
+}
+
+/* 영역별 위치 지정 */
+.map-region[data-region="family"] {
+    grid-area: 1 / 1;
+    background-color: rgba(255, 193, 7, 0.1);
+}
+
+.map-region[data-region="social"] {
+    grid-area: 1 / 2;
+    background-color: rgba(76, 175, 80, 0.1);
+}
+
+.map-region[data-region="self"] {
+    grid-area: 2 / 1;
+    background-color: rgba(156, 39, 176, 0.1);
+}
+
+.map-region[data-region="school"] {
+    grid-area: 2 / 2;
+    background-color: rgba(77, 182, 172, 0.1);
+}
+
+.region-card {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+    text-align: center;
+    box-shadow: none;
+    min-width: auto;
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.region-card:hover {
+    /* 호버 효과 완전 제거 */
+}
+
+.region-icon-container {
+    margin-bottom: 10px;
+}
+
+.region-icon {
+    font-size: 3rem;
+    display: block;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.region-name {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #37474F;
+    line-height: 1.2;
+    margin: 0 0 12px 0;
+}
+
+.region-status-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 0.85rem;
+    color: #546E7A;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.status-icon {
+    font-size: 1.4rem;
+    line-height: 1;
+}
+
+.thought-map .status-text {
+    white-space: nowrap;
+    overflow: visible !important;
+    text-overflow: none !important;
+}
+
+/* =================================================================
+   📖 8. 탐험 일지 및 콘텐츠 스타일
+   ================================================================= */
+
+.explorer-journal {
+    background-color: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 0 -5px 8px -5px;  /* 좌우 여백 확보 */
+    box-shadow: none;
+    position: relative;
+    z-index: 1;
+    color: #333333;
+    border: none;
+}
+
+.explorer-journal h3 {
+    text-align: center;
+    color: #00796B;
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #E0E0E0;
+    font-weight: bold;
+}
+
+.journal-entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.journal-entry {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 12px;
+    box-shadow: none;
+    transition: all 0.3s ease;
+    border-left: 4px solid transparent;
+    color: #333333;
+    margin-bottom: 10px;
+}
+
+.journal-entry:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.journal-treasure {
+    background-color: #FFF8E1;
+    border-left: 4px solid #FFD700;
+}
+
+/* 하이라이트된 항목 스타일 */
+.journal-highlighted {
+    box-shadow: 0 0 0 2px #4DB6AC, 0 5px 15px rgba(0,0,0,0.1);
+    transform: translateY(-3px);
+}
+
+.entry-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.entry-icon {
+    font-size: 1.5rem;
+    margin-right: 10px;
+}
+
+.entry-header h4 {
+    margin: 0;
+    flex-grow: 1;
+    font-size: 1rem;
+}
+
+.entry-status {
+    font-size: 0.8rem;
+    background-color: #4DB6AC;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 5px;
+}
+
+.entry-description {
+    font-size: 0.8rem;
+    margin: 0;
+    line-height: 1.4;
+    color: #666666;
+    font-weight: normal;
+}
+
+.explorer-strengths, .explorer-quests {
+    background-color: white;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 0 -5px 8px -5px;  /* 좌우 여백 확보 */
+    box-shadow: none;
+    position: relative;
+    z-index: 1;
+    color: #333333;
+}
+
+.explorer-strengths h3, .explorer-quests h3 {
+    text-align: center;
+    color: #00796B;
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-weight: bold;
+}
+
+.strengths-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.strengths-list li {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    background-color: #E0F2F1;
+    padding: 10px 15px;
+    border-radius: 8px;
+    color: #333333;
+    font-weight: 500;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.strength-icon {
+    margin-right: 8px;
+    margin-top: 1px;
+    flex-shrink: 0;
+    font-size: 0.9rem;
+}
+
+.strengths-list li .strength-text {
+    flex-grow: 1;
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.quests-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 0;
+}
+
+.quests-list li {
+    display: flex;
+    margin-bottom: 10px;
+    background-color: #FFF8E1;
+    padding: 10px;
+    border-radius: 8px;
+    align-items: center;
+    color: #333333;
+}
+
+.quest-number {
+    width: 25px;
+    height: 25px;
+    background-color: #4DB6AC;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 10px;
+    flex-shrink: 0;
+}
+
+.quest-content {
+    flex-grow: 1;
+    font-size: 0.85rem;
+    color: #333333;
+    font-weight: normal;
+    line-height: 1.4;
+}
+
+.explorer-footer {
+    text-align: center;
+    margin-top: 20px;
+    color: #666666;
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+    font-weight: 500;
+}
+
+/* =================================================================
+   🔄 9. 재분석 버튼 스타일
+   ================================================================= */
+
+.sct-reanalyze-container {
+    display: flex;
+    align-items: center;
+}
+
+.reanalyze-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, #4DB6AC 0%, #26A69A 100%);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(77, 182, 172, 0.3);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.reanalyze-btn:hover {
+    background: linear-gradient(135deg, #26A69A 0%, #00897B 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(77, 182, 172, 0.4);
+}
+
+.reanalyze-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(77, 182, 172, 0.3);
+}
+
+.reanalyze-btn i {
+    font-size: 1rem;
+    animation: rotate-on-hover 0.3s ease;
+}
+
+.reanalyze-btn:hover i {
+    animation: rotate-continuous 1s linear infinite;
+}
+
+.reanalyze-btn span {
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* =================================================================
+   ✨ 10. 애니메이션 효과
+   ================================================================= */
+
+/* 나침반 회전 애니메이션 */
+@keyframes compass-rotate {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(90deg); }
+    50% { transform: rotate(180deg); }
+    75% { transform: rotate(270deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 진행바 빛나는 효과 */
+@keyframes progress-shine {
+    0% {
+        transform: translateX(-100%);
+    }
+    50% {
+        transform: translateX(0%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+/* 재분석 버튼 회전 애니메이션 */
+@keyframes rotate-on-hover {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes rotate-continuous {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* =================================================================
+   📱 11. 반응형 디자인
+   ================================================================= */
+
+/* 태블릿 크기 */
+@media (max-width: 768px) {
+    .sct-title-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .sct-title-container .sct-title-icon,
+    .sct-title-container .sct-title-content,
+    .sct-title-container .sct-reanalyze-container {
+        order: unset;
+    }
+
+    .sct-title-content {
+        text-align: center !important;
+    }
+
+    .reanalyze-btn {
+        font-size: 0.8rem;
+        padding: 6px 12px;
+    }
+
+    .sct-progress-container {
+        padding: 12px;
+        margin: var(--spacing-md) 0;
+    }
+
+    .journal-entries {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .thought-map {
+        height: 280px;
+    }
+
+    .compass-center {
+        width: 80px;
+        height: 80px;
+    }
+
+    .compass-center-text {
+        font-size: 10px;
+        width: 55px;
+        height: 55px;
+    }
+
+    .map-region {
+        padding: 15px 10px;
+    }
+    
+    .region-icon {
+        font-size: 2.2rem;
+        margin-bottom: 6px;
+    }
+    
+    .region-name {
+        font-size: 0.9rem;
+        margin: 0 0 8px 0;
+    }
+    
+    .region-status-display {
+        font-size: 0.8rem;
+        gap: 4px;
+    }
+    
+    .status-icon {
+        font-size: 1.1rem;
+    }
+}
+
+/* 모바일 크기 */
+@media (max-width: 480px) {
+    .reanalyze-btn span {
+        display: none;
+    }
+
+    .reanalyze-btn {
+        padding: 8px;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        justify-content: center;
+    }
+
+    .sct-progress-container {
+        padding: 10px;
+        margin: var(--spacing-md) 0;
+    }
+    
+    .sct-progress-track {
+        height: 10px;
+    }
+    
+    .sct-progress-text {
+        font-size: 0.85rem;
+        white-space: nowrap; /* 모바일에서도 줄바꿈 방지 */
+        display: flex; /* 플렉스박스로 한 줄 정렬 */
+        justify-content: center; /* 중앙 정렬 */
+        align-items: center; /* 세로 중앙 정렬 */
+    }
+
+    .explorer-result {
+        padding: 15px;
+        margin: 1px -5px;
+        max-width: calc(100% + 10px);
+        width: calc(100% + 10px);
+    }
+
+    .sct-title-container {
+        padding: 15px;
+        margin: -5px -5px 8px -5px;
+    }
+
+    .sct-title-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 2rem;
+    }
+
+    .sct-title-content h2 {
+        font-size: 1.4rem;
+    }
+
+    .thought-map {
+        height: 350px;
+    }
+
+    .compass-center {
+        width: 80px;
+        height: 80px;
+    }
+
+    .compass-center-text {
+        font-size: 10px;
+        width: 60px;
+        height: 60px;
+    }
+
+    .region-card {
+        width: 70px;
+        height: 70px;
+    }
+
+    .region-icon {
+        font-size: 20px;
+    }
+
+    .region-name {
+        font-size: 11px;
+    }
+}
+
+/* 나침반 중앙 배치 */
+.compass-center {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 105px;
+    height: 105px;
+    z-index: 10;
+}
+
+.compass-inner {
+    width: 100%;
+    height: 100%;
+    background-color: #fff;
+    border-radius: 50%;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 3px solid #8d6e63;
+    overflow: hidden;
+}
+
+.compass-needle {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="%238d6e63" stroke-width="1"/><path d="M50,5 L50,95 M5,50 L95,50 M28,28 L72,72 M28,72 L72,28" stroke="%238d6e63" stroke-width="1"/><path d="M50,15 L45,50 L50,85 L55,50 Z" fill="%23ef5350"/></svg>');
+    animation: compass-rotate 10s infinite linear;
+}
+
+.compass-center-text {
+    font-size: 13px;
+    text-align: center;
+    color: #8d6e63;
+    font-weight: bold;
+    z-index: 2;
+    line-height: 1.2;
+    padding: 4px;
+    background-color: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* =================================================================
+ * SCT 답변 유효성 검증 모달 스타일 (HTP와 동일)
+ * ================================================================= */
+
+.sct-validation-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+.sct-validation-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.sct-validation-content {
+    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    max-width: 600px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    border: 3px solid #4CAF50;
+    position: relative;
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.sct-validation-content .validation-header {
+    text-align: center;
+    padding: 25px 25px 15px 25px;
+    border-bottom: 2px solid #e0e0e0;
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+    border-radius: 17px 17px 0 0;
+    margin: -3px -3px 0 -3px;
+}
+
+.sct-validation-content .validation-icon {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    display: block;
+}
+
+.sct-validation-content .validation-header h3 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.sct-validation-content .validation-body {
+    padding: 25px;
+}
+
+.sct-validation-content .validation-main-message {
+    text-align: center;
+    margin-bottom: 25px;
+    padding: 20px;
+    background: #fff3cd;
+    border: 2px solid #ffeaa7;
+    border-radius: 12px;
+}
+
+.sct-validation-content .validation-main-message p {
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: #856404;
+}
+
+.sct-validation-content .validation-main-message p:last-child {
+    margin-bottom: 0;
+}
+
+.sct-validation-content .validation-suggestions {
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.sct-validation-content .validation-suggestions h4 {
+    color: #495057;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0 0 15px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sct-validation-content .validation-suggestions ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sct-validation-content .validation-suggestions li {
+    position: relative;
+    padding: 8px 0 8px 25px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: #6c757d;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.sct-validation-content .validation-suggestions li:last-child {
+    border-bottom: none;
+}
+
+.sct-validation-content .validation-suggestions li::before {
+    content: "💡";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    font-size: 0.9rem;
+}
+
+.sct-validation-content .validation-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    padding: 0 25px 25px 25px;
+}
+
+.sct-validation-content .btn-retry,
+.sct-validation-content .btn-continue {
+    flex: 1;
+    max-width: 200px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.sct-validation-content .btn-retry {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+}
+
+.sct-validation-content .btn-retry:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+    background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+}
+
+.sct-validation-content .btn-continue {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+}
+
+.sct-validation-content .btn-continue:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+    background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .sct-validation-overlay {
+        padding: 10px;
+    }
+    
+    .sct-validation-content {
+        max-width: 95%;
+        max-height: 90vh;
+    }
+    
+    .sct-validation-content .validation-header {
+        padding: 20px 20px 10px 20px;
+    }
+    
+    .sct-validation-content .validation-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .sct-validation-content .validation-icon {
+        font-size: 2.5rem;
+    }
+    
+    .sct-validation-content .validation-body {
+        padding: 20px;
+    }
+    
+    .sct-validation-content .validation-actions {
+        flex-direction: column;
+        padding: 0 20px 20px 20px;
+    }
+    
+    .sct-validation-content .btn-retry,
+    .sct-validation-content .btn-continue {
+        max-width: none;
+        width: 100%;
+    }
+}
+
+/* ============================================
+   SCT 검사 결과 안내 문구 스타일
+   ============================================ */
+
+/* 학생용 면책 문구 */
+.test-disclaimer {
+    margin: 30px auto;
+    padding: 20px;
+    max-width: 1200px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #6c757d;
+    border-radius: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.1);
+}
+
+.test-disclaimer .disclaimer-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    color: #495057;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.test-disclaimer .disclaimer-content {
+    color: #495057;
+    line-height: 1.6;
+}
+
+.test-disclaimer .disclaimer-content ul {
+    margin: 0;
+    padding-left: 20px;
+    list-style-type: none;
+}
+
+.test-disclaimer .disclaimer-content li {
+    margin: 8px 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    position: relative;
+    padding-left: 20px;
+}
+
+.test-disclaimer .disclaimer-content li::before {
+    content: "•";
+    color: #6c757d;
+    font-weight: bold;
+    font-size: 1.2rem;
+    position: absolute;
+    left: 0;
+    top: -2px;
+}
+
+/* 교사용 면책 문구 */
+.teacher-disclaimer {
+    margin: 25px 30px;
+    padding: 25px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #6c757d;
+    border-radius: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.1);
+}
+
+.teacher-disclaimer .disclaimer-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    color: #495057;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.teacher-disclaimer .disclaimer-content {
+    color: #495057;
+    line-height: 1.6;
+}
+
+.teacher-disclaimer .disclaimer-content ul {
+    margin: 0;
+    padding-left: 20px;
+    list-style-type: none;
+}
+
+.teacher-disclaimer .disclaimer-content li {
+    margin: 8px 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    position: relative;
+    padding-left: 20px;
+}
+
+.teacher-disclaimer .disclaimer-content li::before {
+    content: "•";
+    color: #6c757d;
+    font-weight: bold;
+    font-size: 1.2rem;
+    position: absolute;
+    left: 0;
+    top: -2px;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .test-disclaimer,
+    .teacher-disclaimer {
+        margin: 20px 0;
+        padding: 15px;
+    }
+    
+    .test-disclaimer .disclaimer-content p,
+    .teacher-disclaimer .disclaimer-content li {
+        font-size: 0.9rem;
+    }
+}
+

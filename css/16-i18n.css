@@ -1,0 +1,123 @@
+/**
+ * 다국어 지원 시스템 CSS
+ */
+
+/* 언어 선택기 컨테이너 */
+.language-selector-container {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-right: 10px;
+}
+
+.language-label {
+    font-size: 1rem;
+    margin: 0;
+    cursor: pointer;
+}
+
+.language-selector {
+    padding: 4px 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: white;
+    font-size: 0.9rem;
+    min-width: 80px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+}
+
+.language-selector:focus {
+    outline: none;
+    border-color: var(--primary, #4DB6AC);
+    box-shadow: 0 0 0 2px rgba(77, 182, 172, 0.2);
+}
+
+.language-selector:hover {
+    border-color: var(--primary, #4DB6AC);
+}
+
+/* 학생 로그인 제어 버튼들 */
+.student-login-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* 모바일 대응 */
+@media (max-width: 768px) {
+    .student-login-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .language-selector-container {
+        justify-content: center;
+        margin-right: 0;
+        margin-bottom: 10px;
+    }
+    
+    .language-selector {
+        min-width: 100px;
+    }
+}
+
+/* 태블릿 대응 */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .language-selector {
+        font-size: 0.95rem;
+        padding: 5px 10px;
+    }
+}
+
+/* 언어 변경 애니메이션 */
+[data-i18n], [data-i18n-html] {
+    transition: opacity 0.2s ease;
+}
+
+.language-changing {
+    opacity: 0.7;
+}
+
+/* 언어별 폰트 최적화 */
+:lang(th) {
+    font-family: 'Noto Sans Thai', 'Noto Sans KR', sans-serif;
+}
+
+:lang(en) {
+    font-family: 'Noto Sans', 'Noto Sans KR', sans-serif;
+}
+
+:lang(ko) {
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* 언어별 텍스트 방향 */
+[dir="rtl"] {
+    text-align: right;
+}
+
+[dir="ltr"] {
+    text-align: left;
+}
+
+/* 로딩 중 언어 변경 표시 */
+.i18n-loading {
+    position: relative;
+}
+
+.i18n-loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+} 

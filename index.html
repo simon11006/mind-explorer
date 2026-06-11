@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>마음탐험대</title>
+    <!-- 파비콘 추가 -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Boxicons (아이콘) -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+    <!-- D3.js (for sociogram visualization) -->
+    <script src="https://d3js.org/d3.v7.min.js" defer></script>
+    <!-- SheetJS (Excel) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js" defer></script>
+    <!-- HTML2Canvas & jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- 프로젝트 CSS -->
+    <link rel="stylesheet" href="css/01-foundation.css">
+    <link rel="stylesheet" href="css/02-dashboards-s.css?v=20250914k">
+    <link rel="stylesheet" href="css/02-dashboards-t-report.css">
+    <link rel="stylesheet" href="css/03-dashboards-t-base.css?v=2024122719">
+    <link rel="stylesheet" href="css/04-dashboards-t-main.css">
+    <link rel="stylesheet" href="css/05-dashboards-t-analysis.css">
+    <link rel="stylesheet" href="css/06-dashboards-t-advanced.css?v=20241228154000">
+    <link rel="stylesheet" href="css/07-dashboards-t-students.css">
+    <link rel="stylesheet" href="css/08-dashboards-t-coun.css">
+    <link rel="stylesheet" href="css/09-emotion-module.css">
+    <link rel="stylesheet" href="css/10-htp-module.css">
+    <link rel="stylesheet" href="css/11-sct-module.css">
+    <link rel="stylesheet" href="css/12-worry-module.css">
+    <link rel="stylesheet" href="css/13-responsive.css">
+    <link rel="stylesheet" href="css/14-admin-dashboard.css">
+    <link rel="stylesheet" href="css/15-resource-share.css?v=2">
+    <link rel="stylesheet" href="css/16-i18n.css">
+    <link rel="stylesheet" href="css/17-personality-module.css?v=20241228151200">
+    <link rel="stylesheet" href="css/18-relationship-module.css?v=2024122711">
+    <link rel="stylesheet" href="css/19-dashboards-t-relationship.css?v=2024122914">
+    <link rel="stylesheet" href="css/20-unified-tab-headers.css?v=2024122901">
+    <link rel="stylesheet" href="css/21-counseling-stats-override.css?v=2024122902">
+    <link rel="stylesheet" href="css/22-global-font-unify.css?v=2024122903">
+    <link rel="stylesheet" href="css/friend-recommendations.css?v=2024122801">
+    <link rel="stylesheet" href="css/23-icon-font-protection.css?v=2024122904">
+    <link rel="stylesheet" href="css/24-header-padding-force.css?v=2024122905">
+    <link rel="stylesheet" href="css/25-header-force-override.css?v=2024122906">
+    <link rel="stylesheet" href="css/26-teacher-header-final.css?v=2024122913">
+    <link rel="stylesheet" href="css/27-header-content-force.css?v=2024122909">
+    <link rel="stylesheet" href="css/28-growth-trend.css?v=2026033101">
+
+</head>
+
+<body>
+    <!-- 모달 컨테이너 (교사 회원가입 등에 사용) -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="modal-title">모달 제목</h3>
+                <button class="modal-close" onclick="hideModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- 모달 내용은 동적으로 로드됨 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 로딩 스피너 -->
+    <div id="loading" class="loading-overlay hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p id="loading-text">분석 중...</p>
+            <p class="loading-sub-text" id="loading-subtext">잠시만 기다려주세요</p>
+        </div>
+    </div>
+
+
+
+    <!-- 앱 컨테이너 -->
+    <div id="app" class="app-container">
+        <!-- 로그인 화면 -->
+        <div id="login-screen" class="screen">
+
+            <!-- 상단 헤더 -->
+            <header class="login-top-bar">
+                <div class="login-top-bar-inner">
+                    <div class="login-top-logo">
+                        <i class='bx bx-compass login-top-icon'></i>
+                        <span>마음탐험대</span>
+                    </div>
+                    <div class="login-top-actions">
+                        <div class="login-lang-wrap">
+                            <i class='bx bx-globe'></i>
+                            <select id="language-selector" class="login-lang-select">
+                                <option value="ko">한국어</option>
+                                <option value="en">English</option>
+                                <option value="th">ไทย</option>
+                            </select>
+                        </div>
+                        <button type="button" class="login-top-btn" onclick="downloadStudentManual(event)">
+                            <i class='bx bx-help-circle'></i>
+                            <span data-i18n="login.downloadManual">학생용 설명서</span>
+                        </button>
+                        <button type="button" class="login-top-btn" onclick="downloadTeacherManual(event)">
+                            <i class='bx bx-help-circle'></i>
+                            <span>교사용 설명서</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 메인 콘텐츠 -->
+            <main class="login-main">
+                <div class="login-center-wrap">
+
+                    <!-- 히어로 영역 -->
+                    <div class="login-hero">
+                        <div class="login-hero-emblem">
+                            <span class="login-hero-deco">✦</span>
+                            <i class='bx bx-compass login-hero-compass'></i>
+                            <h2 class="login-hero-title" data-i18n="app.title">마음탐험대</h2>
+                            <i class='bx bxs-heart login-hero-heart'></i>
+                            <span class="login-hero-deco">✦</span>
+                        </div>
+                        <div class="login-hero-badge">
+                            <p class="login-hero-sub" data-i18n="app.subtitle">AI 디지털 마음성장지도</p>
+                        </div>
+                    </div>
+
+                    <!-- 카드 + 양옆 캐릭터 -->
+                    <div class="login-card-wrap">
+                        <img src="images/explorer2.png" alt="탐험대 캐릭터" class="login-char-left">
+                        <div class="login-card">
+
+                            <!-- 학생/선생님 토글 -->
+                            <div class="login-toggle-wrap">
+                                <button class="login-toggle-btn active" data-tab="student-login"
+                                    onclick="switchLoginTab('student-login', event)"
+                                    data-i18n="login.student">학생</button>
+                                <button class="login-toggle-btn" data-tab="teacher-login"
+                                    onclick="switchLoginTab('teacher-login', event)"
+                                    data-i18n="login.teacher">선생님</button>
+                            </div>
+
+                            <!-- 학생 로그인 폼 -->
+                            <div class="login-tab-content active" id="student-login">
+                                <div class="login-form-header">
+                                    <h3 data-i18n="login.studentLogin">학생 로그인</h3>
+                                    <button type="button" class="login-manual-btn login-manual-btn-teacher hidden"
+                                        onclick="downloadTeacherManual(event)">
+                                        <i class='bx bx-download'></i> 교사용 설명서
+                                    </button>
+                                </div>
+                                <form id="student-login-form">
+                                    <div class="login-field-icon-wrap">
+                                        <i class='bx bx-building-house login-field-icon'></i>
+                                        <input type="text" id="studentSchool"
+                                            data-i18n-placeholder="login.schoolPlaceholder"
+                                            placeholder="학교 이름을 써주세요 (예: 탐험초)" autocomplete="off" required
+                                            class="login-input login-input-icon">
+                                    </div>
+                                    <div class="login-row3">
+                                        <div class="login-row3-item">
+                                            <label class="login-row3-label">학년</label>
+                                            <div class="login-select-wrap">
+                                                <select id="studentGrade" required class="login-input login-select">
+                                                    <option value="" data-i18n="login.selectGrade">선택</option>
+                                                    <option value="3" data-i18n="login.grade3">3학년</option>
+                                                    <option value="4" data-i18n="login.grade4">4학년</option>
+                                                    <option value="5" data-i18n="login.grade5">5학년</option>
+                                                    <option value="6" data-i18n="login.grade6">6학년</option>
+                                                </select>
+                                                <i class='bx bx-chevron-down login-select-arrow'></i>
+                                            </div>
+                                        </div>
+                                        <div class="login-row3-item">
+                                            <label class="login-row3-label">반</label>
+                                            <div class="login-select-wrap">
+                                                <select id="studentClass" required class="login-input login-select">
+                                                    <option value="">선택</option>
+                                                </select>
+                                                <i class='bx bx-chevron-down login-select-arrow'></i>
+                                            </div>
+                                        </div>
+                                        <div class="login-row3-item">
+                                            <label class="login-row3-label">번호</label>
+                                            <div class="login-select-wrap">
+                                                <select id="studentNumber" required class="login-input login-select">
+                                                    <option value="" data-i18n="login.selectNumber">선택</option>
+                                                </select>
+                                                <i class='bx bx-chevron-down login-select-arrow'></i>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="login-field-icon-wrap">
+                                        <i class='bx bx-lock-alt login-field-icon'></i>
+                                        <input type="password" id="studentPassword" placeholder="비밀번호" required
+                                            class="login-input login-input-icon">
+                                    </div>
+                                    <button type="submit" class="login-submit-btn" data-i18n="login.login">로그인</button>
+                                </form>
+                            </div>
+
+                            <!-- 선생님 로그인 폼 -->
+                            <div class="login-tab-content" id="teacher-login">
+                                <div class="login-form-header">
+                                    <h3>선생님 로그인</h3>
+                                </div>
+                                <form id="teacher-login-form">
+                                    <div class="login-field-icon-wrap">
+                                        <i class='bx bx-user login-field-icon'></i>
+                                        <input type="text" id="teacherId" placeholder="아이디를 입력하세요" required
+                                            class="login-input login-input-icon">
+                                    </div>
+                                    <div class="login-field-icon-wrap">
+                                        <i class='bx bx-lock-alt login-field-icon'></i>
+                                        <input type="password" id="teacherPassword" placeholder="비밀번호" required
+                                            class="login-input login-input-icon">
+                                    </div>
+                                    <div class="login-teacher-btns">
+                                        <button type="submit" class="login-submit-btn">로그인</button>
+                                        <button type="button" id="register-teacher-btn" class="login-secondary-btn"
+                                            onclick="showTeacherRegister()">회원가입</button>
+                                    </div>
+                                    <div class="find-account-links">
+                                        <button type="button" class="find-link-btn" onclick="showFindIdModal()">아이디
+                                            찾기</button>
+                                        <span class="separator">|</span>
+                                        <button type="button" class="find-link-btn"
+                                            onclick="showFindPasswordModal()">비밀번호 찾기</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                        </div><!-- /login-card -->
+                        <img src="images/hero-explorer.png" alt="탐험 지도" class="login-char-right">
+                    </div><!-- /login-card-wrap -->
+
+                </div>
+            </main>
+
+            <!-- 하단 푸터 -->
+            <footer class="login-footer">
+                <div class="login-footer-inner">
+                    <a href="mailto:endeavor1006@naver.com" class="login-footer-mail">
+                        <i class='bx bx-envelope'></i> endeavor1006@naver.com
+                    </a>
+                    <p class="login-footer-copy">Developed by PBS &middot; &copy; 2025 마음탐험대. All rights reserved.</p>
+                </div>
+            </footer>
+
+        </div>
+
+        <!-- 학생 메인 대시보드 -->
+        <div id="student-dashboard" class="screen hidden">
+            <header>
+                <h1 id="dashboard-greeting">안녕하세요, <span id="student-name">학생</span>님!</h1>
+                <p id="student-info">3학년 1반 1번</p>
+                <p id="current-date">2025년 5월 9일 금요일</p>
+            </header>
+            <div class="main-content">
+                <div class="modules-grid">
+                    <!-- 첫 번째 줄: 감정나침반, 생각 탐험수첩, 마음 그림여행 -->
+                    <div class="module-card" data-module="emotion">
+                        <div class="module-icon">🧭</div>
+                        <h2 data-i18n="modules.emotion.title">감정 나침반</h2>
+                        <p data-i18n="modules.emotion.description">오늘의 기분을 기록해봐요</p>
+                    </div>
+                    <div class="module-card" data-module="sct">
+                        <div class="module-icon">📝</div>
+                        <h2 data-i18n="modules.sct.title">생각 탐험수첩</h2>
+                        <p data-i18n="modules.sct.description">문장완성검사로 내 마음 탐험하기</p>
+                    </div>
+                    <div class="module-card" data-module="htp">
+                        <div class="module-icon">🎨</div>
+                        <h2 data-i18n="modules.htp.title">마음 그림여행</h2>
+                        <p data-i18n="modules.htp.description">그림으로 내 마음 표현하기</p>
+                    </div>
+                    <!-- 두 번째 줄: 고민망원경, 성격돋보기, 교우관계지도 -->
+                    <div class="module-card" data-module="worry">
+                        <div class="module-icon">👀</div>
+                        <h2 data-i18n="modules.worry.title">고민 망원경</h2>
+                        <p data-i18n="modules.worry.description">고민을 나누고 해결해요</p>
+                    </div>
+                    <div class="module-card" data-module="personality">
+                        <div class="module-icon">🔍</div>
+                        <h2 data-i18n="modules.personality.title">성격돋보기</h2>
+                        <p data-i18n="modules.personality.description">나의 성격을 탐험해봐요</p>
+                    </div>
+                    <div class="module-card" data-module="relationship">
+                        <div class="module-icon">🤝</div>
+                        <h2 data-i18n="modules.friendship.title">교우관계지도</h2>
+                        <p data-i18n="modules.friendship.description">친구들과의 관계를 알아봐요</p>
+                    </div>
+                </div>
+            </div>
+            <div class="dashboard-footer">
+                <button id="student-profile-btn" class="btn" data-i18n="dashboard.myRecords">내 기록 보기</button>
+                <!-- 🔧 수정: 로그아웃 버튼 ID 변경 -->
+                <button id="student-dashboard-logout-btn" class="btn btn-secondary"
+                    data-i18n="dashboard.logout">로그아웃</button>
+            </div>
+        </div>
+
+        <!-- 교사 대시보드 (관리자 모드 지원) -->
+        <div id="teacher-dashboard" class="screen hidden">
+            <!-- 헤더, 탭, 콘텐츠는 t-main.js에서 동적으로 생성됨 -->
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <p>대시보드를 초기화하는 중...</p>
+            </div>
+        </div>
+
+        <!-- 각 모듈의 화면들 -->
+
+        <!-- 감정 나침반 모듈 화면 -->
+        <div id="emotion-module" class="module-screen hidden">
+            <!-- 감정 선택 화면 -->
+            <div id="emotion-selection" class="module-content">
+                <h2 data-i18n="emotion.selectEmotion">오늘의 대표적인 기분을 선택해주세요</h2>
+                <div id="emotion-buttons" class="emotion-grid">
+                    <!-- 감정 버튼들 동적 생성 -->
+                </div>
+            </div>
+
+            <!-- 감정 강도 선택 화면 -->
+            <div id="emotion-intensity" class="module-content hidden">
+                <h2>선택한 감정의 강도를 선택하세요</h2>
+                <div class="emotion-selected">
+                    <div id="selected-emotion-icon" class="emotion-large-icon">😊</div>
+                    <p id="selected-emotion-text">행복해</p>
+                </div>
+                <div class="intensity-selection">
+                    <div class="intensity-labels">
+                        <div class="intensity-label" data-i18n="emotion.intensityLabels.weak">약함</div>
+                        <div class="intensity-label" data-i18n="emotion.intensityLabels.strong">강함</div>
+                    </div>
+                    <div class="intensity-slider-container">
+                        <input type="range" min="1" max="5" value="3" class="intensity-slider" id="intensity-slider">
+                    </div>
+                    <div class="intensity-numbers">
+                        <span class="intensity-number" data-value="1">1</span>
+                        <span class="intensity-number" data-value="2">2</span>
+                        <span class="intensity-number" data-value="3">3</span>
+                        <span class="intensity-number" data-value="4">4</span>
+                        <span class="intensity-number" data-value="5">5</span>
+                    </div>
+                    <div class="intensity-description">
+                        <span data-i18n="emotion.intensity">강도</span>: <span id="intensity-text">보통</span>
+                    </div>
+                </div>
+                <div class="intensity-preview-container">
+                    <div id="intensity-preview"></div>
+                </div>
+                <button id="intensity-next-btn" class="btn" data-i18n="common.next">다음</button>
+            </div>
+
+            <!-- 감정 이유 입력 화면 -->
+            <div id="emotion-reason" class="module-content hidden">
+                <h2 data-i18n="emotion.reason">왜 그런 기분이 드는지 적어보세요</h2>
+                <div class="emotion-selected">
+                    <div id="reason-emotion-icon" class="emotion-large-icon">😊</div>
+                    <p id="reason-emotion-text">행복해 (강도: 3)</p>
+                </div>
+
+                <!-- 공통 이유 버튼 영역 - 스타일 추가 -->
+                <div class="common-reasons-wrapper">
+                    <h3 data-i18n="emotion.reasonInstruction">다음 중에서 선택하거나 직접 자세히 적어보세요</h3>
+                    <div id="common-reasons" class="common-reasons"></div>
+                </div>
+
+                <div class="form-group">
+                    <textarea id="emotion-reason-input" rows="5" data-i18n-placeholder="emotion.reasonPlaceholder"
+                        placeholder="여기에 감정과 관련된 일들을 자세히 적어주세요. 마음의 짐을 덜어내듯이 편하게 써보세요."></textarea>
+                </div>
+                <button id="submit-emotion" class="btn" data-i18n="emotion.save">기록하기</button>
+            </div>
+
+            <!-- 감정 추천 화면 -->
+            <div id="emotion-recommendation" class="module-content hidden">
+                <h2 data-i18n="emotion.recordSuccess">감정이 성공적으로 기록되었습니다!</h2>
+                <div class="recommendation-container" id="recommendation-content">
+                    <!-- 추천 내용 동적 로드 -->
+                </div>
+                <div class="recommendation-actions">
+                    <button id="try-recommendations" class="btn" data-i18n="emotion.confirmed">확인했어요</button>
+                    <button id="need-more-help" class="btn btn-secondary" data-i18n="emotion.needHelp">다른 도움이
+                        필요해요</button>
+                </div>
+            </div>
+
+            <!-- 상담 옵션 화면 -->
+            <div id="counseling-options" class="module-content hidden">
+                <h2 data-i18n="emotion.counseling.title">어떤 도움이 필요하신가요?</h2>
+                <div class="counseling-buttons">
+                    <button id="teacher-counseling" class="btn counseling-btn">
+                        <i class='bx bxs-user'></i>
+                        <span data-i18n="emotion.counseling.teacher">담임선생님과 상담</span>
+                    </button>
+                    <button id="ai-counseling" class="btn counseling-btn">
+                        <i class='bx bx-bot'></i>
+                        <span data-i18n="emotion.counseling.aiCounselor">AI 마음돌봄이와 대화하기</span>
+                    </button>
+                    <button id="goto-board" class="btn counseling-btn">
+                        <i class='bx bxs-message-dots'></i>
+                        <span data-i18n="emotion.counseling.worryBoard">고민 망원경에 글쓰기</span>
+                    </button>
+                    <button id="check-meal" class="btn counseling-btn">
+                        <i class='bx bx-restaurant'></i>
+                        <span>오늘 급식 확인하기</span>
+                    </button>
+                </div>
+
+                <!-- 상담 주제 선택 (아래쪽에 배치) -->
+                <div id="counseling-topics" class="counseling-topics hidden">
+                    <h3 data-i18n="emotion.counseling.selectTopic">상담 주제를 선택해주세요</h3>
+                    <div class="topic-grid">
+                        <button class="topic-btn" data-topic="감정문제" data-i18n="emotion.counseling.topics.감정문제">감정
+                            문제</button>
+                        <button class="topic-btn" data-topic="친구관계" data-i18n="emotion.counseling.topics.친구관계">친구
+                            관계</button>
+                        <button class="topic-btn" data-topic="학업어려움" data-i18n="emotion.counseling.topics.학업어려움">학업
+                            어려움</button>
+                        <button class="topic-btn" data-topic="가족문제" data-i18n="emotion.counseling.topics.가족문제">가족
+                            문제</button>
+                        <button class="topic-btn" data-topic="진로상담" data-i18n="emotion.counseling.topics.진로상담">진로
+                            상담</button>
+                        <button class="topic-btn" data-topic="기타" data-i18n="emotion.counseling.topics.기타">기타</button>
+                    </div>
+                    <button id="submit-counseling" class="btn" data-i18n="emotion.counseling.submit">상담 신청하기</button>
+                </div>
+            </div>
+
+            <!-- 급식 확인 화면 -->
+            <div id="meal-check-screen" class="module-content hidden">
+                <div class="meal-header">
+                    <button class="back-btn" onclick="showEmotionContent('counseling-options')">
+                        <i class='bx bx-arrow-back'></i>
+                        <span>돌아가기</span>
+                    </button>
+                    <h2>🍽️ 오늘의 급식</h2>
+                    <p id="meal-school-subtitle">학교 급식 메뉴를 확인하세요</p>
+                </div>
+
+                <div class="meal-loading" id="meal-loading" style="display: none;">
+                    <div class="meal-spinner"></div>
+                    <p>급식 메뉴를 불러오고 있습니다...</p>
+                </div>
+
+                <div class="meal-date-nav" id="meal-date-nav" style="display: none;">
+                    <button class="meal-date-btn" onclick="changeMealDate(-1)"><i
+                            class='bx bx-chevron-left'></i></button>
+                    <span id="meal-date-label"></span>
+                    <button class="meal-date-btn" onclick="changeMealDate(1)"><i
+                            class='bx bx-chevron-right'></i></button>
+                </div>
+
+                <div class="meal-results" id="meal-results" style="display: none;">
+                    <div class="meal-header-with-school" id="meal-header-with-school"></div>
+                    <div class="meal-cards-container" id="meal-cards-container"></div>
+                    <div class="allergy-info-card" id="allergy-info-card" style="display: none;">
+                        <h4>🚨 알레르기 유발 식재료 번호표</h4>
+                        <div class="allergy-grid" id="allergy-grid"></div>
+                    </div>
+                </div>
+
+                <div class="meal-no-data" id="meal-no-data" style="display: none;">
+                    <div class="no-data-icon">🍽️</div>
+                    <h3>급식 정보를 찾을 수 없습니다</h3>
+                    <p>주말이나 공휴일, 방학 기간에는 급식이 제공되지 않을 수 있습니다.</p>
+                </div>
+            </div>
+
+            <!-- AI 상담 챗봇 화면 -->
+            <div id="ai-chat-modal" class="module-content hidden">
+                <div class="chat-header">
+                    <div class="chat-counselor-info">
+                        <div class="counselor-avatar">🤗</div>
+                        <div class="counselor-details">
+                            <h3 data-i18n="aiChat.counselorName">AI 마음돌봄이</h3>
+                            <p data-i18n="aiChat.counselorDesc">언제든지 당신의 이야기를 들어드려요</p>
+                        </div>
+                    </div>
+                    <button id="close-ai-chat" class="btn-close" data-i18n-title="aiChat.close" title="대화 종료">
+                        <i class='bx bx-x'></i>
+                    </button>
+                </div>
+
+                <div class="chat-container">
+                    <div id="chat-messages" class="chat-messages">
+                        <!-- 채팅 메시지들이 여기에 동적으로 추가됩니다 -->
+                    </div>
+
+                    <div class="chat-input-container">
+                        <div class="chat-input-wrapper">
+                            <textarea id="chat-input" placeholder="마음돌봄이에게 하고 싶은 말을 자유롭게 적어보세요..."
+                                data-i18n-placeholder="aiChat.inputPlaceholder" rows="2"></textarea>
+                            <button id="send-message" class="btn-send" data-i18n-title="aiChat.send" title="전송">
+                                <i class='bx bx-send'></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-notice">
+                    <p data-i18n="aiChat.notice">💡 AI 마음돌봄이는 상담사 역할을 하며, 학습이나 다른 주제보다는 마음의 이야기에 집중합니다.</p>
+                </div>
+            </div>
+
+            <!-- 감정 모듈 공통 하단 -->
+            <div class="module-footer">
+                <button id="emotion-back-btn" class="btn btn-secondary"
+                    data-i18n="emotion.ui.backToDashboard">돌아가기</button>
+            </div>
+        </div>
+
+        <!-- SCT 모듈 화면 -->
+        <div id="sct-module" class="module-screen hidden">
+            <!-- SCT 안내 화면 -->
+            <div id="sct-intro" class="module-content">
+                <div class="character-circle bounce">
+                    <span>📝</span>
+                </div>
+                <h2 data-i18n="sct.intro.title">생각 탐험수첩에 오신 것을 환영합니다!</h2>
+                <p data-i18n="sct.intro.description1">이 활동은 문장을 완성하면서 나의 생각을 자유롭게 표현하는 것이에요.</p>
+                <p data-i18n="sct.intro.description2">정답은 없어요. 그냥 떠오르는 대로 솔직하게 적어주세요!</p>
+
+                <div class="example-box">
+                    <h3 data-i18n="sct.intro.exampleTitle">예시</h3>
+                    <p data-i18n="sct.intro.example1">"우리 엄마는..." → "우리 엄마는 <strong>요리를 정말 잘하세요.</strong>"</p>
+                    <p data-i18n="sct.intro.example2">"학교에서 가장 좋은 시간은..." → "학교에서 가장 좋은 시간은 <strong>친구들과 노는 쉬는
+                            시간이에요.</strong>"</p>
+                </div>
+
+                <button id="start-sct" class="btn" data-i18n="sct.intro.startButton">시작하기</button>
+            </div>
+
+            <!-- SCT 문항 화면 (🔧 진행바 수정됨) -->
+            <div id="sct-question" class="module-content hidden">
+                <div class="sct-progress-container">
+                    <div class="sct-progress-track">
+                        <div id="sct-progress-bar" class="sct-progress-fill"></div>
+                    </div>
+                    <div class="sct-progress-text">
+                        <span class="sct-progress-label" data-i18n="sct.question.progressLabel">진행률: </span>
+                        <span id="sct-progress-percent">0%</span>
+                    </div>
+                </div>
+                <div class="question-count">
+                    <span id="current-question">1</span>/<span id="total-questions">16</span>
+                </div>
+                <h2 id="sct-question-text">나는 학교에서...</h2>
+                <div class="form-group">
+                    <textarea id="sct-answer" data-i18n-placeholder="sct.question.placeholder"
+                        placeholder="생각과 느낌, 이유 등을 구체적으로 설명하며 문장을 완성해 보세요. 한 문장이 아니어도 괜찮아요."></textarea>
+                </div>
+                <div class="question-nav" style="display: flex; gap: 10px; align-items: center;">
+                    <button id="prev-question" class="btn btn-secondary" disabled
+                        data-i18n="sct.question.previous">이전</button>
+                    <button id="next-question" class="btn" data-i18n="sct.question.next">다음</button>
+                    <button id="sct-question-back-btn" class="btn btn-secondary"
+                        style="margin-left: auto; background-color: #6c757d; color: white; font-size: 0.9rem;"
+                        data-i18n="sct.question.backToDashboard">대시보드로 돌아가기</button>
+                </div>
+            </div>
+
+            <!-- SCT 완료 화면 -->
+            <div id="sct-complete" class="module-content hidden">
+                <div class="character-circle">
+                    <span>✅</span>
+                </div>
+                <h2 data-i18n="sct.complete.title">모든 문항을 완료했어요!</h2>
+                <p data-i18n="sct.complete.description1">정말 잘했어요! 솔직하게 답해줘서 고마워요.</p>
+                <p data-i18n="sct.complete.description2">결과를 확인하려면 결과 분석 버튼을 눌러주세요!</p>
+
+                <button id="show-sct-result" class="btn" data-i18n="sct.complete.analyzeButton">결과 분석</button>
+            </div>
+
+            <!-- SCT 결과 화면 -->
+            <div id="sct-result" class="module-content hidden">
+                <!-- 결과 내용은 동적으로 로드됨 -->
+            </div>
+
+
+        </div>
+
+        <!-- HTP 모듈 화면 -->
+        <div id="htp-module" class="module-screen hidden">
+            <!-- HTP 안내 화면 -->
+            <div id="htp-intro" class="module-content">
+                <div class="character-circle bounce">
+                    <span>🎨</span>
+                </div>
+                <h2 data-i18n="htp.intro.title">🎨 마음 그림여행 탐험에 오신 것을 환영합니다!</h2>
+                <p data-i18n="htp.intro.description1">이 탐험은 집, 나무, 사람 그림을 그리면서 너의 마음을 발견하는 특별한 여행이에요!</p>
+                <p data-i18n="htp.intro.description2">그림 실력은 전혀 중요하지 않아! 마음으로 그리면 돼!</p>
+
+                <div class="htp-steps">
+                    <div class="htp-step">
+                        <div class="step-icon">🏠</div>
+                        <div class="step-text" data-i18n="htp.intro.stepHouse">집 탐험</div>
+                    </div>
+                    <div class="step-arrow">→</div>
+                    <div class="htp-step">
+                        <div class="step-icon">🌳</div>
+                        <div class="step-text" data-i18n="htp.intro.stepTree">나무 탐험</div>
+                    </div>
+                    <div class="step-arrow">→</div>
+                    <div class="htp-step">
+                        <div class="step-icon">👤</div>
+                        <div class="step-text" data-i18n="htp.intro.stepPerson">사람 탐험</div>
+                    </div>
+                </div>
+
+                <div class="explorer-intro-message">
+                    <p data-i18n="htp.intro.explorerMessage">탐험가가 되어 세 가지 특별한 그림을 완성하고, 각각에 대한 질문에 답해보자!</p>
+                </div>
+
+                <button id="start-htp" class="btn" data-i18n="htp.intro.startButton">🚀 탐험 시작하기!</button>
+            </div>
+
+            <!-- HTP 그림 그리기 화면 (공통) -->
+            <div id="htp-drawing" class="module-content hidden">
+                <!-- HTP 전용 진행바 -->
+                <div class="htp-progress-container">
+                    <div class="htp-progress-track">
+                        <div id="htp-progress-bar" class="htp-progress-fill"></div>
+                    </div>
+                    <div class="htp-progress-text">
+                        <span class="htp-progress-label" data-i18n="htp.drawing.progress.label">탐험 진행률: </span>
+                        <span id="htp-progress-percent">0% (<span data-i18n="htp.drawing.ready">준비중</span>)</span>
+                    </div>
+                </div>
+
+                <div class="drawing-instruction-container">
+                    <h2 id="htp-drawing-title" data-i18n="htp.drawing.titles.house">🏠 첫 번째 탐험: 집 그리기</h2>
+                    <div id="htp-drawing-instruction">
+                        <!-- 탐험가 테마 지시문이 여기에 동적으로 삽입됩니다 -->
+                    </div>
+                </div>
+
+                <div class="drawing-options">
+                    <button id="draw-option" class="option-btn active" data-i18n="htp.drawing.drawOption">🎨 직접
+                        그리기</button>
+                    <button id="upload-option" class="option-btn" data-i18n="htp.drawing.uploadOption">📤 그림
+                        업로드</button>
+                </div>
+
+                <div id="drawing-area" class="drawing-container">
+                    <div class="drawing-tools">
+                        <button id="pen-tool" class="tool-btn active" data-i18n-title="htp.drawing.penTool" title="펜">
+                            <i class='bx bxs-pencil'></i>
+                        </button>
+                        <button id="eraser-tool" class="tool-btn" data-i18n-title="htp.drawing.eraserTool" title="지우개">
+                            <i class='bx bxs-eraser'></i>
+                        </button>
+                        <button id="clear-canvas" class="tool-btn" data-i18n-title="htp.drawing.clearCanvas"
+                            title="전체 지우기">
+                            <i class='bx bxs-trash'></i>
+                        </button>
+                        <div class="size-control">
+                            <label data-i18n="htp.drawing.tools.thickness">굵기:</label>
+                            <input type="range" id="brush-size" min="1" max="10" value="2">
+                            <span id="size-display">2</span>
+                        </div>
+                    </div>
+                    <canvas id="htp-canvas" class="drawing-canvas"></canvas>
+                </div>
+
+                <div id="upload-area" class="upload-container hidden">
+                    <div class="drop-zone">
+                        <p data-i18n="htp.drawing.upload.dragText">🖼️ 그림 파일을 여기에 드래그하거나</p>
+                        <input type="file" id="file-upload" class="hidden"
+                            accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp" multiple="false">
+                        <button id="file-select-btn" class="btn" data-i18n="htp.drawing.upload.selectFile">📁 파일
+                            선택</button>
+                    </div>
+                </div>
+
+                <div class="drawing-submit-area">
+                    <div class="step-navigation-buttons" style="display: flex; gap: 10px; align-items: center;">
+                        <button id="htp-prev-step-drawing-btn" class="btn btn-secondary" style="display: none;"
+                            data-i18n="htp.drawing.navigation.previous">⬅️ 이전으로</button>
+                        <button id="submit-drawing" class="btn" data-i18n="htp.drawing.navigation.complete">✅ 탐험 완료! 다음
+                            단계로</button>
+                        <button id="htp-drawing-back-btn" class="btn btn-secondary"
+                            style="margin-left: auto; background-color: #6c757d; color: white; font-size: 0.9rem;"
+                            data-i18n="htp.drawing.navigation.backToDashboard">대시보드로 돌아가기</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HTP 질문 화면 -->
+            <div id="htp-questions" class="module-content hidden">
+                <!-- HTP 전용 진행바 -->
+                <div class="htp-progress-container">
+                    <div class="htp-progress-track">
+                        <div id="htp-progress-bar" class="htp-progress-fill"></div>
+                    </div>
+                    <div class="htp-progress-text">
+                        <span class="htp-progress-label" data-i18n="htp.drawing.progress.label">탐험 진행률: </span>
+                        <span id="htp-progress-percent">0% (<span
+                                data-i18n="htp.drawing.progress.preparing">준비중</span>)</span>
+                    </div>
+                </div>
+
+                <h2 id="htp-question-title" data-i18n="htp.questions.titles.house">🏠 집 탐험 질문지</h2>
+                <div id="htp-questions-container">
+                    <!-- 질문들이 동적으로 생성됩니다 -->
+                </div>
+                <div class="question-submit-area">
+                    <div class="step-navigation-buttons" style="display: flex; gap: 10px; align-items: center;">
+                        <button id="htp-prev-step-questions-btn" class="btn btn-secondary" style="display: none;"
+                            data-i18n="htp.drawing.navigation.previous">⬅️ 이전으로</button>
+                        <button id="submit-htp-answers" class="btn" data-i18n="htp.questions.submit">🚀 답변 완료! 다음
+                            탐험으로</button>
+                        <button id="htp-questions-back-btn" class="btn btn-secondary"
+                            style="margin-left: auto; background-color: #6c757d; color: white; font-size: 0.9rem;"
+                            data-i18n="htp.drawing.navigation.backToDashboard">대시보드로 돌아가기</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HTP 완료 화면 -->
+            <div id="htp-complete" class="module-content hidden">
+                <!-- 내용이 동적으로 생성됩니다 -->
+                <div class="complete-action-area">
+                    <div class="step-navigation-buttons">
+                        <button id="htp-prev-step-complete-btn" class="btn btn-secondary" style="display: none;">⬅️
+                            이전으로</button>
+                        <button id="show-htp-result" class="btn">🏆 탐험 결과 확인하기</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HTP 결과 화면 -->
+            <div id="htp-result" class="module-content hidden">
+                <!-- 결과 내용은 동적으로 로드됩니다 -->
+            </div>
+
+
+        </div>
+
+        <!-- 고민 망원경 모듈 화면 -->
+        <div id="worry-module" class="module-screen hidden">
+            <!-- 게시판 목록 화면 -->
+            <div id="worry-list" class="module-content">
+                <h2>고민 망원경</h2>
+                <div class="board-controls">
+                    <div class="search-container">
+                        <select id="search-type">
+                            <option value="title">제목</option>
+                            <option value="content">내용</option>
+                        </select>
+                        <input type="text" id="search-input" placeholder="검색어를 입력하세요">
+                        <button id="search-btn" class="btn">
+                            <i class='bx bx-search'></i> 검색
+                        </button>
+                        <button id="reset-search-btn" class="btn btn-secondary">
+                            <i class='bx bx-refresh'></i> 초기화
+                        </button>
+                    </div>
+                    <button id="write-post-btn" class="btn">글쓰기</button>
+                </div>
+
+                <div class="board-table-container">
+                    <table class="board-table">
+                        <thead>
+                            <tr>
+                                <th width="10%">번호</th>
+                                <th width="50%">제목</th>
+                                <th width="25%">작성일</th>
+                                <th width="15%">공감수</th>
+                            </tr>
+                        </thead>
+                        <tbody id="posts-container">
+                            <!-- 게시글 목록 동적 생성 -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="pagination" class="pagination">
+                    <!-- 페이지 네비게이션 동적 생성 -->
+                </div>
+            </div>
+
+            <!-- 게시글 쓰기 화면 -->
+            <div id="worry-write" class="module-content hidden">
+                <h2>고민 글쓰기</h2>
+                <div class="form-group">
+                    <label for="post-title">제목</label>
+                    <input type="text" id="post-title" placeholder="제목을 입력하세요">
+                </div>
+                <div class="form-group">
+                    <label for="post-content">내용</label>
+                    <textarea id="post-content" placeholder="고민을 자유롭게 적어주세요" rows="8"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button id="submit-post" class="btn">등록하기</button>
+                    <button id="cancel-post" class="btn btn-secondary">취소하기</button>
+                </div>
+            </div>
+
+            <!-- 게시글 보기 화면 -->
+            <div id="worry-view" class="module-content hidden">
+                <!-- 게시글 제목 컨테이너 -->
+                <div class="post-title-container">
+                    <h1 id="view-post-title" class="post-title">게시글 제목</h1>
+                    <div class="post-meta-info">
+                        <span class="post-date"><i class='bx bx-time'></i><span
+                                id="view-post-date">2023-05-01</span></span>
+                        <span class="post-author"><i class='bx bx-user'></i><span id="view-post-author">작성자:
+                                익명</span></span>
+                    </div>
+                </div>
+
+                <!-- 게시글 내용 컨테이너 -->
+                <div class="post-content-container">
+                    <div id="view-post-content" class="post-content">
+                        게시글 내용이 여기에 표시됩니다.
+                    </div>
+                </div>
+                <!-- 게시글 액션 버튼 컨테이너 -->
+                <div class="post-actions-container">
+                    <button id="like-post" class="btn action-btn like-btn">
+                        <i class='bx bxs-heart'></i> 공감하기 (<span id="like-count">0</span>)
+                    </button>
+                    <button id="solve-post" class="btn action-btn solve-btn hidden">
+                        <i class='bx bx-check-circle'></i> 고민해결 표시하기
+                    </button>
+                    <div class="edit-delete-buttons hidden" id="post-manage-buttons">
+                        <button id="edit-post" class="btn action-btn edit-btn">수정</button>
+                        <button id="delete-post" class="btn action-btn delete-btn">삭제</button>
+                    </div>
+                </div>
+
+                <!-- 댓글 섹션 컨테이너 -->
+                <div class="comments-section">
+                    <h3><i class='bx bx-message-dots'></i> 댓글</h3>
+                    <div id="comments" class="comments-list">
+                        <!-- 댓글 목록 동적 생성 -->
+                    </div>
+                    <div class="comment-form">
+                        <textarea id="comment-input" placeholder="댓글을 작성해보세요"></textarea>
+                        <button id="submit-comment" class="btn comment-submit-btn">댓글 등록</button>
+                    </div>
+                </div>
+
+                <div class="post-navigation">
+                    <button id="back-to-list" class="btn btn-secondary">
+                        <i class='bx bx-arrow-back'></i> 목록으로
+                    </button>
+                </div>
+            </div>
+
+            <!-- 고민 망원경 모듈 공통 하단 - 게시글 상세 화면에서는 표시 안함 -->
+            <div class="module-footer" id="worry-module-footer">
+                <button id="worry-back-btn" class="btn btn-secondary">돌아가기</button>
+            </div>
+        </div>
+
+        <!-- 성격돋보기 모듈 화면 -->
+        <div id="personality-module" class="module-screen hidden">
+            <!-- 성격돋보기 안내 화면 -->
+            <div id="personality-intro" class="module-content">
+                <div class="character-circle bounce">
+                    <span>🔍</span>
+                </div>
+                <h2 data-i18n="personality.intro.title">성격돋보기에 오신 것을 환영합니다!</h2>
+                <p data-i18n="personality.intro.description1">이 검사는 당신의 성격 특성을 알아보는 특별한 시간이에요.</p>
+                <p data-i18n="personality.intro.description2">44개의 문항에 솔직하게 답해주세요. 정답은 없어요!</p>
+
+                <div class="example-box">
+                    <h3 data-i18n="personality.intro.exampleTitle">검사 방법</h3>
+                    <p data-i18n="personality.intro.example1">각 문항을 읽고 자신과 얼마나 비슷한지 선택해주세요.</p>
+                    <p data-i18n="personality.intro.example2">아래 5가지 중에서 골라요.</p>
+                    <div class="likert-guide"
+                        style="display:flex;gap:12px;flex-wrap:nowrap;justify-content:space-between;align-items:stretch">
+                        <div class="personality-option-btn" style="pointer-events:none;flex:1;min-width:0">
+                            <span class="option-text" data-i18n="personality.responseOptions.1">전혀 그렇지 않다</span>
+                            <span class="option-emoji">😞</span>
+                        </div>
+                        <div class="personality-option-btn" style="pointer-events:none;flex:1;min-width:0">
+                            <span class="option-text" data-i18n="personality.responseOptions.2">그렇지 않다</span>
+                            <span class="option-emoji">🙁</span>
+                        </div>
+                        <div class="personality-option-btn" style="pointer-events:none;flex:1;min-width:0">
+                            <span class="option-text" data-i18n="personality.responseOptions.3">보통이다</span>
+                            <span class="option-emoji">😐</span>
+                        </div>
+                        <div class="personality-option-btn" style="pointer-events:none;flex:1;min-width:0">
+                            <span class="option-text" data-i18n="personality.responseOptions.4">그렇다</span>
+                            <span class="option-emoji">🙂</span>
+                        </div>
+                        <div class="personality-option-btn" style="pointer-events:none;flex:1;min-width:0">
+                            <span class="option-text" data-i18n="personality.responseOptions.5">매우 그렇다</span>
+                            <span class="option-emoji">😄</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="start-personality-test" class="btn" data-i18n="personality.intro.startButton">검사
+                    시작하기</button>
+            </div>
+
+            <!-- 성격돋보기 문항 화면 -->
+            <div id="personality-question" class="module-content hidden">
+                <div class="sct-progress-container">
+                    <div class="sct-progress-track">
+                        <div id="personality-progress-bar" class="sct-progress-fill" data-progress="low"></div>
+                    </div>
+                    <div class="sct-progress-text">
+                        <span class="sct-progress-label" data-i18n="personality.question.progressLabel">진행률: </span>
+                        <span id="personality-progress-percent">0%</span>
+                    </div>
+                </div>
+                <div class="question-count">
+                    <span id="current-personality-question">1</span>/<span id="total-personality-questions">44</span>
+                </div>
+                <h2 id="personality-question-text">나는 새로운 사람들과 쉽게 친해진다.</h2>
+
+                <div class="personality-options">
+                    <button class="personality-option-btn" data-value="1">
+                        <span class="option-text" data-i18n="personality.responseOptions.1">전혀 그렇지 않다</span>
+                        <span class="option-emoji">😟</span>
+                    </button>
+                    <button class="personality-option-btn" data-value="2">
+                        <span class="option-text" data-i18n="personality.responseOptions.2">그렇지 않다</span>
+                        <span class="option-emoji">🙁</span>
+                    </button>
+                    <button class="personality-option-btn" data-value="3">
+                        <span class="option-text" data-i18n="personality.responseOptions.3">보통이다</span>
+                        <span class="option-emoji">😐</span>
+                    </button>
+                    <button class="personality-option-btn" data-value="4">
+                        <span class="option-text" data-i18n="personality.responseOptions.4">그렇다</span>
+                        <span class="option-emoji">🙂</span>
+                    </button>
+                    <button class="personality-option-btn" data-value="5">
+                        <span class="option-text" data-i18n="personality.responseOptions.5">매우 그렇다</span>
+                        <span class="option-emoji">😊</span>
+                    </button>
+                </div>
+
+                <div class="question-nav" style="display: flex; gap: 10px; align-items: center;">
+                    <button id="prev-personality-question" class="btn btn-secondary" disabled
+                        data-i18n="personality.question.previous">이전</button>
+                    <button id="next-personality-question" class="btn" data-i18n="personality.question.next">다음</button>
+                    <button id="personality-question-back-btn" class="btn btn-secondary"
+                        style="margin-left: auto; background-color: #6c757d; color: white; font-size: 0.9rem;"
+                        data-i18n="personality.question.backToDashboard">대시보드로 돌아가기</button>
+                </div>
+            </div>
+
+            <!-- 성격돋보기 완료 화면 -->
+            <div id="personality-complete" class="module-content hidden">
+                <div class="character-circle">
+                    <span>✅</span>
+                </div>
+                <h2 data-i18n="personality.complete.title">성격돋보기 검사를 완료했어요!</h2>
+                <p data-i18n="personality.complete.description1">정말 잘했어요! 솔직하게 답해줘서 고마워요.</p>
+                <p data-i18n="personality.complete.description2">결과를 확인하려면 결과 분석 버튼을 눌러주세요!</p>
+
+                <button id="show-personality-result" class="btn" data-i18n="personality.complete.analyzeButton">결과
+                    분석</button>
+            </div>
+
+            <!-- 성격돋보기 결과 화면 -->
+            <div id="personality-result" class="module-content hidden">
+                <!-- 결과 내용은 동적으로 로드됨 -->
+            </div>
+
+            <!-- 성격돋보기 모듈 공통 하단 - 버튼 제거됨 -->
+            <div class="module-footer" style="display: none;">
+                <!-- 불필요한 돌아가기 버튼 제거 -->
+            </div>
+        </div>
+
+        <!-- 교우관계지도 모듈 화면 -->
+        <div id="relationship-module" class="module-screen hidden">
+            <!-- 교우관계지도 안내 화면 (성격돋보기와 동일한 구조) -->
+            <div id="relationship-intro" class="module-content" style="padding:20px">
+                <div style="text-align:center;margin:0 0 20px 0">
+                    <span style="font-size:3em">🤝</span>
+                </div>
+                <h2 style="margin:0 0 15px 0;text-align:center" data-i18n="modules.friendship.intro.title">교우관계지도를
+                    탐험해보세요!</h2>
+                <p style="margin:0 0 8px 0;line-height:1.4;text-align:center"
+                    data-i18n="modules.friendship.intro.description1">이 검사는 우리 반 친구들과의 관계를 알아보는 특별한 시간이에요.</p>
+                <p style="margin:0 0 20px 0;line-height:1.4;text-align:center"
+                    data-i18n="modules.friendship.intro.description2">6가지 상황에서 함께하고 싶은 친구들을 선택하고, 나만의 관계 스타일을 발견해보세요!
+                </p>
+
+                <div class="example-box" style="padding:15px;margin:15px 0">
+                    <h3 style="margin:0 0 10px 0" data-i18n="modules.friendship.intro.methodTitle">검사 방법</h3>
+                    <p style="margin:0 0 6px 0;line-height:1.4" data-i18n="modules.friendship.intro.methodDescription1">
+                        각 상황에 해당하는 친구들을 선택해주세요.</p>
+                    <p style="margin:0 0 6px 0;line-height:1.4" data-i18n="modules.friendship.intro.methodDescription2">
+                        해당하는 친구가 없다면 "없음"을 선택할 수 있습니다.</p>
+                    <p style="margin:0 0 10px 0;line-height:1.4"
+                        data-i18n="modules.friendship.intro.methodDescription3">정답은 없어요! 솔직한 마음으로 선택하면 돼요.</p>
+                    <div class="friendship-categories-grid"
+                        style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:15px 0">
+                        <div class="personality-option-btn"
+                            style="pointer-events:none;padding:8px 6px;text-align:center;min-height:auto">
+                            <span class="option-emoji" style="font-size:1.2em;display:block;margin-bottom:3px">📚</span>
+                            <span class="option-text" style="font-size:0.75em;line-height:1.2"
+                                data-i18n="modules.friendship.categories.study">함께 공부하는 친구</span>
+                        </div>
+                        <div class="personality-option-btn"
+                            style="pointer-events:none;padding:8px 6px;text-align:center;min-height:auto">
+                            <span class="option-emoji" style="font-size:1.2em;display:block;margin-bottom:3px">🎮</span>
+                            <span class="option-text" style="font-size:0.75em;line-height:1.2"
+                                data-i18n="modules.friendship.categories.play">함께 놀이하는 친구</span>
+                        </div>
+                        <div class="personality-option-btn"
+                            style="pointer-events:none;padding:8px 6px;text-align:center;min-height:auto">
+                            <span class="option-emoji" style="font-size:1.2em;display:block;margin-bottom:3px">💪</span>
+                            <span class="option-text" style="font-size:0.75em;line-height:1.2"
+                                data-i18n="modules.friendship.categories.support">도움을 주는 친구</span>
+                        </div>
+                        <div class="personality-option-btn"
+                            style="pointer-events:none;padding:8px 6px;text-align:center;min-height:auto">
+                            <span class="option-emoji" style="font-size:1.2em;display:block;margin-bottom:3px">👑</span>
+                            <span class="option-text" style="font-size:0.75em;line-height:1.2"
+                                data-i18n="modules.friendship.categories.leader">리더십 있는 친구</span>
+                        </div>
+                        <div class="personality-option-btn"
+                            style="pointer-events:none;padding:8px 6px;text-align:center;min-height:auto">
+                            <span class="option-emoji" style="font-size:1.2em;display:block;margin-bottom:3px">🤝</span>
+                            <span class="option-text" style="font-size:0.75em;line-height:1.2"
+                                data-i18n="modules.friendship.categories.trust">신뢰할 수 있는 친구</span>
+                        </div>
+                        <div class="personality-option-btn"
+                            style="pointer-events:none;padding:8px 6px;text-align:center;min-height:auto">
+                            <span class="option-emoji" style="font-size:1.2em;display:block;margin-bottom:3px">😔</span>
+                            <span class="option-text" style="font-size:0.75em;line-height:1.2"
+                                data-i18n="modules.friendship.categories.avoid">함께 하기 어려운 친구</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="start-relationship-test" class="btn" style="margin-top:15px"
+                    data-i18n="modules.friendship.intro.startButton">검사 시작하기</button>
+            </div>
+
+            <!-- 교우관계지도 문항 화면 -->
+            <div id="relationship-question" class="module-content hidden">
+                <div class="relationship-container">
+                    <!-- 진행률 표시 -->
+                    <div class="relationship-progress-container">
+                        <div class="relationship-progress-track">
+                            <div id="relationship-progress-bar" class="relationship-progress-fill"></div>
+                        </div>
+                        <div class="relationship-progress-text">
+                            <span class="relationship-progress-label"
+                                data-i18n="modules.friendship.progress.label">진행률:</span>
+                            <span id="relationship-progress-percent">0% (1단계/6단계)</span>
+                        </div>
+                    </div>
+
+                    <!-- 문항 헤더 -->
+                    <div class="relationship-question-header">
+                        <h2 id="relationship-question-title">공부할 때 도움이 되는 친구</h2>
+                        <p id="relationship-question-description">숙제나 공부를 할 때 도움을 주거나 설명을 잘 해주는 친구를 선택해주세요. (최대 5명)</p>
+                        <p id="relationship-question-instruction">공부할 때 도움이 되고 함께 하면 좋을 친구들을 골라보세요!</p>
+                    </div>
+
+                    <!-- 친구 선택 영역 -->
+                    <div id="relationship-friends-container">
+                        <!-- 친구 카드들이 동적으로 생성됩니다 -->
+                    </div>
+
+                    <!-- 네비게이션 버튼 (숨김 - 인라인 버튼으로 대체) -->
+                    <div class="relationship-navigation" style="display: none;">
+                        <button id="prev-relationship-question" class="btn btn-secondary"
+                            data-i18n="modules.friendship.ui.previousButton">이전</button>
+                        <button id="next-relationship-question" class="btn"
+                            data-i18n="modules.friendship.ui.nextButton">다음</button>
+                        <button id="relationship-question-back-btn" class="btn btn-secondary"
+                            style="margin-left: auto; background-color: #6c757d; color: white; font-size: 0.9rem;"
+                            data-i18n="modules.friendship.ui.backToDashboard">대시보드로 돌아가기</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 교우관계지도 완료 화면 -->
+            <div id="relationship-complete" class="module-content hidden">
+                <div class="relationship-container"
+                    style="display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+                    <div class="relationship-complete" style="width: 100%; max-width: 600px;">
+                        <div id="relationship-complete-message">
+                            <!-- 완료 메시지가 동적으로 생성됩니다 -->
+                        </div>
+                        <div style="display: flex; justify-content: center; margin-top: 20px;">
+                            <button id="show-relationship-result" class="btn"
+                                style="white-space: nowrap; padding: 12px 24px; font-size: 16px;"
+                                data-i18n="modules.relationship.complete.analyzeButton">🔍 결과 분석 보기</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 교우관계지도 결과 화면 -->
+            <div id="relationship-result" class="module-content hidden">
+                <div class="relationship-container">
+                    <!-- 결과 내용은 동적으로 로드됩니다 -->
+                </div>
+            </div>
+
+
+        </div>
+
+        <!-- 학생 프로필/기록 화면 -->
+        <div id="student-profile" class="screen hidden">
+            <div class="profile-container">
+                <div class="profile-header">
+                    <div class="profile-left-section">
+                        <h2 data-i18n="profile.title">나의 마음탐험 기록</h2>
+                        <div class="profile-student-container">
+                            <p id="profile-student-info" class="profile-student-detail">3학년 1반 1번 학생</p>
+                            <!-- 🔧 수정: 프로필 로그아웃 버튼 ID 변경 -->
+                            <button id="student-profile-logout-btn" class="logout-btn">
+                                <i class="bx bx-log-out"></i> <span data-i18n="dashboard.logout">로그아웃</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="profile-character">
+                        <span>📝</span>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="emotion-history" data-i18n="profile.tabs.emotionHistory">감정
+                        기록</button>
+                    <button class="tab-btn" data-tab="test-history" data-i18n="profile.tabs.testHistory">검사 기록</button>
+                    <button class="tab-btn" data-tab="badges-collection" data-i18n="profile.tabs.badges">나의 배지</button>
+                    <button class="tab-btn" data-tab="settings" data-i18n="profile.tabs.settings">설정</button>
+                </div>
+
+                <div class="tab-content active" id="emotion-history">
+                    <!-- 감정 여행 지도 컨테이너 -->
+                    <div id="emotion-map-container" class="journey-map-container">
+                        <!-- 지도는 동적으로 생성됨 -->
+                    </div>
+
+                    <!-- 기존 감정 차트 -->
+                    <div id="emotion-chart-container" class="chart-container">
+                        <canvas id="emotion-chart"></canvas>
+                    </div>
+
+                    <!-- AI 인사이트 섹션 -->
+                    <div id="emotion-insights" class="insights-container">
+                        <div id="emotion-insights-content" class="insights-content">
+                            <!-- AI 인사이트 내용은 동적 생성 -->
+                        </div>
+                    </div>
+
+                    <!-- 감정 기록 목록 -->
+                    <div id="emotion-history-list" class="history-list">
+                        <!-- 감정 기록 목록 동적 생성 -->
+                    </div>
+                </div>
+
+                <div class="tab-content" id="test-history">
+                    <h3 data-i18n="profile.testHistory.title">검사 기록</h3>
+                    <div class="test-records">
+                        <div class="test-section">
+                            <h4 data-i18n="profile.testHistory.sct.title">SCT 검사 기록</h4>
+                            <div id="sct-history" class="history-list">
+                                <!-- SCT 검사 기록 동적 생성 -->
+                            </div>
+                        </div>
+                        <div class="test-section">
+                            <h4 data-i18n="profile.testHistory.htp.title">HTP 검사 기록</h4>
+                            <div id="htp-history" class="history-list">
+                                <!-- HTP 검사 기록 동적 생성 -->
+                            </div>
+                        </div>
+                        <div class="test-section-row">
+                            <div class="test-section">
+                                <h4 data-i18n="profile.testHistory.personality.title">성격돋보기 검사</h4>
+                                <div id="personality-history" class="history-list">
+                                    <!-- 성격돋보기 검사 기록 동적 생성 -->
+                                </div>
+                            </div>
+                            <div class="test-section">
+                                <h4 data-i18n="profile.testHistory.relationship.title">교우관계지도 검사</h4>
+                                <div id="relationship-history" class="history-list">
+                                    <!-- 교우관계지도 검사 기록 동적 생성 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="badges-collection">
+                    <div class="badges-container">
+                        <div id="badges-list" class="badges-list">
+                            <!-- 배지 목록 동적 생성 -->
+                            <p class="loading-text"><i class="bx bx-loader bx-spin"></i> <span
+                                    data-i18n="profile.badges.loading">배지 정보를 불러오는 중...</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="settings">
+                    <div class="settings-container">
+                        <!-- 개인화 테마 설정 (1번) -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-icon">🎨</div>
+                                <h3 data-i18n="profile.settings.theme.title">내 화면 꾸미기</h3>
+                            </div>
+                            <div class="settings-options">
+                                <div class="theme-selector">
+                                    <label data-i18n="profile.settings.theme.colorLabel">색상 테마 선택</label>
+                                    <div class="color-options">
+                                        <button class="color-btn mint active" data-theme="mint"
+                                            data-i18n-title="profile.settings.theme.colors.mint" title="민트색"></button>
+                                        <button class="color-btn blue" data-theme="blue"
+                                            data-i18n-title="profile.settings.theme.colors.blue" title="파란색"></button>
+                                        <button class="color-btn purple" data-theme="purple"
+                                            data-i18n-title="profile.settings.theme.colors.purple" title="보라색"></button>
+                                        <button class="color-btn orange" data-theme="orange"
+                                            data-i18n-title="profile.settings.theme.colors.orange" title="주황색"></button>
+                                        <button class="color-btn pink" data-theme="pink"
+                                            data-i18n-title="profile.settings.theme.colors.pink" title="핑크색"></button>
+                                        <button class="color-btn green" data-theme="green"
+                                            data-i18n-title="profile.settings.theme.colors.green" title="초록색"></button>
+                                        <button class="color-btn red" data-theme="red"
+                                            data-i18n-title="profile.settings.theme.colors.red" title="빨간색"></button>
+                                    </div>
+                                </div>
+                                <div class="avatar-selector">
+                                    <label data-i18n="profile.settings.theme.avatarLabel">내 캐릭터 선택</label>
+                                    <div class="avatar-options">
+                                        <!-- 기존 캐릭터 -->
+                                        <button class="avatar-btn" data-avatar="explorer">🧭</button>
+                                        <button class="avatar-btn" data-avatar="scientist">🔬</button>
+                                        <button class="avatar-btn" data-avatar="artist">🎨</button>
+                                        <button class="avatar-btn active" data-avatar="astronaut">🚀</button>
+
+                                        <!-- 직업 캐릭터 -->
+                                        <button class="avatar-btn" data-avatar="doctor">👩‍⚕️</button>
+                                        <button class="avatar-btn" data-avatar="chef">👨‍🍳</button>
+                                        <button class="avatar-btn" data-avatar="teacher">👨‍🏫</button>
+                                        <button class="avatar-btn" data-avatar="police">👮‍♂️</button>
+
+                                        <!-- 취미 캐릭터 -->
+                                        <button class="avatar-btn" data-avatar="musician">🎵</button>
+                                        <button class="avatar-btn" data-avatar="athlete">🏃‍♂️</button>
+                                        <button class="avatar-btn" data-avatar="bear">🐻</button>
+                                        <button class="avatar-btn" data-avatar="gamer">🎮</button>
+
+                                        <!-- 판타지 캐릭터 -->
+                                        <button class="avatar-btn" data-avatar="wizard">🧙‍♂️</button>
+                                        <button class="avatar-btn" data-avatar="ninja">🥷</button>
+
+                                        <!-- 동물 캐릭터 -->
+                                        <button class="avatar-btn" data-avatar="cat">🐱</button>
+                                        <button class="avatar-btn" data-avatar="dog">🐶</button>
+                                    </div>
+                                </div>
+                                <button class="btn save-theme-btn" data-i18n="profile.settings.theme.saveButton">내 테마
+                                    저장하기</button>
+                            </div>
+                        </div>
+
+                        <!-- 비밀번호 변경 (3번) -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-icon">🔑</div>
+                                <h3 data-i18n="profile.settings.password.title">비밀번호 변경</h3>
+                            </div>
+                            <div class="settings-options">
+                                <div class="form-group">
+                                    <label for="current-password"
+                                        data-i18n="profile.settings.password.currentPassword">현재 비밀번호</label>
+                                    <input type="password" id="current-password"
+                                        data-i18n-placeholder="profile.settings.password.currentPasswordPlaceholder"
+                                        placeholder="현재 사용 중인 비밀번호">
+                                </div>
+                                <div class="form-group">
+                                    <label for="new-password" data-i18n="profile.settings.password.newPassword">새
+                                        비밀번호</label>
+                                    <input type="password" id="new-password"
+                                        data-i18n-placeholder="profile.settings.password.newPasswordPlaceholder"
+                                        placeholder="새로운 비밀번호">
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirm-password"
+                                        data-i18n="profile.settings.password.confirmPassword">새 비밀번호 확인</label>
+                                    <input type="password" id="confirm-password"
+                                        data-i18n-placeholder="profile.settings.password.confirmPasswordPlaceholder"
+                                        placeholder="새 비밀번호 한번 더 입력">
+                                </div>
+                                <button id="change-password-btn" class="btn"
+                                    data-i18n="profile.settings.password.changeButton">비밀번호 변경하기</button>
+                            </div>
+                        </div>
+
+                        <!-- 내 정보 및 통계 (4번) -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-icon">📋</div>
+                                <h3 data-i18n="profile.settings.userInfo.title">내 정보 보기</h3>
+                            </div>
+                            <div class="settings-options">
+                                <div class="user-info">
+                                    <p><strong data-i18n="profile.settings.userInfo.school">학교:</strong> <span
+                                            id="user-school">탐험초등학교</span></p>
+                                    <p><strong data-i18n="profile.settings.userInfo.gradeClass">학년/반:</strong> <span
+                                            id="user-grade-class">3학년 2반</span></p>
+                                    <p><strong data-i18n="profile.settings.userInfo.name">이름:</strong>
+                                        <span id="user-name-display">학생</span>
+                                        <input type="text" id="user-name-input" class="name-edit-input hidden"
+                                            placeholder="이름을 입력하세요" maxlength="10">
+                                        <button id="edit-name-btn" class="edit-btn" onclick="editUserName()"
+                                            data-i18n="profile.settings.userInfo.editButton">수정</button>
+                                        <button id="save-name-btn" class="save-btn hidden" onclick="saveUserName()"
+                                            data-i18n="profile.settings.userInfo.saveButton">저장</button>
+                                        <button id="cancel-name-btn" class="cancel-btn hidden"
+                                            onclick="cancelEditName()"
+                                            data-i18n="profile.settings.userInfo.cancelButton">취소</button>
+                                    </p>
+                                </div>
+                                <div class="activity-stats">
+                                    <h4 data-i18n="profile.settings.userInfo.activityTitle">내 마음탐험 현황</h4>
+                                    <div class="stats-grid">
+                                        <div class="stats-item">
+                                            <div class="stats-icon">😊</div>
+                                            <div class="stats-info">
+                                                <span class="stats-count" id="emotion-count">0</span>
+                                                <span class="stats-label"
+                                                    data-i18n="profile.settings.userInfo.emotionCount">감정 기록</span>
+                                            </div>
+                                        </div>
+                                        <div class="stats-item">
+                                            <div class="stats-icon">📝</div>
+                                            <div class="stats-info">
+                                                <span class="stats-count" id="sct-count">0</span>
+                                                <span class="stats-label"
+                                                    data-i18n="profile.settings.userInfo.sctTitle">생각 탐험수첩</span>
+                                            </div>
+                                        </div>
+                                        <div class="stats-item">
+                                            <div class="stats-icon">🎨</div>
+                                            <div class="stats-info">
+                                                <span class="stats-count" id="htp-count">0</span>
+                                                <span class="stats-label"
+                                                    data-i18n="profile.settings.userInfo.htpTitle">마음 그림여행</span>
+                                            </div>
+                                        </div>
+                                        <div class="stats-item">
+                                            <div class="stats-icon">💭</div>
+                                            <div class="stats-info">
+                                                <span class="stats-count" id="post-count">0</span>
+                                                <span class="stats-label"
+                                                    data-i18n="profile.settings.userInfo.postCount">고민 나누기</span>
+                                            </div>
+                                        </div>
+                                        <div class="stats-item">
+                                            <div class="stats-icon">🔍</div>
+                                            <div class="stats-info">
+                                                <span class="stats-count" id="personality-count">0</span>
+                                                <span class="stats-label"
+                                                    data-i18n="profile.settings.userInfo.personalityTitle">성격돋보기</span>
+                                            </div>
+                                        </div>
+                                        <div class="stats-item">
+                                            <div class="stats-icon">🤝</div>
+                                            <div class="stats-info">
+                                                <span class="stats-count" id="friendship-count">0</span>
+                                                <span class="stats-label"
+                                                    data-i18n="profile.settings.userInfo.friendshipTitle">교우관계지도</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 앱 정보 -->
+                        <div class="settings-card">
+                            <div class="settings-card-header">
+                                <div class="settings-icon">ℹ️</div>
+                                <h3 data-i18n="profile.settings.appInfo.title">앱 정보</h3>
+                            </div>
+                            <div class="settings-options">
+                                <div class="app-info">
+                                    <p><strong data-i18n="profile.settings.appInfo.appName">앱 이름:</strong> <span
+                                            data-i18n="profile.settings.appInfo.appNameValue">마음탐험대</span></p>
+                                    <p><strong data-i18n="profile.settings.appInfo.version">버전:</strong> <span
+                                            data-i18n="profile.settings.appInfo.versionValue">1.0.0</span></p>
+                                    <p><strong data-i18n="profile.settings.appInfo.developer">개발:</strong> <span
+                                            data-i18n="profile.settings.appInfo.developerValue">마음탐험대 개발팀</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-footer">
+                    <button id="profile-back-btn" class="btn btn-secondary" data-i18n="profile.backButton">돌아가기</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 🆕 추가: 아이디 찾기 모달 -->
+        <div id="find-id-modal" class="modal-backdrop hidden">
+            <div class="modal-container small">
+                <div class="modal-header">
+                    <h3>아이디 찾기</h3>
+                    <button class="modal-close" onclick="hideFindModals()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="find-id-form">
+                        <div class="form-group">
+                            <label for="find-id-name">이름</label>
+                            <input type="text" id="find-id-name" placeholder="가입 시 입력한 이름을 입력하세요" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="find-id-school">학교</label>
+                            <input type="text" id="find-id-school" placeholder="소속 학교를 입력하세요" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="find-id-question">보안질문</label>
+                            <select id="find-id-question" required>
+                                <option value="">보안질문을 선택하세요</option>
+                                <option value="pet">어린 시절 기르던 애완동물의 이름은?</option>
+                                <option value="school">출신 초등학교의 이름은?</option>
+                                <option value="teacher">가장 기억에 남는 선생님의 성함은?</option>
+                                <option value="friend">가장 친한 친구의 이름은?</option>
+                                <option value="food">가장 좋아하는 음식은?</option>
+                                <option value="place">가장 기억에 남는 여행지는?</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="find-id-answer">보안질문 답변</label>
+                            <input type="text" id="find-id-answer" placeholder="보안질문의 답변을 입력하세요" required>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" onclick="hideFindModals()">취소</button>
+                            <button type="submit" class="btn btn-primary">아이디 찾기</button>
+                        </div>
+                    </form>
+                    <div id="find-id-result" class="find-result hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🆕 추가: 비밀번호 찾기 모달 -->
+        <div id="find-password-modal" class="modal-backdrop hidden">
+            <div class="modal-container small">
+                <div class="modal-header">
+                    <h3>비밀번호 찾기</h3>
+                    <button class="modal-close" onclick="hideFindModals()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="find-password-form">
+                        <div class="form-group">
+                            <label for="find-pw-id">아이디</label>
+                            <input type="text" id="find-pw-id" placeholder="아이디를 입력하세요" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="find-pw-name">이름</label>
+                            <input type="text" id="find-pw-name" placeholder="가입 시 입력한 이름을 입력하세요" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="find-pw-question">보안질문</label>
+                            <select id="find-pw-question" required>
+                                <option value="">보안질문을 선택하세요</option>
+                                <option value="pet">어린 시절 기르던 애완동물의 이름은?</option>
+                                <option value="school">출신 초등학교의 이름은?</option>
+                                <option value="teacher">가장 기억에 남는 선생님의 성함은?</option>
+                                <option value="friend">가장 친한 친구의 이름은?</option>
+                                <option value="food">가장 좋아하는 음식은?</option>
+                                <option value="place">가장 기억에 남는 여행지는?</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="find-pw-answer">보안질문 답변</label>
+                            <input type="text" id="find-pw-answer" placeholder="보안질문의 답변을 입력하세요" required>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" onclick="hideFindModals()">취소</button>
+                            <button type="submit" class="btn btn-primary">비밀번호 찾기</button>
+                        </div>
+                    </form>
+                    <div id="find-password-result" class="find-result hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <script type="module">
+            // 추적 방지 관련 오류 무시 (콘솔 정리)
+            const originalError = console.error;
+            console.error = function (...args) {
+                const message = args.join(' ');
+                if (message.includes('cleardot.gif') ||
+                    message.includes('Tracking Prevention') ||
+                    message.includes('googleapis.com')) {
+                    return; // Google 추적 관련 오류 무시
+                }
+                originalError.apply(console, args);
+            };
+
+            // Firebase SDK 임포트 - 최신 버전으로 업데이트
+            import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+            import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
+            import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+            import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+            import {
+                getStorage,
+                ref,
+                uploadBytes,
+                getDownloadURL,
+                deleteObject
+            } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+            import {
+                collection,
+                query,
+                where,
+                getDocs,
+                getDoc,
+                setDoc,
+                addDoc,
+                updateDoc,
+                deleteDoc,
+                doc,
+                writeBatch,
+                increment,
+                arrayUnion,
+                orderBy,
+                limit,
+                startAfter,
+                endBefore
+            } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+            // Firebase 설정 - 최신 정보로 업데이트
+            const firebaseConfig = {
+                apiKey: "AIzaSyAJhjkDfhGrktd87kWkIXLv6lsTbbvtIsQ",
+                authDomain: "reademotion-916b4.firebaseapp.com",
+                projectId: "reademotion-916b4",
+                storageBucket: "reademotion-916b4.firebasestorage.app",
+                messagingSenderId: "337808809822",
+                appId: "1:337808809822:web:7e9c40665191d6946eb9cf",
+                measurementId: "G-18HH0TR783"
+            };
+
+            try {
+                // Firebase 초기화
+                const app = initializeApp(firebaseConfig);
+
+                // Analytics는 프로덕션 환경에서만 초기화 (추적 방지 오류 해결)
+                let analytics = null;
+                if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                    try {
+                        analytics = getAnalytics(app);
+                    } catch (analyticsError) {
+                        console.warn('⚠️ Analytics 초기화 실패 (추적 방지 활성화):', analyticsError);
+                    }
+                } else {
+                    console.log('🔧 개발 환경 - Analytics 비활성화');
+                }
+
+                const db = getFirestore(app);
+                const auth = getAuth(app);
+                const storage = getStorage(app);
+
+                // 전역 변수로 Firebase 객체 노출
+                window.db = db;
+                window.firebaseApp = app;
+                window.auth = auth;
+                window.storage = storage;
+
+                // Firestore 함수들을 전역으로 노출
+                window.collection = collection;
+                window.query = query;
+                window.where = where;
+                window.getDocs = getDocs;
+                window.getDoc = getDoc;
+                window.setDoc = setDoc;
+                window.addDoc = addDoc;
+                window.updateDoc = updateDoc;
+                window.deleteDoc = deleteDoc;
+                window.doc = doc;
+                window.writeBatch = writeBatch;
+                window.increment = increment;
+                window.arrayUnion = arrayUnion;
+                window.orderBy = orderBy;
+                window.limit = limit;
+                window.startAfter = startAfter;
+                window.endBefore = endBefore;
+
+                // Firebase Storage 함수들을 전역으로 노출
+                window.ref = ref;
+                window.uploadBytes = uploadBytes;
+                window.getDownloadURL = getDownloadURL;
+                window.deleteObject = deleteObject;
+
+                // Firebase 초기화 성공
+
+                // Firebase 준비 완료 이벤트 발송
+                window.dispatchEvent(new CustomEvent('firebaseReady', {
+                    detail: { db, app, auth, storage }
+                }));
+
+            } catch (error) {
+                console.error("Firebase 초기화 오류:", error);
+                alert("데이터베이스 연결에 실패했습니다. 페이지를 새로고침 해주세요.");
+            }
+        </script>
+
+        <!-- 외부 라이브러리 -->
+        <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+        <!-- 다국어 시스템 -->
+        <script src="lang/translations.js"></script>
+        <script src="lang/i18n.js"></script>
+        <script src="lang/sct-questions.js" defer></script>
+        <script src="lang/module-integration.js" defer></script>
+
+        <!-- 프로젝트 JS 파일들 -->
+        <script src="app.js" defer></script>
+        <script src="student-dashboard.js" defer></script>
+        <script src="emotion-module.js" defer></script>
+        <script src="sct-module.js" defer></script>
+        <script src="htp-module.js" defer></script>
+        <script src="worry-module.js" defer></script>
+        <script src="personality-module.js?v=20241228154000" defer></script>
+        <script src="relationship-module.js" defer></script>
+
+        <!-- 교사 대시보드 스크립트 (모듈화) -->
+        <script src="teacher/t-main.js" defer></script>
+        <script src="teacher/t-today.js" defer></script>
+        <script src="teacher/t-screenshot-module.js" defer></script>
+        <script src="teacher/t-students-main.js" defer></script>
+        <script src="teacher/t-students-detail.js" defer></script>
+        <script src="teacher/t-teacher-management.js" defer></script>
+        <script src="teacher/t-analysis.js" defer></script>
+        <script src="teacher/t-sct.js" defer></script>
+        <script src="teacher/t-htp.js" defer></script>
+        <script src="teacher/t-report-manager.js" defer></script>
+        <script src="teacher/t-overview.js" defer></script>
+        <script src="teacher/t-counseling.js" defer></script>
+        <script src="teacher/t-resource-share.js" defer></script>
+        <script src="teacher/t-relationship.js" defer></script>
+        <script src="teacher/t-growth-trend.js" defer></script>
+
+        <script>
+            // 모든 스크립트가 로드된 후 app 초기화 확인
+            window.addEventListener('load', function () {
+                setTimeout(function () {
+                    // 앱이 이미 초기화되었는지 확인
+                    if (!window.AppState || !window.AppState.currentScreen) {
+                        if (typeof initApp === 'function') {
+                            initApp();
+                        }
+                    }
+                }, 1000);
+            });
+
+
+        </script>
+
+
+
+        <!-- 로그인 탭 전환 함수 추가 -->
+        <script>
+            function switchLoginTab(tabName, event) {
+                // 모든 토글 버튼 active 제거
+                document.querySelectorAll('#login-screen .login-toggle-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+
+                // 클릭한 버튼에 active 추가
+                if (event && event.target) {
+                    event.target.classList.add('active');
+                } else {
+                    const targetBtn = document.querySelector(`[data-tab="${tabName}"]`);
+                    if (targetBtn) targetBtn.classList.add('active');
+                }
+
+                // 모든 탭 콘텐츠 숨기기
+                document.querySelectorAll('#login-screen .login-tab-content').forEach(content => {
+                    content.classList.remove('active');
+                    content.style.display = 'none';
+                });
+
+                // 선택한 탭 표시
+                const selectedContent = document.getElementById(tabName);
+                if (selectedContent) {
+                    selectedContent.classList.add('active');
+                    selectedContent.style.display = 'block';
+                }
+            }
+
+            // 기존 회원가입 화면 사용 (app.js에서 처리)
+            function showTeacherRegister() {
+                if (typeof showScreen === 'function') {
+                    showScreen('teacher-register');
+                }
+            }
+
+            // 🆕 추가: 아이디/비밀번호 찾기 모달 함수들
+            function showFindIdModal() {
+                const modal = document.getElementById('find-id-modal');
+
+                if (modal) {
+                    // 기존 스타일 초기화
+                    modal.classList.remove('hidden');
+                    modal.style.display = 'flex';
+                    modal.style.visibility = 'visible';
+                    modal.style.opacity = '1';
+                    modal.style.zIndex = '9999';
+
+                    // 폼 초기화
+                    const form = document.getElementById('find-id-form');
+                    if (form) {
+                        form.reset();
+                    }
+
+                    // 결과 영역 숨기기
+                    const result = document.getElementById('find-id-result');
+                    if (result) {
+                        result.classList.add('hidden');
+                    }
+                } else {
+                    alert('아이디 찾기 모달을 열 수 없습니다. 페이지를 새로고침 해주세요.');
+                }
+            }
+
+            function showFindPasswordModal() {
+                const modal = document.getElementById('find-password-modal');
+
+                if (modal) {
+                    // 기존 스타일 초기화
+                    modal.classList.remove('hidden');
+                    modal.style.display = 'flex';
+                    modal.style.visibility = 'visible';
+                    modal.style.opacity = '1';
+                    modal.style.zIndex = '9999';
+
+                    // 폼 초기화
+                    const form = document.getElementById('find-password-form');
+                    if (form) {
+                        form.reset();
+                    }
+
+                    // 결과 영역 숨기기
+                    const result = document.getElementById('find-password-result');
+                    if (result) {
+                        result.classList.add('hidden');
+                    }
+                } else {
+                    alert('비밀번호 찾기 모달을 열 수 없습니다. 페이지를 새로고침 해주세요.');
+                }
+            }
+
+            function hideFindModals() {
+                const findIdModal = document.getElementById('find-id-modal');
+                const findPasswordModal = document.getElementById('find-password-modal');
+
+                if (findIdModal) {
+                    findIdModal.classList.add('hidden');
+                    findIdModal.style.display = 'none';
+                    findIdModal.style.visibility = 'hidden';
+                    findIdModal.style.opacity = '0';
+                }
+
+                if (findPasswordModal) {
+                    findPasswordModal.classList.add('hidden');
+                    findPasswordModal.style.display = 'none';
+                    findPasswordModal.style.visibility = 'hidden';
+                    findPasswordModal.style.opacity = '0';
+                }
+            }
+
+            // 🆕 통일된 API 키 관리 함수 (모든 모듈에서 일관성 있게 사용)
+            window.getActiveApiKey = async function () {
+                // 🆕 강제 설정된 API 키가 있으면 우선 사용
+                if (window._forcedApiKey) {
+                    return window._forcedApiKey;
+                }
+
+                const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+                const HARDCODED_FALLBACK_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+
+                // 관리자인 경우의 API 키 우선순위
+                if (currentUser.userType === 'admin') {
+                    // 1순위: 시스템관리 탭에서 저장된 API 키
+                    const systemApiKey = window.AppState?.apiKey;
+                    if (systemApiKey && systemApiKey.trim() !== '' && systemApiKey.startsWith('AIza')) {
+                        return systemApiKey.trim();
+                    }
+                    // 2순위: 하드코딩된 기본 API 키
+                    return HARDCODED_FALLBACK_KEY;
+                }
+
+                // 교사인 경우의 API 키 우선순위
+                if (currentUser.userType === 'teacher') {
+                    try {
+                        // 1순위: 교사의 개인 API 키
+                        if (typeof window.getTeacherApiKey === 'function') {
+                            const teacherApiKey = await window.getTeacherApiKey(
+                                currentUser.school,
+                                currentUser.grade,
+                                currentUser.class
+                            );
+
+                            if (teacherApiKey && teacherApiKey.trim() !== '' && teacherApiKey.startsWith('AIza')) {
+                                return teacherApiKey.trim();
+                            }
+                        }
+
+                        // 교사 개인 키가 없으면 localStorage에서 확인
+                        if (currentUser.apiKey && currentUser.apiKey.trim() && currentUser.apiKey.startsWith('AIza')) {
+                            return currentUser.apiKey.trim();
+                        }
+
+                        // 2순위: 시스템관리 탭 저장 API 키
+                        const systemApiKey = window.AppState?.apiKey;
+                        if (systemApiKey && systemApiKey.trim() !== '' && systemApiKey.startsWith('AIza')) {
+                            return systemApiKey.trim();
+                        }
+
+                        // 3순위: 하드코딩된 기본 API 키
+                        return HARDCODED_FALLBACK_KEY;
+
+                    } catch (error) {
+                        console.warn('교사 API 키 조회 실패, 시스템 기본 키 사용:', error);
+                        // 오류 시 시스템 기본 키나 하드코딩된 키 사용
+                        const systemApiKey = window.AppState?.apiKey;
+                        if (systemApiKey && systemApiKey.trim() !== '' && systemApiKey.startsWith('AIza')) {
+                            return systemApiKey.trim();
+                        }
+                        return HARDCODED_FALLBACK_KEY;
+                    }
+                }
+
+                // 학생인 경우: 해당 학급 교사의 API 키 확인
+                if (currentUser.userType === 'student' && currentUser.school && currentUser.grade && currentUser.class) {
+                    try {
+                        // 1순위: 해당 학급 교사의 개인 API 키
+                        if (typeof window.getTeacherApiKey === 'function') {
+                            const teacherApiKey = await window.getTeacherApiKey(
+                                currentUser.school,
+                                currentUser.grade,
+                                currentUser.class
+                            );
+
+                            // 교사 API 키가 기본 키가 아닌 경우 (즉, 교사가 개인 API 키를 설정한 경우)
+                            if (teacherApiKey && teacherApiKey !== HARDCODED_FALLBACK_KEY && teacherApiKey.startsWith('AIza')) {
+                                return teacherApiKey;
+                            }
+                        }
+
+                        // 2순위: 관리자 설정 API 키
+                        const systemApiKey = window.AppState?.apiKey;
+                        if (systemApiKey && systemApiKey.trim() !== '' && systemApiKey.startsWith('AIza')) {
+                            return systemApiKey.trim();
+                        }
+
+                        // 3순위: 하드코딩된 기본 API 키
+                        return HARDCODED_FALLBACK_KEY;
+
+                    } catch (error) {
+                        // 오류는 조용히 처리하고 기본 키 사용
+                        const systemApiKey = window.AppState?.apiKey;
+                        if (systemApiKey && systemApiKey.trim() !== '' && systemApiKey.startsWith('AIza')) {
+                            return systemApiKey.trim();
+                        }
+                        return HARDCODED_FALLBACK_KEY;
+                    }
+                }
+
+                // 기타 경우: 관리자 설정 키 → 기본 키 순서
+                const systemApiKey = window.AppState?.apiKey;
+                if (systemApiKey && systemApiKey.trim() !== '' && systemApiKey.startsWith('AIza')) {
+                    return systemApiKey.trim();
+                }
+                return HARDCODED_FALLBACK_KEY;
+            };
+
+            // 동기 버전의 getActiveApiKey (호환성 유지)
+            window.getActiveApiKeySync = function () {
+                // 🆕 강제 설정된 API 키가 있으면 우선 사용
+                if (window._forcedApiKey) {
+                    return window._forcedApiKey;
+                }
+
+                const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+                // 교사인 경우: 개인 API 키 사용
+                if (currentUser.userType === 'teacher' && currentUser.apiKey && currentUser.apiKey.trim()) {
+                    return currentUser.apiKey.trim();
+                }
+
+                // 기본 API 키 사용
+                const defaultApiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+                return defaultApiKey;
+            };
+
+            // 개선된 Gemini API 호출 함수 (재시도 로직 + 교사→관리자 API fallback 포함)
+            window.callGeminiAPI = async function (prompt, options = {}) {
+                const maxRetries = options.maxRetries || 3; // 최대 재시도 횟수
+                const baseDelay = options.baseDelay || 2000; // 기본 대기 시간 (2초)
+                const retryOn503 = options.retryOn503 !== false; // 503 오류 시 재시도 여부 (기본값: true)
+                let hasTriedAdminFallback = false; // 관리자 API fallback 시도 여부
+
+                for (let attempt = 1; attempt <= maxRetries; attempt++) {
+                    try {
+                        if (options.debug) {
+                            console.log(`Gemini API 호출 시도 ${attempt}/${maxRetries}`);
+                        }
+
+                        // 🆕 강제 API 키 옵션 지원
+                        const apiKey = options._forceApiKey || await window.getActiveApiKey();
+
+                        if (!apiKey) {
+                            throw new Error('API 키를 찾을 수 없습니다.');
+                        }
+
+                        const model = options.model || 'gemini-2.5-flash';
+                        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                contents: [{
+                                    parts: [{
+                                        text: prompt
+                                    }]
+                                }],
+                                generationConfig: {
+                                    temperature: options.temperature || 0.7,
+                                    topK: options.topK || 40,
+                                    topP: options.topP || 0.95,
+                                    maxOutputTokens: options.maxOutputTokens || 1024,
+                                }
+                            })
+                        });
+
+                        if (!response.ok) {
+                            const errorMessage = `API 오류: ${response.status}`;
+
+                            if (response.status === 429) {
+                                if (options.debug) {
+                                    console.warn(`API 요청 한도 초과 (429) - 시도 ${attempt}/${maxRetries}`);
+                                }
+
+                                // 🆕 교사 API 한도 초과 시 관리자 API로 fallback 시도
+                                const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+                                if (!hasTriedAdminFallback && currentUser.userType === 'teacher') {
+                                    console.log('🔄 교사 API 한도 초과 - 관리자 API로 fallback 시도');
+                                    hasTriedAdminFallback = true;
+
+                                    try {
+                                        // 관리자 API 키 강제 사용
+                                        const adminApiKey = window.AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+                                        const adminUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${adminApiKey}`;
+
+                                        const adminResponse = await fetch(adminUrl, {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json',
+                                            },
+                                            body: JSON.stringify({
+                                                contents: [{
+                                                    parts: [{
+                                                        text: prompt
+                                                    }]
+                                                }],
+                                                generationConfig: {
+                                                    temperature: options.temperature || 0.7,
+                                                    topK: options.topK || 40,
+                                                    topP: options.topP || 0.95,
+                                                    maxOutputTokens: options.maxOutputTokens || 1024,
+                                                }
+                                            })
+                                        });
+
+                                        if (adminResponse.ok) {
+                                            const adminData = await adminResponse.json();
+                                            if (adminData.candidates && adminData.candidates[0] && adminData.candidates[0].content) {
+                                                console.log('✅ 관리자 API로 성공적으로 처리됨');
+                                                return adminData.candidates[0].content.parts[0].text;
+                                            }
+                                        } else {
+                                            console.warn('⚠️ 관리자 API도 한도 초과 또는 오류:', adminResponse.status);
+                                        }
+                                    } catch (adminError) {
+                                        console.warn('⚠️ 관리자 API fallback 실패:', adminError.message);
+                                    }
+                                }
+
+                                if (attempt < maxRetries) {
+                                    const delay = baseDelay * 2 * attempt; // 지수적 증가
+                                    if (options.debug) {
+                                        console.log(`${delay / 1000}초 후 재시도...`);
+                                    }
+                                    await new Promise(resolve => setTimeout(resolve, delay));
+                                    continue;
+                                }
+                                throw new Error('API 사용량이 초과되었습니다. 잠시 후 다시 시도해주세요.');
+                            } else if (response.status === 503 && retryOn503) {
+                                if (options.debug) {
+                                    console.warn(`서버 일시적 사용 불가 (503) - 시도 ${attempt}/${maxRetries}`);
+                                }
+                                if (attempt < maxRetries) {
+                                    const delay = baseDelay * attempt; // 선형 증가
+                                    if (options.debug) {
+                                        console.log(`${delay / 1000}초 후 재시도...`);
+                                    }
+                                    await new Promise(resolve => setTimeout(resolve, delay));
+                                    continue;
+                                }
+                                throw new Error('서버가 일시적으로 사용 불가능합니다. 잠시 후 다시 시도해주세요.');
+                            } else if (response.status >= 500) {
+                                // 기타 5xx 오류도 재시도
+                                if (options.debug) {
+                                    console.warn(`서버 오류 (${response.status}) - 시도 ${attempt}/${maxRetries}`);
+                                }
+                                if (attempt < maxRetries) {
+                                    const delay = baseDelay * attempt;
+                                    if (options.debug) {
+                                        console.log(`${delay / 1000}초 후 재시도...`);
+                                    }
+                                    await new Promise(resolve => setTimeout(resolve, delay));
+                                    continue;
+                                }
+                                throw new Error(`서버 오류가 발생했습니다 (${response.status}). 잠시 후 다시 시도해주세요.`);
+                            } else if (response.status === 400) {
+                                throw new Error('API 요청 형식이 잘못되었습니다.');
+                            } else if (response.status === 403) {
+                                throw new Error('API 키 권한이 없습니다. 새로운 API 키가 필요합니다.');
+                            } else {
+                                throw new Error(errorMessage);
+                            }
+                        }
+
+                        const data = await response.json();
+
+                        if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+                            if (options.debug) {
+                                console.warn(`유효하지 않은 응답 형식 - 시도 ${attempt}/${maxRetries}`);
+                            }
+                            if (attempt < maxRetries) {
+                                const delay = baseDelay;
+                                if (options.debug) {
+                                    console.log(`${delay / 1000}초 후 재시도...`);
+                                }
+                                await new Promise(resolve => setTimeout(resolve, delay));
+                                continue;
+                            }
+                            throw new Error('API 응답 형식이 올바르지 않습니다.');
+                        }
+
+                        if (options.debug) {
+                            console.log(`Gemini API 호출 성공 (시도 ${attempt}/${maxRetries})`);
+                        }
+
+                        return data.candidates[0].content.parts[0].text;
+
+                    } catch (error) {
+                        if (options.debug) {
+                            console.error(`Gemini API 호출 오류 (시도 ${attempt}/${maxRetries}):`, error);
+                        }
+
+                        // 네트워크 오류나 기타 오류인 경우 재시도
+                        if (attempt < maxRetries &&
+                            (error.name === 'TypeError' || // 네트워크 오류
+                                error.message.includes('fetch') || // fetch 관련 오류
+                                error.message.includes('503') || // 503 오류
+                                error.message.includes('502') || // 502 오류
+                                error.message.includes('서버'))) { // 서버 관련 오류
+
+                            const delay = baseDelay * attempt;
+                            if (options.debug) {
+                                console.log(`${delay / 1000}초 후 재시도...`);
+                            }
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+
+                        // 네트워크 오류인 경우 사용자 친화적 메시지
+                        if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                            throw new Error('네트워크 연결을 확인해주세요.');
+                        }
+
+                        // 재시도할 수 없는 오류이거나 마지막 시도인 경우
+                        throw error;
+                    }
+                }
+
+                throw new Error('최대 재시도 횟수를 초과했습니다.');
+            };
+
+            // 모달 관리 함수들 - app.js에서 더 안정적인 버전이 로드되므로 여기서는 기본 버전만 제공
+            if (!window.showModal) {
+                window.showModal = function (title, content, size = 'medium') {
+                    const modal = document.getElementById('modal-backdrop');
+                    const modalTitle = document.getElementById('modal-title');
+                    const modalBody = document.getElementById('modal-body');
+                    const modalContainer = modal.querySelector('.modal-container');
+
+                    if (modalTitle) modalTitle.textContent = title;
+                    if (modalBody) modalBody.innerHTML = content;
+
+                    // 크기 설정 - app.js와 일치하도록 수정
+                    if (size === 'large') {
+                        modalContainer.style.maxWidth = '900px';
+                        modalContainer.style.width = '95%';
+                    } else if (size === 'small') {
+                        modalContainer.style.maxWidth = '450px';
+                        modalContainer.style.width = '90%';
+                    } else {
+                        modalContainer.style.maxWidth = '600px';
+                        modalContainer.style.width = '90%';
+                    }
+
+                    modal.classList.remove('hidden');
+                };
+            }
+
+            if (!window.hideModal) {
+                window.hideModal = function () {
+                    const modal = document.getElementById('modal-backdrop');
+                    modal.classList.add('hidden');
+                    // 스크롤 복원
+                    document.body.style.overflow = '';
+                };
+            }
+        </script>
+</body>
+
+</html>
+
+</html>

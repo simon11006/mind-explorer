@@ -1,0 +1,2797 @@
+/* =================================================================
+   마음탐험대 - HTP(마음그림여행) 모듈 스타일 (10-htp-module.css)
+   버전: 2.0 - 정리 및 최적화된 버전
+   ================================================================= */
+
+/* =================================================================
+   1. HTP 기본 레이아웃 및 단계 표시
+   ================================================================= */
+
+/* HTP 단계 표시 */
+.htp-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+    margin: var(--spacing-lg) 0;
+}
+
+.htp-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.step-icon {
+    font-size: 32px;
+    background-color: var(--primary-light);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-arrow {
+    font-size: var(--font-large);
+    color: var(--text-medium);
+}
+
+/* =================================================================
+   2. 탐험 진행 지도 스타일
+   ================================================================= */
+
+.explorer-progress-map {
+    background: linear-gradient(135deg, #e8f5f0 0%, #b2dfdb 100%);
+    border-radius: 15px;
+    padding: 15px;
+    margin: 15px auto;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+    max-width: 750px;
+    width: 95%;
+}
+
+.progress-title {
+    text-align: center;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #00695c;
+    margin-bottom: 20px;
+}
+
+/* 진행바 컨테이너 */
+.progress-container {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-height: auto;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 10px 0;
+}
+
+.progress-bar-container {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 10px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border: 1px solid #b2dfdb;
+    max-width: 100%;
+}
+
+.explorer-progress-bar {
+    height: 20px;
+    background: linear-gradient(90deg, #4db6ac 0%, #00897b 100%);
+    border-radius: 12px;
+    transition: width 1.2s ease-in-out;
+    position: relative;
+    overflow: visible;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    border: 1px solid #00897b;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-width: 0 !important;
+}
+
+.explorer-progress-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+    border-radius: 12px;
+    animation: progress-shine 2s infinite;
+}
+
+.explorer-progress-bar::after {
+    content: attr(data-progress);
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-size: 0.85rem;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.7);
+    z-index: 2;
+}
+
+.progress-text {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 1rem;
+    color: #00695c;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+/* 탐험 여정 단계 */
+.explorer-journey {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    padding: 10px 0;
+}
+
+.journey-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: white;
+    border-radius: 15px;
+    padding: 15px 12px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    min-width: 80px;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 2;
+}
+
+.journey-step.completed {
+    background-color: #c8f7c5;
+    border: 2px solid #4caf50;
+}
+
+.journey-step.current {
+    background-color: #fff3e0;
+    border: 2px solid #ff9800;
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(255, 152, 0, 0.3);
+}
+
+.journey-step.locked {
+    background-color: #f5f5f5;
+    opacity: 0.6;
+}
+
+.step-name {
+    font-size: 0.85rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 3px;
+    color: #333;
+}
+
+.step-status {
+    font-size: 0.7rem;
+    color: #666;
+    background-color: rgba(0,0,0,0.05);
+    padding: 2px 6px;
+    border-radius: 8px;
+}
+
+.journey-step.completed .step-status {
+    background-color: #4caf50;
+    color: white;
+}
+
+.journey-step.current .step-status {
+    background-color: #ff9800;
+    color: white;
+}
+
+.journey-path {
+    flex: 1;
+    height: 4px;
+    background-color: #e0e0e0;
+    margin: 0 10px;
+    border-radius: 2px;
+    position: relative;
+}
+
+.journey-path.completed {
+    background-color: #4caf50;
+}
+
+.journey-path::after {
+    content: '→';
+    position: absolute;
+    right: -8px;
+    top: -8px;
+    color: #4caf50;
+    font-weight: bold;
+}
+
+/* 탐험가 캐릭터 */
+.explorer-character {
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 100%;
+    height: 20px;
+}
+
+.character-position {
+    position: absolute;
+    bottom: 0;
+    font-size: 20px;
+    transition: left 0.5s ease-in-out;
+    z-index: 3;
+}
+
+/* =================================================================
+   3. HTP 전용 진행바 (6단계 세분화)
+   ================================================================= */
+
+.htp-progress-container {
+    margin: var(--spacing-md) 0;
+    padding: 5px 0;
+}
+
+.htp-progress-track {
+    width: 100%;
+    height: 20px;
+    background-color: #E8F5F0;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    border: 2px solid #4DB6AC;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    margin: 0 10px;
+    width: calc(100% - 20px);
+}
+
+.htp-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4DB6AC 0%, #26A69A 100%);
+    width: 0%;
+    transition: width 0.6s ease-out;
+    position: relative;
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    display: block !important;
+    visibility: visible !important;
+    min-width: 0 !important;
+}
+
+/* 진행바 강제 표시를 위한 추가 스타일 */
+#htp-progress-bar {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    min-height: 20px !important;
+    background: linear-gradient(90deg, #4DB6AC 0%, #26A69A 100%) !important;
+    transition: width 0.6s ease-out !important;
+    border-radius: 8px !important;
+    position: relative !important;
+}
+
+#htp-progress-bar.visible {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* 더 강력한 우선순위로 진행바 스타일 적용 */
+div.htp-progress-track div#htp-progress-bar.htp-progress-fill {
+    width: var(--progress-width, var(--htp-progress, 0%)) !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    background: linear-gradient(90deg, #4DB6AC 0%, #26A69A 100%) !important;
+    height: 100% !important;
+    border-radius: 8px !important;
+}
+
+/* CSS 변수 기반 진행바 대안 스타일 */
+#htp-progress-bar[data-progress] {
+    width: attr(data-progress) !important;
+}
+
+/* 가장 강력한 스타일 적용 */
+.htp-progress-container .htp-progress-track .htp-progress-fill.visible {
+    width: var(--htp-progress, 0%) !important;
+    background: #4DB6AC !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    height: 20px !important;
+    border-radius: 8px !important;
+    transition: width 0.6s ease-out !important;
+}
+
+.htp-progress-container {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.htp-progress-track {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.htp-progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+    border-radius: 8px;
+    animation: htp-progress-shine 3s infinite;
+}
+
+.htp-progress-text {
+    text-align: center;
+    margin-top: 8px;
+    font-size: 0.95rem;
+    color: #00796B;
+    font-weight: 600;
+    padding: 0 10px;
+    white-space: nowrap;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: nowrap;
+}
+
+.htp-progress-label {
+    margin-right: 5px;
+    white-space: nowrap;
+    display: inline;
+    flex-shrink: 0;
+}
+
+#htp-progress-percent {
+    color: #00695C;
+    font-weight: bold;
+    white-space: nowrap;
+    display: inline;
+    flex-shrink: 0;
+}
+
+/* HTP 단계별 색상 변화 */
+.htp-progress-fill[data-stage="1"] {
+    background: linear-gradient(90deg, #FF7043 0%, #FF5722 100%);
+}
+
+.htp-progress-fill[data-stage="2"] {
+    background: linear-gradient(90deg, #FFB74D 0%, #FF9800 100%);
+}
+
+.htp-progress-fill[data-stage="3"] {
+    background: linear-gradient(90deg, #42A5F5 0%, #2196F3 100%);
+}
+
+.htp-progress-fill[data-stage="4"] {
+    background: linear-gradient(90deg, #66BB6A 0%, #4CAF50 100%);
+}
+
+.htp-progress-fill[data-stage="5"] {
+    background: linear-gradient(90deg, #AB47BC 0%, #9C27B0 100%);
+}
+
+.htp-progress-fill[data-stage="6"] {
+    background: linear-gradient(90deg, #4CAF50 0%, #66BB6A 100%);
+    box-shadow: 0 0 12px rgba(76, 175, 80, 0.5);
+}
+
+/* =================================================================
+   4. 탐험가 테마 안내 메시지
+   ================================================================= */
+
+/* 탐험가 안내 메시지 */
+.explorer-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+    animation: explorer-message-appear 0.5s ease;
+}
+
+.message-balloon {
+    background-color: white;
+    border-radius: 20px;
+    padding: 20px 25px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+    position: relative;
+    border: 3px solid #4db6ac;
+    max-width: 400px;
+}
+
+.message-text {
+    font-size: 1.1rem;
+    color: #00695c;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.message-pointer {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+    border-top: 10px solid #4db6ac;
+}
+
+.explorer-message.fade-out {
+    animation: explorer-message-fade 0.5s ease forwards;
+}
+
+/* =================================================================
+   5. 그리기 화면 스타일
+   ================================================================= */
+
+/* 탐험가 테마 그리기 지시문 */
+.explorer-instruction {
+    background-color: #e8f5f0;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 15px 0;
+    border-left: 5px solid #4db6ac;
+}
+
+.main-instruction {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #00695c;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.sub-instruction {
+    font-size: 1rem;
+    color: #00796b;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.guide-message {
+    font-size: 0.9rem;
+    color: #4db6ac;
+    text-align: center;
+    font-style: italic;
+}
+
+.time-estimate {
+    background-color: #fff3e0;
+    color: #e65100;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 10px;
+    border: 1px solid #ffcc02;
+}
+
+.time-estimate-inline {
+    background-color: #fff3e0;
+    color: #e65100;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    border: 1px solid #ffcc02;
+    margin-left: 15px;
+    white-space: nowrap;
+    display: inline-block;
+    vertical-align: middle;
+    font-weight: 600;
+}
+
+/* 그리기 옵션 */
+.drawing-options {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-md);
+    margin: var(--spacing-md) 0;
+}
+
+.option-btn {
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--primary-light);
+    border-radius: 50px;
+    background: none;
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--text-medium);
+    transition: all var(--transition-fast);
+}
+
+.option-btn.active {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* 그리기 컨테이너 */
+.drawing-container {
+    margin: var(--spacing-lg) 0;
+    border: 2px solid var(--primary-light);
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+}
+
+.drawing-tools {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-md);
+    background-color: #F0F0F0;
+    gap: var(--spacing-md);
+}
+
+.tool-btn {
+    background: none;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-size: 0; /* 텍스트 크기 0으로 설정 */
+    text-indent: -9999px; /* 텍스트를 화면 밖으로 이동 */
+    overflow: hidden; /* 넘친 텍스트 숨김 */
+}
+
+.tool-btn.active {
+    background-color: var(--primary);
+    color: white;
+}
+
+.tool-btn i {
+    font-size: 20px;
+    text-indent: 0; /* 아이콘은 정상 표시 */
+}
+
+.size-control {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    margin-left: auto;
+}
+
+.drawing-canvas {
+    width: 100%;
+    height: 400px;
+    background-color: white;
+    cursor: crosshair;
+}
+
+/* =================================================================
+   6. 이미지 업로드 영역
+   ================================================================= */
+
+.upload-container {
+    margin: var(--spacing-lg) 0;
+}
+
+.drop-zone {
+    border: 2px dashed var(--primary-light);
+    border-radius: var(--radius-medium);
+    padding: var(--spacing-xl);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-md);
+}
+
+.drop-zone:hover {
+    border-color: var(--primary);
+    background-color: rgba(77, 182, 172, 0.05);
+}
+
+.drop-zone.dragover {
+    border-color: var(--primary);
+    background-color: rgba(77, 182, 172, 0.1);
+    transform: scale(1.02);
+}
+
+/* =================================================================
+   7. 질문 화면 스타일
+   ================================================================= */
+
+/* 탐험가 테마 질문 화면 */
+.explorer-questions-intro {
+    margin-bottom: 20px;
+}
+
+.explorer-message-box {
+    background: linear-gradient(135deg, #e8f5f0 0%, #b2dfdb 100%);
+    border-radius: 15px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+}
+
+.message-icon {
+    font-size: 24px;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.drawing-preview-explorer {
+    background-color: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.drawing-preview-explorer h4 {
+    color: #00695c;
+    margin-bottom: 15px;
+    font-size: 1.2rem;
+}
+
+.preview-frame {
+    border: 3px solid #b2dfdb;
+    border-radius: 10px;
+    padding: 10px;
+    background-color: #fafafa;
+    display: inline-block;
+}
+
+.preview-image-explorer {
+    max-width: 100%;
+    height: auto;
+    max-height: 300px;
+    border-radius: 8px;
+}
+
+/* 질문 목록 */
+.questions-list-explorer {
+    margin-top: 20px;
+}
+
+.questions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #e8f5f0;
+    border-radius: 10px;
+}
+
+.questions-header h4 {
+    color: #00695c;
+    margin: 0;
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.questions-counter {
+    background-color: #4db6ac;
+    color: white;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+/* 분석 정확도 안내 */
+.analysis-guide {
+    margin: 15px 0;
+    padding: 12px 15px;
+    background: linear-gradient(135deg, #e8f5f0 0%, #b2dfdb 100%);
+    border-radius: 10px;
+    border-left: 4px solid #4db6ac;
+}
+
+.analysis-guide .guide-message {
+    color: #00695c;
+    font-size: 1rem;
+    text-align: center;
+    margin: 0;
+}
+
+.question-card-explorer {
+    background-color: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    border-left: 5px solid #4db6ac;
+    display: flex;
+    gap: 20px;
+}
+
+.question-number {
+    background-color: #4db6ac;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.question-content {
+    flex: 1;
+}
+
+.question-text-explorer {
+    font-size: 1.1rem;
+    color: #00695c;
+    font-weight: 500;
+    margin-bottom: 15px;
+    line-height: 1.4;
+}
+
+.question-answer-explorer {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border: 2px solid #b2dfdb;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+}
+
+.question-answer-explorer:focus {
+    outline: none;
+    border-color: #4db6ac;
+    box-shadow: 0 0 0 2px rgba(77, 182, 172, 0.2);
+}
+
+/* 답변 상태별 추가 스타일 */
+.question-answer-explorer.has-answer {
+    border-color: #4DB6AC;
+    background-color: #f8fff8;
+    box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.1);
+}
+
+.question-answer-explorer.no-answer {
+    border-color: #b2dfdb;
+    background-color: #ffffff;
+    box-shadow: none;
+}
+
+.question-answer-explorer.error {
+    border-color: #ff5722;
+    background-color: #ffebee;
+    box-shadow: 0 0 0 2px rgba(255, 87, 34, 0.1);
+    animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.character-count {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 5px;
+}
+
+.questions-completion-guide {
+    background-color: #fff3e0;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 20px;
+    text-align: center;
+    border: 2px dashed #ffb74d;
+}
+
+.completion-message {
+    color: #e65100;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.completion-message.completed {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #81c784;
+}
+
+.completion-message.in-progress {
+    background-color: #fff3e0;
+    color: #e65100;
+    border: 1px solid #ffb74d;
+}
+
+/* 일반 질문 UI (백업용) */
+.drawing-preview {
+    text-align: center;
+    margin: 0 auto 30px;
+    padding: 20px;
+    background-color: #fff;
+    border-radius: var(--radius-medium);
+    box-shadow: var(--shadow-light);
+    width: 90%;
+    max-width: 800px;
+    overflow: hidden;
+}
+
+.drawing-preview h4 {
+    color: var(--primary-dark);
+    margin-bottom: 10px;
+}
+
+.preview-image {
+    width: 80%;
+    height: auto;
+    min-height: 300px;
+    object-fit: contain;
+    border: 1px solid #ddd;
+    border-radius: var(--radius-small);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin: 15px auto;
+    display: block;
+}
+
+.question-item {
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #fff;
+    border-radius: var(--radius-medium);
+    box-shadow: var(--shadow-light);
+}
+
+.question-text {
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: var(--primary-dark);
+}
+
+.question-answer {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid var(--primary-light);
+    border-radius: var(--radius-small);
+    min-height: 80px;
+}
+
+.questions-list {
+    margin-top: 20px;
+}
+
+/* =================================================================
+   8. 탐험 완료 화면
+   ================================================================= */
+
+.explorer-complete-container {
+    text-align: center;
+    padding: 30px;
+    background: linear-gradient(135deg, #e8f5f0 0%, #b2dfdb 100%);
+    border-radius: 20px;
+    margin: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.complete-celebration {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.celebration-icon {
+    font-size: 4rem;
+    animation: bounce 1s infinite;
+}
+
+.fireworks {
+    font-size: 2rem;
+    margin: 10px 0;
+    animation: twinkle 1.5s infinite alternate;
+}
+
+.complete-title {
+    color: #00695c;
+    font-size: 2rem;
+    margin: 20px 0;
+}
+
+.complete-message {
+    margin: 20px 0;
+}
+
+.main-message {
+    font-size: 1.3rem;
+    color: #00695c;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.sub-message {
+    font-size: 1rem;
+    color: #00796b;
+}
+
+.journey-summary {
+    display: flex;
+    justify-content: space-around;
+    margin: 30px 0;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.summary-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: white;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    min-width: 120px;
+}
+
+.summary-icon {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+.summary-text {
+    font-size: 0.9rem;
+    color: #00695c;
+    font-weight: 500;
+    text-align: center;
+}
+
+.final-message {
+    font-size: 1.1rem;
+    color: #00796b;
+    margin-top: 20px;
+    padding: 15px;
+    background-color: rgba(255,255,255,0.7);
+    border-radius: 10px;
+}
+
+.result-button-container {
+    margin-top: 30px;
+    text-align: center;
+}
+
+.explorer-result-btn {
+    font-size: 1.2rem !important;
+    padding: 15px 30px !important;
+    background: linear-gradient(135deg, #4db6ac 0%, #00897b 100%) !important;
+    border: none !important;
+    border-radius: 25px !important;
+    color: white !important;
+    font-weight: bold !important;
+    box-shadow: 0 5px 15px rgba(77, 182, 172, 0.4) !important;
+    transition: all 0.3s ease !important;
+    cursor: pointer !important;
+}
+
+/* =================================================================
+   9. 학생용 결과 화면 스타일 (깔끔하고 미니멀)
+   ================================================================= */
+
+/* 전체 컨테이너 */
+.htp-student-result-new {
+    max-width: 900px;
+    margin: 20px auto;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.12);
+    overflow: hidden;
+    border: 1px solid #e8eeff;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* 헤더 메인 스타일 */
+.htp-result-header-new {
+    background: linear-gradient(135deg, #4DB6AC 0%, #26A69A 100%);
+    padding: 20px 25px;
+    color: white;
+    position: relative;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* HTP 헤더 아이콘 스타일 */
+.htp-title-icon {
+    font-size: 2rem;
+    background-color: rgba(255, 255, 255, 0.2);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: white;
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.htp-result-header-new .header-content {
+    flex: 1;
+    text-align: center;
+    min-width: 0; /* flexbox overflow 방지 */
+}
+
+.htp-reanalyze-container {
+    display: flex;
+    align-items: center;
+}
+
+/* 헤더 아이콘 */
+.header-icon {
+    font-size: 2rem;
+    margin: 0;
+    filter: none;
+}
+
+/* 헤더 콘텐츠 */
+.header-content {
+    flex: 1;
+    position: relative;
+}
+
+.header-content h2 {
+    margin: 0 0 8px 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 1.0) !important; /* 제목도 완전한 하얀색 */
+    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    letter-spacing: -0.3px;
+    line-height: 1.3;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+}
+
+/* 🆕 더 강력한 우선순위로 제목 색상 강제 적용 */
+.htp-result-header-new .header-content h2,
+.htp-result-header-new h2,
+div.htp-result-header-new div.header-content h2 {
+    color: rgba(255, 255, 255, 1.0) !important;
+}
+
+/* 검사일 스타일 */
+.result-date {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 1.0) !important; /* 하얀색으로 변경 */
+    background: rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 12px;
+    display: inline-block;
+    border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(5px);
+}
+
+/* 🆕 더 강력한 우선순위로 검사일 색상 강제 적용 */
+.htp-result-header-new .result-date,
+.htp-result-header-new .header-content .result-date,
+div.htp-result-header-new p.result-date {
+    color: rgba(255, 255, 255, 1.0) !important;
+}
+
+/* 섹션 공통 스타일 */
+.section-title-new {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid #e8eeff;
+}
+
+.title-icon {
+    font-size: 1.5rem;
+    color: #4DB6AC;
+}
+
+/* 1. 갤러리 섹션 */
+.gallery-section-new {
+    padding: 30px;
+    background: white;
+}
+
+.gallery-grid-new {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.gallery-item-new {
+    text-align: center;
+    background: #f8f9ff;
+    padding: 20px;
+    border-radius: 15px;
+    border: 2px solid #e8eeff;
+    transition: all 0.3s ease;
+}
+
+.gallery-item-new:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(77, 182, 172, 0.15);
+    border-color: #4DB6AC;
+}
+
+.gallery-label {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #4DB6AC;
+    margin-bottom: 10px;
+}
+
+.gallery-image-new {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 2px solid #e8eeff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.gallery-image-new:hover {
+    transform: scale(1.03);
+    border-color: #4DB6AC;
+    box-shadow: 0 4px 12px rgba(77, 182, 172, 0.2);
+}
+
+/* 2. 마음 발견 섹션 */
+.mind-findings-section-new {
+    padding: 30px;
+    background: #f8f9ff;
+}
+
+.findings-container-new {
+    margin-bottom: 25px;
+    border-radius: 15px;
+    padding: 25px;
+    border: 2px solid;
+}
+
+.findings-container-new.positive-findings {
+    background: linear-gradient(135deg, #f1f8e9 0%, #ffffff 100%);
+    border-color: #c8e6c9;
+}
+
+.findings-container-new.challenging-findings {
+    background: linear-gradient(135deg, #fff3e0 0%, #ffffff 100%);
+    border-color: #ffcc02;
+}
+
+.findings-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 15px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.findings-title.positive {
+    color: #2e7d32;
+}
+
+.findings-title.challenging {
+    color: #e65100;
+}
+
+.findings-icon {
+    font-size: 1.3rem;
+}
+
+.findings-grid-new {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.finding-card-new {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.finding-card-new:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+.finding-card-new.positive {
+    border-left: 4px solid #4caf50;
+}
+
+.finding-card-new.challenging {
+    border-left: 4px solid #ff9800;
+}
+
+.finding-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.finding-text {
+    flex: 1;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #444;
+}
+
+/* 3. 추천 활동 섹션 */
+.recommendations-section-new {
+    padding: 30px;
+    background: white;
+}
+
+.recommendation-cards-new {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.recommendation-card-new {
+    background: #f8f9ff;
+    border-radius: 15px;
+    padding: 20px;
+    border: 2px solid #e8eeff;
+    box-shadow: 0 3px 10px rgba(77, 182, 172, 0.08);
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    transition: all 0.3s ease;
+}
+
+.recommendation-card-new:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(77, 182, 172, 0.12);
+    border-color: #4DB6AC;
+}
+
+.rec-number-new {
+    background: linear-gradient(135deg, #4DB6AC 0%, #26A69A 100%);
+    color: white;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1rem;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(77, 182, 172, 0.25);
+}
+
+.rec-content-new {
+    flex: 1;
+}
+
+.rec-content-new p {
+    margin: 0;
+    color: #444;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* 4. 종합 분석 섹션 */
+.comprehensive-analysis-section-new {
+    padding: 30px;
+    background: #f8f9ff;
+}
+
+.analysis-content-new {
+    color: #444;
+    line-height: 1.7;
+    margin-top: 20px;
+    padding: 20px;
+    background: white;
+    border-radius: 15px;
+    border: 2px solid #e8eeff;
+}
+
+.analysis-explanation .main-analysis {
+    font-size: 1rem;
+    margin: 0;
+    padding: 0;
+    background: none;
+    border: none;
+}
+
+/* 5. 마음탐험대 대장의 메시지 */
+.captain-message-section-new {
+    padding: 30px;
+    background: linear-gradient(135deg, #f8f9ff 0%, #e8eeff 100%);
+}
+
+.captain-letter-new {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    border: 3px solid #4DB6AC;
+    box-shadow: 0 6px 18px rgba(77, 182, 172, 0.15);
+}
+
+.letter-header-new {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e8eeff;
+}
+
+.letter-to {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #4DB6AC;
+}
+
+.letter-from {
+    font-size: 0.9rem;
+    color: #666;
+    font-style: italic;
+}
+
+.letter-content-new {
+    position: relative;
+}
+
+.letter-content-new p {
+    color: #444;
+    line-height: 1.7;
+    margin-bottom: 15px;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+.letter-signature-new {
+    text-align: right;
+    margin-top: 25px;
+}
+
+.signature-text {
+    color: #4DB6AC;
+    font-size: 0.95rem;
+    margin-bottom: 5px;
+}
+
+/* 결과 액션 버튼 숨기기 */
+.result-actions-new {
+    display: none;
+}
+
+/* =================================================================
+   10. 이미지 모달 및 상호작용
+   ================================================================= */
+
+.image-modal {
+    /* JavaScript에서 position: absolute로 동적 설정됨 */
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    cursor: pointer;
+}
+
+.modal-image {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 15px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    font-size: 3rem;
+    color: white;
+    cursor: pointer;
+    background: rgba(0,0,0,0.5);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-close:hover {
+    background: rgba(0,0,0,0.8);
+    transform: scale(1.1);
+}
+
+/* =================================================================
+   11. HTP 재분석 버튼 스타일
+   ================================================================= */
+
+.htp-reanalyze-container .reanalyze-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.htp-reanalyze-container .reanalyze-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.htp-reanalyze-container .reanalyze-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.htp-reanalyze-container .reanalyze-btn i {
+    font-size: 1rem;
+    animation: rotate-on-hover 0.3s ease;
+}
+
+.htp-reanalyze-container .reanalyze-btn:hover i {
+    animation: rotate-continuous 1s linear infinite;
+}
+
+.htp-reanalyze-container .reanalyze-btn span {
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* =================================================================
+   12. 공통 결과 스타일 (백업용)
+   ================================================================= */
+
+.result-container {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: #ffffff;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.student-result {
+    background: linear-gradient(to bottom, #f8fffe 0%, #ffffff 100%);
+    box-shadow: 0 4px 20px rgba(77, 182, 172, 0.15);
+}
+
+.student-result .result-header {
+    background: linear-gradient(135deg, #4db6ac 0%, #6ec9c0 100%);
+    color: white;
+    padding: 30px;
+    text-align: center;
+    position: relative;
+}
+
+.result-sections {
+    padding: 20px;
+}
+
+.result-image {
+    width: 100%;
+    height: auto;
+    min-height: 180px;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid #e0e0e0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    margin-bottom: 10px;
+}
+
+.comprehensive-section, 
+.recommendations-section {
+    background-color: #f9f9f9;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+}
+
+.highlight-text {
+    background-color: #4DB6AC;
+    color: white;
+    padding: 5px 15px;
+    border-radius: 20px;
+}
+
+.student-analysis {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #333;
+    margin: 15px 0;
+}
+
+.student-list {
+    list-style-type: none;
+    padding: 0;
+    margin: 15px 0;
+}
+
+.student-list li {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    background-color: white;
+    padding: 12px 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.student-recommendations {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.student-recommendation-item {
+    display: flex;
+    align-items: center;
+    background-color: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+}
+
+.recommendation-icon {
+    font-size: 24px;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.recommendation-text {
+    font-size: 16px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.student-footer {
+    background-color: #f0f0f0;
+    padding: 15px;
+    text-align: center;
+    border-top: 1px solid #e0e0e0;
+    margin-top: 20px;
+}
+
+.footer-note {
+    color: #555;
+    font-size: 15px;
+}
+
+.detailed-analysis {
+    margin: 20px 0;
+}
+
+.analysis-item {
+    background-color: #f9f9f9;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin: 20px 0;
+    padding: 0 20px 20px;
+}
+
+/* =================================================================
+   13. 애니메이션
+   ================================================================= */
+
+@keyframes explorer-message-appear {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes explorer-message-fade {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-10px); }
+    60% { transform: translateY(-5px); }
+}
+
+@keyframes twinkle {
+    0%, 100% { opacity: 0.7; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes progress-shine {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+@keyframes htp-progress-shine {
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(0%); }
+    100% { transform: translateX(100%); }
+}
+
+@keyframes rotate-on-hover {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(90deg); }
+}
+
+@keyframes rotate-continuous {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ================================================================
+   이전 단계 되돌아가기 네비게이션 버튼 스타일
+   ================================================================ */
+
+.step-navigation-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+#htp-prev-step-btn {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 25px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    min-width: 140px;
+    white-space: nowrap;
+}
+
+#htp-prev-step-btn:hover {
+    background: linear-gradient(135deg, #5a6268, #495057);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(108, 117, 125, 0.3);
+}
+
+#htp-prev-step-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 8px rgba(108, 117, 125, 0.2);
+}
+
+#htp-prev-step-btn:disabled {
+    background: #e9ecef;
+    color: #6c757d;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+#htp-prev-step-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+#htp-prev-step-btn:hover::before {
+    left: 100%;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .questions-header h4 {
+        font-size: 1.2rem;
+    }
+    
+    .analysis-guide {
+        margin: 10px 0;
+        padding: 10px 12px;
+    }
+    
+    .analysis-guide .guide-message {
+        font-size: 0.9rem;
+    }
+
+    .step-navigation-buttons {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    #htp-prev-step-btn {
+        min-width: 120px;
+        padding: 10px 16px;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .step-navigation-buttons {
+        gap: 10px;
+    }
+    
+    #htp-prev-step-btn {
+        min-width: 110px;
+        padding: 8px 14px;
+        font-size: 0.85rem;
+    }
+}
+
+/* 다른 버튼들과의 조화를 위한 조정 */
+.drawing-submit-area .step-navigation-buttons,
+.question-submit-area .step-navigation-buttons,
+.complete-action-area .step-navigation-buttons {
+    margin-top: 25px;
+}
+
+.drawing-submit-area .step-navigation-buttons .btn,
+.question-submit-area .step-navigation-buttons .btn,
+.complete-action-area .step-navigation-buttons .btn {
+    margin: 0;
+}
+
+/* 애니메이션 효과 추가 */
+#htp-prev-step-btn {
+    animation: none;
+}
+
+#htp-prev-step-btn.show-with-animation {
+    animation: slideInFromLeft 0.5s ease-out;
+}
+
+@keyframes slideInFromLeft {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* =================================================================
+   14. 반응형 디자인
+   ================================================================= */
+
+@media (max-width: 768px) {
+    .htp-student-result-new {
+        margin: 10px;
+        border-radius: 15px;
+    }
+
+    .htp-result-header-new {
+        padding: 20px;
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .htp-title-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 1.8rem;
+    }
+
+    .htp-result-header-new .header-content {
+        text-align: center !important;
+    }
+
+    .header-icon {
+        font-size: 1.8rem;
+    }
+
+    .header-content h2 {
+        font-size: 1.3rem;
+        margin-bottom: 6px;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        color: rgba(255, 255, 255, 1.0) !important; /* 모바일 제목도 하얀색 */
+    }
+
+    .result-date {
+        font-size: 0.8rem;
+        padding: 3px 10px;
+        color: rgba(255, 255, 255, 1.0) !important; /* 모바일에서도 하얀색 */
+    }
+
+    .gallery-grid-new {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .findings-grid-new {
+        grid-template-columns: 1fr;
+    }
+
+    .gallery-image-new {
+        height: 250px;
+    }
+
+    .letter-header-new {
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+    }
+
+    .gallery-section-new,
+    .mind-findings-section-new,
+    .recommendations-section-new,
+    .comprehensive-analysis-section-new,
+    .captain-message-section-new {
+        padding: 20px 15px;
+    }
+
+    .htp-reanalyze-container .reanalyze-btn {
+        font-size: 0.8rem;
+        padding: 6px 12px;
+    }
+
+    .htp-progress-container {
+        padding: 8px 0;
+        margin: var(--spacing-sm) 0;
+    }
+    
+    .htp-progress-text {
+        font-size: 0.85rem;
+        white-space: nowrap;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: nowrap;
+    }
+
+    .gallery-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .gallery-item {
+        padding: 15px;
+    }
+
+    .gallery-image {
+        height: 250px;
+    }
+
+    .analysis-card,
+    .trait-section,
+    .recommendation-card,
+    .summary-card,
+    .encouragement-card {
+        padding: 20px;
+    }
+
+    .header-content h2 {
+        font-size: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        flex-direction: column;
+        gap: 5px;
+        text-align: center;
+    }
+
+    .recommendation-card {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .rec-number {
+        align-self: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .htp-result-header-new {
+        padding: 18px 15px;
+    }
+
+    .htp-title-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.6rem;
+    }
+
+    .header-icon {
+        font-size: 1.6rem;
+    }
+
+    .header-content h2 {
+        font-size: 1.2rem;
+        line-height: 1.3;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        color: rgba(255, 255, 255, 1.0) !important; /* 작은 화면 제목도 하얀색 */
+    }
+
+    .result-date {
+        font-size: 0.75rem;
+        padding: 2px 8px;
+        color: rgba(255, 255, 255, 1.0) !important; /* 작은 화면에서도 하얀색 */
+    }
+
+    .section-title-new {
+        font-size: 1.2rem;
+        flex-direction: column;
+        gap: 5px;
+        text-align: center;
+    }
+
+    .recommendation-card-new {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .rec-number-new {
+        align-self: center;
+    }
+
+    .htp-reanalyze-container .reanalyze-btn span {
+        display: none;
+    }
+
+    .htp-reanalyze-container .reanalyze-btn {
+        padding: 8px;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        justify-content: center;
+    }
+
+    .htp-progress-track {
+        height: 16px;
+        margin: 0 5px;
+        width: calc(100% - 10px);
+    }
+    
+    .htp-progress-text {
+        font-size: 0.8rem;
+        padding: 0 5px;
+        white-space: nowrap;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 0;
+    }
+
+    .htp-student-result {
+        margin: 10px;
+        border-radius: 15px;
+    }
+
+    .htp-result-header,
+    .drawing-gallery-section,
+    .analysis-sections,
+    .personality-analysis,
+    .recommendations-section,
+    .overall-summary,
+    .encouragement-section,
+    .result-actions {
+        padding: 20px 15px;
+    }
+
+    .analysis-title,
+    .trait-title {
+        font-size: 1.1rem;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+    }
+}
+
+/* =================================================================
+   HTP 검사 데이터 유효성 검증 메시지 스타일
+   ================================================================= */
+
+.htp-invalid-test-container {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 30px;
+    background: linear-gradient(135deg, #fff7e6 0%, #ffedd7 100%);
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(255, 152, 0, 0.15);
+    border: 2px solid #ffb74d;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+.htp-invalid-test-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.htp-invalid-icon {
+    font-size: 4rem;
+    margin-bottom: 15px;
+    animation: bounce 2s infinite;
+}
+
+.htp-invalid-test-header h2 {
+    color: #ef6c00;
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(239, 108, 0, 0.1);
+}
+
+.htp-invalid-test-content {
+    line-height: 1.6;
+    color: #5d4037;
+}
+
+.htp-invalid-explanation {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid #ff9800;
+}
+
+.htp-invalid-explanation p {
+    margin: 0 0 10px 0;
+    font-size: 1.1rem;
+    color: #424242;
+}
+
+.htp-invalid-explanation p:last-child {
+    margin-bottom: 0;
+}
+
+.htp-invalid-issues {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid #f44336;
+}
+
+.htp-invalid-issues h3 {
+    color: #d32f2f;
+    font-size: 1.3rem;
+    margin: 0 0 15px 0;
+    font-weight: bold;
+}
+
+.htp-invalid-issues ul {
+    margin: 0;
+    padding: 0 0 0 20px;
+    list-style-type: none;
+}
+
+.htp-invalid-issues li {
+    background: #ffebee;
+    margin: 8px 0;
+    padding: 12px 15px;
+    border-radius: 10px;
+    color: #c62828;
+    font-weight: 500;
+    position: relative;
+    border-left: 3px solid #f44336;
+}
+
+.htp-invalid-issues li::before {
+    content: "❌";
+    margin-right: 8px;
+}
+
+.htp-invalid-positive {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid #2196f3;
+}
+
+.htp-invalid-positive h3 {
+    color: #1976d2;
+    font-size: 1.3rem;
+    margin: 0 0 15px 0;
+    font-weight: bold;
+}
+
+.htp-invalid-positive ul {
+    margin: 0;
+    padding: 0 0 0 20px;
+    list-style-type: none;
+}
+
+.htp-invalid-positive li {
+    background: #e3f2fd;
+    margin: 8px 0;
+    padding: 12px 15px;
+    border-radius: 10px;
+    color: #1565c0;
+    font-weight: 500;
+    border-left: 3px solid #2196f3;
+}
+
+.htp-invalid-positive li::before {
+    content: "👍";
+    margin-right: 8px;
+}
+
+.htp-invalid-suggestions {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border-left: 5px solid #4caf50;
+}
+
+.htp-invalid-suggestions h3 {
+    color: #388e3c;
+    font-size: 1.3rem;
+    margin: 0 0 15px 0;
+    font-weight: bold;
+}
+
+.htp-invalid-suggestions ul {
+    margin: 0;
+    padding: 0 0 0 20px;
+    list-style-type: none;
+}
+
+.htp-invalid-suggestions li {
+    background: #e8f5e8;
+    margin: 8px 0;
+    padding: 12px 15px;
+    border-radius: 10px;
+    color: #2e7d32;
+    font-weight: 500;
+    border-left: 3px solid #4caf50;
+}
+
+.htp-invalid-retry {
+    text-align: center;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 2px solid #2196f3;
+}
+
+.htp-invalid-retry p {
+    font-size: 1.2rem;
+    color: #1976d2;
+    margin: 0 0 20px 0;
+    font-weight: 600;
+}
+
+.htp-retry-btn {
+    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+    text-transform: none;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+.htp-retry-btn:hover {
+    background: linear-gradient(135deg, #1976d2 0%, #1565c0 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(33, 150, 243, 0.4);
+}
+
+.htp-retry-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(33, 150, 243, 0.3);
+}
+
+/* 🆕 새로운 버튼 컨테이너와 종료하기 버튼 스타일 */
+.htp-retry-buttons {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.htp-exit-btn {
+    background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+    text-transform: none;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+.htp-exit-btn:hover {
+    background: linear-gradient(135deg, #d32f2f 0%, #c62828 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(244, 67, 54, 0.4);
+}
+
+.htp-exit-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+}
+
+/* 모바일 반응형 */
+@media (max-width: 768px) {
+    .htp-invalid-test-container {
+        margin: 15px;
+        padding: 20px;
+    }
+    
+    .htp-invalid-test-header h2 {
+        font-size: 1.5rem;
+    }
+    
+    .htp-invalid-icon {
+        font-size: 3rem;
+    }
+    
+    .htp-invalid-explanation,
+    .htp-invalid-issues,
+    .htp-invalid-positive,
+    .htp-invalid-suggestions,
+    .htp-invalid-retry {
+        padding: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .htp-retry-btn,
+    .htp-exit-btn {
+        padding: 12px 25px;
+        font-size: 1rem;
+    }
+    
+    .htp-retry-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .htp-retry-buttons button {
+        width: 100%;
+        max-width: 280px;
+    }
+}
+
+/* ================================================================
+ * 실시간 검증 모달 스타일
+ * ================================================================ */
+
+.htp-validation-modal {
+    /* JavaScript에서 position: absolute로 동적 설정됨 */
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Noto Sans KR', sans-serif;
+    /* 현재 보이는 화면 기준으로 중앙 배치 */
+    overflow: hidden;
+}
+
+.htp-validation-overlay {
+    /* JavaScript에서 position: absolute로 동적 설정됨 */
+    background: transparent !important;
+    backdrop-filter: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    /* 배경 제거하고 현재 화면 중앙에 컨텐츠 배치 */
+    z-index: 10001;
+    pointer-events: none;
+}
+
+.htp-validation-content {
+    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    max-width: 700px;
+    width: 92%;
+    max-height: 88vh;
+    overflow: hidden;
+    border: 2px solid #4CAF50;
+    position: relative;
+    animation: modalSlideIn 0.3s ease-out;
+    pointer-events: auto;
+    display: flex;
+    flex-direction: column;
+    font-size: 1.05em;
+}
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.validation-header {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    color: white;
+    padding: 10px 16px;
+    border-radius: 14px 14px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.validation-icon {
+    font-size: 1.4rem;
+    margin-right: 8px;
+}
+
+.validation-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.validation-body {
+    padding: 18px 22px;
+    line-height: 1.5;
+    flex: 1;
+    overflow-y: auto;
+    font-size: 1rem;
+}
+
+/* 메인 검증 메시지 */
+.validation-main-message {
+    background: linear-gradient(135deg, #fff3e0 0%, #fce4ec 100%);
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    text-align: center;
+}
+
+.validation-main-message p {
+    margin: 8px 0;
+    font-size: 0.95rem;
+    color: #e65100;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.validation-main-message p:first-child {
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+/* 검증 점수 표시 (사용 안함) */
+.validation-score {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    text-align: center;
+    border: 2px solid #2196F3;
+}
+
+.score-label {
+    color: #1976D2;
+    font-weight: bold;
+    margin-right: 10px;
+}
+
+.score-value {
+    color: #1565C0;
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+/* 검증 요약 (사용 안함) */
+.validation-summary {
+    background: #fff3e0;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.validation-summary p {
+    margin: 0;
+    color: #5d4037;
+    font-weight: 500;
+}
+
+.validation-positive {
+    background: #e8f5e8;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.validation-specific {
+    background: #fff3e0;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.validation-issues {
+    background: #ffebee;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.validation-suggestions {
+    background: #e1f5fe;
+    padding: 12px 14px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+.validation-positive h4,
+.validation-specific h4,
+.validation-issues h4,
+.validation-suggestions h4 {
+    margin: 0 0 10px 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.validation-positive h4 {
+    color: #2e7d32;
+}
+
+.validation-specific h4 {
+    color: #f57c00;
+}
+
+.validation-issues h4 {
+    color: #c62828;
+}
+
+.validation-suggestions h4 {
+    color: #0277bd;
+}
+
+.validation-positive ul,
+.validation-specific ul,
+.validation-issues ul,
+.validation-suggestions ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.validation-positive li,
+.validation-specific li,
+.validation-issues li,
+.validation-suggestions li {
+    background: white;
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    font-weight: 500;
+    border-left: 3px solid;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.validation-positive li {
+    color: #2e7d32;
+    border-left-color: #4caf50;
+}
+
+.validation-specific li {
+    color: #f57c00;
+    border-left-color: #ff9800;
+}
+
+.validation-issues li {
+    color: #c62828;
+    border-left-color: #f44336;
+}
+
+.validation-suggestions li {
+    color: #0277bd;
+    border-left-color: #03a9f4;
+}
+
+.validation-actions {
+    padding: 14px 18px;
+    background: #f8f9fa;
+    border-radius: 0 0 14px 14px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.validation-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Noto Sans KR', sans-serif;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.btn-retry {
+    background: linear-gradient(135deg, #ff5722 0%, #d84315 100%);
+    color: white;
+}
+
+.btn-retry:hover {
+    background: linear-gradient(135deg, #d84315 0%, #bf360c 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(255, 87, 34, 0.4);
+}
+
+.btn-continue {
+    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+    color: white;
+}
+
+.btn-continue:hover {
+    background: linear-gradient(135deg, #388e3c 0%, #2e7d32 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(76, 175, 80, 0.4);
+}
+
+.validation-actions button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* 모바일 반응형 - 검증 모달 */
+@media (max-width: 768px) {
+    .htp-validation-overlay {
+        padding: 15px;
+    }
+    
+    .htp-validation-content {
+        max-height: 85vh;
+    }
+    
+    .validation-header {
+        padding: 10px 15px;
+    }
+    
+    .validation-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .validation-icon {
+        font-size: 1.3rem;
+        margin-right: 8px;
+    }
+    
+    .validation-body {
+        padding: 20px;
+    }
+    
+    .validation-actions {
+        padding: 15px 20px;
+        flex-direction: column;
+    }
+    
+    .validation-actions button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .validation-actions button:last-child {
+        margin-bottom: 0;
+    }
+}
+
+/* ============================================
+   HTP 검사 결과 안내 문구 스타일
+   ============================================ */
+
+/* 학생용 면책 문구 */
+.test-disclaimer {
+    margin: 30px auto;
+    padding: 20px;
+    max-width: 1200px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #6c757d;
+    border-radius: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.1);
+}
+
+.test-disclaimer .disclaimer-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    color: #495057;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.test-disclaimer .disclaimer-content {
+    color: #495057;
+    line-height: 1.6;
+}
+
+.test-disclaimer .disclaimer-content ul {
+    margin: 0;
+    padding-left: 20px;
+    list-style-type: none;
+}
+
+.test-disclaimer .disclaimer-content li {
+    margin: 8px 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    position: relative;
+    padding-left: 20px;
+}
+
+.test-disclaimer .disclaimer-content li::before {
+    content: "•";
+    color: #6c757d;
+    font-weight: bold;
+    font-size: 1.2rem;
+    position: absolute;
+    left: 0;
+    top: -2px;
+}
+
+/* 교사용 면책 문구 */
+.teacher-disclaimer {
+    margin: 25px 30px;
+    padding: 25px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #6c757d;
+    border-radius: 12px;
+    font-family: 'Noto Sans KR', sans-serif;
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.1);
+}
+
+.teacher-disclaimer .disclaimer-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    color: #495057;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.teacher-disclaimer .disclaimer-content {
+    color: #495057;
+    line-height: 1.6;
+}
+
+.teacher-disclaimer .disclaimer-content ul {
+    margin: 0;
+    padding-left: 20px;
+    list-style-type: none;
+}
+
+.teacher-disclaimer .disclaimer-content li {
+    margin: 8px 0;
+    font-size: 0.95rem;
+    font-weight: 500;
+    position: relative;
+    padding-left: 20px;
+}
+
+.teacher-disclaimer .disclaimer-content li::before {
+    content: "•";
+    color: #6c757d;
+    font-weight: bold;
+    font-size: 1.2rem;
+    position: absolute;
+    left: 0;
+    top: -2px;
+}
+
+/* 반응형 디자인 */
+@media (max-width: 768px) {
+    .test-disclaimer,
+    .teacher-disclaimer {
+        margin: 20px 0;
+        padding: 15px;
+    }
+    
+    .test-disclaimer .disclaimer-content p,
+    .teacher-disclaimer .disclaimer-content li {
+        font-size: 0.9rem;
+    }
+}

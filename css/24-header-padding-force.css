@@ -1,0 +1,228 @@
+/* 
+ * 헤더 패딩 강제 적용 CSS
+ * 모든 다른 CSS 규칙을 무시하고 헤더 여백을 강제로 줄임
+ */
+
+/* 최고 우선순위로 모든 헤더 패딩 강제 적용 */
+html body .dashboard-header,
+html body .section-header-main,
+html body .analysis-header,
+html body .emotion-analysis-header,
+html body .worry-telescope-header,
+html body .worry-board-header,
+html body .counseling-header,
+html body .resource-share-header,
+html body .settings-header,
+html body div.dashboard-header,
+html body div.section-header-main,
+html body div.analysis-header,
+html body div.emotion-analysis-header,
+html body div.worry-telescope-header,
+html body div.worry-board-header,
+html body div.counseling-header,
+html body div.resource-share-header,
+html body div.settings-header {
+    padding: 24px 20px !important;
+    margin-bottom: 32px !important; /* 헤더 아래쪽 여백 추가 */
+    box-sizing: border-box !important;
+}
+
+/* 헤더 내부 컨테이너도 강제 적용 - 완전 대칭 */
+html body .dashboard-header .header-content,
+html body .section-header-main .header-content,
+html body .analysis-header .header-content,
+html body .emotion-analysis-header .header-content,
+html body .worry-telescope-header .header-content,
+html body .worry-board-header .header-content,
+html body .counseling-header .header-content,
+html body .resource-share-header .header-content,
+html body .settings-header .header-content {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* 제목 섹션 완전 대칭 배치 */
+html body .dashboard-header .title-section,
+html body .section-header-main .title-section,
+html body .analysis-header .title-section,
+html body .counseling-header .header-text,
+html body .worry-board-header .header-text {
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: flex-start !important;
+    flex: 1 !important;
+}
+
+/* 헤더 제목 여백 제거 */
+html body .dashboard-title,
+html body .page-title,
+html body .section-main-title,
+html body .counseling-header h2,
+html body .worry-board-header h2 {
+    margin: 0 0 8px 0 !important;
+    padding: 0 !important;
+}
+
+/* 부제목 여백 제거 */
+html body .header-subtitle,
+html body .page-subtitle,
+html body .counseling-header p,
+html body .worry-board-header p {
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* 모든 탭의 오른쪽 액션 영역을 상담관리 탭처럼 왼쪽으로 이동 */
+html body .date-navigation,
+html body .header-stats {
+    margin-left: -30px !important;
+    padding-left: 30px !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+    gap: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+/* 검사결과 탭의 조회기간 선택기를 더 왼쪽으로 이동 */
+html body .quarter-selector {
+    margin-left: -50px !important; /* -30px에서 -50px로 변경 (20px 더 왼쪽) */
+    padding-left: 50px !important; /* 30px에서 50px로 변경 */
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+    gap: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-shrink: 0 !important;
+}
+
+/* 헤더 액션 (다운로드 버튼 등)을 더 왼쪽으로 이동 */
+html body .header-actions {
+    margin-left: -100px !important; /* -80px에서 -100px로 변경 (20px 더 왼쪽) */
+    padding-left: 100px !important; /* 80px에서 100px로 변경 */
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+    gap: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-shrink: 0 !important;
+}
+
+/* 설정 탭의 계정 탈퇴 버튼을 더 오른쪽으로 이동 */
+html body .analysis-header .header-actions {
+    margin-left: -120px !important; /* 더 왼쪽으로 이동하여 상대적으로 오른쪽 효과 */
+    padding-left: 120px !important;
+    margin-right: -20px !important; /* 오른쪽 마진 추가 */
+    padding-right: 20px !important;
+    gap: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    flex-shrink: 0 !important;
+}
+
+/* 특별히 오늘 마음 날씨 탭 강제 적용 */
+html body .today-dashboard .dashboard-header {
+    padding: 24px 20px 24px 20px !important;
+    box-sizing: border-box !important;
+}
+
+html body .today-dashboard .dashboard-header .header-content {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* 상담 관리 탭 특별 적용 */
+html body .counseling-main-container .counseling-header {
+    padding: 24px 20px !important;
+}
+
+html body .counseling-main-container .counseling-header .header-content {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    width: 100% !important;
+}
+
+/* 상담 관리 탭 통계 카드들 왼쪽으로 이동 */
+html body .counseling-main-container .counseling-header .header-stats {
+    margin-left: -30px !important;
+    padding-left: 30px !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* 리소스 공유 탭 특별 적용 */
+html body .resource-share-container .resource-share-header {
+    padding: 24px 20px !important;
+}
+
+/* 고민망원경 탭 특별 적용 */
+html body .worry-board-header {
+    padding: 24px 20px !important;
+}
+
+/* 교우관계 탭 특별 적용 */
+html body #teacher-dashboard .section-header-main {
+    padding: 24px 20px !important;
+}
+
+/* 모든 탭의 날짜 네비게이션을 왼쪽으로 조금 이동 */
+html body .dashboard-header .date-navigation {
+    margin-left: auto !important;
+    padding-left: 0 !important;
+    margin-right: auto !important;
+    padding-right: 20px !important; /* 오른쪽 패딩 추가로 왼쪽으로 이동 */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    width: auto !important;
+    min-width: auto !important;
+    position: relative !important;
+}
+
+/* 날짜 네비게이션 버튼들 간격 조정 - 오른쪽 끝에 맞춤 */
+html body .date-navigation .date-nav-btn {
+    margin: 0 !important;
+    padding: 8px 8px !important;
+}
+
+html body .date-navigation .date-display {
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+}
+
+/* 마지막 날짜 네비게이션 버튼 (오른쪽 화살표)의 오른쪽 패딩 제거 */
+html body .date-navigation .date-nav-btn:last-child {
+    padding-right: 0 !important;
+    margin-right: -8px !important;
+}
+
+/* 오늘 마음 날씨 탭도 안전하게 가운데 정렬 */
+html body .today-dashboard .dashboard-header .date-navigation {
+    margin-left: auto !important;
+    padding-left: 0 !important;
+    margin-right: auto !important;
+    padding-right: 0 !important;
+    position: relative !important;
+}
