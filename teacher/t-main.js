@@ -8344,49 +8344,6 @@ async function renderRelationshipsTab() {
  */
 // 월 선택 관련 함수들 제거됨
 
-/**
- * 월별 교우관계 데이터 필터링
- */
-async function filterRelationshipDataByMonth(selectedMonth) {
-    console.log('🔍 월별 교우관계 데이터 필터링:', selectedMonth);
-    
-    if (selectedMonth === 'all') {
-        // 전체 기간 데이터 로드 (currentMonth를 null로 설정)
-        if (typeof window.TeacherRelationship !== 'undefined') {
-            window.TeacherRelationship.currentMonth = null;
-        }
-        if (typeof window.loadRelationshipTabData === 'function') {
-            await window.loadRelationshipTabData();
-        }
-    } else {
-        // 특정 월 데이터 로드 - YYYY-MM 형식으로 변환
-        const currentYear = new Date().getFullYear();
-        const monthString = `${currentYear}-${selectedMonth.toString().padStart(2, '0')}`;
-        
-        console.log('🔍 변환된 월 형식:', monthString);
-        
-        if (typeof window.TeacherRelationship !== 'undefined') {
-            window.TeacherRelationship.currentMonth = monthString;
-        }
-        
-        if (typeof window.loadRelationshipTabData === 'function') {
-            const hasData = await window.loadRelationshipTabData(selectedMonth);
-            
-            // 해당 월에 데이터가 없으면 메시지 표시
-            if (hasData === false) {
-                showNoDataMessage(selectedMonth);
-                return;
-            }
-        } else if (typeof window.initRelationshipTab === 'function') {
-            // 폴백: 전체 데이터 로드 후 클라이언트에서 필터링
-            console.log('🔄 교우관계 탭 폴백 초기화');
-            await window.initRelationshipTab();
-        } else {
-            console.warn('⚠️ 교우관계 초기화 함수 없음 - 기본 메시지 표시');
-            showNoDataMessage();
-        }
-    }
-}
 
 /**
  * 해당 월에 데이터가 없을 때 메시지 표시
@@ -8415,62 +8372,8 @@ function showNoDataMessage(selectedMonth) {
     }
 }
 
-/**
- * 순위 컨테이너에 로딩 표시
- */
-function showLoadingInRankings() {
-    const rankingsContainer = document.getElementById('student-rankings');
-    if (rankingsContainer) {
-        rankingsContainer.innerHTML = `
-            <div class="loading-container" style="text-align: center; padding: 40px;">
-                <div class="loading-spinner"></div>
-                <p>선택한 월의 데이터를 불러오는 중...</p>
-            </div>
-        `;
-    }
-}
 
-/**
- * 순위 컨테이너에 에러 표시
- */
-function showErrorInRankings(message) {
-    const rankingsContainer = document.getElementById('student-rankings');
-    if (rankingsContainer) {
-        rankingsContainer.innerHTML = `
-            <div class="error-message" style="text-align: center; padding: 40px;">
-                <i class='bx bx-error' style="font-size: 48px; color: #ef4444; margin-bottom: 16px;"></i>
-                <h4 style="color: #374151; margin-bottom: 8px;">데이터 로드 실패</h4>
-                <p style="color: #64748b;">${message}</p>
-                <button onclick="loadTab('relationships')" class="btn btn-primary" style="margin-top: 16px;">다시 시도</button>
-            </div>
-        `;
-    }
-}
 
-/**
- * 월 표시 업데이트
- */
-function updateMonthDisplay(selectedMonth) {
-    const monthNames = {
-        '9': '9월',
-        '8': '8월',
-        '7': '7월',
-        '6': '6월',
-        '5': '5월',
-        'all': '전체'
-    };
-    
-    const monthText = monthNames[selectedMonth] || selectedMonth + '월';
-    console.log('📅 선택된 월:', monthText);
-    
-    // 섹션 설명 업데이트
-    const sectionDescriptions = document.querySelectorAll('.section-description');
-    sectionDescriptions.forEach(desc => {
-        if (desc.textContent && desc.textContent.includes('각 영역에서')) {
-            desc.textContent = `각 영역에서 학생들이 선택한 친구들의 순위를 확인합니다 (${monthText})`;
-        }
-    });
-}
 
 // 전역 함수로 노출
 // window.changeRelationshipMonth = changeRelationshipMonth; // 제거됨
