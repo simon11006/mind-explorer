@@ -69,7 +69,7 @@ async function renderResourceShareMain() {
     contentArea.innerHTML = `
         <div class="resource-share-container" style="min-height: calc(100vh - 250px);">
             <!-- 헤더 영역 -->
-            <div class="resource-share-header teacher-header-unified">
+            <div class="resource-share-header teacher-header-unified app-shell__teacher-header">
                 <div class="header-content">
                     <div class="title-section">
                         <h2 class="page-title">

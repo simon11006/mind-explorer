@@ -971,7 +971,7 @@ async function renderSchoolManagementTab() {
         contentArea.innerHTML = `
             <div class="school-management-container" style="min-height: calc(100vh - 250px);">
                 <!-- 📋 통일된 헤더 디자인 적용 -->
-                <div class="analysis-header teacher-header-unified">
+                <div class="analysis-header teacher-header-unified app-shell__teacher-header">
                     <div class="header-content">
                         <div class="title-section">
                             <h2 class="page-title">
@@ -1199,7 +1199,7 @@ async function renderSettingsTab() {
             // 관리자 전용 설정 - 데이터와 함께 렌더링 (로딩 화면 생략)
             contentArea.innerHTML = `
                 <!-- 관리자 전용 헤더 -->
-                <div class="analysis-header teacher-header-unified">
+                <div class="analysis-header teacher-header-unified app-shell__teacher-header">
                     <div class="header-content">
                         <div class="title-section">
                             <h2 class="page-title">
@@ -1828,7 +1828,7 @@ async function renderWorryBoardTab() {
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
             contentArea.innerHTML = `
                 <div class="worry-board-teacher-container" style="min-height: calc(100vh - 250px);">
-                    <div class="worry-board-header teacher-header-unified">
+                    <div class="worry-board-header teacher-header-unified app-shell__teacher-header">
                         <div class="header-content">
                             <div class="header-text">
                                 <h2><i class='bx bxs-binoculars'></i> 고민 망원경 - 관리자용</h2>
@@ -1854,7 +1854,7 @@ async function renderWorryBoardTab() {
         // 교사/관리자용 고민게시판 UI 생성
         contentArea.innerHTML = `
             <div class="worry-board-teacher-container" style="min-height: calc(100vh - 250px);">
-                <div class="worry-board-header teacher-header-unified">
+                <div class="worry-board-header teacher-header-unified app-shell__teacher-header">
                     <div class="header-content">
                         <div class="header-text">
                             <h2><i class='bx bxs-binoculars'></i> 고민 망원경 - ${TeacherDashboard.isAdminMode ? '관리자용' : '교사용'}</h2>
@@ -8075,7 +8075,7 @@ async function renderRelationshipsTab() {
         contentArea.innerHTML = `
             <div class="relationship-container" style="min-height: calc(100vh - 250px); width: 100%; max-width: none;">
                 <!-- 검사결과 탭과 동일한 헤더 구조 -->
-                <div class="analysis-header teacher-header-unified">
+                <div class="analysis-header teacher-header-unified app-shell__teacher-header">
                     <div class="header-content">
                         <div class="title-section">
                             <h2 class="page-title">

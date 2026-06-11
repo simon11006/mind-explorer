@@ -114,7 +114,7 @@ async function renderStudentsTab() {
         // HTML 렌더링 (기본값으로 빠르게 표시)
         contentArea.innerHTML = `
         <div class="students-management" style="min-height: calc(100vh - 250px);">
-            <div class="analysis-header teacher-header-unified">
+            <div class="analysis-header teacher-header-unified app-shell__teacher-header">
                 <div class="header-content">
                     <div class="title-section">
                         <h2 class="page-title">

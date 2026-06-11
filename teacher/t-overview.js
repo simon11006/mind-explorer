@@ -1402,7 +1402,7 @@ async function showTestsOverview() {
 
     contentArea.innerHTML = `
     <div class="tests-overview" style="min-height: calc(100vh - 250px);">
-        <div class="analysis-header teacher-header-unified">
+        <div class="analysis-header teacher-header-unified app-shell__teacher-header">
             <div class="header-content">
                 <div class="title-section">
                     <h2 class="page-title">

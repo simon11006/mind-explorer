@@ -151,7 +151,7 @@ async function renderTodayTab(dateOverride = null) {
         // HTML 생성
         contentArea.innerHTML = `
             <div class="today-dashboard" style="min-height: calc(100vh - 250px);">
-                <div class="dashboard-header teacher-header-unified">
+                <div class="dashboard-header teacher-header-unified app-shell__teacher-header">
                     <div class="header-content">
                         <div class="title-section">
                             <h2 class="dashboard-title">

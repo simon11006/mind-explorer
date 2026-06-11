@@ -273,7 +273,7 @@ function renderMainUI() {
     contentArea.innerHTML = `
         <div class="counseling-main-container" style="min-height: calc(100vh - 250px);">
             <!-- 헤더 -->
-            <div class="counseling-header teacher-header-unified">
+            <div class="counseling-header teacher-header-unified app-shell__teacher-header">
                 <div class="header-content">
                     <div class="header-text">
                         <h2><i class='bx bx-conversation'></i> 상담 관리</h2>
