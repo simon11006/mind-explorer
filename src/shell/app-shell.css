@@ -498,3 +498,113 @@
    HEADER-AUDIT.md §4 — 24~27 force CSS의 대상이 아니므로
    이번 B3 단계에서는 의도적으로 비워둠 (Phase C에서 처리)
    ========================================================= */
+
+/* =========================================================
+   5. 학생 프로필 화면 (#student-profile)
+   Task C-3. 출처: css/02-dashboards-s.css (.profile-container,
+   .profile-header, .profile-left-section, .profile-student-container,
+   .profile-student-detail, .profile-character, .profile-footer)
+
+   주의: .profile-header는 css/06-dashboards-t-advanced.css(라인 400)에도
+   동일 specificity의 무스코프 규칙이 있고, 02 이후에 로드되어
+   margin-bottom만 06의 값(15px)이 최종 승자다. 그 외 속성
+   (display/justify-content/align-items/background-color/padding/
+   border-radius/box-shadow)은 02와 06이 일치하거나 06이 정의하지 않아
+   02 값이 그대로 유지된다. 아래 셸 규칙은 이 최종 유효 스타일을 재현한다.
+
+   .tabs/.tab-btn 영역(profile-header 아래 탭 메뉴)은 8개 파일에 걸쳐
+   !important 및 admin-mode 오버라이드가 얽혀 있어 이번 단계에서 제외.
+   ========================================================= */
+
+.app-shell #student-profile .profile-container.app-shell__profile-container {
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+    .app-shell #student-profile .profile-container.app-shell__profile-container {
+        padding: 0 10px;
+        max-width: calc(100% - 20px);
+    }
+}
+
+@media (max-width: 480px) {
+    .app-shell #student-profile .profile-container.app-shell__profile-container {
+        padding: 0 5px;
+        max-width: calc(100% - 10px);
+    }
+}
+
+.app-shell #student-profile .profile-header.app-shell__profile-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: var(--primary-light);
+    padding: 15px 20px;
+    border-radius: var(--radius-medium);
+    margin-bottom: 15px;
+    box-shadow: var(--shadow-light);
+}
+
+@media (max-width: 480px) {
+    .app-shell #student-profile .profile-header.app-shell__profile-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+}
+
+.app-shell #student-profile .profile-left-section.app-shell__profile-left-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0px;
+}
+
+.app-shell #student-profile .profile-left-section.app-shell__profile-left-section h2 {
+    margin: 0;
+    padding: 0;
+}
+
+.app-shell #student-profile .profile-student-container.app-shell__profile-student-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+@media (max-width: 480px) {
+    .app-shell #student-profile .profile-student-container.app-shell__profile-student-container {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+    }
+}
+
+.app-shell #student-profile .profile-student-detail.app-shell__profile-student-detail {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+.app-shell #student-profile .profile-character.app-shell__profile-character {
+    background-color: white;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: var(--shadow-light);
+}
+
+.app-shell #student-profile .profile-footer.app-shell__profile-footer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 30px;
+    padding: 20px;
+}
