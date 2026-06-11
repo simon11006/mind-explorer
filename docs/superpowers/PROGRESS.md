@@ -7,8 +7,11 @@
 > 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조
 > (새 세션은 `ROADMAP.md` → 이 파일 → `git log` 순으로 복원). `CLAUDE.md`가 모든 세션에 이를 안내함.
 
-- **다음 단계 = ROADMAP §5 페이즈 1 체크리스트.** 1-1 완료(아래). 다음은 **1-2(고아 파일 추가 발굴)**.
-  - ✅ 1-1 (2026-06-11, commit `2d8613f`): 죽은 CSS `css/99-student-name-override.css` 제거. build 번들 크기 불변 → 영향 0.
+- **다음 단계 = ROADMAP §5 페이즈 1.** 1-1·1-2·1-3 완료. 다음은 **1-4(중복 유틸 합치기, 신중히)** 또는 페이즈 2 착수.
+  - ✅ 1-1 (commit `2d8613f`): 죽은 CSS `css/99-student-name-override.css` 제거(번들 크기 불변→영향 0).
+  - ✅ 1-2: 고아 파일 추가 없음 확인(런타임 JS/CSS 전부 index.html 연결).
+  - ✅ 1-3 (2026-06-11): **참조 0 `function` 선언 107개 제거**(4라운드 연쇄 고정점, 파일별 커밋, 매 커밋 build+vitest 통과).
+    재현법·도구·남은 후보: [cleanup-dead-functions.md](cleanup-dead-functions.md). 도구 `tools/remove-dead-fns.mjs`.
 - 아키텍처(데이터 계층/레지스트리/통계 비교화면)는 **연기** — 청소가 충분히 진행되고 실제 필요해질 때.
   설계는 `specs/2026-06-11-test-extensibility-and-cleanup-design.md`, 첫 계획은
   `plans/2026-06-11-test-data-access-foundation.md`(⏸️ DEFERRED).
