@@ -4271,66 +4271,7 @@ async function getRelationshipTestData(testId) {
 }
 
 
-/**
- * 교사용 학생 교우관계 보고서 HTML 생성 (대안용)
- */
-async function generateStudentRelationshipReportForTeacher(relationshipData, student) {
-    console.log('교사용 학생 교우관계 보고서 HTML 생성 (대안):', relationshipData);
-    
-    // 간단한 보고서 HTML (기존 generateResultHTML 함수를 사용할 수 없을 때의 대안)
-    return `
-        <div class="error-message" style="text-align: center; padding: 40px;">
-            <h3>⚠️ 보고서 생성 오류</h3>
-            <p>학생용 교우관계 보고서를 불러올 수 없습니다.</p>
-            <p>relationship-module.js의 generateResultHTML 함수를 확인해주세요.</p>
-            <button class="btn btn-secondary" onclick="closeStudentRelationshipReportModal()">
-                교사용 대시보드로 돌아가기
-            </button>
-        </div>
-    `;
-}
 
-/**
- * 보고서 HTML을 모달에 표시
- */
-function showStudentReportInModal(reportHTML, student) {
-    // 모달 래퍼 HTML - 기존 relationship-module의 스타일을 그대로 사용
-    const modalHTML = `
-        <div id="student-relationship-report-modal" class="modal-overlay" onclick="closeStudentRelationshipReportModal(event)">
-            <div class="modal-content relationship-report-modal large" onclick="event.stopPropagation()">
-                <div class="modal-header">
-                    <h2>🗺️ ${student.name} 학생 교우관계 보고서</h2>
-                    <button class="modal-close-btn" onclick="closeStudentRelationshipReportModal()">
-                        <i class='bx bx-x'></i>
-                    </button>
-                </div>
-                <div class="modal-body" style="padding: 0; overflow-y: auto; max-height: 70vh;">
-                    ${reportHTML}
-                </div>
-            </div>
-        </div>
-    `;
-    
-    // 모달을 body에 추가
-    document.body.insertAdjacentHTML('beforeend', modalHTML);
-    
-    // 모달 표시
-    const modal = document.getElementById('student-relationship-report-modal');
-    modal.style.display = 'flex';
-    
-    // 애니메이션을 위한 약간의 지연
-    setTimeout(() => {
-        modal.classList.add('show');
-    }, 10);
-    
-    // ESC 키로 닫기
-    document.addEventListener('keydown', function escKeyHandler(e) {
-        if (e.key === 'Escape') {
-            closeStudentRelationshipReportModal();
-            document.removeEventListener('keydown', escKeyHandler);
-        }
-    });
-}
 
 /**
  * 학생용 교우관계 보고서 모달 닫기

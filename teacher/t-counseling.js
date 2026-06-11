@@ -1893,52 +1893,6 @@ async function updateStudentAvatarCache() {
     }
 }
 
-/**
- * 학생의 실제 아바타 정보를 가져오는 함수 (아이콘 + 배경색)
- */
-async function getStudentRealAvatar(studentName, studentNumber, school, grade, classNum) {
-    try {
-        // Firebase에서 학생 정보 조회
-        const studentsRef = window.collection(window.db, "students");
-        const q = window.query(studentsRef,
-            window.where("school", "==", school),
-            window.where("grade", "==", grade),
-            window.where("class", "==", classNum),
-            window.where("name", "==", studentName),
-            window.where("number", "==", studentNumber)
-        );
-        
-        const snapshot = await window.getDocs(q);
-        
-        if (!snapshot.empty) {
-            const studentData = snapshot.docs[0].data();
-            
-            // 아바타 정보가 있으면 반환
-            if (studentData.avatar && studentData.theme) {
-                return {
-                    icon: getAvatarIcon(studentData.avatar),
-                    background: getThemeColor(studentData.theme),
-                    hasCustom: true
-                };
-            }
-        }
-        
-        // 기본 아바타 반환
-        return {
-            icon: getStudentAvatar(studentName),
-            background: '#6c5ce7', // 기본 보라색
-            hasCustom: false
-        };
-        
-    } catch (error) {
-        console.error('학생 아바타 정보 로드 오류:', error);
-        return {
-            icon: getStudentAvatar(studentName),
-            background: '#6c5ce7',
-            hasCustom: false
-        };
-    }
-}
 
 /**
  * 아바타 아이콘 매핑
