@@ -1671,20 +1671,6 @@ async function generateQuestions(type) {
     }
 }
 
-// 질문 유사도 계산 함수 (중복 체크용)
-function calculateSimilarity(str1, str2) {
-    const s1 = str1.toLowerCase().trim();
-    const s2 = str2.toLowerCase().trim();
-    
-    // 간단한 단어 기반 유사도 계산
-    const words1 = s1.split(/\s+/);
-    const words2 = s2.split(/\s+/);
-    
-    const commonWords = words1.filter(word => words2.includes(word));
-    const similarity = (commonWords.length * 2) / (words1.length + words2.length);
-    
-    return similarity;
-}
 
 async function generateGeminiQuestions(type, imageData, targetCount = 6) {
     if (!AppState.apiKey) return null;
@@ -2390,45 +2376,6 @@ function customizeHtpCompleteScreen() {
 // 10.5. HTP 검사 데이터 유효성 검증 함수들
 // ================================================================
 
-/**
- * HTP 검사 데이터의 전체적인 유효성을 검증합니다
- * @param {Object} testData - 검사 데이터 (drawings, answers)
- * @returns {Promise<Object>} - 유효성 검증 결과
- */
-async function validateHtpTestData(testData) {
-    // AI 기반 유효성 검증 우선 시도
-    // 🆕 통일된 API 키 관리 함수 사용
-    const activeApiKey = await window.getActiveApiKey();
-    if (activeApiKey && activeApiKey.trim() !== '') {
-        try {
-            const aiValidation = await validateWithAI(testData);
-            if (aiValidation) {
-                return aiValidation;
-            }
-        } catch (error) {
-            console.error('AI 유효성 검증 오류:', error);
-            // AI 검증 실패 시 기본 검증으로 fallback
-        }
-    }
-    
-    // 기본 코드 기반 검증 (AI가 없거나 실패한 경우)
-    const drawingValidation = validateDrawings(testData.drawings);
-    const answerValidation = validateAnswers(testData.answers);
-    
-    // 그림과 답변 중 하나라도 유효하지 않으면 전체가 유효하지 않음
-    const isValid = drawingValidation.isValid && answerValidation.isValid;
-    
-    return {
-        isValid: isValid,
-        issues: [
-            ...drawingValidation.issues,
-            ...answerValidation.issues
-        ],
-        drawingIssues: drawingValidation.issues,
-        answerIssues: answerValidation.issues,
-        validationType: 'rule-based'
-    };
-}
 
 /**
  * 그림 데이터의 유효성을 검증합니다
@@ -2775,45 +2722,6 @@ ${allQuestionsAndAnswers.join('\n')}
 // 10.6. 실시간 AI 검증 시스템
 // ================================================================
 
-/**
- * 그림 실시간 AI 검증 함수 (현재 사용 안함 - 답변만 검증)
- * @param {string} type - 그림 타입 (house, tree, person)
- * @param {string} imageData - 그림 데이터 (base64)
- * @returns {Promise<Object>} - 검증 결과
- */
-/* 그림 검증 비활성화 - 창의적 표현 존중
-async function validateDrawingWithAI(type, imageData) {
-    // AI API가 없는 경우 기본 통과
-    // 🆕 통일된 API 키 관리 함수 사용
-    const activeApiKey = await window.getActiveApiKey();
-    if (!activeApiKey || activeApiKey.trim() === '') {
-        console.log('AI API 없음 - 그림 검증 건너뜀');
-        return { isValid: true, validationType: 'no-api' };
-    }
-
-    try {
-        showLoading(t('htp.loading.checkingDrawing'));
-        
-        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-        const base64ImageData = imageData.split(',')[1];
-        const gradeInfo = AppState.currentUser?.grade ? `${AppState.currentUser.grade}학년` : '초등학생';
-        const typeLabel = type === 'house' ? '집' : type === 'tree' ? '나무' : '사람';
-
-        const prompt = `당신은 아동심리검사 전문가입니다. ${gradeInfo}이 그린 ${typeLabel} 그림을 HTP(House-Tree-Person) 검사 관점에서 평가해주세요.
-
-평가 기준:
-1. 성의성 - 진정성 있게 그렸는가?
-2. 완성도 - ${typeLabel}의 기본 요소들이 포함되어 있는가?
-3. 분석 가능성 - 심리 분석에 활용할 수 있을 정도의 정보가 있는가?
-4. 연령 적합성 - ${gradeInfo} 수준에서 이해할 수 있는 그림인가?
-
-${typeLabel} 그림에 필요한 기본 요소:
-${type === 'house' ? 
-    '- 기본 구조 (벽, 문 또는 창문 중 하나 이상)\n- 거주 가능한 형태\n- 집임을 인식할 수 있는 모습' :
-    type === 'tree' ?
-    '- 기본 구조 (줄기, 가지 또는 잎 중 하나 이상)\n- 나무임을 인식할 수 있는 모습\n- 생명체로서의 특징' :
-    '- 기본 구조 (머리, 몸 중 하나 이상)\n- 사람임을 인식할 수 있는 모습\n- 인간의 기본적 특징'
-}
 
 특별 고려사항:
 - 초등학생의 다양한 표현 방식을 존중
@@ -3215,86 +3123,6 @@ ${qaText}
     }
 }
 
-/**
- * 그림 검증 실패 시 메시지 표시 (현재 사용 안함 - 답변만 검증)
- * @param {Object} validationResult - 검증 결과
- */
-/* 그림 검증 모달 비활성화 - 창의적 표현 존중
-function displayDrawingValidationMessage(validationResult) {
-    const type = HtpState.currentDrawingType;
-    const typeLabel = type === 'house' ? '집' : type === 'tree' ? '나무' : '사람';
-    
-    const modal = document.createElement('div');
-    modal.className = 'htp-validation-modal';
-    modal.innerHTML = `
-        <div class="htp-validation-overlay">
-            <div class="htp-validation-content">
-                <div class="validation-header">
-                    <div class="validation-icon">🎨</div>
-                    <h3>${typeLabel} 그림을 더 멋지게 그려볼까요?</h3>
-                </div>
-                
-                <div class="validation-body">
-                    <div class="validation-score">
-                        <span class="score-label">현재 점수:</span>
-                        <span class="score-value">${validationResult.score || '?'}/10점</span>
-                    </div>
-                    
-                    <div class="validation-summary">
-                        <p>${validationResult.summary || 'AI가 그림을 더 자세히 그리면 좋겠다고 말해요!'}</p>
-                    </div>
-                    
-                    ${validationResult.positiveAspects?.length > 0 ? `
-                    <div class="validation-positive">
-                        <h4>👍 잘한 부분들:</h4>
-                        <ul>
-                            ${validationResult.positiveAspects.map(aspect => `<li>${aspect}</li>`).join('')}
-                        </ul>
-                    </div>
-                    ` : ''}
-                    
-                    ${validationResult.issues?.length > 0 ? `
-                    <div class="validation-issues">
-                        <h4>💡 개선할 부분들:</h4>
-                        <ul>
-                            ${validationResult.issues.map(issue => `<li>${issue}</li>`).join('')}
-                        </ul>
-                    </div>
-                    ` : ''}
-                    
-                    ${validationResult.suggestions?.length > 0 ? `
-                    <div class="validation-suggestions">
-                        <h4>✨ 더 멋진 ${typeLabel} 그림을 위한 제안:</h4>
-                        <ul>
-                            ${validationResult.suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
-                        </ul>
-                    </div>
-                    ` : ''}
-                </div>
-                
-                <div class="validation-actions">
-                    <button class="btn-retry">🔄 다시 그리기</button>
-                    <button class="btn-continue">➡️ 이대로 계속하기</button>
-                </div>
-            </div>
-        </div>
-    `;
-    
-    document.body.appendChild(modal);
-    
-    // 버튼 이벤트
-    modal.querySelector('.btn-retry').addEventListener('click', () => {
-        modal.remove();
-        clearCanvas(); // 캔버스 지우기
-    });
-    
-    modal.querySelector('.btn-continue').addEventListener('click', () => {
-        modal.remove();
-        // 검증 무시하고 다음 단계 진행
-        HtpState.drawings[type] = HtpState.canvas.toDataURL('image/png');
-        generateQuestions(type);
-    });
-}
 */
 
 /**
@@ -6932,103 +6760,6 @@ function setupHtpConfirmButton() {
 // 🆕 HTP 확인 처리 진행 중 플래그
 let htpConfirmInProgress = false;
 
-// 🆕 HTP 확인 버튼 처리 함수
-async function handleHtpConfirm() {
-    // 중복 실행 방지
-    if (htpConfirmInProgress) {
-        console.log('HTP 확인 처리가 이미 진행 중입니다.');
-        return;
-    }
-    
-    htpConfirmInProgress = true;
-    console.log('🚀 HTP 확인 처리 시작');
-    console.log('📍 현재 URL:', window.location.href);
-    console.log('📍 현재 HtpState.currentStep:', HtpState.currentStep);
-    
-    try {
-        // 🆕 URL에 testId가 있으면 무조건 기록보기로 처리 (최우선 체크)
-        const urlParams = new URLSearchParams(window.location.search);
-        const testIdFromUrl = urlParams.get('testId');
-        
-        console.log('🔍 URL 파라미터 분석:', {
-            search: window.location.search,
-            testId: testIdFromUrl,
-            allParams: Object.fromEntries(urlParams.entries())
-        });
-        
-        if (testIdFromUrl && testIdFromUrl.trim() !== '') {
-            console.log('✅ URL testId 확인됨 - 기록보기 모드로 즉시 처리:', testIdFromUrl);
-            
-            // 성찰일기 변경사항 간단히 확인
-            let hasChanges = false;
-            try {
-                const surprisedField = document.getElementById('htp-reflection-surprised');
-                const discoveryField = document.getElementById('htp-reflection-discovery');
-                const strengthsField = document.getElementById('htp-reflection-strengths');
-                
-                console.log('📝 성찰일기 필드 확인:', {
-                    surprisedExists: !!surprisedField,
-                    discoveryExists: !!discoveryField,
-                    strengthsExists: !!strengthsField,
-                    surprisedOriginal: surprisedField?.dataset.original,
-                    discoveryOriginal: discoveryField?.dataset.original,
-                    strengthsOriginal: strengthsField?.dataset.original
-                });
-                
-                if (surprisedField && discoveryField && strengthsField &&
-                    surprisedField.dataset.original !== undefined &&
-                    discoveryField.dataset.original !== undefined &&
-                    strengthsField.dataset.original !== undefined) {
-                    hasChanges = checkHtpReflectionChanges();
-                } else {
-                    hasChanges = false; // 원본 데이터 없으면 변경사항 없음
-                }
-            } catch (error) {
-                console.error('성찰일기 변경사항 확인 오류:', error);
-                hasChanges = false;
-            }
-            
-            console.log('📝 성찰일기 변경사항 최종 결과:', hasChanges);
-            await handleViewingHistory(hasChanges);
-            return;
-        }
-        
-        console.log('❌ URL에 testId가 없음 - 다른 상황 판단 진행');
-        
-        // URL에 testId가 없는 경우에만 상황 판단
-        const currentSituation = determineCurrentHtpSituation();
-        console.log('📊 현재 HTP 상황:', currentSituation);
-        
-        // 상황에 따른 처리
-        switch (currentSituation.type) {
-            case 'after_test_completion':
-                console.log('🎯 검사 완료 직후 처리 실행');
-                await handleAfterTestCompletion();
-                break;
-            case 'viewing_history':
-                console.log('📖 기록보기 처리 실행');
-                await handleViewingHistory(currentSituation.hasReflectionChanges);
-                break;
-            case 'during_test':
-                console.log('🚧 검사 진행 중 처리 실행');
-                await handleDuringTest();
-                break;
-            default:
-                console.log('❓ 알 수 없는 상황, 기본 처리');
-                goBackFromHtp();
-        }
-        
-    } catch (error) {
-        console.error('❌ HTP 확인 처리 오류:', error);
-        alert('오류가 발생했습니다. 다시 시도해주세요.');
-    } finally {
-        // 처리 완료 후 플래그 해제
-        setTimeout(() => {
-            htpConfirmInProgress = false;
-            console.log('✅ HTP 확인 처리 완료 - 플래그 해제');
-        }, 1000);
-    }
-}
 
 /**
  * 🆕 간단한 HTP 상황 판단 함수 (3가지 경우의 수)
@@ -7147,17 +6878,6 @@ function checkHtpReflectionSaved() {
     return false; // 새로 작성해야 하는 상태
 }
 
-/**
- * 성찰일기 내용이 있는지 확인합니다
- * @returns {boolean}
- */
-function checkHtpReflectionContent() {
-    const surprised = document.getElementById('htp-reflection-surprised')?.value.trim() || '';
-    const discovery = document.getElementById('htp-reflection-discovery')?.value.trim() || '';
-    const strengths = document.getElementById('htp-reflection-strengths')?.value.trim() || '';
-    
-    return surprised.length > 0 || discovery.length > 0 || strengths.length > 0;
-}
 
 /**
  * 성찰일기가 수정되었는지 확인합니다
