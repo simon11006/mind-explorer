@@ -3301,16 +3301,6 @@ function hideLoading() {
 }
 
 
-// 현재 날짜 가져오기 (로컬 시간대 기준)
-function getCurrentDate() {
-    const now = new Date();
-    
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    
-    return `${year}-${month}-${day}`;
-}
 
 // 감정 아이콘 가져오기 (12개 감정으로 업데이트)
 function getEmotionIcon(emotion) {

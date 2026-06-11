@@ -2365,32 +2365,7 @@ function hideNotification(notification) {
 }
 
 
-/**
- * 한국어 날짜 포맷팅
- */
-function formatDateKorean(dateString) {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return '';
 
-    return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
-}
-
-/**
- * 오늘 날짜 가져오기 (로컬 시간대 기준)
- */
-function getTodayDate() {
-    const today = new Date();
-    
-    // 로컬 시간대 기준으로 정확한 날짜 계산
-    const localDate = new Date(today.getTime() - (today.getTimezoneOffset() * 60000));
-    
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    
-    return `${year}-${month}-${day}`;
-}
 
 /**
  * 차트 기본 옵션

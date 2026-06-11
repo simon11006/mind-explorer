@@ -2836,17 +2836,6 @@ async function submitImmediateCounseling(event, originalRequestId, scheduleId, s
     }
 }
 
-/**
- * 한국 시간대로 현재 시간 가져오기 (HH:MM 형식)
- */
-function getCurrentTime() {
-    const now = new Date();
-    // 한국 시간대로 변환 (UTC+9)
-    const koreaTime = new Date(now.getTime() + (9 * 60 * 60 * 1000));
-    const hours = String(koreaTime.getUTCHours()).padStart(2, '0');
-    const minutes = String(koreaTime.getUTCMinutes()).padStart(2, '0');
-    return `${hours}:${minutes}`;
-}
 
 /**
  * 상담 요청 데이터 가져오기
@@ -2887,15 +2876,6 @@ function formatDateKoreanWithDay(dateStr) {
     return `${date.getMonth() + 1}월 ${date.getDate()}일 (${dayName})`;
 }
 
-/**
- * 한국 시간대로 오늘 날짜 가져오기 (YYYY-MM-DD 형식)
- */
-function getTodayDate() {
-    const now = new Date();
-    // 한국 시간대로 변환 (UTC+9)
-    const koreaTime = new Date(now.getTime() + (9 * 60 * 60 * 1000));
-    return koreaTime.toISOString().split('T')[0];
-}
 
 /**
  * 상담 예약 모달 표시

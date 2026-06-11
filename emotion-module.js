@@ -1162,14 +1162,7 @@ function formatDateTimeFromDateObject(dateObj) {
     return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}+09:00`;
 }
 
-// 호환성을 위한 기존 함수들 (내부적으로는 위 함수들 사용)
-function getCurrentDate() {
-    return formatDateFromDateObject(new Date());
-}
 
-function getCurrentDateTime() {
-    return formatDateTimeFromDateObject(new Date());
-}
 
 
 // 현재 학생의 학년에 맞는 감정 목록 가져오기

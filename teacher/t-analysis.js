@@ -3935,12 +3935,6 @@ function generateEmotionBars(emotionData, studentGrade = 4) {
     }).join('');
 }
 
-function formatDateKorean(dateString) {
-    const date = new Date(dateString);
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    return `${month}/${day}`;
-}
 
 function getStudentEmoji(studentNumber) {
     const emojis = ['👦', '👧', '🧒', '👶', '🙋‍♂️', '🙋‍♀️', '👨‍🎓', '👩‍🎓'];

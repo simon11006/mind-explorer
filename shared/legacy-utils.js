@@ -47,3 +47,60 @@ function formatDate(date) {
         return '-';
     }
 }
+
+// getCurrentDate — 승자 출처: teacher/t-counseling.js
+function getCurrentDate() {
+    const now = new Date();
+    // 로컬 시간대로 변환하여 날짜 오차 방지
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// formatDateKorean — 승자 출처: teacher/t-counseling.js
+function formatDateKorean(date) {
+    const d = new Date(date);
+    return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+
+// getCurrentDateTime — 승자 출처: worry-module.js
+function getCurrentDateTime() {
+    const now = new Date();
+    return now.toISOString(); // ISO 형식으로 저장 (정확한 정렬을 위해)
+}
+
+// getTodayDate — 승자 출처: teacher/t-today.js
+function getTodayDate() {
+    const now = new Date();
+    // 한국 시간대로 변환 (UTC+9)
+    const koreaTime = new Date(now.getTime() + (9 * 60 * 60 * 1000));
+    return koreaTime.toISOString().split('T')[0];
+}
+
+// getCurrentTime — 승자 출처: teacher/t-counseling.js
+function getCurrentTime() {
+    const now = new Date();
+    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+}
+
+// formatTestDate — 승자 출처: teacher/t-students-main.js
+function formatTestDate(dateString) {
+    // 🔧 유효하지 않은 날짜 처리
+    if (!dateString) {
+        return '날짜 미상';
+    }
+    
+    const date = new Date(dateString);
+    
+    // 🔧 유효한 날짜인지 확인
+    if (isNaN(date.getTime())) {
+        console.warn('유효하지 않은 날짜:', dateString);
+        return '날짜 미상';
+    }
+    
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}.${month}.${day}`;
+}

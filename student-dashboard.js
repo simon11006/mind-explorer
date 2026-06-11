@@ -6,31 +6,6 @@
 // 디버깅 플래그 설정
 const DEBUG_MODE = true;
 
-// 날짜 형식을 다국어로 포맷하는 함수
-function formatTestDate(date) {
-    const currentLang = window.I18n?.currentLanguage || 'ko';
-    
-    if (currentLang === 'en') {
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-    } else if (currentLang === 'th') {
-        return date.toLocaleDateString('th-TH', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-    } else {
-        // 한국어 (기본값)
-        return date.toLocaleDateString('ko-KR', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
-    }
-}
 
 // 🔧 제거: 중복 로그아웃 함수 삭제 (아래 상세 버전만 사용)
 
@@ -6304,13 +6279,6 @@ function refreshProfileDataIfNeeded() {
 window.refreshProfileDataIfNeeded = refreshProfileDataIfNeeded;
 
 
-function getCurrentDate() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
 
 function getEmotionIcon(emotion) {
     const icons = {

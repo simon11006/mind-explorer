@@ -1863,25 +1863,9 @@ function getThemeColor(theme) {
 }
 
 
-function formatDateKorean(date) {
-    const d = new Date(date);
-    return `${d.getMonth() + 1}월 ${d.getDate()}일`;
-}
 
 
-function getCurrentDate() {
-    const now = new Date();
-    // 로컬 시간대로 변환하여 날짜 오차 방지
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
 
-function getCurrentTime() {
-    const now = new Date();
-    return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-}
 
 
 

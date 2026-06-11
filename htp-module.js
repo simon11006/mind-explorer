@@ -7674,13 +7674,6 @@ async function loadHtpResultFromDB(testId) {
     }
 }
 
-function getCurrentDate() {
-    const now = new Date();
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
 
 // HTP 전용 AI 분석 모달 표시 함수 (답변 보충 모달과 동일한 방식)
 function htpShowAIAnalysisModal(message) {

@@ -3108,10 +3108,6 @@ function downloadHTPData(testId) {
 // 유틸리티 함수들
 // =================================================================
 
-function formatDateKorean(dateString) {
-    const date = new Date(dateString);
-    return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
-}
 
 // =================================================================
 // 전역 함수로 노출 (HTP 전용)

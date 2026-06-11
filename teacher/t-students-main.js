@@ -496,28 +496,6 @@ async function showStudentDetail(student) {
     }
 }
 
-/**
- * 검사 날짜 포맷
- */
-function formatTestDate(dateString) {
-    // 🔧 유효하지 않은 날짜 처리
-    if (!dateString) {
-        return '날짜 미상';
-    }
-    
-    const date = new Date(dateString);
-    
-    // 🔧 유효한 날짜인지 확인
-    if (isNaN(date.getTime())) {
-        console.warn('유효하지 않은 날짜:', dateString);
-        return '날짜 미상';
-    }
-    
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}.${month}.${day}`;
-}
 
 /**
  * 검사 날짜 포맷 (년도 제외) - Firebase Timestamp 지원
