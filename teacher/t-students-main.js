@@ -584,18 +584,6 @@ function formatTestDateShort(dateString) {
 }
 
 /**
- * 검사 상태 아이콘 반환
- */
-function getTestStatusIcon(status) {
-    switch(status) {
-        case 'recent': return '✅';      // 3개월 이내
-        case 'warning': return '⚠️';     // 3-6개월
-        case 'overdue': return '❌';     // 6개월 이상
-        default: return '❌';           // 미실시
-    }
-}
-
-/**
  * 검사 상태 계산 - Firebase Timestamp 지원
  */
 function calculateTestStatus(testDate) {

@@ -898,27 +898,6 @@ function displaySctInvalidAnswersMessage() {
     });
 }
 
-/**
- * 기본 SCT 분석 결과 생성 (답변이 충분하지 않을 때 사용)
- */
-function generateBasicSctAnalysis() {
-    return {
-        summary: "생각 탐험수첩 검사에 참여해주셔서 감사합니다. 현재 답변을 바탕으로 기본적인 분석을 제공합니다.",
-        categoryResults: {
-            family: "가족과의 관계에 대한 생각을 확인했습니다.",
-            social: "친구들과의 관계에 대한 생각을 확인했습니다.", 
-            school: "학교생활에 대한 생각을 확인했습니다.",
-            self: "자신에 대한 생각을 확인했습니다."
-        },
-        categoryStatus: {
-            family: "good",
-            social: "good", 
-            school: "good",
-            self: "good"
-        }
-    };
-}
-
 // SCT 결과 표시
 async function showSctResults() {
     // 중복 실행 방지
@@ -3135,38 +3114,6 @@ function determineCurrentSctSituation() {
             testId: testIdFromUrl || testIdFromAppState,
             description: '알 수 없는 상황 - 학생 검사기록으로 기본 처리'
         };
-}
-
-/**
- * SCT 성찰일기 내용이 있는지 확인합니다
- * @returns {boolean}
- */
-function checkSctReflectionContent() {
-    const surprised = document.getElementById('sct-reflection-surprised')?.value.trim() || '';
-    const discovery = document.getElementById('sct-reflection-discovery')?.value.trim() || '';
-    const strengths = document.getElementById('sct-reflection-strengths')?.value.trim() || '';
-    
-    return surprised.length > 0 || discovery.length > 0 || strengths.length > 0;
-}
-
-/**
- * SCT 성찰일기가 수정되었는지 확인합니다
- * @returns {boolean}
- */
-function checkSctReflectionChanges() {
-    // 현재 입력된 내용
-    const currentSurprised = document.getElementById('sct-reflection-surprised')?.value.trim() || '';
-    const currentDiscovery = document.getElementById('sct-reflection-discovery')?.value.trim() || '';
-    const currentStrengths = document.getElementById('sct-reflection-strengths')?.value.trim() || '';
-    
-    // 원본 데이터가 저장되어 있는지 확인 (data 속성으로 저장됨)
-    const originalSurprised = document.getElementById('sct-reflection-surprised')?.dataset.original || '';
-    const originalDiscovery = document.getElementById('sct-reflection-discovery')?.dataset.original || '';
-    const originalStrengths = document.getElementById('sct-reflection-strengths')?.dataset.original || '';
-    
-    return currentSurprised !== originalSurprised || 
-           currentDiscovery !== originalDiscovery || 
-           currentStrengths !== originalStrengths;
 }
 
 /**
