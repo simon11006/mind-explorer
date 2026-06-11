@@ -76,11 +76,22 @@
   - [x] **같은 파일 내 top-level 중복 선언 제거(23개).** 클래식 스크립트에서 같은 이름 top-level `function`이
     여러 개면 호이스팅상 *마지막만 유효*, 앞의 것은 불가달성→안전 제거. 도구 `tools/remove-earlier-dups.mjs`로
     indent 0인 것만(중첩함수는 스킵) 처리, 연쇄 죽은함수 3개 추가 제거. build+vitest 통과.
-  - [ ] **교차 파일 중복(위험 — 보류):** `formatDate`(8개 파일, 본문 8종)·`getCurrentDate`·`getEmotionIcon`·
-    `getEmotionColor`·`formatDateKorean`·`showLoading`/`hideLoading` 등. 본문이 *서로 달라서* 로드순서상
-    **마지막 로드 파일 버전만 전역에서 실제로 쓰임**(나머지는 덮어써짐). 합치려면 ①승자(마지막 로드)로 통일
-    ②각 파일에 load-time(top-level) 호출 없는지 확인 ③**라이브 스모크** 필요. 분석도구 `tools/dup-analyze.mjs`
-    (IDENTICAL/DIFFER 판별). 안전 보장 어려워 사용자 라이브 확인과 함께 별도로 진행.
+  - [~] **교차 파일 중복 → 공용 파일 통합(진행 중):** 검증된 안전 패턴 = `shared/legacy-utils.js`(**맨 처음 로드**되는
+    클래식 스크립트)에 "승자(마지막 로드본) 본문"을 두고 각 파일 사본 제거. 맨 처음 로드라 로드시점 ReferenceError 위험 0,
+    동작은 승자=현재값이라 불변. **확정된 절차(함수 1개씩):**
+    1. `git ls-files '*.js'|…|xargs grep -nE "^function NAME\b"` 로 **모두 top-level인지** 확인(중첩 indent>0 있으면 스킵=수동).
+    2. index.html `<script>` 순서로 **가장 늦게 로드되는 파일=승자**. 그 본문을 `shared/legacy-utils.js`에 추가(출처 주석).
+    3. 각 파일에서 `node tools/remove-dead-fns.mjs <file> NAME` 로 사본 제거.
+    4. `npm run build`+`npx vitest run`+프리뷰 콘솔0+`formatDate` 식 eval로 동작 확인 → 커밋.
+    - [x] `formatDate` (8개 통합, commit 후속). 프리뷰 검증: 문자열/Date/빈값/무효/Firestore Timestamp 모두 정상, 콘솔 에러 0.
+    - [ ] 남은 **순수 유틸**(안전 후보): `getCurrentDate`(6)·`getEmotionIcon`(6)·`formatDateKorean`(5)·`getEmotionColor`(3)·
+      `getEmotionCategory`(3)·`getStudentEmoji`(3)·`getCurrentDateTime`·`getTodayDate`·`getCurrentTime`·`formatTestDate`·
+      `getAvatarIcon`·`getTimeOptions`·`generateDataHash`·`formatAIAnalysisText`.
+    - [ ] **별도 취급(위험/비순수/중첩)**: `showLoading`/`hideLoading`/`showLoadingSpinner`/`hideLoadingSpinner`(DOM),
+      `setupTabEvents`/`applyUserTheme`/`setupRelationshipEventListeners`/`updateNavigationButtons`/`showNotification`/
+      `loadTeacherWorryBoard`/`renderChatMessages`/`editComment`/`saveCommentEdit`/`cancelCommentEdit`/
+      `updateSelected*Display`/`goBackToStudentList`/`showNoDataMessage` (상태/DOM 부수효과), `getLink*`/`resetToAllStudents`(중첩).
+    - **각 묶음 후 사용자 라이브 스모크 권장**(날짜 표시되는 화면: 교사 대시보드/학생상세/리포트).
 - [ ] **1-5. (선택) 다른 형태 죽은 코드** — `const X=()=>…`/`window.X=function`/객체 메서드 형태, 죽은 CSS 규칙 등.
 
 ### 페이즈 2~4 — 아키텍처/기능 (연기, 청소 뒤)
