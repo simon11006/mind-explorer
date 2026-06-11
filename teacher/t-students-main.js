@@ -243,36 +243,6 @@ async function renderStudentsTab() {
     }
 }
 
-/**
- * 학생 목록 표시 (모든 학생 표시, 페이지네이션 제거)
- */
-async function displayStudentList() {
-    const tbody = document.getElementById('student-table-body');
-    if (!tbody) return;
-
-    // 정렬 적용
-    sortStudents();
-
-    // 페이지네이션 제거 - 모든 학생 표시
-    const displayStudents = StudentManagement.filteredStudents; // 모든 학생 표시
-
-    // 각 학생의 추가 정보 로드
-    const studentRows = await Promise.all(displayStudents.map(async (student, index) => {
-        const emotionData = await getStudentRecentEmotion(student);
-        const testStatus = await getStudentTestStatus(student);
-        const status = await evaluateStudentStatus(student, emotionData);
-
-        // 정렬을 위해 학생 객체에 감정 데이터 저장
-        student.emotionData = emotionData;
-
-        return createStudentRow(student, emotionData, testStatus, status, index);
-    }));
-
-    tbody.innerHTML = studentRows.join('');
-
-    // 페이지네이션 숨기기
-    hidePagination();
-}
 
 /**
  * 최적화된 학생 목록 표시 - 배치 로딩
