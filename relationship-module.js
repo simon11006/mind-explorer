@@ -4610,78 +4610,8 @@ function generatePersonalityPromptHTML() {
     `;
 }
 
-/**
- * 성격돋보기 업데이트 안내 HTML 생성 (완료했지만 미연동 시)
- */
-function generatePersonalityUpdatePromptHTML() {
-    return `
-        <div class="personality-prompt-section">
-            <h3>✨ 성격돋보기 완료! 친구 추천 업데이트하기</h3>
-            <div class="prompt-content">
-                <div class="prompt-icon">🎉</div>
-                <p>성격돋보기 검사를 완료하셨네요! 축하해요!</p>
-                <p>이제 나의 성격에 맞는 친구들을 추천받을 수 있어요.</p>
-                <p>교우관계지도를 다시 해서 성격 기반 친구 추천을 받아보세요!</p>
-                <button id="update-personality-recommendations" class="btn btn-primary">
-                    🔄 친구 추천 업데이트하기
-                </button>
-            </div>
-        </div>
-    `;
-}
 
-/**
- * 성격돋보기 처리 중 HTML 생성 (완료 및 연동됨)
- */
-function generatePersonalityProcessingHTML() {
-    return `
-        <div class="personality-prompt-section">
-            <h3>🎯 종합 친구 추천 준비 중</h3>
-            <div class="prompt-content">
-                <div class="prompt-icon loading-spinner">⏳</div>
-                <p>성격돋보기 결과와 교우관계지도를 종합 분석하고 있어요!</p>
-                <p>곧 나에게 딱 맞는 친구들을 추천해드릴게요.</p>
-                <p>다음에 교우관계지도를 할 때 더 정확한 추천을 받을 수 있어요!</p>
-            </div>
-        </div>
-    `;
-}
 
-/**
- * 대시보드로 돌아가기 (모달 닫고 첫 페이지로 이동)
- */
-async function goBackToDashboard_Modal() {
-    // 모달 닫기
-    if (typeof window.hideModal === 'function') {
-        window.hideModal();
-    }
-    
-    // URL 파라미터에서 testId 확인 (검사기록 보기인 경우)
-    const urlParams = new URLSearchParams(window.location.search);
-    const testId = urlParams.get('testId');
-    
-    if (testId) {
-        console.log('✅ 모달에서 검사기록 보기 상황 - 검사기록 탭으로 이동');
-        
-        // 학생 프로필로 돌아가기
-        window.AppState.currentTestId = null;
-        showScreen('student-profile');
-        
-        // 검사기록 탭 활성화
-        setTimeout(() => {
-            const testHistoryTab = document.querySelector('#student-profile .tab-btn[data-tab="test-history"]');
-            if (testHistoryTab) {
-                testHistoryTab.click();
-                console.log('✅ 검사기록 탭 활성화 완료');
-            }
-        }, 100);
-    } else {
-    // 첫 페이지(학생 대시보드)로 이동
-    if (typeof window.showScreen === 'function') {
-        window.showScreen('student-dashboard');
-        }
-    }
-}
 
 /**
  * 이미 검사 완료된 경우 메시지 표시
@@ -5055,16 +4985,6 @@ function hideNextButtonSpinner() {
     });
 }
 
-/**
- * 화면 전환 함수
- */
-function showRelationshipScreen(screenName) {
-    if (typeof window.showScreen === 'function') {
-        window.showScreen(screenName);
-    } else {
-        console.warn('showScreen 함수를 찾을 수 없습니다.');
-    }
-}
 
 
 
