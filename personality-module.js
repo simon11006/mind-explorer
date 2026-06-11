@@ -2066,31 +2066,6 @@ function parsePersonalityRecommendation(text) {
     return activities.length > 0 ? activities : [];
 }
 
-/**
- * 모든 이모지와 기호를 제거하는 함수
- */
-function removeAllEmojis(text) {
-    if (!text) return '';
-    
-    return text
-        // 모든 이모지 제거 (유니코드 범위 사용)
-        .replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '')
-        // 특수 기호들 제거 (💬, 🤝, ✨ 등)
-        .replace(/[💬🤝✨🎯🌟🔧⚡🎭🎪🎈🎮🎵🎸🎹🎺🎤🎧🎼💜🧡💝]/g, '')
-        // 추가 이모지 범위 제거
-        .replace(/[\u{1F900}-\u{1F9FF}]|[\u{1FA70}-\u{1FAFF}]/gu, '')
-        // 🆕 삼각형 기호들 제거 (▷, ►, ▶, ◀, ◁, ▲, ▼, ◆, ◇ 등)
-        .replace(/[▷►▶◀◁▲▼◆◇]/g, '')
-        // 🆕 기타 특수 기호들 제거 (●, ○, ■, □, ★, ☆ 등)
-        .replace(/[●○■□★☆]/g, '')
-        // 🆕 화살표 기호들 제거 (→, ←, ↑, ↓, ⇒, ⇐ 등)
-        .replace(/[→←↑↓⇒⇐⇑⇓]/g, '')
-        // 콜론(:) 앞의 공백 정리
-        .replace(/\s+:/g, ':')
-        // 텍스트 시작 부분의 공백 제거
-        .replace(/^\s+/gm, '')
-        .trim();
-}
 
 
 /**

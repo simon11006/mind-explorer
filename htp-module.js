@@ -2390,45 +2390,6 @@ function customizeHtpCompleteScreen() {
 // 10.5. HTP 검사 데이터 유효성 검증 함수들
 // ================================================================
 
-/**
- * HTP 검사 데이터의 전체적인 유효성을 검증합니다
- * @param {Object} testData - 검사 데이터 (drawings, answers)
- * @returns {Promise<Object>} - 유효성 검증 결과
- */
-async function validateHtpTestData(testData) {
-    // AI 기반 유효성 검증 우선 시도
-    // 🆕 통일된 API 키 관리 함수 사용
-    const activeApiKey = await window.getActiveApiKey();
-    if (activeApiKey && activeApiKey.trim() !== '') {
-        try {
-            const aiValidation = await validateWithAI(testData);
-            if (aiValidation) {
-                return aiValidation;
-            }
-        } catch (error) {
-            console.error('AI 유효성 검증 오류:', error);
-            // AI 검증 실패 시 기본 검증으로 fallback
-        }
-    }
-    
-    // 기본 코드 기반 검증 (AI가 없거나 실패한 경우)
-    const drawingValidation = validateDrawings(testData.drawings);
-    const answerValidation = validateAnswers(testData.answers);
-    
-    // 그림과 답변 중 하나라도 유효하지 않으면 전체가 유효하지 않음
-    const isValid = drawingValidation.isValid && answerValidation.isValid;
-    
-    return {
-        isValid: isValid,
-        issues: [
-            ...drawingValidation.issues,
-            ...answerValidation.issues
-        ],
-        drawingIssues: drawingValidation.issues,
-        answerIssues: answerValidation.issues,
-        validationType: 'rule-based'
-    };
-}
 
 /**
  * 그림 데이터의 유효성을 검증합니다
@@ -6932,103 +6893,6 @@ function setupHtpConfirmButton() {
 // 🆕 HTP 확인 처리 진행 중 플래그
 let htpConfirmInProgress = false;
 
-// 🆕 HTP 확인 버튼 처리 함수
-async function handleHtpConfirm() {
-    // 중복 실행 방지
-    if (htpConfirmInProgress) {
-        console.log('HTP 확인 처리가 이미 진행 중입니다.');
-        return;
-    }
-    
-    htpConfirmInProgress = true;
-    console.log('🚀 HTP 확인 처리 시작');
-    console.log('📍 현재 URL:', window.location.href);
-    console.log('📍 현재 HtpState.currentStep:', HtpState.currentStep);
-    
-    try {
-        // 🆕 URL에 testId가 있으면 무조건 기록보기로 처리 (최우선 체크)
-        const urlParams = new URLSearchParams(window.location.search);
-        const testIdFromUrl = urlParams.get('testId');
-        
-        console.log('🔍 URL 파라미터 분석:', {
-            search: window.location.search,
-            testId: testIdFromUrl,
-            allParams: Object.fromEntries(urlParams.entries())
-        });
-        
-        if (testIdFromUrl && testIdFromUrl.trim() !== '') {
-            console.log('✅ URL testId 확인됨 - 기록보기 모드로 즉시 처리:', testIdFromUrl);
-            
-            // 성찰일기 변경사항 간단히 확인
-            let hasChanges = false;
-            try {
-                const surprisedField = document.getElementById('htp-reflection-surprised');
-                const discoveryField = document.getElementById('htp-reflection-discovery');
-                const strengthsField = document.getElementById('htp-reflection-strengths');
-                
-                console.log('📝 성찰일기 필드 확인:', {
-                    surprisedExists: !!surprisedField,
-                    discoveryExists: !!discoveryField,
-                    strengthsExists: !!strengthsField,
-                    surprisedOriginal: surprisedField?.dataset.original,
-                    discoveryOriginal: discoveryField?.dataset.original,
-                    strengthsOriginal: strengthsField?.dataset.original
-                });
-                
-                if (surprisedField && discoveryField && strengthsField &&
-                    surprisedField.dataset.original !== undefined &&
-                    discoveryField.dataset.original !== undefined &&
-                    strengthsField.dataset.original !== undefined) {
-                    hasChanges = checkHtpReflectionChanges();
-                } else {
-                    hasChanges = false; // 원본 데이터 없으면 변경사항 없음
-                }
-            } catch (error) {
-                console.error('성찰일기 변경사항 확인 오류:', error);
-                hasChanges = false;
-            }
-            
-            console.log('📝 성찰일기 변경사항 최종 결과:', hasChanges);
-            await handleViewingHistory(hasChanges);
-            return;
-        }
-        
-        console.log('❌ URL에 testId가 없음 - 다른 상황 판단 진행');
-        
-        // URL에 testId가 없는 경우에만 상황 판단
-        const currentSituation = determineCurrentHtpSituation();
-        console.log('📊 현재 HTP 상황:', currentSituation);
-        
-        // 상황에 따른 처리
-        switch (currentSituation.type) {
-            case 'after_test_completion':
-                console.log('🎯 검사 완료 직후 처리 실행');
-                await handleAfterTestCompletion();
-                break;
-            case 'viewing_history':
-                console.log('📖 기록보기 처리 실행');
-                await handleViewingHistory(currentSituation.hasReflectionChanges);
-                break;
-            case 'during_test':
-                console.log('🚧 검사 진행 중 처리 실행');
-                await handleDuringTest();
-                break;
-            default:
-                console.log('❓ 알 수 없는 상황, 기본 처리');
-                goBackFromHtp();
-        }
-        
-    } catch (error) {
-        console.error('❌ HTP 확인 처리 오류:', error);
-        alert('오류가 발생했습니다. 다시 시도해주세요.');
-    } finally {
-        // 처리 완료 후 플래그 해제
-        setTimeout(() => {
-            htpConfirmInProgress = false;
-            console.log('✅ HTP 확인 처리 완료 - 플래그 해제');
-        }, 1000);
-    }
-}
 
 /**
  * 🆕 간단한 HTP 상황 판단 함수 (3가지 경우의 수)
@@ -7147,17 +7011,6 @@ function checkHtpReflectionSaved() {
     return false; // 새로 작성해야 하는 상태
 }
 
-/**
- * 성찰일기 내용이 있는지 확인합니다
- * @returns {boolean}
- */
-function checkHtpReflectionContent() {
-    const surprised = document.getElementById('htp-reflection-surprised')?.value.trim() || '';
-    const discovery = document.getElementById('htp-reflection-discovery')?.value.trim() || '';
-    const strengths = document.getElementById('htp-reflection-strengths')?.value.trim() || '';
-    
-    return surprised.length > 0 || discovery.length > 0 || strengths.length > 0;
-}
 
 /**
  * 성찰일기가 수정되었는지 확인합니다

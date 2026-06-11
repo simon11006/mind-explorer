@@ -7,10 +7,20 @@ const [file, ...fns] = process.argv.slice(2);
 if (!file || fns.length === 0) { console.error('usage: <file> <fn...>'); process.exit(2); }
 let lines = readFileSync(file, 'utf8').split('\n');
 
+function insideComment(idx) {
+  let open = 0;
+  for (let k = 0; k < idx; k++) {
+    open += (lines[k].match(/\/\*/g) || []).length - (lines[k].match(/\*\//g) || []).length;
+  }
+  return open > 0;
+}
+
 function findRange(name) {
   const defRe = new RegExp('^(\\s*)(async\\s+)?function ' + name + '\\b');
   let i = lines.findIndex(l => defRe.test(l));
   if (i < 0) throw new Error('NOT FOUND: ' + name);
+  // ⚠️ /* */ 주석 안 정의는 절대 건드리지 않는다 (2026-06-11 사고 방지)
+  if (insideComment(i)) throw new Error('INSIDE COMMENT (skip): ' + name);
   const indent = lines[i].match(defRe)[1];
   // end: 동일 들여쓰기의 '}' (rstrip 비교)
   let end = -1;

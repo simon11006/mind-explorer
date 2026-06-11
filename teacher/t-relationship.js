@@ -649,78 +649,6 @@ function hideAnalysisSectionsOnly() {
     console.log('✅ 분석 섹션들 숨김 완료 (완료표는 유지)');
 }
 
-/**
- * 월별 검사 현황 로드
- */
-async function loadMonthlyTestStatus() {
-    try {
-        const classInfo = TeacherRelationship.selectedClass;
-        const currentMonth = TeacherRelationship.currentMonth;
-        
-        console.log('🔍 월별 검사 현황 조회:', { classInfo, currentMonth });
-
-        // Firebase에서 해당 월의 검사 결과 조회
-        if (window.db && window.collection && window.query && window.where && window.getDocs) {
-            let queryConstraints = [
-                window.where('school', '==', classInfo.school),
-                window.where('grade', '==', classInfo.grade),
-                window.where('class', '==', classInfo.class)
-            ];
-            
-            // 특정 월이 선택된 경우에만 월 조건 추가
-            if (currentMonth) {
-                queryConstraints.push(window.where('month', '==', currentMonth));
-            }
-            
-            const relationshipQuery = window.query(
-                window.collection(window.db, 'relationshipResults'),
-                ...queryConstraints
-            );
-            
-            const querySnapshot = await window.getDocs(relationshipQuery);
-            
-            // 검사 결과 집계
-            const results = [];
-            const studentMap = new Map();
-            
-            querySnapshot.forEach((doc) => {
-                const data = doc.data();
-                results.push({
-                    studentId: data.studentId,
-                    studentNumber: data.studentNumber,
-                    timestamp: data.timestamp,
-                    month: data.month
-                });
-                
-                if (!studentMap.has(data.studentNumber)) {
-                    studentMap.set(data.studentNumber, true);
-                }
-            });
-            
-            // 전체 학생 수 계산 (실제 등록된 학생 수)
-            const totalStudents = await getTotalStudentCount(classInfo);
-            const completedTests = studentMap.size;
-            const responseRate = totalStudents > 0 ? Math.round((completedTests / totalStudents) * 100) : 0;
-            
-            return {
-                totalStudents,
-                completedTests,
-                responseRate,
-                isCompleted: completedTests === totalStudents && totalStudents > 0,
-                results
-            };
-        }
-    } catch (error) {
-        console.error('월별 검사 현황 로드 오류:', error);
-        return {
-            totalStudents: 0,
-            completedTests: 0,
-            responseRate: 0,
-            isCompleted: false,
-            results: []
-        };
-    }
-}
 
 /**
  * 교육적 통계 계산
@@ -8729,59 +8657,6 @@ async function initializeSummaryAndActions() {
     await generateAIComprehensiveAnalysis();
 }
 
-/**
- * 실제 소시오그램 데이터 기반 학급 총평 생성
- */
-function generateActualClassSummary(students) {
-    if (!TeacherRelationship.sociogramData || !TeacherRelationship.sociogramData.nodes) {
-        return `
-            <div style="color: #64748b; font-size: 14px; text-align: center; padding: 10px;">
-                소시오그램 데이터가 없어 학급 총평을 생성할 수 없습니다.
-            </div>
-        `;
-    }
-
-    const nodes = TeacherRelationship.sociogramData.nodes;
-    const links = TeacherRelationship.sociogramData.links;
-    const totalStudents = nodes.length;
-    const totalConnections = links.length;
-
-    // 기본 지표 계산
-    const averageConnections = totalStudents > 0 ? (totalConnections / totalStudents).toFixed(1) : 0;
-    const connectionDensity = totalStudents > 1 ? ((totalConnections / (totalStudents * (totalStudents - 1))) * 100).toFixed(1) : 0;
-
-    // 학생 유형별 분석
-    const popularStudents = nodes.filter(node => (node.incomingConnections || 0) >= 3).length;
-    const isolatedStudents = nodes.filter(node => (node.incomingConnections || 0) === 0).length;
-    const bridgeStudents = nodes.filter(node => node.type === 'bridge' || node.role === 'connector').length;
-
-    // 총평 생성
-    let summary = `우리 반은 총 ${totalStudents}명으로 구성되어 있으며, `;
-    
-    if (connectionDensity > 30) {
-        summary += "매우 활발한 교우관계를 보이는 건강한 학급입니다. ";
-    } else if (connectionDensity > 15) {
-        summary += "적절한 수준의 교우관계를 유지하고 있는 안정적인 학급입니다. ";
-    } else {
-        summary += "교우관계 개선이 필요한 학급입니다. ";
-    }
-
-    if (popularStudents > 0) {
-        summary += `인기 학생 ${popularStudents}명이 학급의 중심 역할을 하고 있으며, `;
-    }
-
-    if (bridgeStudents > 0) {
-        summary += `브릿지 역할 학생 ${bridgeStudents}명이 그룹 간 연결을 돕고 있습니다. `;
-    }
-
-    if (isolatedStudents > 0) {
-        summary += `다만 ${isolatedStudents}명의 학생에게 추가적인 관심과 지원이 필요합니다.`;
-    } else {
-        summary += "모든 학생이 최소 한 명 이상의 친구와 연결되어 있어 긍정적입니다.";
-    }
-
-    return `"${summary}"`;
-}
 
 /**
  * 실제 소시오그램 데이터 기반 액션 플랜 생성
@@ -9147,90 +9022,7 @@ function generateFallbackAnalysis(data) {
     };
 }
 
-/**
- * 기존 더미 데이터 기반 액션 플랜 생성 (하위 호환용)
- */
-function generateActionPlan(students) {
-    if (!students || students.length === 0) {
-        return [
-            '학생 등록 후 개별 상담 계획 수립',
-            '소그룹 간 교류 활동 2회 이상 실시',
-            '모둠 구성 시 관계망 분석 결과 활용',
-            '또래 도우미 제도 운영으로 사회적 지원 강화'
-        ];
-    }
 
-    const actions = [];
-    
-    // 뒷번호 학생들을 관심 대상으로 설정 (실제 데이터가 없으므로 추정)
-    const attentionStudents = students.slice(-2); // 마지막 2명
-    if (attentionStudents.length > 0) {
-        const studentNames = attentionStudents.map(s => s.name).join(', ');
-        actions.push(`${studentNames} 학생과의 개별 상담 진행`);
-    }
-    
-    actions.push('소그룹 간 교류 활동 2회 이상 실시');
-    actions.push('모둠 구성 시 관계망 분석 결과 활용');
-    actions.push('또래 도우미 제도 운영으로 사회적 지원 강화');
-    
-    return actions;
-}
-
-/**
- * 주의 영역 카운트 업데이트
- */
-function updateAttentionCounts() {
-    console.log('📊 주의 영역 카운트 업데이트 (실제 데이터 기반)');
-    
-    if (!TeacherRelationship.sociogramData || !TeacherRelationship.sociogramData.nodes || !TeacherRelationship.sociogramData.links) {
-        console.warn('⚠️ 소시오그램 데이터 없음 - 기본값 사용');
-        const isolatedCount = document.getElementById('isolated-count');
-        const dependencyCount = document.getElementById('dependency-count');
-        if (isolatedCount) isolatedCount.textContent = '-';
-        if (dependencyCount) dependencyCount.textContent = '-';
-        return;
-    }
-    
-    const nodes = TeacherRelationship.sociogramData.nodes;
-    const links = TeacherRelationship.sociogramData.links;
-    
-    // 실제 고립 위험 학생 수 계산
-    const positiveLinks = links.filter(link => link.type !== 'avoid');
-    const positivelySelectedStudents = new Set(positiveLinks.map(link => link.target));
-    const isolatedStudents = nodes.filter(node => !positivelySelectedStudents.has(node.id));
-    
-    // 실제 의존 관계 학생 수 계산
-    let dependencyCount = 0;
-    nodes.forEach(student => {
-        const studentChoices = positiveLinks.filter(link => link.source === student.id);
-        if (studentChoices.length >= 3) {
-            const friendCounts = {};
-            studentChoices.forEach(choice => {
-                friendCounts[choice.target] = (friendCounts[choice.target] || 0) + 1;
-            });
-            
-            const totalChoices = studentChoices.length;
-            const maxChoices = Math.max(...Object.values(friendCounts));
-            const dependencyRatio = maxChoices / totalChoices;
-            
-            if (dependencyRatio >= 0.7) {
-                dependencyCount++;
-            }
-        }
-    });
-    
-    // UI 업데이트
-    const isolatedCountEl = document.getElementById('isolated-count');
-    const dependencyCountEl = document.getElementById('dependency-count');
-    
-    if (isolatedCountEl) isolatedCountEl.textContent = `${isolatedStudents.length}명`;
-    if (dependencyCountEl) dependencyCountEl.textContent = `${dependencyCount}명`;
-    
-    console.log('📊 주의 영역 실제 카운트:', {
-        isolated: isolatedStudents.length,
-        dependency: dependencyCount
-    });
-}
 
 
 /**
@@ -9713,30 +9505,6 @@ async function initializeDetailedAnalysis() {
     }
 }
 
-/**
- * AI 호출 없이 상세 분석 보고서 초기화
- */
-async function initializeDetailedAnalysisWithoutAI() {
-    console.log('🎯 상세 분석 보고서 초기화 시작 (AI 호출 없음)');
-    
-    try {
-        // 🚨 전체 학생 참여 여부 확인
-        if (!TeacherRelationship.sociogramData) {
-            console.log('⚠️ 상세 분석 차단됨 - 전체 학생 미참여');
-            blockDetailedAnalysisSections();
-            return;
-        }
-        
-        console.log('✅ 전체 학생 참여 확인 - 상세 분석 진행 (AI 호출 없음)');
-        
-        // 교육적 활용 가이드 초기화 (AI 호출 없이)
-        await initializeEducationalGuidesWithoutAI();
-        
-        console.log('✅ 상세 분석 보고서 초기화 완료 (AI 호출 없음)');
-    } catch (error) {
-        console.error('❌ 상세 분석 보고서 초기화 오류:', error);
-    }
-}
 
 /**
  * 상세 분석 섹션들을 차단 메시지로 대체
