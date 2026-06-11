@@ -439,73 +439,6 @@ async function callGeminiAPI(prompt, options = {}) {
     }
 }
 
-/**
- * 기본 API 키로 재시도하는 함수
- */
-async function callGeminiAPIWithFallback(prompt, maxTokens = 4000) {
-    console.log('=== 통일된 API 키 우선순위 사용 (종합분석) ===');
-    
-    // 🆕 통일된 API 키 관리 함수 사용
-    let apiKey;
-    try {
-        apiKey = await window.getActiveApiKey();
-        console.log('✅ 통일된 API 키 관리 시스템 사용 (종합분석):', apiKey.substring(0, 10) + '...');
-    } catch (error) {
-        console.warn('API 키 조회 실패, 기본 키 사용:', error);
-        apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
-    }
-    
-    const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-
-    try {
-        const requestBody = {
-            contents: [{
-                parts: [{
-                    text: prompt
-                }]
-            }],
-            generationConfig: {
-                maxOutputTokens: maxTokens,
-                temperature: 0.7,
-                topK: 40,
-                topP: 0.95,
-                thinkingConfig: { thinkingBudget: 0 }
-            }
-        };
-
-        console.log('요청 시작 (Fallback)...');
-
-        const response = await fetch(`${API_URL}?key=${apiKey}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(requestBody)
-        });
-
-        console.log('응답 상태 (Fallback):', response.status);
-
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error('API 에러 응답 (Fallback):', errorText);
-            throw new Error(`Fallback API Error: ${response.status} - ${errorText}`);
-        }
-
-        const data = await response.json();
-        
-        if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]) {
-            const resultText = data.candidates[0].content.parts[0].text;
-            console.log('✅ Fallback API 호출 성공, 응답 길이:', resultText.length);
-            return resultText;
-        } else {
-            console.error('❌ Fallback API 응답 구조가 예상과 다름:', JSON.stringify(data, null, 2));
-            throw new Error('Fallback API 응답 구조가 올바르지 않습니다.');
-        }
-    } catch (error) {
-        console.error('❌ Fallback API 호출 오류:', error);
-        throw new Error('모든 API 키가 실패했습니다. 관리자에게 문의하세요.');
-    }
-}
 
 // =================================================================
 // AI 분석 결과 저장 및 조회 시스템
@@ -2551,23 +2484,6 @@ async function loadExistingAIResults(enableCaching = true) {
     console.log(`✅ 기존 AI 분석 결과 로드 완료: ${loadedCount}개 결과 로드됨`);
 }
 
-/**
- * AI 분석 결과 로드 완료 후 UI 업데이트
- */
-async function updateTestsOverviewAfterLoad() {
-    // 현재 보기가 overview 모드일 때만 업데이트
-    if (window.OverviewModule.state.viewMode === 'overview') {
-        // 통계 다시 계산
-        const stats = await calculateQuarterlyTestStats();
-        
-        // 테이블 부분만 다시 렌더링
-        const tableContainer = document.querySelector('.quarter-students-table');
-        if (tableContainer) {
-            tableContainer.innerHTML = generateAIStudentStatusRows(stats);
-            console.log('🔄 검사 결과 테이블 업데이트 완료');
-        }
-    }
-}
 // =================================================================
 // 통계 및 일괄 처리 시스템 (기존 유지)
 // =================================================================
@@ -3954,46 +3870,13 @@ function extractSectionImproved(text, sectionName) {
     return '';
 }
 
-function extractSection(text, sectionName) {
-    if (!text) return '';
-    const regex = new RegExp(`\\*\\*\\d+\\.\\s*${sectionName}[^*]*\\*\\*([\\s\\S]*?)(?=\\*\\*\\d+\\.|$)`, 'i');
-    const match = text.match(regex);
-    return match ? match[1].trim() : '';
-}
 
 function formatDateKorean(dateString) {
     const date = new Date(dateString);
     return `${date.getFullYear()}년 ${date.getMonth() + 1}월 ${date.getDate()}일`;
 }
 
-function calculateOverallRisk(sctAnalysis, htpAnalysis) {
-    const sctScore = sctAnalysis?.totalScore || 5;
-    const htpScore = htpAnalysis?.totalScore || 5;
-    const avgScore = Math.round((sctScore + htpScore) / 2);
 
-    console.log(`종합 위험도 계산: SCT ${sctScore}점 + HTP ${htpScore}점 = 평균 ${avgScore}점`);
-
-    return getRiskLevelFromScore(avgScore);
-}
-
-function getBasicComprehensiveReport(student, sctAnalysis, htpAnalysis) {
-    // 🎯 개선된 종합 점수 계산 적용
-    const comprehensiveScoreResult = calculateComprehensiveScore(student, sctAnalysis, htpAnalysis);
-
-    return {
-        keyInsights: `AI가 ${student.grade}학년 ${student.class}반 ${student.number}번 ${student.name} 학생의 SCT와 HTP 검사 결과를 종합 분석하고 있습니다. 잠시만 기다려주세요.`,
-        studentProfile: `AI가 학생의 인지적, 정서적, 사회적, 자아개념 측면을 분석하고 있습니다.`,
-        classroomStrategy: `AI가 담임교사가 수업시간과 일상에서 활용할 수 있는 구체적인 지도 전략을 분석하고 있습니다.`,
-        sctAnalysis: sctAnalysis || {},
-        htpAnalysis: htpAnalysis || {},
-        overallRiskLevel: getRiskLevelFromScore(comprehensiveScoreResult.score),
-        overallScore: comprehensiveScoreResult.score,
-        fullReport: 'AI가 종합 보고서를 생성하고 있습니다.',
-        reportDate: new Date().toISOString(),
-        scoreExplanation: comprehensiveScoreResult.explanation,
-        scoreBreakdown: comprehensiveScoreResult.breakdown
-    };
-}
 
 // =================================================================
 // 액션 함수들
@@ -4789,25 +4672,7 @@ async function generateIndividualComprehensiveReport(student) {
 // 성격돋보기 관련 함수들
 // =================================================================
 
-/**
- * 성격검사 상세 결과 보기
- */
-function showPersonalityDetailFromOverview(personalityId) {
-    console.log('성격검사 상세 결과 보기:', personalityId);
-    
-    // 성격검사 결과 조회 및 표시 로직
-    alert('성격검사 상세 결과 기능을 준비 중입니다.');
-}
 
-/**
- * 성격검사 분석 보고서 보기
- */
-function showPersonalityReportFromOverview(studentNumber) {
-    console.log('성격검사 분석 보고서 보기:', studentNumber);
-    
-    // 성격검사 분석 보고서 조회 및 표시 로직
-    alert('성격검사 분석 보고서 기능을 준비 중입니다.');
-}
 
 /**
  * 성격검사 분석 보고서 생성
@@ -5041,60 +4906,6 @@ function checkComprehensiveButtonStatus(studentNumber) {
     }
 }
 
-/**
- * 🔧 수정된 자동 종합분석 체크 함수 (이제 자동 생성하지 않음, 확인만 함)
- */
-async function checkAndGenerateComprehensiveReport(studentNumber) {
-    // 🔧 수정: 이 함수는 더 이상 자동으로 종합분석을 생성하지 않습니다.
-    // 대신 상태만 확인하고 사용자에게 알림만 제공합니다.
-    
-    console.log(`🔍 ${studentNumber}번 학생 종합분석 상태 확인 (자동 생성 안함)`);
-    
-    const student = window.OverviewModule.state.students.find(s => s.number == studentNumber);
-    if (!student) return;
-
-    const sctTest = window.OverviewModule.state.sctTests.find(t => t.student.number == studentNumber);
-    const htpTest = window.OverviewModule.state.htpTests.find(t => t.studentInfo.number == studentNumber);
-
-    if (!sctTest || !htpTest) return;
-
-    // SCT, HTP 분석 결과 확인
-    const sctAnalysis = window.OverviewModule.state.aiResults[`${sctTest.id}_sct`] || await loadAIAnalysisResult(sctTest.id, 'sct');
-    const htpAnalysis = window.OverviewModule.state.aiResults[`${htpTest.id}_htp`] || await loadAIAnalysisResult(htpTest.id, 'htp');
-
-    if (!sctAnalysis || !htpAnalysis) return;
-
-    // 종합분석 이미 있는지 확인
-    const comprehensiveKey = `${studentNumber}_comprehensive`;
-    const existingComprehensive = window.OverviewModule.state.aiResults[comprehensiveKey] || await loadComprehensiveReport(studentNumber, student);
-
-    if (existingComprehensive) return;
-
-    // 🔧 수정: 자동 생성하지 않고 로그만 남김
-    console.log(`💡 ${student.name} 학생의 종합분석 생성이 가능합니다. (수동 생성 필요)`);
-    
-    // 🔧 수정: 자동 생성 및 알림 제거
-    /*
-    try {
-        console.log(`${student.name} 학생 자동 종합분석 생성 시작`);
-        
-        // 자동으로 종합분석 생성
-        const comprehensiveResult = await generateComprehensiveReport(student, sctAnalysis, htpAnalysis);
-        
-        // 결과 저장
-        window.OverviewModule.state.aiResults[comprehensiveKey] = comprehensiveResult;
-        await saveComprehensiveReport(studentNumber, comprehensiveResult, student);
-
-        console.log(`${student.name} 학생 자동 종합분석 완료`);
-        
-        // 사용자에게 알림
-        alert(`🎉 ${student.name} 학생의 SCT, HTP 분석이 모두 완료되어 종합분석 보고서가 자동으로 생성되었습니다!`);
-        
-    } catch (error) {
-        console.error('자동 종합분석 생성 오류:', error);
-    }
-    */
-}
 // =================================================================
 // 전역 함수로 노출 (통합 관리 및 종합 보고서)
 // =================================================================
