@@ -3,7 +3,10 @@
 > 새 세션은 이 파일 + plan 문서 + `git log`로 컨텍스트를 복원한다.
 
 ## 다음에 할 일
-- Task C-6: 검사 모듈 6종 셸 이전
+- Phase C 화면별 이전 작업 1차 완료 (C-1~C-6).
+- 사용자에게 `?shell=new` 플래그로 전체 화면을 시각 확인 요청.
+- 사용자 확인 후 Task C-말미: 정리 및 기본값 전환 진행
+  (확인 결과에 따라 추가 화면별 보강이 더 필요할 수도 있음 - 이 경우 새 Phase C 후속 태스크로 분리)
 
 ## 완료 기록
 - (2026-06-11) Task A1: git 초기화 + 원본 커밋 완료
@@ -21,3 +24,10 @@
   - `teacher/t-report-manager.js`는 페이지/헤더 구조가 전혀 없음. `t-htp.js`/`t-sct.js`에서 `window.*` 함수로 호출되는 재분석 로직 + `.simple-loading-overlay`(전체화면 로딩 오버레이) 모달만 렌더링 — 헤더 이전 대상 없음.
   - C-4에서 보류한 `<header class="teacher-header">`(createDashboardLayout)도 함께 재조사: 그 안의 `.dashboard-title`은 `css/04-dashboards-t-main.css`(`color: white !important`), `css/22-global-font-unify.css`(`#teacher-dashboard .dashboard-title { font-family !important }`), `css/24-header-padding-force.css`(`html body .dashboard-title { margin !important }`)에서 `.teacher-header-unified` 여부와 무관하게 전역적으로 `!important`가 걸려 있어, 새 셸 클래스를 추가해도 이 전역 규칙들이 그대로 이기는 구조. 셸 추가 자체의 위험은 낮지만 "최종 유효 스타일이 셸 CSS와 1:1로 매칭됨"을 자신 있게 보증하기 어려워 계속 보류.
   - 결론: 변경 파일 없음(`index.html`, `src/shell/app-shell.css`, `teacher/*.js` 모두 미수정). `npm run build`/`npx vitest run` 베이스라인 재확인만 수행(둘 다 PASS, 기존과 동일).
+- 2026-06-11: Task C-6: 검사 모듈 6종(감정나침반/HTP/SCT/고민망원경/성격돋보기/교우관계지도) 조사 결과, **코드 변경 없이 종료** (건너뜀). 조사 내용:
+  - 6개 모듈 모두 `index.html`에 `<div id="[모듈]-module" class="module-screen hidden">` 안에 여러 `<div class="module-content">` 화면이 정적으로 존재하며, C-2에서 확인한 `#student-dashboard > header.app-shell__student-header` 같은 전용 `<header>` 요소/구조는 6개 모듈 어디에도 없음. 즉 §1 패턴과 동일한 구조가 아님.
+  - 각 모듈의 "화면 제목" 영역은 모듈마다 서로 다른 전용 클래스로 구현되어 공통 패턴이 없음: `personality-intro h2`(성격돋보기 인트로), `#relationship-intro h2`(교우관계 인트로), `.sct-title-container`/`.explorer-title-container`(SCT 결과), `.htp-result-header-new`(HTP 결과), `.meal-header`(감정 모듈 급식 화면), `.relationship-question-header`(교우관계 문항). 6개를 한 번의 cascade 분석으로 처리할 공통 §6 섹션을 만들 근거가 없음.
+  - 고민망원경(`worry-module.js`의 `showWorryBoard`)은 동적으로 `.worry-module-header > .header-content > .header-icon-container`/`.header-text`를 생성하는데, 이 `.header-content`/`.header-text` 클래스는 C-5에서 확인한 것과 동일하게 `css/24-header-padding-force.css`, `css/25-header-force-override.css`(특히 `html body .header-text { ... !important }` — 헤더 클래스 무관 전역 규칙)에서 `!important`로 강제 적용되는 대상이라 셸 클래스를 추가해도 최종 유효 스타일을 보증할 수 없음.
+  - `.htp-result-header-new`/`.personality-result-header-new`/`.relationship-result-header-new` 같은 "result-header-new" 계열도 각각 2~12개의 `!important` 규칙을 포함해 동일 사유로 제외.
+  - 가장 단순해 보이는 일반 `<h2>`(예: `personality-intro h2`, `#relationship-intro h2`, emotion/sct/htp/worry 인트로의 plain `<h2>`)도 `css/13-responsive.css` 621번 줄(`@media` 768px)과 1210번 줄(480px)에 모듈 스코프 없는 전역 `h2 { font-size: ... !important }` 규칙이 있어, 반응형 구간에서 새 셸 규칙이 항상 패배함 → "1px도 다르지 않음" 보증 불가로 제외.
+  - 결론: 변경 파일 없음(`index.html`, `src/shell/app-shell.css`, 6개 모듈 `*.js` 모두 미수정). `npm run build`(34 modules, 정상 빌드) / `npx vitest run`(2 tests passed) 베이스라인 재확인. dev 서버에서 `/`, `/?shell=new` 모두 200 응답 확인 후 종료.
