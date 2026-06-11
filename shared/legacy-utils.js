@@ -231,3 +231,84 @@ function formatAIAnalysisText(text) {
         return `<p class="analysis-paragraph">${formattedParagraph}</p>`;
     }).join('');
 }
+
+// showLoading — 승자 출처: teacher/t-students-detail.js
+function showLoading(message = '처리 중...') {
+    const loadingEl = document.getElementById('loading');
+    const loadingText = document.getElementById('loading-text');
+
+    if (loadingEl && loadingText) {
+        loadingText.textContent = message;
+        loadingEl.classList.remove('hidden');
+    }
+}
+
+// hideLoading — 승자 출처: teacher/t-students-detail.js
+function hideLoading() {
+    const loadingEl = document.getElementById('loading');
+    if (loadingEl) {
+        loadingEl.classList.add('hidden');
+    }
+}
+
+// showNotification — 승자 출처: teacher/t-teacher-management.js
+function showNotification(message, type = 'info') {
+    const existingNotification = document.querySelector('.notification');
+    if (existingNotification) existingNotification.remove();
+    
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) notification.remove();
+    }, 3000);
+}
+
+// showNoDataMessage — 승자 출처: teacher/t-relationship.js
+function showNoDataMessage() {
+    // 중복 메시지 방지: 하나의 통합된 메시지만 표시 (교우관계 탭에서만)
+    const tabMainContent = document.querySelector('.relationship-container .tab-main-content');
+    if (!tabMainContent) return;
+    
+    // 전체 콘텐츠를 하나의 메시지로 대체 (중복 방지)
+    tabMainContent.innerHTML = `
+        <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin: 20px;">
+            <div style="font-size: 48px; margin-bottom: 16px;">📊</div>
+            <h3 style="color: #6b7280; margin-bottom: 12px; font-size: 18px;">검사 기록이 없습니다</h3>
+            <p style="color: #9ca3af; margin: 0; font-size: 14px;">
+                아직 실시된 교우관계 검사 기록이 없습니다.<br>
+                학생들이 검사를 완료한 후 다시 확인해주세요.
+            </p>
+        </div>
+    `;
+    
+    // 상세 분석 섹션도 완전히 숨기기
+    const detailedAnalysisSection = document.querySelector('.detailed-analysis-section');
+    if (detailedAnalysisSection) {
+        detailedAnalysisSection.style.display = 'none';
+        console.log('🔒 상세 분석 섹션 숨김 처리');
+    }
+}
+
+// goBackToStudentList — 승자 출처: teacher/t-students-detail.js
+function goBackToStudentList() {
+    // 교사 대시보드의 현재 탭을 'students'로 설정
+    if (window.TeacherDashboard) {
+        window.TeacherDashboard.currentTab = 'students';
+    }
+    
+    // 모든 탭 버튼의 active 상태 초기화
+    const tabButtons = document.querySelectorAll('.teacher-tabs .tab-btn');
+    tabButtons.forEach(btn => {
+        btn.classList.remove('active');
+        // 학생 관리 탭 버튼만 active로 설정
+        if (btn.dataset.tab === 'students') {
+            btn.classList.add('active');
+        }
+    });
+    
+    // 학생 관리 탭 콘텐츠 렌더링
+    renderStudentsTab();
+}

@@ -2780,12 +2780,6 @@ if (typeof StudentManagement.itemsPerPage === 'undefined') {
 // 전역 함수에 hidePagination 추가
 window.hidePagination = hidePagination;
 
-/**
- * 학생 목록으로 돌아가기
- */
-function goBackToStudentList() {
-    renderStudentsTab();
-}
 
 // 전역 함수로 노출
 window.renderStudentsTab = renderStudentsTab;

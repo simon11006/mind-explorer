@@ -2267,86 +2267,6 @@ function setupTeacherWorryBoardEvents() {
 // 공통 유틸리티 함수
 // =======================
 
-/**
- * 알림 표시 함수 (개선된 버전)
- */
-function showNotification(message, type = 'info') {
-    // 기존 알림이 있다면 제거
-    const existingNotification = document.querySelector('.teacher-notification');
-    if (existingNotification) {
-        existingNotification.remove();
-    }
-    
-    const notification = document.createElement('div');
-    notification.className = `teacher-notification ${type}`;
-    
-    // 메시지가 긴 경우 줄바꿈 처리
-    if (message.includes('\n')) {
-        const lines = message.split('\n');
-        lines.forEach((line, index) => {
-            const p = document.createElement('p');
-            p.textContent = line;
-            p.style.margin = '0';
-            if (index > 0) p.style.marginTop = '8px';
-            notification.appendChild(p);
-        });
-    } else {
-        notification.textContent = message;
-    }
-    
-         // 현재 뷰포트 기준으로 위치 계산 (화면 중앙 상단에 표시)
-     const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-     const viewportHeight = window.innerHeight;
-     const notificationTop = scrollTop + (viewportHeight * 0.2); // 현재 보이는 화면에서 20% 지점
-     
-     // 스타일 설정 (fixed position으로 변경하여 스크롤과 관계없이 뷰포트에 고정)
-     notification.style.cssText = `
-         position: fixed;
-         top: 20%;
-         right: 20px;
-         background: ${type === 'success' ? '#4CAF50' : type === 'error' ? '#f44336' : '#2196F3'};
-         color: white;
-         padding: 16px 24px;
-         border-radius: 8px;
-         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-         z-index: 10000;
-         font-family: 'Noto Sans KR', sans-serif;
-         font-size: 14px;
-         font-weight: 500;
-         max-width: 400px;
-         min-width: 250px;
-         line-height: 1.4;
-         transform: translateX(100%);
-         opacity: 0;
-         transition: all 0.3s ease;
-         word-break: keep-all;
-         white-space: pre-line;
-     `;
-    
-    // 아이콘 추가
-    const icon = document.createElement('span');
-    icon.style.cssText = 'margin-right: 8px; font-size: 16px;';
-    icon.textContent = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
-    notification.insertBefore(icon, notification.firstChild);
-    
-    document.body.appendChild(notification);
-    
-    // 애니메이션으로 표시
-    setTimeout(() => {
-        notification.style.transform = 'translateX(0)';
-        notification.style.opacity = '1';
-    }, 10);
-    
-    // 클릭시 제거
-    notification.addEventListener('click', () => {
-        hideNotification(notification);
-    });
-    
-    // 5초 후 자동 제거 (기존 3초에서 5초로 연장)
-    setTimeout(() => {
-        hideNotification(notification);
-    }, 5000);
-}
 
 /**
  * 알림 숨기기 함수
@@ -8185,32 +8105,6 @@ async function renderRelationshipsTab() {
 // 월 선택 관련 함수들 제거됨
 
 
-/**
- * 해당 월에 데이터가 없을 때 메시지 표시
- */
-function showNoDataMessage(selectedMonth) {
-    // AI 기반 종합 분석 컨테이너에 메시지 표시
-    const aiContainer = document.getElementById('ai-comprehensive-analysis');
-    if (aiContainer) {
-        aiContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #64748b; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
-                <i class='bx bx-calendar-x' style="font-size: 48px; margin-bottom: 16px; color: #94a3b8;"></i>
-                <h4 style="margin-bottom: 12px; color: #475569;">${selectedMonth}월 데이터 없음</h4>
-                <p style="margin-bottom: 0;">해당 월에는 교우관계 검사 기록이 없습니다.<br>다른 월을 선택하거나 검사를 진행해주세요.</p>
-            </div>
-        `;
-    }
-    
-    // 주제별 순위 컨테이너에도 메시지 표시
-    const rankingsContainer = document.getElementById('student-rankings');
-    if (rankingsContainer) {
-        rankingsContainer.innerHTML = `
-            <div style="text-align: center; padding: 40px; color: #64748b;">
-                <p>${selectedMonth}월에는 교우관계 검사 기록이 없습니다.</p>
-            </div>
-        `;
-    }
-}
 
 
 

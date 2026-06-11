@@ -1373,19 +1373,6 @@ function getLoginTooltip(lastLogin) {
     return `마지막 로그인: ${formatted}`;
 }
 
-function showNotification(message, type = 'info') {
-    const existingNotification = document.querySelector('.notification');
-    if (existingNotification) existingNotification.remove();
-    
-    const notification = document.createElement('div');
-    notification.className = `notification ${type}`;
-    notification.textContent = message;
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        if (notification.parentNode) notification.remove();
-    }, 3000);
-}
 
 // 전역 함수로 등록 (HTML에서 onclick으로 호출하기 위해)
 window.openEditTeacherModal = openEditTeacherModal;

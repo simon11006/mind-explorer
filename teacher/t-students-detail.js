@@ -4363,29 +4363,6 @@ async function deleteTestRecord(testId, testType, studentName) {
     }
 }
 
-/**
- * 학생 목록으로 돌아가기 함수
- * 탭 상태를 올바르게 설정하여 검사 결과 탭이 파란색으로 남아있는 문제 해결
- */
-function goBackToStudentList() {
-    // 교사 대시보드의 현재 탭을 'students'로 설정
-    if (window.TeacherDashboard) {
-        window.TeacherDashboard.currentTab = 'students';
-    }
-    
-    // 모든 탭 버튼의 active 상태 초기화
-    const tabButtons = document.querySelectorAll('.teacher-tabs .tab-btn');
-    tabButtons.forEach(btn => {
-        btn.classList.remove('active');
-        // 학생 관리 탭 버튼만 active로 설정
-        if (btn.dataset.tab === 'students') {
-            btn.classList.add('active');
-        }
-    });
-    
-    // 학생 관리 탭 콘텐츠 렌더링
-    renderStudentsTab();
-}
 
 /**
  * 검사 결과 탭으로 돌아가기 함수
@@ -4420,23 +4397,7 @@ window.goBackToStudentList = goBackToStudentList;
 window.goBackToTestsTab = goBackToTestsTab;
 window.viewRelationshipResultTeacher = viewRelationshipResultTeacher;
 
-// 로딩 표시 함수들
-function showLoading(message = '처리 중...') {
-    const loadingEl = document.getElementById('loading');
-    const loadingText = document.getElementById('loading-text');
 
-    if (loadingEl && loadingText) {
-        loadingText.textContent = message;
-        loadingEl.classList.remove('hidden');
-    }
-}
-
-function hideLoading() {
-    const loadingEl = document.getElementById('loading');
-    if (loadingEl) {
-        loadingEl.classList.add('hidden');
-    }
-}
 
 // 전역 함수로 노출
 window.deleteTestRecord = deleteTestRecord;
