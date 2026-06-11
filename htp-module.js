@@ -2377,81 +2377,7 @@ function customizeHtpCompleteScreen() {
 // ================================================================
 
 
-/**
- * 그림 데이터의 유효성을 검증합니다
- * @param {Object} drawings - 그림 데이터
- * @returns {Object} - 그림 유효성 검증 결과
- */
-function validateDrawings(drawings) {
-    const issues = [];
-    let tooSimpleCount = 0;
-    
-    // 각 그림 타입별로 검증
-    ['house', 'tree', 'person'].forEach(type => {
-        if (!drawings[type]) {
-            issues.push(`${type === 'house' ? '집' : type === 'tree' ? '나무' : '사람'} 그림이 제출되지 않았습니다.`);
-            return;
-        }
-        
-        const drawingComplexity = analyzeDrawingComplexity(drawings[type]);
-        
-        if (drawingComplexity.isTooSimple) {
-            tooSimpleCount++;
-            issues.push(`${type === 'house' ? '집' : type === 'tree' ? '나무' : '사람'} 그림이 너무 단순합니다 (${drawingComplexity.reason}).`);
-        }
-    });
-    
-    return {
-        isValid: tooSimpleCount < 2, // 2개 이상의 그림이 너무 단순하면 유효하지 않음
-        issues: issues,
-        tooSimpleCount: tooSimpleCount
-    };
-}
 
-/**
- * 답변 데이터의 유효성을 검증합니다
- * @param {Object} answers - 답변 데이터
- * @returns {Object} - 답변 유효성 검증 결과
- */
-function validateAnswers(answers) {
-    const issues = [];
-    let totalAnswers = 0;
-    let invalidAnswers = 0;
-    
-    // 각 그림 타입별 답변 검증
-    ['house', 'tree', 'person'].forEach(type => {
-        const typeAnswers = answers[type] || {};
-        
-        Object.values(typeAnswers).forEach(answerData => {
-            totalAnswers++;
-            const answer = answerData.answer || answerData;
-            
-            if (isInvalidAnswer(answer)) {
-                invalidAnswers++;
-            }
-        });
-    });
-    
-    // 전체 답변의 50% 이상이 무의미한 경우 유효하지 않음
-    const invalidRatio = totalAnswers > 0 ? invalidAnswers / totalAnswers : 0;
-    
-    if (invalidRatio >= 0.5) {
-        issues.push(`답변의 ${Math.round(invalidRatio * 100)}%가 의미있는 내용이 아닙니다.`);
-    }
-    
-    // 답변이 너무 적은 경우
-    if (totalAnswers < 10) {
-        issues.push('충분한 답변이 제출되지 않았습니다.');
-    }
-    
-    return {
-        isValid: issues.length === 0,
-        issues: issues,
-        totalAnswers: totalAnswers,
-        invalidAnswers: invalidAnswers,
-        invalidRatio: invalidRatio
-    };
-}
 
 /**
  * 그림의 복잡도를 분석합니다
@@ -2553,73 +2479,6 @@ function isInvalidAnswer(answer) {
     return false;
 }
 
-/**
- * AI를 사용하여 HTP 검사 데이터의 유효성을 검증합니다
- * @param {Object} testData - 검사 데이터 (drawings, answers)
- * @returns {Promise<Object|null>} - AI 유효성 검증 결과
- */
-async function validateWithAI(testData) {
-    if (!AppState.apiKey) return null;
-
-    const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-    
-    const grade = AppState.currentUser?.grade || '초등학생';
-    const studentName = AppState.currentUser?.name || '학생';
-
-    // 모든 질문-답변 쌍을 문자열로 정리
-    const allQuestionsAndAnswers = [];
-    
-    ['house', 'tree', 'person'].forEach(type => {
-        const typeAnswers = testData.answers[type] || {};
-        const typeName = type === 'house' ? '집' : type === 'tree' ? '나무' : '사람';
-        
-        allQuestionsAndAnswers.push(`=== ${typeName} 그림 관련 답변 ===`);
-        
-        Object.entries(typeAnswers).forEach(([index, answerData]) => {
-            const question = answerData.question || `질문 ${parseInt(index) + 1}`;
-            const answer = answerData.answer || answerData;
-            allQuestionsAndAnswers.push(`Q: ${question}`);
-            allQuestionsAndAnswers.push(`A: ${answer}`);
-            allQuestionsAndAnswers.push('');
-        });
-    });
-
-    const prompt = `당신은 아동심리검사 전문가입니다. ${grade}학년 ${studentName} 학생의 HTP(마음그림여행) 검사 데이터를 분석하여 유효성을 검증해주세요.
-
-검증할 데이터:
-${allQuestionsAndAnswers.join('\n')}
-
-검증 기준:
-1. 질문과 답변의 연관성 - 질문에 대한 답변이 적절한가?
-2. 참여 성의도 - 진솔하고 성의있게 답변했는가?
-3. 연령대 적합성 - ${grade}학년 수준에서 이해할 수 있는 답변인가?
-4. 의미 있는 내용 - 심리분석에 활용할 수 있을 정도의 정보가 있는가?
-5. 창의적 표현 고려 - 겉보기에 단순해도 의미가 있는 답변은 인정
-
-특별 고려사항:
-- 초등학생의 다양한 언어 표현 방식을 고려해주세요
-- "123", "abc" 같은 답변도 맥락상 의미가 있다면 유효로 인정
-- 짧은 답변이라도 질문과 연관성이 있다면 유효로 판단
-- 이모티콘, 감탄사도 감정 표현의 일부로 고려
-- 무의미한 키보드 타이핑이나 완전히 관련 없는 답변만 무효로 판정
-
-판정 결과를 다음 JSON 형식으로 제공해주세요:
-
-{
-  "isValid": true/false,
-  "validationType": "ai-based",
-  "overallScore": 1-10점 (참여도 종합 점수),
-  "issues": [
-    "구체적인 문제점들 (무효인 경우만)"
-  ],
-  "positiveAspects": [
-    "긍정적인 참여 모습들"
-  ],
-  "suggestions": [
-    "더 나은 답변을 위한 구체적 제안들"
-  ],
-  "summary": "전체적인 검사 참여도에 대한 한 줄 평가"
-}
 
 전체 답변의 70% 이상이 의미있고 성의있다면 유효로 판정해주세요.
 초등학생의 특성을 충분히 고려하여 관대하게 평가해주세요.`;
@@ -6879,55 +6738,6 @@ function checkHtpReflectionSaved() {
 }
 
 
-/**
- * 성찰일기가 수정되었는지 확인합니다
- * @returns {boolean}
- */
-function checkHtpReflectionChanges() {
-    // 성찰일기 필드들이 존재하는지 확인
-    const surprisedField = document.getElementById('htp-reflection-surprised');
-    const discoveryField = document.getElementById('htp-reflection-discovery');
-    const strengthsField = document.getElementById('htp-reflection-strengths');
-    
-    if (!surprisedField || !discoveryField || !strengthsField) {
-        // 성찰일기 필드가 없으면 변경 사항 없음으로 간주
-        return false;
-    }
-    
-    // 현재 입력된 내용
-    const currentSurprised = surprisedField.value.trim() || '';
-    const currentDiscovery = discoveryField.value.trim() || '';
-    const currentStrengths = strengthsField.value.trim() || '';
-    
-    // 원본 데이터 확인 (data 속성으로 저장됨)
-    const originalSurprised = surprisedField.dataset.original;
-    const originalDiscovery = discoveryField.dataset.original;
-    const originalStrengths = strengthsField.dataset.original;
-    
-    // 🆕 원본 데이터가 설정되지 않은 경우 (아직 로드되지 않았거나 새로운 검사)
-    // 변경 사항이 없는 것으로 간주
-    if (originalSurprised === undefined || originalDiscovery === undefined || originalStrengths === undefined) {
-        console.log('HTP 성찰일기 원본 데이터가 설정되지 않음 - 변경 사항 없음으로 간주');
-        return false;
-    }
-    
-    // 원본과 현재 내용 비교
-    const hasChanges = currentSurprised !== originalSurprised || 
-                      currentDiscovery !== originalDiscovery || 
-                      currentStrengths !== originalStrengths;
-    
-    console.log('HTP 성찰일기 변경 사항 확인:', {
-        hasChanges,
-        currentSurprised,
-        originalSurprised,
-        currentDiscovery,
-        originalDiscovery,
-        currentStrengths,
-        originalStrengths
-    });
-    
-    return hasChanges;
-}
 
 /**
  * 검사 완료 직후 상황 처리
@@ -7051,57 +6861,6 @@ async function handleAfterTestCompletion() {
     }
 }
 
-/**
- * 기록 보기 상황 처리
- * @param {boolean} hasChanges - 성찰일기 수정 여부
- */
-async function handleViewingHistory(hasChanges) {
-    console.log('📖 HTP 기록보기 상황 처리:', { hasChanges });
-    
-    // 🆕 추가 안전장치: 성찰일기 필드가 없거나 원본 데이터가 로드되지 않은 경우 바로 이동
-    const surprisedField = document.getElementById('htp-reflection-surprised');
-    const discoveryField = document.getElementById('htp-reflection-discovery');
-    const strengthsField = document.getElementById('htp-reflection-strengths');
-    
-    if (!surprisedField || !discoveryField || !strengthsField) {
-        console.log('성찰일기 필드가 없음 - 바로 대시보드로 이동');
-        goBackFromHtp();
-        return;
-    }
-    
-    if (surprisedField.dataset.original === undefined || 
-        discoveryField.dataset.original === undefined || 
-        strengthsField.dataset.original === undefined) {
-        console.log('성찰일기 원본 데이터가 로드되지 않음 - 바로 대시보드로 이동');
-        goBackFromHtp();
-        return;
-    }
-    
-    if (hasChanges) {
-        // 🔥 성찰일기 수정 시 저장 확인 메시지 표시
-        const result = await window.showConfirm(t('htp.reflection.modified'));
-        
-        if (result) {
-            try {
-                console.log('성찰일기 수정 내용 저장 후 대시보드로 돌아가기');
-                await saveHtpReflection();
-                goBackFromHtp();
-            } catch (error) {
-                console.error('성찰일기 저장 오류:', error);
-                const forceReturn = await window.showConfirm(t('htp.reflection.saveError', '성찰일기 저장 중 오류가 발생했어요.\n그래도 대시보드로 돌아가시겠어요?'));
-                if (forceReturn) {
-                    goBackFromHtp();
-                }
-            }
-        } else {
-            console.log('성찰일기 계속 수정');
-        }
-    } else {
-        // 🔥 수정 내용 없으면 바로 대시보드로 이동 (메시지 없음)
-        console.log('🏠 기록 확인 완료 - 수정 내용 없어 바로 대시보드로 돌아가기');
-        goBackFromHtp();
-    }
-}
 
 /**
  * 검사 진행 중 상황 처리
