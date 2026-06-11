@@ -4150,122 +4150,6 @@ function handleRelationshipTeacherReturn(originalUser) {
     }, 100);
 }
 
-/**
- * 교우관계 결과 화면을 교사용으로 수정 (더 이상 사용하지 않음)
- */
-function modifyRelationshipResultForTeacher(originalUser) {
-    console.log('교우관계 결과 화면을 교사용으로 수정');
-    
-    try {
-        // 특정 ID를 가진 버튼 찾기 (relationship-result-back)
-        const specificBackButton = document.getElementById('relationship-result-back');
-        if (specificBackButton) {
-            console.log('✅ relationship-result-back 버튼 찾음');
-            
-            // 버튼 텍스트 변경
-            specificBackButton.innerHTML = '<i class="bx bx-arrow-back"></i> 교사용 대시보드로 돌아가기';
-            
-            // 기존 이벤트 리스너 제거
-            const newButton = specificBackButton.cloneNode(true);
-            specificBackButton.parentNode.replaceChild(newButton, specificBackButton);
-            
-            // 새로운 이벤트 리스너 추가
-            newButton.addEventListener('click', () => {
-                console.log('교사용 대시보드로 돌아가기 클릭 (relationship-result-back)');
-                
-                // 원래 사용자 정보 복원
-                window.AppState.currentUser = originalUser;
-                
-                // SCT와 동일한 방식으로 교사 대시보드로 돌아가기
-                window.AppState.currentTestId = null;
-                showScreen('teacher-dashboard');
-                
-                // 학생 관리 탭 활성화 (SCT와 동일)
-                setTimeout(() => {
-                    const studentManagementTab = document.querySelector('.tab-btn[data-tab="student-management"]');
-                    if (studentManagementTab) {
-                        studentManagementTab.click();
-                        console.log('학생 관리 탭 활성화');
-                    }
-                }, 100);
-            });
-            
-            console.log('✅ relationship-result-back 버튼 교사용으로 수정 완료');
-        }
-        
-        // 일반적인 "대시보드로 돌아가기" 또는 "첫 화면으로" 버튼들도 수정
-        const backButtons = document.querySelectorAll('button');
-        backButtons.forEach(button => {
-            if ((button.textContent.includes('대시보드로 돌아가기') || 
-                 button.textContent.includes('첫 화면으로')) &&
-                button.id !== 'relationship-result-back') {
-                
-                console.log('✅ 일반 돌아가기 버튼 찾음:', button.textContent);
-                
-                // 버튼 텍스트 변경
-                button.innerHTML = '<i class="bx bx-arrow-back"></i> 교사용 대시보드로 돌아가기';
-                
-                // 기존 이벤트 리스너 제거
-                const newButton = button.cloneNode(true);
-                button.parentNode.replaceChild(newButton, button);
-                
-                // 새로운 이벤트 리스너 추가
-                newButton.addEventListener('click', () => {
-                    console.log('교사용 대시보드로 돌아가기 클릭 (일반 버튼)');
-                    
-                    // 원래 사용자 정보 복원
-                    window.AppState.currentUser = originalUser;
-                    
-                    // SCT와 동일한 방식으로 교사 대시보드로 돌아가기
-                    window.AppState.currentTestId = null;
-                    showScreen('teacher-dashboard');
-                    
-                    // 학생 관리 탭 활성화 (SCT와 동일)
-                    setTimeout(() => {
-                        const studentManagementTab = document.querySelector('.tab-btn[data-tab="student-management"]');
-                        if (studentManagementTab) {
-                            studentManagementTab.click();
-                            console.log('학생 관리 탭 활성화');
-                        }
-                    }, 100);
-                });
-                
-                console.log('✅ 일반 돌아가기 버튼 교사용으로 수정 완료');
-            }
-        });
-        
-        // onclick 속성으로 설정된 버튼들도 수정
-        const onclickButtons = document.querySelectorAll('[onclick*="goBackToDashboard"]');
-        onclickButtons.forEach(button => {
-            console.log('✅ onclick 돌아가기 버튼 찾음');
-            
-            button.removeAttribute('onclick');
-            button.innerHTML = '<i class="bx bx-arrow-back"></i> 교사용 대시보드로 돌아가기';
-            button.addEventListener('click', () => {
-                console.log('교사용 대시보드로 돌아가기 클릭 (onclick 수정)');
-                
-                // 원래 사용자 정보 복원
-                window.AppState.currentUser = originalUser;
-                
-                // SCT와 동일한 방식으로 교사 대시보드로 돌아가기
-                window.AppState.currentTestId = null;
-                showScreen('teacher-dashboard');
-                
-                // 학생 관리 탭 활성화 (SCT와 동일)
-                setTimeout(() => {
-                    const studentManagementTab = document.querySelector('.tab-btn[data-tab="student-management"]');
-                    if (studentManagementTab) {
-                        studentManagementTab.click();
-                        console.log('학생 관리 탭 활성화');
-                    }
-                }, 100);
-            });
-        });
-        
-    } catch (error) {
-        console.error('교우관계 결과 화면 교사용 수정 오류:', error);
-    }
-}
 
 /**
  * 성격돋보기 교사용 돌아가기 버튼 생성 (SCT 방식과 동일)
@@ -4386,65 +4270,6 @@ async function getRelationshipTestData(testId) {
     }
 }
 
-/**
- * 더 이상 사용하지 않는 함수 (전체 화면 방식으로 변경됨)
- */
-async function showStudentRelationshipReportModal_DEPRECATED(relationshipData, student) {
-    console.log('학생용 교우관계 보고서 표시 (교사용):', relationshipData);
-    
-    // 기존 모달이 있다면 제거
-    const existingModal = document.getElementById('student-relationship-report-modal');
-    if (existingModal) {
-        existingModal.remove();
-    }
-    
-    // 학생용 보고서 데이터로 RelationshipModule.lastResult 임시 설정
-    const originalLastResult = window.RelationshipModule ? window.RelationshipModule.lastResult : null;
-    
-    if (window.RelationshipModule) {
-        window.RelationshipModule.lastResult = {
-            choices: relationshipData.selectedFriends || {},
-            personalityResult: relationshipData.personalityResult || null,
-            studentInfo: {
-                name: student.name,
-                number: student.number,
-                school: student.school,
-                grade: student.grade,
-                class: student.class
-            }
-        };
-    }
-    
-    // 기존 학생용 보고서 HTML 생성 함수 사용
-    let reportHTML = '';
-    if (window.generateResultHTML && typeof window.generateResultHTML === 'function') {
-        reportHTML = window.generateResultHTML();
-        
-        // 교사용으로 하단 버튼 수정
-        reportHTML = reportHTML.replace(
-            /🏠 대시보드로 돌아가기/g,
-            '🏠 교사용 대시보드로 돌아가기'
-        );
-        
-        // 버튼 클릭 이벤트도 교사용으로 수정
-        reportHTML = reportHTML.replace(
-            /onclick="goBackToDashboard\(\)"/g,
-            'onclick="closeStudentRelationshipReportModal()"'
-        );
-        
-    } else {
-        // 대안: 간단한 보고서 생성
-        reportHTML = await generateStudentRelationshipReportForTeacher(relationshipData, student);
-    }
-    
-    // 원래 lastResult 복원
-    if (window.RelationshipModule) {
-        window.RelationshipModule.lastResult = originalLastResult;
-    }
-    
-    // 모달에 표시
-    showStudentReportInModal(reportHTML, student);
-}
 
 /**
  * 교사용 학생 교우관계 보고서 HTML 생성 (대안용)
@@ -4524,12 +4349,6 @@ function closeStudentRelationshipReportModal(event) {
     }
 }
 
-/**
- * 교우관계 보고서 인쇄
- */
-function printRelationshipReport() {
-    window.print();
-}
 
 /**
  * 검사 기록 삭제 함수
@@ -5809,18 +5628,6 @@ function renderMonthlyWorryActivity(activity) {
     console.log('📋 생성된 HTML 길이:', container.innerHTML.length);
 }
 
-/**
- * 상태 텍스트 가져오기
- */
-function getStatusText(status) {
-    const statusMap = {
-        'pending': '진행중',
-        'completed': '완료',
-        'scheduled': '예정',
-        'cancelled': '취소'
-    };
-    return statusMap[status] || status;
-}
 
 /**
  * 🆕 추가: 상태별 툴팁 텍스트 생성
