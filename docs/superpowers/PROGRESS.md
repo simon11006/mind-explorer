@@ -7,9 +7,17 @@
 > 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조
 > (새 세션은 `ROADMAP.md` → 이 파일 → `git log` 순으로 복원). `CLAUDE.md`가 모든 세션에 이를 안내함.
 
-- **다음 단계 후보:** ①남은 교차파일 중복 중 **DOM/상태형·이름충돌**(showLoading, editComment 등) — *진짜 중복이 아니라
-  기능별 이름충돌*인 경우가 많아 통합이 아니라 **네임스페이스 분리/개별판단** 필요 + 라이브 스모크. ②htp/t-relationship의
-  `/* */` 주석 안 죽은 코드 블록 통째 제거(별도 도구 필요). ③**페이즈 2(데이터 접근 통일)** 착수.
+- **A 진행분(2026-06-11):** 같은파일 중복 3개(loadUserInfo·getGenderColor·hideAnalysisSectionsOnly) +
+  같은목적 UI헬퍼 충돌 5개(showLoading·hideLoading·showNotification·showNoDataMessage·goBackToStudentList)를
+  승자로 통합(동작 보존, check-syntax+프리뷰 검증). **shared/legacy-utils.js 통합 함수 누적 20개.**
+- **남은 교차파일 16개 — 미처리(사용자 판단/스모크 필요):**
+  - **기능별 이름충돌**(다른 기능이 같은 이름): `editComment`/`cancelCommentEdit`/`saveCommentEdit`(고민망원경 vs 수업나눔),
+    `setupTabEvents`(학생 vs 교사 탭), `applyUserTheme`, `setupRelationshipEventListeners`, `updateNavigationButtons`,
+    `loadTeacherWorryBoard`. → 통합하면 현재(승자) 동작을 *고정*(잠재버그면 고정), 분리하면 *동작 변경*. **둘 다 동작에 영향 가능 →
+    라이브 스모크/사용자 결정 필요.** 특히 `editComment`류: 고민망원경 댓글 편집이 지금 수업나눔 핸들러를 쓰고 있을 수 있음(점검 권장).
+  - **중첩 함수(진짜 중복 아님, 유지)**: `getLinkColor/Width/Style`, `resetToAllStudents`, `updateSelected*Display`.
+  - **`/* */` 주석 안(유지)**: `showLoadingSpinner`, `hideLoadingSpinner`.
+- **다음 단계 후보:** ①위 기능충돌을 사용자와 하나씩 결정 ②**페이즈 2(데이터 접근 통일)** 착수.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
   - **교차파일 순수유틸 15개를 `shared/legacy-utils.js`(맨 처음 로드)로 통합**(formatDate + 날짜6 + 감정/기타8).
