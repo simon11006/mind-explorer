@@ -795,59 +795,6 @@ function calculateConsistencyScoreWeekdays(analysis) {
     return consistencyScore;
 }
 
-/**
- * 꾸준함 점수 계산 (지속적인 감정 기록 패턴)
- */
-function calculateConsistencyScore(analysis) {
-    // 최근 30일간 일별 기록 분포 확인
-    const today = new Date();
-    const thirtyDaysAgo = new Date(today);
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
-    // 최근 30일 중 감정 기록이 있는 날짜 계산
-    const recordDays = new Set();
-    
-    // 월별 데이터에서 최근 1개월 범위의 기록 추출
-    Object.entries(analysis.monthlyData || {}).forEach(([monthKey, data]) => {
-        const [year, month] = monthKey.split('-');
-        const monthDate = new Date(parseInt(year), parseInt(month) - 1, 1);
-        
-        // 최근 1개월 범위에 포함되는 월인지 확인
-        if (monthDate >= thirtyDaysAgo) {
-            // 해당 월에 기록이 있으면 기록일 수 추정 (실제 일별 데이터가 없으므로 근사치)
-            if (data.total > 0) {
-                // 월별 총 기록 수를 기반으로 활동일 수 추정 (주 5일 × 4주 = 20일 최대)
-                const estimatedActiveDays = Math.min(20, Math.ceil(data.total / 2)); // 하루 평균 2개 기록 가정
-                for (let i = 0; i < estimatedActiveDays; i++) {
-                    recordDays.add(i); // 단순 카운트용
-                }
-            }
-        }
-    });
-    
-    const activeDays = recordDays.size;
-    const maxPossibleDays = 20; // 월-금, 4주 기준
-    
-    // 꾸준함 점수 계산
-    if (activeDays === 0) return 0;
-    
-    let consistencyScore = 0;
-    
-    // 활동일 비율에 따른 점수 (0-7점)
-    const activityRatio = activeDays / maxPossibleDays;
-    consistencyScore += Math.min(7, activityRatio * 7);
-    
-    // 참여 학생 분산도 (0-3점) - 특정 학생만 계속 기록하지 않고 고르게 참여하는지
-    const uniqueStudents = analysis.uniqueStudents || 1;
-    const totalStudents = window.AnalysisModule.state.students.length;
-    const participationSpread = totalStudents > 0 ? uniqueStudents / totalStudents : 0;
-    
-    if (participationSpread >= 0.7) consistencyScore += 3; // 70% 이상 참여
-    else if (participationSpread >= 0.5) consistencyScore += 2; // 50% 이상 참여
-    else if (participationSpread >= 0.3) consistencyScore += 1; // 30% 이상 참여
-    
-    return Math.min(10, Math.round(consistencyScore));
-}
 
 /**
  * 평일 개수 계산 함수
@@ -1742,26 +1689,6 @@ function changeEmotionMonth(direction) {
     updateEmotionDistributionChart();
 }
 
-/**
- * 감정 분포 월 선택 드롭다운 생성
- */
-function generateEmotionMonthSelector() {
-    const selector = document.getElementById('emotion-month-selector');
-    if (!selector) return;
-
-    const currentDate = new Date();
-    const currentYear = currentDate.getFullYear();
-    const currentMonth = currentDate.getMonth() + 1;
-
-    let options = '';
-    for (let month = 3; month <= currentMonth; month++) {
-        const monthKey = `${currentYear}-${String(month).padStart(2, '0')}`;
-        const isSelected = month === currentMonth ? 'selected' : '';
-        options += `<option value="${monthKey}" ${isSelected}>${month}월</option>`;
-    }
-
-    selector.innerHTML = options;
-}
 
 /**
  * 감정 분포 차트 업데이트
@@ -3931,18 +3858,6 @@ function getPatternName(classification) {
     return names[classification] || '일반형';
 }
 
-function calculateStudentMonthlyStats(emotionData) {
-    // 월별 통계 계산 로직
-    const monthlyStats = {};
-    emotionData.forEach(record => {
-        const month = record.date.substring(0, 7); // YYYY-MM
-        if (!monthlyStats[month]) {
-            monthlyStats[month] = { positive: 0, negative: 0, neutral: 0 };
-        }
-        // 감정 분류 로직
-    });
-    return monthlyStats;
-}
 
 /**
  * 최근 통계 계산 (최근 1개월 기준)
