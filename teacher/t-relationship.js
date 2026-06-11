@@ -481,52 +481,6 @@ async function loadRelationshipTabData() {
 }
 
 
-function hideAnalysisSectionsOnly() {
-    console.log('🔒 분석 섹션들만 숨기기 시작');
-    
-    // AI 분석 및 상세 분석 섹션들만 숨기기 (통계 섹션 포함)
-    const sectionsToHide = [
-        '.relationship-stats-section', // 교우관계 통계
-        '.section-card:not(.relationship-stats-section)', // AI 기반 종합 분석 (통계 섹션 제외)
-        '.rankings-section',       // 주제별 학생 선택 순위  
-        '.detailed-analysis-section' // 상세 분석 보고서
-    ];
-    
-    sectionsToHide.forEach(selector => {
-        const elements = document.querySelectorAll(selector);
-        elements.forEach(element => {
-            if (element) {
-                element.style.display = 'none';
-                console.log(`🔒 섹션 숨김: ${selector}`);
-            }
-        });
-    });
-    
-    // 미완료 안내 메시지 추가
-    const tabMainContent = document.querySelector('.relationship-container .tab-main-content');
-    if (tabMainContent) {
-        const noticeHTML = `
-            <div class="incomplete-notice" style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 16px; margin: 16px 0;">
-                <div style="color: #92400e; font-size: 14px; line-height: 1.6; text-align: center;">
-                    <div style="font-weight: 600; margin-bottom: 8px;">
-                        <i class='bx bx-info-circle'></i> 교우관계 검사 미완료
-                    </div>
-                    <div>
-                        모든 학생이 검사를 완료해야 통계 및 AI 분석 결과를 확인할 수 있습니다.<br>
-                        위의 완료표에서 미완료 학생을 확인하고 검사 완료를 안내해주세요.
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        // 기존 안내 메시지가 없으면 추가
-        if (!tabMainContent.querySelector('.incomplete-notice')) {
-            tabMainContent.insertAdjacentHTML('beforeend', noticeHTML);
-        }
-    }
-    
-    console.log('✅ 분석 섹션들 숨김 완료 (완료표는 유지)');
-}
 
 /**
  * 데이터가 없을 때 메시지 표시
@@ -7474,26 +7428,6 @@ function getPriorityOrder(priority) {
     }
 }
 
-/**
- * 성별 색상 반환 함수
- */
-function getGenderColor(gender) {
-    if (!gender || gender === '미지정' || gender === 'undefined' || gender === 'null') {
-        return '#6b7280';
-    }
-    switch(gender) {
-        case '남':
-        case 'male':
-        case 'M':
-            return '#3b82f6';
-        case '여':
-        case 'female':
-        case 'F':
-            return '#ec4899';
-        default: 
-            return '#6b7280';
-    }
-}
 
 /**
  * 성별 표시 텍스트 반환 함수
