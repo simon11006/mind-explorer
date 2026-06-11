@@ -1974,32 +1974,6 @@ function getThemeColor(theme) {
     return themeMap[theme] || themeMap['default'];
 }
 
-/**
- * 학생 아바타 HTML 생성 (실제 설정 반영)
- */
-function renderStudentAvatar(studentName, studentNumber, school, grade, classNum, size = 'medium') {
-    const id = `avatar-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    
-    // 비동기로 실제 아바타 로드
-    getStudentRealAvatar(studentName, studentNumber, school, grade, classNum).then(avatarInfo => {
-        const element = document.getElementById(id);
-        if (element) {
-            element.innerHTML = avatarInfo.icon;
-            element.style.backgroundColor = avatarInfo.background;
-            element.style.color = 'white';
-            if (avatarInfo.hasCustom) {
-                element.title = `${studentName}의 맞춤 아바타`;
-            }
-        }
-    });
-    
-    // 일단 기본 아바타로 표시하고 나중에 업데이트
-    const defaultIcon = getStudentAvatar(studentName);
-    const sizeClass = size === 'small' ? 'student-avatar-small' : 
-                     size === 'large' ? 'student-avatar-large' : 'student-avatar-medium';
-    
-    return `<div id="${id}" class="${sizeClass}" style="background-color: #6c5ce7; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center;">${defaultIcon}</div>`;
-}
 
 function formatDateKorean(date) {
     const d = new Date(date);
@@ -2029,9 +2003,6 @@ function getCurrentTime() {
     return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 }
 
-function generateId() {
-    return Date.now().toString(36) + Math.random().toString(36).substr(2);
-}
 
 /**
  * 시간 옵션 생성 (5분 단위, 08:30~17:00)
@@ -2611,30 +2582,7 @@ function formatActualDate(dateString) {
     return `${year}.${month}.${day} ${period} ${displayHours}:${minutes.toString().padStart(2, '0')} 신청`;
 }
 
-/**
- * 긴급도 아이콘 (누락된 함수)
- */
-function getUrgencyIcon(urgency) {
-    const icons = {
-        urgent: '🚨',
-        high: '⚠️',
-        normal: '📝'
-    };
-    return icons[urgency] || '📝';
-}
 
-/**
- * 감정 강도 바 (누락된 함수)
- */
-function getEmotionIntensityBar(intensity) {
-    if (!intensity) return '';
-
-    const maxStars = 5;
-    const filledStars = '⭐'.repeat(parseInt(intensity));
-    const emptyStars = '☆'.repeat(maxStars - parseInt(intensity));
-
-    return `<span class="intensity-bar" title="강도: ${intensity}">${filledStars}${emptyStars}</span>`;
-}
 
 /**
  * 상담 결과 아이콘 반환
@@ -2649,19 +2597,6 @@ function getResultIcon(result) {
     return icons[result] || '📝';
 }
 
-/**
- * 학생 상태 아이콘 반환
- */
-function getConditionIcon(condition) {
-    const icons = {
-        excellent: '😊',
-        good: '🙂',
-        normal: '😐',
-        concern: '😟',
-        serious: '😰'
-    };
-    return icons[condition] || '😐';
-}
 
 /**
  * 결과 상태에 따른 클래스 반환
