@@ -481,6 +481,52 @@ async function loadRelationshipTabData() {
 }
 
 
+function hideAnalysisSectionsOnly() {
+    console.log('🔒 분석 섹션들만 숨기기 시작');
+    
+    // AI 분석 및 상세 분석 섹션들만 숨기기 (통계 섹션 포함)
+    const sectionsToHide = [
+        '.relationship-stats-section', // 교우관계 통계
+        '.section-card:not(.relationship-stats-section)', // AI 기반 종합 분석 (통계 섹션 제외)
+        '.rankings-section',       // 주제별 학생 선택 순위  
+        '.detailed-analysis-section' // 상세 분석 보고서
+    ];
+    
+    sectionsToHide.forEach(selector => {
+        const elements = document.querySelectorAll(selector);
+        elements.forEach(element => {
+            if (element) {
+                element.style.display = 'none';
+                console.log(`🔒 섹션 숨김: ${selector}`);
+            }
+        });
+    });
+    
+    // 미완료 안내 메시지 추가
+    const tabMainContent = document.querySelector('.relationship-container .tab-main-content');
+    if (tabMainContent) {
+        const noticeHTML = `
+            <div class="incomplete-notice" style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 16px; margin: 16px 0;">
+                <div style="color: #92400e; font-size: 14px; line-height: 1.6; text-align: center;">
+                    <div style="font-weight: 600; margin-bottom: 8px;">
+                        <i class='bx bx-info-circle'></i> 교우관계 검사 미완료
+                    </div>
+                    <div>
+                        모든 학생이 검사를 완료해야 통계 및 AI 분석 결과를 확인할 수 있습니다.<br>
+                        위의 완료표에서 미완료 학생을 확인하고 검사 완료를 안내해주세요.
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // 기존 안내 메시지가 없으면 추가
+        if (!tabMainContent.querySelector('.incomplete-notice')) {
+            tabMainContent.insertAdjacentHTML('beforeend', noticeHTML);
+        }
+    }
+    
+    console.log('✅ 분석 섹션들 숨김 완료 (완료표는 유지)');
+}
 
 /**
  * 데이터가 없을 때 메시지 표시
@@ -603,6 +649,78 @@ function hideAnalysisSectionsOnly() {
     console.log('✅ 분석 섹션들 숨김 완료 (완료표는 유지)');
 }
 
+/**
+ * 월별 검사 현황 로드
+ */
+async function loadMonthlyTestStatus() {
+    try {
+        const classInfo = TeacherRelationship.selectedClass;
+        const currentMonth = TeacherRelationship.currentMonth;
+        
+        console.log('🔍 월별 검사 현황 조회:', { classInfo, currentMonth });
+
+        // Firebase에서 해당 월의 검사 결과 조회
+        if (window.db && window.collection && window.query && window.where && window.getDocs) {
+            let queryConstraints = [
+                window.where('school', '==', classInfo.school),
+                window.where('grade', '==', classInfo.grade),
+                window.where('class', '==', classInfo.class)
+            ];
+            
+            // 특정 월이 선택된 경우에만 월 조건 추가
+            if (currentMonth) {
+                queryConstraints.push(window.where('month', '==', currentMonth));
+            }
+            
+            const relationshipQuery = window.query(
+                window.collection(window.db, 'relationshipResults'),
+                ...queryConstraints
+            );
+            
+            const querySnapshot = await window.getDocs(relationshipQuery);
+            
+            // 검사 결과 집계
+            const results = [];
+            const studentMap = new Map();
+            
+            querySnapshot.forEach((doc) => {
+                const data = doc.data();
+                results.push({
+                    studentId: data.studentId,
+                    studentNumber: data.studentNumber,
+                    timestamp: data.timestamp,
+                    month: data.month
+                });
+                
+                if (!studentMap.has(data.studentNumber)) {
+                    studentMap.set(data.studentNumber, true);
+                }
+            });
+            
+            // 전체 학생 수 계산 (실제 등록된 학생 수)
+            const totalStudents = await getTotalStudentCount(classInfo);
+            const completedTests = studentMap.size;
+            const responseRate = totalStudents > 0 ? Math.round((completedTests / totalStudents) * 100) : 0;
+            
+            return {
+                totalStudents,
+                completedTests,
+                responseRate,
+                isCompleted: completedTests === totalStudents && totalStudents > 0,
+                results
+            };
+        }
+    } catch (error) {
+        console.error('월별 검사 현황 로드 오류:', error);
+        return {
+            totalStudents: 0,
+            completedTests: 0,
+            responseRate: 0,
+            isCompleted: false,
+            results: []
+        };
+    }
+}
 
 /**
  * 교육적 통계 계산
@@ -2968,6 +3086,20 @@ async function saveCurrentRankings(rankings) {
             .attr('opacity', 1.0); // 완전 불투명
     });
     
+    // 색상 스케일 (sio.js 스타일)
+    function getNodeColor(type) {
+        const colors = {
+            popular: '#3b82f6',     // 인기학생 (파란색)
+            bridge: '#10b981',      // 브릿지 (초록색) 
+            leader: '#8b5cf6',      // 리더 (보라색)
+            regular: '#f59e0b',     // 일반학생 (주황색)
+            isolated: '#ef4444',    // 고립위험 (빨간색)
+            attention: '#ef4444',   // 관심필요 (빨간색)
+            dependent: '#f97316',   // 의존적 (진한 주황색)
+            incomplete: '#9ca3af'   // 검사 미완료 (회색)
+        };
+        return colors[type] || colors.regular;
+    }
     
     // 링크 색상 및 스타일 함수 (sio.js 스타일)
     function getLinkColor(relationshipType, strength) {
@@ -4056,6 +4188,40 @@ function percentile(arr, p) {
 // 전역 변수: 선택된 학생 ID 저장
 let selectedStudentId = null;
 
+/**
+ * 선택된 학생의 나가는 화살표만 표시
+ */
+function showStudentOutgoingLinks(studentId, links, statusText, sociogramData) {
+    console.log('🎯 학생', studentId, '의 나가는 화살표만 표시');
+    
+    // 선택된 학생 ID 저장
+    selectedStudentId = studentId;
+    
+    // 학생 정보 가져오기 (이름 표시용)
+    const studentData = sociogramData.nodes.find(n => n.id === studentId);
+    const studentName = studentData ? (studentData.name || `${studentId}번`) : `${studentId}번`;
+    
+    // 상태 텍스트 업데이트
+    if (statusText) {
+        statusText.text(`👤 ${studentName} 학생이 선택한 친구들을 표시 중입니다. (다시 클릭하면 전체 표시)`);
+    }
+    
+    // 현재 활성화된 필터 확인
+    const activeFilter = document.querySelector('.filter-btn.active');
+    const filterType = activeFilter ? activeFilter.getAttribute('data-filter') : 'all';
+    const allowedTypes = filterType === 'all' ? ['study', 'play', 'trust', 'support', 'leader', 'avoid'] : filterType.split(',');
+    
+    // 모든 링크를 숨기고, 선택된 학생이 보낸 화살표 중 필터에 맞는 것만 표시
+    links.style('display', d => {
+        const isFromSelectedStudent = d.source === studentId;
+        const isAllowedType = allowedTypes.includes(d.type);
+        return (isFromSelectedStudent && isAllowedType) ? 'block' : 'none';
+    }).style('opacity', d => {
+        const isFromSelectedStudent = d.source === studentId;
+        const isAllowedType = allowedTypes.includes(d.type);
+        return (isFromSelectedStudent && isAllowedType) ? 0.9 : 0;
+    });
+}
 
 /**
  * 전체 학생 표시로 리셋
@@ -4641,6 +4807,31 @@ async function saveLearningLevels() {
 // 전역 함수로 노출
 window.saveLearningLevels = saveLearningLevels;
 
+/**
+ * 관계 스타일 이름 반환
+ */
+function getRelationshipStyleName(styleKey) {
+    // 학생보고서의 RELATIONSHIP_STYLES를 직접 사용
+    if (!window.RELATIONSHIP_STYLES) {
+        console.error('❌ RELATIONSHIP_STYLES를 찾을 수 없습니다.');
+        return '미분류';
+    }
+    
+    // 기존 5가지 스타일을 10가지 스타일로 매핑 (학생용 RELATIONSHIP_TYPES 기준)
+    const legacyToNewMapping = {
+        connector: 'bridge_builder',      // 다리 건설자 → 다리건설자형
+        deepFriend: 'warm_friend',        // 보석 수집가 → 따뜻한친구형
+        helper: 'gentle_helper',          // 도움이 천사 → 온화한도우미형
+        creative: 'creative_leader',      // 아이디어 마법사 → 창의적리더형
+        thoughtful: 'thoughtful_observer' // 지혜로운 올빼미 → 사려깊은관찰자형
+    };
+    
+    // 기존 스타일이면 새로운 스타일로 변환
+    const mappedStyle = legacyToNewMapping[styleKey] || styleKey;
+    
+    // 학생보고서의 RELATIONSHIP_STYLES에서 이름 반환
+    return window.RELATIONSHIP_STYLES[mappedStyle]?.name || '미분류';
+}
 
 /**
  * 학생 목록 토글
@@ -5007,6 +5198,112 @@ async function showStudentRelationshipDetailModal(studentNumber, studentInfo, re
     console.log(`✅ ${studentNumber}번 학생 교우관계 상세 모달 표시 완료`);
 }
 
+/**
+ * 관계 스타일 정보 가져오기 (10가지 스타일 지원)
+ */
+function getRelationshipStyleInfo(relationshipStyle) {
+    // 기존 5가지 스타일을 10가지 스타일로 매핑
+    const legacyToNewMapping = {
+        connector: 'bridge_builder',      // 다리 건설자 → 다리건설자형
+        deepFriend: 'warm_friend',        // 보석 수집가 → 따뜻한친구형
+        helper: 'caring_angel',           // 도움이 천사 → 배려깊은천사형
+        creative: 'creative_leader',      // 아이디어 마법사 → 창의적리더형
+        thoughtful: 'quiet_sage'          // 지혜로운 올빼미 → 조용한현자형
+    };
+    
+    // 기존 스타일이면 새로운 스타일로 변환
+    const mappedStyle = legacyToNewMapping[relationshipStyle] || relationshipStyle;
+    
+    // 10가지 관계 스타일 매핑 (학생용 relationship-module.js와 정확히 일치)
+    const styleMap = {
+        'bridge_builder': '다리건설자형',
+        'reliable_supporter': '든든한지지자형', 
+        'creative_leader': '창의적리더형',
+        'warm_friend': '따뜻한친구형',
+        'growing_sprout': '성장하는새싹형',
+        'cheerful_companion': '유쾌한동반자형',
+        'quiet_sage': '조용한현자형',
+        'active_explorer': '활발한탐험가형',
+        'caring_angel': '배려깊은천사형',
+        'balanced_harmonizer': '균형잡힌조화자형'
+    };
+    
+    // 스타일 상세 정보
+    const styleDetails = {
+        '다리건설자형': {
+            name: '다리건설자형',
+            color: '#3b82f6',
+            emoji: '🌉',
+            description: '서로 다른 그룹을 연결하며 갈등을 중재하는 능력이 뛰어난 학생입니다. 친구들 사이의 다리 역할을 하며 학급의 화합에 기여합니다.'
+        },
+        '든든한지지자형': {
+            name: '든든한지지자형',
+            color: '#10b981',
+            emoji: '🛡️',
+            description: '친구들에게 믿음직한 도움을 주고, 언제나 곁에서 응원해주는 든든한 학생입니다. 어려운 상황에서 친구들에게 힘이 되어주며 안정적인 관계를 유지합니다.'
+        },
+        '창의적리더형': {
+            name: '창의적리더형',
+            color: '#8b5cf6',
+            emoji: '🎨',
+            description: '참신한 아이디어와 리더십으로 친구들을 이끌어가는 창의적인 학생입니다. 새로운 활동을 제안하고 친구들의 참여를 이끌어냅니다.'
+        },
+        '따뜻한친구형': {
+            name: '따뜻한친구형',
+            color: '#f59e0b',
+            emoji: '🤗',
+            description: '깊은 신뢰관계를 소중히 여기고, 진심 어린 마음으로 친구를 대하는 따뜻한 학생입니다. 소수의 친구들과 깊고 진한 우정을 나눕니다.'
+        },
+        '성장하는새싹형': {
+            name: '성장하는새싹형',
+            color: '#06b6d4',
+            emoji: '🌱',
+            description: '아직 관계 형성 과정에 있지만 꾸준히 성장하는 잠재력을 가진 학생입니다. 시간이 지날수록 더 많은 친구들과 관계를 맺어갑니다.'
+        },
+        '유쾌한동반자형': {
+            name: '유쾌한동반자형',
+            color: '#f97316',
+            emoji: '🎪',
+            description: '재미있는 활동의 중심이 되어 친구들에게 즐거움을 선사하는 유쾌한 학생입니다. 밝고 활발한 에너지로 학급 분위기를 즐겁게 만듭니다.'
+        },
+        '조용한현자형': {
+            name: '조용한현자형',
+            color: '#6366f1',
+            emoji: '🦉',
+            description: '깊이 있는 관찰과 지혜로운 조언으로 친구들에게 도움을 주는 현명한 학생입니다. 조용하지만 친구들이 정말 도움이 필요할 때 가장 좋은 조언을 해줍니다.'
+        },
+        '활발한탐험가형': {
+            name: '활발한탐험가형',
+            color: '#ef4444',
+            emoji: '🏃‍♀️',
+            description: '새로운 시도와 모험을 좋아하며, 친구들과 함께 다양한 경험을 만들어가는 활발한 학생입니다. 에너지 넘치는 활동의 중심이 됩니다.'
+        },
+        '배려깊은천사형': {
+            name: '배려깊은천사형',
+            color: '#ec4899',
+            emoji: '😇',
+            description: '세심한 관심과 도움으로 친구들을 보살펴주는 배려 깊은 학생입니다. 다른 사람의 감정을 잘 이해하고 따뜻하게 공감합니다.'
+        },
+        '균형잡힌조화자형': {
+            name: '균형잡힌조화자형',
+            color: '#14b8a6',
+            emoji: '⚖️',
+            description: '다양한 상황에서 균형을 잘 맞추며 조화로운 관계를 만드는 학생입니다. 갈등 상황에서 중재 역할을 잘 수행합니다.'
+        },
+        // 기존 5가지 스타일 제거됨 - 10가지 스타일만 사용
+    };
+    
+    // 매핑된 스타일을 한글 스타일명으로 변환
+    const koreanStyleName = styleMap[mappedStyle] || mappedStyle;
+    
+    // 한글 스타일명으로 상세 정보 반환
+    return styleDetails[koreanStyleName] || {
+        name: '미분류',
+        color: '#64748b',
+        emoji: '❓',
+        description: '아직 관계 스타일이 분석되지 않았습니다.'
+    };
+}
 
 /**
  * 학생의 친구 선택 결과 분석
@@ -5438,8 +5735,90 @@ async function initializeEducationalGuidesWithAI() {
     console.log('✅ 교육적 활용 가이드 기본 초기화 완료');
 }
 
+/**
+ * 모둠 구성 가이드 초기화 (AI 호출 없음)
+ */
+async function initializeGroupGuideWithoutAI(students) {
+    const container = document.getElementById('group-guide-content');
+    if (!container) return;
+    
+    container.innerHTML = `
+        <div style="padding: 20px; text-align: center; color: #4a5568;">
+            <i class='bx bx-group' style="font-size: 32px; margin-bottom: 12px;"></i>
+            <h4 style="margin-bottom: 8px;">모둠 구성 가이드</h4>
+            <p style="margin: 0; font-size: 14px; color: #6b7280;">
+                학급 내 교우관계 데이터를 바탕으로<br>
+                균형 있는 모둠 구성을 위한 기본 원칙을 제공합니다.
+            </p>
+            <div style="margin-top: 15px; padding: 15px; background: #f3f4f6; border-radius: 8px; text-align: left; font-size: 13px;">
+                <strong>모둠 구성 기본 원칙:</strong><br>
+                • 다양한 성향의 학생들을 골고루 배치<br>
+                • 리더십이 강한 학생과 팔로워 성향 학생 조합<br>
+                • 학습 능력 차이를 고려한 상호 보완적 구성<br>
+                • 갈등 위험이 높은 학생들은 다른 모둠으로 배치
+            </div>
+        </div>
+    `;
+}
 
+/**
+ * 역할 분담 가이드 초기화 (AI 호출 없음)
+ */
+async function initializeRoleGuideWithoutAI(students) {
+    const container = document.getElementById('role-guide-content');
+    if (!container) return;
+    
+    container.innerHTML = `
+        <div style="padding: 20px; text-align: center; color: #4a5568;">
+            <i class='bx bx-user-check' style="font-size: 32px; margin-bottom: 12px;"></i>
+            <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: center;">
+                <h4 style="margin: 0;">AI 역할 분담 가이드 (교우관계 및 성격 고려)</h4>
+                <p style="font-size: 11px; color: #6b7280; margin: 0;">
+                    <span style="font-weight: 600; color: #059669;">★★★ 최우선</span> · 
+                    <span style="font-weight: 600; color: #d97706;">★★☆ 권장</span> · 
+                    <span style="font-weight: 600; color: #dc2626;">★☆☆ 적합</span>
+                </p>
+            </div>
+            <p style="margin: 0; font-size: 14px; color: #6b7280;">
+                각 학생의 특성과 관계를 고려한<br>
+                효과적인 역할 분담 방법을 안내합니다.
+            </p>
+            <div style="margin-top: 15px; padding: 15px; background: #f3f4f6; border-radius: 8px; text-align: left; font-size: 13px;">
+                <strong>역할 분담 기본 원칙:</strong><br>
+                • 리더십이 강한 학생 → 모둠장, 발표 담당<br>
+                • 신뢰받는 학생 → 협력 조정, 갈등 중재<br>
+                • 학습 능력이 우수한 학생 → 학습 지원, 자료 정리<br>
+                • 창의적인 학생 → 아이디어 제안, 기획 담당
+            </div>
+        </div>
+    `;
+}
 
+/**
+ * 활동 가이드 초기화 (AI 호출 없음)
+ */
+async function initializeActivityGuideWithoutAI(students) {
+    const container = document.getElementById('activity-guide-content');
+    if (!container) return;
+    
+    container.innerHTML = `
+        <div style="padding: 20px; text-align: center; color: #4a5568;">
+            <i class='bx bx-play-circle' style="font-size: 32px; margin-bottom: 12px;"></i>
+            <h4 style="margin-bottom: 8px;">학급 활동 가이드</h4>
+            <p style="margin: 0; font-size: 14px; color: #6b7280;">
+                교우관계를 강화하고 학급 분위기를 개선할 수 있는<br>
+                다양한 활동들을 제안합니다.
+            </p>
+            <div style="margin-top: 15px; padding: 15px; background: #f3f4f6; border-radius: 8px; text-align: left; font-size: 13px;">
+                <strong>추천 활동:</strong><br>
+                • 협력 학습 프로젝트 (팀워크 강화)<br>
+                • 역할 교환 활동 (상호 이해 증진)<br>
+                • 갈등 해결 워크숍 (소통 능력 향상)<br>
+                • 친구 소개하기 (새로운 관계 형성)
+            </div>
+        </div>
+    `;
+}
 
 /**
  * 가이드 차단 메시지 표시
@@ -5463,6 +5842,44 @@ function showBlockedGuides() {
     });
 }
 
+/**
+ * 모둠 구성 가이드 초기화
+ */
+async function initializeGroupGuide(students) {
+    const container = document.getElementById('group-guide-content');
+    if (!container) return;
+    
+    // 🆕 수정: 저장된 결과가 있는지 먼저 확인
+    console.log('🔍 모둠 구성 가이드 초기화 - 저장된 결과 확인');
+    
+    // 캐시에 있는지 확인
+    if (window.RelationshipAICache && window.RelationshipAICache.groupGuide) {
+        console.log('✅ 캐시에서 모둠 구성 결과 발견');
+        container.innerHTML = window.RelationshipAICache.groupGuide;
+        return;
+    }
+    
+    // Firebase에서 저장된 결과 확인
+    const savedGroup = await loadRelationshipAIAnalysis('groupGuide');
+    if (savedGroup) {
+        console.log('✅ Firebase에서 저장된 모둠 구성 결과 발견');
+        window.RelationshipAICache.groupGuide = savedGroup;
+        window.RelationshipAICache.groupRecommendation = savedGroup; // 기존 호환성
+        container.innerHTML = savedGroup;
+        return;
+    }
+    
+    // 저장된 결과가 없으면 초기 안내 메시지 표시
+    console.log('📝 저장된 모둠 구성 결과 없음 - 안내 메시지 표시');
+    container.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: #6b7280; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px;">
+            <i class='bx bx-group' style="font-size: 32px; margin-bottom: 12px; color: #9ca3af;"></i>
+            <h4 style="margin-bottom: 8px; color: #374151;">AI 모둠 구성 추천</h4>
+            <p style="margin: 0 0 16px 0; font-size: 14px;">교우관계와 성격을 고려한 최적의 모둠을 구성해드립니다.</p>
+            <p style="margin: 0; font-size: 13px; color: #9ca3af;">우측 상단의 <strong>생성</strong> 버튼을 클릭하여 AI 분석을 시작하세요.</p>
+        </div>
+    `;
+}
 
 /**
  * 모둠 구성 가이드 초기화 (생성 안내 메시지)
@@ -5670,6 +6087,42 @@ async function generateGroupsWithAI(forceRefresh = false) {
     }
 }
 
+/**
+ * 기본 모둠 구성 생성 (AI 분석용)
+ */
+async function generateBasicGroups() {
+    // 🔧 추가: 소시오그램 데이터에서 전학간 학생 자동 제거
+    await cleanupSociogramData();
+    
+    const students = TeacherRelationship.sociogramData.nodes;
+    const groupSize = parseInt(document.getElementById('group-size')?.value || 4);
+    const considerGender = document.getElementById('consider-gender')?.checked || false;
+    
+    // 🔧 수정: 현재 학급에 실제로 등록된 학생 ID 목록 가져오기
+    const currentStudentIds = await getCurrentStudentList();
+    console.log('📊 현재 학급 등록 학생 ID 목록:', currentStudentIds.sort());
+    console.log('📊 소시오그램 데이터 학생 목록:', students.map(s => `${s.id}번 ${s.name}`));
+    
+    // 🔧 수정: 현재 학급에 존재하는 유효한 학생들만 필터링 (실제 등록된 학생 + 기본 유효성 검사)
+    console.log('📊 모둠 구성 전 학생 수:', students.length);
+    const validStudents = students.filter(student => {
+        const isValid = student && student.id && student.name;
+        const isRegistered = currentStudentIds.includes(student.id);
+        
+        console.log(`🔍 기본 - 학생 ${student.id}번 ${student.name}: 유효성=${isValid}, 등록됨=${isRegistered}`);
+        
+        if (isValid && !isRegistered) {
+            console.warn(`⚠️ ${student.id}번 ${student.name} - 소시오그램에는 있지만 현재 학급에 등록되지 않은 학생 (전학/졸업 등)`);
+        }
+        
+        return isValid && isRegistered;
+    });
+    console.log('📊 유효한 학생 수:', validStudents.length);
+    console.log('📊 유효한 학생 목록:', validStudents.map(s => `${s.id}번 ${s.name}`));
+
+    const considerLearningLevel = document.getElementById('consider-group-learning-level')?.checked || false;
+    return createOptimalGroups(validStudents, groupSize, considerGender, considerLearningLevel);
+}
 
 /**
  * AI가 직접 모둠을 구성하는 함수
@@ -6224,7 +6677,108 @@ function formatAIGroupsResult(aiResult) {
     `;
 }
 
+/**
+ * AI 모둠 분석과 기본 구성을 결합한 HTML 생성
+ */
+function formatGroupsWithAI(groups, aiAnalysis) {
+    const aiSection = aiAnalysis ? `
+        <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+            <h5 style="margin: 0 0 8px 0; color: #0c4a6e; font-weight: 600;">💡 AI 추천 의견</h5>
+            <p style="margin: 0; font-size: 0.9rem; color: #0c4a6e; line-height: 1.5; text-align: justify;">${aiAnalysis.overallRecommendation}</p>
+        </div>
+    ` : '';
+    
+    const groupsHTML = groups.map((group, index) => {
+        const aiGroupData = aiAnalysis?.groupAnalysis?.find(g => g.groupNumber === index + 1);
+        
+        return `
+            <div class="group-card">
+                <div class="group-title">
+                    ${group.id}모둠
+                    <span class="balance-score">${group.analysis.balanceScore}점</span>
+                </div>
+                <div class="group-members">
+                    ${group.members.map(member => `
+                        <div class="member-item">
+                            <span class="member-name">
+                                ${(() => {
+                                    console.log('모둠 멤버 데이터:', member);
+                                    // member.id가 이미 "2번" 형태인지 확인
+                                    const id = member.id;
+                                    const name = member.name;
+                                    if (typeof id === 'string' && id.includes('번')) {
+                                        return `${id} ${name}`;
+                                    } else {
+                                        return `${id}번 ${name}`;
+                                    }
+                                })()}
+                            </span>
+                            <span class="member-role">${member.gender}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                ${aiGroupData ? `
+                <div class="ai-group-tips" style="background: #f8fafc; border-radius: 6px; padding: 12px; margin-top: 12px; border: 1px solid #e2e8f0;">
+                    <div style="font-size: 0.8rem; color: #667eea; font-weight: 600; margin-bottom: 6px;">
+                        <i class='bx bx-brain'></i> AI 분석
+                    </div>
+                    ${aiGroupData.teacherTips && aiGroupData.teacherTips.length > 0 ? `
+                    <div style="font-size: 0.8rem; color: #374151; line-height: 1.4; text-align: justify;">
+                        💡 ${aiGroupData.teacherTips[0]}
+                    </div>
+                    ` : ''}
+                </div>
+                ` : ''}
+                <div class="expected-outcome">
+                    ${group.analysis.expectedOutcome}
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    const classroomTips = aiAnalysis?.classroomTips ? `
+        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; margin-top: 20px;">
+            <h5 style="margin: 0 0 12px 0; color: #065f46; font-weight: 600;">
+                <i class='bx bx-lightbulb'></i> AI 추천 모둠 운영 팁
+            </h5>
+            <ul style="margin: 0; padding-left: 16px; color: #065f46; font-size: 0.875rem; line-height: 1.5;">
+                ${aiAnalysis.classroomTips.map(tip => `<li>${tip}</li>`).join('')}
+            </ul>
+        </div>
+    ` : '';
+    
+    return `
+        ${aiSection}
+        <div class="groups-info" style="margin-bottom: 16px; padding: 12px; background: #f0f9ff; border-radius: 8px; border: 1px solid #bae6fd;">
+            <p style="margin: 0; font-size: 0.875rem; color: #0c4a6e;">
+                <i class='bx bx-info-circle'></i>
+                교우관계 데이터를 기반으로 최적의 모둠을 구성했습니다. 균형 점수가 높을수록 협력적인 모둠입니다.
+            </p>
+        </div>
+        <div class="groups-grid">
+            ${groupsHTML}
+        </div>
+        ${classroomTips}
+    `;
+}
 
+/**
+ * AI 모둠 분석 실패 시 기본 분석
+ */
+function generateFallbackGroupAnalysis(groups) {
+    return {
+        overallRecommendation: "교우관계 데이터를 바탕으로 균형잡힌 모둠을 구성했습니다. 각 모둠의 특성을 고려하여 적절한 역할 분담과 활동을 진행해보세요.",
+        groupAnalysis: groups.map((group, index) => ({
+            groupNumber: index + 1,
+            teacherTips: [`${group.analysis.balanceScore >= 60 ? '자율적 활동' : '교사 지도 강화'}이 필요한 모둠입니다`]
+        })),
+        classroomTips: [
+            "모둠별 특성을 고려한 차별화된 과제 제공",
+            "정기적인 모둠 구성 변경으로 다양한 관계 경험 제공",
+            "모둠 내 갈등 상황 시 즉시 중재 개입"
+        ]
+    };
+}
 
 /**
  * 기본 모둠 구성 생성 함수 (기존 로직 유지)
@@ -6491,6 +7045,14 @@ function generateExpectedOutcome(balanceScore, connections) {
     }
 }
 
+// 기존 showGuide 함수의 나머지 부분을 새로운 함수들로 분리
+async function initializeRoleGuide(students) {
+    const container = document.getElementById('role-guide-content');
+    if (!container) return;
+    
+    // 학습수준 고려 체크박스가 기본적으로 체크되어 있으므로 true로 설정
+    await generateAIRoleGuide(container, false, true);
+}
 
 /**
  * 역할 분담 가이드 초기화 (생성 안내 메시지)
@@ -6579,6 +7141,12 @@ async function initializeRoleGuideWithPrompt(students) {
     `;
 }
 
+async function initializeActivityGuide(students) {
+    const container = document.getElementById('activity-guide-content');
+    if (!container) return;
+    
+    await generateAIActivityGuide(container);
+}
 
 /**
  * 관계 개선 방안 가이드 초기화 (생성 안내 메시지)
@@ -7428,6 +7996,26 @@ function getPriorityOrder(priority) {
     }
 }
 
+/**
+ * 성별 색상 반환 함수
+ */
+function getGenderColor(gender) {
+    if (!gender || gender === '미지정' || gender === 'undefined' || gender === 'null') {
+        return '#6b7280';
+    }
+    switch(gender) {
+        case '남':
+        case 'male':
+        case 'M':
+            return '#3b82f6';
+        case '여':
+        case 'female':
+        case 'F':
+            return '#ec4899';
+        default: 
+            return '#6b7280';
+    }
+}
 
 /**
  * 성별 표시 텍스트 반환 함수
@@ -8141,6 +8729,59 @@ async function initializeSummaryAndActions() {
     await generateAIComprehensiveAnalysis();
 }
 
+/**
+ * 실제 소시오그램 데이터 기반 학급 총평 생성
+ */
+function generateActualClassSummary(students) {
+    if (!TeacherRelationship.sociogramData || !TeacherRelationship.sociogramData.nodes) {
+        return `
+            <div style="color: #64748b; font-size: 14px; text-align: center; padding: 10px;">
+                소시오그램 데이터가 없어 학급 총평을 생성할 수 없습니다.
+            </div>
+        `;
+    }
+
+    const nodes = TeacherRelationship.sociogramData.nodes;
+    const links = TeacherRelationship.sociogramData.links;
+    const totalStudents = nodes.length;
+    const totalConnections = links.length;
+
+    // 기본 지표 계산
+    const averageConnections = totalStudents > 0 ? (totalConnections / totalStudents).toFixed(1) : 0;
+    const connectionDensity = totalStudents > 1 ? ((totalConnections / (totalStudents * (totalStudents - 1))) * 100).toFixed(1) : 0;
+
+    // 학생 유형별 분석
+    const popularStudents = nodes.filter(node => (node.incomingConnections || 0) >= 3).length;
+    const isolatedStudents = nodes.filter(node => (node.incomingConnections || 0) === 0).length;
+    const bridgeStudents = nodes.filter(node => node.type === 'bridge' || node.role === 'connector').length;
+
+    // 총평 생성
+    let summary = `우리 반은 총 ${totalStudents}명으로 구성되어 있으며, `;
+    
+    if (connectionDensity > 30) {
+        summary += "매우 활발한 교우관계를 보이는 건강한 학급입니다. ";
+    } else if (connectionDensity > 15) {
+        summary += "적절한 수준의 교우관계를 유지하고 있는 안정적인 학급입니다. ";
+    } else {
+        summary += "교우관계 개선이 필요한 학급입니다. ";
+    }
+
+    if (popularStudents > 0) {
+        summary += `인기 학생 ${popularStudents}명이 학급의 중심 역할을 하고 있으며, `;
+    }
+
+    if (bridgeStudents > 0) {
+        summary += `브릿지 역할 학생 ${bridgeStudents}명이 그룹 간 연결을 돕고 있습니다. `;
+    }
+
+    if (isolatedStudents > 0) {
+        summary += `다만 ${isolatedStudents}명의 학생에게 추가적인 관심과 지원이 필요합니다.`;
+    } else {
+        summary += "모든 학생이 최소 한 명 이상의 친구와 연결되어 있어 긍정적입니다.";
+    }
+
+    return `"${summary}"`;
+}
 
 /**
  * 실제 소시오그램 데이터 기반 액션 플랜 생성
@@ -8506,7 +9147,90 @@ function generateFallbackAnalysis(data) {
     };
 }
 
+/**
+ * 기존 더미 데이터 기반 액션 플랜 생성 (하위 호환용)
+ */
+function generateActionPlan(students) {
+    if (!students || students.length === 0) {
+        return [
+            '학생 등록 후 개별 상담 계획 수립',
+            '소그룹 간 교류 활동 2회 이상 실시',
+            '모둠 구성 시 관계망 분석 결과 활용',
+            '또래 도우미 제도 운영으로 사회적 지원 강화'
+        ];
+    }
 
+    const actions = [];
+    
+    // 뒷번호 학생들을 관심 대상으로 설정 (실제 데이터가 없으므로 추정)
+    const attentionStudents = students.slice(-2); // 마지막 2명
+    if (attentionStudents.length > 0) {
+        const studentNames = attentionStudents.map(s => s.name).join(', ');
+        actions.push(`${studentNames} 학생과의 개별 상담 진행`);
+    }
+    
+    actions.push('소그룹 간 교류 활동 2회 이상 실시');
+    actions.push('모둠 구성 시 관계망 분석 결과 활용');
+    actions.push('또래 도우미 제도 운영으로 사회적 지원 강화');
+    
+    return actions;
+}
+
+/**
+ * 주의 영역 카운트 업데이트
+ */
+function updateAttentionCounts() {
+    console.log('📊 주의 영역 카운트 업데이트 (실제 데이터 기반)');
+    
+    if (!TeacherRelationship.sociogramData || !TeacherRelationship.sociogramData.nodes || !TeacherRelationship.sociogramData.links) {
+        console.warn('⚠️ 소시오그램 데이터 없음 - 기본값 사용');
+        const isolatedCount = document.getElementById('isolated-count');
+        const dependencyCount = document.getElementById('dependency-count');
+        if (isolatedCount) isolatedCount.textContent = '-';
+        if (dependencyCount) dependencyCount.textContent = '-';
+        return;
+    }
+    
+    const nodes = TeacherRelationship.sociogramData.nodes;
+    const links = TeacherRelationship.sociogramData.links;
+    
+    // 실제 고립 위험 학생 수 계산
+    const positiveLinks = links.filter(link => link.type !== 'avoid');
+    const positivelySelectedStudents = new Set(positiveLinks.map(link => link.target));
+    const isolatedStudents = nodes.filter(node => !positivelySelectedStudents.has(node.id));
+    
+    // 실제 의존 관계 학생 수 계산
+    let dependencyCount = 0;
+    nodes.forEach(student => {
+        const studentChoices = positiveLinks.filter(link => link.source === student.id);
+        if (studentChoices.length >= 3) {
+            const friendCounts = {};
+            studentChoices.forEach(choice => {
+                friendCounts[choice.target] = (friendCounts[choice.target] || 0) + 1;
+            });
+            
+            const totalChoices = studentChoices.length;
+            const maxChoices = Math.max(...Object.values(friendCounts));
+            const dependencyRatio = maxChoices / totalChoices;
+            
+            if (dependencyRatio >= 0.7) {
+                dependencyCount++;
+            }
+        }
+    });
+    
+    // UI 업데이트
+    const isolatedCountEl = document.getElementById('isolated-count');
+    const dependencyCountEl = document.getElementById('dependency-count');
+    
+    if (isolatedCountEl) isolatedCountEl.textContent = `${isolatedStudents.length}명`;
+    if (dependencyCountEl) dependencyCountEl.textContent = `${dependencyCount}명`;
+    
+    console.log('📊 주의 영역 실제 카운트:', {
+        isolated: isolatedStudents.length,
+        dependency: dependencyCount
+    });
+}
 
 
 /**
@@ -8989,6 +9713,30 @@ async function initializeDetailedAnalysis() {
     }
 }
 
+/**
+ * AI 호출 없이 상세 분석 보고서 초기화
+ */
+async function initializeDetailedAnalysisWithoutAI() {
+    console.log('🎯 상세 분석 보고서 초기화 시작 (AI 호출 없음)');
+    
+    try {
+        // 🚨 전체 학생 참여 여부 확인
+        if (!TeacherRelationship.sociogramData) {
+            console.log('⚠️ 상세 분석 차단됨 - 전체 학생 미참여');
+            blockDetailedAnalysisSections();
+            return;
+        }
+        
+        console.log('✅ 전체 학생 참여 확인 - 상세 분석 진행 (AI 호출 없음)');
+        
+        // 교육적 활용 가이드 초기화 (AI 호출 없이)
+        await initializeEducationalGuidesWithoutAI();
+        
+        console.log('✅ 상세 분석 보고서 초기화 완료 (AI 호출 없음)');
+    } catch (error) {
+        console.error('❌ 상세 분석 보고서 초기화 오류:', error);
+    }
+}
 
 /**
  * 상세 분석 섹션들을 차단 메시지로 대체

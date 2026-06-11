@@ -1671,6 +1671,20 @@ async function generateQuestions(type) {
     }
 }
 
+// 질문 유사도 계산 함수 (중복 체크용)
+function calculateSimilarity(str1, str2) {
+    const s1 = str1.toLowerCase().trim();
+    const s2 = str2.toLowerCase().trim();
+    
+    // 간단한 단어 기반 유사도 계산
+    const words1 = s1.split(/\s+/);
+    const words2 = s2.split(/\s+/);
+    
+    const commonWords = words1.filter(word => words2.includes(word));
+    const similarity = (commonWords.length * 2) / (words1.length + words2.length);
+    
+    return similarity;
+}
 
 async function generateGeminiQuestions(type, imageData, targetCount = 6) {
     if (!AppState.apiKey) return null;
@@ -2376,11 +2390,289 @@ function customizeHtpCompleteScreen() {
 // 10.5. HTP 검사 데이터 유효성 검증 함수들
 // ================================================================
 
+/**
+ * HTP 검사 데이터의 전체적인 유효성을 검증합니다
+ * @param {Object} testData - 검사 데이터 (drawings, answers)
+ * @returns {Promise<Object>} - 유효성 검증 결과
+ */
+async function validateHtpTestData(testData) {
+    // AI 기반 유효성 검증 우선 시도
+    // 🆕 통일된 API 키 관리 함수 사용
+    const activeApiKey = await window.getActiveApiKey();
+    if (activeApiKey && activeApiKey.trim() !== '') {
+        try {
+            const aiValidation = await validateWithAI(testData);
+            if (aiValidation) {
+                return aiValidation;
+            }
+        } catch (error) {
+            console.error('AI 유효성 검증 오류:', error);
+            // AI 검증 실패 시 기본 검증으로 fallback
+        }
+    }
+    
+    // 기본 코드 기반 검증 (AI가 없거나 실패한 경우)
+    const drawingValidation = validateDrawings(testData.drawings);
+    const answerValidation = validateAnswers(testData.answers);
+    
+    // 그림과 답변 중 하나라도 유효하지 않으면 전체가 유효하지 않음
+    const isValid = drawingValidation.isValid && answerValidation.isValid;
+    
+    return {
+        isValid: isValid,
+        issues: [
+            ...drawingValidation.issues,
+            ...answerValidation.issues
+        ],
+        drawingIssues: drawingValidation.issues,
+        answerIssues: answerValidation.issues,
+        validationType: 'rule-based'
+    };
+}
 
+/**
+ * 그림 데이터의 유효성을 검증합니다
+ * @param {Object} drawings - 그림 데이터
+ * @returns {Object} - 그림 유효성 검증 결과
+ */
+function validateDrawings(drawings) {
+    const issues = [];
+    let tooSimpleCount = 0;
+    
+    // 각 그림 타입별로 검증
+    ['house', 'tree', 'person'].forEach(type => {
+        if (!drawings[type]) {
+            issues.push(`${type === 'house' ? '집' : type === 'tree' ? '나무' : '사람'} 그림이 제출되지 않았습니다.`);
+            return;
+        }
+        
+        const drawingComplexity = analyzeDrawingComplexity(drawings[type]);
+        
+        if (drawingComplexity.isTooSimple) {
+            tooSimpleCount++;
+            issues.push(`${type === 'house' ? '집' : type === 'tree' ? '나무' : '사람'} 그림이 너무 단순합니다 (${drawingComplexity.reason}).`);
+        }
+    });
+    
+    return {
+        isValid: tooSimpleCount < 2, // 2개 이상의 그림이 너무 단순하면 유효하지 않음
+        issues: issues,
+        tooSimpleCount: tooSimpleCount
+    };
+}
 
+/**
+ * 답변 데이터의 유효성을 검증합니다
+ * @param {Object} answers - 답변 데이터
+ * @returns {Object} - 답변 유효성 검증 결과
+ */
+function validateAnswers(answers) {
+    const issues = [];
+    let totalAnswers = 0;
+    let invalidAnswers = 0;
+    
+    // 각 그림 타입별 답변 검증
+    ['house', 'tree', 'person'].forEach(type => {
+        const typeAnswers = answers[type] || {};
+        
+        Object.values(typeAnswers).forEach(answerData => {
+            totalAnswers++;
+            const answer = answerData.answer || answerData;
+            
+            if (isInvalidAnswer(answer)) {
+                invalidAnswers++;
+            }
+        });
+    });
+    
+    // 전체 답변의 50% 이상이 무의미한 경우 유효하지 않음
+    const invalidRatio = totalAnswers > 0 ? invalidAnswers / totalAnswers : 0;
+    
+    if (invalidRatio >= 0.5) {
+        issues.push(`답변의 ${Math.round(invalidRatio * 100)}%가 의미있는 내용이 아닙니다.`);
+    }
+    
+    // 답변이 너무 적은 경우
+    if (totalAnswers < 10) {
+        issues.push('충분한 답변이 제출되지 않았습니다.');
+    }
+    
+    return {
+        isValid: issues.length === 0,
+        issues: issues,
+        totalAnswers: totalAnswers,
+        invalidAnswers: invalidAnswers,
+        invalidRatio: invalidRatio
+    };
+}
 
+/**
+ * 그림의 복잡도를 분석합니다
+ * @param {string} imageData - Base64 이미지 데이터
+ * @returns {Object} - 복잡도 분석 결과
+ */
+function analyzeDrawingComplexity(imageData) {
+    try {
+        // Canvas를 생성하여 이미지 분석
+        const tempCanvas = document.createElement('canvas');
+        const tempCtx = tempCanvas.getContext('2d');
+        const img = new Image();
+        
+        // 동기적으로 처리하기 위해 임시로 간단한 분석
+        // 실제로는 이미지 데이터의 크기나 복잡도를 체크
+        const base64Data = imageData.split(',')[1];
+        const dataLength = base64Data.length;
+        
+        // Base64 데이터가 너무 작으면 단순한 그림으로 판정
+        let isTooSimple = false;
+        let reason = '';
+        
+        if (dataLength < 2000) {
+            isTooSimple = true;
+            reason = '그린 내용이 너무 적음';
+        }
+        
+        return {
+            isTooSimple: isTooSimple,
+            reason: reason,
+            dataLength: dataLength
+        };
+        
+    } catch (error) {
+        console.error('그림 복잡도 분석 오류:', error);
+        return {
+            isTooSimple: false, // 오류 시 분석을 진행하도록 함
+            reason: '분석 오류',
+            dataLength: 0
+        };
+    }
+}
 
+/**
+ * 답변이 무의미한 내용인지 확인합니다
+ * @param {string} answer - 답변 텍스트
+ * @returns {boolean} - 무의미한 답변 여부
+ */
+function isInvalidAnswer(answer) {
+    if (!answer || typeof answer !== 'string') {
+        return true;
+    }
+    
+    const trimmedAnswer = answer.trim();
+    
+    // 너무 짧은 답변
+    if (trimmedAnswer.length < 2) {
+        return true;
+    }
+    
+    // 숫자나 알파벳만 나열된 경우
+    if (/^[0-9a-zA-Z\s]+$/.test(trimmedAnswer) && trimmedAnswer.length < 10) {
+        // 단순 숫자나 알파벳 나열 패턴 검사
+        if (/^[0-9]+$/.test(trimmedAnswer.replace(/\s/g, ''))) {
+            return true; // 숫자만
+        }
+        if (/^[a-zA-Z]+$/.test(trimmedAnswer.replace(/\s/g, ''))) {
+            return true; // 알파벳만
+        }
+        if (/^[0-9a-zA-Z]*$/.test(trimmedAnswer.replace(/\s/g, '')) && !/[가-힣]/.test(trimmedAnswer)) {
+            return true; // 한글이 없는 숫자+알파벳 조합
+        }
+    }
+    
+    // 의미없는 반복 문자
+    if (/^(.)\1{3,}$/.test(trimmedAnswer)) {
+        return true; // 같은 문자 4번 이상 반복
+    }
+    
+    // 키보드 순서대로 입력된 경우
+    const keyboardPatterns = [
+        'qwerty', 'asdf', 'zxcv', '1234', 'abcd',
+        'ㅂㅈㄷㄱ', 'ㅁㄴㅇㄹ', 'ㅎㅗㅓㅏ'
+    ];
+    
+    const lowerAnswer = trimmedAnswer.toLowerCase();
+    for (const pattern of keyboardPatterns) {
+        if (lowerAnswer.includes(pattern)) {
+            return true;
+        }
+    }
+    
+    // 무의미한 감탄사나 단어만 반복
+    const meaninglessWords = ['ㅋ', 'ㅎ', 'ㅇ', '아', '어', '음', '으', '하'];
+    if (meaninglessWords.some(word => trimmedAnswer === word.repeat(trimmedAnswer.length / word.length))) {
+        return true;
+    }
+    
+    return false;
+}
 
+/**
+ * AI를 사용하여 HTP 검사 데이터의 유효성을 검증합니다
+ * @param {Object} testData - 검사 데이터 (drawings, answers)
+ * @returns {Promise<Object|null>} - AI 유효성 검증 결과
+ */
+async function validateWithAI(testData) {
+    if (!AppState.apiKey) return null;
+
+    const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+    
+    const grade = AppState.currentUser?.grade || '초등학생';
+    const studentName = AppState.currentUser?.name || '학생';
+
+    // 모든 질문-답변 쌍을 문자열로 정리
+    const allQuestionsAndAnswers = [];
+    
+    ['house', 'tree', 'person'].forEach(type => {
+        const typeAnswers = testData.answers[type] || {};
+        const typeName = type === 'house' ? '집' : type === 'tree' ? '나무' : '사람';
+        
+        allQuestionsAndAnswers.push(`=== ${typeName} 그림 관련 답변 ===`);
+        
+        Object.entries(typeAnswers).forEach(([index, answerData]) => {
+            const question = answerData.question || `질문 ${parseInt(index) + 1}`;
+            const answer = answerData.answer || answerData;
+            allQuestionsAndAnswers.push(`Q: ${question}`);
+            allQuestionsAndAnswers.push(`A: ${answer}`);
+            allQuestionsAndAnswers.push('');
+        });
+    });
+
+    const prompt = `당신은 아동심리검사 전문가입니다. ${grade}학년 ${studentName} 학생의 HTP(마음그림여행) 검사 데이터를 분석하여 유효성을 검증해주세요.
+
+검증할 데이터:
+${allQuestionsAndAnswers.join('\n')}
+
+검증 기준:
+1. 질문과 답변의 연관성 - 질문에 대한 답변이 적절한가?
+2. 참여 성의도 - 진솔하고 성의있게 답변했는가?
+3. 연령대 적합성 - ${grade}학년 수준에서 이해할 수 있는 답변인가?
+4. 의미 있는 내용 - 심리분석에 활용할 수 있을 정도의 정보가 있는가?
+5. 창의적 표현 고려 - 겉보기에 단순해도 의미가 있는 답변은 인정
+
+특별 고려사항:
+- 초등학생의 다양한 언어 표현 방식을 고려해주세요
+- "123", "abc" 같은 답변도 맥락상 의미가 있다면 유효로 인정
+- 짧은 답변이라도 질문과 연관성이 있다면 유효로 판단
+- 이모티콘, 감탄사도 감정 표현의 일부로 고려
+- 무의미한 키보드 타이핑이나 완전히 관련 없는 답변만 무효로 판정
+
+판정 결과를 다음 JSON 형식으로 제공해주세요:
+
+{
+  "isValid": true/false,
+  "validationType": "ai-based",
+  "overallScore": 1-10점 (참여도 종합 점수),
+  "issues": [
+    "구체적인 문제점들 (무효인 경우만)"
+  ],
+  "positiveAspects": [
+    "긍정적인 참여 모습들"
+  ],
+  "suggestions": [
+    "더 나은 답변을 위한 구체적 제안들"
+  ],
+  "summary": "전체적인 검사 참여도에 대한 한 줄 평가"
+}
 
 전체 답변의 70% 이상이 의미있고 성의있다면 유효로 판정해주세요.
 초등학생의 특성을 충분히 고려하여 관대하게 평가해주세요.`;
@@ -2483,6 +2775,45 @@ function customizeHtpCompleteScreen() {
 // 10.6. 실시간 AI 검증 시스템
 // ================================================================
 
+/**
+ * 그림 실시간 AI 검증 함수 (현재 사용 안함 - 답변만 검증)
+ * @param {string} type - 그림 타입 (house, tree, person)
+ * @param {string} imageData - 그림 데이터 (base64)
+ * @returns {Promise<Object>} - 검증 결과
+ */
+/* 그림 검증 비활성화 - 창의적 표현 존중
+async function validateDrawingWithAI(type, imageData) {
+    // AI API가 없는 경우 기본 통과
+    // 🆕 통일된 API 키 관리 함수 사용
+    const activeApiKey = await window.getActiveApiKey();
+    if (!activeApiKey || activeApiKey.trim() === '') {
+        console.log('AI API 없음 - 그림 검증 건너뜀');
+        return { isValid: true, validationType: 'no-api' };
+    }
+
+    try {
+        showLoading(t('htp.loading.checkingDrawing'));
+        
+        const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+        const base64ImageData = imageData.split(',')[1];
+        const gradeInfo = AppState.currentUser?.grade ? `${AppState.currentUser.grade}학년` : '초등학생';
+        const typeLabel = type === 'house' ? '집' : type === 'tree' ? '나무' : '사람';
+
+        const prompt = `당신은 아동심리검사 전문가입니다. ${gradeInfo}이 그린 ${typeLabel} 그림을 HTP(House-Tree-Person) 검사 관점에서 평가해주세요.
+
+평가 기준:
+1. 성의성 - 진정성 있게 그렸는가?
+2. 완성도 - ${typeLabel}의 기본 요소들이 포함되어 있는가?
+3. 분석 가능성 - 심리 분석에 활용할 수 있을 정도의 정보가 있는가?
+4. 연령 적합성 - ${gradeInfo} 수준에서 이해할 수 있는 그림인가?
+
+${typeLabel} 그림에 필요한 기본 요소:
+${type === 'house' ? 
+    '- 기본 구조 (벽, 문 또는 창문 중 하나 이상)\n- 거주 가능한 형태\n- 집임을 인식할 수 있는 모습' :
+    type === 'tree' ?
+    '- 기본 구조 (줄기, 가지 또는 잎 중 하나 이상)\n- 나무임을 인식할 수 있는 모습\n- 생명체로서의 특징' :
+    '- 기본 구조 (머리, 몸 중 하나 이상)\n- 사람임을 인식할 수 있는 모습\n- 인간의 기본적 특징'
+}
 
 특별 고려사항:
 - 초등학생의 다양한 표현 방식을 존중
@@ -2884,6 +3215,86 @@ ${qaText}
     }
 }
 
+/**
+ * 그림 검증 실패 시 메시지 표시 (현재 사용 안함 - 답변만 검증)
+ * @param {Object} validationResult - 검증 결과
+ */
+/* 그림 검증 모달 비활성화 - 창의적 표현 존중
+function displayDrawingValidationMessage(validationResult) {
+    const type = HtpState.currentDrawingType;
+    const typeLabel = type === 'house' ? '집' : type === 'tree' ? '나무' : '사람';
+    
+    const modal = document.createElement('div');
+    modal.className = 'htp-validation-modal';
+    modal.innerHTML = `
+        <div class="htp-validation-overlay">
+            <div class="htp-validation-content">
+                <div class="validation-header">
+                    <div class="validation-icon">🎨</div>
+                    <h3>${typeLabel} 그림을 더 멋지게 그려볼까요?</h3>
+                </div>
+                
+                <div class="validation-body">
+                    <div class="validation-score">
+                        <span class="score-label">현재 점수:</span>
+                        <span class="score-value">${validationResult.score || '?'}/10점</span>
+                    </div>
+                    
+                    <div class="validation-summary">
+                        <p>${validationResult.summary || 'AI가 그림을 더 자세히 그리면 좋겠다고 말해요!'}</p>
+                    </div>
+                    
+                    ${validationResult.positiveAspects?.length > 0 ? `
+                    <div class="validation-positive">
+                        <h4>👍 잘한 부분들:</h4>
+                        <ul>
+                            ${validationResult.positiveAspects.map(aspect => `<li>${aspect}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                    
+                    ${validationResult.issues?.length > 0 ? `
+                    <div class="validation-issues">
+                        <h4>💡 개선할 부분들:</h4>
+                        <ul>
+                            ${validationResult.issues.map(issue => `<li>${issue}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                    
+                    ${validationResult.suggestions?.length > 0 ? `
+                    <div class="validation-suggestions">
+                        <h4>✨ 더 멋진 ${typeLabel} 그림을 위한 제안:</h4>
+                        <ul>
+                            ${validationResult.suggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+                        </ul>
+                    </div>
+                    ` : ''}
+                </div>
+                
+                <div class="validation-actions">
+                    <button class="btn-retry">🔄 다시 그리기</button>
+                    <button class="btn-continue">➡️ 이대로 계속하기</button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.appendChild(modal);
+    
+    // 버튼 이벤트
+    modal.querySelector('.btn-retry').addEventListener('click', () => {
+        modal.remove();
+        clearCanvas(); // 캔버스 지우기
+    });
+    
+    modal.querySelector('.btn-continue').addEventListener('click', () => {
+        modal.remove();
+        // 검증 무시하고 다음 단계 진행
+        HtpState.drawings[type] = HtpState.canvas.toDataURL('image/png');
+        generateQuestions(type);
+    });
+}
 */
 
 /**
@@ -6521,6 +6932,103 @@ function setupHtpConfirmButton() {
 // 🆕 HTP 확인 처리 진행 중 플래그
 let htpConfirmInProgress = false;
 
+// 🆕 HTP 확인 버튼 처리 함수
+async function handleHtpConfirm() {
+    // 중복 실행 방지
+    if (htpConfirmInProgress) {
+        console.log('HTP 확인 처리가 이미 진행 중입니다.');
+        return;
+    }
+    
+    htpConfirmInProgress = true;
+    console.log('🚀 HTP 확인 처리 시작');
+    console.log('📍 현재 URL:', window.location.href);
+    console.log('📍 현재 HtpState.currentStep:', HtpState.currentStep);
+    
+    try {
+        // 🆕 URL에 testId가 있으면 무조건 기록보기로 처리 (최우선 체크)
+        const urlParams = new URLSearchParams(window.location.search);
+        const testIdFromUrl = urlParams.get('testId');
+        
+        console.log('🔍 URL 파라미터 분석:', {
+            search: window.location.search,
+            testId: testIdFromUrl,
+            allParams: Object.fromEntries(urlParams.entries())
+        });
+        
+        if (testIdFromUrl && testIdFromUrl.trim() !== '') {
+            console.log('✅ URL testId 확인됨 - 기록보기 모드로 즉시 처리:', testIdFromUrl);
+            
+            // 성찰일기 변경사항 간단히 확인
+            let hasChanges = false;
+            try {
+                const surprisedField = document.getElementById('htp-reflection-surprised');
+                const discoveryField = document.getElementById('htp-reflection-discovery');
+                const strengthsField = document.getElementById('htp-reflection-strengths');
+                
+                console.log('📝 성찰일기 필드 확인:', {
+                    surprisedExists: !!surprisedField,
+                    discoveryExists: !!discoveryField,
+                    strengthsExists: !!strengthsField,
+                    surprisedOriginal: surprisedField?.dataset.original,
+                    discoveryOriginal: discoveryField?.dataset.original,
+                    strengthsOriginal: strengthsField?.dataset.original
+                });
+                
+                if (surprisedField && discoveryField && strengthsField &&
+                    surprisedField.dataset.original !== undefined &&
+                    discoveryField.dataset.original !== undefined &&
+                    strengthsField.dataset.original !== undefined) {
+                    hasChanges = checkHtpReflectionChanges();
+                } else {
+                    hasChanges = false; // 원본 데이터 없으면 변경사항 없음
+                }
+            } catch (error) {
+                console.error('성찰일기 변경사항 확인 오류:', error);
+                hasChanges = false;
+            }
+            
+            console.log('📝 성찰일기 변경사항 최종 결과:', hasChanges);
+            await handleViewingHistory(hasChanges);
+            return;
+        }
+        
+        console.log('❌ URL에 testId가 없음 - 다른 상황 판단 진행');
+        
+        // URL에 testId가 없는 경우에만 상황 판단
+        const currentSituation = determineCurrentHtpSituation();
+        console.log('📊 현재 HTP 상황:', currentSituation);
+        
+        // 상황에 따른 처리
+        switch (currentSituation.type) {
+            case 'after_test_completion':
+                console.log('🎯 검사 완료 직후 처리 실행');
+                await handleAfterTestCompletion();
+                break;
+            case 'viewing_history':
+                console.log('📖 기록보기 처리 실행');
+                await handleViewingHistory(currentSituation.hasReflectionChanges);
+                break;
+            case 'during_test':
+                console.log('🚧 검사 진행 중 처리 실행');
+                await handleDuringTest();
+                break;
+            default:
+                console.log('❓ 알 수 없는 상황, 기본 처리');
+                goBackFromHtp();
+        }
+        
+    } catch (error) {
+        console.error('❌ HTP 확인 처리 오류:', error);
+        alert('오류가 발생했습니다. 다시 시도해주세요.');
+    } finally {
+        // 처리 완료 후 플래그 해제
+        setTimeout(() => {
+            htpConfirmInProgress = false;
+            console.log('✅ HTP 확인 처리 완료 - 플래그 해제');
+        }, 1000);
+    }
+}
 
 /**
  * 🆕 간단한 HTP 상황 판단 함수 (3가지 경우의 수)
@@ -6639,7 +7147,67 @@ function checkHtpReflectionSaved() {
     return false; // 새로 작성해야 하는 상태
 }
 
+/**
+ * 성찰일기 내용이 있는지 확인합니다
+ * @returns {boolean}
+ */
+function checkHtpReflectionContent() {
+    const surprised = document.getElementById('htp-reflection-surprised')?.value.trim() || '';
+    const discovery = document.getElementById('htp-reflection-discovery')?.value.trim() || '';
+    const strengths = document.getElementById('htp-reflection-strengths')?.value.trim() || '';
+    
+    return surprised.length > 0 || discovery.length > 0 || strengths.length > 0;
+}
 
+/**
+ * 성찰일기가 수정되었는지 확인합니다
+ * @returns {boolean}
+ */
+function checkHtpReflectionChanges() {
+    // 성찰일기 필드들이 존재하는지 확인
+    const surprisedField = document.getElementById('htp-reflection-surprised');
+    const discoveryField = document.getElementById('htp-reflection-discovery');
+    const strengthsField = document.getElementById('htp-reflection-strengths');
+    
+    if (!surprisedField || !discoveryField || !strengthsField) {
+        // 성찰일기 필드가 없으면 변경 사항 없음으로 간주
+        return false;
+    }
+    
+    // 현재 입력된 내용
+    const currentSurprised = surprisedField.value.trim() || '';
+    const currentDiscovery = discoveryField.value.trim() || '';
+    const currentStrengths = strengthsField.value.trim() || '';
+    
+    // 원본 데이터 확인 (data 속성으로 저장됨)
+    const originalSurprised = surprisedField.dataset.original;
+    const originalDiscovery = discoveryField.dataset.original;
+    const originalStrengths = strengthsField.dataset.original;
+    
+    // 🆕 원본 데이터가 설정되지 않은 경우 (아직 로드되지 않았거나 새로운 검사)
+    // 변경 사항이 없는 것으로 간주
+    if (originalSurprised === undefined || originalDiscovery === undefined || originalStrengths === undefined) {
+        console.log('HTP 성찰일기 원본 데이터가 설정되지 않음 - 변경 사항 없음으로 간주');
+        return false;
+    }
+    
+    // 원본과 현재 내용 비교
+    const hasChanges = currentSurprised !== originalSurprised || 
+                      currentDiscovery !== originalDiscovery || 
+                      currentStrengths !== originalStrengths;
+    
+    console.log('HTP 성찰일기 변경 사항 확인:', {
+        hasChanges,
+        currentSurprised,
+        originalSurprised,
+        currentDiscovery,
+        originalDiscovery,
+        currentStrengths,
+        originalStrengths
+    });
+    
+    return hasChanges;
+}
 
 /**
  * 검사 완료 직후 상황 처리
@@ -6763,6 +7331,57 @@ async function handleAfterTestCompletion() {
     }
 }
 
+/**
+ * 기록 보기 상황 처리
+ * @param {boolean} hasChanges - 성찰일기 수정 여부
+ */
+async function handleViewingHistory(hasChanges) {
+    console.log('📖 HTP 기록보기 상황 처리:', { hasChanges });
+    
+    // 🆕 추가 안전장치: 성찰일기 필드가 없거나 원본 데이터가 로드되지 않은 경우 바로 이동
+    const surprisedField = document.getElementById('htp-reflection-surprised');
+    const discoveryField = document.getElementById('htp-reflection-discovery');
+    const strengthsField = document.getElementById('htp-reflection-strengths');
+    
+    if (!surprisedField || !discoveryField || !strengthsField) {
+        console.log('성찰일기 필드가 없음 - 바로 대시보드로 이동');
+        goBackFromHtp();
+        return;
+    }
+    
+    if (surprisedField.dataset.original === undefined || 
+        discoveryField.dataset.original === undefined || 
+        strengthsField.dataset.original === undefined) {
+        console.log('성찰일기 원본 데이터가 로드되지 않음 - 바로 대시보드로 이동');
+        goBackFromHtp();
+        return;
+    }
+    
+    if (hasChanges) {
+        // 🔥 성찰일기 수정 시 저장 확인 메시지 표시
+        const result = await window.showConfirm(t('htp.reflection.modified'));
+        
+        if (result) {
+            try {
+                console.log('성찰일기 수정 내용 저장 후 대시보드로 돌아가기');
+                await saveHtpReflection();
+                goBackFromHtp();
+            } catch (error) {
+                console.error('성찰일기 저장 오류:', error);
+                const forceReturn = await window.showConfirm(t('htp.reflection.saveError', '성찰일기 저장 중 오류가 발생했어요.\n그래도 대시보드로 돌아가시겠어요?'));
+                if (forceReturn) {
+                    goBackFromHtp();
+                }
+            }
+        } else {
+            console.log('성찰일기 계속 수정');
+        }
+    } else {
+        // 🔥 수정 내용 없으면 바로 대시보드로 이동 (메시지 없음)
+        console.log('🏠 기록 확인 완료 - 수정 내용 없어 바로 대시보드로 돌아가기');
+        goBackFromHtp();
+    }
+}
 
 /**
  * 검사 진행 중 상황 처리
