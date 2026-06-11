@@ -19,7 +19,11 @@
 ## 검증 명령
 
 ```bash
+node tools/check-syntax.mjs   # ★코드 제거/수정 후 필수: 브라우저(sloppy) 문법 검사
 npx vitest run     # 단위 테스트 통과 확인
-npm run build      # 빌드 에러 없음 확인
+npm run build      # 빌드 에러 없음 (단, 클래식 <script> JS는 Vite가 파싱 안 함 → 문법검사는 위 도구로)
 npm run dev        # http://localhost:5173 로 눈 확인
 ```
+
+> ⚠️ `npm run build` 통과가 "문법 정상"을 보장하지 않는다. 이 앱 JS는 클래식 `<script src>`(비모듈)이라
+> Vite가 빌드 시 파싱하지 않는다. 코드 삭제·수정 뒤에는 반드시 `node tools/check-syntax.mjs`로 확인할 것.

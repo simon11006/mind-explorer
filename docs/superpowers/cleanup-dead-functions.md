@@ -1,6 +1,16 @@
 # 죽은 함수 제거 작업 대장 (Dead Function Removal Ledger)
 
-> ROADMAP §5 페이즈 1-3. **상태: ✅ 1차 완료 (2026-06-11) — 연쇄 고정점 도달.**
+> ROADMAP §5 페이즈 1-3.
+
+> ⚠️ **2026-06-11 사고 & 수습 (중요):** 자동 제거 도구가 `/* ... */` **주석 블록 안의 `function`까지** 잘라
+> 주석 균형을 깨, `htp-module.js`·`teacher/t-relationship.js`·`student-dashboard.js` 3개가 **브라우저 문법 오류**
+> 발생(로그인 화면에 Vite 파싱 에러 오버레이). 원인 미검출 이유: `npm run build`는 클래식 `<script>` JS를 파싱하지 않음.
+> **수습:** 3개 파일을 baseline(962c825)로 복원(이들의 죽은코드 정리는 되돌려짐), student-dashboard는 formatDate만 재제거.
+> 검증: `tools/check-syntax.mjs`(sloppy) 전체 통과 + dangling 참조 0 + dev 로드 정상.
+> **교훈:** ①제거 후 `node tools/check-syntax.mjs` 필수 ②주석 블록 안 함수는 자동 제거 금지.
+> **남은 일:** 위 3개 파일의 죽은코드 정리를 *주석블록 회피 + 문법검사*로 다시 수행(아직 미완).
+
+> **상태: 다른 ~13개 파일의 1~3라운드 정리는 유지(문법검사 통과·dangling 0). 3개 파일은 복원됨.**
 
 ## 발견 방법 (재현 가능 — 다음 라운드/다음 세션에서 그대로)
 모든 추적 `*.js`/`*.html`(node_modules·dist·tests·tools·config 제외)에서 식별자 토큰을 한 번에 세어,

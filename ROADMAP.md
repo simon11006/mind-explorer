@@ -56,10 +56,16 @@
 ### 안전 청소 루프 (제거 후보 1개마다 반드시 이대로)
 
 1. **죽었음을 증명:** 후보(파일/함수/블록)의 모든 참조를 grep으로 확인. 문자열 호출까지 본다 — 예: 함수명 그대로, `onclick="이름("`, `window['이름']`, 템플릿 리터럴 안, 동적 경로. **참조 0이어야 제거.** 조금이라도 의심되면 **건너뛴다(남겨둔다).**
-2. **제거**(작게, 한 항목씩).
-3. **검증:** `npm run build` + `npx vitest run` + 해당 화면 스모크([SMOKE-CHECKLIST](docs/superpowers/SMOKE-CHECKLIST.md)). 가능하면 dev 서버로 눈 확인.
-4. **커밋**(작게). PROGRESS.md에 한 줄 기록.
-5. 이상하면 즉시 `git revert`.
+2. **⚠️ 주석 블록(`/* ... */`) 안에 있는 함수는 절대 자동 제거하지 말 것.** (2026-06-11 사고: 자동 제거 도구가
+   주석 안 `function`까지 잘라 `/* */` 균형을 깨뜨려 htp/t-relationship/student-dashboard가 문법 깨짐 →
+   로그인 화면에 Vite 파싱 에러. 3파일 baseline 복원으로 수습.) 제거 전 그 함수가 주석 안인지 확인.
+3. **제거**(작게, 한 항목씩).
+4. **검증(순서 중요):**
+   - `node tools/check-syntax.mjs` ← **반드시.** 브라우저와 동일한 sloppy 문법 검사.
+     **`npm run build`만으로는 부족하다 — Vite는 클래식 `<script src>`(비모듈) JS를 파싱하지 않아 문법오류를 못 잡는다.**
+   - `npx vitest run` + (가능하면) dev 서버에서 실제 로드 확인(프리뷰 콘솔 0)/스모크.
+5. **커밋**(작게). PROGRESS.md에 한 줄 기록.
+6. 이상하면 즉시 `git revert`.
 
 > 주의: 이 앱은 전역 함수·동적 디스패치(innerHTML의 onclick, `window[...]`)가 많아 "안 쓰는 것처럼 보이는" 코드가 실제로 쓰일 수 있다. **증명 없이는 지우지 않는다.**
 
@@ -105,7 +111,8 @@
 npm install            # 의존성 (최초 1회)
 npm run dev            # 개발 서버 (http://localhost:5173)
 npx vitest run         # 단위 테스트
-npm run build          # 프로덕션 빌드 검증
+node tools/check-syntax.mjs   # ★문법 검사(브라우저 sloppy 동등). 코드 제거/수정 후 필수
+npm run build          # 프로덕션 빌드 검증(주의: 클래식 <script> 비모듈 JS는 파싱 안 함!)
 git log --oneline -15  # 최근 커밋
 ```
 
