@@ -3936,10 +3936,6 @@ function generateEmotionBars(emotionData, studentGrade = 4) {
 }
 
 
-function getStudentEmoji(studentNumber) {
-    const emojis = ['👦', '👧', '🧒', '👶', '🙋‍♂️', '🙋‍♀️', '👨‍🎓', '👩‍🎓'];
-    return emojis[parseInt(studentNumber) % emojis.length];
-}
 
 function getStudentEmojiForAnalysis(studentNumber) {
     const emojis = ['👦', '👧', '🧒', '👶', '🙋‍♂️', '🙋‍♀️', '👨‍🎓', '👩‍🎓'];

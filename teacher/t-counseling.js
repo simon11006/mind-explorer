@@ -1746,26 +1746,6 @@ function getUrgencyText(urgency) {
 }
 
 
-function getEmotionIcon(emotion) {
-    const icons = {
-        // 기존 9개 감정
-        '행복해': '😊',
-        '편안해': '😌',
-        '기대돼': '😃',
-        '지루해': '😑',
-        '궁금해': '🤔',
-        '피곤해': '😴',
-        '슬퍼': '😢',
-        '화가 나': '😠',
-        '걱정돼': '😰',
-        
-        // 새로운 3개 감정 (5-6학년용)
-        '뿌듯해': '😎',
-        '고민돼': '🤷‍♀️',
-        '외로워': '😔'
-    };
-    return icons[emotion] || '😐';
-}
 
 // 학생 아바타 캐시
 const studentAvatarCache = new Map();
@@ -1828,21 +1808,6 @@ async function updateStudentAvatarCache() {
 }
 
 
-/**
- * 아바타 아이콘 매핑
- */
-function getAvatarIcon(avatarType) {
-    const avatarMap = {
-        'boy': '👦',
-        'girl': '👧', 
-        'child': '🧒',
-        'baby': '👶',
-        'student-boy': '👨‍🎓',
-        'student-girl': '👩‍🎓',
-        'default': '🧒'
-    };
-    return avatarMap[avatarType] || avatarMap['default'];
-}
 
 /**
  * 테마 색상 매핑
@@ -2397,13 +2362,6 @@ function filterRecords(filterType) {
     `;
 }
 
-/**
- * 학생 이모지 아바타 (누락된 함수)
- */
-function getStudentEmoji(studentNumber) {
-    const emojis = ['👦', '👧', '🧒', '👶', '🙋‍♂️', '🙋‍♀️', '👨‍🎓', '👩‍🎓'];
-    return emojis[parseInt(studentNumber) % emojis.length];
-}
 
 /**
  * 실제 신청 날짜 포맷 (누락된 함수)
@@ -3099,27 +3057,6 @@ function getTimeAgo(dateString) {
     return '방금 전';
 }
 
-/**
- * 시간 옵션 생성 (5분 단위, 08:30~17:00) - 수정된 버전
- */
-function getTimeOptions() {
-    const options = [];
-
-    // 08:30부터 17:00까지, 5분 단위
-    for (let hour = 8; hour <= 17; hour++) {
-        // 시작 분 설정 (8시는 30분부터, 나머지는 0분부터)
-        let startMinute = (hour === 8) ? 30 : 0;
-        // 끝 분 설정 (17시는 0분까지, 나머지는 55분까지)
-        let endMinute = (hour === 17) ? 0 : 55;
-
-        for (let minute = startMinute; minute <= endMinute; minute += 5) {
-            const timeStr = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-            options.push(`<option value="${timeStr}">${timeStr}</option>`);
-        }
-    }
-
-    return options.join('');
-}
 
 /**
  * 새 상담 예약 폼 표시 래퍼 함수 (비동기 처리)

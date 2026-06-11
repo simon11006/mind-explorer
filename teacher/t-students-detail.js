@@ -3655,39 +3655,6 @@ async function viewHTPResult(testId) {
     }
 }
 
-/**
- * 아바타 아이콘 가져오기
- */
-function getAvatarIcon(avatar) {
-    const avatarIcons = {
-        // 기존 캐릭터
-        'explorer': '🧭',
-        'scientist': '🔬',
-        'artist': '🎨',
-        'astronaut': '🚀',
-        
-        // 직업 캐릭터
-        'doctor': '👩‍⚕️',
-        'chef': '👨‍🍳',
-        'teacher': '👨‍🏫',
-        'police': '👮‍♂️',
-        
-        // 취미 캐릭터
-        'musician': '🎵',
-        'athlete': '🏃‍♂️',
-        'bear': '🐻',
-        'gamer': '🎮',
-        
-        // 판타지 캐릭터
-        'wizard': '🧙‍♂️',
-        'ninja': '🥷',
-        
-        // 동물 캐릭터
-        'cat': '🐱',
-        'dog': '🐶'
-    };
-    return avatarIcons[avatar] || '👤';
-}
 
 /**
  * 상태 아이콘 가져오기

@@ -9785,18 +9785,6 @@ function blockDetailedAnalysisSections() {
 
 // AI 분석 결과 캐시 (이미 위에서 정의됨 - 중복 제거)
 
-// 데이터 해시 생성 함수
-function generateDataHash() {
-    if (!TeacherRelationship.sociogramData) return null;
-    
-    const data = {
-        nodes: TeacherRelationship.sociogramData.nodes?.length || 0,
-        links: TeacherRelationship.sociogramData.links?.length || 0,
-        timestamp: Date.now()
-    };
-    
-    return JSON.stringify(data);
-}
 
 // 캐시 무효화 함수 (기존 호환성 유지)
 function invalidateAICache() {

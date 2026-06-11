@@ -3182,22 +3182,6 @@ async function getBatchStudentTests(students) {
     }
 }
 
-/**
- * 감정 카테고리 분류 함수 - 추가
- */
-function getEmotionCategory(emotion) {
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
-    
-    if (positiveEmotions.includes(emotion)) {
-        return 'positive';
-    } else if (negativeEmotions.includes(emotion)) {
-        return 'negative';
-    } else {
-        return 'neutral';
-    }
-}
 
 /**
  * 백그라운드에서 학생 통계 업데이트

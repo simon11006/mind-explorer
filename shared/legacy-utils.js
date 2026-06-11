@@ -104,3 +104,130 @@ function formatTestDate(dateString) {
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}.${month}.${day}`;
 }
+
+// getEmotionIcon — 승자 출처: teacher/t-counseling.js
+function getEmotionIcon(emotion) {
+    const icons = {
+        // 기존 9개 감정
+        '행복해': '😊',
+        '편안해': '😌',
+        '기대돼': '😃',
+        '지루해': '😑',
+        '궁금해': '🤔',
+        '피곤해': '😴',
+        '슬퍼': '😢',
+        '화가 나': '😠',
+        '걱정돼': '😰',
+        
+        // 새로운 3개 감정 (5-6학년용)
+        '뿌듯해': '😎',
+        '고민돼': '🤷‍♀️',
+        '외로워': '😔'
+    };
+    return icons[emotion] || '😐';
+}
+
+// getEmotionColor — 승자 출처: teacher/t-main.js
+function getEmotionColor(emotion) {
+    const colors = {
+        // 기존 9개 감정 색상
+        '행복해': '#FFD700',      // 노란색 (학생용과 동일)
+        '편안해': '#90EE90',      // 연한 초록색 (학생용과 동일)
+        '기대돼': '#FF69B4',      // 분홍색 (학생용과 동일)
+        '지루해': '#808080',      // 회색 (학생용과 동일)
+        '궁금해': '#9370DB',      // 보라색 (학생용과 동일)
+        '피곤해': '#FFA07A',      // 연한 주황색 (학생용과 동일)
+        '슬퍼': '#4682B4',        // 파란색 (학생용과 동일)
+        '화가 나': '#DC143C',     // 빨간색 (학생용과 동일)
+        '걱정돼': '#708090',      // 청회색 (학생용과 동일)
+        
+        // 새로운 3개 감정 색상 (5-6학년용)
+        '뿌듯해': '#FF8C00',      // 진한 주황색 (성취감)
+        '고민돼': '#DDA0DD',      // 연한 보라색 (고민)
+        '외로워': '#B0C4DE'       // 연한 파란색 (외로움)
+    };
+    return colors[emotion] || '#808080';
+}
+
+// getEmotionCategory — 승자 출처: teacher/t-students-main.js
+function getEmotionCategory(emotion) {
+    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
+    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
+    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
+    
+    if (positiveEmotions.includes(emotion)) {
+        return 'positive';
+    } else if (negativeEmotions.includes(emotion)) {
+        return 'negative';
+    } else {
+        return 'neutral';
+    }
+}
+
+// getStudentEmoji — 승자 출처: teacher/t-counseling.js
+function getStudentEmoji(studentNumber) {
+    const emojis = ['👦', '👧', '🧒', '👶', '🙋‍♂️', '🙋‍♀️', '👨‍🎓', '👩‍🎓'];
+    return emojis[parseInt(studentNumber) % emojis.length];
+}
+
+// getAvatarIcon — 승자 출처: teacher/t-counseling.js
+function getAvatarIcon(avatarType) {
+    const avatarMap = {
+        'boy': '👦',
+        'girl': '👧', 
+        'child': '🧒',
+        'baby': '👶',
+        'student-boy': '👨‍🎓',
+        'student-girl': '👩‍🎓',
+        'default': '🧒'
+    };
+    return avatarMap[avatarType] || avatarMap['default'];
+}
+
+// getTimeOptions — 승자 출처: teacher/t-counseling.js
+function getTimeOptions() {
+    const options = [];
+
+    // 08:30부터 17:00까지, 5분 단위
+    for (let hour = 8; hour <= 17; hour++) {
+        // 시작 분 설정 (8시는 30분부터, 나머지는 0분부터)
+        let startMinute = (hour === 8) ? 30 : 0;
+        // 끝 분 설정 (17시는 0분까지, 나머지는 55분까지)
+        let endMinute = (hour === 17) ? 0 : 55;
+
+        for (let minute = startMinute; minute <= endMinute; minute += 5) {
+            const timeStr = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+            options.push(`<option value="${timeStr}">${timeStr}</option>`);
+        }
+    }
+
+    return options.join('');
+}
+
+// generateDataHash — 승자 출처: teacher/t-relationship.js
+function generateDataHash() {
+    if (!TeacherRelationship.sociogramData) return null;
+    
+    const data = {
+        nodes: TeacherRelationship.sociogramData.nodes?.length || 0,
+        links: TeacherRelationship.sociogramData.links?.length || 0,
+        timestamp: Date.now()
+    };
+    
+    return JSON.stringify(data);
+}
+
+// formatAIAnalysisText — 승자 출처: teacher/t-today.js
+function formatAIAnalysisText(text) {
+    // 텍스트를 문단으로 분리
+    const paragraphs = text.split('\n').filter(p => p.trim().length > 0);
+    
+    return paragraphs.map(paragraph => {
+        // 굵은 텍스트나 특수 형식 처리
+        const formattedParagraph = paragraph
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // **텍스트** -> <strong>텍스트</strong>
+            .replace(/\*(.*?)\*/g, '<em>$1</em>');  // *텍스트* -> <em>텍스트</em>
+        
+        return `<p class="analysis-paragraph">${formattedParagraph}</p>`;
+    }).join('');
+}

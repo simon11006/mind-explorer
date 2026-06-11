@@ -1261,26 +1261,6 @@ function viewStudentProfile(studentNumber) {
 // 캐시 유틸리티 함수들
 // =======================
 
-/**
- * 감정 데이터의 해시 생성 (캐시 키용) - UTF-8 안전한 방식
- */
-function generateDataHash(emotions) {
-    if (!emotions || emotions.length === 0) return 'empty';
-    
-    // 감정 데이터의 핵심 정보로 해시 생성
-    const hashData = emotions.map(e => `${e.emotion}_${e.intensity}_${e.date}`).sort().join('|');
-    
-    // btoa 대신 간단한 해시 생성 (한글 안전)
-    let hash = 0;
-    for (let i = 0; i < hashData.length; i++) {
-        const char = hashData.charCodeAt(i);
-        hash = ((hash << 5) - hash) + char;
-        hash = hash & hash; // 32비트 정수로 변환
-    }
-    
-    // 양수로 변환하고 16진수 문자열로 반환
-    return Math.abs(hash).toString(16).substring(0, 16);
-}
 
 // =======================
 // AI 추천 관련 함수들
@@ -2459,22 +2439,6 @@ function displayAIEmotionAnalysis(aiAnalysisText) {
     `;
 }
 
-/**
- * AI 분석 텍스트 포맷팅
- */
-function formatAIAnalysisText(text) {
-    // 텍스트를 문단으로 분리
-    const paragraphs = text.split('\n').filter(p => p.trim().length > 0);
-    
-    return paragraphs.map(paragraph => {
-        // 굵은 텍스트나 특수 형식 처리
-        const formattedParagraph = paragraph
-            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')  // **텍스트** -> <strong>텍스트</strong>
-            .replace(/\*(.*?)\*/g, '<em>$1</em>');  // *텍스트* -> <em>텍스트</em>
-        
-        return `<p class="analysis-paragraph">${formattedParagraph}</p>`;
-    }).join('');
-}
 
 /**
  * 폴백 감정상태 분석 표시 (AI 실패 시)
@@ -2937,20 +2901,6 @@ function showScheduleModal(request) {
     showModal('상담 일정 등록', modalContent, 'medium');
 }
 
-/**
- * 시간 옵션 생성
- */
-function getTimeOptions(selectedTime = null) {
-    const times = [
-        '08:30', '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
-        '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', '16:00'
-    ];
-    
-    return times.map(time => {
-        const isSelected = selectedTime && time === selectedTime ? 'selected' : '';
-        return `<option value="${time}" ${isSelected}>${time}</option>`;
-    }).join('');
-}
 
 /**
  * 상담 예약 제출
@@ -3590,29 +3540,6 @@ function getEmergencyAnalysis(session) {
     };
 }
 
-/**
- * 감정 카테고리 가져오기
- */
-function getEmotionCategory(emotion) {
-    const categories = {
-        '행복해': 'positive',
-        '기뻐': 'positive',
-        '즐거워': 'positive',
-        '뿌듯해': 'positive',
-        '사랑해': 'positive',
-        '고마워': 'positive',
-        '슬퍼': 'negative',
-        '화나': 'negative',
-        '짜증나': 'negative',
-        '무서워': 'negative',
-        '걱정돼': 'negative',
-        '외로워': 'negative',
-        '부끄러워': 'neutral',
-        '놀라워': 'neutral',
-        '궁금해': 'neutral'
-    };
-    return categories[emotion] || 'neutral';
-}
 
 /**
  * AI 상담 세션 상세보기
@@ -3907,42 +3834,7 @@ ${conversation}
     }
 }
 
-/**
- * 학생 이모지 가져오기
- */
-function getStudentEmoji(studentNumber) {
-    const emojis = ['👦', '👧', '🧑', '👶', '🧒', '👩', '👨', '🙂', '😊', '🤗'];
-    return emojis[studentNumber % emojis.length];
-}
 
-/**
- * 감정 아이콘 가져오기
- */
-function getEmotionIcon(emotion) {
-    const emotionIcons = {
-        // 기존 감정 상태
-        '매우 좋음': '😊',
-        '좋음': '🙂',
-        '보통': '😐',
-        '나쁨': '😞',
-        '매우 나쁨': '😢',
-        // 새로운 감정들
-        '행복해': '😊',
-        '편안해': '😌',
-        '기대돼': '😃',
-        '지루해': '😑',
-        '궁금해': '🤔',
-        '피곤해': '😴',
-        '슬퍼': '😢',
-        '화가 나': '😠',
-        '걱정돼': '😰',
-        '뿌듯해': '😎',
-        '고민돼': '🤷‍♀️',
-        '외로워': '😔'
-    };
-    
-    return emotionIcons[emotion] || '😐';
-}
 
 /**
  * 긴급 상황 정보 표시

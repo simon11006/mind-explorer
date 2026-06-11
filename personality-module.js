@@ -2092,38 +2092,6 @@ function removeAllEmojis(text) {
         .trim();
 }
 
-/**
- * AI 분석 결과 텍스트 형식화 - 이모지와 기호 제거
- */
-function formatAIAnalysisText(text) {
-    if (!text) return '';
-    
-    // 먼저 이모지 제거
-    let formattedText = removeAllEmojis(text);
-    
-    // 🆕 HTML 태그들도 제거하여 순수 텍스트로 만들기
-    formattedText = formattedText
-        // HTML 태그 제거 (특히 li, ul, ol 태그)
-        .replace(/<\/?[^>]+(>|$)/g, '')
-        // 🎨 특정 주제별로 이모지 추가
-        .replace(/(친구와 대화하기|친구와의 대화|대화하기|소통하기):/g, '💬 <strong>$1:</strong>')
-        .replace(/(싸웠을 때 화해하기|화해하기|갈등 해결|화해 방법):/g, '🤝 <strong>$1:</strong>')
-        .replace(/(더 친해지는 방법|친해지기|친밀감 형성|관계 발전):/g, '✨ <strong>$1:</strong>')
-        // 일반 제목 부분을 굵게 처리 (이모지가 없는 경우)
-        .replace(/([가-힣a-zA-Z0-9\s]+):/g, '<strong>$1:</strong>')
-        // 콜론 뒤에 줄바꿈 추가
-        .replace(/<\/strong>(?!\s*<br>)/g, '</strong><br>')
-        // 일반 줄바꿈을 HTML 줄바꿈으로 변환
-        .replace(/\n/g, '<br>')
-        // 연속된 <br> 태그 정리
-        .replace(/<br>\s*<br>/g, '<br>')
-        // 빈 줄 제거
-        .replace(/^\s*<br>\s*/g, '')
-        .replace(/\s*<br>\s*$/g, '');
-    
-    // 🆕 결과를 div로 감싸되 클래스 추가하여 CSS에서 확실히 제어
-    return `<div class="clean-text-content">${formattedText}</div>`;
-}
 
 /**
  * 활동 내용을 학생이 읽기 쉬운 구조화된 형태로 포맷팅

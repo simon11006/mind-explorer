@@ -6280,47 +6280,7 @@ window.refreshProfileDataIfNeeded = refreshProfileDataIfNeeded;
 
 
 
-function getEmotionIcon(emotion) {
-    const icons = {
-        // 기존 9개 감정
-        '행복해': '😊',
-        '편안해': '😌',
-        '기대돼': '😃',
-        '지루해': '😑',
-        '궁금해': '🤔',
-        '피곤해': '😴',
-        '슬퍼': '😢',
-        '화가 나': '😠',
-        '걱정돼': '😰',
-        
-        // 새로운 3개 감정 (5-6학년용)
-        '뿌듯해': '😎',
-        '고민돼': '🤷‍♀️',
-        '외로워': '😔'
-    };
-    return icons[emotion] || '😐';
-}
 
-function getEmotionColor(emotion) {
-    const colors = {
-        // 기존 9개 감정 색상
-        '행복해': '#FFD700',      // 노란색 (emotion-module.js와 동일)
-        '편안해': '#90EE90',      // 연한 초록색
-        '기대돼': '#FF69B4',      // 분홍색
-        '지루해': '#808080',      // 회색
-        '궁금해': '#9370DB',      // 보라색
-        '피곤해': '#FFA07A',      // 연한 주황색
-        '슬퍼': '#4682B4',        // 파란색
-        '화가 나': '#DC143C',     // 빨간색
-        '걱정돼': '#708090',      // 청회색
-        
-        // 새로운 3개 감정 색상 (5-6학년용)
-        '뿌듯해': '#FF8C00',      // 진한 주황색 (성취감)
-        '고민돼': '#DDA0DD',      // 연한 보라색 (고민)
-        '외로워': '#B0C4DE'       // 연한 파란색 (외로움)
-    };
-    return colors[emotion] || '#999';
-}
 
 function getTranslatedEmotion(emotion) {
     // 1. 현재 언어가 한국어인 경우 원본 반환

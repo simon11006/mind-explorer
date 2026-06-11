@@ -3711,27 +3711,7 @@ function getDefaultFeedback(emotion, intensity) {
     }
 }
 
-// 감정 분류 함수 (긍정/부정/중립) - 12개 감정 포함
-function getEmotionCategory(emotionName) {
-    // 긍정 감정: 첫 번째 행 (행복해, 편안해, 기대돼, 뿌듯해)
-    if (['행복해', '편안해', '기대돼', '뿌듯해'].includes(emotionName)) {
-        return 'positive';
-    } 
-    // 부정 감정: 세 번째 행 (슬퍼, 화가 나, 걱정돼, 외로워)
-    else if (['슬퍼', '화가 나', '걱정돼', '외로워'].includes(emotionName)) {
-        return 'negative';
-    } 
-    // 중립 감정: 두 번째 행 (지루해, 궁금해, 피곤해, 고민돼)
-    else {
-        return 'neutral';
-    }
-}
 
-// 감정 아이콘 가져오기 (app.js에서 가져온 함수, 직접 가지고 있는 것이 좋음)
-function getEmotionIcon(emotionName) {
-    const emotion = emotions.find(e => e.name === emotionName);
-    return emotion ? emotion.icon : '😐';
-}
 
 // AI 챗봇 관련 변수
 let currentChatSession = null;
