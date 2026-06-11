@@ -4273,22 +4273,6 @@ async function getRelationshipTestData(testId) {
 
 
 
-/**
- * 학생용 교우관계 보고서 모달 닫기
- */
-function closeStudentRelationshipReportModal(event) {
-    if (event && event.target !== event.currentTarget) {
-        return;
-    }
-    
-    const modal = document.getElementById('student-relationship-report-modal');
-    if (modal) {
-        modal.classList.remove('show');
-        setTimeout(() => {
-            modal.remove();
-        }, 300);
-    }
-}
 
 
 /**
