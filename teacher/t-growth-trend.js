@@ -272,6 +272,25 @@ function gtRenderCurrentSubTab() {
 // =================================================================
 // 데이터 로딩 레이어
 // =================================================================
+// 검사 id → fetcher / state 필드 매핑 (검사 레지스트리 window.MaumData.testCollections 순회용).
+// 기존 gtFetch*를 그대로 호출하므로 동작 불변. 새 검사를 집계에 포함하려면 여기에 두 항목만 추가.
+const gtFetchersByTestId = {
+    emotion:      (p) => gtFetchEmotions(p.school, p.startDate, p.endDate),
+    sct:          (p) => gtFetchSCTTests(p.school, p.startDate, p.endDate),
+    htp:          (p) => gtFetchHTPTests(p.school, p.startDate, p.endDate),
+    worry:        (p) => gtFetchWorries(p.school, p.startDate, p.endDate),
+    personality:  (p) => gtFetchPersonalityTests(p.school),
+    relationship: (p) => gtFetchRelationships(p.school, p.startMonth, p.endMonth),
+};
+const gtStateKeyByTestId = {
+    emotion: 'emotionData',
+    sct: 'sctTests',
+    htp: 'htpTests',
+    worry: 'worryData',
+    personality: 'personalityTests',
+    relationship: 'relationshipData',
+};
+
 async function gtLoadAllData() {
     const state = window.GrowthTrendModule.state;
     if (state.dataLoaded && state.isLoading === false) return;
@@ -288,26 +307,28 @@ async function gtLoadAllData() {
     console.log(`📊 데이터 로드: ${school}, ${startDate} ~ ${endDate}`);
 
     try {
-        const [emotions, students, sct, htp, personality, relationships, worries] = await Promise.all([
-            gtFetchEmotions(school, startDate, endDate),
+        const params = { school, startDate, endDate, startMonth: state.startMonth, endMonth: state.endMonth };
+
+        // 검사 레지스트리 순회 (브리지 미로딩 시 매핑 키 순서로 폴백 — 같은 6종)
+        const registry = (window.MaumData && window.MaumData.testCollections)
+            || Object.keys(gtFetchersByTestId).map(id => ({ id }));
+        const tests = registry.filter(c => {
+            if (gtFetchersByTestId[c.id]) return true;
+            console.warn(`⚠️ 성장추이: '${c.id}' 검사의 fetcher가 없어 집계에서 제외됩니다`);
+            return false;
+        });
+
+        const [students, ...testResults] = await Promise.all([
             gtFetchStudents(school),
-            gtFetchSCTTests(school, startDate, endDate),
-            gtFetchHTPTests(school, startDate, endDate),
-            gtFetchPersonalityTests(school),
-            gtFetchRelationships(school, state.startMonth, state.endMonth),
-            gtFetchWorries(school, startDate, endDate)
+            ...tests.map(c => gtFetchersByTestId[c.id](params)),
         ]);
 
-        state.emotionData = emotions;
         state.studentData = students;
-        state.sctTests = sct;
-        state.htpTests = htp;
-        state.personalityTests = personality;
-        state.relationshipData = relationships;
-        state.worryData = worries;
+        tests.forEach((c, i) => { state[gtStateKeyByTestId[c.id]] = testResults[i]; });
         state.dataLoaded = true;
 
-        console.log(`✅ 데이터 로드 완료 - 감정:${emotions.length}, 학생:${students.length}, SCT:${sct.length}, HTP:${htp.length}, 성격:${personality.length}, 교우:${relationships.length}, 고민:${worries.length}`);
+        const counts = tests.map((c, i) => `${c.id}:${testResults[i].length}`).join(', ');
+        console.log(`✅ 데이터 로드 완료 - 학생:${students.length}, ${counts}`);
     } catch (error) {
         console.error('❌ 데이터 로드 오류:', error);
     } finally {
