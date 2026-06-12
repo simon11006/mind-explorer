@@ -119,7 +119,9 @@
     (`src/ui/module-cards.js`, 브리지에서 마운트). 정적 마크업과의 동등성은 `tests/data/module-cards.test.js`가
     정규화 비교로 강제. 실패 시 정적 카드 폴백. 라이브 DOM 검증(6카드·순서·아이콘·i18n·텍스트) 완료.
     → **이제 새 검사 추가 = 레지스트리 항목 1개로 대시보드 카드 자동 생성.**
-  - [ ] 다음 소비처: 교사 집계(t-growth-trend `gtLoadAllData` 등)가 레지스트리를 순회하게. (동작 불변 증명 후)
+  - [x] 교사 집계 전환 완료(2026-06-12): `gtLoadAllData`가 레지스트리를 순회(기존 gtFetch*를 id 매핑으로 디스패치,
+    state 배정도 id→키 매핑). fetcher 없는 레지스트리 항목은 경고 후 제외(안전). **페이즈 3 완료.**
+    → 새 검사 집계 포함 = `gtFetchersByTestId`/`gtStateKeyByTestId`에 항목 추가(+해당 fetcher).
 - [ ] **4. 신규 검사 + 통계 비교화면** — 빗속의그림·가족동적화(HTP 재사용) + 학기초/학기말 통계 비교(보고서용).
 
 ## 6. 자주 쓰는 명령
