@@ -56,6 +56,14 @@ describe('testCollections (검사별 스키마 어댑터 — gtFetch*에서 검�
         expect(g({})).toBe('');
       }
     });
+    it('personality: 날짜는 timestamp(ISO 문자열)에 저장됨(저장 코드 확인) → 앞 10글자 YMD', () => {
+      const g = getCollection('personality');
+      expect(g.getYMD({ timestamp: '2026-03-15T09:30:00.000Z' })).toBe('2026-03-15');
+      expect(g.getYM({ timestamp: '2026-03-15T09:30:00.000Z' })).toBe('2026-03');
+      // date/createdAt이 있으면 우선(과거 호환)
+      expect(g.getYMD({ date: '2026-04-01', timestamp: '2026-03-15T09:30:00.000Z' })).toBe('2026-04-01');
+      expect(g.getYMD({})).toBe('');
+    });
     it('worry: createdAt(Timestamp→YMD/문자열) 우선, 없으면 date (gtFetchWorries의 분기 순서)', () => {
       const g = getCollection('worry').getYMD;
       expect(g({ createdAt: ts(2026, 2, 5) })).toBe('2026-03-05');

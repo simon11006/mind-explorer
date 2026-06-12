@@ -69,8 +69,13 @@ export const testCollections = [
     collection: 'personalityResults',
     // gtFetchPersonalityTests의 OR 조건 그대로: 최상위 school 우선, 없으면 student.school
     getSchool: (doc) => doc.school || (doc.student && doc.student.school),
-    getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt),
-    getYM: (doc) => firestoreToYM(doc.date || doc.createdAt),
+    // 저장 코드(personality-module.js personalityResult) 확인: 날짜는 timestamp(ISO 문자열)에 저장됨.
+    // ISO 'YYYY-MM-DDTHH:mm:ss...'의 앞 10글자가 YMD. date/createdAt이 있으면 그것이 우선(과거 호환).
+    getYMD: (doc) => {
+      const v = firestoreToYMD(doc.date || doc.createdAt || doc.timestamp);
+      return typeof v === 'string' ? v.substring(0, 10) : v;
+    },
+    getYM: (doc) => firestoreToYM(doc.date || doc.createdAt || doc.timestamp),
   },
   {
     id: 'relationship',
