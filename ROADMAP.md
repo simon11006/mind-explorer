@@ -100,8 +100,13 @@
     - **각 묶음 후 사용자 라이브 스모크 권장**(날짜 표시되는 화면: 교사 대시보드/학생상세/리포트).
 - [ ] **1-5. (선택) 다른 형태 죽은 코드** — `const X=()=>…`/`window.X=function`/객체 메서드 형태, 죽은 CSS 규칙 등.
 
-### 페이즈 2~4 — 아키텍처/기능 (연기, 청소 뒤)
-- [ ] **2. 데이터 접근 통일** — `gtFetch*`(teacher/t-growth-trend.js)류 흩어진 Firestore 읽기를 테스트로 고정하며 한 곳으로. (상세: deferred data-access plan)
+### 페이즈 2~4 — 아키텍처/기능
+- [~] **2. 데이터 접근 통일 — 착수(2026-06-12, 토대 완료):**
+  - [x] `src/data/dates.js`(firestoreToYM/YMD) + `src/data/repository.js`(mapSnapshot) — 특성화 테스트 13개 통과.
+  - [x] `window.MaumData` 브리지(`src/data/index.js`, type=module, index.html 마지막 줄) — 클래식 스크립트가 공유.
+  - [x] 첫 소비처 위임: `gtGetMonthFromDate`, `gtFetchEmotions`/`gtFetchStudents`(gtMapSnapshot) — 모두 폴백 보존.
+  - [ ] 남은 `gtFetch*`(SCT/HTP/성격/교우/고민)를 한 컬렉션씩 이전 — 날짜필터 인라인 로직을 `firestoreToYMD`로 통일하며.
+  - [ ] 컬렉션명/스키마 불일치(`student.school` vs `school`, `date`/`createdAt`/Timestamp) 흡수하는 컬렉션별 어댑터.
 - [ ] **3. 검사 레지스트리** — "검사 목록"을 한 곳에 정의, 대시보드/집계가 순회.
 - [ ] **4. 신규 검사 + 통계 비교화면** — 빗속의그림·가족동적화(HTP 재사용) + 학기초/학기말 통계 비교(보고서용).
 

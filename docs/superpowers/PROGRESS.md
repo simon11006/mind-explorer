@@ -22,7 +22,11 @@
     `updateNavigationButtons`도 동일 가족. **학생 교우관계 화면 라이브 점검 후** 처리 방향 결정(스텁 제거=동작변경 위험).
   - **중첩 함수(진짜 중복 아님)**: `getLinkColor/Width/Style`, `resetToAllStudents`, `updateSelected*Display`.
   - **`/* */` 주석 안**: `showLoadingSpinner`, `hideLoadingSpinner`.
-- **다음 단계 후보:** ①학생 교우관계 화면 라이브 점검(위 의심 케이스) ②**페이즈 2(데이터 접근 통일)** 착수.
+- **페이즈 2 착수 완료(2026-06-12):** data-access foundation 계획 Task 1~4 실행.
+  `src/data/{dates,repository,index}.js` + 테스트 13개, `window.MaumData` 브리지 가동(프리뷰 확인),
+  `gtGetMonthFromDate`·`gtFetchEmotions`·`gtFetchStudents` 위임(폴백 보존). ROADMAP §5 페이즈 2 체크리스트 참조.
+- **다음 단계:** ①남은 `gtFetch*`(SCT/HTP/성격/교우/고민) 한 컬렉션씩 이전(날짜필터를 firestoreToYMD로 통일)
+  ②학생 교우관계 화면 라이브 점검(setupRelationshipEventListeners 스텁 의심 케이스).
 - (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
