@@ -2319,30 +2319,6 @@ window.cancelWorryCommentEdit = async function(postId) {
 };
 
 /**
- * 댓글 수정
- */
-async function editComment(postId, commentId) {
-    // 전역 함수로 리다이렉트
-    return window.editWorryComment(postId, commentId);
-}
-
-/**
- * 댓글 수정 저장
- */
-async function saveCommentEdit(postId, commentId) {
-    // 전역 함수로 리다이렉트
-    return window.saveWorryCommentEdit(postId, commentId);
-}
-
-/**
- * 댓글 수정 취소
- */
-async function cancelCommentEdit(postId) {
-    // 전역 함수로 리다이렉트
-    return window.cancelWorryCommentEdit(postId);
-}
-
-/**
  * 댓글 삭제 (고민망원경용)
  */
 async function deleteWorryComment(postId, commentId) {
@@ -2899,9 +2875,6 @@ window.cancelEdit = cancelEdit;
 window.likePost = likePost;
 window.addComment = addComment;
 window.toggleCommentLike = toggleCommentLike;
-window.editComment = editComment;
-window.saveCommentEdit = saveCommentEdit;
-window.cancelCommentEdit = cancelCommentEdit;
 window.deleteWorryComment = deleteWorryComment;
 window.markAsSolved = markAsSolved;
 window.goBackToBoard = goBackToBoard;
