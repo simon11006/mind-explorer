@@ -9,6 +9,13 @@ import { firestoreToYM, firestoreToYMD } from './dates.js';
 import { mapSnapshot } from './repository.js';
 import { testCollections, getCollection } from './collections.js';
 import { mountModuleCards } from '../ui/module-cards.js';
+import {
+  summarizeScores,
+  compareStudentScores,
+  compareClass,
+  riskDistribution,
+  riskDistributionShift,
+} from './compare.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -16,6 +23,12 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   mapSnapshot,
   testCollections,
   getCollection,
+  // 학기초/말 비교 통계 코어 (보고서용)
+  summarizeScores,
+  compareStudentScores,
+  compareClass,
+  riskDistribution,
+  riskDistributionShift,
 });
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
