@@ -317,6 +317,16 @@ async function gtLoadAllData() {
 
 // ----- Firestore 쿼리 함수들 -----
 
+// 스냅샷 → [{ id, ...data }] 매핑. 테스트된 데이터 계층 위임 + 미로딩 시 기존 로직 폴백(동작 보존).
+function gtMapSnapshot(snap) {
+    if (window.MaumData && typeof window.MaumData.mapSnapshot === 'function') {
+        return window.MaumData.mapSnapshot(snap);
+    }
+    const results = [];
+    snap.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
+    return results;
+}
+
 async function gtFetchEmotions(school, startDate, endDate) {
     try {
         const ref = window.collection(window.db, 'emotions');
@@ -327,9 +337,7 @@ async function gtFetchEmotions(school, startDate, endDate) {
             window.orderBy('date', 'asc')
         );
         const snap = await window.getDocs(q);
-        const results = [];
-        snap.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
-        return results;
+        return gtMapSnapshot(snap);
     } catch (e) {
         console.error('감정 데이터 로드 오류:', e);
         return [];
@@ -341,9 +349,7 @@ async function gtFetchStudents(school) {
         const ref = window.collection(window.db, 'students');
         const q = window.query(ref, window.where('school', '==', school));
         const snap = await window.getDocs(q);
-        const results = [];
-        snap.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
-        return results;
+        return gtMapSnapshot(snap);
     } catch (e) {
         console.error('학생 데이터 로드 오류:', e);
         return [];

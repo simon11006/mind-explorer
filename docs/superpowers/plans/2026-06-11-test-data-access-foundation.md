@@ -1,6 +1,8 @@
 # 검사 데이터 접근 계층 — 기초 (Data-Access Foundation) Implementation Plan
 
-> ⏸️ **DEFERRED (2026-06-11):** 사용자 지시로 **먼저 "단순·안전한 코드 청소"(죽은/미사용/중복 제거)를 단계별로** 진행한다. 이 데이터 계층(아키텍처) 계획은 그 청소가 진행되고 비교 기능을 실제 착수할 때 다시 꺼낸다. 분석/코드는 유효하므로 보존한다.
+> ✅ **완료 (2026-06-12):** 페이즈 1 청소 완료 후 본 계획의 Task 1~4를 모두 실행했다.
+> `src/data/{dates,repository,index}.js` + 테스트 13개 통과, `window.MaumData` 브리지 가동,
+> `gtGetMonthFromDate` 위임(폴백 보존). 다음: gtFetch* 컬렉션별 이전(아래 "다음 계획" 참조).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
