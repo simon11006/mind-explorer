@@ -27,8 +27,11 @@
   `gtGetMonthFromDate`·`gtFetchEmotions`·`gtFetchStudents` 위임(폴백 보존). ROADMAP §5 페이즈 2 체크리스트 참조.
 - **gtFetch* 이전 완료(2026-06-12):** 7개 fetcher 전부 데이터 계층(gtMapSnapshot/gtToYMD) 경유, 폴백 보존.
   SCT/HTP의 "Timestamp만 필터" 특이동작 발견·보존·주석화(ROADMAP 페이즈 2 참조).
-- **다음 단계:** ①컬렉션별 어댑터(`src/data/`) — 스키마 불일치 흡수 ②페이즈 3 검사 레지스트리
-  ③학생 교우관계 화면 라이브 점검(setupRelationshipEventListeners 스텁 의심 — 점검 가이드는 사용자에게 전달됨).
+- **컬렉션별 어댑터 완료(2026-06-12):** `src/data/collections.js` — 6개 검사 스키마 차이를 어댑터로 선언,
+  테스트 10개 추가(총 23개), 브리지 노출·프리뷰 검증. 페이즈 2 사실상 완료.
+- **다음 단계:** ①페이즈 3 검사 레지스트리 — 어댑터에 표시정보(label/icon/i18nKey)를 더해 대시보드 카드·교사 집계가
+  목록을 순회하게 전환(동작 불변 증명 후) ②학생 교우관계 화면 라이브 점검(가이드는 사용자에게 전달됨, 결과 대기)
+  ③이후 페이즈 4: 신규 검사(빗속의그림·가족동적화, HTP 재사용) + 학기초/말 통계 비교 화면.
 - (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
