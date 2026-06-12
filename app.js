@@ -2647,68 +2647,6 @@ function invalidateStudentNumbersCache(school, grade, className) {
 
 // checkTodayEmotion 함수는 emotion-module.js의 displayDashboardEmotionStatus가 대체함
 
-// 탭 관련 이벤트 설정
-function setupTabEvents() {
-    // 로그인 화면 탭
-    const loginTabButtons = document.querySelectorAll('#login-screen .tab-btn');
-    loginTabButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
-            console.log("로그인 탭 클릭됨:", this.dataset.tab); // 디버깅용
-
-            // 활성 탭 변경
-            loginTabButtons.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-
-            // 탭 내용 표시
-            const tab = this.dataset.tab;
-
-            // 로그인 화면의 모든 탭 콘텐츠 숨기기
-            document.querySelectorAll('#login-screen .tab-content').forEach(content => {
-                content.classList.remove('active');
-                content.style.display = 'none';
-            });
-
-            // 선택한 탭 콘텐츠 표시
-            const selectedContent = document.getElementById(tab);
-            if (selectedContent) {
-                selectedContent.classList.add('active');
-                selectedContent.style.display = 'block';
-                console.log("탭 전환 완료:", tab); // 디버깅용
-            } else {
-                console.error("탭 콘텐츠를 찾을 수 없음:", tab);
-            }
-        });
-    });
-
-    // 학생 프로필 화면 탭
-    const profileTabButtons = document.querySelectorAll('#student-profile .tab-btn');
-    profileTabButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
-            profileTabButtons.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-
-            const allTabContents = document.querySelectorAll('#student-profile .tab-content');
-            allTabContents.forEach(content => {
-                content.classList.remove('active');
-                content.style.display = 'none';
-            });
-
-            const tabId = this.dataset.tab;
-            const selectedContent = document.getElementById(tabId);
-            if (selectedContent) {
-                selectedContent.classList.add('active');
-                selectedContent.style.display = 'block';
-
-                // 중복 호출 방지: student-dashboard.js에서 이미 처리함
-                // if (tabId === 'emotion-history' && typeof window.loadEmotionHistory === 'function') {
-                //     window.loadEmotionHistory();
-                // } else if (tabId === 'test-history' && typeof window.loadTestHistory === 'function') {
-                //     window.loadTestHistory();
-                // }
-            }
-        });
-    });
-}
 
 // 🔧 수정: 대시보드 관련 이벤트 설정 (중복 호출 방지)
 function setupDashboardEvents() {
@@ -3180,62 +3118,6 @@ function showAlert(message) {
 
 
 
-// 사용자 테마 적용
-function applyUserTheme(theme) {
-    if (!theme) return;
-
-    // 기존 테마 클래스 제거
-    document.body.classList.remove('theme-mint', 'theme-blue', 'theme-purple', 'theme-orange', 'theme-pink', 'theme-green', 'theme-red');
-
-    // 새 테마 클래스 추가
-    document.body.classList.add(`theme-${theme}`);
-
-    // CSS 변수로 테마 색상 적용
-    const root = document.documentElement;
-
-    switch (theme) {
-        case 'blue':
-            root.style.setProperty('--primary', '#64B5F6');
-            root.style.setProperty('--primary-light', '#E3F2FD');
-            root.style.setProperty('--primary-dark', '#1976D2');
-            break;
-        case 'purple':
-            root.style.setProperty('--primary', '#BA68C8');
-            root.style.setProperty('--primary-light', '#F3E5F5');
-            root.style.setProperty('--primary-dark', '#7B1FA2');
-            break;
-        case 'orange':
-            root.style.setProperty('--primary', '#FFB74D');
-            root.style.setProperty('--primary-light', '#FFF8E1');
-            root.style.setProperty('--primary-dark', '#F57C00');
-            break;
-        case 'pink':
-            root.style.setProperty('--primary', '#F48FB1');
-            root.style.setProperty('--primary-light', '#FCE4EC');
-            root.style.setProperty('--primary-dark', '#C2185B');
-            break;
-        case 'green':
-            root.style.setProperty('--primary', '#81C784');
-            root.style.setProperty('--primary-light', '#E8F5E8');
-            root.style.setProperty('--primary-dark', '#388E3C');
-            break;
-        case 'red':
-            root.style.setProperty('--primary', '#E57373');
-            root.style.setProperty('--primary-light', '#FFEBEE');
-            root.style.setProperty('--primary-dark', '#D32F2F');
-            break;
-        default: // mint
-            root.style.setProperty('--primary', '#4DB6AC');
-            root.style.setProperty('--primary-light', '#B2DFDB');
-            root.style.setProperty('--primary-dark', '#00897B');
-            break;
-    }
-
-    // 기존 테마 적용 로직 (호환성 유지)
-    if (typeof theme === 'object' && theme.accentColor) {
-        document.documentElement.style.setProperty('--accent-color', theme.accentColor);
-    }
-}
 
 // 전역 함수 등록
 window.getCurrentDate = getCurrentDate;
