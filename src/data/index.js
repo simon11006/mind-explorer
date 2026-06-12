@@ -8,6 +8,7 @@
 import { firestoreToYM, firestoreToYMD } from './dates.js';
 import { mapSnapshot } from './repository.js';
 import { testCollections, getCollection } from './collections.js';
+import { mountModuleCards } from '../ui/module-cards.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -18,3 +19,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
 });
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
+
+// 학생 대시보드 카드를 레지스트리 순회로 생성(정적 마크업과 테스트로 증명된 동등 구조).
+// 실패 시 정적 카드 유지(폴백). 클릭 핸들러/i18n은 이 시점 이후(로그인 후/언어변경 시)에 동작.
+const cardsMounted = mountModuleCards(testCollections);
+console.log('[MaumData] module cards', cardsMounted ? 'registry-rendered' : 'static (fallback)');

@@ -22,7 +22,7 @@ import { firestoreToYM, firestoreToYMD } from './dates.js';
 export const testCollections = [
   {
     id: 'emotion',
-    ui: { icon: '🧭', i18nKey: 'emotion', screenId: 'emotion-module' },
+    ui: { icon: '🧭', i18nKey: 'emotion', screenId: 'emotion-module', title: '감정 나침반', description: '오늘의 기분을 기록해봐요' },
     collection: 'emotions',
     getSchool: (doc) => doc.school,
     getYMD: (doc) => firestoreToYMD(doc.date),
@@ -30,7 +30,7 @@ export const testCollections = [
   },
   {
     id: 'sct',
-    ui: { icon: '📝', i18nKey: 'sct', screenId: 'sct-module' },
+    ui: { icon: '📝', i18nKey: 'sct', screenId: 'sct-module', title: '생각 탐험수첩', description: '문장완성검사로 내 마음 탐험하기' },
     collection: 'sct_tests',
     getSchool: (doc) => doc.student && doc.student.school,
     getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt),
@@ -38,7 +38,7 @@ export const testCollections = [
   },
   {
     id: 'htp',
-    ui: { icon: '🎨', i18nKey: 'htp', screenId: 'htp-module' },
+    ui: { icon: '🎨', i18nKey: 'htp', screenId: 'htp-module', title: '마음 그림여행', description: '그림으로 내 마음 표현하기' },
     collection: 'htp_tests',
     getSchool: (doc) => doc.student && doc.student.school,
     getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt),
@@ -46,7 +46,7 @@ export const testCollections = [
   },
   {
     id: 'worry',
-    ui: { icon: '👀', i18nKey: 'worry', screenId: 'worry-module' },
+    ui: { icon: '👀', i18nKey: 'worry', screenId: 'worry-module', title: '고민 망원경', description: '고민을 나누고 해결해요' },
     collection: 'worryPosts',
     getSchool: (doc) => doc.school,
     // gtFetchWorries의 분기 순서 그대로: createdAt(Timestamp/문자열) 우선, 없으면 date
@@ -65,7 +65,7 @@ export const testCollections = [
   },
   {
     id: 'personality',
-    ui: { icon: '🔍', i18nKey: 'personality', screenId: 'personality-module' },
+    ui: { icon: '🔍', i18nKey: 'personality', screenId: 'personality-module', title: '성격돋보기', description: '나의 성격을 탐험해봐요' },
     collection: 'personalityResults',
     // gtFetchPersonalityTests의 OR 조건 그대로: 최상위 school 우선, 없으면 student.school
     getSchool: (doc) => doc.school || (doc.student && doc.student.school),
@@ -74,7 +74,7 @@ export const testCollections = [
   },
   {
     id: 'relationship',
-    ui: { icon: '🤝', i18nKey: 'friendship', screenId: 'relationship-module' },
+    ui: { icon: '🤝', i18nKey: 'friendship', screenId: 'relationship-module', title: '교우관계지도', description: '친구들과의 관계를 알아봐요' },
     collection: 'relationshipResults',
     getSchool: (doc) => doc.school,
     // 일 단위 날짜가 없는 컬렉션(month 필드만) — getYMD는 항상 빈 문자열
