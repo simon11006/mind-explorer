@@ -105,8 +105,11 @@
   - [x] `src/data/dates.js`(firestoreToYM/YMD) + `src/data/repository.js`(mapSnapshot) — 특성화 테스트 13개 통과.
   - [x] `window.MaumData` 브리지(`src/data/index.js`, type=module, index.html 마지막 줄) — 클래식 스크립트가 공유.
   - [x] 첫 소비처 위임: `gtGetMonthFromDate`, `gtFetchEmotions`/`gtFetchStudents`(gtMapSnapshot) — 모두 폴백 보존.
-  - [ ] 남은 `gtFetch*`(SCT/HTP/성격/교우/고민)를 한 컬렉션씩 이전 — 날짜필터 인라인 로직을 `firestoreToYMD`로 통일하며.
-  - [ ] 컬렉션명/스키마 불일치(`student.school` vs `school`, `date`/`createdAt`/Timestamp) 흡수하는 컬렉션별 어댑터.
+  - [x] 남은 `gtFetch*`(SCT/HTP/성격/교우/고민) 이전 완료(2026-06-12) — `gtMapSnapshot`+`gtToYMD` 사용, 폴백 보존.
+    ⚠️ 발견된 기존 특이동작(보존됨): SCT/HTP 날짜필터는 **Timestamp만 실제 필터**하고 범위 밖 문자열 날짜도 포함시킨다
+    (코드 주석에 기록). 비교 기능 만들 때 이 의미를 알고 다뤄야 함.
+  - [ ] 컬렉션명/스키마 불일치(`student.school` vs `school`, `date`/`createdAt`/Timestamp) 흡수하는 컬렉션별 어댑터
+    (`src/data/`에 정의, 페이즈 3 레지스트리의 입력이 됨).
 - [ ] **3. 검사 레지스트리** — "검사 목록"을 한 곳에 정의, 대시보드/집계가 순회.
 - [ ] **4. 신규 검사 + 통계 비교화면** — 빗속의그림·가족동적화(HTP 재사용) + 학기초/학기말 통계 비교(보고서용).
 
