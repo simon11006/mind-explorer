@@ -10,14 +10,20 @@
 - **A 진행분(2026-06-11):** 같은파일 중복 3개(loadUserInfo·getGenderColor·hideAnalysisSectionsOnly) +
   같은목적 UI헬퍼 충돌 5개(showLoading·hideLoading·showNotification·showNoDataMessage·goBackToStudentList)를
   승자로 통합(동작 보존, check-syntax+프리뷰 검증). **shared/legacy-utils.js 통합 함수 누적 20개.**
-- **남은 교차파일 16개 — 미처리(사용자 판단/스모크 필요):**
-  - **기능별 이름충돌**(다른 기능이 같은 이름): `editComment`/`cancelCommentEdit`/`saveCommentEdit`(고민망원경 vs 수업나눔),
-    `setupTabEvents`(학생 vs 교사 탭), `applyUserTheme`, `setupRelationshipEventListeners`, `updateNavigationButtons`,
-    `loadTeacherWorryBoard`. → 통합하면 현재(승자) 동작을 *고정*(잠재버그면 고정), 분리하면 *동작 변경*. **둘 다 동작에 영향 가능 →
-    라이브 스모크/사용자 결정 필요.** 특히 `editComment`류: 고민망원경 댓글 편집이 지금 수업나눔 핸들러를 쓰고 있을 수 있음(점검 권장).
-  - **중첩 함수(진짜 중복 아님, 유지)**: `getLinkColor/Width/Style`, `resetToAllStudents`, `updateSelected*Display`.
-  - **`/* */` 주석 안(유지)**: `showLoadingSpinner`, `hideLoadingSpinner`.
-- **다음 단계 후보:** ①위 기능충돌을 사용자와 하나씩 결정 ②**페이즈 2(데이터 접근 통일)** 착수.
+- **A 후속(2026-06-12): 기능충돌 6건 해소 완료(동작 불변 증명 후 제거):**
+  - `editComment`/`saveCommentEdit`/`cancelCommentEdit`: worry-module 쪽은 `editWorryComment`류로 리다이렉트만 하는
+    **호출 0의 잔재 래퍼**(고민망원경 실제 UI는 `window.editWorryComment` 직접 호출) → 제거. 이제 resource-share 단일 정의.
+  - `setupTabEvents`/`applyUserTheme`(app.js 쪽), `loadTeacherWorryBoard`(worry 쪽, 224줄): 호출이 전부
+    **로드 후 런타임**(init 경로가 Firebase 연결테스트 `.then` 뒤)이라 항상 나중 로드본(승자)이 실행 → 패자 본문은
+    한 번도 실행된 적 없는 죽은 코드 → 제거. 런타임 전역이 승자 그대로임을 프리뷰로 재확인.
+- **남은 중복 10개 — 의도적으로 유지(건드리지 말 것):**
+  - **⚠️ 의심 잠재버그(보류·문서화)**: `setupRelationshipEventListeners` — 승자(t-relationship)가 **빈 스텁**이고
+    relationship-module의 204줄 진짜 구현은 실행된 적 없음(학생 교우관계 이벤트가 인라인 onclick으로 동작 중일 가능성).
+    `updateNavigationButtons`도 동일 가족. **학생 교우관계 화면 라이브 점검 후** 처리 방향 결정(스텁 제거=동작변경 위험).
+  - **중첩 함수(진짜 중복 아님)**: `getLinkColor/Width/Style`, `resetToAllStudents`, `updateSelected*Display`.
+  - **`/* */` 주석 안**: `showLoadingSpinner`, `hideLoadingSpinner`.
+- **다음 단계 후보:** ①학생 교우관계 화면 라이브 점검(위 의심 케이스) ②**페이즈 2(데이터 접근 통일)** 착수.
+- (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
   - **교차파일 순수유틸 15개를 `shared/legacy-utils.js`(맨 처음 로드)로 통합**(formatDate + 날짜6 + 감정/기타8).
