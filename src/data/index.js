@@ -7,11 +7,14 @@
  */
 import { firestoreToYM, firestoreToYMD } from './dates.js';
 import { mapSnapshot } from './repository.js';
+import { testCollections, getCollection } from './collections.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
   firestoreToYMD,
   mapSnapshot,
+  testCollections,
+  getCollection,
 });
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
