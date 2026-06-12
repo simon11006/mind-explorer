@@ -142,6 +142,9 @@ async function renderGrowthTrendTab() {
                 <button class="sub-tab-btn ${state.currentSubTab === 'research-stats' ? 'active' : ''}" onclick="gtSwitchSubTab('research-stats')">
                     <i class='bx bx-bar-chart-alt-2'></i> 연구 통계
                 </button>
+                <button class="sub-tab-btn ${state.currentSubTab === 'semester-compare' ? 'active' : ''}" onclick="gtSwitchSubTab('semester-compare')">
+                    <i class='bx bx-transfer-alt'></i> 학기 비교
+                </button>
             </div>
 
             <!-- 서브 탭 콘텐츠 -->
@@ -246,7 +249,7 @@ function gtSwitchSubTab(tabName) {
     // 탭 버튼 활성화 업데이트
     document.querySelectorAll('.growth-trend-sub-tabs .sub-tab-btn').forEach(btn => {
         btn.classList.remove('active');
-        const labelMap = {'school-wide':'전체 분석','by-grade':'학년별 분석','student-tracking':'학생 변화 추적','research-stats':'연구 통계'};
+        const labelMap = {'school-wide':'전체 분석','by-grade':'학년별 분석','student-tracking':'학생 변화 추적','research-stats':'연구 통계','semester-compare':'학기 비교'};
         if (btn.textContent.trim().includes(labelMap[tabName] || '')) {
             btn.classList.add('active');
         }
@@ -266,7 +269,29 @@ function gtRenderCurrentSubTab() {
         case 'by-grade': gtRenderByGrade(); break;
         case 'student-tracking': gtRenderStudentTracking(); break;
         case 'research-stats': gtRenderResearchStats(); break;
+        case 'semester-compare': gtRenderSemesterCompare(); break;
     }
+}
+
+// ----- 학기 비교 (신규 기능, src/ui/semester-compare.js 위임) -----
+function gtRenderSemesterCompare() {
+    const state = window.GrowthTrendModule.state;
+    const container = document.getElementById('gt-sub-content');
+    if (!container) return;
+    if (!window.MaumData || typeof window.MaumData.renderSemesterCompare !== 'function') {
+        container.innerHTML = '<div class="growth-trend-empty"><p>학기 비교 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.</p></div>';
+        return;
+    }
+    window.MaumData.renderSemesterCompare(container, {
+        t1Month: state.startMonth,
+        t2Month: state.endMonth,
+        emotions: state.emotionData || [],
+        tests: {
+            sct: state.sctTests || [],
+            htp: state.htpTests || [],
+            personality: state.personalityTests || [],
+        },
+    });
 }
 
 // =================================================================
