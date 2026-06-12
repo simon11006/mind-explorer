@@ -491,6 +491,10 @@ function gtGetMonthList() {
 }
 
 function gtGetMonthFromDate(dateStr) {
+    // 테스트된 데이터 계층(window.MaumData) 위임. 미로딩 시 기존 로직으로 폴백(동작 보존).
+    if (window.MaumData && typeof window.MaumData.firestoreToYM === 'function') {
+        return window.MaumData.firestoreToYM(dateStr);
+    }
     if (!dateStr) return '';
     if (typeof dateStr === 'string') return dateStr.substring(0, 7);
     if (dateStr.toDate) {
