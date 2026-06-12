@@ -317,6 +317,20 @@ async function gtLoadAllData() {
 
 // ----- Firestore 쿼리 함수들 -----
 
+// Firestore 날짜값 → 'YYYY-MM-DD'. 테스트된 데이터 계층 위임 + 미로딩 시 기존 로직 폴백(동작 보존).
+function gtToYMD(value) {
+    if (window.MaumData && typeof window.MaumData.firestoreToYMD === 'function') {
+        return window.MaumData.firestoreToYMD(value);
+    }
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (value.toDate) {
+        const d = value.toDate();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    return '';
+}
+
 // 스냅샷 → [{ id, ...data }] 매핑. 테스트된 데이터 계층 위임 + 미로딩 시 기존 로직 폴백(동작 보존).
 function gtMapSnapshot(snap) {
     if (window.MaumData && typeof window.MaumData.mapSnapshot === 'function') {
@@ -362,22 +376,17 @@ async function gtFetchSCTTests(school, startDate, endDate) {
         // sct_tests uses student.school and date field
         const q = window.query(ref, window.where('student.school', '==', school));
         const snap = await window.getDocs(q);
-        const results = [];
-        snap.forEach(doc => {
-            const data = { id: doc.id, ...doc.data() };
-            // 날짜 필터 클라이언트에서 처리
-            const dateStr = data.date || data.createdAt || '';
-            if (typeof dateStr === 'string' && dateStr >= startDate && dateStr <= endDate) {
-                results.push(data);
-            } else if (dateStr && dateStr.toDate) {
-                const d = dateStr.toDate();
-                const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-                if (ds >= startDate && ds <= endDate) results.push(data);
-            } else {
-                results.push(data); // 날짜 없으면 일단 포함
+        // 날짜 필터 클라이언트에서 처리.
+        // 주의(동작 보존): 기존 코드는 범위 밖 '문자열' 날짜도 else 분기로 포함시켰다
+        // (사실상 Timestamp 날짜만 필터됨). 그 의미를 그대로 유지한다.
+        return gtMapSnapshot(snap).filter(data => {
+            const raw = data.date || data.createdAt || '';
+            if (raw && raw.toDate) {
+                const ds = gtToYMD(raw);
+                return ds >= startDate && ds <= endDate;
             }
+            return true; // 문자열/날짜 없음 → 기존대로 모두 포함
         });
-        return results;
     } catch (e) {
         console.error('SCT 테스트 로드 오류:', e);
         return [];
@@ -389,21 +398,15 @@ async function gtFetchHTPTests(school, startDate, endDate) {
         const ref = window.collection(window.db, 'htp_tests');
         const q = window.query(ref, window.where('student.school', '==', school));
         const snap = await window.getDocs(q);
-        const results = [];
-        snap.forEach(doc => {
-            const data = { id: doc.id, ...doc.data() };
-            const dateStr = data.date || data.createdAt || '';
-            if (typeof dateStr === 'string' && dateStr >= startDate && dateStr <= endDate) {
-                results.push(data);
-            } else if (dateStr && dateStr.toDate) {
-                const d = dateStr.toDate();
-                const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-                if (ds >= startDate && ds <= endDate) results.push(data);
-            } else {
-                results.push(data);
+        // 주의(동작 보존): SCT와 동일 — 기존 코드는 Timestamp 날짜만 실제로 필터했다.
+        return gtMapSnapshot(snap).filter(data => {
+            const raw = data.date || data.createdAt || '';
+            if (raw && raw.toDate) {
+                const ds = gtToYMD(raw);
+                return ds >= startDate && ds <= endDate;
             }
+            return true;
         });
-        return results;
     } catch (e) {
         console.error('HTP 테스트 로드 오류:', e);
         return [];
@@ -414,14 +417,9 @@ async function gtFetchPersonalityTests(school) {
     try {
         const ref = window.collection(window.db, 'personalityResults');
         const snap = await window.getDocs(ref);
-        const results = [];
-        snap.forEach(doc => {
-            const data = { id: doc.id, ...doc.data() };
-            if (data.school === school || (data.student && data.student.school === school)) {
-                results.push(data);
-            }
-        });
-        return results;
+        return gtMapSnapshot(snap).filter(data =>
+            data.school === school || (data.student && data.student.school === school)
+        );
     } catch (e) {
         console.error('성격검사 로드 오류:', e);
         return [];
@@ -433,17 +431,10 @@ async function gtFetchRelationships(school, startMonth, endMonth) {
         const ref = window.collection(window.db, 'relationshipResults');
         const q = window.query(ref, window.where('school', '==', school));
         const snap = await window.getDocs(q);
-        const results = [];
-        snap.forEach(doc => {
-            const data = { id: doc.id, ...doc.data() };
-            // month 필드 기반 필터 (YYYY-MM)
-            if (data.month && data.month >= startMonth && data.month <= endMonth) {
-                results.push(data);
-            } else if (!data.month) {
-                results.push(data);
-            }
-        });
-        return results;
+        // month 필드 기반 필터 (YYYY-MM). month 없는 문서는 기존대로 포함.
+        return gtMapSnapshot(snap).filter(data =>
+            !data.month || (data.month >= startMonth && data.month <= endMonth)
+        );
     } catch (e) {
         console.error('교우관계 로드 오류:', e);
         return [];
@@ -455,23 +446,18 @@ async function gtFetchWorries(school, startDate, endDate) {
         const ref = window.collection(window.db, 'worryPosts');
         const q = window.query(ref, window.where('school', '==', school));
         const snap = await window.getDocs(q);
-        const results = [];
-        snap.forEach(doc => {
-            const data = { id: doc.id, ...doc.data() };
+        // createdAt(Timestamp→YMD / 문자열) → date 순으로 날짜를 정하고, 날짜 없으면 포함(기존 동작).
+        return gtMapSnapshot(snap).filter(data => {
             let dateStr = '';
             if (data.createdAt && data.createdAt.toDate) {
-                const d = data.createdAt.toDate();
-                dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                dateStr = gtToYMD(data.createdAt);
             } else if (typeof data.createdAt === 'string') {
                 dateStr = data.createdAt;
             } else if (data.date) {
                 dateStr = data.date;
             }
-            if (!dateStr || (dateStr >= startDate && dateStr <= endDate)) {
-                results.push(data);
-            }
+            return !dateStr || (dateStr >= startDate && dateStr <= endDate);
         });
-        return results;
     } catch (e) {
         console.error('고민 데이터 로드 오류:', e);
         return [];
