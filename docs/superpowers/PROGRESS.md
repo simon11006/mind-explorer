@@ -36,9 +36,14 @@
   학생 카드 + 교사 집계 모두 레지스트리 기반 — "새 검사 = 레지스트리 항목 + fetcher 매핑"으로 양쪽 자동 포함.
 - **페이즈 4 착수(2026-06-12): 비교 통계 코어 완성** — `src/data/compare.js`(TDD 16개, 총 45개 통과, 브리지 노출,
   프리뷰 라이브 검증: classDelta +0.33, 관심필요 2→0 등 보고서용 수치 산출 확인).
-- **다음 단계:** ①비교 화면 UI(교사 탭: 기간 선택→데이터 계층 점수 추출→compare 호출). **선행 확인 필요:**
-  각 검사 문서에서 "점수" 필드가 무엇인지(emotions의 기분점수 필드명, riskScore 위치 등) 실데이터/저장 코드 확인.
-  ②신규 검사 PITR/KFD(HTP 재사용+레지스트리). ③교우관계 라이브 점검 결과 대기.
+- **선행 조사 완료(2026-06-12): 점수 필드 명세 확정 → `docs/superpowers/score-fields.md`.**
+  감정 `intensity`·성격 `scores`는 수치, SCT/HTP는 분석만 저장(→정성 before/after), 방향 라벨은 자명한 척도에만.
+  성격 날짜가 `timestamp`(ISO) 필드임을 발견 → 어댑터 보정(+4 테스트, 총 46개).
+- **교우관계 라이브 점검 완료(사용자: 이상 없음)** → 스텁에 덮여 실행된 적 없던 relationship-module의
+  `setupRelationshipEventListeners`(208줄)·`updateNavigationButtons`(99줄) 제거 완료.
+- **다음 단계:** ①**비교 화면 UI**(교사 탭) — score-fields.md 명세대로: 기간 2개 선택 → 어댑터(getYMD/getYM)로
+  문서를 기간 배정 → compare 코어 호출. 1차 범위: 감정(수치)+성격(변화량)+SCT/HTP(정성).
+  ②신규 검사 PITR/KFD(HTP 재사용+레지스트리).
 - (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
