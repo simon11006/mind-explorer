@@ -240,5 +240,20 @@ export function createDrawingTest(config) {
 
   function initView() { renderIntro(); }
 
-  return { questions: config.questions, buildPayload, renderResultHTML, initView };
+  // ---- 순수: 교사용 "검사 기록 섹션"(여러 문서, 최신순) — 학생상세 등에 끼워 넣는 단위 ----
+  function renderResultsSection(docs = []) {
+    const list = Array.isArray(docs) ? docs.slice() : [];
+    // 최신순 정렬 (date/createdAt 문자열 비교; 없으면 뒤로)
+    list.sort((a, b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || '')));
+    const count = list.length;
+    const body = count > 0
+      ? list.map(renderResultHTML).join('')
+      : `<div class="dtest-result-empty">아직 "${escapeHtml(config.title)}" 검사 기록이 없습니다.</div>`;
+    return `<div class="dtest-section">
+      <div class="dtest-section-head">${config.emoji} ${escapeHtml(config.title)} <span class="dtest-section-count">총 ${count}개</span></div>
+      ${body}
+    </div>`;
+  }
+
+  return { questions: config.questions, buildPayload, renderResultHTML, renderResultsSection, initView };
 }

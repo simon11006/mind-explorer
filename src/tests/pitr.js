@@ -34,4 +34,5 @@ const pitr = createDrawingTest({
 
 export const buildPitrPayload = pitr.buildPayload;
 export const renderPitrResultHTML = pitr.renderResultHTML;
+export const renderPitrResultsSection = pitr.renderResultsSection;
 export const initPitrView = pitr.initView;

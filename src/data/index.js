@@ -10,8 +10,8 @@ import { mapSnapshot } from './repository.js';
 import { testCollections, getCollection } from './collections.js';
 import { mountModuleCards } from '../ui/module-cards.js';
 import { renderSemesterCompare } from '../ui/semester-compare.js';
-import { initPitrView, renderPitrResultHTML } from '../tests/pitr.js';
-import { initKfdView, renderKfdResultHTML } from '../tests/kfd.js';
+import { initPitrView, renderPitrResultHTML, renderPitrResultsSection } from '../tests/pitr.js';
+import { initKfdView, renderKfdResultHTML, renderKfdResultsSection } from '../tests/kfd.js';
 import {
   summarizeScores,
   compareStudentScores,
@@ -39,8 +39,10 @@ window.MaumData = Object.assign(window.MaumData || {}, {
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;
 window.renderPitrResultHTML = renderPitrResultHTML;
+window.renderPitrResultsSection = renderPitrResultsSection;
 window.initKfdView = initKfdView;
 window.renderKfdResultHTML = renderKfdResultHTML;
+window.renderKfdResultsSection = renderKfdResultsSection;
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
 

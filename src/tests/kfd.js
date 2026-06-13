@@ -35,4 +35,5 @@ const kfd = createDrawingTest({
 
 export const buildKfdPayload = kfd.buildPayload;
 export const renderKfdResultHTML = kfd.renderResultHTML;
+export const renderKfdResultsSection = kfd.renderResultsSection;
 export const initKfdView = kfd.initView;
