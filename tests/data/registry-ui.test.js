@@ -24,8 +24,8 @@ function parseCards() {
 describe('검사 레지스트리 ↔ index.html 일관성', () => {
   const cards = parseCards();
 
-  it('대시보드 카드 6개가 파싱된다', () => {
-    expect(cards.length).toBe(6);
+  it('대시보드 카드 7개가 파싱된다 (감정·SCT·HTP·PITR·고민·성격·교우)', () => {
+    expect(cards.length).toBe(7);
   });
 
   it('레지스트리 순서/id가 카드 순서/data-module과 정확히 일치한다', () => {

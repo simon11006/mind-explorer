@@ -5,12 +5,13 @@ import { testCollections, getCollection } from '../../src/data/collections.js';
 const ts = (y, mZeroBased, d) => ({ toDate: () => new Date(y, mZeroBased, d) });
 
 describe('testCollections (검사별 스키마 어댑터 — gtFetch*에서 검증된 사실 고정)', () => {
-  it('6개 검사 모두 등록되어 있고 id/collection이 코드에서 확인된 값과 일치한다', () => {
+  it('검사 등록 id/collection이 코드에서 확인된 값과 일치한다', () => {
     const byId = Object.fromEntries(testCollections.map(c => [c.id, c.collection]));
     expect(byId).toEqual({
       emotion: 'emotions',
       sct: 'sct_tests',
       htp: 'htp_tests',
+      pitr: 'pitr_tests',
       personality: 'personalityResults',
       relationship: 'relationshipResults',
       worry: 'worryPosts',
