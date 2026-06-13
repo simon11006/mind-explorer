@@ -6,6 +6,7 @@
  */
 import { createDrawingTest } from './drawing-test.js';
 import { generateExtraQuestions } from './ai-questions.js';
+import { generateAnalysis } from './ai-analysis.js';
 
 // 표준 질문 4개(고정, 서로 다른 측면). 그림 제출 후 AI가 그림을 보고 "이와 겹치지 않는" 추가 질문 3~5개를 생성한다(2단계 연결).
 export const PITR_QUESTIONS = [
@@ -35,6 +36,12 @@ const pitr = createDrawingTest({
   // 그림 제출 후 AI가 그림을 보고 표준질문과 겹치지 않는 추가 질문 3~5개 생성(키 없음/실패 시 표준만).
   extraQuestionProvider: (dataUrl, standardQuestions) =>
     generateExtraQuestions(dataUrl, standardQuestions, { testTitle: '빗속의 나', min: 3, max: 5 }),
+  // 제출 시 그림+문답 종합 해석(교사 열람용). 실패/키없음 시 null.
+  analysisProvider: (dataUrl, responses) =>
+    generateAnalysis(dataUrl, responses, {
+      testTitle: '빗속의 나',
+      guidance: '비=스트레스 자극, 인물=자기상, 보호물(우산·우비 등)=대처 자원, 비의 양·강도=지각된 스트레스 수준, 인물 표정·자세=정서 상태',
+    }),
 });
 
 export const buildPitrPayload = pitr.buildPayload;

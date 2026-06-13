@@ -51,7 +51,8 @@ export function createDrawingTest(config) {
 
   // ---- 순수: 저장 페이로드 (htp_tests 골격) ----
   // askedQuestions: 실제로 학생에게 보인 질문들 [{id, text, source}] (표준 + AI 추가).
-  function buildPayload(student, drawingDataUrl, askedQuestions, answers = {}, now = new Date()) {
+  // analysis: 제출 시 생성된 종합 해석 객체(없으면 null). (now 뒤에 둬서 기존 호출 호환)
+  function buildPayload(student, drawingDataUrl, askedQuestions, answers = {}, now = new Date(), analysis = null) {
     const responses = {};
     for (const q of askedQuestions) {
       responses[q.id] = {
@@ -66,13 +67,30 @@ export function createDrawingTest(config) {
       testType: config.testType,
       drawings: { [drawingKey]: drawingDataUrl },
       responses,
-      analysis: null, // 사후 종합 AI 분석은 후속(질문 생성과 별개).
+      analysis: analysis || null, // 그림+문답 종합 AI 해석(교사 열람용)
       date: localYMD(now),
       createdAt: iso,
       completedAt: iso,
       timestamp: iso,
       shared: true,
     };
+  }
+
+  // ---- 순수: 분석 섹션 HTML(doc.analysis가 있을 때만) ----
+  function renderAnalysisHTML(analysis) {
+    if (!analysis || typeof analysis !== 'object') return '';
+    const levelMap = { '높음': 'high', '보통': 'mid', '낮음': 'low' };
+    const levelCls = levelMap[analysis.level] || 'mid';
+    const obs = Array.isArray(analysis.observations) ? analysis.observations : [];
+    const obsHtml = obs.length
+      ? `<ul class="dtest-analysis-obs">${obs.map((o) => `<li>${escapeHtml(o)}</li>`).join('')}</ul>` : '';
+    return `<div class="dtest-analysis">
+      <div class="dtest-analysis-head">🔎 AI 종합 해석${analysis.level ? ` <span class="dtest-analysis-level dtest-lv-${levelCls}">관심도 ${escapeHtml(analysis.level)}</span>` : ''}</div>
+      ${analysis.summary ? `<p class="dtest-analysis-summary">${escapeHtml(analysis.summary)}</p>` : ''}
+      ${obsHtml}
+      ${analysis.suggestion ? `<div class="dtest-analysis-suggestion"><b>지원 제안</b> ${escapeHtml(analysis.suggestion)}</div>` : ''}
+      <div class="dtest-analysis-note">※ AI 참고 의견입니다. 교사의 관찰과 함께 판단하세요.</div>
+    </div>`;
   }
 
   // ---- 순수: 교사 열람용 결과 렌더 ----
@@ -96,6 +114,7 @@ export function createDrawingTest(config) {
       <div class="dtest-result-head">${config.emoji} ${escapeHtml(config.title)}${date ? ` <span class="dtest-result-date">${escapeHtml(date)}</span>` : ''}</div>
       ${imgHtml}
       <div class="dtest-result-qalist">${qaHtml}</div>
+      ${renderAnalysisHTML(doc.analysis)}
     </div>`;
   }
 
@@ -229,23 +248,35 @@ export function createDrawingTest(config) {
     el.querySelector('#dtest-submit').addEventListener('click', async () => {
       const answers = {};
       for (const q of askedQuestions) answers[q.id] = (el.querySelector(`#dtest-${q.id}`).value || '').trim();
-      const submitBtn = el.querySelector('#dtest-submit');
-      submitBtn.disabled = true;
-      submitBtn.textContent = '저장 중...';
+
+      // 제출 → (선택)종합 AI 해석 생성 → 저장 → 완료. 해석 실패/없음은 null로 graceful.
+      el.innerHTML = `
+        <div class="module-content dtest-content">
+          <div class="dtest-ai-loading">
+            <div class="dtest-emoji">${config.emoji}</div>
+            <p class="dtest-lead">마음을 살펴보고 정리하는 중이에요...<br>잠깐만 기다려줘! 💙</p>
+            <div class="dtest-spinner"></div>
+          </div>
+        </div>`;
       try {
-        await save(drawingDataUrl, askedQuestions, answers);
+        let analysis = null;
+        if (typeof config.analysisProvider === 'function') {
+          const qa = askedQuestions.map((q) => ({ question: q.text, answer: answers[q.id] || '' }));
+          try { analysis = await config.analysisProvider(drawingDataUrl, qa); }
+          catch (e) { console.warn(`${config.testType} AI 해석 실패 — 해석 없이 저장:`, e); analysis = null; }
+        }
+        await save(drawingDataUrl, askedQuestions, answers, analysis);
         renderComplete();
       } catch (e) {
         console.error(`${config.testType} 저장 오류:`, e);
         alert('저장 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.');
-        submitBtn.disabled = false;
-        submitBtn.textContent = '제출하기';
+        renderQuestions(drawingDataUrl, askedQuestions);
       }
     });
   }
 
-  async function save(drawingDataUrl, askedQuestions, answers) {
-    const payload = buildPayload(currentStudent(), drawingDataUrl, askedQuestions, answers);
+  async function save(drawingDataUrl, askedQuestions, answers, analysis = null) {
+    const payload = buildPayload(currentStudent(), drawingDataUrl, askedQuestions, answers, new Date(), analysis);
     if (!window.db || typeof window.collection !== 'function' || typeof window.addDoc !== 'function') {
       throw new Error('Firestore가 준비되지 않았습니다');
     }

@@ -7,6 +7,7 @@
  */
 import { createDrawingTest } from './drawing-test.js';
 import { generateExtraQuestions } from './ai-questions.js';
+import { generateAnalysis } from './ai-analysis.js';
 
 // 표준 질문 4개(고정, 서로 다른 측면). 그림 제출 후 AI가 "이와 겹치지 않는" 추가 질문 3~5개를 생성(2단계).
 export const KFD_QUESTIONS = [
@@ -35,6 +36,11 @@ const kfd = createDrawingTest({
   standardQuestions: KFD_QUESTIONS,
   extraQuestionProvider: (dataUrl, standardQuestions) =>
     generateExtraQuestions(dataUrl, standardQuestions, { testTitle: '우리 가족', min: 3, max: 5 }),
+  analysisProvider: (dataUrl, responses) =>
+    generateAnalysis(dataUrl, responses, {
+      testTitle: '우리 가족',
+      guidance: '가족 구성·활동(무엇을 함께 하는지)=관계 역동, 인물 간 거리·배치·크기=정서적 친밀감, 생략되거나 강조된 인물=관계의 긴장/애착, 나의 위치=가족 내 소속감',
+    }),
 });
 
 export const buildKfdPayload = kfd.buildPayload;
