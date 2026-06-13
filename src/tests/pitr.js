@@ -5,6 +5,7 @@
  * 브리지(src/data/index.js)가 window.initPitrView / window.renderPitrResultHTML로 노출.
  */
 import { createDrawingTest } from './drawing-test.js';
+import { generateExtraQuestions } from './ai-questions.js';
 
 // 표준 질문 4개(고정, 서로 다른 측면). 그림 제출 후 AI가 그림을 보고 "이와 겹치지 않는" 추가 질문 3~5개를 생성한다(2단계 연결).
 export const PITR_QUESTIONS = [
@@ -31,7 +32,9 @@ const pitr = createDrawingTest({
   completeLead: '빗속의 나 그림 탐험을 모두 마쳤어요.<br>그림과 이야기는 선생님이 따뜻하게 살펴볼 거예요.',
   emptyDrawAlert: '먼저 그림을 그려주세요. 🌧️',
   standardQuestions: PITR_QUESTIONS,
-  // extraQuestionProvider(drawingDataUrl) → Promise<string[]> : 2단계에서 AI 연결
+  // 그림 제출 후 AI가 그림을 보고 표준질문과 겹치지 않는 추가 질문 3~5개 생성(키 없음/실패 시 표준만).
+  extraQuestionProvider: (dataUrl, standardQuestions) =>
+    generateExtraQuestions(dataUrl, standardQuestions, { testTitle: '빗속의 나', min: 3, max: 5 }),
 });
 
 export const buildPitrPayload = pitr.buildPayload;

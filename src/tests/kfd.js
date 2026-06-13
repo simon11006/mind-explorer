@@ -6,6 +6,7 @@
  * ⚠️ 보조 질문은 임상 표준 기반 초안 — 학교 현장/전문가 검토 권장(PITR과 동일 정책).
  */
 import { createDrawingTest } from './drawing-test.js';
+import { generateExtraQuestions } from './ai-questions.js';
 
 // 표준 질문 4개(고정, 서로 다른 측면). 그림 제출 후 AI가 "이와 겹치지 않는" 추가 질문 3~5개를 생성(2단계).
 export const KFD_QUESTIONS = [
@@ -32,7 +33,8 @@ const kfd = createDrawingTest({
   completeLead: '우리 가족 그림 탐험을 모두 마쳤어요.<br>그림과 이야기는 선생님이 따뜻하게 살펴볼 거예요.',
   emptyDrawAlert: '먼저 그림을 그려주세요. 🏡',
   standardQuestions: KFD_QUESTIONS,
-  // extraQuestionProvider(drawingDataUrl, standardQuestions) → Promise<string[]> : 2단계에서 AI 연결
+  extraQuestionProvider: (dataUrl, standardQuestions) =>
+    generateExtraQuestions(dataUrl, standardQuestions, { testTitle: '우리 가족', min: 3, max: 5 }),
 });
 
 export const buildKfdPayload = kfd.buildPayload;
