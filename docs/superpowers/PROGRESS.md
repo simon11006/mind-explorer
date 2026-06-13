@@ -47,8 +47,12 @@
 - **PITR 설계 확정(2026-06-13):** `specs/2026-06-13-pitr-test-design.md` — HTP 코드 재사용 불가 판정
   (house/tree/person 하드코딩) → **격리 새 모듈** 전략. 통합 지점 7개 코드로 검증 완료. 질문 문안·AI 프롬프트는
   초안 상태(사용자 검토 항목 §9 — 회신 없으면 초안대로 진행).
-- **다음 단계:** ①PITR 구현(spec §6 순서: 캔버스 위젯 → 화면/모듈 → 레지스트리/페처 → 교사 간단 뷰)
-  ②KFD(PITR 복제-변형) ③비교 화면 후속(다중 월 범위, Big5 변화량, 정성 before/after).
+- **PITR 구현 1단계 완료(2026-06-13): 캔버스 위젯** — `src/ui/drawing-canvas.js`(상태 코어 5테스트, 총 59개 통과,
+  프리뷰에서 포인터 그리기→PNG/undo/clear 실검증). KFD도 공용.
+- **다음 단계(PITR spec §6 순서):** ②`index.html` pitr-module 화면 골격 + translations 키 ③pitr 모듈 본체
+  (인트로→그리기→질문 §3→저장 §4 스키마→AI 분석 §5) + `app.js openModule`에 case 추가
+  ④레지스트리 항목 + registry-ui 테스트 6→7 갱신 + growth-trend fetcher 매핑 ⑤교사 학생상세 간단 뷰.
+  그 후 KFD(복제-변형), 비교 화면 후속.
 - (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
