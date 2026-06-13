@@ -6,11 +6,12 @@
  */
 import { createDrawingTest } from './drawing-test.js';
 
+// 표준 질문 4개(고정, 서로 다른 측면). 그림 제출 후 AI가 그림을 보고 "이와 겹치지 않는" 추가 질문 3~5개를 생성한다(2단계 연결).
 export const PITR_QUESTIONS = [
-  { id: 'q1', text: '지금 비가 얼마나 세게 내리고 있나요?' },
-  { id: 'q2', text: '그림 속 나는 지금 어떤 기분인가요?' },
-  { id: 'q3', text: '비를 막아주는 것이 있나요? 있다면 무엇인가요?' },
-  { id: 'q4', text: '비가 그친 뒤에 나는 무엇을 하고 싶나요?' },
+  { id: 'q1', text: '지금 비가 얼마나 세게 내리고 있나요?' },        // 지각된 스트레스 강도
+  { id: 'q2', text: '그림 속 나는 지금 어떤 기분인가요?' },            // 정서 상태
+  { id: 'q3', text: '비를 막아주는 것이 있나요? 있다면 무엇인가요?' },  // 대처 자원
+  { id: 'q4', text: '비가 그친 뒤에 나는 무엇을 하고 싶나요?' },        // 회복/미래 조망
 ];
 
 const pitr = createDrawingTest({
@@ -29,7 +30,8 @@ const pitr = createDrawingTest({
   questionsTitle: '🙂 그림에 대해 알려줘',
   completeLead: '빗속의 나 그림 탐험을 모두 마쳤어요.<br>그림과 이야기는 선생님이 따뜻하게 살펴볼 거예요.',
   emptyDrawAlert: '먼저 그림을 그려주세요. 🌧️',
-  questions: PITR_QUESTIONS,
+  standardQuestions: PITR_QUESTIONS,
+  // extraQuestionProvider(drawingDataUrl) → Promise<string[]> : 2단계에서 AI 연결
 });
 
 export const buildPitrPayload = pitr.buildPayload;

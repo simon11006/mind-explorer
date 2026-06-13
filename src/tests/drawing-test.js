@@ -50,10 +50,15 @@ export function createDrawingTest(config) {
   }
 
   // ---- 순수: 저장 페이로드 (htp_tests 골격) ----
-  function buildPayload(student, drawingDataUrl, answers = {}, now = new Date()) {
+  // askedQuestions: 실제로 학생에게 보인 질문들 [{id, text, source}] (표준 + AI 추가).
+  function buildPayload(student, drawingDataUrl, askedQuestions, answers = {}, now = new Date()) {
     const responses = {};
-    for (const q of config.questions) {
-      responses[q.id] = { question: q.text, answer: (answers[q.id] || '').trim() };
+    for (const q of askedQuestions) {
+      responses[q.id] = {
+        question: q.text,
+        answer: (answers[q.id] || '').trim(),
+        source: q.source || 'standard', // 'standard' | 'ai'
+      };
     }
     const iso = now.toISOString();
     return {
@@ -61,7 +66,7 @@ export function createDrawingTest(config) {
       testType: config.testType,
       drawings: { [drawingKey]: drawingDataUrl },
       responses,
-      analysis: null, // 1차: AI 분석 미포함(후속). 교사는 그림+답변 열람.
+      analysis: null, // 사후 종합 AI 분석은 후속(질문 생성과 별개).
       date: localYMD(now),
       createdAt: iso,
       completedAt: iso,
@@ -71,6 +76,7 @@ export function createDrawingTest(config) {
   }
 
   // ---- 순수: 교사 열람용 결과 렌더 ----
+  // 저장된 responses를 그대로 순회한다(질문이 검사/문서마다 다를 수 있으므로 — AI 추가질문 포함).
   function renderResultHTML(doc = {}) {
     const drawing = doc.drawings && doc.drawings[drawingKey];
     const date = doc.date || (doc.createdAt ? String(doc.createdAt).slice(0, 10) : '');
@@ -78,11 +84,11 @@ export function createDrawingTest(config) {
     const imgHtml = drawing
       ? `<div class="dtest-result-image"><img src="${escapeHtml(drawing)}" alt="${escapeHtml(config.title)} 그림"></div>`
       : `<div class="dtest-result-image dtest-result-noimg">🖼️ 그림 없음</div>`;
-    const qaHtml = config.questions.map((q) => {
-      const r = responses[q.id] || {};
+    const qaHtml = Object.values(responses).map((r) => {
       const answer = (r.answer || '').trim();
+      const aiTag = r.source === 'ai' ? ' <span class="dtest-q-ai">AI</span>' : '';
       return `<div class="dtest-result-qa">
-        <div class="dtest-result-q">${escapeHtml(q.text)}</div>
+        <div class="dtest-result-q">${escapeHtml(r.question || '')}${aiTag}</div>
         <div class="dtest-result-a${answer ? '' : ' dtest-result-empty'}">${answer ? escapeHtml(answer) : '(응답 없음)'}</div>
       </div>`;
     }).join('');
@@ -162,11 +168,44 @@ export function createDrawingTest(config) {
     el.querySelector('#dtest-back-draw').addEventListener('click', renderIntro);
     el.querySelector('#dtest-done').addEventListener('click', () => {
       if (_canvas.state.isEmpty()) { alert(config.emptyDrawAlert); return; }
-      renderQuestions(_canvas.toDataURL());
+      prepareAndRenderQuestions(_canvas.toDataURL());
     });
   }
 
-  function renderQuestions(drawingDataUrl) {
+  // 표준 질문(고정) + AI가 그림을 보고 만든 추가 질문(3~5)을 합쳐 질문 화면으로.
+  async function prepareAndRenderQuestions(drawingDataUrl) {
+    const el = root();
+    if (!el) return;
+    const standard = config.standardQuestions.map((q) => ({ ...q, source: 'standard' }));
+
+    // AI 추가 질문 생성기가 있으면 로딩 화면을 잠깐 보여주고 호출(실패 시 표준만).
+    let extra = [];
+    if (typeof config.extraQuestionProvider === 'function') {
+      el.innerHTML = `
+        <div class="module-content dtest-content">
+          <div class="dtest-ai-loading">
+            <div class="dtest-emoji">${config.emoji}</div>
+            <p class="dtest-lead">그림을 살펴보고 있어요...<br>잠깐만 기다려줘! 🔎</p>
+            <div class="dtest-spinner"></div>
+          </div>
+        </div>`;
+      try {
+        // 표준 질문을 함께 넘겨, AI가 "겹치지 않는" 추가 질문을 만들게 한다.
+        const raw = await config.extraQuestionProvider(drawingDataUrl, config.standardQuestions);
+        extra = (Array.isArray(raw) ? raw : []).map((q, i) => ({
+          id: `ai${i + 1}`,
+          text: typeof q === 'string' ? q : (q && q.text) || '',
+          source: 'ai',
+        })).filter((q) => q.text.trim());
+      } catch (e) {
+        console.warn(`${config.testType} AI 질문 생성 실패 — 표준 질문만 진행:`, e);
+        extra = [];
+      }
+    }
+    renderQuestions(drawingDataUrl, [...standard, ...extra]);
+  }
+
+  function renderQuestions(drawingDataUrl, askedQuestions) {
     const el = root();
     if (!el) return;
     el.innerHTML = `
@@ -174,9 +213,9 @@ export function createDrawingTest(config) {
         <h2 class="dtest-step-title">${escapeHtml(config.questionsTitle)}</h2>
         <div class="dtest-preview"><img src="${drawingDataUrl}" alt="내가 그린 그림"></div>
         <div class="dtest-questions">
-          ${config.questions.map((q) => `
+          ${askedQuestions.map((q) => `
             <div class="dtest-q">
-              <label for="dtest-${q.id}">${escapeHtml(q.text)}</label>
+              <label for="dtest-${q.id}">${escapeHtml(q.text)}${q.source === 'ai' ? ' <span class="dtest-q-ai">AI</span>' : ''}</label>
               <textarea id="dtest-${q.id}" rows="2" placeholder="자유롭게 적어줘"></textarea>
             </div>`).join('')}
         </div>
@@ -189,12 +228,12 @@ export function createDrawingTest(config) {
     el.querySelector('#dtest-back-q').addEventListener('click', renderDrawing);
     el.querySelector('#dtest-submit').addEventListener('click', async () => {
       const answers = {};
-      for (const q of config.questions) answers[q.id] = (el.querySelector(`#dtest-${q.id}`).value || '').trim();
+      for (const q of askedQuestions) answers[q.id] = (el.querySelector(`#dtest-${q.id}`).value || '').trim();
       const submitBtn = el.querySelector('#dtest-submit');
       submitBtn.disabled = true;
       submitBtn.textContent = '저장 중...';
       try {
-        await save(drawingDataUrl, answers);
+        await save(drawingDataUrl, askedQuestions, answers);
         renderComplete();
       } catch (e) {
         console.error(`${config.testType} 저장 오류:`, e);
@@ -205,8 +244,8 @@ export function createDrawingTest(config) {
     });
   }
 
-  async function save(drawingDataUrl, answers) {
-    const payload = buildPayload(currentStudent(), drawingDataUrl, answers);
+  async function save(drawingDataUrl, askedQuestions, answers) {
+    const payload = buildPayload(currentStudent(), drawingDataUrl, askedQuestions, answers);
     if (!window.db || typeof window.collection !== 'function' || typeof window.addDoc !== 'function') {
       throw new Error('Firestore가 준비되지 않았습니다');
     }
@@ -255,5 +294,5 @@ export function createDrawingTest(config) {
     </div>`;
   }
 
-  return { questions: config.questions, buildPayload, renderResultHTML, renderResultsSection, initView };
+  return { standardQuestions: config.standardQuestions, buildPayload, renderResultHTML, renderResultsSection, initView };
 }

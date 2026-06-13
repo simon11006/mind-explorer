@@ -7,11 +7,12 @@
  */
 import { createDrawingTest } from './drawing-test.js';
 
+// 표준 질문 4개(고정, 서로 다른 측면). 그림 제출 후 AI가 "이와 겹치지 않는" 추가 질문 3~5개를 생성(2단계).
 export const KFD_QUESTIONS = [
-  { id: 'q1', text: '그림 속에 누가 있나요? (가족을 모두 적어줘)' },
-  { id: 'q2', text: '가족들이 지금 무엇을 하고 있나요?' },
-  { id: 'q3', text: '그림 속에서 나와 가장 가까이 있는 사람은 누구인가요?' },
-  { id: 'q4', text: '가족과 함께 있을 때 나는 어떤 기분인가요?' },
+  { id: 'q1', text: '그림 속에 누가 있나요? (가족을 모두 적어줘)' },        // 구성원
+  { id: 'q2', text: '가족들이 지금 무엇을 하고 있나요?' },                  // 활동(동적)
+  { id: 'q3', text: '그림 속에서 나와 가장 가까이 있는 사람은 누구인가요?' }, // 친밀/거리
+  { id: 'q4', text: '가족과 함께 있을 때 나는 어떤 기분인가요?' },          // 정서
 ];
 
 const kfd = createDrawingTest({
@@ -30,7 +31,8 @@ const kfd = createDrawingTest({
   questionsTitle: '🙂 그림에 대해 알려줘',
   completeLead: '우리 가족 그림 탐험을 모두 마쳤어요.<br>그림과 이야기는 선생님이 따뜻하게 살펴볼 거예요.',
   emptyDrawAlert: '먼저 그림을 그려주세요. 🏡',
-  questions: KFD_QUESTIONS,
+  standardQuestions: KFD_QUESTIONS,
+  // extraQuestionProvider(drawingDataUrl, standardQuestions) → Promise<string[]> : 2단계에서 AI 연결
 });
 
 export const buildKfdPayload = kfd.buildPayload;
