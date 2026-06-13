@@ -605,6 +605,11 @@ async function showStudentDetailFull(student) {
                             </div>
                         </div>
                         </div>
+
+                        <!-- 그림검사(빗속의 나·우리 가족) 기록 — 렌더 후 window.renderStudentDrawingTests로 채움 -->
+                        <div class="tab-section">
+                            <div id="drawing-tests-section"></div>
+                        </div>
                     </div>
 
                     <!-- 상담 & 소통 -->
@@ -742,6 +747,12 @@ async function showStudentDetailFull(student) {
     requestAnimationFrame(() => {
         window.scrollTo({ top: 0, behavior: 'instant' });
     });
+
+    // 그림검사(PITR/KFD) 기록 섹션 채우기 — 브리지로 노출된 렌더러(데이터 계층 미로딩 시 조용히 스킵)
+    if (typeof window.renderStudentDrawingTests === 'function') {
+        const dtSection = document.getElementById('drawing-tests-section');
+        if (dtSection) window.renderStudentDrawingTests(dtSection, student);
+    }
 
     // 감정 데이터 렌더링 - 학생용 스타일로 개선
     setTimeout(() => {

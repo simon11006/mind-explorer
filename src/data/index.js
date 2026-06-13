@@ -12,6 +12,7 @@ import { mountModuleCards } from '../ui/module-cards.js';
 import { renderSemesterCompare } from '../ui/semester-compare.js';
 import { initPitrView, renderPitrResultHTML, renderPitrResultsSection } from '../tests/pitr.js';
 import { initKfdView, renderKfdResultHTML, renderKfdResultsSection } from '../tests/kfd.js';
+import { renderStudentDrawingTests } from '../tests/teacher-drawing-loader.js';
 import {
   summarizeScores,
   compareStudentScores,
@@ -43,6 +44,8 @@ window.renderPitrResultsSection = renderPitrResultsSection;
 window.initKfdView = initKfdView;
 window.renderKfdResultHTML = renderKfdResultHTML;
 window.renderKfdResultsSection = renderKfdResultsSection;
+// 교사 학생상세에서 PITR/KFD 기록 섹션 렌더(렌더 후 placeholder에 채움).
+window.renderStudentDrawingTests = renderStudentDrawingTests;
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
 
