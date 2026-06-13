@@ -49,10 +49,13 @@
   초안 상태(사용자 검토 항목 §9 — 회신 없으면 초안대로 진행).
 - **PITR 구현 1단계 완료(2026-06-13): 캔버스 위젯** — `src/ui/drawing-canvas.js`(상태 코어 5테스트, 총 59개 통과,
   프리뷰에서 포인터 그리기→PNG/undo/clear 실검증). KFD도 공용.
-- **다음 단계(PITR spec §6 순서):** ②`index.html` pitr-module 화면 골격 + translations 키 ③pitr 모듈 본체
-  (인트로→그리기→질문 §3→저장 §4 스키마→AI 분석 §5) + `app.js openModule`에 case 추가
-  ④레지스트리 항목 + registry-ui 테스트 6→7 갱신 + growth-trend fetcher 매핑 ⑤교사 학생상세 간단 뷰.
-  그 후 KFD(복제-변형), 비교 화면 후속.
+- **PITR 학생용 검사 완성(2026-06-13):** 대시보드 카드(7번째) → 인트로 → 그리기(공용 캔버스) → 질문4 →
+  `pitr_tests` 저장(analysis:null v1). `src/tests/pitr.js`(buildPitrPayload 7테스트) + `css/30-pitr-module.css`.
+  레지스트리 항목 추가로 **대시보드 카드·교사 집계(gtFetchPitrTests)·학기비교 건수 자동 포함**. 정적 카드도 추가해
+  registry==markup 불변식 유지. 총 66테스트, 프리뷰 전체 흐름+7카드 검증. **남은 건 교사 열람 뷰 + AI 분석.**
+- **다음 단계:** ⑤교사 학생상세에 PITR(그림+답변) 간단 뷰 ⑥(후속)AI 분석(spec §5, 프롬프트 사용자검토)
+  ⑦KFD(PITR 복제-변형) ⑧비교 화면 후속(다중 월, Big5 변화량, 정성 before/after).
+  **사용자 확인 권장:** 학생으로 "빗속의 나" 검사 완주 → 저장되는지(교사 뷰는 ⑤ 후).
 - (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
