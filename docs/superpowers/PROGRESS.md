@@ -64,10 +64,13 @@
   순수함수(프롬프트빌더·파서) 8테스트, 총 88개. 가짜 Gemini로 end-to-end 검증(이미지 전송·로딩·AI태그 질문).
   키 없음/실패 시 표준 4개만(graceful). **AI 프롬프트는 초안 — 전문가 검토 권장.**
 - **교사 결과 렌더러는 AI 추가질문도 자동 표시**(저장된 responses를 순회, AI 태그).
-- **다음 단계:** ⑤렌더러를 교사 학생상세에 배선(⚠️ `t-students-detail.js`가 `studentInfo.*`로 쿼리 — 실데이터 확인 필요)
-  ⑥사후 종합 AI 분석(spec §5) ⑦비교 화면 후속.
-  **사용자 확인 권장:** ⓐ학생으로 "빗속의 나"/"우리 가족" 완주 시, 그림 제출 후 AI 질문이 실제로 뜨는지
-  (교사 API 키 또는 공용키 필요) ⓑ`pitr_tests`/`kfd_tests` 저장 + 문서 학생식별 필드 형태.
+- **질문 UI 변경(2026-06-13):** 질문에 번호 배지(HTP처럼) 표시 + AI 출처 태그 화면에서 제거(데이터엔 source 유지).
+- **교사 학생상세 결과뷰 배선 완료(2026-06-13):** `src/tests/teacher-drawing-loader.js`(filterDocsForStudent 순수 4테스트 +
+  renderStudentDrawingTests: pitr_tests/kfd_tests를 student.school로 쿼리→학생 필터→섹션 렌더). 학생상세 검사결과 탭에
+  placeholder `#drawing-tests-section` + 렌더후 호출(기존 emotion-container 패턴, append-only). 총 92테스트.
+  모킹 Firestore로 검증(다른 학생 제외·번호 문답·스크린샷). **실 로그인 교사 확인 권장.**
+- **다음 단계:** ⑥제출 후 종합 AI 분석(spec §5, 그림+답변→스트레스/대처 해석, 프롬프트 검토) ⑦비교 화면 후속(다중 월, Big5).
+  **사용자 라이브 확인 권장:** 학생으로 PITR/KFD 완주(AI 질문·저장) → 교사 학생상세에서 그 그림+문답이 보이는지.
 - (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
