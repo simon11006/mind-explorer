@@ -2947,6 +2947,16 @@ function openModule(module) {
                         console.log('🔧 relationship 모듈 초기화 완료, 플래그 해제');
                     }, 500);
                     break;
+                case 'pitr':
+                    // 빗속의 그림(PITR) — 브리지(window.initPitrView)로 노출되는 격리 모듈
+                    console.log('빗속의 그림(PITR) 모듈 초기화 시도');
+                    if (typeof window.initPitrView === 'function') {
+                        window.initPitrView();
+                    } else {
+                        console.error('initPitrView를 찾을 수 없습니다(데이터 계층 미로딩)');
+                    }
+                    window.isModuleOpening = false;
+                    break;
                 default:
                     console.error('알 수 없는 모듈:', module);
                     // 🔧 알 수 없는 모듈인 경우 플래그 해제

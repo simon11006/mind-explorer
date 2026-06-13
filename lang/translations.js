@@ -357,6 +357,10 @@ window.TranslationData = {
         "title": "감정 나침반",
         "description": "오늘의 기분을 기록해봐요"
       },
+      "pitr": {
+        "title": "빗속의 나",
+        "description": "비 오는 날의 나를 그려봐요"
+      },
       "sct": {
         "title": "생각 탐험수첩",
         "description": "문장완성검사로 내 마음 탐험하기"

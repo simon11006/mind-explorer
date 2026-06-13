@@ -10,6 +10,7 @@ import { mapSnapshot } from './repository.js';
 import { testCollections, getCollection } from './collections.js';
 import { mountModuleCards } from '../ui/module-cards.js';
 import { renderSemesterCompare } from '../ui/semester-compare.js';
+import { initPitrView } from '../tests/pitr.js';
 import {
   summarizeScores,
   compareStudentScores,
@@ -33,6 +34,9 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   // 학기초/말 비교 화면 렌더러 (성장추이 탭에서 사용)
   renderSemesterCompare,
 });
+
+// PITR(빗속의 그림) 진입점 노출 — app.js openModule('pitr')에서 호출.
+window.initPitrView = initPitrView;
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
 
