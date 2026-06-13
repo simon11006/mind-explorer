@@ -1,12 +1,12 @@
-/* 빗속의 그림(PITR) 모듈 — .pitr-content 하위로만 스코프, !important 0 */
+/* 빗속의 그림(PITR) 모듈 — .dtest-content 하위로만 스코프, !important 0 */
 
-.pitr-content {
+.dtest-content {
     max-width: 880px;
     margin: 0 auto;
     padding: 16px 16px 40px;
 }
 
-.pitr-intro, .pitr-complete {
+.dtest-intro, .dtest-complete {
     text-align: center;
     background: #fff;
     border-radius: 18px;
@@ -14,17 +14,17 @@
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
 }
 
-.pitr-rain-emoji { font-size: 3.4rem; }
+.dtest-rain-emoji { font-size: 3.4rem; }
 
-.pitr-title {
+.dtest-title {
     font-size: 1.8rem;
     color: #2c3e50;
     margin: 6px 0 10px;
 }
 
-.pitr-lead { color: #5d6d7e; line-height: 1.6; }
+.dtest-lead { color: #5d6d7e; line-height: 1.6; }
 
-.pitr-guide {
+.dtest-guide {
     list-style: none;
     padding: 0;
     margin: 18px auto;
@@ -32,7 +32,7 @@
     text-align: left;
 }
 
-.pitr-guide li {
+.dtest-guide li {
     background: #f5f9ff;
     border-radius: 10px;
     padding: 10px 14px;
@@ -40,7 +40,7 @@
     color: #34495e;
 }
 
-.pitr-btn {
+.dtest-btn {
     border: none;
     border-radius: 12px;
     padding: 12px 22px;
@@ -51,29 +51,29 @@
     transition: transform 0.1s ease, box-shadow 0.2s ease;
 }
 
-.pitr-btn:active { transform: translateY(1px); }
+.dtest-btn:active { transform: translateY(1px); }
 
-.pitr-btn-primary {
+.dtest-btn-primary {
     background: linear-gradient(135deg, #4a90d9, #5b6ee1);
     color: #fff;
     box-shadow: 0 4px 12px rgba(74, 144, 217, 0.35);
 }
 
-.pitr-btn-ghost {
+.dtest-btn-ghost {
     background: #eef2f7;
     color: #5d6d7e;
 }
 
-.pitr-btn:disabled { opacity: 0.6; cursor: default; }
+.dtest-btn:disabled { opacity: 0.6; cursor: default; }
 
-.pitr-step-title {
+.dtest-step-title {
     text-align: center;
     color: #2c3e50;
     margin: 6px 0 14px;
 }
 
 /* 도구 모음 */
-.pitr-toolbar {
+.dtest-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -85,9 +85,9 @@
     margin-bottom: 12px;
 }
 
-.pitr-colors { display: flex; gap: 6px; }
+.dtest-colors { display: flex; gap: 6px; }
 
-.pitr-color {
+.dtest-color {
     width: 26px;
     height: 26px;
     border-radius: 50%;
@@ -97,9 +97,9 @@
     padding: 0;
 }
 
-.pitr-color.active { box-shadow: 0 0 0 3px #4a90d9; }
+.dtest-color.active { box-shadow: 0 0 0 3px #4a90d9; }
 
-.pitr-width {
+.dtest-width {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -107,7 +107,7 @@
     color: #5d6d7e;
 }
 
-.pitr-tool {
+.dtest-tool {
     border: 1px solid #d0d7de;
     background: #fff;
     border-radius: 9px;
@@ -117,16 +117,16 @@
     color: #34495e;
 }
 
-.pitr-tool.active { background: #4a90d9; color: #fff; border-color: #4a90d9; }
+.dtest-tool.active { background: #4a90d9; color: #fff; border-color: #4a90d9; }
 
-.pitr-canvas-wrap {
+.dtest-canvas-wrap {
     background: #fff;
     border-radius: 12px;
     padding: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-.pitr-canvas-wrap canvas {
+.dtest-canvas-wrap canvas {
     display: block;
     width: 100%;
     height: auto;
@@ -137,18 +137,18 @@
     cursor: crosshair;
 }
 
-.pitr-actions {
+.dtest-actions {
     display: flex;
     justify-content: space-between;
     margin-top: 16px;
 }
 
-.pitr-preview {
+.dtest-preview {
     text-align: center;
     margin-bottom: 16px;
 }
 
-.pitr-preview img {
+.dtest-preview img {
     max-width: 320px;
     width: 60%;
     border: 1px solid #e3e8ef;
@@ -156,16 +156,16 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-.pitr-questions { display: flex; flex-direction: column; gap: 14px; }
+.dtest-questions { display: flex; flex-direction: column; gap: 14px; }
 
-.pitr-q label {
+.dtest-q label {
     display: block;
     font-weight: 600;
     color: #34495e;
     margin-bottom: 6px;
 }
 
-.pitr-q textarea {
+.dtest-q textarea {
     width: 100%;
     box-sizing: border-box;
     border: 1px solid #d0d7de;
@@ -176,15 +176,15 @@
     resize: vertical;
 }
 
-.pitr-q textarea:focus { outline: 2px solid #aecbfa; border-color: #4a90d9; }
+.dtest-q textarea:focus { outline: 2px solid #aecbfa; border-color: #4a90d9; }
 
 @media (max-width: 600px) {
-    .pitr-preview img { width: 80%; }
-    .pitr-toolbar { gap: 8px; }
+    .dtest-preview img { width: 80%; }
+    .dtest-toolbar { gap: 8px; }
 }
 
 /* 교사 열람용 결과 뷰 (renderPitrResultHTML) */
-.pitr-result {
+.dtest-result {
     background: #fff;
     border: 1px solid #e3e8ef;
     border-radius: 12px;
@@ -192,35 +192,35 @@
     margin: 10px 0;
 }
 
-.pitr-result-head {
+.dtest-result-head {
     font-weight: 700;
     color: #2c3e50;
     margin-bottom: 12px;
 }
 
-.pitr-result-date {
+.dtest-result-date {
     font-weight: 500;
     font-size: 0.85em;
     color: #95a5a6;
     margin-left: 6px;
 }
 
-.pitr-result-image { text-align: center; margin-bottom: 14px; }
+.dtest-result-image { text-align: center; margin-bottom: 14px; }
 
-.pitr-result-image img {
+.dtest-result-image img {
     max-width: 360px;
     width: 70%;
     border: 1px solid #e3e8ef;
     border-radius: 10px;
 }
 
-.pitr-result-noimg { color: #95a5a6; padding: 30px; }
+.dtest-result-noimg { color: #95a5a6; padding: 30px; }
 
-.pitr-result-qa {
+.dtest-result-qa {
     border-top: 1px solid #f0f2f7;
     padding: 10px 2px;
 }
 
-.pitr-result-q { font-weight: 600; color: #34495e; margin-bottom: 4px; }
-.pitr-result-a { color: #2c3e50; white-space: pre-wrap; }
-.pitr-result-a.pitr-result-empty { color: #b0b8c1; font-style: italic; }
+.dtest-result-q { font-weight: 600; color: #34495e; margin-bottom: 4px; }
+.dtest-result-a { color: #2c3e50; white-space: pre-wrap; }
+.dtest-result-a.dtest-result-empty { color: #b0b8c1; font-style: italic; }
