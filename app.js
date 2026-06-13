@@ -2957,6 +2957,16 @@ function openModule(module) {
                     }
                     window.isModuleOpening = false;
                     break;
+                case 'kfd':
+                    // 가족 동적화(KFD) — 브리지(window.initKfdView)로 노출되는 격리 모듈
+                    console.log('가족 동적화(KFD) 모듈 초기화 시도');
+                    if (typeof window.initKfdView === 'function') {
+                        window.initKfdView();
+                    } else {
+                        console.error('initKfdView를 찾을 수 없습니다(데이터 계층 미로딩)');
+                    }
+                    window.isModuleOpening = false;
+                    break;
                 default:
                     console.error('알 수 없는 모듈:', module);
                     // 🔧 알 수 없는 모듈인 경우 플래그 해제

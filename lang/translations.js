@@ -361,6 +361,10 @@ window.TranslationData = {
         "title": "빗속의 나",
         "description": "비 오는 날의 나를 그려봐요"
       },
+      "kfd": {
+        "title": "우리 가족",
+        "description": "가족이 함께 있는 모습을 그려봐요"
+      },
       "sct": {
         "title": "생각 탐험수첩",
         "description": "문장완성검사로 내 마음 탐험하기"

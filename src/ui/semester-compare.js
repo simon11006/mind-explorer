@@ -60,7 +60,7 @@ export function computeSemesterComparison({ t1Month, t2Month, emotions, tests })
 
   // 검사 실시 현황(기간별 건수) — 어댑터 getYM으로 기간 배정
   const testCounts = {};
-  for (const id of ['sct', 'htp', 'pitr', 'personality']) {
+  for (const id of ['sct', 'htp', 'pitr', 'kfd', 'personality']) {
     const ym = getCollection(id).getYM;
     const docs = (tests && tests[id]) || [];
     testCounts[id] = {
@@ -75,7 +75,7 @@ export function computeSemesterComparison({ t1Month, t2Month, emotions, tests })
 // ---------- 렌더링 ----------
 
 const DIRECTION_LABEL = { improved: '개선', maintained: '유지', worsened: '하락' };
-const TEST_LABEL = { sct: '생각 탐험수첩(SCT)', htp: '마음 그림여행(HTP)', pitr: '빗속의 나(PITR)', personality: '성격돋보기' };
+const TEST_LABEL = { sct: '생각 탐험수첩(SCT)', htp: '마음 그림여행(HTP)', pitr: '빗속의 나(PITR)', kfd: '우리 가족(KFD)', personality: '성격돋보기' };
 
 function fmt(n, digits = 2) {
   return n === null || n === undefined ? '-' : Number(n.toFixed(digits)).toString();

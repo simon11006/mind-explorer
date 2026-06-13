@@ -12,6 +12,7 @@ describe('testCollections (검사별 스키마 어댑터 — gtFetch*에서 검�
       sct: 'sct_tests',
       htp: 'htp_tests',
       pitr: 'pitr_tests',
+      kfd: 'kfd_tests',
       personality: 'personalityResults',
       relationship: 'relationshipResults',
       worry: 'worryPosts',
