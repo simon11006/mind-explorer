@@ -53,9 +53,13 @@
   `pitr_tests` 저장(analysis:null v1). `src/tests/pitr.js`(buildPitrPayload 7테스트) + `css/30-pitr-module.css`.
   레지스트리 항목 추가로 **대시보드 카드·교사 집계(gtFetchPitrTests)·학기비교 건수 자동 포함**. 정적 카드도 추가해
   registry==markup 불변식 유지. 총 66테스트, 프리뷰 전체 흐름+7카드 검증. **남은 건 교사 열람 뷰 + AI 분석.**
-- **다음 단계:** ⑤교사 학생상세에 PITR(그림+답변) 간단 뷰 ⑥(후속)AI 분석(spec §5, 프롬프트 사용자검토)
-  ⑦KFD(PITR 복제-변형) ⑧비교 화면 후속(다중 월, Big5 변화량, 정성 before/after).
-  **사용자 확인 권장:** 학생으로 "빗속의 나" 검사 완주 → 저장되는지(교사 뷰는 ⑤ 후).
+- **PITR 교사 결과 렌더러 완성(2026-06-13):** `renderPitrResultHTML(doc)`(순수, 그림+4문답, XSS이스케이프,
+  6테스트, 총 72개). `window.renderPitrResultHTML`로 노출, 프리뷰+스크린샷 검증.
+- **다음 단계:** ⑤렌더러를 교사 학생상세에 배선 — ⚠️ `teacher/t-students-detail.js`는 검사를 `studentInfo.*`로
+  쿼리하는데 검사마다 `student` vs `studentInfo` 필드명이 섞여 있어 **실데이터 확인 필요**(PITR는 `student.*` 저장).
+  ⑥AI 분석(spec §5) ⑦KFD(복제-변형) ⑧비교 화면 후속.
+  **사용자 확인 권장:** ⓐ학생으로 "빗속의 나" 완주→Firestore `pitr_tests`에 저장되는지
+  ⓑ저장된 문서의 학생식별 필드가 `student.{school,grade,class,number}`인지(교사뷰 쿼리 확정용).
 - (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
