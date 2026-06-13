@@ -84,11 +84,11 @@ export function createDrawingTest(config) {
     const imgHtml = drawing
       ? `<div class="dtest-result-image"><img src="${escapeHtml(drawing)}" alt="${escapeHtml(config.title)} 그림"></div>`
       : `<div class="dtest-result-image dtest-result-noimg">🖼️ 그림 없음</div>`;
-    const qaHtml = Object.values(responses).map((r) => {
+    const qaHtml = Object.values(responses).map((r, i) => {
       const answer = (r.answer || '').trim();
-      const aiTag = r.source === 'ai' ? ' <span class="dtest-q-ai">AI</span>' : '';
+      // AI 출처는 화면에 표시하지 않는다(데이터에는 source가 남아있음). 질문은 번호로 제시.
       return `<div class="dtest-result-qa">
-        <div class="dtest-result-q">${escapeHtml(r.question || '')}${aiTag}</div>
+        <div class="dtest-result-q"><span class="dtest-q-num">${i + 1}</span> ${escapeHtml(r.question || '')}</div>
         <div class="dtest-result-a${answer ? '' : ' dtest-result-empty'}">${answer ? escapeHtml(answer) : '(응답 없음)'}</div>
       </div>`;
     }).join('');
@@ -213,9 +213,9 @@ export function createDrawingTest(config) {
         <h2 class="dtest-step-title">${escapeHtml(config.questionsTitle)}</h2>
         <div class="dtest-preview"><img src="${drawingDataUrl}" alt="내가 그린 그림"></div>
         <div class="dtest-questions">
-          ${askedQuestions.map((q) => `
+          ${askedQuestions.map((q, i) => `
             <div class="dtest-q">
-              <label for="dtest-${q.id}">${escapeHtml(q.text)}${q.source === 'ai' ? ' <span class="dtest-q-ai">AI</span>' : ''}</label>
+              <label for="dtest-${q.id}"><span class="dtest-q-num">${i + 1}</span> ${escapeHtml(q.text)}</label>
               <textarea id="dtest-${q.id}" rows="2" placeholder="자유롭게 적어줘"></textarea>
             </div>`).join('')}
         </div>
