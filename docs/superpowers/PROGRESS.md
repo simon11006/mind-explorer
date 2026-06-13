@@ -53,13 +53,16 @@
   `pitr_tests` 저장(analysis:null v1). `src/tests/pitr.js`(buildPitrPayload 7테스트) + `css/30-pitr-module.css`.
   레지스트리 항목 추가로 **대시보드 카드·교사 집계(gtFetchPitrTests)·학기비교 건수 자동 포함**. 정적 카드도 추가해
   registry==markup 불변식 유지. 총 66테스트, 프리뷰 전체 흐름+7카드 검증. **남은 건 교사 열람 뷰 + AI 분석.**
-- **PITR 교사 결과 렌더러 완성(2026-06-13):** `renderPitrResultHTML(doc)`(순수, 그림+4문답, XSS이스케이프,
-  6테스트, 총 72개). `window.renderPitrResultHTML`로 노출, 프리뷰+스크린샷 검증.
-- **다음 단계:** ⑤렌더러를 교사 학생상세에 배선 — ⚠️ `teacher/t-students-detail.js`는 검사를 `studentInfo.*`로
-  쿼리하는데 검사마다 `student` vs `studentInfo` 필드명이 섞여 있어 **실데이터 확인 필요**(PITR는 `student.*` 저장).
-  ⑥AI 분석(spec §5) ⑦KFD(복제-변형) ⑧비교 화면 후속.
-  **사용자 확인 권장:** ⓐ학생으로 "빗속의 나" 완주→Firestore `pitr_tests`에 저장되는지
-  ⓑ저장된 문서의 학생식별 필드가 `student.{school,grade,class,number}`인지(교사뷰 쿼리 확정용).
+- **그림검사 팩토리화 + KFD 추가 완성(2026-06-13):**
+  - `src/tests/drawing-test.js` `createDrawingTest(config)` — 흐름·캔버스·저장·결과렌더 공용화. PITR을 얇은 설정으로 전환(동작 보존).
+  - **KFD(가족동적화)를 설정 1개로 추가** → 대시보드 8번째 카드·교사 집계(`gtFetchKfdTests`)·학기비교 건수 자동 포함.
+    `src/tests/kfd.js`(설정만). 라이브 검증(8카드·인트로·그리기·스크린샷). **"새 그림검사 = config 1개" 목표 실증.**
+  - 교사 결과 렌더러 `renderPitr/KfdResultHTML` 노출(순수, 그림+문답, XSS이스케이프). 총 75테스트.
+- **다음 단계:** ⑤렌더러를 교사 학생상세에 배선 — ⚠️ `teacher/t-students-detail.js`는 `studentInfo.*`로 쿼리하는데
+  검사마다 `student`/`studentInfo` 필드명이 섞여 있어 **실데이터 확인 필요**(그림검사는 `student.*` 저장).
+  ⑥AI 분석(spec §5, 프롬프트 사용자검토) ⑦비교 화면 후속(다중 월, Big5 변화량, 정성 before/after).
+  **사용자 확인 권장:** 학생으로 "빗속의 나"/"우리 가족" 완주 → `pitr_tests`/`kfd_tests`에 저장되는지 +
+  문서의 학생식별 필드 형태(교사뷰 쿼리 확정용).
 - (참고) 프리뷰 포트: 5173은 사용자의 다른 프로젝트가 점유 → `.claude/launch.json`이 **5199**로 고정됨.
 - ✅ 1-4 안전분 + 사고수습 완료(2026-06-11):
   - 같은파일 top-level 중복 20개 제거(`tools/remove-earlier-dups.mjs`).
