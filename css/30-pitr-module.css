@@ -182,3 +182,45 @@
     .pitr-preview img { width: 80%; }
     .pitr-toolbar { gap: 8px; }
 }
+
+/* 교사 열람용 결과 뷰 (renderPitrResultHTML) */
+.pitr-result {
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 10px 0;
+}
+
+.pitr-result-head {
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 12px;
+}
+
+.pitr-result-date {
+    font-weight: 500;
+    font-size: 0.85em;
+    color: #95a5a6;
+    margin-left: 6px;
+}
+
+.pitr-result-image { text-align: center; margin-bottom: 14px; }
+
+.pitr-result-image img {
+    max-width: 360px;
+    width: 70%;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+}
+
+.pitr-result-noimg { color: #95a5a6; padding: 30px; }
+
+.pitr-result-qa {
+    border-top: 1px solid #f0f2f7;
+    padding: 10px 2px;
+}
+
+.pitr-result-q { font-weight: 600; color: #34495e; margin-bottom: 4px; }
+.pitr-result-a { color: #2c3e50; white-space: pre-wrap; }
+.pitr-result-a.pitr-result-empty { color: #b0b8c1; font-style: italic; }

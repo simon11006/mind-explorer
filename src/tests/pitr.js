@@ -228,3 +228,43 @@ function goBackToDashboard() {
 export function initPitrView() {
   renderIntro();
 }
+
+// ---------- 교사 열람용 결과 렌더 ----------
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * PITR 검사 문서 1건을 교사 열람용 HTML로 렌더(순수). 그림 + 4문답 + 날짜.
+ * 학생상세/리포트 등 어디서든 이 한 함수로 일관되게 표시한다.
+ */
+export function renderPitrResultHTML(doc = {}) {
+  const drawing = doc.drawings && doc.drawings.pitr;
+  const date = doc.date || (doc.createdAt ? String(doc.createdAt).slice(0, 10) : '');
+  const responses = doc.responses || {};
+
+  const imgHtml = drawing
+    ? `<div class="pitr-result-image"><img src="${escapeHtml(drawing)}" alt="빗속의 나 그림"></div>`
+    : `<div class="pitr-result-image pitr-result-noimg">🖼️ 그림 없음</div>`;
+
+  const qaHtml = PITR_QUESTIONS.map((q) => {
+    const r = responses[q.id] || {};
+    const answer = (r.answer || '').trim();
+    return `<div class="pitr-result-qa">
+      <div class="pitr-result-q">${escapeHtml(q.text)}</div>
+      <div class="pitr-result-a${answer ? '' : ' pitr-result-empty'}">${answer ? escapeHtml(answer) : '(응답 없음)'}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="pitr-result">
+    <div class="pitr-result-head">🌧️ 빗속의 나${date ? ` <span class="pitr-result-date">${escapeHtml(date)}</span>` : ''}</div>
+    ${imgHtml}
+    <div class="pitr-result-qalist">${qaHtml}</div>
+  </div>`;
+}
