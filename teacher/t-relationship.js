@@ -4427,6 +4427,7 @@ function generateStudentParticipationTable(studentsStatus) {
                         <th>학습수준</th>
                         <th>교우관계검사</th>
                         <th>교우관계 스타일 <span onclick="showRelationshipStyleTooltip()" style="cursor: pointer; color: #3b82f6; font-size: 16px; margin-left: 6px; font-weight: bold; text-decoration: none; border: 1px solid #3b82f6; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; background: #eff6ff;" title="교우관계 스타일 설명 보기">?</span></th>
+                        <th>교사 보고서</th>
                         <th>완료일</th>
                         <th>검사기록</th>
                         <th>기록 삭제</th>
@@ -4498,8 +4499,17 @@ function generateStudentParticipationRow(status) {
         <span class="not-available" style="color: #9ca3af; font-size: 12px;">미완료</span>
     `;
     
+    // 교사용 교우관계 보고서 버튼 (완료된 학생만)
+    const reportButton = status.hasCompleted ? `
+        <button class="btn btn-success btn-sm" onclick="openRelationshipTeacherReport(${studentNumber})" title="교사용 교우관계 보고서 보기" style="padding: 4px 8px; font-size: 12px; line-height: 1.2;">
+            <i class='bx bx-file' style="font-size: 12px;"></i> 보고서
+        </button>
+    ` : `
+        <span class="not-available">-</span>
+    `;
+
     // 완료일 (날짜만, 연도 제외)
-    const completedDate = status.hasCompleted && status.relationshipData?.completedAt ? 
+    const completedDate = status.hasCompleted && status.relationshipData?.completedAt ?
         new Date(status.relationshipData.completedAt).toLocaleDateString('ko-KR', {
             month: 'short',
             day: 'numeric'
@@ -4543,6 +4553,7 @@ function generateStudentParticipationRow(status) {
             <td class="text-center">${learningLevel}</td>
             <td class="text-center">${relationshipStatus}</td>
             <td class="text-center">${studentStyle}</td>
+            <td class="text-center">${reportButton}</td>
             <td class="text-center">${completedDate}</td>
             <td class="text-center">${detailButton}</td>
             <td class="text-center">${deleteButton}</td>
@@ -4838,6 +4849,150 @@ async function getStudentInfo(currentTeacher, studentNumber) {
 /**
  * 학생 교우관계 상세 보기 모달 표시
  */
+// ===== 교사용 교우관계 보고서 (저장 데이터 → AI 생성, 캐시: relationshipTeacherReports) =====
+function rtrEscape(s) {
+    return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function closeRelationshipTeacherReport() {
+    const m = document.getElementById('relationship-teacher-report-modal');
+    if (m) m.remove();
+}
+window.closeRelationshipTeacherReport = closeRelationshipTeacherReport;
+
+// state: { loading } | { error } | { report, facts, generatedAt }
+function renderRelationshipReportModal(studentNumber, state) {
+    const prev = document.getElementById('relationship-teacher-report-modal');
+    if (prev) prev.remove();
+
+    let inner;
+    if (state.loading) {
+        inner = `
+            <div style="text-align:center; padding:40px 20px;">
+                <div class="rtr-spinner" style="width:38px;height:38px;margin:0 auto 14px;border:4px solid #e3e8ef;border-top-color:#10b981;border-radius:50%;animation:rtr-spin .9s linear infinite;"></div>
+                <p style="color:#5d6d7e;">교우관계 보고서를 만드는 중이에요...<br>잠깐만 기다려주세요.</p>
+            </div>
+            <style>@keyframes rtr-spin{to{transform:rotate(360deg)}}</style>`;
+    } else if (state.error) {
+        inner = `
+            <div style="text-align:center; padding:32px 20px;">
+                <div style="font-size:2rem;">⚠️</div>
+                <p style="color:#e74c3c; margin:10px 0 18px;">${rtrEscape(state.error)}</p>
+                <button class="btn btn-secondary" onclick="closeRelationshipTeacherReport()">닫기</button>
+            </div>`;
+    } else {
+        const f = state.facts || {};
+        const report = state.report || {};
+        const styleName = (window.RELATIONSHIP_STYLES?.[f.styleKey]?.name) || f.styleKey || '';
+        const styleEmoji = (window.RELATIONSHIP_STYLES?.[f.styleKey]?.emoji) || '🤝';
+        const friends = Array.isArray(f.selectedFriends) ? f.selectedFriends : [];
+        const sectionsHtml = (report.sections || []).map(s => `
+            <div style="margin-bottom:14px;">
+                <h4 style="margin:0 0 4px; color:#2c3e50;">${rtrEscape(s.title)}</h4>
+                <p style="margin:0; color:#34495e; line-height:1.6; white-space:pre-wrap;">${rtrEscape(s.body)}</p>
+            </div>`).join('');
+        const genAt = state.generatedAt ? new Date(state.generatedAt).toLocaleString('ko-KR') : '';
+        inner = `
+            <div style="padding:22px 24px;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                    <div>
+                        <h2 style="margin:0 0 4px; color:#1f6f54;">🤝 교사용 교우관계 보고서</h2>
+                        <div style="color:#7f8c8d; font-size:0.9rem;">${rtrEscape(f.name || studentNumber + '번')}${styleName ? ` · ${styleEmoji} ${rtrEscape(styleName)}` : ''}</div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="closeRelationshipTeacherReport()" style="flex:0 0 auto;">✕</button>
+                </div>
+                ${report.headline ? `<p style="margin:14px 0 12px; padding:10px 14px; background:#eafaf1; border-radius:10px; color:#1f6f54; font-weight:600;">${rtrEscape(report.headline)}</p>` : ''}
+                ${friends.length ? `<div style="margin:6px 0 14px; font-size:0.88rem; color:#5d6d7e;">선택한 친구: ${friends.map(rtrEscape).join(', ')}</div>` : ''}
+                ${sectionsHtml}
+                <div style="margin-top:8px; font-size:0.78rem; color:#9aa4b2;">※ AI가 저장된 검사 데이터를 바탕으로 작성한 참고 의견입니다. 교사의 관찰과 함께 판단하세요.${genAt ? ` (생성: ${rtrEscape(genAt)})` : ''}</div>
+                <div style="margin-top:16px; text-align:right;">
+                    <button class="btn btn-warning btn-sm" onclick="openRelationshipTeacherReport(${studentNumber}, true)" style="margin-right:6px;">🔄 다시 생성</button>
+                    <button class="btn btn-secondary btn-sm" onclick="closeRelationshipTeacherReport()">닫기</button>
+                </div>
+            </div>`;
+    }
+
+    const modal = document.createElement('div');
+    modal.id = 'relationship-teacher-report-modal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;padding:20px;';
+    modal.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,0.25);">${inner}</div>`;
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeRelationshipTeacherReport(); });
+    document.body.appendChild(modal);
+}
+
+async function openRelationshipTeacherReport(studentNumber, forceRegenerate = false) {
+    try {
+        const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+        if (!currentTeacher) { (window.showToast || alert)('교사 정보를 가져올 수 없습니다.'); return; }
+        if (!window.MaumData || typeof window.MaumData.generateRelationshipReport !== 'function') {
+            alert('보고서 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
+            return;
+        }
+
+        renderRelationshipReportModal(studentNumber, { loading: true });
+
+        // 최신 교우관계 검사 문서 조회
+        const studentId = `${currentTeacher.school}_${currentTeacher.grade}_${currentTeacher.class}_${studentNumber}`;
+        const relSnap = await window.getDocs(window.query(
+            window.collection(window.db, 'relationshipResults'),
+            window.where('studentId', '==', studentId)
+        ));
+        if (relSnap.empty) {
+            renderRelationshipReportModal(studentNumber, { error: '교우관계 검사 기록이 없습니다.' });
+            return;
+        }
+        const relDocs = relSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        relDocs.sort((a, b) => {
+            const da = a.testDate?.toDate?.() || new Date(a.testDate || 0);
+            const db = b.testDate?.toDate?.() || new Date(b.testDate || 0);
+            return db - da;
+        });
+        const rel = relDocs[0];
+
+        // 캐시 조회 (이 검사 회차의 보고서)
+        if (!forceRegenerate) {
+            const cacheSnap = await window.getDocs(window.query(
+                window.collection(window.db, 'relationshipTeacherReports'),
+                window.where('relationshipResultId', '==', rel.id)
+            ));
+            if (!cacheSnap.empty) {
+                const cached = cacheSnap.docs[0].data();
+                renderRelationshipReportModal(studentNumber, { report: cached.report, facts: cached.facts, generatedAt: cached.createdAt });
+                return;
+            }
+        }
+
+        const studentInfo = await getStudentInfo(currentTeacher, studentNumber);
+        const student = { number: studentNumber, name: (studentInfo && studentInfo.name) || rel.name || `${studentNumber}번` };
+        const facts = window.MaumData.summarizeRelationshipData(student, rel, null);
+        const styleName = (window.RELATIONSHIP_STYLES?.[facts.styleKey]?.name) || '';
+
+        const report = await window.MaumData.generateRelationshipReport(facts, { styleName });
+        if (!report) {
+            renderRelationshipReportModal(studentNumber, { error: 'AI 보고서 생성에 실패했습니다. (API 키/네트워크를 확인해주세요)' });
+            return;
+        }
+
+        // 캐시 저장 (실패해도 보고서는 표시)
+        try {
+            await window.addDoc(window.collection(window.db, 'relationshipTeacherReports'), {
+                studentId, studentNumber, relationshipResultId: rel.id,
+                report, facts, styleName, createdAt: new Date().toISOString(),
+            });
+        } catch (e) {
+            console.warn('교사 보고서 캐시 저장 실패(무시):', e);
+        }
+
+        renderRelationshipReportModal(studentNumber, { report, facts, generatedAt: new Date().toISOString() });
+    } catch (e) {
+        console.error('교사용 교우관계 보고서 오류:', e);
+        renderRelationshipReportModal(studentNumber, { error: '보고서를 불러오는 중 오류가 발생했습니다.' });
+    }
+}
+window.openRelationshipTeacherReport = openRelationshipTeacherReport;
+
 async function showStudentRelationshipDetailModal(studentNumber, studentInfo, relationshipData) {
     // 기존 모달 제거
     const existingModal = document.getElementById('student-relationship-detail-modal');

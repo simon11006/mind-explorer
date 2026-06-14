@@ -14,6 +14,12 @@ import { initPitrView, renderPitrResultHTML, renderPitrResultsSection } from '..
 import { initKfdView, renderKfdResultHTML, renderKfdResultsSection } from '../tests/kfd.js';
 import { renderStudentDrawingTests } from '../tests/teacher-drawing-loader.js';
 import {
+  summarizeRelationshipData,
+  buildRelationshipReportPrompt,
+  parseRelationshipReport,
+  generateRelationshipReport,
+} from '../tests/relationship-report.js';
+import {
   summarizeScores,
   compareStudentScores,
   compareClass,
@@ -35,6 +41,11 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   riskDistributionShift,
   // 학기초/말 비교 화면 렌더러 (성장추이 탭에서 사용)
   renderSemesterCompare,
+  // 교사용 교우관계 보고서 (저장 데이터 → AI 생성)
+  summarizeRelationshipData,
+  buildRelationshipReportPrompt,
+  parseRelationshipReport,
+  generateRelationshipReport,
 });
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
