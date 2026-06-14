@@ -106,7 +106,9 @@
 - [ ] **1-4 위험/비순수 잔여(보존 판단):** 교차중복은 `showLoadingSpinner`/`hideLoadingSpinner`만 남았는데
   relationship-module(`#loading`/`.hidden`)과 t-relationship(`#loading-spinner`/`style.display`)이 **서로 다른 DOM 구현** →
   합치면 한 화면 깨짐(동작 불변 위반). 가드로 안전한 no-op이라 **의도적 보존**.
-- [ ] **1-5. (선택) 다른 형태 죽은 코드** — `const X=()=>…`/`window.X=function`/객체 메서드 형태, 죽은 CSS 규칙 등(미착수).
+- [x] **1-5 다른 형태 죽은 코드(2026-06-14):** `const=arrow/function` 죽은 것 0개. **미참조 `window.X` 13개 제거**(467줄, 디버그/테스트성).
+  죽은 CSS는 `tools/scan-dead-css.mjs`로 정밀 분석 → **간격 유틸 28규칙(참조 0·미적용)만 제거**, 동적조합의심 932는 보존.
+  상세: `docs/superpowers/cleanup-dead-functions.md` 6라운드. **→ 청소 트랙 안전 제거 가능분 소진.**
 
 ### 페이즈 2~4 — 아키텍처/기능
 - [~] **2. 데이터 접근 통일 — 착수(2026-06-12, 토대 완료):**

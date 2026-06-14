@@ -64,6 +64,20 @@ t-main, t-report-manager, t-students-detail, t-counseling, t-overview, t-relatio
   깨지면 `git checkout -- file`(=직전 stage 복원)로 그 함수만 무르는 루프가 안전.
 - **결론:** 함수 선언형 죽은 코드 중 *실코드*는 사실상 소진. 남은 죽은 식별자는 전부 `/* */` 주석블록 거주 → 보존(정책).
 
+## 6라운드 — 1-5 다른 형태 죽은 코드 (2026-06-14)
+
+- **`window.X = function` 미참조 13개 제거**(467줄, 9파일): 앱 호출 0인 디버그/테스트/former-entry 헬퍼
+  (`debug*`/`test*`/`check*RelationshipData`/`displayTranslatedAnalysis`/`loadAndDisplayTeacherSctResults`/
+  `reinitializeFirebase`/`getActiveApiKeySync`). 신규 도구 `tools/remove-dead-window-fns.mjs`(들여쓰기 `};` 매칭 + 주석 가드).
+  함수별 check-syntax + 프리뷰 재로드 검증. **주의:** `window.X`는 외부 노출 표면이라 정적 0참조가 "죽음"을 100% 증명하진
+  않음(콘솔/북마클릿) — 본 13개는 디버그성·미사용 확신분만 선별 제거.
+  - LOW(2)(예 `removeGrade`·`selectMealSchool`·`toggleRankingExpand`)는 `onclick`으로 **살아있어 보존**.
+- **`const NAME = arrow|function` 형태 죽은 것: 0개**(스캔).
+- **죽은 CSS 정밀 분석**(`tools/scan-dead-css.mjs`): 정의 3378개 중 전체이름 미등장 966개 = 안전후보 34 + **동적조합의심 932**
+  (하이픈 토막이 코드에 있어 `cls-${x}`로 생성될 위험 → 보존). 안전후보 중 **간격 유틸 `.mt-*/.mb-*/.p-*` 28규칙**만
+  정적·동적 모두 참조 0(어떤 요소에도 미적용)임을 확인해 제거 → 렌더 불변(로그인 스크린샷 동일). 나머지(generic명 `clickable`/
+  `critical`/`navbar` 등 ~10, 동적 932)는 시각 검증 부담·조합 위험으로 보존.
+
 ## 남은 정리 후보 (다음 단계 — 별도 진행)
 - **다른 정의 형태의 죽은 코드:** 본 스캔은 `function NAME` 선언만 봤다. `const X = () => …`, `window.X = function`,
   객체 메서드 형태의 죽은 것은 아직 안 봄. 필요 시 별도 스캔.
