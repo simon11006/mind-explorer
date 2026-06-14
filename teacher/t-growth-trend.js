@@ -66,20 +66,24 @@ async function renderGrowthTrendTab() {
     console.log('📊 성장 추이 분석 탭 렌더링 시작');
     const contentArea = document.getElementById('tab-content');
 
-    // 관리자 모드 체크
-    if (!TeacherDashboard.isAdminMode) {
-        contentArea.innerHTML = `
-            <div class="growth-trend-container">
-                <div class="growth-trend-empty">
-                    <div class="empty-icon">🔒</div>
-                    <h3>관리자 전용 기능</h3>
-                    <p>성장 추이 분석은 관리자 모드에서만 사용 가능합니다.</p>
-                </div>
-            </div>`;
-        return;
-    }
-
     const state = window.GrowthTrendModule.state;
+
+    // 교사 모드: 본인 학교로 제한해 사용(관리자는 학교 선택 가능). 학교 정보가 없으면 안내.
+    if (!TeacherDashboard.isAdminMode) {
+        const mySchool = TeacherDashboard.teacherInfo && TeacherDashboard.teacherInfo.school;
+        if (!mySchool) {
+            contentArea.innerHTML = `
+                <div class="growth-trend-container">
+                    <div class="growth-trend-empty">
+                        <div class="empty-icon">🏫</div>
+                        <h3>학교 정보가 필요합니다</h3>
+                        <p>성장 추이 분석을 보려면 교사 계정에 학교 정보가 있어야 합니다.</p>
+                    </div>
+                </div>`;
+            return;
+        }
+        state.selectedSchool = mySchool; // 본인 학교 고정
+    }
 
     // 기본 날짜 설정 (현재 학년도 3월 ~ 현재 월)
     const now = new Date();
@@ -169,6 +173,11 @@ window.renderGrowthTrendTab = renderGrowthTrendTab;
 // =================================================================
 async function gtGetSchoolList() {
     try {
+        // 교사 모드: 본인 학교만(다른 학교 데이터 노출 방지)
+        if (!TeacherDashboard.isAdminMode) {
+            const s = TeacherDashboard.teacherInfo && TeacherDashboard.teacherInfo.school;
+            return s ? [s] : [];
+        }
         const teachersRef = window.collection(window.db, 'teachers');
         const snapshot = await window.getDocs(teachersRef);
         const schools = new Set();

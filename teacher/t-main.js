@@ -396,6 +396,10 @@ function createTabButtons() {
                 <i class='bx bx-book-open'></i>
                 <span>수업 아이디어 공유터</span>
             </button>
+            <button class="tab-btn" data-tab="growth-trend">
+                <i class='bx bx-trending-up'></i>
+                <span>성장 추이 분석</span>
+            </button>
             <button class="tab-btn" data-tab="settings">
                 <i class='bx bx-cog'></i>
                 <span>설정</span>
