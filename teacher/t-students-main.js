@@ -286,10 +286,10 @@ async function displayStudentListOptimized() {
         const updatedRows = displayStudents.map((student, index) => {
             const emotionData = allEmotionData[student.id] || { recent: null, lastDate: null, totalCount: 0 };
             const testStatus = allTestData[student.id] || {
-                sct: { date: null, status: 'no-test', id: null },
-                htp: { date: null, status: 'no-test', id: null },
-                personality: { date: null, status: 'no-test', id: null },
-                relationship: { date: null, status: 'no-test', id: null }
+                sct: { date: null, status: 'no-test' },
+                htp: { date: null, status: 'no-test' },
+                personality: { date: null, status: 'no-test' },
+                relationship: { date: null, status: 'no-test' }
             };
             
             // 상태 평가 (간소화된 버전)
@@ -374,14 +374,39 @@ function createBasicStudentRow(student, rowIndex) {
     `;
 }
 
-// 학생관리 표의 검사 날짜 배지. 최신 문서 id가 있으면 클릭 시 교사용 보고서를 연다(없으면 기존 텍스트).
-function testDateBadge(testInfo, viewFn, title) {
+// 학생관리 표의 검사 날짜 배지. 클릭하면 검사결과(분석) 탭으로 이동해 해당 학생 교사용 보고서를 연다.
+function testDateBadge(testInfo, studentNumber, title) {
     const dateStr = formatTestDateShort(testInfo.date);
-    if (testInfo && testInfo.id) {
-        return `<span class="test-date-short test-date-link" onclick="${viewFn}('${testInfo.id}')" title="${title}" role="button" tabindex="0">${dateStr}</span>`;
-    }
-    return `<span class="test-date-short">${dateStr}</span>`;
+    return `<span class="test-date-short test-date-link" onclick="openTestReportInOverview('${studentNumber}')" title="${title}" role="button" tabindex="0">${dateStr}</span>`;
 }
+
+// 검사 날짜 클릭 → 검사결과(검사 분석) 탭으로 전환 + 해당 학생 행으로 스크롤·강조.
+// SCT/HTP/성격/교우 교사용 보고서는 모두 이 탭에 모여 있으므로 거기서 결과보기/생성한다.
+async function openTestReportInOverview(studentNumber) {
+    try {
+        if (!window.TeacherDashboard || typeof window.TeacherDashboard.showTab !== 'function') {
+            alert('검사결과 탭으로 이동할 수 없습니다. 페이지를 새로고침 해주세요.');
+            return;
+        }
+        await window.TeacherDashboard.showTab('tests'); // 검사결과 탭 렌더 + OverviewModule.state 로드
+        // 렌더 직후 학생 행 탐색(비동기 렌더 대비 몇 번 재시도)
+        let tries = 0;
+        const focusRow = () => {
+            const row = document.querySelector(`#tab-content [data-student-number="${studentNumber}"]`);
+            if (row) {
+                row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                row.classList.add('report-row-highlight');
+                setTimeout(() => row.classList.remove('report-row-highlight'), 2400);
+                return;
+            }
+            if (tries++ < 6) setTimeout(focusRow, 350);
+        };
+        focusRow();
+    } catch (e) {
+        console.error('검사결과 탭 이동 오류:', e);
+    }
+}
+window.openTestReportInOverview = openTestReportInOverview;
 
 function createStudentRow(student, emotionData, testStatus, status, rowIndex) {
     console.log(`🔍 createStudentRow: ${student.name} - 받은 status: ${status}`);
@@ -427,25 +452,25 @@ function createStudentRow(student, emotionData, testStatus, status, rowIndex) {
             </td>
             <td class="text-center test-col">
                 ${testStatus.sct.date ?
-                    testDateBadge(testStatus.sct, 'viewSCTResult', 'SCT 교사용 보고서 보기') :
+                    testDateBadge(testStatus.sct, student.number, '검사결과 탭에서 SCT 교사용 보고서 열기') :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
             <td class="text-center test-col">
                 ${testStatus.htp.date ?
-                    testDateBadge(testStatus.htp, 'viewHTPResult', 'HTP 교사용 보고서 보기') :
+                    testDateBadge(testStatus.htp, student.number, '검사결과 탭에서 HTP 교사용 보고서 열기') :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
             <td class="text-center test-col">
                 ${testStatus.personality.date ?
-                    testDateBadge(testStatus.personality, 'viewPersonalityResultFromTeacher', '성격검사 교사용 보고서 보기') :
+                    testDateBadge(testStatus.personality, student.number, '검사결과 탭에서 성격검사 교사용 보고서 열기') :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
             <td class="text-center test-col">
                 ${testStatus.relationship.date ?
-                    testDateBadge(testStatus.relationship, 'viewRelationshipResultTeacher', '교우관계 교사용 보고서 보기') :
+                    testDateBadge(testStatus.relationship, student.number, '검사결과 탭에서 교우관계 교사용 보고서 열기') :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
@@ -2921,10 +2946,10 @@ async function getBatchStudentTests(students) {
         // 학생별로 검사 데이터 초기화
         students.forEach(student => {
             testData[student.id] = {
-                sct: { date: null, status: 'no-test', id: null },
-                htp: { date: null, status: 'no-test', id: null },
-                personality: { date: null, status: 'no-test', id: null },
-                relationship: { date: null, status: 'no-test', id: null }
+                sct: { date: null, status: 'no-test' },
+                htp: { date: null, status: 'no-test' },
+                personality: { date: null, status: 'no-test' },
+                relationship: { date: null, status: 'no-test' }
             };
         });
         
@@ -2970,7 +2995,6 @@ async function getBatchStudentTests(students) {
                     if (!testData[studentId].sct.date || sctData.date > testData[studentId].sct.date) {
                         testData[studentId].sct.date = sctData.date;
                         testData[studentId].sct.status = calculateTestStatus(sctData.date);
-                        testData[studentId].sct.id = doc.id; // 보고서 열기용 최신 문서 id
                     }
                 }
             });
@@ -3020,7 +3044,6 @@ async function getBatchStudentTests(students) {
                     if (!testData[studentId].htp.date || htpData.date > testData[studentId].htp.date) {
                         testData[studentId].htp.date = htpData.date;
                         testData[studentId].htp.status = calculateTestStatus(htpData.date);
-                        testData[studentId].htp.id = doc.id; // 보고서 열기용 최신 문서 id
                     }
                 }
             });
@@ -3081,7 +3104,6 @@ async function getBatchStudentTests(students) {
                         new Date(testDate) > new Date(testData[studentId].personality.date))) {
                         testData[studentId].personality.date = testDate;
                         testData[studentId].personality.status = calculateTestStatus(testDate);
-                        testData[studentId].personality.id = doc.id; // 보고서 열기용 최신 문서 id
                         console.log('✅ 성격검사 데이터 설정:', student.name, testDate);
                     }
                 }
@@ -3171,7 +3193,6 @@ async function getBatchStudentTests(students) {
                         if (!existingDate || testDate > new Date(existingDate)) {
                             testData[studentId].relationship.date = testDate;
                             testData[studentId].relationship.status = calculateTestStatus(testDate);
-                            testData[studentId].relationship.id = doc.id; // 보고서 열기용 최신 문서 id
                             console.log('✅ 교우관계검사 데이터 설정:', student.name, testDate.toISOString(), relationshipData.month);
                         }
                     }
