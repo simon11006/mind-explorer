@@ -94,6 +94,21 @@
 .gt-semester-compare .sc-dir.sc-maintained { background: #fef5e7; color: #f39c12; }
 .gt-semester-compare .sc-dir.sc-na { background: #f2f4f4; color: #95a5a6; }
 
+/* Big5 변화량 부호 배지(방향 판정 아님 — 증가/감소만) */
+.gt-semester-compare .sc-delta {
+    display: inline-block;
+    min-width: 44px;
+    text-align: center;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: 700;
+}
+.gt-semester-compare .sc-delta-up { background: #eaf2fb; color: #2e86de; }
+.gt-semester-compare .sc-delta-down { background: #fbeeea; color: #d35400; }
+.gt-semester-compare .sc-delta-flat { background: #f2f4f4; color: #7f8c8d; }
+.gt-semester-compare .sc-delta-na { background: #f2f4f4; color: #95a5a6; }
+
 .gt-semester-compare .sc-footnote {
     margin-top: 14px;
     font-size: 0.82rem;

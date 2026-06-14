@@ -6,8 +6,38 @@
  *  - SCT/HTP/성격: 1차 범위에서는 기간별 "실시 건수"만(정성 before/after 화면은 후속)
  * 통계 코어: src/data/compare.js (compareClass), 기간 배정: src/data/collections.js 어댑터.
  */
-import { compareClass } from '../data/compare.js';
+import { compareClass, summarizeScores } from '../data/compare.js';
 import { getCollection } from '../data/collections.js';
+
+// Big5 성격 영역(고정 순서). 방향(개선/악화) 판정은 하지 않는다 — 영역마다 의미가 달라
+// "외향성 증가=개선"이 성립하지 않기 때문(score-fields.md §2). 변화량만 제시.
+export const BIG5_DIMENSIONS = [
+  { key: 'extraversion', label: '외향성' },
+  { key: 'agreeableness', label: '친화성' },
+  { key: 'conscientiousness', label: '성실성' },
+  { key: 'neuroticism', label: '신경성' },
+  { key: 'openness', label: '개방성' },
+];
+
+/**
+ * 성격검사(Big5) 영역별 학급 평균 변화량.
+ * @param {Object} input
+ * @param {string} input.t1Month 'YYYY-MM'
+ * @param {string} input.t2Month 'YYYY-MM'
+ * @param {Array}  input.personality personalityResults 문서 배열(scores: {dim: 1~5})
+ */
+export function computeBig5Comparison({ t1Month, t2Month, personality }) {
+  const ym = getCollection('personality').getYM;
+  const t1Docs = (personality || []).filter((d) => ym(d) === t1Month);
+  const t2Docs = (personality || []).filter((d) => ym(d) === t2Month);
+  const dimensions = BIG5_DIMENSIONS.map(({ key, label }) => {
+    const t1 = summarizeScores(t1Docs.map((d) => d.scores && d.scores[key]));
+    const t2 = summarizeScores(t2Docs.map((d) => d.scores && d.scores[key]));
+    const delta = t1.mean !== null && t2.mean !== null ? t2.mean - t1.mean : null;
+    return { key, label, t1, t2, delta };
+  });
+  return { t1Count: t1Docs.length, t2Count: t2Docs.length, dimensions };
+}
 
 // gtGetStudentKey(teacher/t-growth-trend.js:520)와 동일 규칙 — 검사 문서에서 학생 키
 export function studentKeyOf(record) {
@@ -69,7 +99,14 @@ export function computeSemesterComparison({ t1Month, t2Month, emotions, tests })
     };
   }
 
-  return { t1Month, t2Month, emotion: emotionResult, testCounts };
+  // 성격(Big5) 영역별 변화량 — 방향 판정 없이 수치 변화만
+  const big5 = computeBig5Comparison({
+    t1Month,
+    t2Month,
+    personality: (tests && tests.personality) || [],
+  });
+
+  return { t1Month, t2Month, emotion: emotionResult, testCounts, big5 };
 }
 
 // ---------- 렌더링 ----------
@@ -79,6 +116,30 @@ const TEST_LABEL = { sct: '생각 탐험수첩(SCT)', htp: '마음 그림여행(
 
 function fmt(n, digits = 2) {
   return n === null || n === undefined ? '-' : Number(n.toFixed(digits)).toString();
+}
+
+// Big5 영역별 변화량 표(방향 판정 없음 — 증가/감소 부호만). 데이터 없으면 섹션 생략.
+export function renderBig5HTML(big5) {
+  if (!big5 || (big5.t1Count === 0 && big5.t2Count === 0)) return '';
+  const rows = big5.dimensions
+    .map((d) => {
+      const sign = d.delta === null ? '-' : (d.delta > 0 ? '+' : '') + fmt(d.delta);
+      const cls = d.delta === null ? 'na' : d.delta > 0 ? 'up' : d.delta < 0 ? 'down' : 'flat';
+      return `<tr>
+        <td>${d.label}</td>
+        <td>${fmt(d.t1.mean)} <span class="sc-n">(${d.t1.count}명)</span></td>
+        <td>${fmt(d.t2.mean)} <span class="sc-n">(${d.t2.count}명)</span></td>
+        <td><span class="sc-delta sc-delta-${cls}">${sign}</span></td>
+      </tr>`;
+    })
+    .join('');
+  return `
+    <h3 class="sc-section-title">🔍 성격(Big5) 영역별 변화 — 학급 평균</h3>
+    <table class="sc-table sc-table-narrow">
+      <thead><tr><th>영역</th><th>학기초(${big5.t1Count}명)</th><th>학기말(${big5.t2Count}명)</th><th>변화량</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="sc-footnote">※ 성격검사 점수(1~5)는 높낮이가 곧 좋고 나쁨을 뜻하지 않으므로 개선/하락 판정 없이 <b>변화량(±)</b>만 표시합니다.</p>`;
 }
 
 export function renderSemesterCompareHTML(result) {
@@ -123,6 +184,8 @@ export function renderSemesterCompareHTML(result) {
       <thead><tr><th>학생</th><th>이름</th><th>학기초 평균</th><th>학기말 평균</th><th>변화</th><th>판정</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="6">두 기간 모두에 감정 기록이 있는 학생이 없습니다.</td></tr>'}</tbody>
     </table>
+
+    ${renderBig5HTML(result.big5)}
 
     <h3 class="sc-section-title">📋 검사 실시 현황</h3>
     <table class="sc-table sc-table-narrow">
