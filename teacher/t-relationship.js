@@ -1209,6 +1209,9 @@ function updateMonthlyStatusDisplay(monthlyStatus) {
                     학급 교우관계 검사 현황
                 </h4>
                 <div class="section-actions">
+                    <button class="btn btn-success btn-sm" id="rtr-batch-btn" onclick="generateAllRelationshipReports(false)" title="완료 학생들의 교사용 보고서를 한 번에 생성·저장" style="margin-right: 8px;">
+                        <i class='bx bx-file'></i> 교사 보고서 일괄 생성
+                    </button>
                     <button class="btn btn-primary btn-sm" id="save-learning-levels" onclick="saveLearningLevels()" style="margin-right: 8px;">
                         <i class='bx bx-save'></i> 학습수준 저장
                     </button>
@@ -4882,6 +4885,15 @@ function renderRelationshipReportModal(studentNumber, state) {
                 <p style="color:#e74c3c; margin:10px 0 18px;">${rtrEscape(state.error)}</p>
                 <button class="btn btn-secondary" onclick="closeRelationshipTeacherReport()">닫기</button>
             </div>`;
+    } else if (state.notGenerated) {
+        inner = `
+            <div style="text-align:center; padding:32px 20px;">
+                <div style="font-size:2rem;">📄</div>
+                <p style="color:#5d6d7e; margin:10px 0 6px;">아직 이 학생의 교사용 보고서가 생성되지 않았습니다.</p>
+                <p style="color:#9aa4b2; font-size:0.85rem; margin:0 0 18px;">'지금 생성'을 누르거나, 상단의 <b>교사 보고서 일괄 생성</b>으로 한 번에 만들 수 있어요.</p>
+                <button class="btn btn-success" onclick="generateRelationshipReportFor(${studentNumber}, false)" style="margin-right:6px;">지금 생성</button>
+                <button class="btn btn-secondary" onclick="closeRelationshipTeacherReport()">닫기</button>
+            </div>`;
     } else {
         const f = state.facts || {};
         const report = state.report || {};
@@ -4907,8 +4919,9 @@ function renderRelationshipReportModal(studentNumber, state) {
                 ${friends.length ? `<div style="margin:6px 0 14px; font-size:0.88rem; color:#5d6d7e;">선택한 친구: ${friends.map(rtrEscape).join(', ')}</div>` : ''}
                 ${sectionsHtml}
                 <div style="margin-top:8px; font-size:0.78rem; color:#9aa4b2;">※ AI가 저장된 검사 데이터를 바탕으로 작성한 참고 의견입니다. 교사의 관찰과 함께 판단하세요.${genAt ? ` (생성: ${rtrEscape(genAt)})` : ''}</div>
+                ${state.saveFailed ? `<div style="margin-top:6px; font-size:0.8rem; color:#e67e22;">⚠️ 저장에 실패했습니다(다음에 다시 생성됨). Firestore 규칙에서 relationshipTeacherReports 쓰기 허용이 필요합니다.</div>` : ''}
                 <div style="margin-top:16px; text-align:right;">
-                    <button class="btn btn-warning btn-sm" onclick="openRelationshipTeacherReport(${studentNumber}, true)" style="margin-right:6px;">🔄 다시 생성</button>
+                    <button class="btn btn-warning btn-sm" onclick="generateRelationshipReportFor(${studentNumber}, true)" style="margin-right:6px;">🔄 다시 생성</button>
                     <button class="btn btn-secondary btn-sm" onclick="closeRelationshipTeacherReport()">닫기</button>
                 </div>
             </div>`;
@@ -4922,76 +4935,130 @@ function renderRelationshipReportModal(studentNumber, state) {
     document.body.appendChild(modal);
 }
 
-async function openRelationshipTeacherReport(studentNumber, forceRegenerate = false) {
+// 최신 교우관계 검사 문서 조회 (없으면 null)
+async function rtrFetchLatestRel(currentTeacher, studentNumber) {
+    const studentId = `${currentTeacher.school}_${currentTeacher.grade}_${currentTeacher.class}_${studentNumber}`;
+    const snap = await window.getDocs(window.query(
+        window.collection(window.db, 'relationshipResults'),
+        window.where('studentId', '==', studentId)
+    ));
+    if (snap.empty) return null;
+    const docs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    docs.sort((a, b) => {
+        const da = a.testDate?.toDate?.() || new Date(a.testDate || 0);
+        const db = b.testDate?.toDate?.() || new Date(b.testDate || 0);
+        return db - da;
+    });
+    return { studentId, rel: docs[0] };
+}
+
+// 저장된 교사 보고서 조회 (이 검사 회차, 최신 생성본). 없으면 null.
+async function rtrFetchCachedReport(relId) {
+    const snap = await window.getDocs(window.query(
+        window.collection(window.db, 'relationshipTeacherReports'),
+        window.where('relationshipResultId', '==', relId)
+    ));
+    if (snap.empty) return null;
+    const docs = snap.docs.map(d => d.data());
+    docs.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    return docs[0];
+}
+
+// 보기 = 저장된 보고서를 불러오기만 한다(생성 안 함). 없으면 '생성' 안내.
+async function openRelationshipTeacherReport(studentNumber) {
     try {
         const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
         if (!currentTeacher) { (window.showToast || alert)('교사 정보를 가져올 수 없습니다.'); return; }
-        if (!window.RelationshipReport || typeof window.RelationshipReport.generateRelationshipReport !== 'function') {
-            alert('보고서 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
-            return;
-        }
-
         renderRelationshipReportModal(studentNumber, { loading: true });
-
-        // 최신 교우관계 검사 문서 조회
-        const studentId = `${currentTeacher.school}_${currentTeacher.grade}_${currentTeacher.class}_${studentNumber}`;
-        const relSnap = await window.getDocs(window.query(
-            window.collection(window.db, 'relationshipResults'),
-            window.where('studentId', '==', studentId)
-        ));
-        if (relSnap.empty) {
-            renderRelationshipReportModal(studentNumber, { error: '교우관계 검사 기록이 없습니다.' });
+        const found = await rtrFetchLatestRel(currentTeacher, studentNumber);
+        if (!found) { renderRelationshipReportModal(studentNumber, { error: '교우관계 검사 기록이 없습니다.' }); return; }
+        const cached = await rtrFetchCachedReport(found.rel.id);
+        if (cached) {
+            renderRelationshipReportModal(studentNumber, { report: cached.report, facts: cached.facts, generatedAt: cached.createdAt });
             return;
         }
-        const relDocs = relSnap.docs.map(d => ({ id: d.id, ...d.data() }));
-        relDocs.sort((a, b) => {
-            const da = a.testDate?.toDate?.() || new Date(a.testDate || 0);
-            const db = b.testDate?.toDate?.() || new Date(b.testDate || 0);
-            return db - da;
-        });
-        const rel = relDocs[0];
-
-        // 캐시 조회 (이 검사 회차의 보고서)
-        if (!forceRegenerate) {
-            const cacheSnap = await window.getDocs(window.query(
-                window.collection(window.db, 'relationshipTeacherReports'),
-                window.where('relationshipResultId', '==', rel.id)
-            ));
-            if (!cacheSnap.empty) {
-                const cached = cacheSnap.docs[0].data();
-                renderRelationshipReportModal(studentNumber, { report: cached.report, facts: cached.facts, generatedAt: cached.createdAt });
-                return;
-            }
-        }
-
-        const studentInfo = await getStudentInfo(currentTeacher, studentNumber);
-        const student = { number: studentNumber, name: (studentInfo && studentInfo.name) || rel.name || `${studentNumber}번` };
-        const facts = window.RelationshipReport.summarizeRelationshipData(student, rel, null);
-        const styleName = (window.RELATIONSHIP_STYLES?.[facts.styleKey]?.name) || '';
-
-        const report = await window.RelationshipReport.generateRelationshipReport(facts, { styleName });
-        if (!report) {
-            renderRelationshipReportModal(studentNumber, { error: 'AI 보고서 생성에 실패했습니다. (API 키/네트워크를 확인해주세요)' });
-            return;
-        }
-
-        // 캐시 저장 (실패해도 보고서는 표시)
-        try {
-            await window.addDoc(window.collection(window.db, 'relationshipTeacherReports'), {
-                studentId, studentNumber, relationshipResultId: rel.id,
-                report, facts, styleName, createdAt: new Date().toISOString(),
-            });
-        } catch (e) {
-            console.warn('교사 보고서 캐시 저장 실패(무시):', e);
-        }
-
-        renderRelationshipReportModal(studentNumber, { report, facts, generatedAt: new Date().toISOString() });
+        renderRelationshipReportModal(studentNumber, { notGenerated: true });
     } catch (e) {
-        console.error('교사용 교우관계 보고서 오류:', e);
+        console.error('교우관계 보고서 불러오기 오류:', e);
         renderRelationshipReportModal(studentNumber, { error: '보고서를 불러오는 중 오류가 발생했습니다.' });
     }
 }
 window.openRelationshipTeacherReport = openRelationshipTeacherReport;
+
+// 생성 = 명시적. AI로 생성 후 저장. silent면 모달 표시 없음(일괄용). 반환 {ok, saved, error}.
+async function generateRelationshipReportFor(studentNumber, forceRegenerate = false, silent = false) {
+    try {
+        const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+        if (!currentTeacher) { if (!silent) (window.showToast || alert)('교사 정보를 가져올 수 없습니다.'); return { ok: false }; }
+        if (!window.RelationshipReport || typeof window.RelationshipReport.generateRelationshipReport !== 'function') {
+            if (!silent) alert('보고서 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
+            return { ok: false };
+        }
+        if (!silent) renderRelationshipReportModal(studentNumber, { loading: true });
+
+        const found = await rtrFetchLatestRel(currentTeacher, studentNumber);
+        if (!found) { if (!silent) renderRelationshipReportModal(studentNumber, { error: '교우관계 검사 기록이 없습니다.' }); return { ok: false }; }
+
+        if (!forceRegenerate) {
+            const cached = await rtrFetchCachedReport(found.rel.id);
+            if (cached) { if (!silent) renderRelationshipReportModal(studentNumber, { report: cached.report, facts: cached.facts, generatedAt: cached.createdAt }); return { ok: true, saved: true, cached: true }; }
+        }
+
+        const studentInfo = await getStudentInfo(currentTeacher, studentNumber);
+        const student = { number: studentNumber, name: (studentInfo && studentInfo.name) || found.rel.name || `${studentNumber}번` };
+        const facts = window.RelationshipReport.summarizeRelationshipData(student, found.rel, null);
+        const styleName = (window.RELATIONSHIP_STYLES?.[facts.styleKey]?.name) || '';
+
+        const report = await window.RelationshipReport.generateRelationshipReport(facts, { styleName });
+        if (!report) { if (!silent) renderRelationshipReportModal(studentNumber, { error: 'AI 보고서 생성에 실패했습니다. (API 키/네트워크를 확인해주세요)' }); return { ok: false }; }
+
+        let saved = false, saveErr = null;
+        try {
+            await window.addDoc(window.collection(window.db, 'relationshipTeacherReports'), {
+                studentId: found.studentId, studentNumber, relationshipResultId: found.rel.id,
+                report, facts, styleName, createdAt: new Date().toISOString(),
+            });
+            saved = true;
+        } catch (e) { saveErr = e; console.warn('교사 보고서 저장 실패:', e); }
+
+        if (!silent) renderRelationshipReportModal(studentNumber, { report, facts, generatedAt: new Date().toISOString(), saveFailed: !saved });
+        return { ok: true, saved, error: saveErr };
+    } catch (e) {
+        console.error('교우관계 보고서 생성 오류:', e);
+        if (!silent) renderRelationshipReportModal(studentNumber, { error: '보고서 생성 중 오류가 발생했습니다.' });
+        return { ok: false, error: e };
+    }
+}
+window.generateRelationshipReportFor = generateRelationshipReportFor;
+
+// 일괄 생성: 표에서 '완료'인 학생들에 대해 보고서를 생성·저장한다. force면 전체 재생성.
+async function generateAllRelationshipReports(force = false) {
+    const rows = Array.from(document.querySelectorAll('.participation-table tbody tr.completed'));
+    const numbers = rows.map(r => parseInt(r.getAttribute('data-student-number'), 10)).filter(n => !isNaN(n));
+    if (numbers.length === 0) { (window.showToast || alert)('완료한 학생이 없습니다.'); return; }
+    if (!confirm(`${force ? '전체 ' : '아직 없는 '}교사 보고서를 최대 ${numbers.length}명에 대해 생성합니다.\nAI 호출이라 시간이 걸릴 수 있어요. 진행할까요?`)) return;
+
+    const btn = document.getElementById('rtr-batch-btn');
+    if (btn) btn.disabled = true;
+    let done = 0, made = 0, failGen = 0, failSave = 0, skipped = 0;
+    for (const n of numbers) {
+        done++;
+        if (btn) btn.innerHTML = `<i class='bx bx-loader-alt bx-spin'></i> 생성 중... (${done}/${numbers.length})`;
+        const r = await generateRelationshipReportFor(n, force, true);
+        if (!r.ok) failGen++;
+        else if (r.cached) skipped++;
+        else if (!r.saved) { failSave++; made++; }
+        else made++;
+        await new Promise(res => setTimeout(res, 400)); // rate-limit 완화
+    }
+    if (btn) { btn.disabled = false; btn.innerHTML = `<i class='bx bx-file'></i> 교사 보고서 일괄 생성`; }
+    let msg = `보고서 ${made}건 생성`;
+    if (skipped) msg += `, 기존 ${skipped}건 유지`;
+    if (failGen) msg += `, 생성실패 ${failGen}`;
+    if (failSave) msg += `, 저장실패 ${failSave}(Firestore 규칙에서 relationshipTeacherReports 쓰기 허용 필요)`;
+    (window.showToast || alert)(msg);
+}
+window.generateAllRelationshipReports = generateAllRelationshipReports;
 
 async function showStudentRelationshipDetailModal(studentNumber, studentInfo, relationshipData) {
     // 기존 모달 제거
