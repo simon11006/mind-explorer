@@ -1470,6 +1470,7 @@ async function showTestsOverview() {
                                 <th>종합분석<br>(SCT, HTP)</th>
                                 <th>위험도<br>(종합)</th>
                                 <th class="personality-separator">성격돋보기<br>(성격검사)</th>
+                                <th>교우관계<br>(교사 보고서)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -3061,6 +3062,11 @@ function generateAIStudentStatusRows(stats) {
                     ` : `
                         <span class="incomplete-status">미완료</span>
                     `}
+                </td>
+                <td>
+                    <button class="btn btn-xs btn-success" onclick="openRelationshipTeacherReport(${student.number})" title="교우관계 교사용 보고서 보기(없으면 생성 안내)">
+                        🤝 보고서
+                    </button>
                 </td>
             </tr>
         `;
