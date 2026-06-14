@@ -169,6 +169,14 @@ export function computeSemesterComparison(input) {
     personality: (tests && tests.personality) || [],
   });
 
+  // PITR/KFD 정성 before/after — AI 관심도 변화(완화/유지/심화)
+  const drawing = computeDrawingQualitative({
+    t1Months,
+    t2Months,
+    pitr: (tests && tests.pitr) || [],
+    kfd: (tests && tests.kfd) || [],
+  });
+
   return {
     // 하위호환: 단일 월 소비처를 위해 각 윈도우의 첫/끝 월을 노출
     t1Month: t1Months[0] || '',
@@ -180,7 +188,65 @@ export function computeSemesterComparison(input) {
     emotion: emotionResult,
     testCounts,
     big5,
+    drawing,
   };
+}
+
+// 그림검사 AI 종합해석의 관심도(높을수록 관심 필요). 학기초/말 변화의 방향 판정에 사용.
+const ATTENTION_ORDER = { '높음': 3, '보통': 2, '낮음': 1 };
+
+function latestInWindow(docs, ym, windowSet) {
+  const inWin = docs.filter((d) => windowSet.has(ym(d)));
+  if (inWin.length === 0) return null;
+  inWin.sort((a, b) => String(b.date || b.createdAt || '').localeCompare(String(a.date || a.createdAt || '')));
+  return inWin[0];
+}
+
+/**
+ * PITR/KFD 정성 before/after — 학생별 학기초/학기말 "최신 검사"의 AI 관심도 변화.
+ * 두 구간 모두에 검사가 있는 학생만 비교(억지 추정 없음). 관심도 하락=완화(개선), 상승=심화.
+ * @param {Object} input { t1Months, t2Months, pitr: docs[], kfd: docs[] }
+ */
+export function computeDrawingQualitative(input) {
+  const { t1Months, t2Months } = resolveWindows(input);
+  const t1Set = new Set(t1Months);
+  const t2Set = new Set(t2Months);
+  const out = {};
+  for (const id of ['pitr', 'kfd']) {
+    const ym = getCollection(id).getYM;
+    const docsAll = input[id] || [];
+    const byStudent = new Map();
+    for (const d of docsAll) {
+      const key = studentKeyOf(d);
+      if (!byStudent.has(key)) byStudent.set(key, []);
+      byStudent.get(key).push(d);
+    }
+    const students = [];
+    const counts = { improved: 0, maintained: 0, worsened: 0, insufficient: 0 };
+    for (const [key, docs] of byStudent) {
+      const t1Doc = latestInWindow(docs, ym, t1Set);
+      const t2Doc = latestInWindow(docs, ym, t2Set);
+      if (!t1Doc || !t2Doc) continue; // before/after 둘 다 있어야 비교
+      const t1Level = (t1Doc.analysis && t1Doc.analysis.level) || null;
+      const t2Level = (t2Doc.analysis && t2Doc.analysis.level) || null;
+      let direction = null;
+      if (ATTENTION_ORDER[t1Level] && ATTENTION_ORDER[t2Level]) {
+        const delta = ATTENTION_ORDER[t2Level] - ATTENTION_ORDER[t1Level];
+        direction = delta < 0 ? 'improved' : delta > 0 ? 'worsened' : 'maintained';
+      }
+      if (direction === null) counts.insufficient += 1;
+      else counts[direction] += 1;
+      students.push({
+        key,
+        name: studentNameOf(t2Doc) || studentNameOf(t1Doc),
+        t1: { level: t1Level, summary: (t1Doc.analysis && t1Doc.analysis.summary) || '', date: t1Doc.date || '' },
+        t2: { level: t2Level, summary: (t2Doc.analysis && t2Doc.analysis.summary) || '', date: t2Doc.date || '' },
+        direction,
+      });
+    }
+    out[id] = { students, counts };
+  }
+  return out;
 }
 
 // ---------- 렌더링 ----------
@@ -214,6 +280,52 @@ export function renderBig5HTML(big5) {
       <tbody>${rows}</tbody>
     </table>
     <p class="sc-footnote">※ 성격검사 점수(1~5)는 높낮이가 곧 좋고 나쁨을 뜻하지 않으므로 개선/하락 판정 없이 <b>변화량(±)</b>만 표시합니다.</p>`;
+}
+
+// PITR/KFD 정성 before/after 섹션. 두 구간 비교가 가능한 학생이 한 명도 없으면 생략.
+const DRAW_DIR_LABEL = { improved: '완화', maintained: '유지', worsened: '심화', null: '판정불가' };
+const DRAW_TEST_LABEL = { pitr: '🌧️ 빗속의 나(PITR)', kfd: '🏡 우리 가족(KFD)' };
+
+function escapeText(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+export function renderDrawingQualitativeHTML(drawing) {
+  if (!drawing) return '';
+  const blocks = ['pitr', 'kfd']
+    .map((id) => {
+      const d = drawing[id];
+      if (!d || d.students.length === 0) return '';
+      const rows = d.students
+        .slice()
+        .sort((a, b) => String(a.key).localeCompare(String(b.key), 'ko', { numeric: true }))
+        .map((s) => {
+          const dirKey = s.direction === null ? 'null' : s.direction;
+          const lvl = (v) => (v ? escapeText(v) : '-');
+          return `<tr>
+            <td>${escapeText(s.key)}</td><td>${escapeText(s.name)}</td>
+            <td>관심도 ${lvl(s.t1.level)} <span class="sc-n">(${escapeText(s.t1.date)})</span></td>
+            <td>관심도 ${lvl(s.t2.level)} <span class="sc-n">(${escapeText(s.t2.date)})</span></td>
+            <td><span class="sc-dir sc-draw-${dirKey}">${DRAW_DIR_LABEL[dirKey]}</span></td>
+          </tr>`;
+        })
+        .join('');
+      const c = d.counts;
+      return `
+        <h4 class="sc-draw-subtitle">${DRAW_TEST_LABEL[id]} <span class="sc-n">완화 ${c.improved} · 유지 ${c.maintained} · 심화 ${c.worsened}${c.insufficient ? ` · 판정불가 ${c.insufficient}` : ''}</span></h4>
+        <table class="sc-table">
+          <thead><tr><th>학생</th><th>이름</th><th>학기초(최신)</th><th>학기말(최신)</th><th>변화</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    })
+    .join('');
+  if (!blocks.trim()) return '';
+  return `
+    <h3 class="sc-section-title">🖼️ 그림검사 관심도 변화 (학기초 → 학기말)</h3>
+    ${blocks}
+    <p class="sc-footnote">※ 두 구간 모두에 검사가 있는 학생만 비교합니다. 관심도는 AI 종합해석의 참고 지표이며(높음/보통/낮음), <b>완화=관심도 하락, 심화=관심도 상승</b>입니다. 자세한 그림·문답·해석은 학생 상세에서 확인하세요.</p>`;
 }
 
 export function renderSemesterCompareHTML(result) {
@@ -260,6 +372,8 @@ export function renderSemesterCompareHTML(result) {
     </table>
 
     ${renderBig5HTML(result.big5)}
+
+    ${renderDrawingQualitativeHTML(result.drawing)}
 
     <h3 class="sc-section-title">📋 검사 실시 현황</h3>
     <table class="sc-table sc-table-narrow">

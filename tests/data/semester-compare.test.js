@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeSemesterComparison, computeBig5Comparison, studentKeyOf, BIG5_DIMENSIONS, monthsInRange, splitMonthsHalf } from '../../src/ui/semester-compare.js';
+import { computeSemesterComparison, computeBig5Comparison, computeDrawingQualitative, studentKeyOf, BIG5_DIMENSIONS, monthsInRange, splitMonthsHalf } from '../../src/ui/semester-compare.js';
 
 describe('studentKeyOf — 검사 문서에서 학생 키 (gtGetStudentKey와 동일 규칙)', () => {
   it('studentId 우선', () => {
@@ -122,6 +122,55 @@ describe('computeSemesterComparison — 다중 월 범위(t1Months/t2Months)', (
     const one = r.emotion.students.find((s) => s.key === '3-1-1');
     expect(one.t1.mean).toBeCloseTo(4); // 3,4월 평균 (3+5)/2
     expect(one.t2.mean).toBeCloseTo(2); // 12월 2
+  });
+});
+
+describe('computeDrawingQualitative — PITR/KFD 관심도 before/after', () => {
+  const mk = (num, name, date, level) => ({
+    student: { grade: 3, class: 1, number: num, name },
+    date, createdAt: date + 'T09:00:00Z',
+    analysis: level ? { level, summary: `${name} 해석` } : null,
+  });
+  // 1번: 높음(3월) → 낮음(12월) = 완화 / 2번: 보통(3월) → 높음(11월) = 심화
+  // 3번: 12월만 있음 = 비교 안 됨(제외) / 4번: 양쪽 있으나 분석 없음 = 판정불가
+  const pitr = [
+    mk(1, '하나', '2026-03-04', '높음'),
+    mk(1, '하나', '2026-12-04', '낮음'),
+    mk(2, '둘', '2026-03-06', '보통'),
+    mk(2, '둘', '2026-11-06', '높음'),
+    mk(3, '셋', '2026-12-09', '보통'),
+    mk(4, '넷', '2026-03-02', null),
+    mk(4, '넷', '2026-12-02', null),
+  ];
+
+  const r = computeDrawingQualitative({
+    t1Months: ['2026-03', '2026-04'], t2Months: ['2026-11', '2026-12'], pitr, kfd: [],
+  });
+
+  it('완화/심화 방향 판정', () => {
+    const byKey = Object.fromEntries(r.pitr.students.map((s) => [s.key, s.direction]));
+    expect(byKey['3-1-1']).toBe('improved');  // 높음→낮음
+    expect(byKey['3-1-2']).toBe('worsened');  // 보통→높음
+    expect(byKey['3-1-4']).toBe(null);        // 분석 없음
+    expect(byKey['3-1-3']).toBeUndefined();   // 한쪽만 → 비교 제외
+  });
+  it('카운트 집계', () => {
+    expect(r.pitr.counts).toEqual({ improved: 1, maintained: 0, worsened: 1, insufficient: 1 });
+  });
+  it('학기말 최신 검사의 관심도/이름을 사용', () => {
+    const two = r.pitr.students.find((s) => s.key === '3-1-2');
+    expect(two.t2.level).toBe('높음');
+    expect(two.name).toBe('둘');
+  });
+  it('kfd가 비면 빈 students', () => {
+    expect(r.kfd.students).toEqual([]);
+  });
+  it('computeSemesterComparison 결과에 drawing 포함', () => {
+    const full = computeSemesterComparison({
+      t1Months: ['2026-03', '2026-04'], t2Months: ['2026-11', '2026-12'],
+      emotions: [], tests: { pitr, kfd: [] },
+    });
+    expect(full.drawing.pitr.counts.improved).toBe(1);
   });
 });
 

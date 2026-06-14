@@ -109,6 +109,17 @@
 .gt-semester-compare .sc-delta-flat { background: #f2f4f4; color: #7f8c8d; }
 .gt-semester-compare .sc-delta-na { background: #f2f4f4; color: #95a5a6; }
 
+/* 그림검사 관심도 변화(완화/유지/심화) — sc-dir 배지 재사용 */
+.gt-semester-compare .sc-draw-subtitle {
+    margin: 16px 0 6px;
+    font-size: 0.98rem;
+    color: #2c3e50;
+}
+.gt-semester-compare .sc-dir.sc-draw-improved { background: #eafaf1; color: #27ae60; }
+.gt-semester-compare .sc-dir.sc-draw-worsened { background: #fdecea; color: #e74c3c; }
+.gt-semester-compare .sc-dir.sc-draw-maintained { background: #fef5e7; color: #f39c12; }
+.gt-semester-compare .sc-dir.sc-draw-null { background: #f2f4f4; color: #95a5a6; }
+
 .gt-semester-compare .sc-footnote {
     margin-top: 14px;
     font-size: 0.82rem;
