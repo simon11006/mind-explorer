@@ -61,6 +61,17 @@ describe('buildRelationshipReportPrompt — 프롬프트 구성', () => {
     expect(p).toContain('"headline"');
     expect(p).toContain('담임 지원 제언');
   });
+  it('받은 선택(incoming)을 프롬프트에 포함', () => {
+    const p = buildRelationshipReportPrompt({
+      name: '박셋', number: 7, styleKey: 'bridge_builder',
+      incoming: [{ fromName: '김하나', category: 'study' }, { fromName: '이둘', category: 'play' }],
+      incomingAvoid: [{ fromName: '최아홉' }],
+    }, '');
+    expect(p).toContain('받은 선택');
+    expect(p).toContain('김하나');
+    expect(p).toContain('어려운 친구');
+    expect(p).toContain('최아홉');
+  });
 });
 
 describe('parseRelationshipReport — 응답 파싱', () => {

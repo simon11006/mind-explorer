@@ -4859,80 +4859,143 @@ function rtrEscape(s) {
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-function closeRelationshipTeacherReport() {
-    const m = document.getElementById('relationship-teacher-report-modal');
-    if (m) m.remove();
+function rtrDateStr(v) {
+    if (!v) return '';
+    try { const d = v.toDate ? v.toDate() : new Date(v); return isNaN(d.getTime()) ? '' : d.toLocaleDateString('ko-KR'); } catch (e) { return ''; }
 }
-window.closeRelationshipTeacherReport = closeRelationshipTeacherReport;
 
-// state: { loading } | { error } | { report, facts, generatedAt }
-function renderRelationshipReportModal(studentNumber, state) {
-    const prev = document.getElementById('relationship-teacher-report-modal');
-    if (prev) prev.remove();
+function rtrStudentInfo(currentTeacher, studentNumber, name) {
+    return { school: currentTeacher.school, grade: currentTeacher.grade, class: currentTeacher.class, number: studentNumber, name: name || `${studentNumber}번` };
+}
 
-    let inner;
-    if (state.loading) {
-        inner = `
-            <div style="text-align:center; padding:40px 20px;">
-                <div class="rtr-spinner" style="width:38px;height:38px;margin:0 auto 14px;border:4px solid #e3e8ef;border-top-color:#10b981;border-radius:50%;animation:rtr-spin .9s linear infinite;"></div>
-                <p style="color:#5d6d7e;">교우관계 보고서를 만드는 중이에요...<br>잠깐만 기다려주세요.</p>
-            </div>
-            <style>@keyframes rtr-spin{to{transform:rotate(360deg)}}</style>`;
-    } else if (state.error) {
-        inner = `
-            <div style="text-align:center; padding:32px 20px;">
-                <div style="font-size:2rem;">⚠️</div>
-                <p style="color:#e74c3c; margin:10px 0 18px;">${rtrEscape(state.error)}</p>
-                <button class="btn btn-secondary" onclick="closeRelationshipTeacherReport()">닫기</button>
-            </div>`;
-    } else if (state.notGenerated) {
-        inner = `
-            <div style="text-align:center; padding:32px 20px;">
-                <div style="font-size:2rem;">📄</div>
-                <p style="color:#5d6d7e; margin:10px 0 6px;">아직 이 학생의 교사용 보고서가 생성되지 않았습니다.</p>
-                <p style="color:#9aa4b2; font-size:0.85rem; margin:0 0 18px;">'지금 생성'을 누르거나, 상단의 <b>교사 보고서 일괄 생성</b>으로 한 번에 만들 수 있어요.</p>
-                <button class="btn btn-success" onclick="generateRelationshipReportFor(${studentNumber}, false)" style="margin-right:6px;">지금 생성</button>
-                <button class="btn btn-secondary" onclick="closeRelationshipTeacherReport()">닫기</button>
-            </div>`;
-    } else {
-        const f = state.facts || {};
-        const report = state.report || {};
-        const styleName = (window.RELATIONSHIP_STYLES?.[f.styleKey]?.name) || f.styleKey || '';
-        const styleEmoji = (window.RELATIONSHIP_STYLES?.[f.styleKey]?.emoji) || '🤝';
-        const friends = Array.isArray(f.selectedFriends) ? f.selectedFriends : [];
-        const sectionsHtml = (report.sections || []).map(s => `
-            <div style="margin-bottom:14px;">
-                <h4 style="margin:0 0 4px; color:#2c3e50;">${rtrEscape(s.title)}</h4>
-                <p style="margin:0; color:#34495e; line-height:1.6; white-space:pre-wrap;">${rtrEscape(s.body)}</p>
-            </div>`).join('');
-        const genAt = state.generatedAt ? new Date(state.generatedAt).toLocaleString('ko-KR') : '';
-        inner = `
-            <div style="padding:22px 24px;">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
-                    <div>
-                        <h2 style="margin:0 0 4px; color:#1f6f54;">🤝 교사용 교우관계 보고서</h2>
-                        <div style="color:#7f8c8d; font-size:0.9rem;">${rtrEscape(f.name || studentNumber + '번')}${styleName ? ` · ${styleEmoji} ${rtrEscape(styleName)}` : ''}</div>
-                    </div>
-                    <button class="btn btn-secondary btn-sm" onclick="closeRelationshipTeacherReport()" style="flex:0 0 auto;">✕</button>
-                </div>
-                ${report.headline ? `<p style="margin:14px 0 12px; padding:10px 14px; background:#eafaf1; border-radius:10px; color:#1f6f54; font-weight:600;">${rtrEscape(report.headline)}</p>` : ''}
-                ${friends.length ? `<div style="margin:6px 0 14px; font-size:0.88rem; color:#5d6d7e;">선택한 친구: ${friends.map(rtrEscape).join(', ')}</div>` : ''}
-                ${sectionsHtml}
-                <div style="margin-top:8px; font-size:0.78rem; color:#9aa4b2;">※ AI가 저장된 검사 데이터를 바탕으로 작성한 참고 의견입니다. 교사의 관찰과 함께 판단하세요.${genAt ? ` (생성: ${rtrEscape(genAt)})` : ''}</div>
-                ${state.saveFailed ? `<div style="margin-top:6px; font-size:0.8rem; color:#e67e22;">⚠️ 저장에 실패했습니다(다음에 다시 생성됨). Firestore 규칙에서 relationshipTeacherReports 쓰기 허용이 필요합니다.</div>` : ''}
-                <div style="margin-top:16px; text-align:right;">
-                    <button class="btn btn-warning btn-sm" onclick="generateRelationshipReportFor(${studentNumber}, true)" style="margin-right:6px;">🔄 다시 생성</button>
-                    <button class="btn btn-secondary btn-sm" onclick="closeRelationshipTeacherReport()">닫기</button>
-                </div>
-            </div>`;
+// 받은 선택(누가 이 학생을 골랐는지) — 학급 관계 그래프(loadClassRelationshipData) 재사용(source→target=학생번호).
+async function rtrComputeIncoming(studentNumber) {
+    try {
+        const data = await loadClassRelationshipData(null);
+        const nameByNum = {};
+        (data.students || []).forEach(s => { nameByNum[s.id] = s.name; });
+        const incoming = [], incomingAvoid = [];
+        (data.relationships || []).forEach(r => {
+            if (String(r.target) !== String(studentNumber)) return;
+            const item = { fromNumber: r.source, fromName: nameByNum[r.source] || `${r.source}번`, category: r.type, reason: r.reason || '' };
+            if (r.type === 'avoid') incomingAvoid.push(item); else incoming.push(item);
+        });
+        return { incoming, incomingAvoid };
+    } catch (e) { console.warn('받은 선택 계산 실패:', e); return { incoming: [], incomingAvoid: [] }; }
+}
+
+// 다른 교사 보고서(성격)와 동일하게 검사결과/교우관계 탭으로 복귀
+function goBackFromRelationshipReport() {
+    if (window.TeacherDashboard && typeof window.TeacherDashboard.showTab === 'function') {
+        window.TeacherDashboard.showTab('relationships');
+    } else if (typeof showScreen === 'function') {
+        showScreen('teacher-dashboard');
     }
+}
+window.goBackFromRelationshipReport = goBackFromRelationshipReport;
 
-    const modal = document.createElement('div');
-    modal.id = 'relationship-teacher-report-modal';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;padding:20px;';
-    modal.innerHTML = `<div style="background:#fff;border-radius:16px;max-width:680px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,0.25);">${inner}</div>`;
-    modal.addEventListener('click', (e) => { if (e.target === modal) closeRelationshipTeacherReport(); });
-    document.body.appendChild(modal);
+function printRelationshipReport() { window.print(); }
+window.printRelationshipReport = printRelationshipReport;
+
+// 생성/불러오기 중 표시(전체화면)
+function renderRelationshipReportLoading() {
+    const c = document.getElementById('tab-content') || document.querySelector('.main-content') || document.body;
+    c.innerHTML = `
+        <div style="text-align:center; padding:64px 20px;">
+            <div style="width:44px;height:44px;margin:0 auto 16px;border:4px solid #e3e8ef;border-top-color:#11998e;border-radius:50%;animation:rtr-spin .9s linear infinite;"></div>
+            <p style="color:#5d6d7e;">교우관계 보고서를 준비하는 중이에요...<br>잠깐만 기다려주세요.</p>
+        </div>
+        <style>@keyframes rtr-spin{to{transform:rotate(360deg)}}</style>`;
+}
+
+// 전체화면 보고서 렌더 — 다른 교사 보고서와 동일 형식(성격 보고서 CSS 클래스 재사용).
+// args: { studentInfo, report, facts, generatedAt, testDate(이미 문자열), saveFailed }
+function renderRelationshipReportScreen(args) {
+    const contentArea = document.getElementById('tab-content') || document.querySelector('.main-content') || document.body;
+    const si = args.studentInfo || {};
+    const f = args.facts || {};
+    const report = args.report || {};
+    const styleName = (window.RELATIONSHIP_STYLES?.[f.styleKey]?.name) || f.styleKey || '미분류';
+    const styleEmoji = (window.RELATIONSHIP_STYLES?.[f.styleKey]?.emoji) || '🤝';
+    const genAt = args.generatedAt ? new Date(args.generatedAt).toLocaleDateString('ko-KR') : '';
+
+    const byCat = f.selectionsByCategory || {};
+    const selHtml = Object.keys(byCat).length
+        ? Object.keys(byCat).map(cat => `<li><b>${rtrEscape(cat)}</b>: ${byCat[cat].map(rtrEscape).join(', ')}</li>`).join('')
+        : '<li class="rtr-muted">선택 정보 없음</li>';
+    const avoidOut = Array.isArray(f.avoid) ? f.avoid : [];
+    const inc = Array.isArray(f.incoming) ? f.incoming : [];
+    const incAvoid = Array.isArray(f.incomingAvoid) ? f.incomingAvoid : [];
+    const incHtml = inc.length
+        ? inc.map(i => `<li>${rtrEscape(i.fromName)}${i.category ? ` <span class="rtr-muted">(${rtrEscape(i.category)})</span>` : ''}</li>`).join('')
+        : '<li class="rtr-muted">받은 선택 없음(또는 학급 참여 부족)</li>';
+
+    const aiSections = (report.sections || []).map(s => `
+        <div class="analysis-section" style="margin-bottom:5px;">
+            <div class="section-header" style="padding:6px 12px;">
+                <h2 class="section-title" style="margin:0; font-size:1.1rem;">${rtrEscape(s.title)}</h2>
+                <div class="ai-indicator"><span class="ai-badge">AI 생성</span></div>
+            </div>
+            <div class="section-content" style="padding:0 12px 12px;">
+                <div class="analysis-text" style="line-height:1.7; white-space:pre-wrap; color:#34495e;">${rtrEscape(s.body)}</div>
+            </div>
+        </div>`).join('');
+
+    contentArea.innerHTML = `
+    <div class="personality-professional-report">
+        <div class="compact-report-header screen-only" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); padding:6px 30px; border-radius:12px 12px 0 0;">
+            <div class="compact-header-content" style="display:flex; justify-content:space-between; align-items:center; gap:20px;">
+                <div class="header-left">
+                    <button class="btn btn-back" onclick="goBackFromRelationshipReport()" style="padding:6px 12px; font-size:0.85rem;"><i class='bx bx-arrow-back'></i> 목록으로</button>
+                </div>
+                <div class="compact-header-center" style="text-align:center; flex:1;">
+                    <h1 class="compact-report-title" style="margin:0; font-size:1.5rem; font-weight:700; color:#fff;">🤝 교우관계 교사용 보고서</h1>
+                    <div class="compact-student-info" style="margin:10px 0 0;">
+                        <span class="student-name" style="color:#fff !important; font-size:1.05rem; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,0.3);">${rtrEscape(si.grade)}학년 ${rtrEscape(si.class)}반 ${rtrEscape(si.number)}번 ${rtrEscape(si.name)}</span>
+                        <span style="color:#fff; margin-left:10px; font-size:0.95rem;">${styleEmoji} ${rtrEscape(styleName)}</span>
+                    </div>
+                    <div class="compact-test-dates" style="margin:8px 0 0; font-size:0.85rem; color:#fff; display:flex; justify-content:center; gap:15px;">
+                        ${args.testDate ? `<span>검사일: ${rtrEscape(args.testDate)}</span>` : ''}${genAt ? `<span>분석일: ${rtrEscape(genAt)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="header-right" style="display:flex; gap:8px;">
+                    <button class="btn btn-secondary" onclick="printRelationshipReport()" style="padding:6px 12px; font-size:0.85rem;"><i class='bx bx-printer'></i> 인쇄</button>
+                    <button class="btn btn-warning" onclick="generateRelationshipReportFor(${si.number}, true)" style="padding:6px 12px; font-size:0.85rem;"><i class='bx bx-refresh'></i> 재분석</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-content" style="padding:8px;">
+            ${report.headline ? `<div style="margin:8px 0 10px; padding:12px 16px; background:#eafaf1; border-radius:10px; color:#1f6f54; font-weight:600;">${rtrEscape(report.headline)}</div>` : ''}
+
+            <div class="analysis-section" style="margin-bottom:5px;">
+                <div class="section-header" style="padding:6px 12px;">
+                    <h2 class="section-title" style="margin:0; font-size:1.1rem;">📋 교우관계 검사 데이터</h2>
+                </div>
+                <div class="section-content" style="padding:0 12px 12px;">
+                    <div class="rtr-data-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+                        <div>
+                            <h4 style="margin:6px 0;">내가 선택한 친구</h4>
+                            <ul style="margin:0; padding-left:18px; color:#34495e;">${selHtml}</ul>
+                            ${avoidOut.length ? `<h4 style="margin:12px 0 6px;">함께 하기 어려운 친구</h4><ul style="margin:0; padding-left:18px; color:#7f8c8d;">${avoidOut.map(a => `<li>${rtrEscape(a.friend)}${a.reason ? ` <span class="rtr-muted">(${rtrEscape(a.reason)})</span>` : ''}</li>`).join('')}</ul>` : ''}
+                        </div>
+                        <div>
+                            <h4 style="margin:6px 0;">나를 선택한 친구 <span class="rtr-muted">(받은 선택 ${inc.length})</span></h4>
+                            <ul style="margin:0; padding-left:18px; color:#34495e;">${incHtml}</ul>
+                            ${incAvoid.length ? `<h4 style="margin:12px 0 6px;">나를 '어려운 친구'로 지목 <span class="rtr-muted">(${incAvoid.length})</span></h4><ul style="margin:0; padding-left:18px; color:#e67e22;">${incAvoid.map(i => `<li>${rtrEscape(i.fromName)}</li>`).join('')}</ul>` : ''}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            ${aiSections}
+
+            <div style="margin:10px 12px; font-size:0.8rem; color:#9aa4b2;">※ AI가 저장된 검사 데이터를 바탕으로 작성한 참고 의견입니다. 교사의 관찰과 함께 판단하세요.</div>
+            ${args.saveFailed ? `<div style="margin:0 12px 12px; font-size:0.82rem; color:#e67e22;">⚠️ 저장에 실패했습니다(다음에 또 생성됨). Firestore 규칙에서 relationshipTeacherReports 쓰기 허용이 필요합니다.</div>` : ''}
+        </div>
+    </div>
+    <style>.personality-professional-report .rtr-muted{color:#9aa4b2;font-weight:400;font-size:0.85em;} @media(max-width:700px){.rtr-data-grid{grid-template-columns:1fr !important;}}</style>`;
+    if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 // 최신 교우관계 검사 문서 조회 (없으면 null)
@@ -4964,28 +5027,31 @@ async function rtrFetchCachedReport(relId) {
     return docs[0];
 }
 
-// 보기 = 저장된 보고서를 불러오기만 한다(생성 안 함). 없으면 '생성' 안내.
+// 보기 = 저장된 보고서를 불러오기만 한다(생성 안 함). 없으면 '지금 생성' 확인.
 async function openRelationshipTeacherReport(studentNumber) {
     try {
         const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
         if (!currentTeacher) { (window.showToast || alert)('교사 정보를 가져올 수 없습니다.'); return; }
-        renderRelationshipReportModal(studentNumber, { loading: true });
+        if (window.showToast) window.showToast('보고서 확인 중...', 'info');
         const found = await rtrFetchLatestRel(currentTeacher, studentNumber);
-        if (!found) { renderRelationshipReportModal(studentNumber, { error: '교우관계 검사 기록이 없습니다.' }); return; }
+        if (!found) { (window.showToast || alert)(`${studentNumber}번 학생의 교우관계 검사 기록이 없습니다.`, 'warning'); return; }
         const cached = await rtrFetchCachedReport(found.rel.id);
         if (cached) {
-            renderRelationshipReportModal(studentNumber, { report: cached.report, facts: cached.facts, generatedAt: cached.createdAt });
+            const si = rtrStudentInfo(currentTeacher, studentNumber, cached.facts && cached.facts.name);
+            renderRelationshipReportScreen({ studentInfo: si, report: cached.report, facts: cached.facts, generatedAt: cached.createdAt, testDate: rtrDateStr(found.rel.testDate || found.rel.completedAt || found.rel.date) });
             return;
         }
-        renderRelationshipReportModal(studentNumber, { notGenerated: true });
+        if (confirm('아직 이 학생의 교사용 보고서가 없습니다. 지금 생성할까요?\n(상단 "교사 보고서 일괄 생성"으로 여러 명을 한 번에 만들 수도 있어요.)')) {
+            await generateRelationshipReportFor(studentNumber, false, false);
+        }
     } catch (e) {
         console.error('교우관계 보고서 불러오기 오류:', e);
-        renderRelationshipReportModal(studentNumber, { error: '보고서를 불러오는 중 오류가 발생했습니다.' });
+        (window.showToast || alert)('보고서를 불러오는 중 오류가 발생했습니다.', 'error');
     }
 }
 window.openRelationshipTeacherReport = openRelationshipTeacherReport;
 
-// 생성 = 명시적. AI로 생성 후 저장. silent면 모달 표시 없음(일괄용). 반환 {ok, saved, error}.
+// 생성 = 명시적. AI로 생성 후 저장. silent면 화면 표시 없음(일괄용). 반환 {ok, saved, cached, error}.
 async function generateRelationshipReportFor(studentNumber, forceRegenerate = false, silent = false) {
     try {
         const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
@@ -4994,23 +5060,30 @@ async function generateRelationshipReportFor(studentNumber, forceRegenerate = fa
             if (!silent) alert('보고서 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
             return { ok: false };
         }
-        if (!silent) renderRelationshipReportModal(studentNumber, { loading: true });
+        if (!silent) renderRelationshipReportLoading();
 
         const found = await rtrFetchLatestRel(currentTeacher, studentNumber);
-        if (!found) { if (!silent) renderRelationshipReportModal(studentNumber, { error: '교우관계 검사 기록이 없습니다.' }); return { ok: false }; }
+        if (!found) { if (!silent) { (window.showToast || alert)('교우관계 검사 기록이 없습니다.', 'warning'); goBackFromRelationshipReport(); } return { ok: false }; }
 
         if (!forceRegenerate) {
             const cached = await rtrFetchCachedReport(found.rel.id);
-            if (cached) { if (!silent) renderRelationshipReportModal(studentNumber, { report: cached.report, facts: cached.facts, generatedAt: cached.createdAt }); return { ok: true, saved: true, cached: true }; }
+            if (cached) {
+                if (!silent) { const si = rtrStudentInfo(currentTeacher, studentNumber, cached.facts && cached.facts.name); renderRelationshipReportScreen({ studentInfo: si, report: cached.report, facts: cached.facts, generatedAt: cached.createdAt, testDate: rtrDateStr(found.rel.testDate || found.rel.completedAt || found.rel.date) }); }
+                return { ok: true, saved: true, cached: true };
+            }
         }
 
         const studentInfo = await getStudentInfo(currentTeacher, studentNumber);
-        const student = { number: studentNumber, name: (studentInfo && studentInfo.name) || found.rel.name || `${studentNumber}번` };
-        const facts = window.RelationshipReport.summarizeRelationshipData(student, found.rel, null);
+        const name = (studentInfo && studentInfo.name) || found.rel.name || `${studentNumber}번`;
+        const facts = window.RelationshipReport.summarizeRelationshipData({ number: studentNumber, name }, found.rel, null);
+        // 받은 선택(누가 이 학생을 골랐는지)을 facts에 합쳐 프롬프트/표시에 사용
+        const incomingData = await rtrComputeIncoming(studentNumber);
+        facts.incoming = incomingData.incoming;
+        facts.incomingAvoid = incomingData.incomingAvoid;
         const styleName = (window.RELATIONSHIP_STYLES?.[facts.styleKey]?.name) || '';
 
         const report = await window.RelationshipReport.generateRelationshipReport(facts, { styleName });
-        if (!report) { if (!silent) renderRelationshipReportModal(studentNumber, { error: 'AI 보고서 생성에 실패했습니다. (API 키/네트워크를 확인해주세요)' }); return { ok: false }; }
+        if (!report) { if (!silent) { (window.showToast || alert)('AI 보고서 생성에 실패했습니다. (API 키/네트워크를 확인해주세요)', 'error'); goBackFromRelationshipReport(); } return { ok: false }; }
 
         let saved = false, saveErr = null;
         try {
@@ -5021,11 +5094,14 @@ async function generateRelationshipReportFor(studentNumber, forceRegenerate = fa
             saved = true;
         } catch (e) { saveErr = e; console.warn('교사 보고서 저장 실패:', e); }
 
-        if (!silent) renderRelationshipReportModal(studentNumber, { report, facts, generatedAt: new Date().toISOString(), saveFailed: !saved });
+        if (!silent) {
+            const si = rtrStudentInfo(currentTeacher, studentNumber, name);
+            renderRelationshipReportScreen({ studentInfo: si, report, facts, generatedAt: new Date().toISOString(), testDate: rtrDateStr(found.rel.testDate || found.rel.completedAt || found.rel.date), saveFailed: !saved });
+        }
         return { ok: true, saved, error: saveErr };
     } catch (e) {
         console.error('교우관계 보고서 생성 오류:', e);
-        if (!silent) renderRelationshipReportModal(studentNumber, { error: '보고서 생성 중 오류가 발생했습니다.' });
+        if (!silent) { (window.showToast || alert)('보고서 생성 중 오류가 발생했습니다.', 'error'); goBackFromRelationshipReport(); }
         return { ok: false, error: e };
     }
 }

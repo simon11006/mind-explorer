@@ -96,6 +96,16 @@
         return '- ' + a.friend + (a.reason ? ' (이유: ' + a.reason + ')' : '');
       }).join('\n'));
     }
+    if (Array.isArray(facts.incoming) && facts.incoming.length) {
+      lines.push('이 학생을 선택한 친구(받은 선택):\n' + facts.incoming.map(function (i) {
+        return '- ' + i.fromName + (i.category ? ' (' + i.category + ')' : '');
+      }).join('\n'));
+    }
+    if (Array.isArray(facts.incomingAvoid) && facts.incomingAvoid.length) {
+      lines.push('이 학생을 "함께하기 어려운 친구"로 지목한 친구:\n' + facts.incomingAvoid.map(function (i) {
+        return '- ' + i.fromName;
+      }).join('\n'));
+    }
     if (facts.hasPersonalityLink) lines.push('성격검사 결과와 연계되어 있음.');
     if (facts.analysisText) lines.push('기존 분석 메모: ' + facts.analysisText);
 
@@ -108,6 +118,7 @@
       '- 주어진 데이터에 근거해서만 작성하고, 없는 사실을 지어내지 마.',
       '- 초등학생 발달 수준을 고려해 따뜻하고 존중하는 어조로.',
       '- 낙인 표현(예: "문제아", "왕따") 금지. 고립 위험은 조심스럽게 표현.',
+      '- "관계 양상"에는 이 학생이 선택한 친구와 "받은 선택"(누가 이 학생을 골랐는지)을 함께 고려해 상호성(서로 선택)·일방향을 짚어줘.',
       '- 출력은 JSON 객체 하나로만(설명/마크다운 없이):',
       '  {"headline":"한 줄 요약","sections":[{"title":"관계 양상","body":"..."},{"title":"강점","body":"..."},{"title":"유의점","body":"..."},{"title":"담임 지원 제언","body":"..."}]}',
       '- 각 body는 2~4문장. 4개 섹션 제목은 위 그대로 사용.',
