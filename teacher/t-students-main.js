@@ -285,11 +285,11 @@ async function displayStudentListOptimized() {
         // 로드된 데이터로 행 업데이트
         const updatedRows = displayStudents.map((student, index) => {
             const emotionData = allEmotionData[student.id] || { recent: null, lastDate: null, totalCount: 0 };
-            const testStatus = allTestData[student.id] || { 
-                sct: { date: null, status: 'no-test' }, 
-                htp: { date: null, status: 'no-test' },
-                personality: { date: null, status: 'no-test' },
-                relationship: { date: null, status: 'no-test' }
+            const testStatus = allTestData[student.id] || {
+                sct: { date: null, status: 'no-test', id: null },
+                htp: { date: null, status: 'no-test', id: null },
+                personality: { date: null, status: 'no-test', id: null },
+                relationship: { date: null, status: 'no-test', id: null }
             };
             
             // 상태 평가 (간소화된 버전)
@@ -374,6 +374,15 @@ function createBasicStudentRow(student, rowIndex) {
     `;
 }
 
+// 학생관리 표의 검사 날짜 배지. 최신 문서 id가 있으면 클릭 시 교사용 보고서를 연다(없으면 기존 텍스트).
+function testDateBadge(testInfo, viewFn, title) {
+    const dateStr = formatTestDateShort(testInfo.date);
+    if (testInfo && testInfo.id) {
+        return `<span class="test-date-short test-date-link" onclick="${viewFn}('${testInfo.id}')" title="${title}" role="button" tabindex="0">${dateStr}</span>`;
+    }
+    return `<span class="test-date-short">${dateStr}</span>`;
+}
+
 function createStudentRow(student, emotionData, testStatus, status, rowIndex) {
     console.log(`🔍 createStudentRow: ${student.name} - 받은 status: ${status}`);
 
@@ -417,26 +426,26 @@ function createStudentRow(student, emotionData, testStatus, status, rowIndex) {
                 <span class="count-badge">${emotionData.totalCount}회</span>
             </td>
             <td class="text-center test-col">
-                ${testStatus.sct.date ? 
-                    `<span class="test-date-short">${formatTestDateShort(testStatus.sct.date)}</span>` :
+                ${testStatus.sct.date ?
+                    testDateBadge(testStatus.sct, 'viewSCTResult', 'SCT 교사용 보고서 보기') :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
             <td class="text-center test-col">
-                ${testStatus.htp.date ? 
-                    `<span class="test-date-short">${formatTestDateShort(testStatus.htp.date)}</span>` :
+                ${testStatus.htp.date ?
+                    testDateBadge(testStatus.htp, 'viewHTPResult', 'HTP 교사용 보고서 보기') :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
             <td class="text-center test-col">
-                ${testStatus.personality.date ? 
-                    `<span class="test-date-short">${formatTestDateShort(testStatus.personality.date)}</span>` :
+                ${testStatus.personality.date ?
+                    testDateBadge(testStatus.personality, 'viewPersonalityResultFromTeacher', '성격검사 교사용 보고서 보기') :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
             <td class="text-center test-col">
-                ${testStatus.relationship.date ? 
-                    `<span class="test-date-short">${formatTestDateShort(testStatus.relationship.date)}</span>` :
+                ${testStatus.relationship.date ?
+                    testDateBadge(testStatus.relationship, 'viewRelationshipResultTeacher', '교우관계 교사용 보고서 보기') :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
@@ -2912,10 +2921,10 @@ async function getBatchStudentTests(students) {
         // 학생별로 검사 데이터 초기화
         students.forEach(student => {
             testData[student.id] = {
-                sct: { date: null, status: 'no-test' },
-                htp: { date: null, status: 'no-test' },
-                personality: { date: null, status: 'no-test' },
-                relationship: { date: null, status: 'no-test' }
+                sct: { date: null, status: 'no-test', id: null },
+                htp: { date: null, status: 'no-test', id: null },
+                personality: { date: null, status: 'no-test', id: null },
+                relationship: { date: null, status: 'no-test', id: null }
             };
         });
         
@@ -2961,6 +2970,7 @@ async function getBatchStudentTests(students) {
                     if (!testData[studentId].sct.date || sctData.date > testData[studentId].sct.date) {
                         testData[studentId].sct.date = sctData.date;
                         testData[studentId].sct.status = calculateTestStatus(sctData.date);
+                        testData[studentId].sct.id = doc.id; // 보고서 열기용 최신 문서 id
                     }
                 }
             });
@@ -3010,6 +3020,7 @@ async function getBatchStudentTests(students) {
                     if (!testData[studentId].htp.date || htpData.date > testData[studentId].htp.date) {
                         testData[studentId].htp.date = htpData.date;
                         testData[studentId].htp.status = calculateTestStatus(htpData.date);
+                        testData[studentId].htp.id = doc.id; // 보고서 열기용 최신 문서 id
                     }
                 }
             });
@@ -3066,10 +3077,11 @@ async function getBatchStudentTests(students) {
                                    personalityData.timestamp || 
                                    personalityData.testDate;
                     
-                    if (testDate && (!testData[studentId].personality.date || 
+                    if (testDate && (!testData[studentId].personality.date ||
                         new Date(testDate) > new Date(testData[studentId].personality.date))) {
                         testData[studentId].personality.date = testDate;
                         testData[studentId].personality.status = calculateTestStatus(testDate);
+                        testData[studentId].personality.id = doc.id; // 보고서 열기용 최신 문서 id
                         console.log('✅ 성격검사 데이터 설정:', student.name, testDate);
                     }
                 }
@@ -3159,6 +3171,7 @@ async function getBatchStudentTests(students) {
                         if (!existingDate || testDate > new Date(existingDate)) {
                             testData[studentId].relationship.date = testDate;
                             testData[studentId].relationship.status = calculateTestStatus(testDate);
+                            testData[studentId].relationship.id = doc.id; // 보고서 열기용 최신 문서 id
                             console.log('✅ 교우관계검사 데이터 설정:', student.name, testDate.toISOString(), relationshipData.month);
                         }
                     }

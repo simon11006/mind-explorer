@@ -761,6 +761,24 @@ td.actions .btn-action,
     border: 1px solid #c8e6c9;
 }
 
+/* 클릭 시 교사용 보고서가 열리는 날짜 배지 */
+.test-date-short.test-date-link {
+    cursor: pointer;
+    transition: background-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.test-date-short.test-date-link:hover {
+    background-color: #d3efd3;
+    border-color: #a5d6a7;
+    box-shadow: 0 1px 4px rgba(46, 125, 50, 0.25);
+    text-decoration: underline;
+}
+
+.test-date-short.test-date-link:focus {
+    outline: 2px solid #66bb6a;
+    outline-offset: 1px;
+}
+
 .test-no-data {
     display: inline-block;
     padding: 2px 6px;
