@@ -328,7 +328,7 @@ export function renderDrawingQualitativeHTML(drawing) {
     <p class="sc-footnote">※ 두 구간 모두에 검사가 있는 학생만 비교합니다. 관심도는 AI 종합해석의 참고 지표이며(높음/보통/낮음), <b>완화=관심도 하락, 심화=관심도 상승</b>입니다. 자세한 그림·문답·해석은 학생 상세에서 확인하세요.</p>`;
 }
 
-export function renderSemesterCompareHTML(result) {
+export function renderSemesterCompareHTML(result, pickerHTML = '') {
   const e = result.emotion;
   const pct = (v) => (v === null ? '-' : `${Math.round(v * 100)}%`);
 
@@ -354,7 +354,8 @@ export function renderSemesterCompareHTML(result) {
 
   return `
   <div class="gt-semester-compare">
-    <div class="sc-period-note">📌 비교 기간: <b>${result.t1Label || result.t1Month}</b> (학기초) ↔ <b>${result.t2Label || result.t2Month}</b> (학기말) — 선택한 기간을 전반(학기초)·후반(학기말)으로 나눠 각 구간 평균을 비교합니다.</div>
+    ${pickerHTML}
+    <div class="sc-period-note">📌 비교 시점: <b>${result.t1Label || result.t1Month}</b> (학기초) ↔ <b>${result.t2Label || result.t2Month}</b> (학기말) — 위에서 비교할 두 달을 직접 고를 수 있어요.</div>
 
     <h3 class="sc-section-title">🧭 감정 강도 변화 (학급 전체)</h3>
     <div class="sc-summary-cards">
@@ -384,13 +385,69 @@ export function renderSemesterCompareHTML(result) {
   </div>`;
 }
 
+// 데이터에 실제로 존재하는 월(YM)들의 정렬된 목록 — 드롭다운 선택지(폴백용).
+export function availableMonths(data) {
+  const set = new Set();
+  const emotionYM = getCollection('emotion').getYM;
+  for (const d of data.emotions || []) { const m = emotionYM(d); if (m) set.add(m); }
+  const tests = data.tests || {};
+  for (const id of ['sct', 'htp', 'pitr', 'kfd', 'personality']) {
+    const ym = getCollection(id).getYM;
+    for (const d of tests[id] || []) { const m = ym(d); if (m) set.add(m); }
+  }
+  return [...set].sort();
+}
+
+function monthOptions(months, selected) {
+  return months
+    .map((m) => `<option value="${m}"${m === selected ? ' selected' : ''}>${m}</option>`)
+    .join('');
+}
+
+function renderPickerHTML(months, t1, t2) {
+  return `<div class="sc-picker">
+    <label class="sc-picker-field">학기초 월
+      <select id="sc-pick-t1" class="sc-picker-select">${monthOptions(months, t1)}</select>
+    </label>
+    <span class="sc-picker-arrow">↔</span>
+    <label class="sc-picker-field">학기말 월
+      <select id="sc-pick-t2" class="sc-picker-select">${monthOptions(months, t2)}</select>
+    </label>
+  </div>`;
+}
+
 /**
  * 성장추이 탭에서 호출되는 진입점. container에 비교 화면을 그린다.
+ * 상단에 학기초/학기말 월 드롭다운을 두고, 교사가 비교할 두 달을 직접 고르면 즉시 다시 계산한다.
  * @param {HTMLElement} container
- * @param {Object} data - { t1Month, t2Month, emotions, tests }
+ * @param {Object} data - { startMonth, endMonth, t1Month?, t2Month?, emotions, tests }
  */
 export function renderSemesterCompare(container, data) {
-  const result = computeSemesterComparison(data);
-  container.innerHTML = renderSemesterCompareHTML(result);
-  return result;
+  // 선택지: 상단에서 고른 기간 범위(있으면) 안의 모든 달. 없으면 데이터에 존재하는 달.
+  let months = data.startMonth && data.endMonth ? monthsInRange(data.startMonth, data.endMonth) : [];
+  if (months.length === 0) months = availableMonths(data);
+  // 안전장치: 비어 있으면 시작/끝 월이라도
+  if (months.length === 0 && data.startMonth) months = [data.startMonth];
+
+  // 초기 선택: 명시값 우선, 없으면 범위의 양 끝
+  let t1 = data.t1Month || months[0] || '';
+  let t2 = data.t2Month || months[months.length - 1] || '';
+
+  let lastResult = null;
+  function draw() {
+    const result = computeSemesterComparison({
+      t1Month: t1,
+      t2Month: t2,
+      emotions: data.emotions,
+      tests: data.tests,
+    });
+    lastResult = result;
+    container.innerHTML = renderSemesterCompareHTML(result, renderPickerHTML(months, t1, t2));
+    const s1 = container.querySelector('#sc-pick-t1');
+    const s2 = container.querySelector('#sc-pick-t2');
+    if (s1) s1.addEventListener('change', () => { t1 = s1.value; draw(); });
+    if (s2) s2.addEventListener('change', () => { t2 = s2.value; draw(); });
+  }
+  draw();
+  return lastResult;
 }

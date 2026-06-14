@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeSemesterComparison, computeBig5Comparison, computeDrawingQualitative, studentKeyOf, BIG5_DIMENSIONS, monthsInRange, splitMonthsHalf } from '../../src/ui/semester-compare.js';
+import { computeSemesterComparison, computeBig5Comparison, computeDrawingQualitative, availableMonths, studentKeyOf, BIG5_DIMENSIONS, monthsInRange, splitMonthsHalf } from '../../src/ui/semester-compare.js';
 
 describe('studentKeyOf — 검사 문서에서 학생 키 (gtGetStudentKey와 동일 규칙)', () => {
   it('studentId 우선', () => {
@@ -85,6 +85,23 @@ describe('monthsInRange / splitMonthsHalf — 다중 월 범위', () => {
     const r = splitMonthsHalf(['2026-03', '2026-04', '2026-05', '2026-11', '2026-12']);
     expect(r.t1).toEqual(['2026-03', '2026-04']);
     expect(r.t2).toEqual(['2026-11', '2026-12']);
+  });
+});
+
+describe('availableMonths — 데이터에 존재하는 월(정렬·중복제거)', () => {
+  it('emotions + tests의 월을 합쳐 정렬', () => {
+    const months = availableMonths({
+      emotions: [
+        { date: '2026-05-01', intensity: 3 },
+        { date: '2026-03-10', intensity: 3 },
+        { date: '2026-05-20', intensity: 3 },
+      ],
+      tests: {
+        personality: [{ timestamp: '2026-11-02T09:00:00Z', scores: {} }],
+        pitr: [{ student: { school: 'S' }, date: '2026-03-01' }],
+      },
+    });
+    expect(months).toEqual(['2026-03', '2026-05', '2026-11']);
   });
 });
 

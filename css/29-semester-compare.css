@@ -4,6 +4,48 @@
     padding: 4px 2px 20px;
 }
 
+.gt-semester-compare .sc-picker {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid #e3e8ef;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
+
+.gt-semester-compare .sc-picker-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #5d6d7e;
+}
+
+.gt-semester-compare .sc-picker-select {
+    font-size: 0.95rem;
+    padding: 7px 10px;
+    border: 1px solid #cfd8e3;
+    border-radius: 8px;
+    background: #fff;
+    color: #2c3e50;
+    cursor: pointer;
+}
+
+.gt-semester-compare .sc-picker-select:focus {
+    outline: 2px solid #aecbfa;
+    border-color: #4a90d9;
+}
+
+.gt-semester-compare .sc-picker-arrow {
+    font-size: 1.2rem;
+    color: #95a5a6;
+    padding-bottom: 8px;
+}
+
 .gt-semester-compare .sc-period-note {
     background: #f0f7ff;
     border: 1px solid #cfe3ff;
