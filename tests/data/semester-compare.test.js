@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeSemesterComparison, computeBig5Comparison, studentKeyOf, BIG5_DIMENSIONS } from '../../src/ui/semester-compare.js';
+import { computeSemesterComparison, computeBig5Comparison, studentKeyOf, BIG5_DIMENSIONS, monthsInRange, splitMonthsHalf } from '../../src/ui/semester-compare.js';
 
 describe('studentKeyOf — 검사 문서에서 학생 키 (gtGetStudentKey와 동일 규칙)', () => {
   it('studentId 우선', () => {
@@ -63,6 +63,65 @@ describe('computeSemesterComparison — 감정 intensity 학기초/말 비교 + 
   it('기간 라벨 보존', () => {
     expect(r.t1Month).toBe('2026-03');
     expect(r.t2Month).toBe('2026-12');
+  });
+});
+
+describe('monthsInRange / splitMonthsHalf — 다중 월 범위', () => {
+  it('포함 범위의 월 배열(연도 넘김)', () => {
+    expect(monthsInRange('2026-03', '2026-06')).toEqual(['2026-03', '2026-04', '2026-05', '2026-06']);
+    expect(monthsInRange('2025-11', '2026-02')).toEqual(['2025-11', '2025-12', '2026-01', '2026-02']);
+  });
+  it('단일 월 / 역순 / 잘못된 입력', () => {
+    expect(monthsInRange('2026-05', '2026-05')).toEqual(['2026-05']);
+    expect(monthsInRange('2026-06', '2026-03')).toEqual([]);
+    expect(monthsInRange('', '2026-03')).toEqual([]);
+  });
+  it('짝수 분할: 전반/후반', () => {
+    expect(splitMonthsHalf(['2026-03', '2026-04', '2026-11', '2026-12'])).toEqual({
+      t1: ['2026-03', '2026-04'], t2: ['2026-11', '2026-12'],
+    });
+  });
+  it('홀수 분할: 가운데 달 제외(경계 모호 방지)', () => {
+    const r = splitMonthsHalf(['2026-03', '2026-04', '2026-05', '2026-11', '2026-12']);
+    expect(r.t1).toEqual(['2026-03', '2026-04']);
+    expect(r.t2).toEqual(['2026-11', '2026-12']);
+  });
+});
+
+describe('computeSemesterComparison — 다중 월 범위(t1Months/t2Months)', () => {
+  const emotions = [
+    // 학기초(3~4월): 1번 학생 3,5 (평균4)
+    { grade: 3, class: 1, number: 1, name: '김하나', date: '2026-03-05', intensity: 3 },
+    { grade: 3, class: 1, number: 1, name: '김하나', date: '2026-04-20', intensity: 5 },
+    // 학기말(11~12월): 1번 학생 2 (하락)
+    { grade: 3, class: 1, number: 1, name: '김하나', date: '2026-12-01', intensity: 2 },
+  ];
+  it('전반 평균 vs 후반 평균으로 비교(중간 달 무시)', () => {
+    const r = computeSemesterComparison({
+      t1Months: ['2026-03', '2026-04'], t2Months: ['2026-11', '2026-12'],
+      emotions, tests: {},
+    });
+    const one = r.emotion.students.find((s) => s.key === '3-1-1');
+    expect(one.t1.mean).toBeCloseTo(4);   // (3+5)/2
+    expect(one.t2.mean).toBeCloseTo(2);
+    expect(one.direction).toBe('worsened');
+    expect(r.t1Label).toBe('2026-03 ~ 2026-04');
+    expect(r.t2Label).toBe('2026-11 ~ 2026-12');
+  });
+  it('단일 월 입력은 그대로 동작(하위호환)', () => {
+    const r = computeSemesterComparison({ t1Month: '2026-03', t2Month: '2026-12', emotions, tests: {} });
+    expect(r.t1Label).toBe('2026-03');
+    expect(r.t1Month).toBe('2026-03');
+    expect(r.t2Month).toBe('2026-12');
+  });
+  it('startMonth/endMonth 범위만 주면 전반/후반 자동 분할', () => {
+    const r = computeSemesterComparison({ startMonth: '2026-03', endMonth: '2026-12', emotions, tests: {} });
+    // 3~12월(10개월) → 전반 3~7, 후반 8~12
+    expect(r.t1Months).toEqual(['2026-03', '2026-04', '2026-05', '2026-06', '2026-07']);
+    expect(r.t2Months).toEqual(['2026-08', '2026-09', '2026-10', '2026-11', '2026-12']);
+    const one = r.emotion.students.find((s) => s.key === '3-1-1');
+    expect(one.t1.mean).toBeCloseTo(4); // 3,4월 평균 (3+5)/2
+    expect(one.t2.mean).toBeCloseTo(2); // 12월 2
   });
 });
 

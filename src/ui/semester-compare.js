@@ -26,10 +26,14 @@ export const BIG5_DIMENSIONS = [
  * @param {string} input.t2Month 'YYYY-MM'
  * @param {Array}  input.personality personalityResults 문서 배열(scores: {dim: 1~5})
  */
-export function computeBig5Comparison({ t1Month, t2Month, personality }) {
+export function computeBig5Comparison(input) {
+  const { t1Months, t2Months } = resolveWindows(input);
+  const t1Set = new Set(t1Months);
+  const t2Set = new Set(t2Months);
   const ym = getCollection('personality').getYM;
-  const t1Docs = (personality || []).filter((d) => ym(d) === t1Month);
-  const t2Docs = (personality || []).filter((d) => ym(d) === t2Month);
+  const personality = input.personality;
+  const t1Docs = (personality || []).filter((d) => t1Set.has(ym(d)));
+  const t2Docs = (personality || []).filter((d) => t2Set.has(ym(d)));
   const dimensions = BIG5_DIMENSIONS.map(({ key, label }) => {
     const t1 = summarizeScores(t1Docs.map((d) => d.scores && d.scores[key]));
     const t2 = summarizeScores(t2Docs.map((d) => d.scores && d.scores[key]));
@@ -60,6 +64,61 @@ function intensityOf(doc) {
   return parseInt(doc.intensity) || 3;
 }
 
+// 'YYYY-MM' 시작~끝(포함)을 월 배열로. 잘못된 입력/역순은 빈 배열.
+export function monthsInRange(start, end) {
+  if (!start || !end) return [];
+  const [sy, sm] = start.split('-').map(Number);
+  const [ey, em] = end.split('-').map(Number);
+  if (!sy || !sm || !ey || !em) return [];
+  const out = [];
+  let y = sy;
+  let m = sm;
+  for (let i = 0; i < 240 && (y < ey || (y === ey && m <= em)); i++) {
+    out.push(`${y}-${String(m).padStart(2, '0')}`);
+    m += 1;
+    if (m > 12) { m = 1; y += 1; }
+  }
+  return out;
+}
+
+// 월 배열을 전반(학기초)/후반(학기말)으로 분할. 홀수면 가운데 달은 양쪽 모두 제외(경계 모호 방지).
+export function splitMonthsHalf(months) {
+  const n = (months || []).length;
+  const half = Math.floor(n / 2);
+  return { t1: months.slice(0, half), t2: months.slice(n - half) };
+}
+
+// 입력에서 T1/T2 월 집합을 정한다. 우선순위:
+//   1) t1Months/t2Months(배열 직접 지정)
+//   2) 단일 t1Month/t2Month(하위호환)
+//   3) startMonth/endMonth 범위만 준 경우 → 전반(학기초)/후반(학기말) 자동 분할
+function resolveWindows(input) {
+  if (input.t1Months || input.t2Months) {
+    return { t1Months: input.t1Months || [], t2Months: input.t2Months || [] };
+  }
+  if (input.t1Month || input.t2Month) {
+    return {
+      t1Months: input.t1Month ? [input.t1Month] : [],
+      t2Months: input.t2Month ? [input.t2Month] : [],
+    };
+  }
+  if (input.startMonth && input.endMonth) {
+    const months = monthsInRange(input.startMonth, input.endMonth);
+    if (months.length >= 2) {
+      const { t1, t2 } = splitMonthsHalf(months);
+      return { t1Months: t1, t2Months: t2 };
+    }
+    return { t1Months: [input.startMonth], t2Months: [input.endMonth] };
+  }
+  return { t1Months: [], t2Months: [] };
+}
+
+function windowLabel(months) {
+  if (!months || months.length === 0) return '-';
+  if (months.length === 1) return months[0];
+  return `${months[0]} ~ ${months[months.length - 1]}`;
+}
+
 /**
  * @param {Object} input
  * @param {string} input.t1Month - 학기초 월 'YYYY-MM'
@@ -67,19 +126,23 @@ function intensityOf(doc) {
  * @param {Array}  input.emotions - emotions 문서 배열
  * @param {Object} input.tests - { sct: docs[], htp: docs[], personality: docs[] }
  */
-export function computeSemesterComparison({ t1Month, t2Month, emotions, tests }) {
+export function computeSemesterComparison(input) {
+  const { emotions, tests } = input;
+  const { t1Months, t2Months } = resolveWindows(input);
+  const t1Set = new Set(t1Months);
+  const t2Set = new Set(t2Months);
   const emotionYM = getCollection('emotion').getYM;
 
   // 학생별 T1/T2 intensity 배열
   const byStudent = new Map();
   for (const doc of emotions || []) {
     const ym = emotionYM(doc);
-    if (ym !== t1Month && ym !== t2Month) continue;
+    if (!t1Set.has(ym) && !t2Set.has(ym)) continue;
     const key = studentKeyOf(doc);
     if (!byStudent.has(key)) byStudent.set(key, { key, name: studentNameOf(doc), t1: [], t2: [] });
     const entry = byStudent.get(key);
     if (!entry.name) entry.name = studentNameOf(doc);
-    (ym === t1Month ? entry.t1 : entry.t2).push(intensityOf(doc));
+    (t1Set.has(ym) ? entry.t1 : entry.t2).push(intensityOf(doc));
   }
 
   const pairs = [...byStudent.values()];
@@ -94,19 +157,30 @@ export function computeSemesterComparison({ t1Month, t2Month, emotions, tests })
     const ym = getCollection(id).getYM;
     const docs = (tests && tests[id]) || [];
     testCounts[id] = {
-      t1: docs.filter((d) => ym(d) === t1Month).length,
-      t2: docs.filter((d) => ym(d) === t2Month).length,
+      t1: docs.filter((d) => t1Set.has(ym(d))).length,
+      t2: docs.filter((d) => t2Set.has(ym(d))).length,
     };
   }
 
   // 성격(Big5) 영역별 변화량 — 방향 판정 없이 수치 변화만
   const big5 = computeBig5Comparison({
-    t1Month,
-    t2Month,
+    t1Months,
+    t2Months,
     personality: (tests && tests.personality) || [],
   });
 
-  return { t1Month, t2Month, emotion: emotionResult, testCounts, big5 };
+  return {
+    // 하위호환: 단일 월 소비처를 위해 각 윈도우의 첫/끝 월을 노출
+    t1Month: t1Months[0] || '',
+    t2Month: t2Months[t2Months.length - 1] || '',
+    t1Label: windowLabel(t1Months),
+    t2Label: windowLabel(t2Months),
+    t1Months,
+    t2Months,
+    emotion: emotionResult,
+    testCounts,
+    big5,
+  };
 }
 
 // ---------- 렌더링 ----------
@@ -168,7 +242,7 @@ export function renderSemesterCompareHTML(result) {
 
   return `
   <div class="gt-semester-compare">
-    <div class="sc-period-note">📌 비교 기간: <b>${result.t1Month}</b> (학기초) ↔ <b>${result.t2Month}</b> (학기말) — 선택한 기간의 첫 달과 마지막 달을 비교합니다.</div>
+    <div class="sc-period-note">📌 비교 기간: <b>${result.t1Label || result.t1Month}</b> (학기초) ↔ <b>${result.t2Label || result.t2Month}</b> (학기말) — 선택한 기간을 전반(학기초)·후반(학기말)으로 나눠 각 구간 평균을 비교합니다.</div>
 
     <h3 class="sc-section-title">🧭 감정 강도 변화 (학급 전체)</h3>
     <div class="sc-summary-cards">

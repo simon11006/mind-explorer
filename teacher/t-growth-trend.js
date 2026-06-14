@@ -283,8 +283,9 @@ function gtRenderSemesterCompare() {
         return;
     }
     window.MaumData.renderSemesterCompare(container, {
-        t1Month: state.startMonth,
-        t2Month: state.endMonth,
+        // 선택 기간을 전반(학기초)/후반(학기말)으로 자동 분할(코어 resolveWindows) — 단일 월이면 양 끝 비교로 폴백
+        startMonth: state.startMonth,
+        endMonth: state.endMonth,
         emotions: state.emotionData || [],
         tests: {
             sct: state.sctTests || [],
