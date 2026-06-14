@@ -7537,60 +7537,7 @@ function updateStepHistory(newStep) {
 // 15. 디버깅 및 테스트 함수들
 // ================================================================
 
-/**
- * 답변 검증 시스템 테스트 함수 (콘솔에서 사용)
- * @param {string} type - 테스트할 그림 타입 ('house', 'tree', 'person')
- * @param {Array} testAnswers - 테스트할 답변 배열
- */
-// 디버깅용 테스트 함수 (개발 환경에서만 사용)
-window.testHtpValidation = async function(type = 'person', testAnswers = ['ㅁㄴㅇ', '123', 'ㅋㅋㅋ', 'ㅇㅇ', 'ㄴㄴ', 'ㅁㅁ']) {
-    // 가짜 질문-답변 데이터 생성
-    const questionsAndAnswers = {};
-    testAnswers.forEach((answer, index) => {
-        questionsAndAnswers[index] = {
-            question: `${type} 그림에 대한 질문 ${index + 1}`,
-            answer: answer
-        };
-    });
-    
-    try {
-        const result = await validateAnswersWithAI(type, questionsAndAnswers);
-        
-        if (!result.isValid) {
-            displayAnswerValidationMessage(result, type);
-        }
-        
-        return result;
-    } catch (error) {
-        return null;
-    }
-};
 
-/**
- * 현재 HTP 상태 디버깅 정보 출력 (개발 환경용)
- */
-window.debugHtpValidation = function() {
-    // 현재 화면의 답변 입력란 확인
-    const type = HtpState.currentDrawingType || 'person';
-    const textareas = document.querySelectorAll(`[id^="htp-answer-${type}-"]`);
-    
-    const currentAnswers = [];
-    textareas.forEach((textarea, index) => {
-        currentAnswers.push({
-            index: index,
-            value: textarea.value,
-            length: textarea.value.length
-        });
-    });
-    
-    return {
-        currentDrawingType: HtpState.currentDrawingType,
-        apiKeyExists: !!AppState.apiKey,
-        questionsCount: window.currentHTPQuestions?.length || 0,
-        answersCount: textareas.length,
-        currentAnswers: currentAnswers
-    };
-};
 
 function canGoBackToPreviousStep() {
     if (HtpState.currentStep === 'intro') return false;

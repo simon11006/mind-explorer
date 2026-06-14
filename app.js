@@ -3849,19 +3849,6 @@ async function testFirebaseConnection() {
     }
 }
 
-// 🔄 Firebase 재초기화 함수
-window.reinitializeFirebase = function() {
-    console.log('🔄 Firebase 재초기화 시도');
-    
-    // 기존 상태 정리
-    window.db = null;
-    window.auth = null;
-    window.storage = null;
-    
-    // 페이지 새로고침으로 완전 재초기화
-    console.log('🔄 페이지 새로고침으로 완전 재초기화...');
-    window.location.reload();
-};
 
 // 🧹 브라우저 캐시 및 저장소 정리
 window.clearAppCache = function() {

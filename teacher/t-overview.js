@@ -4902,44 +4902,6 @@ function checkComprehensiveButtonStatus(studentNumber) {
     }
 }
 
-// =================================================================
-// 전역 함수로 노출 (통합 관리 및 종합 보고서)
-// =================================================================
-// 디버깅 및 테스트 함수 추가
-window.testIndividualReport = function(studentNumber, reportType) {
-    console.log(`🧪 개별 보고서 생성 테스트 시작`);
-    console.log(`📋 매개변수: 학생번호=${studentNumber}, 타입=${reportType}`);
-    
-    // 의존성 확인
-    console.log(`🔍 의존성 확인:`);
-    console.log(`- window.OverviewModule:`, !!window.OverviewModule);
-    console.log(`- window.OverviewModule.state:`, !!window.OverviewModule?.state);
-    console.log(`- window.generateIndividualReport:`, typeof window.generateIndividualReport);
-    console.log(`- window.processSCTBatchReports:`, typeof window.processSCTBatchReports);
-    console.log(`- window.performAdvancedHTPAnalysis:`, typeof window.performAdvancedHTPAnalysis);
-    
-    if (window.OverviewModule?.state) {
-        const student = window.OverviewModule.state.students.find(s => s.number == studentNumber);
-        console.log(`📝 학생 정보:`, student);
-        
-        if (reportType === 'sct') {
-            const sctTest = window.OverviewModule.state.sctTests.find(t => t.student.number == studentNumber);
-            console.log(`📋 SCT 검사:`, sctTest);
-        } else if (reportType === 'htp') {
-            const htpTest = window.OverviewModule.state.htpTests.find(t => t.studentInfo.number == studentNumber);
-            console.log(`🎨 HTP 검사:`, htpTest);
-        }
-    }
-    
-    // 실제 함수 호출 시도
-    if (typeof window.generateIndividualReport === 'function') {
-        console.log(`🚀 실제 함수 호출 시도`);
-        return window.generateIndividualReport(studentNumber, reportType);
-    } else {
-        console.error(`❌ generateIndividualReport 함수를 찾을 수 없음`);
-        return false;
-    }
-};
 
 window.renderTestsTab = renderTestsTab;
 window.showTestsOverview = showTestsOverview;

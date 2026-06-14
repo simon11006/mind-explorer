@@ -362,34 +362,6 @@ function updateWorryModuleTranslations() {
     }
 }
 
-// AI 분석 결과 표시 시 번역 적용
-window.displayTranslatedAnalysis = async function(analysisText, targetElement) {
-    if (!targetElement) return;
-    
-    try {
-        // 현재 언어 확인
-        const currentLang = window.I18n ? window.I18n.currentLanguage : 'ko';
-        
-        // 한국어가 아닌 경우 번역 적용
-        if (currentLang !== 'ko' && typeof translateAIAnalysis === 'function') {
-            // 로딩 표시
-            targetElement.innerHTML = `<div class="analysis-loading">${t('common.loading')}</div>`;
-            
-            // AI 번역 수행
-            const translatedText = await translateAIAnalysis(analysisText, currentLang);
-            
-            // 번역된 텍스트 표시
-            targetElement.innerHTML = translatedText;
-        } else {
-            // 한국어인 경우 원본 텍스트 표시
-            targetElement.innerHTML = analysisText;
-        }
-    } catch (error) {
-        console.error('AI 분석 결과 번역 표시 오류:', error);
-        // 오류 발생 시 원본 텍스트 표시
-        targetElement.innerHTML = analysisText;
-    }
-};
 
 // 언어별 플레이스홀더 업데이트
 window.updatePlaceholders = function() {

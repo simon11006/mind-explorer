@@ -7767,30 +7767,6 @@ window.testTeacherTab = async function(tabName) {
     }
 };
 
-window.testAllTabs = async function() {
-    console.log('🧪 모든 탭 테스트 시작');
-    
-    const tabs = ['today', 'analysis', 'counseling'];
-    const results = {};
-    
-    for (const tab of tabs) {
-        results[tab] = await window.testTeacherTab(tab);
-        await new Promise(resolve => setTimeout(resolve, 1000)); // 1초 대기
-    }
-    
-    console.log('📊 전체 테스트 결과:', results);
-    
-    // 결과 요약
-    const summary = {
-        total: tabs.length,
-        passed: Object.values(results).filter(r => r.success).length,
-        failed: Object.values(results).filter(r => !r.success).length,
-        details: results
-    };
-    
-    console.log('📈 테스트 요약:', summary);
-    return summary;
-};
 
 /**
  * 관리자 계정 정보를 백그라운드에서 로드

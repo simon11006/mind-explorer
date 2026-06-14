@@ -1917,25 +1917,6 @@
                 return HARDCODED_FALLBACK_KEY;
             };
 
-            // 동기 버전의 getActiveApiKey (호환성 유지)
-            window.getActiveApiKeySync = function () {
-                // 🆕 강제 설정된 API 키가 있으면 우선 사용
-                if (window._forcedApiKey) {
-                    return window._forcedApiKey;
-                }
-
-                const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
-
-                // 교사인 경우: 개인 API 키 사용
-                if (currentUser.userType === 'teacher' && currentUser.apiKey && currentUser.apiKey.trim()) {
-                    return currentUser.apiKey.trim();
-                }
-
-                // 기본 API 키 사용
-                const defaultApiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
-                return defaultApiKey;
-            };
-
             // 개선된 Gemini API 호출 함수 (재시도 로직 + 교사→관리자 API fallback 포함)
             window.callGeminiAPI = async function (prompt, options = {}) {
                 const maxRetries = options.maxRetries || 3; // 최대 재시도 횟수
