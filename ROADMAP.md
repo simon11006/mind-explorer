@@ -90,15 +90,23 @@
     3. 각 파일에서 `node tools/remove-dead-fns.mjs <file> NAME` 로 사본 제거.
     4. `npm run build`+`npx vitest run`+프리뷰 콘솔0+`formatDate` 식 eval로 동작 확인 → 커밋.
     - [x] `formatDate` (8개 통합, commit 후속). 프리뷰 검증: 문자열/Date/빈값/무효/Firestore Timestamp 모두 정상, 콘솔 에러 0.
-    - [ ] 남은 **순수 유틸**(안전 후보): `getCurrentDate`(6)·`getEmotionIcon`(6)·`formatDateKorean`(5)·`getEmotionColor`(3)·
-      `getEmotionCategory`(3)·`getStudentEmoji`(3)·`getCurrentDateTime`·`getTodayDate`·`getCurrentTime`·`formatTestDate`·
-      `getAvatarIcon`·`getTimeOptions`·`generateDataHash`·`formatAIAnalysisText`.
+    - [x] 남은 **순수 유틸 14개 통합 완료**(2026-06-14 확인): `getCurrentDate`·`getEmotionIcon`·`formatDateKorean`·
+      `getEmotionColor`·`getEmotionCategory`·`getStudentEmoji`·`getCurrentDateTime`·`getTodayDate`·`getCurrentTime`·
+      `formatTestDate`·`getAvatarIcon`·`getTimeOptions`·`generateDataHash`·`formatAIAnalysisText` — 전부 `shared/legacy-utils.js`에
+      단일 정의로 존재(grep 검증, 교차파일 중복 0). **순수 유틸 통합 트랙 종료.**
     - [ ] **별도 취급(위험/비순수/중첩)**: `showLoading`/`hideLoading`/`showLoadingSpinner`/`hideLoadingSpinner`(DOM),
       `setupTabEvents`/`applyUserTheme`/`setupRelationshipEventListeners`/`updateNavigationButtons`/`showNotification`/
       `loadTeacherWorryBoard`/`renderChatMessages`/`editComment`/`saveCommentEdit`/`cancelCommentEdit`/
       `updateSelected*Display`/`goBackToStudentList`/`showNoDataMessage` (상태/DOM 부수효과), `getLink*`/`resetToAllStudents`(중첩).
     - **각 묶음 후 사용자 라이브 스모크 권장**(날짜 표시되는 화면: 교사 대시보드/학생상세/리포트).
-- [ ] **1-5. (선택) 다른 형태 죽은 코드** — `const X=()=>…`/`window.X=function`/객체 메서드 형태, 죽은 CSS 규칙 등.
+- [~] **1-3 재정리(복원 3파일) 완료(2026-06-14):** 재스캔 23후보 중 **실코드 죽은 함수 5개 제거**
+  (student-dashboard `refreshStudentInfo`; htp-module `validateAnswers`·`validateDrawings`·`checkHtpReflectionChanges`·`handleViewingHistory`),
+  나머지 18개는 전부 `/* */` 주석블록 거주라 보존(정책). 함수별 check-syntax+프리뷰 검증. → **함수 선언형 실코드 죽은코드 소진.**
+  상세: `docs/superpowers/cleanup-dead-functions.md` 5라운드.
+- [ ] **1-4 위험/비순수 잔여(보존 판단):** 교차중복은 `showLoadingSpinner`/`hideLoadingSpinner`만 남았는데
+  relationship-module(`#loading`/`.hidden`)과 t-relationship(`#loading-spinner`/`style.display`)이 **서로 다른 DOM 구현** →
+  합치면 한 화면 깨짐(동작 불변 위반). 가드로 안전한 no-op이라 **의도적 보존**.
+- [ ] **1-5. (선택) 다른 형태 죽은 코드** — `const X=()=>…`/`window.X=function`/객체 메서드 형태, 죽은 CSS 규칙 등(미착수).
 
 ### 페이즈 2~4 — 아키텍처/기능
 - [~] **2. 데이터 접근 통일 — 착수(2026-06-12, 토대 완료):**

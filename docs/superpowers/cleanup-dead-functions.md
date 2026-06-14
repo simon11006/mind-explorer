@@ -47,6 +47,23 @@ for d in $(echo "$files" | xargs grep -hoE '^\s*(async )?function [A-Za-z0-9_]+'
 htp-module.js, personality-module.js, student-dashboard.js, teacher/{t-today, t-students-main, t-analysis,
 t-main, t-report-manager, t-students-detail, t-counseling, t-overview, t-relationship}.js
 
+## 5라운드 — 복원 3파일 재정리 (2026-06-14)
+
+사고 때 baseline 복원됐던 3파일의 죽은 함수를 *주석블록 회피 + 함수별 check-syntax* 로 재정리.
+재스캔(전체 소스, src 포함 토큰 1회=참조0)으로 23개 후보 도출 → **실코드 5개만 제거, 18개는 주석블록 안이라 보존.**
+
+| 파일 | 제거(실코드) | 보존(주석블록 안=도구가 거부) |
+|---|---|---|
+| student-dashboard.js | `refreshStudentInfo` | `updateBadgeDisplayed` |
+| htp-module.js | `validateAnswers`·`validateDrawings`·`checkHtpReflectionChanges`·`handleViewingHistory` (174줄) | `validateWithAI`(주석 인접·균형 위험)·`validateDrawingWithAI`·`calculateSimilarity`·`displayDrawingValidationMessage` |
+| teacher/t-relationship.js | (없음) | 13개 전부 주석블록 안 |
+
+- **핵심 교훈 재확인:** `validateWithAI`는 `insideComment` 검사는 통과하지만 제거 시 인접 한글 주석이
+  활성 코드로 노출돼 `Unexpected identifier '답변의'` 문법오류 → **함수별 제거 후 즉시 check-syntax** 가 필수.
+  여러 개를 한 번에 제거하면 `git checkout` 되돌리기가 직전 성공분까지 날리므로, **성공 시마다 `git add`(stage)** 하고
+  깨지면 `git checkout -- file`(=직전 stage 복원)로 그 함수만 무르는 루프가 안전.
+- **결론:** 함수 선언형 죽은 코드 중 *실코드*는 사실상 소진. 남은 죽은 식별자는 전부 `/* */` 주석블록 거주 → 보존(정책).
+
 ## 남은 정리 후보 (다음 단계 — 별도 진행)
 - **다른 정의 형태의 죽은 코드:** 본 스캔은 `function NAME` 선언만 봤다. `const X = () => …`, `window.X = function`,
   객체 메서드 형태의 죽은 것은 아직 안 봄. 필요 시 별도 스캔.
