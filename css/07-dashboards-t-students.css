@@ -761,20 +761,10 @@ td.actions .btn-action,
     border: 1px solid #c8e6c9;
 }
 
-/* 클릭 시 검사결과 탭으로 이동하는 날짜 배지 */
+/* 클릭 시 교사용 보고서가 바로 열리는 날짜 배지 */
 .test-date-short.test-date-link {
     cursor: pointer;
     transition: background-color 0.12s ease, box-shadow 0.12s ease;
-}
-
-/* 검사결과 탭으로 이동했을 때 해당 학생 행을 잠깐 강조 */
-.report-row-highlight {
-    animation: report-row-flash 2.4s ease;
-}
-
-@keyframes report-row-flash {
-    0%, 60% { background-color: #fff8d6; box-shadow: inset 4px 0 0 #f1c40f; }
-    100% { background-color: transparent; box-shadow: none; }
 }
 
 .test-date-short.test-date-link:hover {
