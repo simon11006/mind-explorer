@@ -4926,7 +4926,7 @@ async function openRelationshipTeacherReport(studentNumber, forceRegenerate = fa
     try {
         const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
         if (!currentTeacher) { (window.showToast || alert)('교사 정보를 가져올 수 없습니다.'); return; }
-        if (!window.MaumData || typeof window.MaumData.generateRelationshipReport !== 'function') {
+        if (!window.RelationshipReport || typeof window.RelationshipReport.generateRelationshipReport !== 'function') {
             alert('보고서 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
             return;
         }
@@ -4966,10 +4966,10 @@ async function openRelationshipTeacherReport(studentNumber, forceRegenerate = fa
 
         const studentInfo = await getStudentInfo(currentTeacher, studentNumber);
         const student = { number: studentNumber, name: (studentInfo && studentInfo.name) || rel.name || `${studentNumber}번` };
-        const facts = window.MaumData.summarizeRelationshipData(student, rel, null);
+        const facts = window.RelationshipReport.summarizeRelationshipData(student, rel, null);
         const styleName = (window.RELATIONSHIP_STYLES?.[facts.styleKey]?.name) || '';
 
-        const report = await window.MaumData.generateRelationshipReport(facts, { styleName });
+        const report = await window.RelationshipReport.generateRelationshipReport(facts, { styleName });
         if (!report) {
             renderRelationshipReportModal(studentNumber, { error: 'AI 보고서 생성에 실패했습니다. (API 키/네트워크를 확인해주세요)' });
             return;

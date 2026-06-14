@@ -1,9 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import {
-  summarizeRelationshipData,
-  buildRelationshipReportPrompt,
-  parseRelationshipReport,
-} from '../../src/tests/relationship-report.js';
+import RR from '../../relationship-report.js';
+
+const { summarizeRelationshipData, buildRelationshipReportPrompt, parseRelationshipReport } = RR;
 
 describe('summarizeRelationshipData — 저장 문서를 보고서 입력으로 요약', () => {
   const rel = {
