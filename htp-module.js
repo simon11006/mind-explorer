@@ -2391,81 +2391,7 @@ function customizeHtpCompleteScreen() {
 // ================================================================
 
 
-/**
- * 그림 데이터의 유효성을 검증합니다
- * @param {Object} drawings - 그림 데이터
- * @returns {Object} - 그림 유효성 검증 결과
- */
-function validateDrawings(drawings) {
-    const issues = [];
-    let tooSimpleCount = 0;
-    
-    // 각 그림 타입별로 검증
-    ['house', 'tree', 'person'].forEach(type => {
-        if (!drawings[type]) {
-            issues.push(`${type === 'house' ? '집' : type === 'tree' ? '나무' : '사람'} 그림이 제출되지 않았습니다.`);
-            return;
-        }
-        
-        const drawingComplexity = analyzeDrawingComplexity(drawings[type]);
-        
-        if (drawingComplexity.isTooSimple) {
-            tooSimpleCount++;
-            issues.push(`${type === 'house' ? '집' : type === 'tree' ? '나무' : '사람'} 그림이 너무 단순합니다 (${drawingComplexity.reason}).`);
-        }
-    });
-    
-    return {
-        isValid: tooSimpleCount < 2, // 2개 이상의 그림이 너무 단순하면 유효하지 않음
-        issues: issues,
-        tooSimpleCount: tooSimpleCount
-    };
-}
 
-/**
- * 답변 데이터의 유효성을 검증합니다
- * @param {Object} answers - 답변 데이터
- * @returns {Object} - 답변 유효성 검증 결과
- */
-function validateAnswers(answers) {
-    const issues = [];
-    let totalAnswers = 0;
-    let invalidAnswers = 0;
-    
-    // 각 그림 타입별 답변 검증
-    ['house', 'tree', 'person'].forEach(type => {
-        const typeAnswers = answers[type] || {};
-        
-        Object.values(typeAnswers).forEach(answerData => {
-            totalAnswers++;
-            const answer = answerData.answer || answerData;
-            
-            if (isInvalidAnswer(answer)) {
-                invalidAnswers++;
-            }
-        });
-    });
-    
-    // 전체 답변의 50% 이상이 무의미한 경우 유효하지 않음
-    const invalidRatio = totalAnswers > 0 ? invalidAnswers / totalAnswers : 0;
-    
-    if (invalidRatio >= 0.5) {
-        issues.push(`답변의 ${Math.round(invalidRatio * 100)}%가 의미있는 내용이 아닙니다.`);
-    }
-    
-    // 답변이 너무 적은 경우
-    if (totalAnswers < 10) {
-        issues.push('충분한 답변이 제출되지 않았습니다.');
-    }
-    
-    return {
-        isValid: issues.length === 0,
-        issues: issues,
-        totalAnswers: totalAnswers,
-        invalidAnswers: invalidAnswers,
-        invalidRatio: invalidRatio
-    };
-}
 
 /**
  * 그림의 복잡도를 분석합니다
@@ -7012,55 +6938,6 @@ function checkHtpReflectionSaved() {
 }
 
 
-/**
- * 성찰일기가 수정되었는지 확인합니다
- * @returns {boolean}
- */
-function checkHtpReflectionChanges() {
-    // 성찰일기 필드들이 존재하는지 확인
-    const surprisedField = document.getElementById('htp-reflection-surprised');
-    const discoveryField = document.getElementById('htp-reflection-discovery');
-    const strengthsField = document.getElementById('htp-reflection-strengths');
-    
-    if (!surprisedField || !discoveryField || !strengthsField) {
-        // 성찰일기 필드가 없으면 변경 사항 없음으로 간주
-        return false;
-    }
-    
-    // 현재 입력된 내용
-    const currentSurprised = surprisedField.value.trim() || '';
-    const currentDiscovery = discoveryField.value.trim() || '';
-    const currentStrengths = strengthsField.value.trim() || '';
-    
-    // 원본 데이터 확인 (data 속성으로 저장됨)
-    const originalSurprised = surprisedField.dataset.original;
-    const originalDiscovery = discoveryField.dataset.original;
-    const originalStrengths = strengthsField.dataset.original;
-    
-    // 🆕 원본 데이터가 설정되지 않은 경우 (아직 로드되지 않았거나 새로운 검사)
-    // 변경 사항이 없는 것으로 간주
-    if (originalSurprised === undefined || originalDiscovery === undefined || originalStrengths === undefined) {
-        console.log('HTP 성찰일기 원본 데이터가 설정되지 않음 - 변경 사항 없음으로 간주');
-        return false;
-    }
-    
-    // 원본과 현재 내용 비교
-    const hasChanges = currentSurprised !== originalSurprised || 
-                      currentDiscovery !== originalDiscovery || 
-                      currentStrengths !== originalStrengths;
-    
-    console.log('HTP 성찰일기 변경 사항 확인:', {
-        hasChanges,
-        currentSurprised,
-        originalSurprised,
-        currentDiscovery,
-        originalDiscovery,
-        currentStrengths,
-        originalStrengths
-    });
-    
-    return hasChanges;
-}
 
 /**
  * 검사 완료 직후 상황 처리
@@ -7184,57 +7061,6 @@ async function handleAfterTestCompletion() {
     }
 }
 
-/**
- * 기록 보기 상황 처리
- * @param {boolean} hasChanges - 성찰일기 수정 여부
- */
-async function handleViewingHistory(hasChanges) {
-    console.log('📖 HTP 기록보기 상황 처리:', { hasChanges });
-    
-    // 🆕 추가 안전장치: 성찰일기 필드가 없거나 원본 데이터가 로드되지 않은 경우 바로 이동
-    const surprisedField = document.getElementById('htp-reflection-surprised');
-    const discoveryField = document.getElementById('htp-reflection-discovery');
-    const strengthsField = document.getElementById('htp-reflection-strengths');
-    
-    if (!surprisedField || !discoveryField || !strengthsField) {
-        console.log('성찰일기 필드가 없음 - 바로 대시보드로 이동');
-        goBackFromHtp();
-        return;
-    }
-    
-    if (surprisedField.dataset.original === undefined || 
-        discoveryField.dataset.original === undefined || 
-        strengthsField.dataset.original === undefined) {
-        console.log('성찰일기 원본 데이터가 로드되지 않음 - 바로 대시보드로 이동');
-        goBackFromHtp();
-        return;
-    }
-    
-    if (hasChanges) {
-        // 🔥 성찰일기 수정 시 저장 확인 메시지 표시
-        const result = await window.showConfirm(t('htp.reflection.modified'));
-        
-        if (result) {
-            try {
-                console.log('성찰일기 수정 내용 저장 후 대시보드로 돌아가기');
-                await saveHtpReflection();
-                goBackFromHtp();
-            } catch (error) {
-                console.error('성찰일기 저장 오류:', error);
-                const forceReturn = await window.showConfirm(t('htp.reflection.saveError', '성찰일기 저장 중 오류가 발생했어요.\n그래도 대시보드로 돌아가시겠어요?'));
-                if (forceReturn) {
-                    goBackFromHtp();
-                }
-            }
-        } else {
-            console.log('성찰일기 계속 수정');
-        }
-    } else {
-        // 🔥 수정 내용 없으면 바로 대시보드로 이동 (메시지 없음)
-        console.log('🏠 기록 확인 완료 - 수정 내용 없어 바로 대시보드로 돌아가기');
-        goBackFromHtp();
-    }
-}
 
 /**
  * 검사 진행 중 상황 처리
