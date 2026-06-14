@@ -1296,8 +1296,6 @@ async function renderTestsTab() {
                 await window.showHTPDetail(window.selectedTest.id);
             } else if (window.selectedTest.type === 'personality' && typeof window.viewPersonalityTeacherReport === 'function') {
                 await window.viewPersonalityTeacherReport(window.selectedTest.id);
-            } else if (window.selectedTest.type === 'relationship' && typeof window.viewRelationshipResultTeacher === 'function') {
-                await window.viewRelationshipResultTeacher(window.selectedTest.id);
             }
             window.selectedTest = null;
             return;

@@ -461,7 +461,7 @@ function createStudentRow(student, emotionData, testStatus, status, rowIndex) {
             </td>
             <td class="text-center test-col">
                 ${testStatus.relationship.date ?
-                    testDateBadge(testStatus.relationship, 'relationship', '교우관계 교사용 보고서 바로 열기') :
+                    `<span class="test-date-short test-date-link" onclick="openRelationshipTeacherReport(${student.number})" title="교우관계 교사용 보고서 열기" role="button" tabindex="0">${formatTestDateShort(testStatus.relationship.date)}</span>` :
                     `<span class="test-no-data">미실시</span>`
                 }
             </td>
