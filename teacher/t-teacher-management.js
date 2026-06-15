@@ -361,7 +361,7 @@ async function loadTeachersData() {
         // Firebase 확인
         if (!window.db || !window.collection || !window.getDocs) {
             console.error("Firebase가 초기화되지 않았습니다.");
-            showNotification("데이터베이스 연결에 실패했습니다.", "error");
+            window.showNotification("데이터베이스 연결에 실패했습니다.", "error");
             return;
         }
 
@@ -416,7 +416,7 @@ async function loadTeachersData() {
         
     } catch (error) {
         console.error("교사 데이터 로딩 실패:", error);
-        showNotification("교사 데이터를 불러오는데 실패했습니다.", "error");
+        window.showNotification("교사 데이터를 불러오는데 실패했습니다.", "error");
     }
 }
 
@@ -464,7 +464,7 @@ function updateTeacherTable() {
                     }
                 </div>
             </td>
-            <td>${formatDate(teacher.createdAt)}</td>
+            <td>${window.formatDate(teacher.createdAt)}</td>
             <td>
                 <div class="last-login-info">
                     <span class="login-badge ${getLoginStatus(teacher.lastLogin)}" 
@@ -744,7 +744,7 @@ async function saveNewTeacher(event) {
 
     if (!window.db || !window.doc || !window.addDoc || !window.collection || !window.query || !window.where || !window.getDocs) {
         console.error("Firebase가 초기화되지 않았습니다.");
-        showNotification("데이터베이스 연결에 실패했습니다.", "error");
+        window.showNotification("데이터베이스 연결에 실패했습니다.", "error");
         return;
     }
 
@@ -766,7 +766,7 @@ async function saveNewTeacher(event) {
     };
     
     if (!formData.name || !formData.id || !formData.password || !formData.school) {
-        showNotification('필수 항목을 모두 입력해주세요.', 'error');
+        window.showNotification('필수 항목을 모두 입력해주세요.', 'error');
         return;
     }
     
@@ -792,7 +792,7 @@ async function saveNewTeacher(event) {
         }
 
         await window.addDoc(teachersRef, formData);
-        showNotification('새 교사가 추가되었습니다.', 'success');
+        window.showNotification('새 교사가 추가되었습니다.', 'success');
 
         closeAddTeacherModal();
         loadTeachersData();
@@ -808,7 +808,7 @@ async function saveNewTeacher(event) {
         
     } catch (error) {
         console.error('교사 추가 실패:', error);
-        showNotification(error.message || '교사 추가에 실패했습니다.', 'error');
+        window.showNotification(error.message || '교사 추가에 실패했습니다.', 'error');
     }
 }
 
@@ -820,7 +820,7 @@ async function saveTeacherEdit(event) {
 
     if (!window.db || !window.doc || !window.updateDoc) {
         console.error("Firebase가 초기화되지 않았습니다.");
-        showNotification("데이터베이스 연결에 실패했습니다.", "error");
+        window.showNotification("데이터베이스 연결에 실패했습니다.", "error");
         return;
     }
 
@@ -838,7 +838,7 @@ async function saveTeacherEdit(event) {
     };
     
     if (!formData.name || !formData.school || !formData.id) {
-        showNotification('필수 항목을 모두 입력해주세요.', 'error');
+        window.showNotification('필수 항목을 모두 입력해주세요.', 'error');
         return;
     }
     
@@ -851,7 +851,7 @@ async function saveTeacherEdit(event) {
         // 새로운 아이디가 이미 사용 중인지 확인
         const existingTeacher = teachersData.find(t => t.id === newId && t.docId !== currentEditingTeacher.docId);
         if (existingTeacher) {
-            showNotification(`아이디 '${newId}'는 이미 사용 중입니다. 다른 아이디를 입력해주세요.`, 'error');
+            window.showNotification(`아이디 '${newId}'는 이미 사용 중입니다. 다른 아이디를 입력해주세요.`, 'error');
             return;
         }
         
@@ -1031,20 +1031,20 @@ async function saveTeacherEdit(event) {
                     
                     await batch.commit();
                     console.log(`${updateCount}명의 학생 정보 업데이트 완료`);
-                    showNotification(`교사 정보와 함께 ${updateCount}명 학생의 학급 정보가 업데이트되었습니다!`, 'success');
+                    window.showNotification(`교사 정보와 함께 ${updateCount}명 학생의 학급 정보가 업데이트되었습니다!`, 'success');
                 } else {
-                    showNotification('교사 정보가 수정되었습니다.', 'success');
+                    window.showNotification('교사 정보가 수정되었습니다.', 'success');
                 }
             } catch (studentUpdateError) {
                 console.error('학생 정보 업데이트 오류:', studentUpdateError);
-                showNotification('교사 정보는 수정되었지만, 학생 정보 업데이트 중 오류가 발생했습니다.', 'warning');
+                window.showNotification('교사 정보는 수정되었지만, 학생 정보 업데이트 중 오류가 발생했습니다.', 'warning');
             }
         } else {
             let successMessage = '교사 정보가 수정되었습니다.';
             if (idChanged) {
                 successMessage += `\n아이디가 '${oldId}'에서 '${newId}'로 변경되었습니다.`;
             }
-            showNotification(successMessage, 'success');
+            window.showNotification(successMessage, 'success');
         }
         
         closeEditTeacherModal();
@@ -1061,7 +1061,7 @@ async function saveTeacherEdit(event) {
         
     } catch (error) {
         console.error('교사 정보 수정 실패:', error);
-        showNotification(error.message || '교사 정보 수정에 실패했습니다.', 'error');
+        window.showNotification(error.message || '교사 정보 수정에 실패했습니다.', 'error');
     }
 }
 
@@ -1073,17 +1073,17 @@ async function changeTeacherPassword() {
     const confirmPassword = document.getElementById('confirm-password').value.trim();
 
     if (!newPassword || !confirmPassword) {
-        showNotification('새 비밀번호를 입력해주세요.', 'error');
+        window.showNotification('새 비밀번호를 입력해주세요.', 'error');
         return;
     }
 
     if (newPassword !== confirmPassword) {
-        showNotification('비밀번호가 일치하지 않습니다.', 'error');
+        window.showNotification('비밀번호가 일치하지 않습니다.', 'error');
         return;
     }
 
     if (newPassword.length < 4) {
-        showNotification('비밀번호는 최소 4자 이상이어야 합니다.', 'error');
+        window.showNotification('비밀번호는 최소 4자 이상이어야 합니다.', 'error');
         return;
     }
 
@@ -1093,7 +1093,7 @@ async function changeTeacherPassword() {
             password: newPassword
         });
         
-        showNotification(`${currentEditingTeacher.name} 교사의 비밀번호가 변경되었습니다.`, 'success');
+        window.showNotification(`${currentEditingTeacher.name} 교사의 비밀번호가 변경되었습니다.`, 'success');
         
         // 입력 필드 초기화
         document.getElementById('new-password').value = '';
@@ -1101,7 +1101,7 @@ async function changeTeacherPassword() {
         
     } catch (error) {
         console.error('비밀번호 변경 실패:', error);
-        showNotification('비밀번호 변경에 실패했습니다.', 'error');
+        window.showNotification('비밀번호 변경에 실패했습니다.', 'error');
     }
 }
 
@@ -1119,11 +1119,11 @@ async function resetSelectedTeacherPassword() {
             password: "1234"
         });
         
-        showNotification(`${currentEditingTeacher.name} 교사의 비밀번호가 '1234'로 초기화되었습니다.`, 'success');
+        window.showNotification(`${currentEditingTeacher.name} 교사의 비밀번호가 '1234'로 초기화되었습니다.`, 'success');
         
     } catch (error) {
         console.error('비밀번호 초기화 실패:', error);
-        showNotification('비밀번호 초기화에 실패했습니다.', 'error');
+        window.showNotification('비밀번호 초기화에 실패했습니다.', 'error');
     }
 }
 
@@ -1157,7 +1157,7 @@ async function confirmDeleteTeacher() {
 
     if (!window.db || !window.doc || !window.deleteDoc) {
         console.error("Firebase가 초기화되지 않았습니다.");
-        showNotification("데이터베이스 연결에 실패했습니다.", "error");
+        window.showNotification("데이터베이스 연결에 실패했습니다.", "error");
         return;
     }
 
@@ -1165,7 +1165,7 @@ async function confirmDeleteTeacher() {
         const teacherToDelete = currentEditingTeacher;
         
         // 로딩 표시
-        showNotification('교사 계정과 관련 데이터를 삭제하고 있습니다...', 'info');
+        window.showNotification('교사 계정과 관련 데이터를 삭제하고 있습니다...', 'info');
 
         // 1단계: 해당 교사가 등록한 모든 학생 찾기
         const studentsRef = window.collection(window.db, "students");
@@ -1277,7 +1277,7 @@ async function confirmDeleteTeacher() {
         await window.deleteDoc(teacherDocRef);
         
         // 성공 메시지 표시
-        showNotification(
+        window.showNotification(
             `${teacherToDelete.name || teacherToDelete.id} 교사 계정과 관련 데이터가 삭제되었습니다. (학생 ${deletedStudentsCount}명, 감정기록 ${deletedEmotionsCount}개, 검사결과 ${deletedTestsCount}개)`, 
             'success'
         );
@@ -1297,7 +1297,7 @@ async function confirmDeleteTeacher() {
         
     } catch (error) {
         console.error('교사 삭제 실패:', error);
-        showNotification('교사 계정 삭제에 실패했습니다.', 'error');
+        window.showNotification('교사 계정 삭제에 실패했습니다.', 'error');
     }
 }
 
@@ -1355,7 +1355,7 @@ function formatLastLogin(lastLogin) {
         const monthsDiff = Math.floor(daysDiff / 30);
         return `${monthsDiff}개월 전`;
     } else {
-        return formatDate(lastLogin);
+        return window.formatDate(lastLogin);
     }
 }
 
@@ -1364,7 +1364,7 @@ function getLoginTooltip(lastLogin) {
     if (!lastLogin) return '아직 한 번도 로그인하지 않은 계정입니다.';
     
     const loginDate = lastLogin.toDate ? lastLogin.toDate() : new Date(lastLogin);
-    const formatted = formatDate(lastLogin);
+    const formatted = window.formatDate(lastLogin);
     const daysDiff = Math.floor((new Date() - loginDate) / (1000 * 60 * 60 * 24));
     
     if (daysDiff === 0) return `오늘 로그인: ${formatted}`;

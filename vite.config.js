@@ -26,6 +26,7 @@ function copyRecursive(src, dest) {
 // 복사도 하지 않으므로, 빌드 산출물에서도 동일하게 동작하도록 해당 파일/
 // 디렉터리를 빌드 후 dist로 그대로 복사한다. (스크립트 태그 자체는 무수정)
 const localScriptEntries = [
+  'shared',
   'lang',
   'app.js',
   'student-dashboard.js',
@@ -35,7 +36,9 @@ const localScriptEntries = [
   'worry-module.js',
   'personality-module.js',
   'relationship-module.js',
+  'relationship-report.js',
   'teacher',
+  'src/shell/app-shell.js',
 ];
 
 export default defineConfig({
