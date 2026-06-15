@@ -366,6 +366,10 @@ async function gtLoadAllData() {
 
         state.studentData = students;
         tests.forEach((c, i) => { state[gtStateKeyByTestId[c.id]] = testResults[i]; });
+
+        // 교사 모드: 본인 학급(학년+반)으로만 제한 — 같은 학교의 다른 학급 데이터 노출 방지.
+        gtApplyTeacherClassScope();
+
         state.dataLoaded = true;
 
         const counts = tests.map((c, i) => `${c.id}:${testResults[i].length}`).join(', ');
@@ -626,6 +630,30 @@ function gtGetStudentClass(record) {
     if (record.class) return parseInt(record.class);
     if (record.student && record.student.class) return parseInt(record.student.class);
     return 0;
+}
+
+// 교사 모드 전용: 로드된 모든 데이터셋을 교사 본인 학급(학년+반)으로 필터링.
+// 관리자 모드는 학교 전체를 그대로 유지(미적용). 학년/반 정보가 없으면 필터 불가 → 기존 학교 범위로 폴백.
+// 데이터 계층에서 한 번만 거르면 모든 서브탭/차트/내보내기가 자동으로 학급 단위가 된다.
+function gtApplyTeacherClassScope() {
+    if (TeacherDashboard.isAdminMode) return;
+    const info = TeacherDashboard.teacherInfo || {};
+    const tg = parseInt(info.grade);
+    const tc = parseInt(info.class);
+    if (!tg || !tc) return; // 학급 정보 없음 → 기존 학교 범위 유지
+
+    const state = window.GrowthTrendModule.state;
+    const inClass = (rec) => gtGetStudentGrade(rec) === tg && gtGetStudentClass(rec) === tc;
+
+    state.studentData      = (state.studentData || []).filter(inClass);
+    state.emotionData      = (state.emotionData || []).filter(inClass);
+    state.sctTests         = (state.sctTests || []).filter(inClass);
+    state.htpTests         = (state.htpTests || []).filter(inClass);
+    state.pitrTests        = (state.pitrTests || []).filter(inClass);
+    state.kfdTests         = (state.kfdTests || []).filter(inClass);
+    state.worryData        = (state.worryData || []).filter(inClass);
+    state.personalityTests = (state.personalityTests || []).filter(inClass);
+    state.relationshipData = (state.relationshipData || []).filter(inClass);
 }
 
 function gtDestroyAllCharts() {
