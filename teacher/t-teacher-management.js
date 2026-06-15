@@ -1127,12 +1127,27 @@ async function resetSelectedTeacherPassword() {
     }
 }
 
+// 삭제 모달을 현재 뷰포트 중앙에 띄운다.
+// 이 모달은 탭 패널(#t-management) 안에 하드코딩돼 있는데, 조상 요소의 transform 등으로
+// position:fixed 기준이 뷰포트가 아니라 조상 박스로 바뀌어 화면 최상단에 뜨는 문제가 있다.
+// body 직속으로 옮기면 항상 뷰포트 기준으로 중앙 정렬된다. (--admin-* 변수는 :root라 영향 없음)
+function showDeleteTeacherModalEl() {
+    const modal = document.getElementById('delete-teacher-modal');
+    if (!modal) return;
+    // 탭 재렌더 시 예전에 body로 옮긴 모달이 남아 id가 중복될 수 있어 정리한다.
+    document.querySelectorAll('body > #delete-teacher-modal').forEach(el => { if (el !== modal) el.remove(); });
+    if (modal.parentElement !== document.body) {
+        document.body.appendChild(modal);
+    }
+    modal.style.display = 'block';
+}
+
 // 현재 교사 삭제
 function deleteCurrentTeacher() {
     if (!currentEditingTeacher) return;
     
     document.getElementById('delete-teacher-name').textContent = currentEditingTeacher.name || currentEditingTeacher.id;
-    document.getElementById('delete-teacher-modal').style.display = 'block';
+    showDeleteTeacherModalEl();
 }
 
 // 교사 삭제 모달 열기
@@ -1142,7 +1157,7 @@ function openDeleteTeacherModal(docId) {
     
     currentEditingTeacher = teacher;
     document.getElementById('delete-teacher-name').textContent = teacher.name || teacher.id;
-    document.getElementById('delete-teacher-modal').style.display = 'block';
+    showDeleteTeacherModalEl();
 }
 
 // 교사 삭제 모달 닫기
