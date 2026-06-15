@@ -1713,12 +1713,29 @@ async function renderSettingsTab() {
                             </div>
                         </div>
                     </div>
+
+                    ${!TeacherDashboard.isAdminMode ? `
+                    <!-- 감정 단계 관리 섹션 -->
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <div class="header-icon"><i class='bx bx-list-ol'></i></div>
+                            <div class="header-content">
+                                <h3>감정 단계 관리</h3>
+                                <p>우리 반이 감정 나침반·감정 학습하기에서 다루는 감정 수를 조절합니다</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="emotion-level-control"><div class="form-hint">불러오는 중...</div></div>
+                        </div>
+                    </div>` : ''}
                     </div>
                 </div>
             `;
-            
+
             // 교사 설정 관련 이벤트 바인딩
             setupSettingsEvents();
+            // 감정 단계 관리 컨트롤 렌더(비관리자 교사 설정에만 존재)
+            if (typeof renderEmotionLevelControl === 'function') renderEmotionLevelControl();
         }
 
     } catch (error) {
@@ -3370,6 +3387,69 @@ window.saveClassSettings = saveClassSettings;
 window.changePassword = changePassword;
 window.updateSecuritySettings = updateSecuritySettings;
 window.updateApiKey = updateApiKey;
+
+// ===== 감정 단계 관리 (교사 설정) =====
+// 우리 반의 감정 단계를 조회/표시하고 교사가 ▲/▼로 조절. 단계는 classSettings에 저장되며
+// 감정 나침반(체크)·감정 학습하기가 같은 값을 참조한다.
+async function renderEmotionLevelControl() {
+    const box = document.getElementById('emotion-level-control');
+    if (!box) return;
+    const info = TeacherDashboard.teacherInfo || {};
+    const md = window.MaumData;
+    if (!md || typeof window.getClassEmotionLevel !== 'function') {
+        box.innerHTML = '<div class="form-hint">감정 단계 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.</div>';
+        return;
+    }
+    try {
+        const max = md.emotionMaxLevel || 8;
+        const level = await window.getClassEmotionLevel(info.school, info.grade, info.class);
+        const emotions = md.emotionsForLevel(level);
+        const next = md.nextLevelEmotions(level);
+        box.innerHTML = `
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+                <button class="btn btn-secondary" onclick="adjustEmotionLevel(-1)" ${level <= 1 ? 'disabled' : ''}>▼ 내리기</button>
+                <div style="font-weight:700; font-size:1.05rem;">현재 ${level}단계 · 감정 ${emotions.length}개</div>
+                <button class="btn btn-primary" onclick="adjustEmotionLevel(1)" ${level >= max ? 'disabled' : ''}>▲ 올리기</button>
+            </div>
+            <div class="form-hint" style="margin-bottom:8px;">감정 학습하기로 충분히 가르친 뒤 단계를 올리면, 감정 나침반에서 고를 수 있는 감정이 늘어납니다.</div>
+            <div>
+                <strong style="font-size:0.85rem;">지금 우리 반 감정</strong>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;">
+                    ${emotions.map(e => `<span style="background:#f1eefc;border-radius:999px;padding:2px 10px;font-size:0.85rem;">${e.icon} ${e.name}</span>`).join('')}
+                </div>
+            </div>
+            ${next.length
+                ? `<div class="form-hint" style="margin-top:10px;">다음 단계에서 새로 배울 감정: ${next.map(e => e.name).join(', ')}</div>`
+                : '<div class="form-hint" style="margin-top:10px;">최고 단계예요. 모든 감정을 사용하고 있어요.</div>'}
+        `;
+    } catch (e) {
+        console.error('감정 단계 표시 오류:', e);
+        box.innerHTML = '<div class="form-hint">감정 단계를 불러오지 못했습니다.</div>';
+    }
+}
+window.renderEmotionLevelControl = renderEmotionLevelControl;
+
+async function adjustEmotionLevel(delta) {
+    const info = TeacherDashboard.teacherInfo || {};
+    const md = window.MaumData;
+    if (!md || typeof window.getClassEmotionLevel !== 'function' || typeof window.setClassEmotionLevel !== 'function') return;
+    const notify = window.showNotification || function () {};
+    try {
+        const max = md.emotionMaxLevel || 8;
+        const cur = await window.getClassEmotionLevel(info.school, info.grade, info.class);
+        let target = cur + delta;
+        if (target < 1) target = 1;
+        if (target > max) target = max;
+        if (target === cur) return;
+        await window.setClassEmotionLevel(info.school, info.grade, info.class, target);
+        notify(`감정 단계를 ${target}단계로 변경했습니다.`, 'success');
+        renderEmotionLevelControl();
+    } catch (e) {
+        console.error('감정 단계 변경 실패:', e);
+        notify('감정 단계 변경에 실패했습니다.', 'error');
+    }
+}
+window.adjustEmotionLevel = adjustEmotionLevel;
 window.deleteTeacherAccount = deleteTeacherAccount;
 
 // 관리자 전용 함수들
