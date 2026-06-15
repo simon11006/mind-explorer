@@ -74,3 +74,21 @@ console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData))
 // 실패 시 정적 카드 유지(폴백). 클릭 핸들러/i18n은 이 시점 이후(로그인 후/언어변경 시)에 동작.
 const cardsMounted = mountModuleCards(testCollections);
 console.log('[MaumData] module cards', cardsMounted ? 'registry-rendered' : 'static (fallback)');
+
+// 감정 학습하기 카드 추가 — 검사(레지스트리)와 별개의 학습 진입점. data-module 클릭은
+// 로그인 시 updateStudentDashboard가 .module-card를 순회하며 openModule로 바인딩한다.
+try {
+  const grid = document.querySelector('#student-dashboard .modules-grid');
+  if (grid && !grid.querySelector('[data-module="emotion-learning"]')) {
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.dataset.module = 'emotion-learning';
+    card.innerHTML =
+      '<div class="module-icon">📚</div>' +
+      '<h2 data-i18n="modules.emotionLearning.title">감정 학습하기</h2>' +
+      '<p data-i18n="modules.emotionLearning.description">감정 단어를 배워봐요</p>';
+    grid.appendChild(card);
+  }
+} catch (e) {
+  console.error('[MaumData] 감정 학습하기 카드 추가 실패:', e);
+}

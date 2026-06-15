@@ -357,6 +357,10 @@ window.TranslationData = {
         "title": "감정 나침반",
         "description": "오늘의 기분을 기록해봐요"
       },
+      "emotionLearning": {
+        "title": "감정 학습하기",
+        "description": "감정 단어를 배워봐요"
+      },
       "pitr": {
         "title": "빗속의 나",
         "description": "비 오는 날의 나를 그려봐요"
@@ -1893,6 +1897,10 @@ window.TranslationData = {
       "emotion": {
         "title": "Emotion Compass",
         "description": "Record today's feelings"
+      },
+      "emotionLearning": {
+        "title": "Learn Emotions",
+        "description": "Learn words for feelings"
       },
       "sct": {
         "title": "Thought Explorer Notebook", 
@@ -3457,6 +3465,10 @@ window.TranslationData = {
       "emotion": {
         "title": "เข็มทิศอารมณ์",
         "description": "บันทึกความรู้สึกของวันนี้"
+      },
+      "emotionLearning": {
+        "title": "เรียนรู้อารมณ์",
+        "description": "เรียนรู้คำศัพท์อารมณ์"
       },
       "sct": {
         "title": "สมุดสำรวจความคิด",

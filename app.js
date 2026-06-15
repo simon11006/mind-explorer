@@ -3132,6 +3132,28 @@ function openModule(module) {
                     }
                     window.isModuleOpening = false;
                     break;
+                case 'emotion-learning':
+                    // 감정 학습하기 — 리액트 island(window.mountEmotionLearning)로 렌더되는 격리 모듈.
+                    console.log('감정 학습하기 모듈 초기화 시도');
+                    (async () => {
+                        try {
+                            const u = (window.AppState && window.AppState.currentUser) || {};
+                            let level = (window.MaumData && window.MaumData.getEmotionDefaultLevel)
+                                ? window.MaumData.getEmotionDefaultLevel(u.grade) : 1;
+                            if (typeof window.getClassEmotionLevel === 'function') {
+                                level = await window.getClassEmotionLevel(u.school, u.grade, u.class);
+                            }
+                            if (typeof window.mountEmotionLearning === 'function') {
+                                window.mountEmotionLearning('emotion-learning-mount', { grade: u.grade, level: level });
+                            } else {
+                                console.error('mountEmotionLearning를 찾을 수 없습니다(데이터 계층 미로딩)');
+                            }
+                        } catch (e) {
+                            console.error('감정 학습하기 초기화 오류:', e);
+                        }
+                    })();
+                    window.isModuleOpening = false;
+                    break;
                 default:
                     console.error('알 수 없는 모듈:', module);
                     // 🔧 알 수 없는 모듈인 경우 플래그 해제
