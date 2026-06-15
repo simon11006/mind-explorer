@@ -302,8 +302,9 @@
 /* 모듈 그리드 - 3x2 형태 (한줄에 3개씩 2행) */
 #student-dashboard .main-content .modules-grid {
     display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    grid-template-rows: repeat(2, 1fr) !important;
+    /* 반응형: 카드 폭에 맞춰 열 수 자동, 행은 내용에 따라 자동 생성 →
+       모듈이 늘어도(9개+) 태블릿에서 깨지지 않고 줄바꿈된다. (고정 2행 제거) */
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
     gap: 20px !important;
     margin-bottom: var(--spacing-xl) !important;
     max-width: 100% !important;
@@ -327,6 +328,11 @@
     flex-direction: column !important;
     justify-content: center !important;
     align-items: center !important;
+}
+
+/* 교사가 숨긴 모듈 카드(학생 화면 구성). .module-card의 display:flex !important를 이긴다. */
+#student-dashboard .modules-grid .module-card.is-hidden {
+    display: none !important;
 }
 
 #student-dashboard .modules-grid .module-card:hover {
@@ -2716,8 +2722,7 @@
 
 @media (max-width: 768px) {
     .modules-grid {
-        grid-template-columns: repeat(3, 1fr);
-        grid-template-rows: repeat(2, 1fr);
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .badges-grid {

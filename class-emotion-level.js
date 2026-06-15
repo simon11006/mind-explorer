@@ -57,6 +57,37 @@
   }
   window.markEmotionLevelPrompted = markEmotionLevelPrompted;
 
+  // 학급에서 학생에게 숨길 모듈 id 목록 조회(기본: 빈 배열 = 전체 노출).
+  async function getClassHiddenModules(school, grade, cls) {
+    const md = window.MaumData;
+    try {
+      const id = md.classSettingsDocId(school, grade, cls);
+      const ref = window.doc(window.db, 'classSettings', id);
+      const snap = await window.getDoc(ref);
+      const data = snap && snap.exists() ? snap.data() : null;
+      return (data && Array.isArray(data.hiddenModules)) ? data.hiddenModules : [];
+    } catch (e) {
+      console.warn('학급 숨김 모듈 조회 실패, 전체 노출로 처리:', e);
+      return [];
+    }
+  }
+  window.getClassHiddenModules = getClassHiddenModules;
+
+  // 학급 숨김 모듈 목록 저장(교사용).
+  async function setClassHiddenModules(school, grade, cls, hiddenModules) {
+    const md = window.MaumData;
+    const id = md.classSettingsDocId(school, grade, cls);
+    const ref = window.doc(window.db, 'classSettings', id);
+    await window.setDoc(ref, {
+      school: school,
+      grade: grade,
+      class: cls,
+      hiddenModules: Array.isArray(hiddenModules) ? hiddenModules : [],
+      updatedAt: new Date().toISOString(),
+    }, { merge: true });
+  }
+  window.setClassHiddenModules = setClassHiddenModules;
+
   // 학급 감정 단계 저장(교사용). 1~8로 보정.
   async function setClassEmotionLevel(school, grade, cls, level) {
     const md = window.MaumData;

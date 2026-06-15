@@ -1727,6 +1727,20 @@ async function renderSettingsTab() {
                         <div class="card-body">
                             <div id="emotion-level-control"><div class="form-hint">불러오는 중...</div></div>
                         </div>
+                    </div>
+
+                    <!-- 학생 화면 구성(모듈 노출) 섹션 -->
+                    <div class="settings-card">
+                        <div class="card-header">
+                            <div class="header-icon"><i class='bx bx-grid-alt'></i></div>
+                            <div class="header-content">
+                                <h3>학생 화면 구성</h3>
+                                <p>학생 대시보드에 보일 활동(모듈)을 선택합니다</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="student-module-visibility"><div class="form-hint">불러오는 중...</div></div>
+                        </div>
                     </div>` : ''}
                     </div>
                 </div>
@@ -1736,6 +1750,8 @@ async function renderSettingsTab() {
             setupSettingsEvents();
             // 감정 단계 관리 컨트롤 렌더(비관리자 교사 설정에만 존재)
             if (typeof renderEmotionLevelControl === 'function') renderEmotionLevelControl();
+            // 학생 화면 구성(모듈 노출) 컨트롤 렌더
+            if (typeof renderStudentModuleVisibility === 'function') renderStudentModuleVisibility();
         }
 
     } catch (error) {
@@ -3497,6 +3513,65 @@ async function dismissEmotionLevelPrompt() {
     }
 }
 window.dismissEmotionLevelPrompt = dismissEmotionLevelPrompt;
+
+// ===== 학생 화면 구성 (모듈 노출 큐레이션) =====
+// 학생 대시보드에 보일 활동(모듈)을 학급별로 선택. 기본 전체 노출(하위호환).
+function getStudentModuleList() {
+    const md = window.MaumData;
+    const base = (md && Array.isArray(md.testCollections))
+        ? md.testCollections.map(c => ({ id: c.id, title: (c.ui && c.ui.title) || c.id }))
+        : [];
+    base.push({ id: 'emotion-learning', title: '감정 학습하기' });
+    return base;
+}
+
+async function renderStudentModuleVisibility() {
+    const box = document.getElementById('student-module-visibility');
+    if (!box) return;
+    const info = TeacherDashboard.teacherInfo || {};
+    if (typeof window.getClassHiddenModules !== 'function') {
+        box.innerHTML = '<div class="form-hint">모듈 설정을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.</div>';
+        return;
+    }
+    try {
+        const hidden = await window.getClassHiddenModules(info.school, info.grade, info.class);
+        const mods = getStudentModuleList();
+        box.innerHTML = `
+            <div class="form-hint" style="margin-bottom:8px;">체크된 활동만 학생 화면에 보입니다. (기본: 전체 표시)</div>
+            <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;">
+                ${mods.map(m => `
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                        <input type="checkbox" class="student-module-chk" value="${m.id}" ${hidden.indexOf(m.id) === -1 ? 'checked' : ''}>
+                        <span>${m.title}</span>
+                    </label>`).join('')}
+            </div>
+            <div class="card-actions" style="display:flex; justify-content:flex-end;">
+                <button class="btn btn-primary" onclick="saveStudentModuleVisibility()"><i class='bx bx-save'></i> 저장</button>
+            </div>
+        `;
+    } catch (e) {
+        console.error('학생 화면 구성 표시 오류:', e);
+        box.innerHTML = '<div class="form-hint">모듈 설정을 불러오지 못했습니다.</div>';
+    }
+}
+window.renderStudentModuleVisibility = renderStudentModuleVisibility;
+
+async function saveStudentModuleVisibility() {
+    const info = TeacherDashboard.teacherInfo || {};
+    const notify = window.showNotification || function () {};
+    if (typeof window.setClassHiddenModules !== 'function') return;
+    try {
+        const all = getStudentModuleList().map(m => m.id);
+        const checked = Array.from(document.querySelectorAll('.student-module-chk:checked')).map(c => c.value);
+        const hidden = all.filter(id => checked.indexOf(id) === -1);
+        await window.setClassHiddenModules(info.school, info.grade, info.class, hidden);
+        notify('학생 화면 구성을 저장했습니다.', 'success');
+    } catch (e) {
+        console.error('학생 화면 구성 저장 실패:', e);
+        notify('저장에 실패했습니다.', 'error');
+    }
+}
+window.saveStudentModuleVisibility = saveStudentModuleVisibility;
 window.deleteTeacherAccount = deleteTeacherAccount;
 
 // 관리자 전용 함수들

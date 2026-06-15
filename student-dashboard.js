@@ -5356,6 +5356,11 @@ function updateStudentDashboard() {
         }
     });
 
+    // 교사가 설정한 학급 모듈 노출 반영(숨김 모듈 카드 감추기). 기본 전체 표시.
+    if (typeof applyStudentModuleVisibility === 'function') {
+        applyStudentModuleVisibility();
+    }
+
     // 저장된 테마와 아바타가 있으면 적용
     if (AppState.currentUser && AppState.currentUser.theme) {
         applyUserTheme(AppState.currentUser.theme);
@@ -5366,6 +5371,25 @@ function updateStudentDashboard() {
         applyUserAvatar(AppState.currentUser.avatar);
     }
 }
+
+// 교사가 설정한 학급 모듈 노출을 학생 대시보드에 반영(숨김 모듈 카드 감추기).
+// 기본(미설정)은 전체 표시. 교사/관리자에게는 적용하지 않는다.
+async function applyStudentModuleVisibility() {
+    try {
+        const u = (window.AppState && window.AppState.currentUser) || {};
+        if (u.isTeacher || u.isAdmin) return;
+        if (typeof window.getClassHiddenModules !== 'function') return;
+        const hidden = await window.getClassHiddenModules(u.school, u.grade, u.class);
+        document.querySelectorAll('#student-dashboard .module-card').forEach(card => {
+            const m = card.dataset.module;
+            // .module-card는 display:flex !important라 인라인으로 못 숨김 → 클래스 토글(CSS !important)
+            card.classList.toggle('is-hidden', !!(m && hidden.indexOf(m) !== -1));
+        });
+    } catch (e) {
+        console.warn('학급 모듈 노출 적용 실패(전체 표시 유지):', e);
+    }
+}
+window.applyStudentModuleVisibility = applyStudentModuleVisibility;
 
 // 현재 날짜를 다국어로 업데이트하는 함수
 function updateCurrentDateWithI18n() {
