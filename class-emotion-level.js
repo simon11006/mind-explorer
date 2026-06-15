@@ -1,0 +1,45 @@
+// 학급 감정 단계 Firestore 읽기/쓰기 (클래식 스크립트).
+// 순수 로직은 window.MaumData(classSettingsDocId/resolveEmotionLevel/getEmotionDefaultLevel)에서,
+// Firestore 접근은 window.doc/getDoc/setDoc(클래식 노출)로 한다.
+// 학생 대시보드(감정 학습하기/나침반)와 교사 단계 화면이 공용으로 사용.
+
+(function () {
+  'use strict';
+
+  // 학급의 현재 감정 단계(1~8) 조회. 실패/미설정 시 학년 기본값.
+  async function getClassEmotionLevel(school, grade, cls) {
+    const md = window.MaumData;
+    try {
+      const id = md.classSettingsDocId(school, grade, cls);
+      const ref = window.doc(window.db, 'classSettings', id);
+      const snap = await window.getDoc(ref);
+      const data = snap && snap.exists() ? snap.data() : null;
+      return md.resolveEmotionLevel(data, grade);
+    } catch (e) {
+      console.warn('학급 감정 단계 조회 실패, 기본값 사용:', e);
+      return md && md.getEmotionDefaultLevel ? md.getEmotionDefaultLevel(grade) : 1;
+    }
+  }
+  window.getClassEmotionLevel = getClassEmotionLevel;
+
+  // 학급 감정 단계 저장(교사용). 1~8로 보정.
+  async function setClassEmotionLevel(school, grade, cls, level) {
+    const md = window.MaumData;
+    const max = (md && md.emotionMaxLevel) || 8;
+    let lvl = parseInt(level, 10);
+    if (!Number.isFinite(lvl) || lvl < 1) lvl = 1;
+    if (lvl > max) lvl = max;
+
+    const id = md.classSettingsDocId(school, grade, cls);
+    const ref = window.doc(window.db, 'classSettings', id);
+    await window.setDoc(ref, {
+      school: school,
+      grade: grade,
+      class: cls,
+      emotionLevel: lvl,
+      updatedAt: new Date().toISOString(),
+    }, { merge: true });
+    return lvl;
+  }
+  window.setClassEmotionLevel = setClassEmotionLevel;
+})();
