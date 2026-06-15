@@ -1274,99 +1274,55 @@ async function createEmotionButtons() {
     console.log('🔍 감정 버튼 생성 - 현재 학생 정보:', currentUser);
     console.log('🔍 감정 버튼 생성 - 학년:', studentGrade, '타입:', typeof studentGrade);
     
-    // 해당 학년에 맞는 감정만 필터링
-    const gradeEmotions = getEmotionsForGrade(studentGrade);
-    console.log(`🔍 ${studentGrade}학년용 감정 목록 (${gradeEmotions.length}개):`, gradeEmotions.map(e => e.name));
-    
+    // 학급 감정 단계 기반 감정 목록. 미설정/모듈 미로딩 시 학년 게이팅으로 폴백 → 동작 보존.
+    // 단계는 교사가 조절(classSettings). 기본값이 학년(3·4→9개, 5·6→12개)이라 미설정 학급은 기존과 동일.
+    let gradeEmotions = null;
+    let emotionLevel = null;
+    const _md = window.MaumData;
+    try {
+        if (_md && typeof _md.emotionsForLevel === 'function' && typeof window.getClassEmotionLevel === 'function') {
+            emotionLevel = await window.getClassEmotionLevel(currentUser.school, currentUser.grade, currentUser.class);
+            gradeEmotions = _md.emotionsForLevel(emotionLevel).slice();
+            // 무드미터식 정렬: 에너지 높은 것부터(위), 같은 에너지면 불쾌→유쾌(왼→오). 위치가 안정적이라 찾기 쉬움.
+            gradeEmotions.sort((a, b) => (b.energy - a.energy) || (a.valence - b.valence));
+        }
+    } catch (e) {
+        console.warn('학급 감정 단계 조회 실패 — 학년 기준으로 대체:', e);
+    }
+    if (!gradeEmotions) {
+        gradeEmotions = getEmotionsForGrade(studentGrade); // 폴백(로컬 12, 학년 게이팅)
+    }
+    console.log(`🔍 감정 목록 (단계:${emotionLevel === null ? '학년폴백' : emotionLevel}, ${gradeEmotions.length}개):`, gradeEmotions.map(e => e.name));
+
     // 로딩 상태 제거하고 실제 버튼 생성 시작
     emotionButtonsContainer.innerHTML = '';
 
-    // 학년별 그리드 설정
-    if (studentGrade >= 5) {
-        console.log('🔍 5-6학년 경로 선택됨');
-        // 5-6학년: 4×3 그리드 (12개)
-        emotionButtonsContainer.style.gridTemplateColumns = 'repeat(4, 1fr)';
-        emotionButtonsContainer.className = 'emotion-grid grade-56';
-        
-        // 버튼 생성 - 4×3 그리드 위치에 맞게 정렬
-        const grid = Array(3).fill().map(() => Array(4).fill(null));
-        
-        // 감정을 그리드 위치에 배치
-        gradeEmotions.forEach(emotion => {
-            grid[emotion.row][emotion.col] = emotion;
-        });
+    // 열 수/카드 크기는 기존 CSS(.emotion-grid.grade-34=3열 / .grade-56=4열)를 따른다.
+    // 감정 개수가 늘어도(최대 27개) 같은 열 수에서 줄바꿈으로 수용. 정렬로 위치는 안정적.
+    emotionButtonsContainer.className = `emotion-grid grade-${studentGrade >= 5 ? '56' : '34'}`;
 
-        // 그리드에서 버튼 생성
-        for (let row = 0; row < 3; row++) {
-            for (let col = 0; col < 4; col++) {
-                const emotion = grid[row][col];
-                if (!emotion) continue;
+    gradeEmotions.forEach(emotion => {
+        const button = document.createElement('button');
+        button.className = 'emotion-button';
+        button.dataset.emotion = emotion.name;
+        button.dataset.category = emotion.category;
 
-                const button = document.createElement('button');
-                button.className = 'emotion-button';
-                button.dataset.emotion = emotion.name;
-                button.dataset.category = emotion.category;
+        // CSS 변수로 색상 설정
+        button.style.setProperty('--emotion-color', emotion.color);
+        button.style.backgroundColor = emotion.color;
+        button.style.border = `3px solid ${emotion.color}`;
+        button.style.transition = 'all 0.3s ease';
 
-                // CSS 변수로 색상 설정
-                button.style.setProperty('--emotion-color', emotion.color);
-                button.style.backgroundColor = emotion.color;
-                button.style.border = `3px solid ${emotion.color}`;
-                button.style.transition = 'all 0.3s ease'; // transition 효과 추가
+        button.innerHTML = `
+            <div class="emotion-icon">${emotion.icon}</div>
+            <div class="emotion-name">${getTranslatedEmotionName(emotion.name)}</div>
+            <div class="emotion-desc">
+                ${getEmotionDescription(emotion.name)}
+            </div>
+        `;
 
-                button.innerHTML = `
-                    <div class="emotion-icon">${emotion.icon}</div>
-                    <div class="emotion-name">${getTranslatedEmotionName(emotion.name)}</div>
-                    <div class="emotion-desc">
-                        ${getEmotionDescription(emotion.name)}
-                    </div>
-                `;
-
-                emotionButtonsContainer.appendChild(button);
-            }
-        }
-    } else {
-        console.log('🔍 3-4학년 경로 선택됨');
-        // 3-4학년: 3×3 그리드 (9개)
-        emotionButtonsContainer.style.gridTemplateColumns = 'repeat(3, 1fr)';
-        emotionButtonsContainer.className = 'emotion-grid grade-34';
-        
-        // 버튼 생성 - 3×3 그리드 위치에 맞게 정렬
-        const grid = Array(3).fill().map(() => Array(3).fill(null));
-
-        // 감정을 그리드 위치에 배치
-        gradeEmotions.forEach(emotion => {
-            grid[emotion.row][emotion.col] = emotion;
-        });
-
-        // 그리드에서 버튼 생성
-        for (let row = 0; row < 3; row++) {
-            for (let col = 0; col < 3; col++) {
-                const emotion = grid[row][col];
-                if (!emotion) continue;
-
-                const button = document.createElement('button');
-                button.className = 'emotion-button';
-                button.dataset.emotion = emotion.name;
-                button.dataset.category = emotion.category;
-
-                // CSS 변수로 색상 설정
-                button.style.setProperty('--emotion-color', emotion.color);
-                button.style.backgroundColor = emotion.color;
-                button.style.border = `3px solid ${emotion.color}`;
-                button.style.transition = 'all 0.3s ease'; // transition 효과 추가
-
-                button.innerHTML = `
-                    <div class="emotion-icon">${emotion.icon}</div>
-                    <div class="emotion-name">${getTranslatedEmotionName(emotion.name)}</div>
-                    <div class="emotion-desc">
-                        ${getEmotionDescription(emotion.name)}
-                    </div>
-                `;
-
-                emotionButtonsContainer.appendChild(button);
-            }
-        }
-    }
+        emotionButtonsContainer.appendChild(button);
+    });
 
         console.log(`${studentGrade}학년용 감정 버튼 생성 완료:`, gradeEmotions.length + '개');
         
@@ -1543,7 +1499,13 @@ function getEmotionDescription(emotionName) {
             "걱정돼": "불안하고 마음이 조마조마해요",
             "외로워": "혼자 있는 것 같아서 쓸쓸해요"
         };
-        return descriptions[emotionName] || emotionName;
+        if (descriptions[emotionName]) return descriptions[emotionName];
+        // 확장 감정(카탈로그)은 학습 콘텐츠의 뜻을 짧은 설명으로 사용
+        if (window.MaumData && typeof window.MaumData.getEmotionContent === 'function') {
+            const c = window.MaumData.getEmotionContent(emotionName);
+            if (c && c.meaning) return c.meaning;
+        }
+        return emotionName;
     }
     
     // 2. 번역된 설명 시도

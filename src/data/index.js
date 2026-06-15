@@ -29,6 +29,7 @@ import {
 } from './emotion-catalog.js';
 import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
 import { classSettingsDocId, resolveEmotionLevel } from './class-settings.js';
+import { getEmotionContent } from './emotion-content.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -53,6 +54,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   // 학급 설정(감정 단계) 순수 헬퍼
   classSettingsDocId,
   resolveEmotionLevel,
+  // 감정 학습 콘텐츠(뜻/예시) 조회
+  getEmotionContent,
 });
 
 // 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).
