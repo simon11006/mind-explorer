@@ -1668,8 +1668,13 @@ function showTeacherRegister() {
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">아이디 *</label>
-                        <input type="text" id="modal-reg-teacher-id" placeholder="영문, 숫자 4-20자" required
-                               style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 0.5rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" id="modal-reg-teacher-id" placeholder="영문, 숫자 4-20자" required oninput="resetTeacherIdCheck()"
+                                   style="flex: 1; min-width: 0; padding: 0.75rem; border: 1px solid #ddd; border-radius: 0.5rem;">
+                            <button type="button" onclick="checkTeacherIdDuplicate()"
+                                    style="padding: 0.75rem 0.9rem; white-space: nowrap; border: 1px solid #2563eb; background: #2563eb; color: white; border-radius: 0.5rem; cursor: pointer; font-weight: 500;">중복 확인</button>
+                        </div>
+                        <p id="modal-reg-teacher-id-status" style="font-size: 0.8rem; margin: 0.25rem 0 0; min-height: 1rem;"></p>
                     </div>
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">이름 *</label>
@@ -1745,8 +1750,8 @@ function showTeacherRegister() {
                     <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.7rem;">
                         <span style="font-size: 1.5rem;">🚀</span>
                         <div>
-                            <h4 style="margin: 0; font-size: 1rem; color: #1976d2; font-weight: 600;">AI 분석 성능 향상 (선택사항)</h4>
-                            <p style="margin: 0; font-size: 0.85rem; color: #666;">개인 API 키로 더 안정적인 AI 분석을 경험하세요</p>
+                            <h4 style="margin: 0; font-size: 1rem; color: #1976d2; font-weight: 600;">AI 분석 API 키</h4>
+                            <p style="margin: 0; font-size: 0.85rem; color: #666;">개인 API 키를 입력하면 AI 분석 기능을 이용할 수 있습니다</p>
                         </div>
                     </div>
                     
@@ -1769,19 +1774,77 @@ function showTeacherRegister() {
                     
                     <input type="text" id="modal-reg-teacher-api-key" placeholder="여기에 발급받은 API 키를 붙여넣으세요 (예: AIzaSyB...)"
                         style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 0.5rem; font-family: monospace; font-size: 0.9rem;">
-                    
+
                     <div style="display: flex; align-items: start; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem; background: #fff3e0; border-radius: 0.5rem; border-left: 4px solid #ff9800;">
                         <span style="font-size: 1rem;">💡</span>
-                        <div style="font-size: 0.8rem; color: #e65100; line-height: 1.4;">
-                            <strong>꼭 입력하지 않아도 됩니다!</strong><br>
-                            • 입력 안 해도: 모든 기본 기능 정상 작동<br>
-                            • 입력하면: AI 분석 속도 향상 + 더 안정적인 결과 제공
+                        <div style="font-size: 0.8rem; color: #e65100; line-height: 1.5;">
+                            <strong>API 키가 없으면 아래 AI 기능을 이용할 수 없습니다.</strong>
+                            <ul style="margin: 0.35rem 0 0; padding-left: 1.2rem;">
+                                <li>SCT 문장완성검사 AI 분석</li>
+                                <li>HTP 그림검사 AI 분석</li>
+                                <li>성격검사(Big Five) AI 해석</li>
+                                <li>교우관계 분석 보고서</li>
+                                <li>성장 추이 AI 총평</li>
+                                <li>학생 종합 분석 및 추천 활동</li>
+                            </ul>
+                            <div style="margin-top: 0.35rem;">입력한 키는 가입 후 교사 대시보드 설정에 자동으로 등록되며, 나중에 설정에서 추가·변경할 수 있습니다.</div>
                         </div>
                     </div>
                 </div>
-                
+
+                <!-- 동의 항목 (필수) -->
+                <div style="margin-bottom: 1.5rem; border: 1px solid #ddd; border-radius: 0.75rem; padding: 1rem 1.25rem;">
+                    <div style="font-weight: 700; margin-bottom: 0.7rem;">동의 항목</div>
+
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; cursor: pointer; margin-bottom: 0.55rem;">
+                        <input type="checkbox" id="modal-reg-teacher-privacy-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; cursor: pointer;">
+                        <span><span style="color:#dc2626;">[필수]</span> 개인정보 수집·이용에 동의합니다.</span>
+                    </label>
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; cursor: pointer; margin-bottom: 0.55rem;">
+                        <input type="checkbox" id="modal-reg-teacher-thirdparty-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; cursor: pointer;">
+                        <span><span style="color:#dc2626;">[필수]</span> 개인정보 제3자 제공에 동의합니다.</span>
+                    </label>
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; cursor: pointer;">
+                        <input type="checkbox" id="modal-reg-teacher-guardian-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; cursor: pointer;">
+                        <span><span style="color:#dc2626;">[필수]</span> 본 서비스를 이용하는 학생(미성년자)의 개인정보 수집·이용 및 제3자 제공에 대해 보호자(법정대리인)의 동의를 받았음을 확인합니다.</span>
+                    </label>
+
+                    <button type="button" onclick="togglePrivacyPolicy()"
+                            style="margin-top: 0.7rem; padding: 0; border: none; background: none; color: #2563eb; font-size: 0.85rem; text-decoration: underline; cursor: pointer;">
+                        전문 보기
+                    </button>
+                    <div id="modal-reg-privacy-policy" style="display: none; margin-top: 0.6rem; max-height: 260px; overflow-y: auto; padding: 0.85rem; background: #f8f9fa; border-radius: 0.5rem; font-size: 0.78rem; color: #444; line-height: 1.6;">
+                        <strong>1. 개인정보 수집·이용 동의</strong>
+                        <p style="margin: 0.35rem 0 0.25rem;"><strong>① 수집 항목</strong><br>
+                        • 교사: 아이디, 비밀번호, 이름, 이메일, 학교, 학년, 반, 보안질문 및 답변 (선택: 개인 AI API 키)<br>
+                        • 학생: 검사 응답, 그림·텍스트 등 심리·정서 분석에 필요한 정보</p>
+                        <p style="margin: 0.25rem 0;"><strong>② 수집·이용 목적</strong><br>
+                        • 교사 계정 생성·관리 및 본인 확인, 아이디/비밀번호 찾기<br>
+                        • 학급 단위 학생 심리·정서 분석 서비스 제공<br>
+                        • 서비스 운영 및 문의 응대</p>
+                        <p style="margin: 0.25rem 0;"><strong>③ 보유 및 이용 기간</strong><br>
+                        • 회원 탈퇴 시 또는 수집·이용 목적 달성 시까지 보관 후 지체 없이 파기합니다.<br>
+                        • 관련 법령에 따라 보존이 필요한 경우 해당 기간 동안 보관합니다.</p>
+
+                        <p style="margin: 0.6rem 0 0.25rem;"><strong>2. 개인정보 제3자 제공 동의</strong></p>
+                        <p style="margin: 0.25rem 0;">
+                        • 제공받는 자: Google LLC (Google Gemini API)<br>
+                        • 제공 항목: 검사 응답·그림·텍스트 등 AI 분석 대상 정보<br>
+                        • 제공 목적: AI 기반 심리·정서 분석 결과 제공<br>
+                        • 보유·이용 기간: 분석 처리 완료 시까지<br>
+                        ※ NEIS(교육행정정보시스템)는 학교 정보 조회 목적으로 이용됩니다.</p>
+
+                        <p style="margin: 0.6rem 0 0.25rem;"><strong>3. 학생 보호자(법정대리인) 동의 확인</strong></p>
+                        <p style="margin: 0.25rem 0;">
+                        본 서비스는 미성년자인 학생의 개인정보를 처리합니다. 담당 교사는 학생이 서비스를 이용하기 전 보호자(법정대리인)로부터 위 개인정보 수집·이용 및 제3자 제공에 대한 동의를 받아야 하며, 확인란 체크는 해당 동의를 받았음을 의미합니다.</p>
+
+                        <p style="margin: 0.6rem 0 0;"><strong>4. 동의 거부 권리 및 불이익</strong><br>
+                        귀하는 위 각 항목에 대한 동의를 거부할 수 있으나, 필수 항목 동의를 거부할 경우 회원가입 및 서비스 이용이 제한됩니다.</p>
+                    </div>
+                </div>
+
                 <div style="display: flex; gap: 1rem; justify-content: flex-end;">
-                    <button type="button" onclick="hideModal()" 
+                    <button type="button" onclick="hideModal()"
                             style="padding: 0.75rem 1.5rem; border: 1px solid #ddd; background: white; border-radius: 0.5rem; cursor: pointer;">
                         취소
                     </button>
@@ -1802,6 +1865,75 @@ function showTeacherRegister() {
         modalForm.addEventListener('submit', handleModalTeacherRegistration);
     }
 }
+
+/**
+ * 아이디 중복 확인 상태.
+ * value: 확인을 통과한 아이디, available: 사용 가능 여부.
+ * 아이디 입력이 바뀌면 resetTeacherIdCheck()로 초기화되어 재확인을 강제한다.
+ */
+let _teacherIdCheck = { value: '', available: false };
+
+function resetTeacherIdCheck() {
+    _teacherIdCheck = { value: '', available: false };
+    const status = document.getElementById('modal-reg-teacher-id-status');
+    if (status) status.textContent = '';
+}
+window.resetTeacherIdCheck = resetTeacherIdCheck;
+
+/**
+ * 회원가입 창에서 아이디 중복 확인.
+ */
+async function checkTeacherIdDuplicate() {
+    const input = document.getElementById('modal-reg-teacher-id');
+    const status = document.getElementById('modal-reg-teacher-id-status');
+    if (!input || !status) return;
+
+    const id = input.value.trim();
+    if (!id) {
+        status.style.color = '#dc2626';
+        status.textContent = '아이디를 입력해주세요.';
+        return;
+    }
+    if (!/^[A-Za-z0-9]{4,20}$/.test(id)) {
+        status.style.color = '#dc2626';
+        status.textContent = '아이디는 영문·숫자 4~20자로 입력해주세요.';
+        return;
+    }
+
+    try {
+        status.style.color = '#666';
+        status.textContent = '확인 중...';
+
+        const teachersRef = window.collection(window.db, 'teachers');
+        const q = window.query(teachersRef, window.where('id', '==', id));
+        const snap = await window.getDocs(q);
+
+        if (snap.empty) {
+            _teacherIdCheck = { value: id, available: true };
+            status.style.color = '#16a34a';
+            status.textContent = '✅ 사용 가능한 아이디입니다.';
+        } else {
+            _teacherIdCheck = { value: id, available: false };
+            status.style.color = '#dc2626';
+            status.textContent = '❌ 이미 사용 중인 아이디입니다.';
+        }
+    } catch (error) {
+        console.error('아이디 중복 확인 오류:', error);
+        _teacherIdCheck = { value: '', available: false };
+        status.style.color = '#dc2626';
+        status.textContent = '확인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
+    }
+}
+window.checkTeacherIdDuplicate = checkTeacherIdDuplicate;
+
+/**
+ * 회원가입 창의 개인정보 처리방침 전문 펼치기/접기.
+ */
+function togglePrivacyPolicy() {
+    const box = document.getElementById('modal-reg-privacy-policy');
+    if (box) box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+}
+window.togglePrivacyPolicy = togglePrivacyPolicy;
 
 /**
  * 모달 교사 회원가입 처리
@@ -1831,6 +1963,35 @@ async function handleModalTeacherRegistration(event) {
     // 유효성 검사
     if (!id || !name || !email || !password || !grade || !className || !securityQuestion || !securityAnswer) {
         alert('필수 항목을 모두 입력해주세요.');
+        return;
+    }
+
+    // 동의 항목 (모두 필수)
+    const privacyAgreed = document.getElementById('modal-reg-teacher-privacy-agree')?.checked;
+    const thirdPartyAgreed = document.getElementById('modal-reg-teacher-thirdparty-agree')?.checked;
+    const guardianAgreed = document.getElementById('modal-reg-teacher-guardian-agree')?.checked;
+    if (!privacyAgreed) {
+        alert('개인정보 수집·이용에 동의해야 가입할 수 있습니다.');
+        return;
+    }
+    if (!thirdPartyAgreed) {
+        alert('개인정보 제3자 제공에 동의해야 가입할 수 있습니다.');
+        return;
+    }
+    if (!guardianAgreed) {
+        alert('학생(미성년자)의 서비스 이용에 대한 보호자 동의 확인이 필요합니다.');
+        return;
+    }
+
+    // 아이디 중복 확인 강제 (입력값이 확인한 아이디와 같고 사용 가능해야 함)
+    if (_teacherIdCheck.value !== id || !_teacherIdCheck.available) {
+        alert('아이디 중복 확인을 해주세요.\n"중복 확인" 버튼을 눌러 사용 가능한 아이디인지 확인해야 가입할 수 있습니다.');
+        return;
+    }
+
+    // API 키는 선택사항 — 입력한 경우에만 형식 검사
+    if (apiKey && !apiKey.startsWith('AIza')) {
+        alert('올바른 API 키 형식이 아닙니다.\nGoogle Gemini API 키는 "AIza"로 시작합니다. 비워두거나 다시 확인해주세요.');
         return;
     }
 
@@ -2238,7 +2399,11 @@ async function registerTeacher(id, password, name, school, grade, className, api
                 class: className,
                 createdAt: new Date().toISOString(),
                 securityQuestion,
-                securityAnswer
+                securityAnswer,
+                // 가입 시 필수 동의 기록
+                privacyAgreedAt: new Date().toISOString(),       // 개인정보 수집·이용 동의
+                thirdPartyAgreedAt: new Date().toISOString(),    // 개인정보 제3자 제공 동의
+                guardianConsentConfirmedAt: new Date().toISOString() // 학생 보호자 동의 확인
             };
             
             if (apiKey) teacherData.apiKey = apiKey;

@@ -1684,8 +1684,21 @@ async function renderSettingsTab() {
                         <div class="card-body">
                             <div class="form-group">
                                 <label for="settings-api-key">Google Gemini API 키</label>
-                                <input type="password" id="settings-api-key" value="${currentUser.apiKey || ''}" placeholder="API 키를 입력하세요 (선택사항)">
-                                <small class="form-hint">개인 API 키를 설정하면 더 안정적인 AI 분석을 이용할 수 있습니다.</small>
+                                <input type="password" id="settings-api-key" value="${currentUser.apiKey || ''}" placeholder="API 키를 입력하세요">
+                                <small class="form-hint">API 키가 없으면 아래 AI 기능을 이용할 수 없습니다.</small>
+                                <div style="margin-top: 0.6rem; padding: 0.75rem; background: #fff3e0; border-radius: 0.5rem; border-left: 4px solid #ff9800;">
+                                    <div style="font-size: 0.82rem; color: #e65100; line-height: 1.5;">
+                                        <strong>💡 API 키가 없으면 다음 기능을 이용할 수 없습니다.</strong>
+                                        <ul style="margin: 0.35rem 0 0; padding-left: 1.2rem;">
+                                            <li>SCT 문장완성검사 AI 분석</li>
+                                            <li>HTP 그림검사 AI 분석</li>
+                                            <li>성격검사(Big Five) AI 해석</li>
+                                            <li>교우관계 분석 보고서</li>
+                                            <li>성장 추이 AI 총평</li>
+                                            <li>학생 종합 분석 및 추천 활동</li>
+                                        </ul>
+                                    </div>
+                                </div>
                             </div>
                             <div id="api-test-result" class="api-test-result" style="margin-bottom: 15px; display: none;">
                                 <!-- API 테스트 결과가 여기에 표시됩니다 -->
@@ -2816,8 +2829,12 @@ async function updateApiKey() {
     try {
         const apiKey = document.getElementById('settings-api-key')?.value?.trim();
 
-        // API 키는 선택사항이므로 빈 값도 허용
-        
+        // API 키는 선택사항 — 빈 값이면 제거 허용. 입력한 경우에만 형식 검사.
+        if (apiKey && !apiKey.startsWith('AIza')) {
+            showNotification('올바른 API 키 형식이 아닙니다. Google Gemini API 키는 "AIza"로 시작합니다.', 'error');
+            return;
+        }
+
         // 현재 사용자 정보 가져오기
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
@@ -2844,11 +2861,7 @@ async function updateApiKey() {
         TeacherDashboard.teacherInfo = currentUser;
         window.AppState.currentUser = currentUser;
 
-        const message = apiKey ? 
-            'API 키가 성공적으로 저장되었습니다!' : 
-            'API 키가 제거되었습니다.';
-        
-        showNotification(message, 'success');
+        showNotification(apiKey ? 'API 키가 성공적으로 저장되었습니다!' : 'API 키가 제거되었습니다.', 'success');
 
     } catch (error) {
         console.error('API 키 업데이트 오류:', error);
