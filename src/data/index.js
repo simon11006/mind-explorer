@@ -27,6 +27,7 @@ import {
   nextLevelEmotions,
   getDefaultLevel,
 } from './emotion-catalog.js';
+import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -49,6 +50,9 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   nextLevelEmotions,
   getEmotionDefaultLevel: getDefaultLevel,
 });
+
+// 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).
+window.mountEmotionLearning = mountEmotionLearning;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;

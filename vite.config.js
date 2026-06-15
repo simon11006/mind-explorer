@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 import { copyFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +51,8 @@ export default defineConfig({
     cssMinify: false,
   },
   plugins: [
+    // JSX/리액트 변환 (감정 학습하기 등 리액트 island 전용). 클래식 <script>는 영향 없음.
+    react(),
     {
       name: 'copy-classic-script-entries',
       apply: 'build',
