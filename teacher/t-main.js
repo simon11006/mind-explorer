@@ -3402,10 +3402,25 @@ async function renderEmotionLevelControl() {
     }
     try {
         const max = md.emotionMaxLevel || 8;
-        const level = await window.getClassEmotionLevel(info.school, info.grade, info.class);
+        const inf = (typeof window.getClassEmotionInfo === 'function')
+            ? await window.getClassEmotionInfo(info.school, info.grade, info.class)
+            : { level: await window.getClassEmotionLevel(info.school, info.grade, info.class), promptedSemester: null };
+        const level = inf.level;
         const emotions = md.emotionsForLevel(level);
         const next = md.nextLevelEmotions(level);
-        box.innerHTML = `
+        // 학기 자동 추천(제안만): 새 학기 + 아직 이번 학기 제안 안 함 + 최고 단계 아님
+        const semKey = md.academicSemesterKey ? md.academicSemesterKey(new Date()) : '';
+        const showPrompt = level < max && !!semKey && inf.promptedSemester !== semKey;
+        const promptHtml = showPrompt ? `
+            <div style="margin-bottom:12px; padding:10px 12px; background:#e8f5e9; border-left:4px solid #43a047; border-radius:8px;">
+                <div style="font-weight:700; margin-bottom:6px;">🌱 새 학기예요!</div>
+                <div class="form-hint" style="margin-bottom:8px;">감정 학습하기로 충분히 가르쳤다면 한 단계 올려보세요. (자동으로 오르지 않아요)</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-primary" onclick="raiseEmotionLevelFromPrompt()">▲ 한 단계 올리기</button>
+                    <button class="btn btn-secondary" onclick="dismissEmotionLevelPrompt()">이번 학기 그대로</button>
+                </div>
+            </div>` : '';
+        box.innerHTML = promptHtml + `
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
                 <button class="btn btn-secondary" onclick="adjustEmotionLevel(-1)" ${level <= 1 ? 'disabled' : ''}>▼ 내리기</button>
                 <div style="font-weight:700; font-size:1.05rem;">현재 ${level}단계 · 감정 ${emotions.length}개</div>
@@ -3450,6 +3465,38 @@ async function adjustEmotionLevel(delta) {
     }
 }
 window.adjustEmotionLevel = adjustEmotionLevel;
+
+// 학기 추천 배너: 한 단계 올리기(+이번 학기 제안 완료 표시)
+async function raiseEmotionLevelFromPrompt() {
+    const info = TeacherDashboard.teacherInfo || {};
+    const md = window.MaumData;
+    const semKey = md && md.academicSemesterKey ? md.academicSemesterKey(new Date()) : '';
+    try {
+        if (semKey && typeof window.markEmotionLevelPrompted === 'function') {
+            await window.markEmotionLevelPrompted(info.school, info.grade, info.class, semKey);
+        }
+        await adjustEmotionLevel(1); // 단계 +1 후 재렌더(배너는 제안 완료 표시로 사라짐)
+    } catch (e) {
+        console.error('학기 추천 진급 실패:', e);
+    }
+}
+window.raiseEmotionLevelFromPrompt = raiseEmotionLevelFromPrompt;
+
+// 학기 추천 배너: 이번 학기 그대로(제안 완료만 표시 → 같은 학기 재제안 안 함)
+async function dismissEmotionLevelPrompt() {
+    const info = TeacherDashboard.teacherInfo || {};
+    const md = window.MaumData;
+    const semKey = md && md.academicSemesterKey ? md.academicSemesterKey(new Date()) : '';
+    try {
+        if (semKey && typeof window.markEmotionLevelPrompted === 'function') {
+            await window.markEmotionLevelPrompted(info.school, info.grade, info.class, semKey);
+        }
+        renderEmotionLevelControl();
+    } catch (e) {
+        console.error('학기 추천 닫기 실패:', e);
+    }
+}
+window.dismissEmotionLevelPrompt = dismissEmotionLevelPrompt;
 window.deleteTeacherAccount = deleteTeacherAccount;
 
 // 관리자 전용 함수들

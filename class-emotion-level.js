@@ -22,6 +22,41 @@
   }
   window.getClassEmotionLevel = getClassEmotionLevel;
 
+  // 학급 감정 단계 + 부가정보(학기 진급 제안 여부) 조회. 실패 시 학년 기본값/플래그 없음.
+  async function getClassEmotionInfo(school, grade, cls) {
+    const md = window.MaumData;
+    try {
+      const id = md.classSettingsDocId(school, grade, cls);
+      const ref = window.doc(window.db, 'classSettings', id);
+      const snap = await window.getDoc(ref);
+      const data = snap && snap.exists() ? snap.data() : null;
+      return {
+        level: md.resolveEmotionLevel(data, grade),
+        promptedSemester: (data && data.emotionLevelPromptedSemester) || null,
+      };
+    } catch (e) {
+      console.warn('학급 감정 정보 조회 실패, 기본값 사용:', e);
+      const lvl = md && md.getEmotionDefaultLevel ? md.getEmotionDefaultLevel(grade) : 1;
+      return { level: lvl, promptedSemester: null };
+    }
+  }
+  window.getClassEmotionInfo = getClassEmotionInfo;
+
+  // 이번 학기 진급 제안을 이미 보여줬음을 기록(같은 학기 반복 제안 방지).
+  async function markEmotionLevelPrompted(school, grade, cls, semesterKey) {
+    const md = window.MaumData;
+    const id = md.classSettingsDocId(school, grade, cls);
+    const ref = window.doc(window.db, 'classSettings', id);
+    await window.setDoc(ref, {
+      school: school,
+      grade: grade,
+      class: cls,
+      emotionLevelPromptedSemester: semesterKey,
+      updatedAt: new Date().toISOString(),
+    }, { merge: true });
+  }
+  window.markEmotionLevelPrompted = markEmotionLevelPrompted;
+
   // 학급 감정 단계 저장(교사용). 1~8로 보정.
   async function setClassEmotionLevel(school, grade, cls, level) {
     const md = window.MaumData;

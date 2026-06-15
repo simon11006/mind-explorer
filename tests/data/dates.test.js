@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { firestoreToYM, firestoreToYMD } from '../../src/data/dates.js';
+import { firestoreToYM, firestoreToYMD, academicSemesterKey } from '../../src/data/dates.js';
 
 // Firestore Timestamp 흉내: .toDate()가 JS Date를 반환
 const ts = (y, mZeroBased, d) => ({ toDate: () => new Date(y, mZeroBased, d) });
@@ -38,5 +38,23 @@ describe('firestoreToYMD (인라인 YMD 포맷 고정)', () => {
   });
   it('그 외 → 빈 문자열', () => {
     expect(firestoreToYMD(123)).toBe('');
+  });
+});
+
+describe('academicSemesterKey (1학기 3~8월, 2학기 9~2월, 1·2월=직전 학년도 2학기)', () => {
+  it('3~8월 → 그 해 1학기', () => {
+    expect(academicSemesterKey(new Date(2026, 2, 1))).toBe('2026-1');  // 3월
+    expect(academicSemesterKey(new Date(2026, 7, 31))).toBe('2026-1'); // 8월
+  });
+  it('9~12월 → 그 해 2학기', () => {
+    expect(academicSemesterKey(new Date(2026, 8, 1))).toBe('2026-2');  // 9월
+    expect(academicSemesterKey(new Date(2026, 11, 31))).toBe('2026-2');// 12월
+  });
+  it('1·2월 → 직전 학년도 2학기', () => {
+    expect(academicSemesterKey(new Date(2027, 0, 15))).toBe('2026-2'); // 1월
+    expect(academicSemesterKey(new Date(2027, 1, 28))).toBe('2026-2'); // 2월
+  });
+  it('잘못된 입력 → 빈 문자열', () => {
+    expect(academicSemesterKey('nope')).toBe('');
   });
 });

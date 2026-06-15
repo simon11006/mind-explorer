@@ -5,7 +5,7 @@
  *  module 스크립트는 모든 클래식 defer 스크립트 이후 실행되지만,
  *  소비처는 사용자 상호작용 시점에 호출되므로 그때는 항상 준비돼 있다.)
  */
-import { firestoreToYM, firestoreToYMD } from './dates.js';
+import { firestoreToYM, firestoreToYMD, academicSemesterKey } from './dates.js';
 import { mapSnapshot } from './repository.js';
 import { testCollections, getCollection } from './collections.js';
 import { mountModuleCards } from '../ui/module-cards.js';
@@ -34,6 +34,7 @@ import { getEmotionContent } from './emotion-content.js';
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
   firestoreToYMD,
+  academicSemesterKey,
   mapSnapshot,
   testCollections,
   getCollection,
