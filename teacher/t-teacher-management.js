@@ -1153,9 +1153,11 @@ function closeDeleteModal() {
 
 // 교사 삭제 확인 (교사 + 그 학급 학생들의 모든 자료를 Firebase에서 삭제)
 //
-// ⚠️ 데이터 구조가 컬렉션마다 달라(최상위 vs student.* 중첩, number vs studentNumber,
-//    worryPosts는 authorId=학생문서id) Firestore where의 타입/경로 함정을 피하기 위해
-//    학교 단위로 가져온 뒤 클라이언트에서 학생 식별자를 정규화해 매칭·삭제한다.
+// ⚠️ 컬렉션마다 학생 식별 구조가 다르다(최상위 / student.* / studentInfo.* 중첩,
+//    number vs studentNumber, worryPosts=authorId, aiChatSessions=studentId 문자열,
+//    comprehensive_reports=결정적 docId). Firestore where의 타입/경로 함정을 피하려고
+//    학교 단위로 가져온 뒤 클라이언트에서 정규화 키로 매칭·삭제한다.
+//    삭제 전 실제 영향 범위(학생 수)를 보여주고 한 번 더 확인받는다(되돌릴 수 없음).
 async function confirmDeleteTeacher() {
     if (!currentEditingTeacher) return;
 
@@ -1166,17 +1168,15 @@ async function confirmDeleteTeacher() {
         return;
     }
 
+    const teacherToDelete = currentEditingTeacher;
+    const school = teacherToDelete.school;
+    const grade = parseInt(teacherToDelete.grade);
+    const cls = parseInt(teacherToDelete.class);
+
+    // 학생 식별 키(학년-반-번호) 정규화 — 문자열/정수 혼재 대응
+    const idKey = (g, c, n) => `${parseInt(g)}-${parseInt(c)}-${parseInt(n)}`;
+
     try {
-        const teacherToDelete = currentEditingTeacher;
-        const school = teacherToDelete.school;
-        const grade = parseInt(teacherToDelete.grade);
-        const cls = parseInt(teacherToDelete.class);
-
-        window.showNotification('교사 계정과 관련 데이터를 삭제하고 있습니다...', 'info');
-
-        // 학생 식별 키(학년-반-번호) 정규화 — 문자열/정수 혼재 대응
-        const idKey = (g, c, n) => `${parseInt(g)}-${parseInt(c)}-${parseInt(n)}`;
-
         // 1단계: 교사 학급(school+grade+class) 학생 찾기 — 학생 문서엔 teacherId가 없으므로
         //         대시보드와 동일하게 학교로 조회 후 학년/반으로 필터.
         const studentsSnapshot = await window.getDocs(window.query(
@@ -1191,6 +1191,24 @@ async function confirmDeleteTeacher() {
             }
         });
 
+        // 2단계: 삭제 전 최종 확인 — 되돌릴 수 없으므로 실제 영향 범위를 숫자로 보여준다.
+        const names = targetStudents
+            .sort((a, b) => (parseInt(a.number) || 0) - (parseInt(b.number) || 0))
+            .map(s => `${s.number}번 ${s.name || ''}`.trim());
+        const preview = names.length
+            ? names.slice(0, 10).join(', ') + (names.length > 10 ? ` 외 ${names.length - 10}명` : '')
+            : '(이 학급에서 찾은 학생 없음)';
+        const confirmMsg =
+            `[되돌릴 수 없는 삭제]\n\n` +
+            `교사: ${teacherToDelete.name || teacherToDelete.id}\n` +
+            `학급: ${school} ${isNaN(grade) ? '?' : grade}학년 ${isNaN(cls) ? '?' : cls}반\n` +
+            `삭제 대상 학생: ${targetStudents.length}명\n${preview}\n\n` +
+            `이 학생들의 모든 기록(감정·검사·그림·고민·성격·교우관계·상담·AI상담·배지·보고서)과 ` +
+            `교사 계정이 데이터베이스에서 영구 삭제됩니다.\n\n정말 삭제하시겠습니까?`;
+        if (!window.confirm(confirmMsg)) return;
+
+        window.showNotification('교사 계정과 관련 데이터를 삭제하고 있습니다...', 'info');
+
         const studentKeys = new Set(targetStudents.map(s => idKey(s.grade, s.class, s.number)));
         const studentDocIds = new Set(targetStudents.map(s => String(s.docId)));
 
@@ -1203,72 +1221,96 @@ async function confirmDeleteTeacher() {
             if (ops >= 450) { await batch.commit(); batch = window.writeBatch(window.db); ops = 0; }
         };
 
-        const counts = { students: 0, emotions: 0, tests: 0, worries: 0, personality: 0, relationship: 0 };
+        // 레코드 → 학생키. 최상위 / student.* / studentInfo.* 중첩과 number/studentNumber를 모두 대응.
+        const recordKey = (x) => {
+            const s = x.student || x.studentInfo || x;
+            const num = (s.number != null) ? s.number
+                : (s.studentNumber != null) ? s.studentNumber
+                : (x.number != null) ? x.number : x.studentNumber;
+            const g = (s.grade != null) ? s.grade : x.grade;
+            const c = (s.class != null) ? s.class : x.class;
+            return idKey(g, c, num);
+        };
 
-        // 2단계: 학생 문서 삭제
-        for (const s of targetStudents) { await del(s.ref); counts.students++; }
+        const counts = {};
+        const inc = (k) => { counts[k] = (counts[k] || 0) + 1; };
 
-        // 감정 기록 (최상위 school/grade/class/studentNumber)
-        {
-            const snap = await window.getDocs(window.query(
-                window.collection(window.db, "emotions"), window.where("school", "==", school)));
-            for (const d of snap.docs) {
-                const x = d.data();
-                if (studentKeys.has(idKey(x.grade, x.class, x.studentNumber))) { await del(d.ref); counts.emotions++; }
-            }
-        }
+        // 학생 문서 삭제
+        for (const s of targetStudents) { await del(s.ref); inc('students'); }
 
-        // 검사 결과 (SCT/HTP/PITR/KFD) — student.* 중첩 구조
-        for (const coll of ["sct_tests", "htp_tests", "pitr_tests", "kfd_tests"]) {
-            const snap = await window.getDocs(window.query(
-                window.collection(window.db, coll), window.where("student.school", "==", school)));
-            for (const d of snap.docs) {
-                const st = d.data().student || {};
-                if (studentKeys.has(idKey(st.grade, st.class, st.number))) { await del(d.ref); counts.tests++; }
+        // 학교 필드로 조회 가능한 학생 데이터 컬렉션 (필드 경로만 다름)
+        const studentCollections = [
+            { name: 'emotions',                  schoolField: 'school' },
+            { name: 'sct_tests',                 schoolField: 'student.school' },
+            { name: 'htp_tests',                 schoolField: 'student.school' },
+            { name: 'pitr_tests',                schoolField: 'student.school' },
+            { name: 'kfd_tests',                 schoolField: 'student.school' },
+            { name: 'personalityResults',        schoolField: 'school' },
+            { name: 'personalityTeacherReports', schoolField: 'studentInfo.school' },
+            { name: 'relationshipResults',       schoolField: 'school' },
+            { name: 'counselingRecords',         schoolField: 'school' },
+            { name: 'counselingRequests',        schoolField: 'school' },
+            { name: 'student_badges',            schoolField: 'school' },
+        ];
+        for (const c of studentCollections) {
+            try {
+                const snap = await window.getDocs(window.query(
+                    window.collection(window.db, c.name), window.where(c.schoolField, '==', school)));
+                for (const d of snap.docs) {
+                    const x = d.data();
+                    const match = studentKeys.has(recordKey(x))
+                        || (c.name === 'counselingRecords' && String(x.teacherId) === String(teacherToDelete.id));
+                    if (match) { await del(d.ref); inc(c.name); }
+                }
+            } catch (e) {
+                console.warn(`'${c.name}' 삭제 중 오류(건너뜀):`, e);
             }
         }
 
         // 고민(고민 망원경) — worryPosts, 작성자는 authorId(=학생 문서 id). 교사 본인 글도 함께 삭제.
-        {
+        try {
             const snap = await window.getDocs(window.query(
-                window.collection(window.db, "worryPosts"), window.where("school", "==", school)));
+                window.collection(window.db, 'worryPosts'), window.where('school', '==', school)));
             for (const d of snap.docs) {
                 const aid = String(d.data().authorId);
-                if (studentDocIds.has(aid) || aid === String(teacherToDelete.id)) { await del(d.ref); counts.worries++; }
+                if (studentDocIds.has(aid) || aid === String(teacherToDelete.id)) { await del(d.ref); inc('worryPosts'); }
+            }
+        } catch (e) { console.warn("'worryPosts' 삭제 중 오류(건너뜀):", e); }
+
+        // AI 상담 세션 — studentId = `${school}_${grade}_${class}_${number}` (학생별 조회)
+        for (const s of targetStudents) {
+            try {
+                const sid = `${s.school}_${s.grade}_${s.class}_${s.number}`;
+                const snap = await window.getDocs(window.query(
+                    window.collection(window.db, 'aiChatSessions'), window.where('studentId', '==', sid)));
+                for (const d of snap.docs) { await del(d.ref); inc('aiChatSessions'); }
+            } catch (e) { console.warn("'aiChatSessions' 삭제 중 오류(건너뜀):", e); }
+        }
+
+        // 종합 보고서 — comprehensive_reports (학생별 결정적 docId, 신·구 형식 모두 시도. 없으면 무시됨)
+        for (const s of targetStudents) {
+            const san = String(s.school || '').replace(/[^a-zA-Z0-9가-힣]/g, '');
+            for (const id of [`comprehensive_${san}_${s.grade}_${s.class}_${s.number}`, `comprehensive_${s.number}`]) {
+                await del(window.doc(window.db, 'comprehensive_reports', id));
             }
         }
 
-        // 성격검사 (personalityResults) — 최상위 school/grade/class/studentNumber
-        {
-            const snap = await window.getDocs(window.query(
-                window.collection(window.db, "personalityResults"), window.where("school", "==", school)));
-            for (const d of snap.docs) {
-                const x = d.data();
-                if (studentKeys.has(idKey(x.grade, x.class, x.studentNumber))) { await del(d.ref); counts.personality++; }
-            }
-        }
-
-        // 교우관계 (relationshipResults) — 최상위, studentNumber 또는 number
-        {
-            const snap = await window.getDocs(window.query(
-                window.collection(window.db, "relationshipResults"), window.where("school", "==", school)));
-            for (const d of snap.docs) {
-                const x = d.data();
-                const num = (x.studentNumber !== undefined && x.studentNumber !== null) ? x.studentNumber : x.number;
-                if (studentKeys.has(idKey(x.grade, x.class, num))) { await del(d.ref); counts.relationship++; }
-            }
-        }
-
-        // 3단계: 교사 문서 삭제
+        // 교사 문서 삭제
         await del(window.doc(window.db, "teachers", teacherToDelete.docId));
 
         // 남은 배치 커밋
         if (ops > 0) await batch.commit();
 
         console.log('교사 삭제 완료:', counts);
+        const c = counts;
+        const testTotal = (c.sct_tests || 0) + (c.htp_tests || 0) + (c.pitr_tests || 0) + (c.kfd_tests || 0);
+        const personalityTotal = (c.personalityResults || 0) + (c.personalityTeacherReports || 0);
+        const counselingTotal = (c.counselingRecords || 0) + (c.counselingRequests || 0);
         window.showNotification(
             `${teacherToDelete.name || teacherToDelete.id} 교사 계정과 관련 데이터가 삭제되었습니다. ` +
-            `(학생 ${counts.students}명, 감정 ${counts.emotions}, 검사 ${counts.tests}, 고민 ${counts.worries}, 성격 ${counts.personality}, 교우관계 ${counts.relationship})`,
+            `(학생 ${c.students || 0}명 · 감정 ${c.emotions || 0} · 검사 ${testTotal} · 고민 ${c.worryPosts || 0} · ` +
+            `성격 ${personalityTotal} · 교우관계 ${c.relationshipResults || 0} · 상담 ${counselingTotal} · ` +
+            `AI상담 ${c.aiChatSessions || 0} · 배지 ${c.student_badges || 0})`,
             'success'
         );
 
