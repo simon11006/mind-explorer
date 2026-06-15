@@ -20,6 +20,13 @@ import {
   riskDistribution,
   riskDistributionShift,
 } from './compare.js';
+import {
+  EMOTION_CATALOG,
+  MAX_LEVEL as EMOTION_MAX_LEVEL,
+  emotionsForLevel,
+  nextLevelEmotions,
+  getDefaultLevel,
+} from './emotion-catalog.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -35,6 +42,12 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   riskDistributionShift,
   // 학기초/말 비교 화면 렌더러 (성장추이 탭에서 사용)
   renderSemesterCompare,
+  // 감정 어휘 카탈로그 + 단계 로직 (감정 나침반/감정 학습하기 공용 단일 출처)
+  EMOTION_CATALOG,
+  emotionMaxLevel: EMOTION_MAX_LEVEL,
+  emotionsForLevel,
+  nextLevelEmotions,
+  getEmotionDefaultLevel: getDefaultLevel,
 });
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
