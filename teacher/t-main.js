@@ -3453,6 +3453,20 @@ async function renderEmotionLevelControl() {
                 ? `<div class="form-hint" style="margin-top:10px;">다음 단계에서 새로 배울 감정: ${next.map(e => e.name).join(', ')}</div>`
                 : '<div class="form-hint" style="margin-top:10px;">최고 단계예요. 모든 감정을 사용하고 있어요.</div>'}
         `;
+        // 이번 단계 학습 완료 현황(감정 학습하기 퀴즈 통과자) — 비동기로 한 줄 덧붙임.
+        if (typeof window.getClassEmotionLearningProgress === 'function' && md.summarizeClassProgress) {
+            window.getClassEmotionLearningProgress(info.school, info.grade, info.class)
+                .then((docs) => {
+                    const sum = md.summarizeClassProgress(docs, level);
+                    const el = document.createElement('div');
+                    el.className = 'form-hint';
+                    el.style.marginTop = '10px';
+                    const names = sum.names.length ? ` (${sum.names.join(', ')})` : '';
+                    el.innerHTML = `📚 이번 단계 학습 완료: <strong>${sum.completed}명</strong>${names}`;
+                    box.appendChild(el);
+                })
+                .catch((e) => console.warn('학급 학습 완료 요약 조회 실패:', e));
+        }
     } catch (e) {
         console.error('감정 단계 표시 오류:', e);
         box.innerHTML = '<div class="form-hint">감정 단계를 불러오지 못했습니다.</div>';
