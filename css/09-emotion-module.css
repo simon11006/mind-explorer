@@ -461,26 +461,29 @@
     margin: 10px 2px 0;
     text-align: left;
 }
+/* 빽빽할수록 가족 라벨도 컴팩트하게(세로 절약) */
+#emotion-buttons.emotion-zones.zone-tier-dense .emotion-zone-label { font-size: 0.92rem; margin: 6px 2px 0; }
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-zone-label { font-size: 0.86rem; margin: 2px 2px 0; }
 #emotion-buttons.emotion-zones.zone-tier-normal { --zone-card-min: 130px; }
-#emotion-buttons.emotion-zones.zone-tier-dense  { --zone-card-min: 108px; }
-#emotion-buttons.emotion-zones.zone-tier-ultra  { --zone-card-min: 92px; }
+#emotion-buttons.emotion-zones.zone-tier-dense  { --zone-card-min: 104px; gap: 10px; }
+#emotion-buttons.emotion-zones.zone-tier-ultra  { --zone-card-min: 88px; gap: 8px; }
 /* 빽빽할 땐 설명문 숨기고 카드 축소 → 한 화면에 모두 */
 #emotion-buttons.emotion-zones.zone-tier-dense .emotion-desc,
 #emotion-buttons.emotion-zones.zone-tier-ultra .emotion-desc { display: none !important; }
 #emotion-buttons.emotion-zones.zone-tier-dense .emotion-button,
 #emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button {
-    min-height: 78px !important;
-    padding: 10px !important;
+    min-height: 70px !important;
+    padding: 9px !important;
 }
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button { min-height: 64px !important; padding: 8px !important; }
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button { min-height: 46px !important; padding: 5px !important; }
 #emotion-buttons.emotion-zones.zone-tier-dense .emotion-button .emotion-icon,
 #emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-icon {
     font-size: 2rem !important;
     margin-bottom: 2px !important;
 }
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-icon { font-size: 1.6rem !important; }
-#emotion-buttons.emotion-zones.zone-tier-dense .emotion-button .emotion-name,
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-name { font-size: 0.95rem !important; }
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-icon { font-size: 1.3rem !important; margin-bottom: 0 !important; }
+#emotion-buttons.emotion-zones.zone-tier-dense .emotion-button .emotion-name { font-size: 0.95rem !important; }
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-name { font-size: 0.85rem !important; }
 
 /* 감정 버튼 스타일 */
 .emotion-button {

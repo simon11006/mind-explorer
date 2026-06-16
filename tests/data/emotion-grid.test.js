@@ -1,38 +1,32 @@
 import { describe, it, expect } from 'vitest';
-import { groupEmotionsByZone, emotionGridDensityTier } from '../../src/data/emotion-grid.js';
+import { groupEmotionsByFamily, emotionGridDensityTier } from '../../src/data/emotion-grid.js';
 
-const E = (name, category, energy, valence) => ({ name, category, energy, valence });
+const E = (name, family, energy = 0, valence = 0) => ({ name, family, energy, valence });
 
-describe('groupEmotionsByZone', () => {
-  it('positive→neutral→negative 순서, 빈 구역 생략', () => {
-    const list = [E('슬퍼', 'negative', -1, -2), E('행복해', 'positive', 1, 2)];
-    const zones = groupEmotionsByZone(list);
-    expect(zones.map((z) => z.zone)).toEqual(['positive', 'negative']); // neutral 없음 → 생략
-    expect(zones[0].label).toContain('좋은');
-    expect(zones[1].label).toContain('힘든');
+describe('groupEmotionsByFamily', () => {
+  it('가족 순서 joy→calm→sad→anger→worry→neutral, 빈 가족 생략', () => {
+    const list = [E('a', 'sad'), E('b', 'joy'), E('c', 'neutral')];
+    const g = groupEmotionsByFamily(list);
+    expect(g.map((z) => z.family)).toEqual(['joy', 'sad', 'neutral']);
+    expect(g[0].label).toContain('기쁘');
   });
 
-  it('구역 내부는 에너지 내림차순, 같으면 불쾌→유쾌', () => {
-    const list = [
-      E('a', 'positive', 1, 2),
-      E('b', 'positive', 2, 0),
-      E('c', 'positive', 1, -1),
-    ];
-    const zones = groupEmotionsByZone(list);
-    expect(zones[0].emotions.map((e) => e.name)).toEqual(['b', 'c', 'a']);
+  it('가족 내부는 에너지 내림차순, 같으면 불쾌→유쾌', () => {
+    const list = [E('a', 'joy', 1, 2), E('b', 'joy', 2, 0), E('c', 'joy', 1, -1)];
+    const g = groupEmotionsByFamily(list);
+    expect(g[0].emotions.map((e) => e.name)).toEqual(['b', 'c', 'a']);
   });
 
-  it('category 없는/이상한 항목은 neutral로 안전 배치', () => {
-    const list = [E('x', undefined, 0, 0), E('y', 'weird', 0, 0)];
-    const zones = groupEmotionsByZone(list);
-    expect(zones).toHaveLength(1);
-    expect(zones[0].zone).toBe('neutral');
-    expect(zones[0].emotions.map((e) => e.name).sort()).toEqual(['x', 'y']);
+  it('family 없으면 neutral로 안전 배치', () => {
+    const g = groupEmotionsByFamily([E('x', undefined), E('y', 'weird')]);
+    expect(g).toHaveLength(1);
+    expect(g[0].family).toBe('neutral');
+    expect(g[0].emotions.map((e) => e.name).sort()).toEqual(['x', 'y']);
   });
 
-  it('빈 입력은 빈 배열', () => {
-    expect(groupEmotionsByZone([])).toEqual([]);
-    expect(groupEmotionsByZone(null)).toEqual([]);
+  it('빈/널 입력은 빈 배열', () => {
+    expect(groupEmotionsByFamily([])).toEqual([]);
+    expect(groupEmotionsByFamily(null)).toEqual([]);
   });
 });
 

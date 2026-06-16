@@ -1320,22 +1320,22 @@ async function createEmotionButtons() {
         return button;
     };
 
-    // 정상 경로: 분류 구역(좋은/그저그런/힘든) + 개수 대응 반응형. 데이터계층 미로딩이거나
-    // category 누락 시 기존 flat + grade 클래스로 폴백(저위험·동작 보존).
-    const canUseZones = !!(_md && typeof _md.groupEmotionsByZone === 'function'
+    // 정상 경로: 감정 가족(기쁨/편안/슬픔/분노/걱정/그밖)으로 묶고 개수 대응 반응형. 데이터계층 미로딩이거나
+    // family 누락 시 기존 flat + grade 클래스로 폴백(저위험·동작 보존).
+    const canUseZones = !!(_md && typeof _md.groupEmotionsByFamily === 'function'
         && typeof _md.emotionGridDensityTier === 'function'
-        && gradeEmotions.every(e => e && e.category));
+        && gradeEmotions.every(e => e && e.family));
 
     if (canUseZones) {
         const tier = _md.emotionGridDensityTier(gradeEmotions.length);
         emotionButtonsContainer.className = `emotion-grid emotion-zones zone-tier-${tier}`;
-        _md.groupEmotionsByZone(gradeEmotions).forEach(zone => {
+        _md.groupEmotionsByFamily(gradeEmotions).forEach(group => {
             const label = document.createElement('div');
             label.className = 'emotion-zone-label';
-            label.dataset.zone = zone.zone;
-            label.textContent = zone.label;
+            label.dataset.family = group.family;
+            label.textContent = group.label;
             emotionButtonsContainer.appendChild(label);
-            zone.emotions.forEach(emotion => emotionButtonsContainer.appendChild(makeEmotionButton(emotion)));
+            group.emotions.forEach(emotion => emotionButtonsContainer.appendChild(makeEmotionButton(emotion)));
         });
     } else {
         // 폴백: 기존 고정 열 그리드(.grade-34=3열 / .grade-56=4열).
