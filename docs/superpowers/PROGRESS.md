@@ -113,8 +113,11 @@
     `src/data/emotion-learning-progress.js`(테스트 12개, 총 174), Firestore 래퍼 루트 `emotion-learning-progress.js`(클래식, `class-emotion-level.js` 패턴).
   - 교사: 설정 "감정 단계 관리"에 **이번 단계 학습 완료 N명(+이름)**, 학생 상세 개요에 **최고 완료 단계+최근 퀴즈 점수** 한 줄.
   - 프리뷰 검증: 둘러보기/퀴즈(셔플)/통과 결과+저장 payload/미달 재시도/재오픈 시 뷰 초기화(마운트 key) 확인, 콘솔 에러 0.
-  - 🔴 **남은 게이트(사용자 몫):** `emotionLearningProgress` **Firestore 보안 규칙 추가**(학생=자기 학급 create/update,
-    교사=자기 학급 read) + **더미 학급으로 쓰기/조회 실증** 후 `dist/` 배포. 규칙 없으면 저장 실패(축하는 뜨되 경고 로그).
+  - ✅ **저장 동작은 규칙 변경 없이 OK**: 현재 Firestore 규칙이 전면 공개(`allow read,write: if true`)라 신규 컬렉션
+    `emotionLearningProgress`도 그대로 쓰기/조회된다. 별도 규칙 추가 없이 배포만으로 동작.
+  - 🟡 **보안 강화는 2026-12로 연기(사용자 결정 2026-06-16):** 앱이 Firebase Auth 미사용(`request.auth` 항상 null)이라
+    인증 기반 규칙을 켜면 운영 중 수백 명이 즉시 차단된다. "동작 불변"을 지키는 유일 선택이 "규칙 그대로 두기"였음.
+    강화 시 비파괴 경로: 익명 인증 먼저 배포 → 캐시 갱신 대기 → 규칙 전환(즉시 롤백 가능). 상세는 자동메모리 firestore-rules-open-deferred.
 - **다음 단계:** 🔴 **실 로그인 라이브 검증(가장 중요·사용자 몫)** — 위 감정 학습 퀴즈 게이트 포함. 이후 스펙 단계 C(리액트 점진 이관). 임상 프롬프트 검토 권장.
   **🔴 사용자 라이브 확인(가장 중요):** ⓐ학생으로 PITR/KFD 완주 → AI 질문 뜨고 `pitr_tests`/`kfd_tests` 저장(+analysis)되는지
   ⓑ교사 학생상세에서 그 그림·문답·AI해석이 보이는지 ⓒ대량 청소가 다른 화면 안 깨뜨렸는지(미확인 화면들).
