@@ -281,6 +281,103 @@ export function groupEmotionsByFamily(emotions) {
 
 ---
 
+### Task 5b: 2열×3줄 "가족 패널 + 옅은 틀" 레이아웃 (A1 마무리 — 다음 PC에서 이어서)
+
+> 현재(Task 5) "가로 한 줄 라벨 + 카드 흐름"을 **2열×3줄 가족 패널**로 교체. 설계 §7.5 참조.
+> 결정 확정(2026-06-16, 사용자 승인): 각 가족을 **옅은 가족색 사각틀**에 담고, 카드는 고유색 유지.
+
+**Files:** Modify `src/data/emotion-grid.js`(+tint), `tests/data/emotion-grid.test.js`, `src/data/index.js`(이미 노출), `emotion-module.js`(렌더), `css/09-emotion-module.css`
+
+- [ ] **Step 1: 그룹 객체에 tint 추가(TDD)** — `tests/data/emotion-grid.test.js`의 family 테스트에 추가:
+
+```js
+it('각 가족 그룹은 옅은 틀 색(tint)을 가진다', () => {
+  const E = (name, family) => ({ name, family, energy: 0, valence: 0 });
+  const g = groupEmotionsByFamily([E('a','joy'), E('b','sad')]);
+  expect(g[0].tint).toBe('#FFF8E1'); // joy
+  expect(g[1].tint).toBe('#E3F2FD'); // sad
+});
+```
+
+- [ ] **Step 2: 구현** — `src/data/emotion-grid.js`에 FAMILY_TINTS 추가, 그룹 객체에 tint 포함:
+
+```js
+const FAMILY_TINTS = {
+  joy: '#FFF8E1', calm: '#E8F5E9', sad: '#E3F2FD',
+  anger: '#FFEBEE', worry: '#EDE7F6', neutral: '#F3F3F3',
+};
+// groupEmotionsByFamily의 out.push를 아래로:
+//   out.push({ family: f, label: FAMILY_LABELS[f], tint: FAMILY_TINTS[f], emotions: sorted });
+```
+
+- [ ] **Step 3: 테스트 통과** — `npx vitest run tests/data/emotion-grid.test.js` → PASS.
+
+- [ ] **Step 4: 렌더 교체** — `emotion-module.js`의 `canUseZones` 블록을 패널 렌더로:
+
+```js
+    if (canUseZones) {
+        const tier = _md.emotionGridDensityTier(gradeEmotions.length);
+        emotionButtonsContainer.className = `emotion-grid emotion-family-panels tier-${tier}`;
+        _md.groupEmotionsByFamily(gradeEmotions).forEach(group => {
+            const panel = document.createElement('div');
+            panel.className = 'emotion-family-panel';
+            panel.dataset.family = group.family;
+            panel.style.background = group.tint;
+            const label = document.createElement('div');
+            label.className = 'emotion-family-label';
+            label.textContent = group.label;
+            panel.appendChild(label);
+            const cards = document.createElement('div');
+            cards.className = 'emotion-family-cards';
+            group.emotions.forEach(emotion => cards.appendChild(makeEmotionButton(emotion)));
+            panel.appendChild(cards);
+            emotionButtonsContainer.appendChild(panel);
+        });
+    } else {
+        emotionButtonsContainer.className = `emotion-grid grade-${studentGrade >= 5 ? '56' : '34'}`;
+        gradeEmotions.forEach(emotion => emotionButtonsContainer.appendChild(makeEmotionButton(emotion)));
+    }
+```
+
+> ⚠️ 이전 `emotion-zones`/`emotion-zone-label`/`zone-tier-*` CSS는 더 이상 안 쓰임(panel CSS로 대체). 남겨도 무해하나 정리 가능.
+
+- [ ] **Step 5: CSS 추가** — `css/09-emotion-module.css`에(기존 emotion-zones 블록 아래 또는 대체):
+
+```css
+#emotion-buttons.emotion-family-panels {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    align-items: start;
+}
+@media (max-width: 600px) {
+    #emotion-buttons.emotion-family-panels { grid-template-columns: 1fr !important; }
+}
+.emotion-family-panel { border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; padding: 10px; }
+.emotion-family-label { font-size: 0.9rem; font-weight: 800; color: #37474F; margin: 0 2px 8px; }
+.emotion-family-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--fam-card-min, 72px), 1fr)); gap: 6px; }
+/* 밀도: 감정 많을수록 카드 작게 → 태블릿 한 화면 */
+#emotion-buttons.emotion-family-panels.tier-normal { --fam-card-min: 80px; }
+#emotion-buttons.emotion-family-panels.tier-dense  { --fam-card-min: 70px; }
+#emotion-buttons.emotion-family-panels.tier-ultra  { --fam-card-min: 60px; }
+/* 일반 .emotion-button !important(13-responsive) 이기기: 패널 안 카드 컴팩트화 */
+.emotion-family-panel .emotion-button { min-height: 60px !important; padding: 7px 3px !important; }
+.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button { min-height: 46px !important; padding: 5px 2px !important; }
+.emotion-family-panel .emotion-button .emotion-icon { font-size: 1.5rem !important; margin-bottom: 1px !important; }
+.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button .emotion-icon { font-size: 1.3rem !important; }
+.emotion-family-panel .emotion-button .emotion-name { font-size: 0.82rem !important; }
+.emotion-family-panel .emotion-button .emotion-desc { display: none !important; }
+```
+
+- [ ] **Step 6: 검증** — `node tools/check-syntax.mjs` + `npx vitest run`(전체) + `npm run build`.
+
+- [ ] **Step 7: 프리뷰 검증** — `preview_start` 후 브리지로 단계 1·4·8을 임시 `#emotion-buttons` 컨테이너에 패널 렌더,
+  태블릿 세로(768×1024)·가로(1024×768)에서 **2열 패널·옅은 틀·잘림 0·콘솔 0** 스크린샷. (좁은 폭에서 1열 전환도 확인)
+
+- [ ] **Step 8: 커밋** — `git add src/data/emotion-grid.js tests/data/emotion-grid.test.js emotion-module.js css/09-emotion-module.css && git commit -m "feat(emotion-compass): 2x3 family panels with soft family-tinted frames"`
+
+---
+
 ## Phase A2 — 분류 단일출처 (긍정/부정/중립을 카탈로그에서)
 
 > ⚠️ 교사 화면 긍정률/위험도 숫자가 바뀐다(확장·신규 감정이 이제 분류됨 = 교정). Phase A1과 **별도 커밋**, 더미 검증.
