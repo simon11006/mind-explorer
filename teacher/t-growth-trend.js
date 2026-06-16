@@ -672,6 +672,10 @@ function gtFormatMonth(monthStr) {
 }
 
 function gtClassifyEmotion(emotion) {
+    // 카탈로그 단일 출처에 위임(확장·신규 감정도 정확히 분류). 미로딩 시 하드코딩 폴백.
+    if (window.MaumData && typeof window.MaumData.emotionCategoryOf === 'function') {
+        return window.MaumData.emotionCategoryOf(emotion);
+    }
     if (GT_POSITIVE_EMOTIONS.includes(emotion)) return 'positive';
     if (GT_NEGATIVE_EMOTIONS.includes(emotion)) return 'negative';
     return 'neutral';
@@ -813,8 +817,8 @@ function gtCalcMonthlyRiskDistribution(months) {
             const key = gtGetStudentKey(e);
             if (!studentMap[key]) studentMap[key] = { positive: 0, negative: 0, total: 0 };
             studentMap[key].total++;
-            if (GT_POSITIVE_EMOTIONS.includes(e.emotion)) studentMap[key].positive++;
-            if (GT_NEGATIVE_EMOTIONS.includes(e.emotion)) studentMap[key].negative++;
+            if (gtClassifyEmotion(e.emotion) === 'positive') studentMap[key].positive++;
+            if (gtClassifyEmotion(e.emotion) === 'negative') studentMap[key].negative++;
         });
 
         let counts = { excellent: 0, good: 0, normal: 0, attention: 0, danger: 0 };
@@ -850,8 +854,8 @@ function gtDrawEmotionRatioChart(months) {
     months.forEach(month => {
         const monthEmotions = state.emotionData.filter(e => gtGetMonthFromDate(e.date) === month);
         const total = monthEmotions.length || 1;
-        const pos = monthEmotions.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length;
-        const neg = monthEmotions.filter(e => GT_NEGATIVE_EMOTIONS.includes(e.emotion)).length;
+        const pos = monthEmotions.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
+        const neg = monthEmotions.filter(e => gtClassifyEmotion(e.emotion) === 'negative').length;
         posRates.push(Math.round(pos / total * 100));
         negRates.push(Math.round(neg / total * 100));
     });
@@ -1058,7 +1062,7 @@ function gtDrawNegCauseChart(months) {
     if (!ctx) return;
 
     const state = window.GrowthTrendModule.state;
-    const negEmotions = state.emotionData.filter(e => GT_NEGATIVE_EMOTIONS.includes(e.emotion));
+    const negEmotions = state.emotionData.filter(e => gtClassifyEmotion(e.emotion) === 'negative');
 
     // 원인별 집계
     const causeCounts = {};
@@ -1151,7 +1155,7 @@ function gtBuildSchoolStatsText(months) {
     months.forEach(month => {
         const me = state.emotionData.filter(e => gtGetMonthFromDate(e.date) === month);
         const total = me.length || 1;
-        const pos = me.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length;
+        const pos = me.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
         text += `${gtFormatMonth(month)}: ${Math.round(pos/total*100)}% (${me.length}건)\n`;
     });
 
@@ -1274,7 +1278,7 @@ function gtDrawGradeCharts(grade) {
             const key = gtGetStudentKey(e);
             if (!studentMap[key]) studentMap[key] = { pos: 0, total: 0 };
             studentMap[key].total++;
-            if (GT_POSITIVE_EMOTIONS.includes(e.emotion)) studentMap[key].pos++;
+            if (gtClassifyEmotion(e.emotion) === 'positive') studentMap[key].pos++;
         });
         const scores = Object.values(studentMap).map(s => Math.round(s.pos / s.total * 10));
         if (scores.length === 0) return null;
@@ -1300,8 +1304,8 @@ function gtDrawGradeCharts(grade) {
         months.forEach(month => {
             const me = gradeEmotions.filter(e => gtGetMonthFromDate(e.date) === month);
             const t = me.length || 1;
-            posR.push(Math.round(me.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length / t * 100));
-            negR.push(Math.round(me.filter(e => GT_NEGATIVE_EMOTIONS.includes(e.emotion)).length / t * 100));
+            posR.push(Math.round(me.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length / t * 100));
+            negR.push(Math.round(me.filter(e => gtClassifyEmotion(e.emotion) === 'negative').length / t * 100));
         });
         window.GrowthTrendModule.charts.gradeEmotion = new Chart(ctx2, {
             type: 'line',
@@ -1345,7 +1349,7 @@ function gtDrawGradeCharts(grade) {
     // 4. 부정 감정 원인 분포
     const ctx4 = document.getElementById('gt-grade-negcause-chart');
     if (ctx4) {
-        const negE = gradeEmotions.filter(e => GT_NEGATIVE_EMOTIONS.includes(e.emotion));
+        const negE = gradeEmotions.filter(e => gtClassifyEmotion(e.emotion) === 'negative');
         const cc = {};
         negE.forEach(e => { const c = e.reason || '기타'; cc[c] = (cc[c] || 0) + 1; });
         const sorted = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -1519,7 +1523,7 @@ async function gtGenerateGradeAISummary(grade) {
     months.forEach(month => {
         const me = gradeEmotions.filter(e => gtGetMonthFromDate(e.date) === month);
         const t = me.length || 1;
-        const p = me.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length;
+        const p = me.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
         statsText += `${gtFormatMonth(month)}: ${Math.round(p/t*100)}% (${me.length}건)\n`;
     });
 
@@ -1654,8 +1658,8 @@ function gtDetectNotableStudents() {
         s.total++;
         s.intensitySum += (parseInt(e.intensity) || 3);
         s.types[e.emotion] = (s.types[e.emotion] || 0) + 1;
-        if (GT_POSITIVE_EMOTIONS.includes(e.emotion)) s.pos++;
-        if (GT_NEGATIVE_EMOTIONS.includes(e.emotion)) s.neg++;
+        if (gtClassifyEmotion(e.emotion) === 'positive') s.pos++;
+        if (gtClassifyEmotion(e.emotion) === 'negative') s.neg++;
     });
 
     // 고민 데이터 집계
@@ -1972,7 +1976,7 @@ function gtDrawDetailRiskChart(student, months) {
     const riskScores = months.map(month => {
         const me = studentEmotions.filter(e => gtGetMonthFromDate(e.date) === month);
         if (me.length === 0) return null;
-        const pos = me.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length;
+        const pos = me.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
         return Math.round(pos / me.length * 10);
     });
 
@@ -2018,8 +2022,8 @@ function gtDrawDetailEmotionChart(student, months) {
     months.forEach(month => {
         const me = studentEmotions.filter(e => gtGetMonthFromDate(e.date) === month);
         if (me.length === 0) { posRates.push(null); negRates.push(null); return; }
-        posRates.push(Math.round(me.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length / me.length * 100));
-        negRates.push(Math.round(me.filter(e => GT_NEGATIVE_EMOTIONS.includes(e.emotion)).length / me.length * 100));
+        posRates.push(Math.round(me.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length / me.length * 100));
+        negRates.push(Math.round(me.filter(e => gtClassifyEmotion(e.emotion) === 'negative').length / me.length * 100));
     });
 
     window.GrowthTrendModule.charts.detailEmotion = new Chart(ctx, {
@@ -2375,8 +2379,8 @@ function gtExportExcel() {
     const emotionSheetData = [['월', '긍정건수', '부정건수', '중립건수', '전체건수', '긍정비율(%)', '부정비율(%)']];
     months.forEach(month => {
         const me = state.emotionData.filter(e => gtGetMonthFromDate(e.date) === month);
-        const pos = me.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length;
-        const neg = me.filter(e => GT_NEGATIVE_EMOTIONS.includes(e.emotion)).length;
+        const pos = me.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
+        const neg = me.filter(e => gtClassifyEmotion(e.emotion) === 'negative').length;
         const neu = me.length - pos - neg;
         emotionSheetData.push([
             gtFormatMonth(month), pos, neg, neu, me.length,
@@ -2421,7 +2425,7 @@ function gtExportExcel() {
     [3, 4, 5, 6].forEach(grade => {
         const gs = state.studentData.filter(s => parseInt(s.grade) === grade);
         const ge = state.emotionData.filter(e => gtGetStudentGrade(e) === grade);
-        const pos = ge.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length;
+        const pos = ge.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
         gradeSheetData.push([
             `${grade}학년`, gs.length, ge.length,
             ge.length > 0 ? Math.round(pos / ge.length * 100) : 0
@@ -2680,7 +2684,7 @@ function gtCalcStudentLevelStats() {
 
         const calcMetrics = (records) => {
             if (records.length === 0) return { posRate: null, intensity: null, diversity: null, count: 0 };
-            const pos = records.filter(e => GT_POSITIVE_EMOTIONS.includes(e.emotion)).length;
+            const pos = records.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
             const intensities = records.map(e => e.intensity || 3).filter(v => v > 0);
             const types = new Set(records.map(e => e.emotion)).size;
             return {
