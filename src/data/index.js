@@ -30,6 +30,13 @@ import {
 import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
 import { classSettingsDocId, resolveEmotionLevel } from './class-settings.js';
 import { getEmotionContent } from './emotion-content.js';
+import { buildEmotionQuiz, scoreQuiz, isQuizPassed } from './emotion-quiz.js';
+import {
+  progressDocId,
+  buildProgressPayload,
+  summarizeClassProgress,
+  bestCompletedLevel,
+} from './emotion-learning-progress.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -57,6 +64,14 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   resolveEmotionLevel,
   // 감정 학습 콘텐츠(뜻/예시) 조회
   getEmotionContent,
+  // 감정 학습 확인 퀴즈 + 완료 기록(순수)
+  buildEmotionQuiz,
+  scoreQuiz,
+  isQuizPassed,
+  progressDocId,
+  buildProgressPayload,
+  summarizeClassProgress,
+  bestCompletedLevel,
 });
 
 // 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).
