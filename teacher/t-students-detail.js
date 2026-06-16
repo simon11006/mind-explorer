@@ -754,6 +754,24 @@ async function showStudentDetailFull(student) {
         if (dtSection) window.renderStudentDrawingTests(dtSection, student);
     }
 
+    // 감정 학습하기 현황 — 개요 카드에 한 줄(최고 완료 단계 + 최근 퀴즈 점수). 비동기, 미로딩 시 스킵.
+    if (typeof window.getStudentEmotionLearningProgress === 'function'
+        && window.MaumData && window.MaumData.bestCompletedLevel) {
+        window.getStudentEmotionLearningProgress(student.school, student.grade, student.class, student.number)
+            .then((recs) => {
+                const best = window.MaumData.bestCompletedLevel(recs);
+                const host = document.querySelector('.student-detail-overview-card');
+                if (!host) return;
+                const line = document.createElement('div');
+                line.style.cssText = 'margin-top:8px;font-size:0.9rem;color:#555;';
+                line.innerHTML = best
+                    ? `📚 감정 학습: 최고 완료 <strong>${best.level}단계</strong> (최근 퀴즈 ${best.quizCorrect}/${best.quizTotal})`
+                    : '📚 감정 학습: 아직 학습 기록 없음';
+                host.appendChild(line);
+            })
+            .catch((e) => console.warn('학생 감정 학습 현황 조회 실패:', e));
+    }
+
     // 감정 데이터 렌더링 - 학생용 스타일로 개선
     setTimeout(() => {
         console.log('감정 데이터 렌더링 시작, 감정 기록 수:', emotionHistory.length);
