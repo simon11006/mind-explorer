@@ -1328,14 +1328,21 @@ async function createEmotionButtons() {
 
     if (canUseZones) {
         const tier = _md.emotionGridDensityTier(gradeEmotions.length);
-        emotionButtonsContainer.className = `emotion-grid emotion-zones zone-tier-${tier}`;
+        emotionButtonsContainer.className = `emotion-grid emotion-family-panels tier-${tier}`;
         _md.groupEmotionsByFamily(gradeEmotions).forEach(group => {
+            const panel = document.createElement('div');
+            panel.className = 'emotion-family-panel';
+            panel.dataset.family = group.family;
+            panel.style.background = group.tint;
             const label = document.createElement('div');
-            label.className = 'emotion-zone-label';
-            label.dataset.family = group.family;
+            label.className = 'emotion-family-label';
             label.textContent = group.label;
-            emotionButtonsContainer.appendChild(label);
-            group.emotions.forEach(emotion => emotionButtonsContainer.appendChild(makeEmotionButton(emotion)));
+            panel.appendChild(label);
+            const cards = document.createElement('div');
+            cards.className = 'emotion-family-cards';
+            group.emotions.forEach(emotion => cards.appendChild(makeEmotionButton(emotion)));
+            panel.appendChild(cards);
+            emotionButtonsContainer.appendChild(panel);
         });
     } else {
         // 폴백: 기존 고정 열 그리드(.grade-34=3열 / .grade-56=4열).

@@ -10,6 +10,15 @@ const FAMILY_LABELS = {
   worry: '😰 걱정되고 무서운 마음',
   neutral: '🤔 그 밖의 마음',
 };
+// 가족별 옅은 틀 색(tint) — 카드는 고유색 유지, 틀의 옅은 가족색이 그룹을 시각적으로 표시.
+const FAMILY_TINTS = {
+  joy: '#FFF8E1',
+  calm: '#E8F5E9',
+  sad: '#E3F2FD',
+  anger: '#FFEBEE',
+  worry: '#EDE7F6',
+  neutral: '#F3F3F3',
+};
 
 // 감정 가족별로 묶는다. FAMILY_ORDER 순, 빈 가족 생략.
 // 가족 내부는 무드미터식 정렬(에너지 내림차순, 같으면 불쾌→유쾌). family가 없거나 모르는 값은 neutral로.
@@ -23,7 +32,7 @@ export function groupEmotionsByFamily(emotions) {
   for (const f of FAMILY_ORDER) {
     if (buckets[f].length === 0) continue;
     const sorted = buckets[f].slice().sort((a, b) => (b.energy - a.energy) || (a.valence - b.valence));
-    out.push({ family: f, label: FAMILY_LABELS[f], emotions: sorted });
+    out.push({ family: f, label: FAMILY_LABELS[f], tint: FAMILY_TINTS[f], emotions: sorted });
   }
   return out;
 }

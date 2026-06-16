@@ -444,46 +444,33 @@
     grid-template-rows: repeat(3, 1fr);
 }
 
-/* ── 감정 나침반: 분류 구역(좋은/그저그런/힘든) + 감정 개수 대응 반응형 ──────────
-   고정 열(.grade-34/56) 대신 .emotion-zones 사용 → 폭에 따라 열 수 자동(auto-fit),
-   개수가 많아지면 밀도 티어(zone-tier-*)로 카드 축소·설명 숨김 → 태블릿 한 화면에 수용.
-   기존 .grade-* / .emotion-button !important 규칙(13-responsive.css)을 특이도로 이긴다. */
-#emotion-buttons.emotion-zones {
-    grid-template-columns: repeat(auto-fit, minmax(var(--zone-card-min, 130px), 1fr)) !important;
-    grid-auto-rows: auto !important;
-    align-content: start;
+/* ── 감정 나침반: 2열×3줄 "가족 패널 + 옅은 틀" 레이아웃 ──────────
+   6개 감정 가족을 각각 옅은 가족색 사각틀(panel)에 담아 2열로 배치. 카드는 고유색 유지,
+   틀의 옅은 가족색이 그룹을 시각적으로 표시. 개수가 많을수록 밀도 티어(tier-*)로 카드 축소
+   → 태블릿 한 화면 수용. 좁은 폭에서는 1열. 기존 .emotion-button !important(13-responsive)를 특이도로 이긴다. */
+#emotion-buttons.emotion-family-panels {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+    align-items: start;
 }
-.emotion-zone-label {
-    grid-column: 1 / -1;
-    font-weight: 800;
-    font-size: 1rem;
-    color: #4a3fb0;
-    margin: 10px 2px 0;
-    text-align: left;
+@media (max-width: 600px) {
+    #emotion-buttons.emotion-family-panels { grid-template-columns: 1fr !important; }
 }
-/* 빽빽할수록 가족 라벨도 컴팩트하게(세로 절약) */
-#emotion-buttons.emotion-zones.zone-tier-dense .emotion-zone-label { font-size: 0.92rem; margin: 6px 2px 0; }
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-zone-label { font-size: 0.86rem; margin: 2px 2px 0; }
-#emotion-buttons.emotion-zones.zone-tier-normal { --zone-card-min: 130px; }
-#emotion-buttons.emotion-zones.zone-tier-dense  { --zone-card-min: 104px; gap: 10px; }
-#emotion-buttons.emotion-zones.zone-tier-ultra  { --zone-card-min: 88px; gap: 8px; }
-/* 빽빽할 땐 설명문 숨기고 카드 축소 → 한 화면에 모두 */
-#emotion-buttons.emotion-zones.zone-tier-dense .emotion-desc,
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-desc { display: none !important; }
-#emotion-buttons.emotion-zones.zone-tier-dense .emotion-button,
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button {
-    min-height: 70px !important;
-    padding: 9px !important;
-}
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button { min-height: 46px !important; padding: 5px !important; }
-#emotion-buttons.emotion-zones.zone-tier-dense .emotion-button .emotion-icon,
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-icon {
-    font-size: 2rem !important;
-    margin-bottom: 2px !important;
-}
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-icon { font-size: 1.3rem !important; margin-bottom: 0 !important; }
-#emotion-buttons.emotion-zones.zone-tier-dense .emotion-button .emotion-name { font-size: 0.95rem !important; }
-#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-name { font-size: 0.85rem !important; }
+.emotion-family-panel { border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; padding: 10px; }
+.emotion-family-label { font-size: 0.9rem; font-weight: 800; color: #37474F; margin: 0 2px 8px; }
+.emotion-family-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--fam-card-min, 72px), 1fr)); gap: 6px; }
+/* 밀도: 감정 많을수록 카드 작게 → 태블릿 한 화면 */
+#emotion-buttons.emotion-family-panels.tier-normal { --fam-card-min: 80px; }
+#emotion-buttons.emotion-family-panels.tier-dense  { --fam-card-min: 70px; }
+#emotion-buttons.emotion-family-panels.tier-ultra  { --fam-card-min: 60px; }
+/* 일반 .emotion-button !important(13-responsive) 이기기: 패널 안 카드 컴팩트화 */
+.emotion-family-panel .emotion-button { min-height: 60px !important; padding: 7px 3px !important; }
+.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button { min-height: 46px !important; padding: 5px 2px !important; }
+.emotion-family-panel .emotion-button .emotion-icon { font-size: 1.5rem !important; margin-bottom: 1px !important; }
+.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button .emotion-icon { font-size: 1.3rem !important; }
+.emotion-family-panel .emotion-button .emotion-name { font-size: 0.82rem !important; }
+.emotion-family-panel .emotion-button .emotion-desc { display: none !important; }
 
 /* 감정 버튼 스타일 */
 .emotion-button {

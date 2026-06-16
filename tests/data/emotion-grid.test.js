@@ -28,6 +28,12 @@ describe('groupEmotionsByFamily', () => {
     expect(groupEmotionsByFamily([])).toEqual([]);
     expect(groupEmotionsByFamily(null)).toEqual([]);
   });
+
+  it('각 가족 그룹은 옅은 틀 색(tint)을 가진다', () => {
+    const g = groupEmotionsByFamily([E('a', 'joy'), E('b', 'sad')]);
+    expect(g[0].tint).toBe('#FFF8E1'); // joy
+    expect(g[1].tint).toBe('#E3F2FD'); // sad
+  });
 });
 
 describe('emotionGridDensityTier', () => {
