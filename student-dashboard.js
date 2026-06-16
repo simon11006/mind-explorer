@@ -1210,13 +1210,8 @@ function addEmotionDiary(emotions, parentContainer) {
             const emotionColor = getEmotionColor(emotion.emotion);
             const intensity = emotion.intensity;
 
-            // 감정 카테고리 확인
-            let categoryClass = 'neutral';
-            if (['행복해', '편안해', '기대돼'].includes(emotion.emotion)) {
-                categoryClass = 'positive';
-            } else if (['슬퍼', '화가 나', '짜증나'].includes(emotion.emotion)) {
-                categoryClass = 'negative';
-            }
+            // 감정 카테고리 확인 (카탈로그 단일 출처에 위임)
+            const categoryClass = getEmotionCategory(emotion.emotion);
 
             // 감정 강도에 따른 이모티콘 크기 및 효과
             const sizeStyle = `font-size: ${1.5 + (intensity * 0.2)}rem;`;
@@ -1697,13 +1692,6 @@ function renderEmotionStats(emotions, container) {
         return;
     }
 
-    // 감정 카테고리 정의 - 새로운 감정 포함
-    const emotionCategories = {
-        positive: ['행복해', '편안해', '기대돼', '뿌듯해'],
-        negative: ['슬퍼', '화가 나', '걱정돼', '외로워'],
-        neutral: ['지루해', '궁금해', '피곤해', '고민돼']
-    };
-
     // 카테고리별 감정 목록 (설명 추가)
     const categoryDescriptions = {
         positive: window.t ? window.t('profile.emotionHistory.summary.positiveEmotions') : '기분 좋은 감정',
@@ -1738,13 +1726,8 @@ function renderEmotionStats(emotions, container) {
         const emotionName = emotion.emotion;
         emotionCounts[emotionName] = (emotionCounts[emotionName] || 0) + 1;
 
-        // 카테고리 카운트 증가
-        for (const [category, emotionList] of Object.entries(emotionCategories)) {
-            if (emotionList.includes(emotionName)) {
-                categoryCounts[category]++;
-                break;
-            }
-        }
+        // 카테고리 카운트 증가 (카탈로그 단일 출처에 위임)
+        categoryCounts[getEmotionCategory(emotionName)]++;
     });
 
     // 가장 많은 감정 찾기
@@ -2370,11 +2353,6 @@ function renderEmotionChart(emotions) {
         return;
     }
 
-    // 긍정/부정 감정 분류 - 새로운 감정 포함
-    const positiveEmotions = ['행복해', '기대돼', '편안해', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
-
     // 데이터 변환 (날짜 표시 개선)
     const formattedDates = recentEmotions.map(e => {
         const date = new Date(e.date);
@@ -2384,9 +2362,10 @@ function renderEmotionChart(emotions) {
     // 감정 점수 계산
     const emotionScores = recentEmotions.map(e => {
         const score = parseInt(e.intensity) || 3;
-        if (positiveEmotions.includes(e.emotion)) {
+        const cat = getEmotionCategory(e.emotion);
+        if (cat === 'positive') {
             return score;
-        } else if (negativeEmotions.includes(e.emotion)) {
+        } else if (cat === 'negative') {
             return -score;
         } else {
             // 중립 감정은 정확히 0으로 처리
@@ -2473,8 +2452,9 @@ function renderEmotionChart(emotions) {
                             const index = context.dataIndex;
                             const emotion = recentEmotions[index].emotion;
                             const intensity = Math.abs(context.raw);
-                            const category = positiveEmotions.includes(emotion) ? '긍정적' : 
-                                             negativeEmotions.includes(emotion) ? '부정적' : '중립적';
+                            const emotionCat = getEmotionCategory(emotion);
+                            const category = emotionCat === 'positive' ? '긍정적' :
+                                             emotionCat === 'negative' ? '부정적' : '중립적';
                             return [
                                 `${emotionIcons[index]} ${emotion} (${category} 감정)`, 
                                 `${window.t ? window.t('profile.emotionHistory.intensity') : '강도'}: ${Math.abs(intensity)}`
@@ -3080,16 +3060,14 @@ function getDefaultInsights(emotions) {
     // 기존 로직을 간소화한 버전으로 구현
     const recentEmotions = emotions.slice(-7);
 
-    // 간단한 감정 분석 - 새로운 감정 포함
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-
+    // 간단한 감정 분석 (카탈로그 단일 출처에 위임)
     let positiveCount = 0;
     let negativeCount = 0;
 
     recentEmotions.forEach(e => {
-        if (positiveEmotions.includes(e.emotion)) positiveCount++;
-        if (negativeEmotions.includes(e.emotion)) negativeCount++;
+        const cat = getEmotionCategory(e.emotion);
+        if (cat === 'positive') positiveCount++;
+        if (cat === 'negative') negativeCount++;
     });
 
     // 기본 인사이트 생성
