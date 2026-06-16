@@ -10,8 +10,8 @@ import {
 const names = (arr) => arr.map((e) => e.name);
 
 describe('EMOTION_CATALOG 구성', () => {
-  it('총 27개', () => {
-    expect(EMOTION_CATALOG).toHaveLength(27);
+  it('총 34개', () => {
+    expect(EMOTION_CATALOG).toHaveLength(34);
   });
 
   it('핵심 12개가 그대로 존재(이름 불변 — 과거 기록 호환)', () => {
@@ -32,7 +32,6 @@ describe('EMOTION_CATALOG 구성', () => {
       expect(cats.has(e.category)).toBe(true);
       expect(e.unlockLevel).toBeGreaterThanOrEqual(1);
       expect(e.unlockLevel).toBeLessThanOrEqual(MAX_LEVEL);
-      // coreOf는 null이거나, 다른 "핵심"(coreOf=null)의 이름이어야 한다
       if (e.coreOf !== null) {
         expect(coreNames.has(e.coreOf)).toBe(true);
       }
@@ -40,12 +39,52 @@ describe('EMOTION_CATALOG 구성', () => {
   });
 
   it('이름은 중복되지 않는다', () => {
-    expect(new Set(names(EMOTION_CATALOG)).size).toBe(27);
+    expect(new Set(names(EMOTION_CATALOG)).size).toBe(34);
   });
 });
 
-describe('emotionsForLevel — 단계별 누적 개수(9·12·14·16·18·21·24·27)', () => {
-  const expected = { 1: 9, 2: 12, 3: 14, 4: 16, 5: 18, 6: 21, 7: 24, 8: 27 };
+describe('가족 재설계 불변식', () => {
+  const byName = Object.fromEntries(EMOTION_CATALOG.map((e) => [e.name, e]));
+  const FAMS = ['joy', 'calm', 'sad', 'anger', 'worry', 'neutral'];
+
+  it('모든 항목에 유효한 family 존재', () => {
+    for (const e of EMOTION_CATALOG) expect(FAMS).toContain(e.family);
+  });
+
+  it('핵심 12개 name/category/coreOf(null) 보존', () => {
+    const core = {
+      '행복해':'positive','편안해':'positive','기대돼':'positive','지루해':'neutral',
+      '궁금해':'neutral','피곤해':'neutral','슬퍼':'negative','화가 나':'negative',
+      '걱정돼':'negative','뿌듯해':'positive','고민돼':'neutral','외로워':'negative',
+    };
+    for (const [n, c] of Object.entries(core)) {
+      expect(byName[n], `${n} 누락`).toBeTruthy();
+      expect(byName[n].category).toBe(c);
+      expect(byName[n].coreOf == null).toBe(true);
+    }
+  });
+
+  it('단계별 누적 개수 = 10/13/17/21/24/28/31/34', () => {
+    expect([1,2,3,4,5,6,7,8].map((L) => emotionsForLevel(L).length))
+      .toEqual([10,13,17,21,24,28,31,34]);
+  });
+
+  it('모든 단계에 6가족이 1개 이상 존재', () => {
+    for (let L = 1; L <= MAX_LEVEL; L++) {
+      const fams = new Set(emotionsForLevel(L).map((e) => e.family));
+      for (const f of FAMS) expect(fams.has(f), `단계 ${L}에 ${f} 없음`).toBe(true);
+    }
+  });
+
+  it('신규 7개 추가됨', () => {
+    for (const n of ['만족해','포근해','평화로워','든든해','홀가분해','무서워','당황스러워']) {
+      expect(byName[n], `${n} 없음`).toBeTruthy();
+    }
+  });
+});
+
+describe('emotionsForLevel — 단계별 누적 개수(10·13·17·21·24·28·31·34)', () => {
+  const expected = { 1: 10, 2: 13, 3: 17, 4: 21, 5: 24, 6: 28, 7: 31, 8: 34 };
   for (const [lvl, count] of Object.entries(expected)) {
     it(`${lvl}단계 → ${count}개`, () => {
       expect(emotionsForLevel(Number(lvl))).toHaveLength(count);
@@ -53,10 +92,10 @@ describe('emotionsForLevel — 단계별 누적 개수(9·12·14·16·18·21·24
   }
 
   it('범위를 벗어난 입력은 1~8로 클램프', () => {
-    expect(emotionsForLevel(0)).toHaveLength(9);
-    expect(emotionsForLevel(-5)).toHaveLength(9);
-    expect(emotionsForLevel(99)).toHaveLength(27);
-    expect(emotionsForLevel(NaN)).toHaveLength(9);
+    expect(emotionsForLevel(0)).toHaveLength(10);
+    expect(emotionsForLevel(-5)).toHaveLength(10);
+    expect(emotionsForLevel(99)).toHaveLength(34);
+    expect(emotionsForLevel(NaN)).toHaveLength(10);
   });
 
   it('누적 포함 관계: 낮은 단계는 높은 단계의 부분집합', () => {
@@ -76,18 +115,19 @@ describe('nextLevelEmotions — 다음 단계에서 새로 등장하는 감정',
     expect(nextLevelEmotions(99)).toEqual([]);
   });
 
-  it('각 다음 단계 묶음은 누적 증가분과 일치(2,2,2,3,3,3개)', () => {
-    expect(nextLevelEmotions(2)).toHaveLength(2);
-    expect(nextLevelEmotions(3)).toHaveLength(2);
-    expect(nextLevelEmotions(4)).toHaveLength(2);
-    expect(nextLevelEmotions(5)).toHaveLength(3);
+  it('각 다음 단계 묶음 개수(3,4,4,3,4,3,3)', () => {
+    expect(nextLevelEmotions(1)).toHaveLength(3);
+    expect(nextLevelEmotions(2)).toHaveLength(4);
+    expect(nextLevelEmotions(3)).toHaveLength(4);
+    expect(nextLevelEmotions(4)).toHaveLength(3);
+    expect(nextLevelEmotions(5)).toHaveLength(4);
     expect(nextLevelEmotions(6)).toHaveLength(3);
     expect(nextLevelEmotions(7)).toHaveLength(3);
   });
 });
 
 describe('getDefaultLevel — 학년별 기본 단계', () => {
-  it('3·4학년 → 1단계(9개), 5·6학년 → 2단계(12개)', () => {
+  it('3·4학년 → 1단계, 5·6학년 → 2단계', () => {
     expect(getDefaultLevel(3)).toBe(1);
     expect(getDefaultLevel(4)).toBe(1);
     expect(getDefaultLevel(5)).toBe(2);
