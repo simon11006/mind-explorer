@@ -84,3 +84,16 @@
   color: #6b6b7b;
   padding: 2rem 1rem;
 }
+
+/* 확인 퀴즈 + 완료 표시 */
+.el-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.el-quiz-btn { background: #6a4ec2; color: #fff; border: none; border-radius: 999px; padding: 12px 28px; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.el-quiz-btn--ghost { background: #ede9f8; color: #6a4ec2; }
+.el-done-badge { display: inline-block; margin-top: 8px; background: #e8f5e9; color: #2e7d32; border-radius: 999px; padding: 4px 14px; font-weight: 700; font-size: 0.9rem; }
+.el-quiz-card { background: #fff; border-radius: 16px; padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); max-width: 520px; margin: 0 auto; }
+.el-quiz-q { color: #888; font-size: 0.95rem; margin: 0 0 6px; }
+.el-quiz-situation { font-size: 1.25rem; font-weight: 700; margin: 0 0 18px; }
+.el-quiz-options { display: grid; gap: 10px; }
+.el-quiz-option { background: #f5f3fb; border: 2px solid transparent; border-radius: 12px; padding: 14px; font-size: 1.05rem; cursor: pointer; }
+.el-quiz-option:hover { border-color: #6a4ec2; }
+.el-result-box { text-align: center; max-width: 520px; margin: 0 auto; font-size: 1.1rem; }

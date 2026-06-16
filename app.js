@@ -3143,8 +3143,20 @@ function openModule(module) {
                             if (typeof window.getClassEmotionLevel === 'function') {
                                 level = await window.getClassEmotionLevel(u.school, u.grade, u.class);
                             }
+                            let completedLevel = null;
+                            try {
+                                if (typeof window.getStudentEmotionLearningProgress === 'function') {
+                                    const recs = await window.getStudentEmotionLearningProgress(u.school, u.grade, u.class, u.number);
+                                    const best = window.MaumData && window.MaumData.bestCompletedLevel
+                                        ? window.MaumData.bestCompletedLevel(recs) : null;
+                                    completedLevel = best ? best.level : null;
+                                }
+                            } catch (e) { console.warn('감정 학습 완료 단계 조회 실패:', e); }
                             if (typeof window.mountEmotionLearning === 'function') {
-                                window.mountEmotionLearning('emotion-learning-mount', { grade: u.grade, level: level });
+                                window.mountEmotionLearning('emotion-learning-mount', {
+                                    grade: u.grade, level: level, completedLevel: completedLevel,
+                                    student: { school: u.school, grade: u.grade, class: u.class, number: u.number, name: u.name },
+                                });
                             } else {
                                 console.error('mountEmotionLearning를 찾을 수 없습니다(데이터 계층 미로딩)');
                             }

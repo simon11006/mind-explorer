@@ -7,7 +7,15 @@ import {
 } from './emotion-catalog.js';
 import { getEmotionContent } from './emotion-content.js';
 
-const identity = (arr) => arr.slice();
+// 기본 셔플: Fisher–Yates(원본 불변). 테스트는 결정적 셔플을 주입한다.
+function randomShuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 // 학습 대상 감정(정답 후보): 새 감정 + 그 coreOf 앵커. 복습 모드면 전체.
 function askableEmotions(level) {
@@ -36,7 +44,7 @@ function situationPool(emotions) {
 }
 
 // count개 문항 생성. 각 문항: 상황 + 정답(감정) + 보기 4개(정답 + 같은 단계 오답 3).
-export function buildEmotionQuiz({ level, count = 5, shuffle = identity }) {
+export function buildEmotionQuiz({ level, count = 5, shuffle = randomShuffle }) {
   const targets = askableEmotions(level);
   const pool = shuffle(situationPool(targets));
   const learnedNames = emotionsForLevel(level).map((e) => e.name);

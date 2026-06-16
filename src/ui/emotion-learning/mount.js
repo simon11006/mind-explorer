@@ -6,6 +6,9 @@ import { EmotionLearning } from './EmotionLearning.jsx';
 
 // 컨테이너별 root 재사용(중복 createRoot 경고 방지).
 const roots = new WeakMap();
+// 마운트마다 증가하는 key — 같은 컨테이너에 다시 렌더해도 React가 새 인스턴스로 보고
+// 내부 상태(둘러보기/퀴즈/결과 뷰)를 초기화한다. (정적 #emotion-learning-mount 재사용 대비)
+let mountSeq = 0;
 
 export function mountEmotionLearning(container, opts = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
@@ -18,6 +21,6 @@ export function mountEmotionLearning(container, opts = {}) {
     root = createRoot(el);
     roots.set(el, root);
   }
-  root.render(React.createElement(EmotionLearning, opts));
+  root.render(React.createElement(EmotionLearning, { key: ++mountSeq, ...opts }));
   return root;
 }
