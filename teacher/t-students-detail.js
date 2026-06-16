@@ -946,16 +946,8 @@ function renderEmotionCalendarInDetail(emotions, containerId) {
         // 감정 카테고리에 따른 배경색 결정
         let emotionCategory = '';
         if (emotion) {
-            const positiveEmotions = ['행복해', '편안해', '기대돼'];
-            const negativeEmotions = ['슬퍼', '화가 나', '걱정돼'];
-            
-            if (positiveEmotions.includes(emotion.emotion)) {
-                emotionCategory = 'positive';
-            } else if (negativeEmotions.includes(emotion.emotion)) {
-                emotionCategory = 'negative';
-            } else {
-                emotionCategory = 'neutral';
-            }
+            // 카탈로그 단일 출처에 위임
+            emotionCategory = getEmotionCategory(emotion.emotion);
         }
 
         html += `
@@ -1617,23 +1609,19 @@ function renderEmotionFlowChart(emotions, containerId) {
         return;
     }
 
-    // 긍정/부정 감정 분류 - 새로운 감정 포함
-    const positiveEmotions = ['행복해', '기대돼', '편안해', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
-
     // 데이터 변환 (날짜 표시 개선)
     const formattedDates = recentEmotions.map(e => {
         const date = new Date(e.date);
         return `${date.getMonth() + 1}/${date.getDate()}`;
     });
 
-    // 감정 점수 계산 (학생 대시보드와 동일)
+    // 감정 점수 계산 (학생 대시보드와 동일) — 카탈로그 단일 출처에 위임
     const emotionScores = recentEmotions.map(e => {
         const score = parseInt(e.intensity) || 3;
-        if (positiveEmotions.includes(e.emotion)) {
+        const cat = getEmotionCategory(e.emotion);
+        if (cat === 'positive') {
             return score;
-        } else if (negativeEmotions.includes(e.emotion)) {
+        } else if (cat === 'negative') {
             return -score;
         } else {
             // 중립 감정은 정확히 0으로 처리
@@ -1737,10 +1725,11 @@ function renderEmotionFlowChart(emotions, containerId) {
                             const index = context.dataIndex;
                             const emotion = recentEmotions[index].emotion;
                             const intensity = Math.abs(context.raw);
-                            const category = positiveEmotions.includes(emotion) ? '긍정적' : 
-                                             negativeEmotions.includes(emotion) ? '부정적' : '중립적';
+                            const emotionCat = getEmotionCategory(emotion);
+                            const category = emotionCat === 'positive' ? '긍정적' :
+                                             emotionCat === 'negative' ? '부정적' : '중립적';
                             return [
-                                `${emotionIcons[index]} ${emotion} (${category} 감정)`, 
+                                `${emotionIcons[index]} ${emotion} (${category} 감정)`,
                                 `강도: ${Math.abs(intensity)}`
                             ];
                         }
@@ -2535,16 +2524,14 @@ function analyzeStudentEmotions(emotions) {
 
     // 감정별 카운트 - 최신 감정 목록 적용
     const emotionCounts = {};
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
 
     let positiveCount = 0;
     let totalIntensity = 0;
 
     recentEmotions.forEach(emotion => {
         emotionCounts[emotion.emotion] = (emotionCounts[emotion.emotion] || 0) + 1;
-        if (positiveEmotions.includes(emotion.emotion)) {
+        // 카탈로그 단일 출처에 위임
+        if (getEmotionCategory(emotion.emotion) === 'positive') {
             positiveCount++;
         }
         totalIntensity += emotion.intensity || 3;
@@ -2639,24 +2626,17 @@ function calculateEmotionVariance(emotions) {
         return 0;
     }
 
-    // 최신 감정 목록으로 업데이트
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
-
+    // 카탈로그 단일 출처에 위임
     const emotionScores = emotions.map(e => {
         const intensity = parseInt(e.intensity) || 3;
-        
-        if (positiveEmotions.includes(e.emotion)) {
+        const cat = getEmotionCategory(e.emotion);
+        if (cat === 'positive') {
             return intensity; // 긍정 감정: 1-5
-        } else if (negativeEmotions.includes(e.emotion)) {
+        } else if (cat === 'negative') {
             return -intensity; // 부정 감정: -1 ~ -5
-        } else if (neutralEmotions.includes(e.emotion)) {
+        } else {
             // 중립 감정: 강도에 따라 -1 ~ 1 범위로 조정
             return (intensity - 3) * 0.5; // 강도 1,2 -> 음수, 3 -> 0, 4,5 -> 양수
-        } else {
-            // 기타 감정은 중립으로 처리
-            return 0;
         }
     });
 
@@ -2697,14 +2677,11 @@ function analyzeEmotionAlerts(emotions) {
         };
     }
 
-    // 최신 감정 목록으로 업데이트
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
-    
+    // 카탈로그 단일 출처에 위임
+
     // 위험 신호 계산 (교사용 대시보드 기준: 부정감정 + 강도5)
-    const riskSignals = monthlyEmotions.filter(e => 
-        negativeEmotions.includes(e.emotion) && (e.intensity || 3) === 5
+    const riskSignals = monthlyEmotions.filter(e =>
+        getEmotionCategory(e.emotion) === 'negative' && (e.intensity || 3) === 5
     );
     const riskCount = riskSignals.length;
     
@@ -2712,9 +2689,9 @@ function analyzeEmotionAlerts(emotions) {
     const consecutiveNegative = checkConsecutiveNegativeEmotions(monthlyEmotions.sort((a, b) => new Date(a.date) - new Date(b.date)));
 
     // 긍정/부정/중립 감정 수 계산
-    const positiveCount = monthlyEmotions.filter(e => positiveEmotions.includes(e.emotion)).length;
-    const negativeCount = monthlyEmotions.filter(e => negativeEmotions.includes(e.emotion)).length;
-    const neutralCount = monthlyEmotions.filter(e => neutralEmotions.includes(e.emotion)).length;
+    const positiveCount = monthlyEmotions.filter(e => getEmotionCategory(e.emotion) === 'positive').length;
+    const negativeCount = monthlyEmotions.filter(e => getEmotionCategory(e.emotion) === 'negative').length;
+    const neutralCount = monthlyEmotions.filter(e => getEmotionCategory(e.emotion) === 'neutral').length;
 
     // 참여율 계산 (30일 기준)
     const today = new Date();
@@ -2776,12 +2753,11 @@ function analyzeEmotionAlerts(emotions) {
  * 연속 부정감정 확인 - 업데이트된 버전
  */
 function checkConsecutiveNegativeEmotions(emotions) {
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
     let maxConsecutive = 0;
     let currentConsecutive = 0;
 
     emotions.forEach(emotion => {
-        if (negativeEmotions.includes(emotion.emotion)) {
+        if (getEmotionCategory(emotion.emotion) === 'negative') {
             currentConsecutive++;
             maxConsecutive = Math.max(maxConsecutive, currentConsecutive);
         } else {
@@ -2807,11 +2783,9 @@ function analyzeGrowthPoints(emotions) {
     const studentProfile = createStudentProfileForClassification(emotions, monthlyEmotions);
     const classification = classifyStudentForGrowthPoints(studentProfile);
     
-    // 추가 통계 정보
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const riskCount = monthlyEmotions.filter(e => 
-        negativeEmotions.includes(e.emotion) && (e.intensity || 3) === 5
+    // 추가 통계 정보 (카탈로그 단일 출처에 위임)
+    const riskCount = monthlyEmotions.filter(e =>
+        getEmotionCategory(e.emotion) === 'negative' && (e.intensity || 3) === 5
     ).length;
     
     // 분류별 결과 반환 (감정 분석 탭과 동일)
@@ -2851,10 +2825,7 @@ function analyzeGrowthPoints(emotions) {
  * 학생 분류를 위한 프로파일 생성 (감정 분석 탭과 동일한 로직)
  */
 function createStudentProfileForClassification(allEmotions, recentEmotions) {
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
-    
+    // 카탈로그 단일 출처에 위임
     const today = new Date();
     const thirtyDaysAgo = new Date(today);
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
@@ -2862,11 +2833,11 @@ function createStudentProfileForClassification(allEmotions, recentEmotions) {
     // 통계 계산
     const statistics = {
         totalRecords: allEmotions.length,
-        recentPositiveCount: recentEmotions.filter(e => positiveEmotions.includes(e.emotion)).length,
-        recentNegativeCount: recentEmotions.filter(e => negativeEmotions.includes(e.emotion)).length,
-        recentNeutralCount: recentEmotions.filter(e => neutralEmotions.includes(e.emotion)).length,
-        riskCount: recentEmotions.filter(e => 
-            negativeEmotions.includes(e.emotion) && (e.intensity || 3) === 5
+        recentPositiveCount: recentEmotions.filter(e => getEmotionCategory(e.emotion) === 'positive').length,
+        recentNegativeCount: recentEmotions.filter(e => getEmotionCategory(e.emotion) === 'negative').length,
+        recentNeutralCount: recentEmotions.filter(e => getEmotionCategory(e.emotion) === 'neutral').length,
+        riskCount: recentEmotions.filter(e =>
+            getEmotionCategory(e.emotion) === 'negative' && (e.intensity || 3) === 5
         ).length,
         participationRate: 0
     };
@@ -2890,8 +2861,8 @@ function createStudentProfileForClassification(allEmotions, recentEmotions) {
         const earlier = recentEmotions.slice(0, halfPoint);
         const later = recentEmotions.slice(halfPoint);
 
-        const earlierNegative = earlier.filter(r => negativeEmotions.includes(r.emotion)).length;
-        const laterNegative = later.filter(r => negativeEmotions.includes(r.emotion)).length;
+        const earlierNegative = earlier.filter(r => getEmotionCategory(r.emotion) === 'negative').length;
+        const laterNegative = later.filter(r => getEmotionCategory(r.emotion) === 'negative').length;
 
         const earlierNegativeRate = earlier.length > 0 ? earlierNegative / earlier.length : 0;
         const laterNegativeRate = later.length > 0 ? laterNegative / later.length : 0;
@@ -2907,8 +2878,9 @@ function createStudentProfileForClassification(allEmotions, recentEmotions) {
     if (recentEmotions.length >= 5) {
         const intensities = recentEmotions.map(r => parseInt(r.intensity) || 3);
         const emotionScores = recentEmotions.map(r => {
-            if (positiveEmotions.includes(r.emotion)) return 1;
-            if (negativeEmotions.includes(r.emotion)) return -1;
+            const cat = getEmotionCategory(r.emotion);
+            if (cat === 'positive') return 1;
+            if (cat === 'negative') return -1;
             return 0; // 중립
         });
 
@@ -3025,7 +2997,7 @@ function updateEmotionSummaryDashboard(emotions) {
 
     // 이번 달 감정 분석 - 최신 감정 목록 적용
     const monthlyEmotions = getMonthlyEmotions(emotions);
-    const monthlyPositive = monthlyEmotions.filter(e => ['행복해', '편안해', '기대돼', '뿌듯해'].includes(e.emotion)).length;
+    const monthlyPositive = monthlyEmotions.filter(e => getEmotionCategory(e.emotion) === 'positive').length;
     const monthlyTotal = monthlyEmotions.length;
     const monthlyPercentage = monthlyTotal > 0 ? Math.round((monthlyPositive / monthlyTotal) * 100) : 0;
 
@@ -3046,7 +3018,7 @@ function updateEmotionSummaryDashboard(emotions) {
 
     // 트렌드 계산 - 최신 감정 목록 적용
     const prevMonthEmotions = getPreviousMonthEmotions(emotions);
-    const prevPositive = prevMonthEmotions.filter(e => ['행복해', '편안해', '기대돼', '뿌듯해'].includes(e.emotion)).length;
+    const prevPositive = prevMonthEmotions.filter(e => getEmotionCategory(e.emotion) === 'positive').length;
     const prevTotal = prevMonthEmotions.length;
     const prevPercentage = prevTotal > 0 ? Math.round((prevPositive / prevTotal) * 100) : 0;
     const trendDiff = monthlyPercentage - prevPercentage;
