@@ -1297,11 +1297,8 @@ async function createEmotionButtons() {
     // 로딩 상태 제거하고 실제 버튼 생성 시작
     emotionButtonsContainer.innerHTML = '';
 
-    // 열 수/카드 크기는 기존 CSS(.emotion-grid.grade-34=3열 / .grade-56=4열)를 따른다.
-    // 감정 개수가 늘어도(최대 27개) 같은 열 수에서 줄바꿈으로 수용. 정렬로 위치는 안정적.
-    emotionButtonsContainer.className = `emotion-grid grade-${studentGrade >= 5 ? '56' : '34'}`;
-
-    gradeEmotions.forEach(emotion => {
+    // 감정 버튼 1개 생성(공용). zones/flat 두 경로가 같은 버튼을 만든다 — 선택 동작/마크업 불변.
+    const makeEmotionButton = (emotion) => {
         const button = document.createElement('button');
         button.className = 'emotion-button';
         button.dataset.emotion = emotion.name;
@@ -1320,9 +1317,31 @@ async function createEmotionButtons() {
                 ${getEmotionDescription(emotion.name)}
             </div>
         `;
+        return button;
+    };
 
-        emotionButtonsContainer.appendChild(button);
-    });
+    // 정상 경로: 분류 구역(좋은/그저그런/힘든) + 개수 대응 반응형. 데이터계층 미로딩이거나
+    // category 누락 시 기존 flat + grade 클래스로 폴백(저위험·동작 보존).
+    const canUseZones = !!(_md && typeof _md.groupEmotionsByZone === 'function'
+        && typeof _md.emotionGridDensityTier === 'function'
+        && gradeEmotions.every(e => e && e.category));
+
+    if (canUseZones) {
+        const tier = _md.emotionGridDensityTier(gradeEmotions.length);
+        emotionButtonsContainer.className = `emotion-grid emotion-zones zone-tier-${tier}`;
+        _md.groupEmotionsByZone(gradeEmotions).forEach(zone => {
+            const label = document.createElement('div');
+            label.className = 'emotion-zone-label';
+            label.dataset.zone = zone.zone;
+            label.textContent = zone.label;
+            emotionButtonsContainer.appendChild(label);
+            zone.emotions.forEach(emotion => emotionButtonsContainer.appendChild(makeEmotionButton(emotion)));
+        });
+    } else {
+        // 폴백: 기존 고정 열 그리드(.grade-34=3열 / .grade-56=4열).
+        emotionButtonsContainer.className = `emotion-grid grade-${studentGrade >= 5 ? '56' : '34'}`;
+        gradeEmotions.forEach(emotion => emotionButtonsContainer.appendChild(makeEmotionButton(emotion)));
+    }
 
         console.log(`${studentGrade}학년용 감정 버튼 생성 완료:`, gradeEmotions.length + '개');
         

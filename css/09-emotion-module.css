@@ -444,6 +444,44 @@
     grid-template-rows: repeat(3, 1fr);
 }
 
+/* ── 감정 나침반: 분류 구역(좋은/그저그런/힘든) + 감정 개수 대응 반응형 ──────────
+   고정 열(.grade-34/56) 대신 .emotion-zones 사용 → 폭에 따라 열 수 자동(auto-fit),
+   개수가 많아지면 밀도 티어(zone-tier-*)로 카드 축소·설명 숨김 → 태블릿 한 화면에 수용.
+   기존 .grade-* / .emotion-button !important 규칙(13-responsive.css)을 특이도로 이긴다. */
+#emotion-buttons.emotion-zones {
+    grid-template-columns: repeat(auto-fit, minmax(var(--zone-card-min, 130px), 1fr)) !important;
+    grid-auto-rows: auto !important;
+    align-content: start;
+}
+.emotion-zone-label {
+    grid-column: 1 / -1;
+    font-weight: 800;
+    font-size: 1rem;
+    color: #4a3fb0;
+    margin: 10px 2px 0;
+    text-align: left;
+}
+#emotion-buttons.emotion-zones.zone-tier-normal { --zone-card-min: 130px; }
+#emotion-buttons.emotion-zones.zone-tier-dense  { --zone-card-min: 108px; }
+#emotion-buttons.emotion-zones.zone-tier-ultra  { --zone-card-min: 92px; }
+/* 빽빽할 땐 설명문 숨기고 카드 축소 → 한 화면에 모두 */
+#emotion-buttons.emotion-zones.zone-tier-dense .emotion-desc,
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-desc { display: none !important; }
+#emotion-buttons.emotion-zones.zone-tier-dense .emotion-button,
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button {
+    min-height: 78px !important;
+    padding: 10px !important;
+}
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button { min-height: 64px !important; padding: 8px !important; }
+#emotion-buttons.emotion-zones.zone-tier-dense .emotion-button .emotion-icon,
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-icon {
+    font-size: 2rem !important;
+    margin-bottom: 2px !important;
+}
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-icon { font-size: 1.6rem !important; }
+#emotion-buttons.emotion-zones.zone-tier-dense .emotion-button .emotion-name,
+#emotion-buttons.emotion-zones.zone-tier-ultra .emotion-button .emotion-name { font-size: 0.95rem !important; }
+
 /* 감정 버튼 스타일 */
 .emotion-button {
    position: relative;

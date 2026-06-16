@@ -30,6 +30,7 @@ import {
 import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
 import { classSettingsDocId, resolveEmotionLevel } from './class-settings.js';
 import { getEmotionContent } from './emotion-content.js';
+import { groupEmotionsByZone, emotionGridDensityTier } from './emotion-grid.js';
 import { buildEmotionQuiz, scoreQuiz, isQuizPassed } from './emotion-quiz.js';
 import {
   progressDocId,
@@ -64,6 +65,9 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   resolveEmotionLevel,
   // 감정 학습 콘텐츠(뜻/예시) 조회
   getEmotionContent,
+  // 감정 나침반 그리드 배치(구역화 + 밀도 티어)
+  groupEmotionsByZone,
+  emotionGridDensityTier,
   // 감정 학습 확인 퀴즈 + 완료 기록(순수)
   buildEmotionQuiz,
   scoreQuiz,
