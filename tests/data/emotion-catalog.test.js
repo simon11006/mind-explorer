@@ -5,6 +5,8 @@ import {
   emotionsForLevel,
   nextLevelEmotions,
   getDefaultLevel,
+  emotionCategoryOf,
+  emotionNamesByCategory,
 } from '../../src/data/emotion-catalog.js';
 
 const names = (arr) => arr.map((e) => e.name);
@@ -139,5 +141,20 @@ describe('getDefaultLevel — 학년별 기본 단계', () => {
   it('알 수 없는 학년 → 1단계(보수적)', () => {
     expect(getDefaultLevel(99)).toBe(1);
     expect(getDefaultLevel(undefined)).toBe(1);
+  });
+});
+
+describe('emotionCategoryOf / emotionNamesByCategory', () => {
+  it('카탈로그 category 반환, 미지정은 neutral', () => {
+    expect(emotionCategoryOf('짜증나')).toBe('negative'); // 확장 감정도 정확
+    expect(emotionCategoryOf('신나')).toBe('positive');
+    expect(emotionCategoryOf('무서워')).toBe('negative'); // 신규
+    expect(emotionCategoryOf('만족해')).toBe('positive'); // 신규
+    expect(emotionCategoryOf('없는감정')).toBe('neutral');
+  });
+  it('카테고리별 이름 목록', () => {
+    expect(emotionNamesByCategory('positive')).toContain('신나');
+    expect(emotionNamesByCategory('negative')).toContain('짜증나');
+    expect(emotionNamesByCategory('neutral')).toContain('지루해');
   });
 });

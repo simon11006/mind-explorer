@@ -80,3 +80,16 @@ export function getDefaultLevel(grade) {
   if (g === 5 || g === 6) return 2;
   return 1;
 }
+
+const _catByName = new Map(EMOTION_CATALOG.map((e) => [e.name, e.category]));
+
+// 감정 이름 → 'positive'|'negative'|'neutral'. 카탈로그에 없으면 neutral.
+// 긍정/부정/중립 분류의 단일 출처(확장·신규 감정도 정확히 분류).
+export function emotionCategoryOf(name) {
+  return _catByName.get(name) || 'neutral';
+}
+
+// 특정 category에 속한 감정 이름 배열.
+export function emotionNamesByCategory(category) {
+  return EMOTION_CATALOG.filter((e) => e.category === category).map((e) => e.name);
+}

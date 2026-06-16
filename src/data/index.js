@@ -26,6 +26,8 @@ import {
   emotionsForLevel,
   nextLevelEmotions,
   getDefaultLevel,
+  emotionCategoryOf,
+  emotionNamesByCategory,
 } from './emotion-catalog.js';
 import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
 import { classSettingsDocId, resolveEmotionLevel } from './class-settings.js';
@@ -60,6 +62,9 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   emotionsForLevel,
   nextLevelEmotions,
   getEmotionDefaultLevel: getDefaultLevel,
+  // 긍정/부정/중립 분류 단일 출처(카탈로그 기반)
+  emotionCategoryOf,
+  emotionNamesByCategory,
   // 학급 설정(감정 단계) 순수 헬퍼
   classSettingsDocId,
   resolveEmotionLevel,
