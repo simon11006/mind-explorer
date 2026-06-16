@@ -769,13 +769,10 @@ async function getStudentWeeklyEmotions(student) {
 function analyzeStudentEmotionPattern(emotions) {
     console.log('=== 학생 상태 감정 패턴 분석 시작 ===');
 
-    // 부정적 감정 목록 - 새로운 감정 포함
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-
-    // 부정적 감정만 필터링
+    // 부정적 감정만 필터링 (카탈로그 단일 출처에 위임)
     const negativeEmotionRecords = emotions.filter(emotion => {
         const cleanEmotion = emotion.emotion ? emotion.emotion.trim() : '';
-        const isNegative = negativeEmotions.includes(cleanEmotion);
+        const isNegative = getEmotionCategory(cleanEmotion) === 'negative';
         console.log(`감정 "${cleanEmotion}" -> 부정적? ${isNegative}`);
         return isNegative;
     });
@@ -817,10 +814,9 @@ function analyzeStudentEmotionPattern(emotions) {
             console.log(`${date}: 강도 5 감정 발견`);
         }
 
-        // 위험신호 체크 (부정감정 + 강도 5)
-        const negativeEmotions = ['슬퍼', '화가 나', '짜증나', '걱정돼'];
-        const hasRiskSignal = dayEmotions.some(emotion => 
-            negativeEmotions.includes(emotion.emotion) && emotion.intensity === 5);
+        // 위험신호 체크 (부정감정 + 강도 5) — 카탈로그 단일 출처에 위임
+        const hasRiskSignal = dayEmotions.some(emotion =>
+            getEmotionCategory(emotion.emotion) === 'negative' && emotion.intensity === 5);
         if (hasRiskSignal) {
             intensity4PlusDays++;
             console.log(`${date}: 위험신호 감정 발견`);

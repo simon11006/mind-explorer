@@ -642,10 +642,9 @@ async function calculateTodayStats(students, todayEmotions) {
         emotionGroups[emotion.emotion].push(emotion);
     });
 
-    // 관심 필요 학생 (부정적 감정 + 높은 강도)
-    const negativeEmotions = ['슬퍼', '화가 나', '짜증나', '걱정돼'];
-    let attentionNeeded = todayEmotions.filter(e => 
-                        negativeEmotions.includes(e.emotion) && e.intensity === 5
+    // 관심 필요 학생 (부정적 감정 + 높은 강도) — 카탈로그 단일 출처에 위임
+    let attentionNeeded = todayEmotions.filter(e =>
+                        getEmotionCategory(e.emotion) === 'negative' && e.intensity === 5
     ).length;
 
     // AI 돌봄이 긴급 상황 학생도 관심 필요 학생에 포함
@@ -657,8 +656,8 @@ async function calculateTodayStats(students, todayEmotions) {
             const aiSessions = await getTodayAIChatSessions(teacherInfo.school, teacherInfo.grade, teacherInfo.class, todayStr);
             
             // 긴급 상황 감지된 AI 세션 중 감정 기록으로 이미 카운트되지 않은 학생 추가
-            const emotionStudentNumbers = new Set(todayEmotions.filter(e => 
-                negativeEmotions.includes(e.emotion) && e.intensity === 5
+            const emotionStudentNumbers = new Set(todayEmotions.filter(e =>
+                getEmotionCategory(e.emotion) === 'negative' && e.intensity === 5
             ).map(e => e.studentNumber));
             
             const aiEmergencyStudents = aiSessions.filter(session => {
@@ -690,11 +689,10 @@ async function calculateTodayStats(students, todayEmotions) {
  */
 async function generateAlerts(students, todayEmotions, counselingRequests, worryPosts) {
     const alerts = [];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워']; // emotion-module.js와 일치
 
-    // 고강도 부정 감정 알림만 포함
+    // 고강도 부정 감정 알림만 포함 (카탈로그 단일 출처에 위임)
     todayEmotions.forEach(emotion => {
-        if (negativeEmotions.includes(emotion.emotion) && (emotion.intensity === 5 || parseInt(emotion.intensity) === 5)) {
+        if (getEmotionCategory(emotion.emotion) === 'negative' && (emotion.intensity === 5 || parseInt(emotion.intensity) === 5)) {
             alerts.push({
                 type: 'emotion',
                 level: 'high',
@@ -990,14 +988,11 @@ function drawWeekEmotionTrend(weekEmotions) {
         return `${month}/${dayNum}(${weekday})`;
     });
 
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const neutralEmotions = ['지루해', '궁금해', '피곤해', '고민돼'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-
     const emotionData = weekEmotions.map(day => {
-        const positive = day.emotions.filter(e => positiveEmotions.includes(e.emotion)).length;
-        const neutral = day.emotions.filter(e => neutralEmotions.includes(e.emotion)).length;
-        const negative = day.emotions.filter(e => negativeEmotions.includes(e.emotion)).length;
+        // 카탈로그 단일 출처에 위임
+        const positive = day.emotions.filter(e => getEmotionCategory(e.emotion) === 'positive').length;
+        const neutral = day.emotions.filter(e => getEmotionCategory(e.emotion) === 'neutral').length;
+        const negative = day.emotions.filter(e => getEmotionCategory(e.emotion) === 'negative').length;
         const total = positive + neutral + negative;
 
         const positivePercent = total > 0 ? Math.round((positive / total) * 100) : 0;
@@ -2058,17 +2053,16 @@ function getDominantEmotion(emotionGroups) {
  * 감정 요약 생성
  */
 function getEmotionSummary(emotionGroups) {
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    
     let positiveCount = 0;
     let negativeCount = 0;
     let neutralCount = 0;
-    
+
     for (const [emotion, data] of Object.entries(emotionGroups)) {
-        if (positiveEmotions.includes(emotion)) {
+        // 카탈로그 단일 출처에 위임
+        const cat = getEmotionCategory(emotion);
+        if (cat === 'positive') {
             positiveCount += data.count;
-        } else if (negativeEmotions.includes(emotion)) {
+        } else if (cat === 'negative') {
             negativeCount += data.count;
         } else {
             neutralCount += data.count;
