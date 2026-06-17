@@ -822,7 +822,10 @@ function gtDrawRiskDistChart(months) {
     const isPercent = mode === 'percent';
     const mkData = (key) => isPercent ? toPercent(key) : raw[key];
     const yLabel = isPercent ? '%' : '학생 수';
-    const yMax = isPercent ? 100 : undefined;
+
+    const allValues = ['excellent','good','normal','attention','danger'].flatMap(k => mkData(k));
+    const dataMax = allValues.length ? Math.max(...allValues) : 0;
+    const yMax = isPercent ? Math.min(100, Math.ceil(dataMax + 5)) : Math.ceil(dataMax + 1);
 
     const datasets = [
         { label: '매우 건강함', data: mkData('excellent'), borderColor: '#00BCD4', backgroundColor: 'rgba(0,188,212,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
