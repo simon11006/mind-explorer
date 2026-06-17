@@ -806,15 +806,15 @@ function gtDrawRiskDistChart(months) {
     const monthlyRisk = gtCalcMonthlyRiskDistribution(months);
 
     const chart = new Chart(ctx, {
-        type: 'bar',
+        type: 'line',
         data: {
             labels: months.map(gtFormatMonth),
             datasets: [
-                { label: '매우 건강함', data: monthlyRisk.excellent, backgroundColor: '#00BCD4', stack: 'risk' },
-                { label: '건강함', data: monthlyRisk.good, backgroundColor: '#8BC34A', stack: 'risk' },
-                { label: '성장중', data: monthlyRisk.normal, backgroundColor: '#F9A825', stack: 'risk' },
-                { label: '관심 필요', data: monthlyRisk.attention, backgroundColor: '#F57C00', stack: 'risk' },
-                { label: '집중 지원', data: monthlyRisk.danger, backgroundColor: '#F44336', stack: 'risk' }
+                { label: '매우 건강함', data: monthlyRisk.excellent, borderColor: '#00BCD4', backgroundColor: 'rgba(0,188,212,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
+                { label: '건강함', data: monthlyRisk.good, borderColor: '#8BC34A', backgroundColor: 'rgba(139,195,74,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
+                { label: '성장중', data: monthlyRisk.normal, borderColor: '#F9A825', backgroundColor: 'rgba(249,168,37,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
+                { label: '관심 필요', data: monthlyRisk.attention, borderColor: '#F57C00', backgroundColor: 'rgba(245,124,0,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
+                { label: '집중 지원', data: monthlyRisk.danger, borderColor: '#F44336', backgroundColor: 'rgba(244,67,54,0.1)', fill: false, tension: 0.3, pointRadius: 4 }
             ]
         },
         options: {
@@ -825,8 +825,7 @@ function gtDrawRiskDistChart(months) {
                 tooltip: { mode: 'index', intersect: false }
             },
             scales: {
-                x: { stacked: true },
-                y: { stacked: true, title: { display: true, text: '학생 수' } }
+                y: { beginAtZero: true, title: { display: true, text: '학생 수' }, ticks: { stepSize: 1 } }
             }
         }
     });
