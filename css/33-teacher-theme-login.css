@@ -104,7 +104,7 @@
     -webkit-text-fill-color: transparent !important;
     color: transparent !important;
     text-shadow: none !important;
-    font-size: 1.3rem !important;
+    font-size: 1.6rem !important;
     font-weight: 800 !important;
     letter-spacing: -0.2px !important;
     margin: 0 !important;
@@ -301,7 +301,7 @@
 }
 
 #teacher-dashboard > .teacher-header .brand-favicon {
-    font-size: 1.4rem !important;
+    font-size: 1.75rem !important;
     -webkit-text-fill-color: initial !important;
     color: initial !important;
 }
@@ -309,7 +309,7 @@
 #teacher-dashboard > .teacher-header .dashboard-mode-label {
     color: var(--t-ink-soft) !important;
     font-weight: 500 !important;
-    font-size: 0.78rem !important;
+    font-size: 0.95rem !important;
     opacity: 0.65 !important;
     letter-spacing: 0.3px !important;
     padding-left: 2px !important;
