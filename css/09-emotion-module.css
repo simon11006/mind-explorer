@@ -1931,3 +1931,60 @@
     }
 }
 }
+
+/* ──────────────────────────────────────────────────────────────
+   태블릿(601px+): 감정 선택 화면이 뷰포트를 가득 채우고 스크롤 없음
+   ────────────────────────────────────────────────────────────── */
+@media (min-width: 601px) {
+    /* 감정 모듈 전체를 flex 열로 전환 — display:block!important 덮어쓰기 (ID>class) */
+    #emotion-module:not(.hidden) {
+        display: flex !important;
+        flex-direction: column !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 감정 선택 화면: 모듈 안 남은 공간 모두 차지 */
+    #emotion-module #emotion-selection:not(.hidden) {
+        flex: 1 1 auto !important;
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        margin-bottom: 0 !important;
+    }
+
+    /* 감정 패널 그리드: 3행×2열, 행 균등 분배 */
+    #emotion-module #emotion-selection #emotion-buttons.emotion-family-panels {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        align-items: stretch !important;
+        grid-template-rows: repeat(3, 1fr) !important;
+        overflow: hidden !important;
+        margin: 8px 0 0 !important;
+    }
+
+    /* 각 감정 패널: flex 열로 내부 공간 분배 */
+    #emotion-module .emotion-family-panel {
+        display: flex !important;
+        flex-direction: column !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+    }
+
+    /* 카드 그리드: 패널 안 남은 세로 공간 채우기 */
+    #emotion-module .emotion-family-cards {
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        align-content: center !important;
+    }
+
+    /* 돌아가기 버튼 고정 */
+    #emotion-module:not(.hidden) > .module-footer {
+        flex-shrink: 0 !important;
+        margin-top: 8px !important;
+    }
+}
