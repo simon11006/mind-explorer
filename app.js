@@ -1749,7 +1749,7 @@ function showTeacherRegister() {
                 <div style="margin-bottom: 1.5rem; border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1.25rem; background: #fafafa;">
                     <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
                         <span style="font-size: 1.3rem;">🔑</span>
-                        <h4 style="margin: 0; font-size: 1rem; color: #111827; font-weight: 700;">AI 분석 API 키 <span style="font-size: 0.8rem; font-weight: 400; color: #9ca3af;">(선택)</span></h4>
+                        <h4 style="margin: 0; font-size: 1rem; color: #111827; font-weight: 700;">AI 분석용 Gemini API 키 <span style="font-size: 0.8rem; font-weight: 400; color: #9ca3af;">(선택)</span></h4>
                     </div>
 
                     <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
