@@ -119,10 +119,15 @@ async function renderGrowthTrendTab() {
 
             <!-- 범위 설정 -->
             <div class="growth-trend-scope">
+                ${TeacherDashboard.isAdminMode ? `
                 <span class="scope-label">🏫 학교</span>
                 <select id="gt-school-select" onchange="gtOnSchoolChange(this.value)">
                     ${schools.map(s => `<option value="${s}" ${s === state.selectedSchool ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>
+                </select>` : (() => {
+                    const info = TeacherDashboard.teacherInfo || {};
+                    const classLabel = (info.grade && info.class) ? `${info.grade}학년 ${info.class}반` : info.school || '';
+                    return `<span class="scope-label">🏫 학급</span><span class="scope-class-badge">${classLabel}</span>`;
+                })()}
                 <span class="scope-label">📅 기간</span>
                 ${gtBuildMonthSelector('gt-start', state.startMonth)}
                 <span class="scope-separator">~</span>
@@ -134,12 +139,13 @@ async function renderGrowthTrendTab() {
 
             <!-- 서브 탭 -->
             <div class="growth-trend-sub-tabs">
+                ${TeacherDashboard.isAdminMode ? `
                 <button class="sub-tab-btn ${state.currentSubTab === 'school-wide' ? 'active' : ''}" onclick="gtSwitchSubTab('school-wide')">
                     <i class='bx bx-building'></i> 전체 분석
                 </button>
                 <button class="sub-tab-btn ${state.currentSubTab === 'by-grade' ? 'active' : ''}" onclick="gtSwitchSubTab('by-grade')">
                     <i class='bx bx-layer'></i> 학년별 분석
-                </button>
+                </button>` : ''}
                 <button class="sub-tab-btn ${state.currentSubTab === 'student-tracking' ? 'active' : ''}" onclick="gtSwitchSubTab('student-tracking')">
                     <i class='bx bx-user-check'></i> 학생 변화 추적
                 </button>
@@ -164,6 +170,14 @@ async function renderGrowthTrendTab() {
             </div>
         </div>
     `;
+
+    // 일반 교사는 관리자 전용 탭(school-wide/by-grade)에 접근 불가 → 기본탭으로 전환
+    if (!TeacherDashboard.isAdminMode) {
+        const adminOnlyTabs = ['school-wide', 'by-grade'];
+        if (adminOnlyTabs.includes(state.currentSubTab)) {
+            state.currentSubTab = 'student-tracking';
+        }
+    }
 
     // 데이터 로드 후 서브탭 렌더링
     await gtLoadAllData();
