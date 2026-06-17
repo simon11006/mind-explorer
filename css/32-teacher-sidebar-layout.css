@@ -1,0 +1,153 @@
+/* ============================================================
+   교사 대시보드 — 왼쪽 사이드바 탭 레이아웃
+   01-foundation.css의 .screen:not(.hidden){ display:block !important }를
+   ID 셀렉터 높은 명시도로 덮는다.
+   ============================================================ */
+
+/* 1. 그리드 레이아웃 ---------------------------------------- */
+#teacher-dashboard:not(.hidden) {
+    display: grid !important;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+        "header  header"
+        "admin   admin"
+        "sidebar content";
+    min-height: 100vh;
+    max-width: none;     /* .screen의 max-width:1200px 해제 */
+    padding: 0;          /* .screen의 padding 해제 */
+    margin: 0;
+    width: 100%;
+    background-color: #f5f7fa;
+    box-sizing: border-box;
+}
+
+#teacher-dashboard > .teacher-header  { grid-area: header; }
+#teacher-dashboard > .admin-filters   { grid-area: admin; }
+#teacher-dashboard > .teacher-tabs    { grid-area: sidebar; }
+#teacher-dashboard > .teacher-content { grid-area: content; }
+
+/* 2. 사이드바 ---------------------------------------------- */
+#teacher-dashboard > .teacher-tabs {
+    background-color: #ffffff;
+    border-right: 1px solid #e0e6ed;
+    box-shadow: 2px 0 6px rgba(0, 0, 0, 0.04);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-scrolling: touch;
+    padding: 12px 0;
+    /* 스크롤 없이 뷰포트 높이에 고정 */
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-height: 100vh;
+}
+
+#teacher-dashboard > .teacher-tabs > .teacher-tabs-container {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 2px;
+}
+
+/* 3. 탭 버튼 ----------------------------------------------- */
+#teacher-dashboard > .teacher-tabs .tab-btn {
+    width: 100% !important;
+    flex: none !important;
+    padding: 12px 18px !important;
+    justify-content: flex-start !important;
+    border-left: 3px solid transparent;
+    border-bottom: none !important;  /* 기존 하단 밑줄 제거 */
+    border-radius: 0 !important;
+    font-size: 0.88rem !important;
+    white-space: normal;
+    text-align: left;
+    gap: 10px !important;
+    color: #555;
+}
+
+#teacher-dashboard > .teacher-tabs .tab-btn i {
+    font-size: 1.15rem !important;
+    flex-shrink: 0;
+    width: 20px;
+    text-align: center;
+}
+
+#teacher-dashboard > .teacher-tabs .tab-btn span {
+    display: inline !important;  /* 모바일에서 숨긴 텍스트 복원 */
+}
+
+#teacher-dashboard > .teacher-tabs .tab-btn:hover {
+    background-color: rgba(25, 118, 210, 0.06) !important;
+    border-left-color: rgba(25, 118, 210, 0.35);
+    color: #1976d2;
+}
+
+/* 4. 활성 탭: 아래 밑줄 → 왼쪽 강조선 --------------------- */
+#teacher-dashboard > .teacher-tabs .tab-btn.active {
+    border-left-color: #1976d2 !important;
+    background-color: rgba(25, 118, 210, 0.1) !important;
+    color: #1565c0 !important;
+    font-weight: 600;
+}
+
+/* 기존 ::after 하단 인디케이터 완전 제거 */
+#teacher-dashboard > .teacher-tabs .tab-btn.active::after {
+    display: none !important;
+}
+
+/* 5. 콘텐츠 영역 ------------------------------------------- */
+#teacher-dashboard > .teacher-content {
+    padding: 24px !important;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* 6. 모바일(<= 768px): 상단 수평 탭으로 복귀 --------------- */
+@media (max-width: 768px) {
+    #teacher-dashboard:not(.hidden) {
+        grid-template-columns: 1fr !important;
+        grid-template-rows: auto auto auto 1fr !important;
+        grid-template-areas:
+            "header"
+            "admin"
+            "sidebar"
+            "content" !important;
+    }
+
+    #teacher-dashboard > .teacher-tabs {
+        position: static !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        padding: 0 10px !important;
+        border-right: none !important;
+        border-bottom: 1px solid #e0e6ed;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    #teacher-dashboard > .teacher-tabs > .teacher-tabs-container {
+        flex-direction: row !important;
+    }
+
+    #teacher-dashboard > .teacher-tabs .tab-btn {
+        flex: 0 0 auto !important;
+        width: auto !important;
+        padding: 12px 16px !important;
+        border-left: none !important;
+        border-bottom: 3px solid transparent !important;
+    }
+
+    #teacher-dashboard > .teacher-tabs .tab-btn span {
+        display: none !important;  /* 모바일에서 텍스트 다시 숨김 */
+    }
+
+    #teacher-dashboard > .teacher-tabs .tab-btn.active {
+        border-left-color: transparent !important;
+        border-bottom-color: #1976d2 !important;
+    }
+
+    #teacher-dashboard > .teacher-content {
+        padding: 16px !important;
+    }
+}
