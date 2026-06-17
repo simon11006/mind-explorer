@@ -732,7 +732,13 @@ function gtRenderSchoolWide() {
         <div class="growth-trend-grid">
             <!-- 1. 위험도 유형별 학생 수 변화 -->
             <div class="growth-trend-chart-card full-width">
-                <h4 class="chart-title">📊 위험도 유형별 학생 수 변화</h4>
+                <div class="chart-title-row">
+                    <h4 class="chart-title">📊 위험도 유형별 학생 수 변화</h4>
+                    <div class="risk-dist-toggle">
+                        <button id="gt-risk-dist-pct-btn" class="toggle-btn active" onclick="gtSetRiskDistMode('percent')">%</button>
+                        <button id="gt-risk-dist-cnt-btn" class="toggle-btn" onclick="gtSetRiskDistMode('count')">명수</button>
+                    </div>
+                </div>
                 <div class="chart-canvas-wrapper"><canvas id="gt-risk-dist-chart"></canvas></div>
             </div>
 
@@ -802,34 +808,70 @@ function gtDrawRiskDistChart(months) {
     const ctx = document.getElementById('gt-risk-dist-chart');
     if (!ctx) return;
 
-    const state = window.GrowthTrendModule.state;
-    const monthlyRisk = gtCalcMonthlyRiskDistribution(months);
+    const mode = window.GrowthTrendModule.riskDistMode || 'percent';
+    const raw = gtCalcMonthlyRiskDistribution(months);
+
+    // 퍼센트 변환: 월별 합계 대비 비율(소수점 1자리)
+    function toPercent(key) {
+        return raw[key].map((v, i) => {
+            const total = ['excellent','good','normal','attention','danger'].reduce((s, k) => s + (raw[k][i] || 0), 0);
+            return total ? Math.round(v / total * 1000) / 10 : 0;
+        });
+    }
+
+    const isPercent = mode === 'percent';
+    const mkData = (key) => isPercent ? toPercent(key) : raw[key];
+    const yLabel = isPercent ? '%' : '학생 수';
+    const yMax = isPercent ? 100 : undefined;
+
+    const datasets = [
+        { label: '매우 건강함', data: mkData('excellent'), borderColor: '#00BCD4', backgroundColor: 'rgba(0,188,212,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
+        { label: '건강함',     data: mkData('good'),      borderColor: '#8BC34A', backgroundColor: 'rgba(139,195,74,0.1)',  fill: false, tension: 0.3, pointRadius: 4 },
+        { label: '성장중',     data: mkData('normal'),    borderColor: '#F9A825', backgroundColor: 'rgba(249,168,37,0.1)',  fill: false, tension: 0.3, pointRadius: 4 },
+        { label: '관심 필요',  data: mkData('attention'), borderColor: '#F57C00', backgroundColor: 'rgba(245,124,0,0.1)',   fill: false, tension: 0.3, pointRadius: 4 },
+        { label: '집중 지원',  data: mkData('danger'),    borderColor: '#F44336', backgroundColor: 'rgba(244,67,54,0.1)',   fill: false, tension: 0.3, pointRadius: 4 },
+    ];
 
     const chart = new Chart(ctx, {
         type: 'line',
-        data: {
-            labels: months.map(gtFormatMonth),
-            datasets: [
-                { label: '매우 건강함', data: monthlyRisk.excellent, borderColor: '#00BCD4', backgroundColor: 'rgba(0,188,212,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
-                { label: '건강함', data: monthlyRisk.good, borderColor: '#8BC34A', backgroundColor: 'rgba(139,195,74,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
-                { label: '성장중', data: monthlyRisk.normal, borderColor: '#F9A825', backgroundColor: 'rgba(249,168,37,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
-                { label: '관심 필요', data: monthlyRisk.attention, borderColor: '#F57C00', backgroundColor: 'rgba(245,124,0,0.1)', fill: false, tension: 0.3, pointRadius: 4 },
-                { label: '집중 지원', data: monthlyRisk.danger, borderColor: '#F44336', backgroundColor: 'rgba(244,67,54,0.1)', fill: false, tension: 0.3, pointRadius: 4 }
-            ]
-        },
+        data: { labels: months.map(gtFormatMonth), datasets },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
                 legend: { position: 'bottom' },
-                tooltip: { mode: 'index', intersect: false }
+                tooltip: {
+                    mode: 'index',
+                    intersect: false,
+                    callbacks: { label: (c) => `${c.dataset.label}: ${c.parsed.y}${isPercent ? '%' : '명'}` }
+                }
             },
             scales: {
-                y: { beginAtZero: true, title: { display: true, text: '학생 수' }, ticks: { stepSize: 1 } }
+                y: {
+                    beginAtZero: true,
+                    max: yMax,
+                    title: { display: true, text: yLabel },
+                    ticks: { stepSize: isPercent ? 10 : 1, callback: (v) => isPercent ? v + '%' : v }
+                }
             }
         }
     });
     window.GrowthTrendModule.charts.riskDist = chart;
+    window.GrowthTrendModule._riskDistMonths = months;
+}
+
+function gtSetRiskDistMode(mode) {
+    window.GrowthTrendModule.riskDistMode = mode;
+    // 버튼 활성 표시
+    const pctBtn = document.getElementById('gt-risk-dist-pct-btn');
+    const cntBtn = document.getElementById('gt-risk-dist-cnt-btn');
+    if (pctBtn) pctBtn.classList.toggle('active', mode === 'percent');
+    if (cntBtn) cntBtn.classList.toggle('active', mode === 'count');
+    // 차트 재렌더
+    const prev = window.GrowthTrendModule.charts.riskDist;
+    if (prev) prev.destroy();
+    const months = window.GrowthTrendModule._riskDistMonths;
+    if (months) gtDrawRiskDistChart(months);
 }
 
 function gtCalcMonthlyRiskDistribution(months) {
