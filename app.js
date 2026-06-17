@@ -1746,50 +1746,26 @@ function showTeacherRegister() {
                     </p>
                 </div>
 
-                <div style="margin-bottom: 1.5rem; border: 2px solid #e3f2fd; border-radius: 0.75rem; padding: 1.25rem; background: #f8fdff;">
-                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.7rem;">
-                        <span style="font-size: 1.5rem;">🚀</span>
-                        <div>
-                            <h4 style="margin: 0; font-size: 1rem; color: #1976d2; font-weight: 600;">AI 분석 API 키</h4>
-                            <p style="margin: 0; font-size: 0.85rem; color: #666;">개인 API 키를 입력하면 AI 분석 기능을 이용할 수 있습니다</p>
-                        </div>
+                <div style="margin-bottom: 1.5rem; border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1.25rem; background: #fafafa;">
+                    <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
+                        <span style="font-size: 1.3rem;">🔑</span>
+                        <h4 style="margin: 0; font-size: 1rem; color: #111827; font-weight: 700;">AI 분석 API 키 <span style="font-size: 0.8rem; font-weight: 400; color: #9ca3af;">(선택)</span></h4>
                     </div>
-                    
-                    <div style="background: white; border-radius: 0.8rem; padding: 0.75rem; margin-bottom: 0.5rem; border-left: 4px solid #4caf50;">
-                        <h5 style="margin: 0 0 0.25rem 0; color: #2e7d32; font-size: 0.9rem; font-weight: 600;">📋 간단한 3단계 설정</h5>
-                        <ol style="margin: 0; padding-left: 1.2rem; font-size: 0.8rem; color: #555; line-height: 1.4;">
-                            <li style="margin-bottom: 0.15rem;"><strong>구글 계정으로 로그인</strong> → 아래 버튼 클릭</li>
-                            <li style="margin-bottom: 0.15rem;"><strong>"API 키 만들기" 버튼</strong> 클릭</li>
-                            <li><strong>생성된 키를 복사</strong>해서 아래에 붙여넣기</li>
-                        </ol>
-                    </div>
-                    
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem;">
-                        <button type="button" onclick="window.open('https://aistudio.google.com/apikey', '_blank')"
-                                style="padding: 0.6rem 1rem; font-size: 0.9rem; border: 1px solid #4285f4; background: #4285f4; color: white; border-radius: 0.5rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; font-weight: 500;">
-                            🔑 API 키 발급받기 (무료)
-                        </button>
-                        <span style="font-size: 0.8rem; color: #666;">← 새 창에서 열립니다</span>
-                    </div>
-                    
-                    <input type="text" id="modal-reg-teacher-api-key" placeholder="여기에 발급받은 API 키를 붙여넣으세요 (예: AIzaSyB...)"
-                        style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 0.5rem; font-family: monospace; font-size: 0.9rem;">
 
-                    <div style="display: flex; align-items: start; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem; background: #fff3e0; border-radius: 0.5rem; border-left: 4px solid #ff9800;">
-                        <span style="font-size: 1rem;">💡</span>
-                        <div style="font-size: 0.8rem; color: #e65100; line-height: 1.5;">
-                            <strong>API 키가 없으면 아래 AI 기능을 이용할 수 없습니다.</strong>
-                            <ul style="margin: 0.35rem 0 0; padding-left: 1.2rem;">
-                                <li>SCT 문장완성검사 AI 분석</li>
-                                <li>HTP 그림검사 AI 분석</li>
-                                <li>성격검사(Big Five) AI 해석</li>
-                                <li>교우관계 분석 보고서</li>
-                                <li>성장 추이 AI 총평</li>
-                                <li>학생 종합 분석 및 추천 활동</li>
-                            </ul>
-                            <div style="margin-top: 0.35rem;">입력한 키는 가입 후 교사 대시보드 설정에 자동으로 등록되며, 나중에 설정에서 추가·변경할 수 있습니다.</div>
-                        </div>
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                        <button type="button" onclick="window.open('https://aistudio.google.com/apikey', '_blank')"
+                                style="padding: 0.55rem 1rem; font-size: 0.88rem; border: 1.5px solid #4285f4; background: white; color: #4285f4; border-radius: 0.5rem; cursor: pointer; font-weight: 600; white-space: nowrap;">
+                            Google AI Studio에서 키 발급받기
+                        </button>
+                        <span style="font-size: 0.78rem; color: #9ca3af;">← 무료 · 새 창에서 열림</span>
                     </div>
+
+                    <input type="text" id="modal-reg-teacher-api-key" placeholder="AIzaSyB... 형식의 키를 붙여넣으세요"
+                        style="width: 100%; padding: 0.7rem 0.85rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-family: monospace; font-size: 0.88rem; background: white; box-sizing: border-box;">
+
+                    <p style="margin: 0.6rem 0 0; font-size: 0.78rem; color: #6b7280; line-height: 1.5;">
+                        입력한 키는 가입 후 교사 대시보드 설정에 자동으로 등록되며, 나중에 설정에서 추가·변경할 수 있습니다.
+                    </p>
                 </div>
 
                 <!-- 동의 항목 (필수) -->
