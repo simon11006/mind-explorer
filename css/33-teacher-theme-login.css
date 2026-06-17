@@ -1,0 +1,173 @@
+/* ============================================================
+   교사/관리자 대시보드 — 로그인 화면 미감 통일 테마
+   (refero.design "Clean SaaS / Minimal" + 로그인 글래스모피즘)
+
+   원칙
+   - 강조색은 틸 하나로 통일: 파랑(#1976d2)·보라(#667eea) 전면 제거
+   - 오프화이트 배경 + 은은한 라디얼 틸 그라데이션
+   - 글래스모피즘 헤더(반투명 흰색 + blur), 절제된 틸 그림자
+   - 둥근 모서리, 알약형 버튼 (로그인과 동일)
+
+   명시도: 기존 force CSS(클래스+!important)를 이기기 위해
+   #teacher-dashboard 접두 + !important 사용.
+   ============================================================ */
+
+:root {
+    --t-teal-dark:   #006a6c;
+    --t-teal:        #0D9488;
+    --t-teal-bright: #2DD4BF;
+    --t-teal-glow:   #76dfe1;
+    --t-ink:         #2e3335;
+    --t-ink-soft:    #5a6b6b;
+    --t-glass:       rgba(255, 255, 255, 0.88);
+    --t-shadow-soft: 0 12px 40px rgba(0, 106, 108, 0.10);
+    --t-shadow-card: 0 4px 18px rgba(0, 106, 108, 0.07);
+}
+
+/* 1. 대시보드 배경 — 오프화이트 + 라디얼 틸 그라데이션 ------- */
+#teacher-dashboard:not(.hidden) {
+    background-color: #f8f9fa !important;
+    background-image:
+        radial-gradient(ellipse 55% 40% at 12% 8%,  rgba(132, 238, 239, 0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 38% at 88% 92%, rgba(77, 186, 188, 0.10) 0%, transparent 70%) !important;
+    background-attachment: fixed !important;
+}
+
+/* 2. 상단 헤더 — 글래스모피즘 (로그인 상단바와 동일 결) ------ */
+#teacher-dashboard > .teacher-header {
+    background: var(--t-glass) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    backdrop-filter: blur(16px) !important;
+    color: var(--t-ink) !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6) !important;
+    box-shadow: 0 4px 24px rgba(0, 106, 108, 0.07) !important;
+    padding: 20px 28px !important;
+}
+
+/* 헤더 제목 — 로그인 히어로처럼 틸 그라데이션 텍스트 */
+#teacher-dashboard > .teacher-header .dashboard-title {
+    background: linear-gradient(135deg, #0A7A70 0%, #0D9488 45%, #2DD4BF 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    text-shadow: none !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.3px !important;
+}
+
+#teacher-dashboard > .teacher-header .teacher-details,
+#teacher-dashboard > .teacher-header .teacher-details span {
+    color: var(--t-ink-soft) !important;
+    opacity: 1 !important;
+}
+
+/* 로그아웃 버튼 — 틸 알약 아웃라인 */
+#teacher-dashboard > .teacher-header #teacher-logout-btn {
+    background: rgba(13, 148, 136, 0.08) !important;
+    color: var(--t-teal-dark) !important;
+    border: 1px solid rgba(13, 148, 136, 0.25) !important;
+    border-radius: 9999px !important;
+    padding: 9px 18px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    transition: all 0.2s ease !important;
+}
+
+#teacher-dashboard > .teacher-header #teacher-logout-btn:hover {
+    background: var(--t-teal-dark) !important;
+    color: #fff !important;
+    border-color: var(--t-teal-dark) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 16px rgba(0, 106, 108, 0.22) !important;
+}
+
+/* 3. 탭 내부 섹션 헤더 — 보라 → 틸 그라데이션 (흰 글자 유지) -- */
+#teacher-dashboard .teacher-header-unified,
+#teacher-dashboard .unified-tab-header,
+#teacher-dashboard .dashboard-header,
+#teacher-dashboard .section-header-main,
+#teacher-dashboard .analysis-header,
+#teacher-dashboard .emotion-analysis-header,
+#teacher-dashboard .worry-telescope-header,
+#teacher-dashboard .worry-board-header,
+#teacher-dashboard .counseling-header,
+#teacher-dashboard .resource-share-header,
+#teacher-dashboard .settings-header {
+    background: linear-gradient(135deg, #006a6c 0%, #0A7A70 50%, #0D9488 100%) !important;
+    box-shadow: 0 6px 20px rgba(0, 106, 108, 0.18) !important;
+    border-radius: 16px !important;
+}
+
+/* 4. 카드 — 부드러운 흰 카드 + 틸 그림자, 둥근 모서리 ------- */
+#teacher-dashboard .analysis-card,
+#teacher-dashboard .action-card {
+    background: #ffffff !important;
+    border: 1px solid rgba(0, 106, 108, 0.08) !important;
+    border-radius: 16px !important;
+    box-shadow: var(--t-shadow-card) !important;
+}
+
+#teacher-dashboard .analysis-card:hover,
+#teacher-dashboard .action-card:hover {
+    box-shadow: var(--t-shadow-soft) !important;
+    transform: translateY(-3px) !important;
+    border-color: rgba(13, 148, 136, 0.18) !important;
+}
+
+/* 카드 아이콘 액센트 — 보라 → 틸 */
+#teacher-dashboard .card-title i {
+    color: var(--t-teal) !important;
+}
+
+/* 카드 헤더 보더 */
+#teacher-dashboard .card-header {
+    border-bottom: 1px solid rgba(0, 106, 108, 0.08) !important;
+}
+
+/* 아이콘 버튼 hover — 보라 → 틸 */
+#teacher-dashboard .btn-icon:hover {
+    background: var(--t-teal) !important;
+    color: #fff !important;
+    border-color: var(--t-teal) !important;
+}
+
+/* 5. 관리자 필터 영역 — 틸 액센트 -------------------------- */
+#teacher-dashboard > .admin-filters {
+    background: var(--t-glass) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: blur(12px) !important;
+    border-bottom: 1px solid rgba(0, 106, 108, 0.08) !important;
+}
+
+#teacher-dashboard .admin-badge {
+    background: linear-gradient(135deg, #006a6c 0%, #0D9488 100%) !important;
+}
+
+#teacher-dashboard .admin-filters select:focus {
+    outline: none !important;
+    border-color: var(--t-teal) !important;
+    box-shadow: 0 0 0 2.5px var(--t-teal-glow) !important;
+}
+
+#teacher-dashboard #apply-admin-filters {
+    background: linear-gradient(135deg, #006a6c 0%, #005d5e 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: 9999px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 16px rgba(0, 106, 108, 0.20) !important;
+}
+
+#teacher-dashboard #apply-admin-filters:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 8px 20px rgba(0, 106, 108, 0.28) !important;
+}
+
+/* 6. 모바일 — 헤더 패딩 약간 축소 -------------------------- */
+@media (max-width: 768px) {
+    #teacher-dashboard > .teacher-header {
+        padding: 16px 16px !important;
+    }
+}

@@ -77,16 +77,16 @@
 }
 
 #teacher-dashboard > .teacher-tabs .tab-btn:hover {
-    background-color: rgba(25, 118, 210, 0.06) !important;
-    border-left-color: rgba(25, 118, 210, 0.35);
-    color: #1976d2;
+    background-color: rgba(13, 148, 136, 0.06) !important;
+    border-left-color: rgba(13, 148, 136, 0.35);
+    color: #0D9488;
 }
 
 /* 4. 활성 탭: 아래 밑줄 → 왼쪽 강조선 --------------------- */
 #teacher-dashboard > .teacher-tabs .tab-btn.active {
-    border-left-color: #1976d2 !important;
-    background-color: rgba(25, 118, 210, 0.1) !important;
-    color: #1565c0 !important;
+    border-left-color: #0D9488 !important;
+    background-color: rgba(13, 148, 136, 0.1) !important;
+    color: #006a6c !important;
     font-weight: 600;
 }
 
@@ -144,7 +144,7 @@
 
     #teacher-dashboard > .teacher-tabs .tab-btn.active {
         border-left-color: transparent !important;
-        border-bottom-color: #1976d2 !important;
+        border-bottom-color: #0D9488 !important;
     }
 
     #teacher-dashboard > .teacher-content {
