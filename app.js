@@ -1764,7 +1764,7 @@ function showTeacherRegister() {
                         style="width: 100%; padding: 0.7rem 0.85rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-family: monospace; font-size: 0.88rem; background: white; box-sizing: border-box;">
 
                     <p style="margin: 0.6rem 0 0; font-size: 0.82rem; color: #b45309; font-weight: 600; line-height: 1.5;">
-                        ⚠️ API 키가 없으면 AI 관련 기능을 이용할 수 없습니다.
+                        ⚠️ API 키가 없으면 AI 관련 분석 기능을 이용할 수 없습니다.
                     </p>
                     <p style="margin: 0.35rem 0 0; font-size: 0.78rem; color: #6b7280; line-height: 1.5;">
                         입력한 키는 가입 후 교사 대시보드 설정에 자동으로 등록되며, 나중에 설정에서 추가·변경할 수 있습니다.
