@@ -1933,24 +1933,22 @@
 }
 
 /* ──────────────────────────────────────────────────────────────
-   태블릿(601px+): 감정 선택 화면이 뷰포트를 가득 채우고 스크롤 없음
+   태블릿/데스크탑(601px+): 감정 선택 화면이 뷰포트를 가득 채우고 스크롤 없음
+   position:fixed로 부모 체인 제약 없이 뷰포트 전체를 직접 덮는다.
    ────────────────────────────────────────────────────────────── */
 @media (min-width: 601px) {
-    /* body와 앱 컨테이너를 100dvh로 고정 — 하위 flex 체인이 뷰포트를 채울 수 있도록 */
-    body:has(#emotion-module:not(.hidden)),
-    body:has(#emotion-module:not(.hidden)) .app-container {
-        height: 100dvh !important;
-        overflow: hidden !important;
-    }
-
-    /* 감정 모듈 전체를 flex 열로 전환 — display:block!important 덮어쓰기 (ID>class) */
+    /* 감정 모듈: 뷰포트 전체를 덮는 fixed 레이어 */
     #emotion-module:not(.hidden) {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
         display: flex !important;
         flex-direction: column !important;
-        height: 100dvh !important;
-        max-height: 100dvh !important;
         overflow: hidden !important;
+        z-index: 100 !important;
         box-sizing: border-box !important;
+        background-color: var(--bg-light, #f5f5f5) !important;
     }
 
     /* 감정 선택 화면: 모듈 안 남은 공간 모두 차지 */
