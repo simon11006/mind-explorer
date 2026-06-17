@@ -138,7 +138,8 @@ const EmotionState = {
     todayEmotionStatus: null,
     isInitializing: false,
     isButtonsCreated: false,
-    minReasonLength: 30  // 감정 이유 최소 글자 수 (기본값 30)
+    minReasonLength: 30,  // 감정 이유 최소 글자 수 (기본값 30)
+    gradeEmotions: []  // 현재 화면에 렌더된 감정 목록(카드 소스) — selectEmotion 조회용
 };
 
 // 감정 상태 초기화 함수 (새로운 기록을 위해)
@@ -1294,6 +1295,9 @@ async function createEmotionButtons() {
     }
     console.log(`🔍 감정 목록 (단계:${emotionLevel === null ? '학년폴백' : emotionLevel}, ${gradeEmotions.length}개):`, gradeEmotions.map(e => e.name));
 
+    // 카드가 쓰는 감정 목록을 상태에 보관 → selectEmotion이 동일 소스에서 조회(전역 emotions와 불일치 방지)
+    EmotionState.gradeEmotions = gradeEmotions;
+
     // 로딩 상태 제거하고 실제 버튼 생성 시작
     emotionButtonsContainer.innerHTML = '';
 
@@ -2298,7 +2302,12 @@ function selectEmotion(emotionName) {
     try {
         console.log("🎯 감정 선택:", emotionName);
         
-        const emotion = emotions.find(e => e.name === emotionName);
+        // 카드는 EmotionState.gradeEmotions(MaumData 단계별 세트)로 렌더되므로 그 풀에서 먼저 찾고,
+        // 없으면 전역 emotions(레거시 12개)로 폴백. 둘 다 없을 때만 오류.
+        const pool = (EmotionState.gradeEmotions && EmotionState.gradeEmotions.length)
+            ? EmotionState.gradeEmotions : emotions;
+        let emotion = pool.find(e => e.name === emotionName);
+        if (!emotion) emotion = emotions.find(e => e.name === emotionName);
         if (!emotion) {
             console.error("❌ 감정을 찾을 수 없습니다:", emotionName);
             if (typeof window.showAlert === 'function') {
