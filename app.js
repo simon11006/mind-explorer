@@ -1807,11 +1807,10 @@ function showTeacherRegister() {
 
                         <p style="margin: 0.6rem 0 0.25rem;"><strong>2. 개인정보 제3자 제공 동의</strong></p>
                         <p style="margin: 0.25rem 0;">
-                        • 제공받는 자: Google LLC (Google Gemini API)<br>
+                        • 제공받는 자: Google LLC (AI 분석 서비스 제공)<br>
                         • 제공 항목: 검사 응답·그림·텍스트 등 AI 분석 대상 정보<br>
                         • 제공 목적: AI 기반 심리·정서 분석 결과 제공<br>
-                        • 보유·이용 기간: 분석 처리 완료 시까지<br>
-                        ※ NEIS(교육행정정보시스템)는 학교 정보 조회 목적으로 이용됩니다.</p>
+                        • 보유·이용 기간: 학급 탈퇴 시까지</p>
 
                         <p style="margin: 0.6rem 0 0.25rem;"><strong>3. 학생 보호자(법정대리인) 동의 확인</strong></p>
                         <p style="margin: 0.25rem 0;">
