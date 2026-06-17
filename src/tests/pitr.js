@@ -40,7 +40,7 @@ const pitr = createDrawingTest({
   analysisProvider: (dataUrl, responses) =>
     generateAnalysis(dataUrl, responses, {
       testTitle: '빗속의 나',
-      guidance: '비=스트레스 자극, 인물=자기상, 보호물(우산·우비 등)=대처 자원, 비의 양·강도=지각된 스트레스 수준, 인물 표정·자세=정서 상태',
+      guidance: 'PITR 관찰 포인트: ①비의 양·강도(많고 강할수록 지각된 스트레스↑), ②보호 자원 유무·종류(우산·우비·건물·나무 등 → 있으면 대처력, 없으면 무방비), ③인물 위치·자세·표정(당당/위축/숨김), ④비를 맞는지/피하는지/수용하는지, ⑤전반적 그림 분위기(폭풍 vs 이슬비, 어두움 vs 밝음). 비=스트레스 자극, 인물=자기상.',
     }),
 });
 
