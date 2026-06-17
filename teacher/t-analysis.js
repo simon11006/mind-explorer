@@ -654,9 +654,6 @@ function calculateOverallHealth(analysis) {
  * 계산식: 30점 - (위험신호 개수 × 1점) = 점수 (최소 0점)
  */
 function calculateSafetyScore(analysis) {
-    // 위험 신호 계산: 슬픔, 화남, 무서움 등 부정 감정의 지속 패턴
-    const riskEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    
     // 최근 1개월간 위험 신호 개수 계산
     let riskSignalCount = 0;
     
