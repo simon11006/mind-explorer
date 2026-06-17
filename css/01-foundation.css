@@ -1293,9 +1293,11 @@ body.theme-orange {
     -webkit-appearance: none;
     -moz-appearance: none;
     appearance: none;
+    background-image: none;
     padding-right: 30px;
     cursor: pointer;
 }
+.login-select::-ms-expand { display: none; }
 .login-select-arrow {
     position: absolute;
     right: 10px;
