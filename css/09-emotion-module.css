@@ -625,6 +625,7 @@
     max-width: 500px;
     margin-left: auto;
     margin-right: auto;
+    transition: background-color 0.4s ease;
 }
 
 /* 강도 레이블 스타일 */
@@ -690,10 +691,32 @@
     margin-top: 10px;
     position: relative;
     padding: 0 10px;
+    height: 72px; /* 원(40px) + 간격 + 레이블(~24px) */
 }
 
-/* 숫자 버튼 스타일 */
+/* 숫자 버튼: 원+레이블 세로 스택 */
 .intensity-number {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background-color: transparent;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: absolute;
+    transform: translateX(-50%);
+}
+
+.intensity-number[data-value="1"] { left: 0%; }
+.intensity-number[data-value="2"] { left: 25%; }
+.intensity-number[data-value="3"] { left: 50%; }
+.intensity-number[data-value="4"] { left: 75%; }
+.intensity-number[data-value="5"] { left: 100%; }
+
+/* 원 부분 */
+.intensity-num-digit {
     width: 40px;
     height: 40px;
     border-radius: 50%;
@@ -703,44 +726,30 @@
     background-color: white;
     border: 2px solid var(--primary-light);
     font-weight: bold;
-    font-size: 1.2rem;
-    cursor: pointer;
     transition: all 0.3s ease;
-    position: absolute;
-    transform: translateX(-50%);
 }
 
-/* 1번 버튼은 왼쪽 끝에 */
-.intensity-number[data-value="1"] {
-    left: 0%;
+/* 레이블 텍스트 */
+.intensity-num-label {
+    font-size: 0.7rem;
+    color: var(--text-medium, #666);
+    text-align: center;
+    white-space: nowrap;
+    transition: color 0.3s ease, font-weight 0.3s ease;
 }
 
-/* 2번 버튼 */
-.intensity-number[data-value="2"] {
-    left: 25%;
-}
-
-/* 3번 버튼 */
-.intensity-number[data-value="3"] {
-    left: 50%;
-}
-
-/* 4번 버튼 */
-.intensity-number[data-value="4"] {
-    left: 75%;
-}
-
-/* 5번 버튼은 오른쪽 끝에 */
-.intensity-number[data-value="5"] {
-    left: 100%;
-}
-
-.intensity-number.active {
+/* 선택된 상태 */
+.intensity-number.active .intensity-num-digit {
     background-color: var(--primary);
     color: white;
-    transform: translateX(-50%) scale(1.2);
+    transform: scale(1.2);
     border-color: var(--primary-dark);
     z-index: 5;
+}
+
+.intensity-number.active .intensity-num-label {
+    color: var(--primary-dark, #333);
+    font-weight: bold;
 }
 
 .intensity-description {

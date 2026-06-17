@@ -1697,6 +1697,19 @@ function updateIntensityUI(value) {
         intensityText.textContent = intensityDescription;
     }
 
+    // 강도에 따라 배경색 변환 (차가운→따뜻한 색상)
+    var intensityBgColors = {
+        '1': '#e3f2fd', // 연파랑 — 거의 없음
+        '2': '#e8f5e9', // 연초록 — 약간
+        '3': '#fff9c4', // 연노랑 — 보통
+        '4': '#ffe0b2', // 연주황 — 많이
+        '5': '#ffcdd2'  // 연빨강 — 아주 많이
+    };
+    var selectionEl = document.querySelector('.intensity-selection');
+    if (selectionEl && intensityBgColors[String(value)]) {
+        selectionEl.style.backgroundColor = intensityBgColors[String(value)];
+    }
+
     // 상단 감정 아이콘 크기 업데이트 (미리보기 대신 상단 아이콘 크기 변경)
     updateEmotionIconSize(value);
 }
