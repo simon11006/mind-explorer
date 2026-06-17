@@ -1757,7 +1757,7 @@ function showTeacherRegister() {
                                 style="padding: 0.55rem 1rem; font-size: 0.88rem; border: 1.5px solid #4285f4; background: white; color: #4285f4; border-radius: 0.5rem; cursor: pointer; font-weight: 600; white-space: nowrap;">
                             Google AI Studio에서 키 발급받기
                         </button>
-                        <span style="font-size: 0.78rem; color: #9ca3af;">← 무료 · 새 창에서 열림</span>
+                        <span style="font-size: 0.78rem; color: #9ca3af;">← 새 창에서 열림</span>
                     </div>
 
                     <input type="text" id="modal-reg-teacher-api-key" placeholder="AIzaSyB... 형식의 키를 붙여넣으세요"
