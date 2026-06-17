@@ -33,6 +33,14 @@ import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
 import { classSettingsDocId, resolveEmotionLevel } from './class-settings.js';
 import { getEmotionContent } from './emotion-content.js';
 import { groupEmotionsByFamily, emotionGridDensityTier } from './emotion-grid.js';
+import {
+  emotionGranularity,
+  intensitySummary,
+  intensityTrend,
+  emotionDistribution,
+  supportSignals,
+  SUPPORT_SIGNAL_DEFAULTS,
+} from './measurement.js';
 import { buildEmotionQuiz, scoreQuiz, isQuizPassed } from './emotion-quiz.js';
 import {
   progressDocId,
@@ -73,6 +81,13 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   // 감정 나침반 그리드 배치(감정 가족 + 밀도 티어)
   groupEmotionsByFamily,
   emotionGridDensityTier,
+  // 측정 모델(과제 B, 비병리화) — 순수 코어. 화면 미연결, 호출처 없으면 무영향.
+  emotionGranularity,
+  intensitySummary,
+  intensityTrend,
+  emotionDistribution,
+  supportSignals,
+  supportSignalDefaults: SUPPORT_SIGNAL_DEFAULTS,
   // 감정 학습 확인 퀴즈 + 완료 기록(순수)
   buildEmotionQuiz,
   scoreQuiz,
