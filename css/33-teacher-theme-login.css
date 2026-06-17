@@ -33,26 +33,48 @@
     background-attachment: fixed !important;
 }
 
-/* 2. 상단 헤더 — 얇은 투명 브랜드 스트립 -------------------
-   사이드바 구조에선 상단 바와 탭 배너가 경쟁하므로,
-   상단은 배경에 녹아드는 가벼운 브랜드/로그아웃 스트립으로 둔다.
-   진짜 페이지 헤더 역할은 각 탭의 틸 배너가 맡는다. */
+/* 2. 상단 헤더 — 48px 얇은 앱 바
+   사이드바 앱에서 상단 바는 브랜드+로그아웃만 담는 얇은 네비바.
+   높이를 flex + 고정 48px로 강제해 세로를 최소화한다. */
 #teacher-dashboard > .teacher-header {
-    background: transparent !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    backdrop-filter: blur(12px) !important;
     color: var(--t-ink) !important;
     border: none !important;
-    box-shadow: none !important;
-    padding: 14px 28px 4px !important;
+    border-bottom: 1px solid rgba(0, 106, 108, 0.08) !important;
+    box-shadow: 0 1px 8px rgba(0, 106, 108, 0.06) !important;
+    /* 고정 48px 네비바 */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    max-height: 48px !important;
+    padding: 0 24px !important;
+    box-sizing: border-box !important;
 }
 
-/* 헤더 내부 정보 영역 간격 축소(제목·반정보가 붙도록) */
+/* 헤더 내부 정보 영역 — 가로 한 줄로 배치 */
 #teacher-dashboard > .teacher-header .teacher-info-section {
-    gap: 2px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
 }
 
-/* 헤더 제목 — 로그인 히어로처럼 틸 그라데이션 텍스트 */
+/* 반·학교 정보(teacher-details): 헤더 높이 안에 들어가도록 크기 축소 */
+#teacher-dashboard > .teacher-header .teacher-details {
+    font-size: 0.8rem !important;
+    gap: 8px !important;
+    opacity: 0.7 !important;
+}
+
+#teacher-dashboard > .teacher-header .teacher-details span[style*="margin-top"] {
+    margin-top: 0 !important;
+    display: inline !important;
+}
+
+/* 헤더 제목 — 틸 그라데이션, 네비바에 맞는 크기 */
 #teacher-dashboard > .teacher-header .dashboard-title {
     background: linear-gradient(135deg, #0A7A70 0%, #0D9488 45%, #2DD4BF 100%) !important;
     -webkit-background-clip: text !important;
@@ -60,8 +82,11 @@
     -webkit-text-fill-color: transparent !important;
     color: transparent !important;
     text-shadow: none !important;
+    font-size: 1.05rem !important;
     font-weight: 800 !important;
-    letter-spacing: -0.3px !important;
+    letter-spacing: -0.2px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
 }
 
 #teacher-dashboard > .teacher-header .teacher-details,
@@ -217,11 +242,7 @@
     font-size: 0.78rem !important;
 }
 
-/* 7. 상단 대시보드 헤더도 살짝 슬림하게 -------------------- */
-#teacher-dashboard > .teacher-header .dashboard-title {
-    font-size: 1.45rem !important;
-    margin: 0 !important;
-}
+/* (상단 헤더 제목은 섹션 2에서 통합 관리) */
 
 /* 8. 콘텐츠 가독성 — 넓은 화면에서 읽기 좋은 폭으로 정렬 ---- */
 #teacher-dashboard > .teacher-content {
@@ -241,7 +262,10 @@
    (좁은 화면에선 제목·버튼이 줄바꿈되므로 고정 64px 해제) */
 @media (max-width: 768px) {
     #teacher-dashboard > .teacher-header {
-        padding: 14px 16px 4px !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        max-height: 48px !important;
+        padding: 0 16px !important;
     }
 
     #teacher-dashboard .teacher-header-unified,
