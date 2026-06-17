@@ -230,7 +230,7 @@ function createDashboardLayout() {
         <header class="teacher-header">
             <div class="teacher-info-section">
                 <h1 class="dashboard-title">
-                    ${TeacherDashboard.isAdminMode ? '마음탐험대 관리자 대시보드' : '마음탐험대 교사 대시보드'}
+                    <button class="brand-home-btn" onclick="handleTeacherLogout()"><span class="brand-favicon">🌱</span> 마음탐험대</button><span class="dashboard-mode-label">${TeacherDashboard.isAdminMode ? ' 관리자 대시보드' : ' 교사 대시보드'}</span>
                 </h1>
                 <div class="teacher-details">
                     <span id="teacher-name"></span>

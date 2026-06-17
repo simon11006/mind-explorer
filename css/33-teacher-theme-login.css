@@ -44,14 +44,14 @@
     border: none !important;
     border-bottom: 1px solid rgba(0, 106, 108, 0.08) !important;
     box-shadow: 0 1px 8px rgba(0, 106, 108, 0.06) !important;
-    /* 얇은 글로벌 네비바 (56px) — 페이지 헤더와 위계 대비 */
+    /* 글로벌 네비바 (72px) — 페이지 헤더와 위계 대비 */
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    height: 56px !important;
-    min-height: 56px !important;
-    max-height: 56px !important;
-    padding: 0 24px !important;
+    height: 72px !important;
+    min-height: 72px !important;
+    max-height: 72px !important;
+    padding: 0 28px !important;
     box-sizing: border-box !important;
 }
 
@@ -82,7 +82,7 @@
     -webkit-text-fill-color: transparent !important;
     color: transparent !important;
     text-shadow: none !important;
-    font-size: 1.05rem !important;
+    font-size: 1.3rem !important;
     font-weight: 800 !important;
     letter-spacing: -0.2px !important;
     margin: 0 !important;
@@ -137,10 +137,10 @@
     align-items: center !important;
     justify-content: space-between !important;
     box-sizing: border-box !important;
-    min-height: 90px !important;
-    height: 90px !important;
-    max-height: 90px !important;
-    padding: 0 28px !important;
+    min-height: 117px !important;
+    height: 117px !important;
+    max-height: 117px !important;
+    padding: 0 36px !important;
     margin: 0 0 22px 0 !important;
 }
 
@@ -209,23 +209,92 @@
     box-shadow: 0 8px 20px rgba(0, 106, 108, 0.28) !important;
 }
 
-/* 6. 페이지 헤더(90px) 제목/부제 — 존재감 있는 크기 */
+/* 6. 페이지 헤더(117px) 제목/부제 — 모든 탭 헤더 통일 */
 #teacher-dashboard .teacher-header-unified h2,
-#teacher-dashboard .teacher-header-unified .dashboard-title,
-#teacher-dashboard .unified-tab-header .tab-title,
+#teacher-dashboard .unified-tab-header h2,
 #teacher-dashboard .dashboard-header h2,
+#teacher-dashboard .analysis-header h2,
+#teacher-dashboard .emotion-analysis-header h2,
+#teacher-dashboard .worry-telescope-header h2,
+#teacher-dashboard .worry-board-header h2,
+#teacher-dashboard .counseling-header h2,
+#teacher-dashboard .resource-share-header h2,
+#teacher-dashboard .growth-trend-header h2,
+#teacher-dashboard .settings-header h2,
 #teacher-dashboard .section-main-title {
-    font-size: 1.55rem !important;
+    font-size: 2.0rem !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    text-shadow: none !important;
     line-height: 1.2 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
 
 #teacher-dashboard .teacher-header-unified p,
+#teacher-dashboard .unified-tab-header p,
+#teacher-dashboard .dashboard-header p,
+#teacher-dashboard .analysis-header p,
+#teacher-dashboard .emotion-analysis-header p,
+#teacher-dashboard .worry-telescope-header p,
+#teacher-dashboard .worry-board-header p,
+#teacher-dashboard .counseling-header p,
+#teacher-dashboard .resource-share-header p,
+#teacher-dashboard .growth-trend-header p,
+#teacher-dashboard .settings-header p,
 #teacher-dashboard .teacher-header-unified .header-subtitle,
+#teacher-dashboard .analysis-header .header-subtitle,
+#teacher-dashboard .growth-trend-header .section-description,
+#teacher-dashboard .analysis-header .section-description,
 #teacher-dashboard .unified-tab-header .tab-subtitle,
-#teacher-dashboard .dashboard-header .header-subtitle,
 #teacher-dashboard .section-description {
-    font-size: 0.9rem !important;
-    margin-top: 4px !important;
+    color: rgba(255, 255, 255, 0.88) !important;
+    -webkit-text-fill-color: rgba(255, 255, 255, 0.88) !important;
+    font-size: 1.05rem !important;
+    font-weight: 400 !important;
+    margin-top: 6px !important;
+    margin-bottom: 0 !important;
+    padding: 0 !important;
+}
+
+/* 7. 브랜드 홈 버튼 (상단 바 "마음탐험대" 클릭 영역) ---------- */
+#teacher-dashboard > .teacher-header .brand-home-btn {
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    font-size: inherit !important;
+    font-weight: inherit !important;
+    font-family: inherit !important;
+    letter-spacing: inherit !important;
+    background: linear-gradient(135deg, #0A7A70 0%, #0D9488 45%, #2DD4BF 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    transition: opacity 0.2s ease !important;
+}
+
+#teacher-dashboard > .teacher-header .brand-home-btn:hover {
+    opacity: 0.75 !important;
+}
+
+#teacher-dashboard > .teacher-header .brand-favicon {
+    font-size: 1.4rem !important;
+    -webkit-text-fill-color: initial !important;
+    color: initial !important;
+}
+
+#teacher-dashboard > .teacher-header .dashboard-mode-label {
+    color: var(--t-ink-soft) !important;
+    font-weight: 500 !important;
+    font-size: 0.95rem !important;
+    opacity: 0.7 !important;
 }
 
 /* 헤더 내 통계칩·날짜버튼 살짝 컴팩트하게 */
@@ -262,9 +331,9 @@
    (좁은 화면에선 제목·버튼이 줄바꿈되므로 고정 64px 해제) */
 @media (max-width: 768px) {
     #teacher-dashboard > .teacher-header {
-        height: 48px !important;
-        min-height: 48px !important;
-        max-height: 48px !important;
+        height: 60px !important;
+        min-height: 60px !important;
+        max-height: 60px !important;
         padding: 0 16px !important;
     }
 
