@@ -231,7 +231,7 @@ function createDashboardLayout() {
             <div class="teacher-brand-section">
                 <div class="dashboard-title-stack">
                     <h1 class="dashboard-title">
-                        <button class="brand-home-btn" onclick="handleTeacherLogout()"><img src="images/explorer2.png" class="brand-char-img" alt=""> 마음탐험대</button>
+                        <img src="images/explorer2.png" class="brand-char-img" alt=""><button class="brand-home-btn" onclick="handleTeacherLogout()"><span class="brand-text">마음탐험대</span></button>
                     </h1>
                     <span class="dashboard-mode-label">${TeacherDashboard.isAdminMode ? '관리자 대시보드' : '교사 대시보드'}</span>
                 </div>
