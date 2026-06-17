@@ -1936,6 +1936,13 @@
    태블릿(601px+): 감정 선택 화면이 뷰포트를 가득 채우고 스크롤 없음
    ────────────────────────────────────────────────────────────── */
 @media (min-width: 601px) {
+    /* body와 앱 컨테이너를 100dvh로 고정 — 하위 flex 체인이 뷰포트를 채울 수 있도록 */
+    body:has(#emotion-module:not(.hidden)),
+    body:has(#emotion-module:not(.hidden)) .app-container {
+        height: 100dvh !important;
+        overflow: hidden !important;
+    }
+
     /* 감정 모듈 전체를 flex 열로 전환 — display:block!important 덮어쓰기 (ID>class) */
     #emotion-module:not(.hidden) {
         display: flex !important;
