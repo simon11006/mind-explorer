@@ -245,16 +245,35 @@ export function createDrawingTest(config) {
       </div>`;
 
     el.querySelector('#dtest-back-q').addEventListener('click', renderDrawing);
+
+    // 입력 시작하면 빨간 테두리 즉시 해제 (HTP와 동일)
+    for (const q of askedQuestions) {
+      el.querySelector(`#dtest-${q.id}`).addEventListener('input', function() {
+        if (this.value.trim()) this.classList.remove('dtest-error');
+      });
+    }
+
     el.querySelector('#dtest-submit').addEventListener('click', async () => {
       const answers = {};
       for (const q of askedQuestions) answers[q.id] = (el.querySelector(`#dtest-${q.id}`).value || '').trim();
 
-      // 표준 질문은 모두 답변해야 제출 가능 (AI 추가 질문은 선택)
-      const unanswered = askedQuestions.filter((q) => q.source === 'standard' && !answers[q.id]);
-      if (unanswered.length > 0) {
-        const idx = askedQuestions.indexOf(unanswered[0]) + 1;
-        alert(`${idx}번 질문에 답변을 적어줘! 모든 질문에 답해야 제출할 수 있어. 💙`);
-        el.querySelector(`#dtest-${unanswered[0].id}`).focus();
+      // 모든 질문 필수 답변 검사 (HTP와 동일 방식: 빈 칸 빨간 테두리 + 스크롤)
+      let firstEmpty = null;
+      let emptyCount = 0;
+      for (const q of askedQuestions) {
+        const ta = el.querySelector(`#dtest-${q.id}`);
+        if (!answers[q.id]) {
+          ta.classList.add('dtest-error');
+          emptyCount++;
+          if (!firstEmpty) firstEmpty = ta;
+        } else {
+          ta.classList.remove('dtest-error');
+        }
+      }
+      if (emptyCount > 0) {
+        alert(`📝 아직 ${emptyCount}개의 질문에 답하지 않았어요! 모든 질문에 답해주세요.`);
+        firstEmpty.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstEmpty.focus();
         return;
       }
 

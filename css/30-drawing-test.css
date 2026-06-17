@@ -177,6 +177,8 @@
 }
 
 .dtest-q textarea:focus { outline: 2px solid #aecbfa; border-color: #4a90d9; }
+.dtest-q textarea.dtest-error { border-color: #e53e3e; background: #fff5f5; outline: none; }
+.dtest-q textarea.dtest-error:focus { outline: 2px solid #fc8181; border-color: #e53e3e; }
 
 /* 질문 번호 배지 (HTP처럼 번호 제시) */
 .dtest-q-num {
