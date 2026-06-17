@@ -62,12 +62,12 @@
     flex-shrink: 0 !important;
 }
 
-/* 제목 + 부제 세로 스택 */
+/* 제목 + 부제 가로 배치 */
 #teacher-dashboard > .teacher-header .dashboard-title-stack {
     display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 1px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
 }
 
 /* 헤더 오른쪽 영역 (소속정보 + 로그아웃) */
