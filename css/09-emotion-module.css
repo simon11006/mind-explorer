@@ -1947,6 +1947,7 @@
         height: 100% !important;
         min-height: 0 !important;   /* 데스크탑 min-height:100vh 무력화 */
         max-height: none !important;
+        max-width: none !important; /* .module-screen max-width:900px 무력화 — 좌측 치우침 방지, 전체 폭 사용 */
         display: flex !important;
         flex-direction: column !important;
         overflow: hidden !important;   /* 데스크탑 overflow:visible 무력화 */
@@ -1985,12 +1986,21 @@
         overflow: hidden !important;
     }
 
-    /* 카드 그리드: 패널 안 남은 세로 공간 채우기 */
+    /* 카드 그리드: 패널 안 남은 세로 공간을 카드가 직접 채우며 커지게.
+       align-content:stretch + grid-auto-rows:1fr 로 행들이 남은 높이를 균등 분배하고,
+       카드(.emotion-button)는 grid item 기본 stretch로 칸 전체를 채운다. */
     #emotion-module .emotion-family-cards {
         flex: 1 1 auto !important;
         min-height: 0 !important;
         overflow: hidden !important;
-        align-content: center !important;
+        align-content: stretch !important;
+        grid-auto-rows: 1fr !important;
+    }
+
+    /* 카드가 칸 높이만큼 커지도록 고정 min-height 해제 */
+    #emotion-module .emotion-family-panel .emotion-button {
+        min-height: 0 !important;
+        height: 100% !important;
     }
 
     /* 돌아가기 버튼 고정 */
