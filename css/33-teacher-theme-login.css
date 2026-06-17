@@ -55,23 +55,37 @@
     box-sizing: border-box !important;
 }
 
-/* 헤더 내부 정보 영역 — 가로 한 줄로 배치 */
-#teacher-dashboard > .teacher-header .teacher-info-section {
-    flex-direction: row !important;
+/* 헤더 왼쪽 브랜드 영역 */
+#teacher-dashboard > .teacher-header .teacher-brand-section {
+    display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
+    flex-shrink: 0 !important;
 }
 
-/* 반·학교 정보(teacher-details): 헤더 높이 안에 들어가도록 크기 축소 */
+/* 헤더 오른쪽 영역 (소속정보 + 로그아웃) */
+#teacher-dashboard > .teacher-header .teacher-right-section {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+    margin-left: auto !important;
+}
+
+/* 반·학교 정보(teacher-details): 오른쪽 정렬, 소형 */
 #teacher-dashboard > .teacher-header .teacher-details {
-    font-size: 0.8rem !important;
-    gap: 8px !important;
-    opacity: 0.7 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-end !important;
+    gap: 2px !important;
+    font-size: 0.82rem !important;
+    line-height: 1.4 !important;
+    color: var(--t-ink-soft) !important;
+    opacity: 0.8 !important;
 }
 
-#teacher-dashboard > .teacher-header .teacher-details span[style*="margin-top"] {
-    margin-top: 0 !important;
-    display: inline !important;
+#teacher-dashboard > .teacher-header .teacher-details span {
+    color: var(--t-ink-soft) !important;
+    display: block !important;
+    margin: 0 !important;
 }
 
 /* 헤더 제목 — 틸 그라데이션, 네비바에 맞는 크기 */
@@ -87,12 +101,6 @@
     letter-spacing: -0.2px !important;
     margin: 0 !important;
     white-space: nowrap !important;
-}
-
-#teacher-dashboard > .teacher-header .teacher-details,
-#teacher-dashboard > .teacher-header .teacher-details span {
-    color: var(--t-ink-soft) !important;
-    opacity: 1 !important;
 }
 
 /* 로그아웃 버튼 — 틸 알약 아웃라인 */
