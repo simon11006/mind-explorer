@@ -1290,6 +1290,8 @@ body.theme-orange {
 }
 .login-select-wrap { position: relative; }
 .login-select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
     appearance: none;
     padding-right: 30px;
     cursor: pointer;
