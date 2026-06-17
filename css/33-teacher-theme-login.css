@@ -33,16 +33,18 @@
     background-attachment: fixed !important;
 }
 
-/* 2. 상단 헤더 — 글래스모피즘 (로그인 상단바와 동일 결) ------ */
+/* 2. 상단 헤더 — 얇은 투명 브랜드 스트립 -------------------
+   사이드바 구조에선 상단 바와 탭 배너가 경쟁하므로,
+   상단은 배경에 녹아드는 가벼운 브랜드/로그아웃 스트립으로 둔다.
+   진짜 페이지 헤더 역할은 각 탭의 틸 배너가 맡는다. */
 #teacher-dashboard > .teacher-header {
-    background: var(--t-glass) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    backdrop-filter: blur(16px) !important;
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
     color: var(--t-ink) !important;
     border: none !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.6) !important;
-    box-shadow: 0 4px 24px rgba(0, 106, 108, 0.07) !important;
-    padding: 12px 28px !important;
+    box-shadow: none !important;
+    padding: 14px 28px 4px !important;
 }
 
 /* 헤더 내부 정보 영역 간격 축소(제목·반정보가 붙도록) */
@@ -88,7 +90,8 @@
     box-shadow: 0 6px 16px rgba(0, 106, 108, 0.22) !important;
 }
 
-/* 3. 탭 내부 섹션 헤더 — 보라 → 틸 그라데이션 (흰 글자 유지) -- */
+/* 3. 탭 내부 섹션 헤더 — 보라 → 틸 그라데이션 + 전 탭 동일 슬림 높이
+   (여러 force 파일이 탭마다 다른 height/padding을 강제 → 한 곳에서 통일) */
 #teacher-dashboard .teacher-header-unified,
 #teacher-dashboard .unified-tab-header,
 #teacher-dashboard .dashboard-header,
@@ -99,10 +102,21 @@
 #teacher-dashboard .worry-board-header,
 #teacher-dashboard .counseling-header,
 #teacher-dashboard .resource-share-header,
+#teacher-dashboard .growth-trend-header,
 #teacher-dashboard .settings-header {
     background: linear-gradient(135deg, #006a6c 0%, #0A7A70 50%, #0D9488 100%) !important;
-    box-shadow: 0 6px 20px rgba(0, 106, 108, 0.18) !important;
-    border-radius: 16px !important;
+    box-shadow: 0 6px 20px rgba(0, 106, 108, 0.15) !important;
+    border-radius: 14px !important;
+    /* 전 탭 동일 크기 — 고정 슬림 높이 + 내용 세로 중앙 정렬 */
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    box-sizing: border-box !important;
+    min-height: 64px !important;
+    height: 64px !important;
+    max-height: 64px !important;
+    padding: 0 22px !important;
+    margin: 0 0 18px 0 !important;
 }
 
 /* 4. 카드 — 부드러운 흰 카드 + 틸 그림자, 둥근 모서리 ------- */
@@ -170,28 +184,7 @@
     box-shadow: 0 8px 20px rgba(0, 106, 108, 0.28) !important;
 }
 
-/* 6. 섹션 헤더 슬림화 — 120px 고정 배너 → 콘텐츠에 맞는 높이 --
-   사이드바 구조에서 좁아진 콘텐츠 영역에 120px 배너는 과하다.
-   여러 force 파일이 height/min/max:120px를 박아두므로 전부 해제. */
-#teacher-dashboard .teacher-header-unified,
-#teacher-dashboard .unified-tab-header,
-#teacher-dashboard .dashboard-header,
-#teacher-dashboard .section-header-main,
-#teacher-dashboard .analysis-header,
-#teacher-dashboard .emotion-analysis-header,
-#teacher-dashboard .worry-telescope-header,
-#teacher-dashboard .worry-board-header,
-#teacher-dashboard .counseling-header,
-#teacher-dashboard .resource-share-header,
-#teacher-dashboard .settings-header {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    padding: 16px 22px !important;
-    margin: 0 0 20px 0 !important;
-}
-
-/* 섹션 헤더 제목/부제 — 한 단계 작게 (1.8rem → 1.4rem) */
+/* 6. 섹션 헤더 제목/부제 — 슬림 배너에 맞춰 한 단계 작게 */
 #teacher-dashboard .teacher-header-unified h2,
 #teacher-dashboard .teacher-header-unified .dashboard-title,
 #teacher-dashboard .unified-tab-header .tab-title,
@@ -244,16 +237,31 @@
     gap: 18px !important;
 }
 
-/* 9. 모바일 — 헤더 패딩 약간 축소 -------------------------- */
+/* 9. 모바일 — 헤더 패딩 축소 + 배너는 내용에 맞게 높이 허용 --
+   (좁은 화면에선 제목·버튼이 줄바꿈되므로 고정 64px 해제) */
 @media (max-width: 768px) {
     #teacher-dashboard > .teacher-header {
-        padding: 16px 16px !important;
+        padding: 14px 16px 4px !important;
     }
 
     #teacher-dashboard .teacher-header-unified,
     #teacher-dashboard .unified-tab-header,
-    #teacher-dashboard .dashboard-header {
-        padding: 14px 16px !important;
+    #teacher-dashboard .dashboard-header,
+    #teacher-dashboard .section-header-main,
+    #teacher-dashboard .analysis-header,
+    #teacher-dashboard .emotion-analysis-header,
+    #teacher-dashboard .worry-telescope-header,
+    #teacher-dashboard .worry-board-header,
+    #teacher-dashboard .counseling-header,
+    #teacher-dashboard .resource-share-header,
+    #teacher-dashboard .growth-trend-header,
+    #teacher-dashboard .settings-header {
+        height: auto !important;
+        min-height: 56px !important;
+        max-height: none !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        padding: 12px 16px !important;
         margin-bottom: 16px !important;
     }
 }
