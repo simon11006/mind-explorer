@@ -165,9 +165,90 @@
     box-shadow: 0 8px 20px rgba(0, 106, 108, 0.28) !important;
 }
 
-/* 6. 모바일 — 헤더 패딩 약간 축소 -------------------------- */
+/* 6. 섹션 헤더 슬림화 — 120px 고정 배너 → 콘텐츠에 맞는 높이 --
+   사이드바 구조에서 좁아진 콘텐츠 영역에 120px 배너는 과하다.
+   여러 force 파일이 height/min/max:120px를 박아두므로 전부 해제. */
+#teacher-dashboard .teacher-header-unified,
+#teacher-dashboard .unified-tab-header,
+#teacher-dashboard .dashboard-header,
+#teacher-dashboard .section-header-main,
+#teacher-dashboard .analysis-header,
+#teacher-dashboard .emotion-analysis-header,
+#teacher-dashboard .worry-telescope-header,
+#teacher-dashboard .worry-board-header,
+#teacher-dashboard .counseling-header,
+#teacher-dashboard .resource-share-header,
+#teacher-dashboard .settings-header {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 16px 22px !important;
+    margin: 0 0 20px 0 !important;
+}
+
+/* 섹션 헤더 제목/부제 — 한 단계 작게 (1.8rem → 1.4rem) */
+#teacher-dashboard .teacher-header-unified h2,
+#teacher-dashboard .teacher-header-unified .dashboard-title,
+#teacher-dashboard .unified-tab-header .tab-title,
+#teacher-dashboard .dashboard-header h2,
+#teacher-dashboard .section-main-title {
+    font-size: 1.4rem !important;
+    line-height: 1.25 !important;
+}
+
+#teacher-dashboard .teacher-header-unified p,
+#teacher-dashboard .teacher-header-unified .header-subtitle,
+#teacher-dashboard .unified-tab-header .tab-subtitle,
+#teacher-dashboard .dashboard-header .header-subtitle,
+#teacher-dashboard .section-description {
+    font-size: 0.85rem !important;
+    margin-top: 3px !important;
+}
+
+/* 헤더 내 통계칩·날짜버튼 살짝 컴팩트하게 */
+#teacher-dashboard .teacher-header-unified .stat-item {
+    padding: 8px 12px !important;
+    min-width: 64px !important;
+}
+
+#teacher-dashboard .teacher-header-unified .stat-number {
+    font-size: 1.25rem !important;
+}
+
+#teacher-dashboard .teacher-header-unified .stat-label {
+    font-size: 0.78rem !important;
+}
+
+/* 7. 상단 대시보드 헤더도 살짝 슬림하게 -------------------- */
+#teacher-dashboard > .teacher-header .dashboard-title {
+    font-size: 1.5rem !important;
+    margin-bottom: 4px !important;
+}
+
+/* 8. 콘텐츠 가독성 — 넓은 화면에서 읽기 좋은 폭으로 정렬 ---- */
+#teacher-dashboard > .teacher-content {
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* 그리드 내부 여백을 콘텐츠 폭에 맞게 정돈 */
+#teacher-dashboard .analysis-grid,
+#teacher-dashboard .action-grid {
+    padding: 0 !important;
+    gap: 18px !important;
+}
+
+/* 9. 모바일 — 헤더 패딩 약간 축소 -------------------------- */
 @media (max-width: 768px) {
     #teacher-dashboard > .teacher-header {
         padding: 16px 16px !important;
+    }
+
+    #teacher-dashboard .teacher-header-unified,
+    #teacher-dashboard .unified-tab-header,
+    #teacher-dashboard .dashboard-header {
+        padding: 14px 16px !important;
+        margin-bottom: 16px !important;
     }
 }
