@@ -1665,21 +1665,21 @@ function showTeacherRegister() {
     const registerContent = `
         <div style="padding: 1rem 2rem; max-width: 600px;">
             <form id="modal-teacher-register-form">
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1rem;">
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">아이디 *</label>
                         <div style="display: flex; gap: 0.5rem;">
                             <input type="text" id="modal-reg-teacher-id" placeholder="영문, 숫자 4-20자" required oninput="resetTeacherIdCheck()"
                                    style="flex: 1; min-width: 0; padding: 0.75rem; border: 1px solid #ddd; border-radius: 0.5rem;">
                             <button type="button" onclick="checkTeacherIdDuplicate()"
-                                    style="padding: 0.75rem 0.9rem; white-space: nowrap; border: 1px solid #2563eb; background: #2563eb; color: white; border-radius: 0.5rem; cursor: pointer; font-weight: 500;">중복 확인</button>
+                                    style="padding: 0.45rem 0.75rem; white-space: nowrap; border: 1px solid #2563eb; background: #2563eb; color: white; border-radius: 0.5rem; cursor: pointer; font-size: 0.82rem; font-weight: 500;">중복확인</button>
                         </div>
                         <p id="modal-reg-teacher-id-status" style="font-size: 0.8rem; margin: 0.25rem 0 0; min-height: 1rem;"></p>
                     </div>
                     <div>
                         <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">이름 *</label>
                         <input type="text" id="modal-reg-teacher-name" placeholder="실명 입력" required
-                               style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 0.5rem;">
+                               style="width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 0.5rem; box-sizing: border-box;">
                     </div>
                 </div>
                 
