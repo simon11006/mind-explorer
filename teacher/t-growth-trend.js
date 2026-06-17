@@ -301,14 +301,8 @@ function gtRenderCurrentSubTab() {
     }
 }
 
-// ?measure=new 플래그(기본 OFF). ON일 때만 "마음 지표(새 모델)" 하위 탭 노출.
-function gtMeasureFlagOn() {
-    try {
-        return new URLSearchParams(window.location.search).get('measure') === 'new';
-    } catch (e) {
-        return false;
-    }
-}
+// 마음 지표(새 모델) 탭 — 기본 노출로 전환(2026-06-17).
+function gtMeasureFlagOn() { return true; }
 
 // ----- 마음 지표 (과제 B, 비병리화, src/ui/measurement-view.js 위임, 플래그 뒤) -----
 function gtRenderMeasurement() {
