@@ -1996,15 +1996,27 @@
         min-height: 0 !important;
         overflow: hidden !important;
         align-content: center !important;
-        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) !important;
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important;
         gap: 10px !important;
     }
 
-    /* 카드: 정사각형 비율(세로 길쭉 방지), 고정 min-height 해제 */
+    /* 카드: 정사각형, 컨테이너 등록 → 내부 아이콘·글자가 cqi로 카드 폭 추적 */
     #emotion-module .emotion-family-panel .emotion-button {
+        container-type: inline-size !important;
         min-height: 0 !important;
         height: auto !important;
         aspect-ratio: 1 / 1 !important;
+    }
+
+    /* 아이콘: 카드 폭의 28% (작을 때 1.2rem, 클 때 2.6rem 상한) */
+    #emotion-module .emotion-family-panel .emotion-button .emotion-icon {
+        font-size: clamp(1.2rem, 28cqi, 2.6rem) !important;
+        margin-bottom: clamp(2px, 3cqi, 8px) !important;
+    }
+
+    /* 레이블: 카드 폭의 16% (작을 때 0.65rem, 클 때 1.1rem 상한) */
+    #emotion-module .emotion-family-panel .emotion-button .emotion-name {
+        font-size: clamp(0.65rem, 16cqi, 1.1rem) !important;
     }
 
     /* 돌아가기 버튼 고정 */
