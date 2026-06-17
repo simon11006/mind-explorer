@@ -62,6 +62,14 @@
     flex-shrink: 0 !important;
 }
 
+/* 제목 + 부제 세로 스택 */
+#teacher-dashboard > .teacher-header .dashboard-title-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 1px !important;
+}
+
 /* 헤더 오른쪽 영역 (소속정보 + 로그아웃) */
 #teacher-dashboard > .teacher-header .teacher-right-section {
     display: flex !important;
@@ -301,8 +309,10 @@
 #teacher-dashboard > .teacher-header .dashboard-mode-label {
     color: var(--t-ink-soft) !important;
     font-weight: 500 !important;
-    font-size: 0.95rem !important;
-    opacity: 0.7 !important;
+    font-size: 0.78rem !important;
+    opacity: 0.65 !important;
+    letter-spacing: 0.3px !important;
+    padding-left: 2px !important;
 }
 
 /* 헤더 내 통계칩·날짜버튼 살짝 컴팩트하게 */

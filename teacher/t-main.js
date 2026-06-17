@@ -229,9 +229,12 @@ function createDashboardLayout() {
         <!-- 헤더 영역 -->
         <header class="teacher-header">
             <div class="teacher-brand-section">
-                <h1 class="dashboard-title">
-                    <button class="brand-home-btn" onclick="handleTeacherLogout()"><span class="brand-favicon">🌱</span> 마음탐험대</button><span class="dashboard-mode-label">${TeacherDashboard.isAdminMode ? ' 관리자 대시보드' : ' 교사 대시보드'}</span>
-                </h1>
+                <div class="dashboard-title-stack">
+                    <h1 class="dashboard-title">
+                        <button class="brand-home-btn" onclick="handleTeacherLogout()"><span class="brand-favicon">🌱</span> 마음탐험대</button>
+                    </h1>
+                    <span class="dashboard-mode-label">${TeacherDashboard.isAdminMode ? '관리자 대시보드' : '교사 대시보드'}</span>
+                </div>
             </div>
             <div class="teacher-right-section">
                 <div class="teacher-details">
