@@ -25,18 +25,7 @@ window.GrowthTrendModule.state = {
     personalityTests: [],
     relationshipData: [],
     worryData: [],
-    // 학생 추적
-    trackingView: 'negative',
-    notableStudents: { positive: [], negative: [] },
     selectedDetailStudent: null,
-    // 감지 기준 설정
-    sensitivity: {
-        recommendPercent: 20,
-        riskLevelChange: 2,
-        emotionRatioChange: 15,
-        relationshipChange: 25,
-        minIndicators: 2
-    },
     isLoading: false,
     dataLoaded: false
 };
@@ -146,9 +135,6 @@ async function renderGrowthTrendTab() {
                 <button class="sub-tab-btn ${state.currentSubTab === 'by-grade' ? 'active' : ''}" onclick="gtSwitchSubTab('by-grade')">
                     <i class='bx bx-layer'></i> 학년별 분석
                 </button>` : ''}
-                <button class="sub-tab-btn ${state.currentSubTab === 'student-tracking' ? 'active' : ''}" onclick="gtSwitchSubTab('student-tracking')">
-                    <i class='bx bx-user-check'></i> 학생 변화 추적
-                </button>
                 <button class="sub-tab-btn ${state.currentSubTab === 'research-stats' ? 'active' : ''}" onclick="gtSwitchSubTab('research-stats')">
                     <i class='bx bx-bar-chart-alt-2'></i> 연구 통계
                 </button>
@@ -175,7 +161,7 @@ async function renderGrowthTrendTab() {
     if (!TeacherDashboard.isAdminMode) {
         const adminOnlyTabs = ['school-wide', 'by-grade'];
         if (adminOnlyTabs.includes(state.currentSubTab)) {
-            state.currentSubTab = 'student-tracking';
+            state.currentSubTab = 'semester-compare';
         }
     }
 
@@ -276,7 +262,7 @@ function gtSwitchSubTab(tabName) {
     // 탭 버튼 활성화 업데이트
     document.querySelectorAll('.growth-trend-sub-tabs .sub-tab-btn').forEach(btn => {
         btn.classList.remove('active');
-        const labelMap = {'school-wide':'전체 분석','by-grade':'학년별 분석','student-tracking':'학생 변화 추적','research-stats':'연구 통계','semester-compare':'학기 비교','measurement':'마음 지표'};
+        const labelMap = {'school-wide':'전체 분석','by-grade':'학년별 분석','research-stats':'연구 통계','semester-compare':'학기 비교','measurement':'마음 지표'};
         if (btn.textContent.trim().includes(labelMap[tabName] || '')) {
             btn.classList.add('active');
         }
@@ -294,7 +280,6 @@ function gtRenderCurrentSubTab() {
     switch (state.currentSubTab) {
         case 'school-wide': gtRenderSchoolWide(); break;
         case 'by-grade': gtRenderByGrade(); break;
-        case 'student-tracking': gtRenderStudentTracking(); break;
         case 'research-stats': gtRenderResearchStats(); break;
         case 'semester-compare': gtRenderSemesterCompare(); break;
         case 'measurement': gtRenderMeasurement(); break;
@@ -1633,674 +1618,6 @@ ${statsText}
 window.gtGenerateGradeAISummary = gtGenerateGradeAISummary;
 
 // =================================================================
-// Sub-Tab C: 학생 변화 추적
-// =================================================================
-
-function gtRenderStudentTracking() {
-    const subContent = document.getElementById('gt-sub-content');
-    const state = window.GrowthTrendModule.state;
-
-    // 주목할 학생 감지
-    gtDetectNotableStudents();
-
-    const view = state.trackingView;
-    const students = view === 'positive' ? state.notableStudents.positive : state.notableStudents.negative;
-
-    subContent.innerHTML = `
-        <div class="student-tracking-header">
-            <div class="change-type-toggle">
-                <button class="toggle-btn ${view === 'positive' ? 'active-positive' : ''}" onclick="gtToggleTrackingView('positive')">
-                    🌱 긍정 변화 (${state.notableStudents.positive.length}명)
-                </button>
-                <button class="toggle-btn ${view === 'negative' ? 'active-negative' : ''}" onclick="gtToggleTrackingView('negative')">
-                    ⚠️ 부정 변화 (${state.notableStudents.negative.length}명)
-                </button>
-            </div>
-            <button class="sensitivity-btn" onclick="gtShowSensitivitySettings()">
-                <i class='bx bx-cog'></i> 감지 기준 설정
-            </button>
-        </div>
-
-        ${students.length > 0 ? `
-            <div class="student-change-cards">
-                ${students.map((s, idx) => gtRenderStudentCard(s, view, idx)).join('')}
-            </div>
-        ` : `
-            <div class="no-students-message">
-                <div class="icon">${view === 'positive' ? '🌱' : '⚠️'}</div>
-                <h4>${view === 'positive' ? '감지된 긍정 변화 학생이 없습니다' : '감지된 부정 변화 학생이 없습니다'}</h4>
-                <p>감지 기준을 조정하거나 분석 기간을 변경해보세요.</p>
-            </div>
-        `}
-    `;
-}
-
-function gtToggleTrackingView(view) {
-    window.GrowthTrendModule.state.trackingView = view;
-    gtRenderStudentTracking();
-}
-window.gtToggleTrackingView = gtToggleTrackingView;
-
-function gtRenderStudentCard(student, type, idx) {
-    const changeClass = type === 'positive' ? 'positive-change' : 'negative-change';
-    const tags = student.indicators.map(ind => {
-        const tagClass = type === 'positive' ? 'positive' : 'negative';
-        return `<span class="change-tag ${tagClass}">${ind}</span>`;
-    }).join('');
-
-    return `
-        <div class="student-change-card ${changeClass}" onclick="gtShowStudentModal('${type}', ${idx})">
-            <div class="card-header">
-                <span class="student-name">${student.name}</span>
-                <span class="student-info">${student.grade}학년 ${student.classNum}반</span>
-            </div>
-            <div class="change-tags">${tags}</div>
-            <div class="change-summary">${student.summary}</div>
-        </div>
-    `;
-}
-
-// ----- 드라마틱 변화 감지 알고리즘 -----
-
-function gtDetectNotableStudents() {
-    const state = window.GrowthTrendModule.state;
-    const months = gtGetMonthList();
-    if (months.length < 2) {
-        state.notableStudents = { positive: [], negative: [] };
-        return;
-    }
-
-    const sensitivity = state.sensitivity;
-    const firstMonth = months[0];
-    const lastMonth = months[months.length - 1];
-
-    // 전체 학생별 데이터 집계
-    const studentStats = {};
-
-    // 감정 데이터 집계
-    state.emotionData.forEach(e => {
-        const key = gtGetStudentKey(e);
-        if (!studentStats[key]) {
-            studentStats[key] = {
-                key,
-                name: gtGetStudentName(e),
-                grade: gtGetStudentGrade(e),
-                classNum: gtGetStudentClass(e),
-                emotions: { first: { pos: 0, neg: 0, total: 0, intensitySum: 0, types: {} }, last: { pos: 0, neg: 0, total: 0, intensitySum: 0, types: {} } },
-                worryCount: { first: 0, last: 0 },
-                indicators: [],
-                changes: {}
-            };
-        }
-        const month = gtGetMonthFromDate(e.date);
-        const half = (month <= months[Math.floor(months.length / 2) - 1]) ? 'first' : 'last';
-        const s = studentStats[key].emotions[half];
-        s.total++;
-        s.intensitySum += (parseInt(e.intensity) || 3);
-        s.types[e.emotion] = (s.types[e.emotion] || 0) + 1;
-        if (gtClassifyEmotion(e.emotion) === 'positive') s.pos++;
-        if (gtClassifyEmotion(e.emotion) === 'negative') s.neg++;
-    });
-
-    // 고민 데이터 집계
-    state.worryData.forEach(w => {
-        let wMonth = '';
-        let d = w.createdAt;
-        if (d && d.toDate) d = d.toDate();
-        if (d instanceof Date) wMonth = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-
-        // 학생 식별
-        const key = `${w.grade}-${w.class}-${w.studentNumber || w.number || ''}`;
-        if (studentStats[key]) {
-            const half = (wMonth <= months[Math.floor(months.length / 2) - 1]) ? 'first' : 'last';
-            studentStats[key].worryCount[half]++;
-        }
-    });
-
-    // 전체 학생 평균 변화량 계산 (상대값 기준용)
-    const allChanges = { posRatio: [], intensity: [], diversity: [] };
-
-    Object.values(studentStats).forEach(s => {
-        const e = s.emotions;
-        if (e.first.total < 3 || e.last.total < 3) return; // 최소 3건 이상
-
-        const firstPosRate = e.first.pos / e.first.total * 100;
-        const lastPosRate = e.last.pos / e.last.total * 100;
-        const posChange = lastPosRate - firstPosRate;
-
-        const firstIntensity = e.first.intensitySum / e.first.total;
-        const lastIntensity = e.last.intensitySum / e.last.total;
-        const intensityChange = lastIntensity - firstIntensity;
-
-        const firstDiversity = Object.keys(e.first.types).length;
-        const lastDiversity = Object.keys(e.last.types).length;
-
-        s.changes = { posChange, intensityChange, firstPosRate, lastPosRate, firstDiversity, lastDiversity, firstIntensity, lastIntensity };
-
-        allChanges.posRatio.push(Math.abs(posChange));
-        allChanges.intensity.push(Math.abs(intensityChange));
-    });
-
-    // 평균과 표준편차 계산
-    const avgPosChange = allChanges.posRatio.length > 0 ? allChanges.posRatio.reduce((a, b) => a + b, 0) / allChanges.posRatio.length : 10;
-    const avgIntChange = allChanges.intensity.length > 0 ? allChanges.intensity.reduce((a, b) => a + b, 0) / allChanges.intensity.length : 0.5;
-
-    // 학생별 주목 여부 판정
-    const positiveStudents = [];
-    const negativeStudents = [];
-
-    Object.values(studentStats).forEach(s => {
-        if (!s.changes.posChange && s.changes.posChange !== 0) return;
-
-        const indicators = [];
-        const c = s.changes;
-
-        // 절대값 + 상대값 혼합 기준
-        // 1. 감정 긍정 비율 변화
-        const absPosMet = Math.abs(c.posChange) >= sensitivity.emotionRatioChange;
-        const relPosMet = Math.abs(c.posChange) >= avgPosChange * 1.5;
-        if (absPosMet || relPosMet) {
-            if (c.posChange > 0) indicators.push(`긍정률 +${Math.round(c.posChange)}%p`);
-            else indicators.push(`긍정률 ${Math.round(c.posChange)}%p`);
-        }
-
-        // 2. 감정 강도 변화
-        const absIntMet = Math.abs(c.intensityChange) >= 1;
-        const relIntMet = Math.abs(c.intensityChange) >= avgIntChange * 1.5;
-        if (absIntMet || relIntMet) {
-            if (c.intensityChange > 0) indicators.push(`강도 +${c.intensityChange.toFixed(1)}`);
-            else indicators.push(`강도 ${c.intensityChange.toFixed(1)}`);
-        }
-
-        // 3. 감정 다양성 변화
-        if (c.firstDiversity > 0) {
-            const divChange = (c.lastDiversity - c.firstDiversity) / c.firstDiversity;
-            if (Math.abs(divChange) >= 0.5) {
-                indicators.push(divChange > 0 ? `다양성 ${Math.round(divChange * 100)}%↑` : `다양성 ${Math.round(Math.abs(divChange) * 100)}%↓`);
-            }
-        }
-
-        // 4. 고민 망원경 사용 변화
-        if (s.worryCount.first === 0 && s.worryCount.last >= 3) {
-            indicators.push('고민 작성 급증');
-        } else if (s.worryCount.first >= 3 && s.worryCount.last === 0) {
-            indicators.push('고민 작성 중단');
-        }
-
-        // 최소 감지 지표 수 충족 확인
-        if (indicators.length >= sensitivity.minIndicators) {
-            const isPositive = c.posChange > 0;
-            const summary = `긍정률: ${Math.round(c.firstPosRate)}% → ${Math.round(c.lastPosRate)}%`;
-
-            const entry = {
-                ...s,
-                indicators,
-                summary,
-                changeScore: Math.abs(c.posChange) + Math.abs(c.intensityChange) * 10
-            };
-
-            if (isPositive) positiveStudents.push(entry);
-            else negativeStudents.push(entry);
-        }
-    });
-
-    // 변화 점수로 정렬
-    positiveStudents.sort((a, b) => b.changeScore - a.changeScore);
-    negativeStudents.sort((a, b) => b.changeScore - a.changeScore);
-
-    // 상위 N% 제한
-    const maxCount = Math.max(1, Math.ceil(Object.keys(studentStats).length * sensitivity.recommendPercent / 100));
-    state.notableStudents.positive = positiveStudents.slice(0, maxCount);
-    state.notableStudents.negative = negativeStudents.slice(0, maxCount);
-
-    console.log(`✅ 주목 학생 감지 완료 - 긍정:${state.notableStudents.positive.length}명, 부정:${state.notableStudents.negative.length}명`);
-}
-
-// ----- 학생 모달 팝업 -----
-
-function gtShowStudentModal(type, idx) {
-    const state = window.GrowthTrendModule.state;
-    const students = type === 'positive' ? state.notableStudents.positive : state.notableStudents.negative;
-    const student = students[idx];
-    if (!student) return;
-
-    const c = student.changes;
-    const arrow = type === 'positive' ? '→' : '→';
-
-    // AI 한줄 총평 생성용 데이터
-    const modalHtml = `
-        <div class="gt-modal-overlay" onclick="if(event.target===this)gtCloseModal()">
-            <div class="gt-modal">
-                <div class="gt-modal-header">
-                    <h3>${student.name} (${student.grade}학년 ${student.classNum}반)</h3>
-                    <button class="gt-modal-close" onclick="gtCloseModal()">&times;</button>
-                </div>
-                <div class="gt-modal-body">
-                    <div class="modal-metric">
-                        <span class="metric-label">😊 감정 긍정률</span>
-                        <span class="metric-value">
-                            ${Math.round(c.firstPosRate)}%
-                            <span class="metric-arrow">${arrow}</span>
-                            ${Math.round(c.lastPosRate)}%
-                            <span style="color:${c.posChange > 0 ? '#16a34a' : '#dc2626'}; margin-left:8px;">
-                                (${c.posChange > 0 ? '+' : ''}${Math.round(c.posChange)}%p)
-                            </span>
-                        </span>
-                    </div>
-                    <div class="modal-metric">
-                        <span class="metric-label">💪 평균 감정 강도</span>
-                        <span class="metric-value">
-                            ${c.firstIntensity.toFixed(1)} ${arrow} ${c.lastIntensity.toFixed(1)}
-                        </span>
-                    </div>
-                    <div class="modal-metric">
-                        <span class="metric-label">🌈 감정 다양성</span>
-                        <span class="metric-value">
-                            ${c.firstDiversity}종류 ${arrow} ${c.lastDiversity}종류
-                        </span>
-                    </div>
-                    <div class="modal-metric">
-                        <span class="metric-label">🔭 고민 작성</span>
-                        <span class="metric-value">
-                            ${student.worryCount.first}건 ${arrow} ${student.worryCount.last}건
-                        </span>
-                    </div>
-
-                    <div class="ai-one-line" id="gt-modal-ai-oneline">
-                        <div class="ai-loading" style="justify-content:center;">
-                            <div class="spinner-small"></div>
-                            AI 분석 중...
-                        </div>
-                    </div>
-                </div>
-                <div class="gt-modal-footer">
-                    <button class="modal-btn modal-btn-secondary" onclick="gtCloseModal()">닫기</button>
-                    <button class="modal-btn modal-btn-primary" onclick="gtShowStudentDetail('${type}', ${idx})">
-                        전체 분석 보기 →
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', modalHtml);
-
-    // AI 한줄 총평 생성
-    gtGenerateModalAIComment(student);
-}
-window.gtShowStudentModal = gtShowStudentModal;
-
-async function gtGenerateModalAIComment(student) {
-    const aiDiv = document.getElementById('gt-modal-ai-oneline');
-    if (!aiDiv) return;
-
-    const c = student.changes;
-    const prompt = `
-초등학교 ${student.grade}학년 학생의 심리 변화 데이터:
-- 감정 긍정률: ${Math.round(c.firstPosRate)}% → ${Math.round(c.lastPosRate)}%
-- 감정 강도: ${c.firstIntensity.toFixed(1)} → ${c.lastIntensity.toFixed(1)}
-- 감정 다양성: ${c.firstDiversity}종류 → ${c.lastDiversity}종류
-- 고민 작성: ${student.worryCount.first}건 → ${student.worryCount.last}건
-
-이 학생의 변화를 1-2문장으로 요약해주세요. 한국어로, 전문적이면서 간결하게.
-`;
-
-    try {
-        const result = await gtCallGeminiAPI(prompt);
-        aiDiv.innerHTML = `🤖 ${result}`;
-    } catch (e) {
-        aiDiv.innerHTML = '🤖 AI 분석을 생성할 수 없습니다.';
-    }
-}
-
-function gtCloseModal() {
-    const overlay = document.querySelector('.gt-modal-overlay');
-    if (overlay) overlay.remove();
-}
-window.gtCloseModal = gtCloseModal;
-
-// ----- 개별 학생 상세 화면 -----
-
-function gtShowStudentDetail(type, idx) {
-    gtCloseModal();
-
-    const state = window.GrowthTrendModule.state;
-    const students = type === 'positive' ? state.notableStudents.positive : state.notableStudents.negative;
-    const student = students[idx];
-    if (!student) return;
-
-    state.selectedDetailStudent = student;
-    gtDestroyAllCharts();
-
-    const subContent = document.getElementById('gt-sub-content');
-    const months = gtGetMonthList();
-    const c = student.changes;
-
-    // 해당 학생의 감정 데이터
-    const studentEmotions = state.emotionData.filter(e => gtGetStudentKey(e) === student.key);
-
-    subContent.innerHTML = `
-        <div class="student-detail-view">
-            <button class="detail-back-btn" onclick="gtBackToTracking()">
-                <i class='bx bx-arrow-back'></i> 학생 목록으로
-            </button>
-
-            <div class="detail-header-card">
-                <h2>${student.name}</h2>
-                <div class="detail-info">${student.grade}학년 ${student.classNum}반 | 분석 기간: ${gtFormatMonth(state.startMonth)} ~ ${gtFormatMonth(state.endMonth)}</div>
-                <span class="detail-risk-badge" style="background:rgba(255,255,255,0.2);">
-                    ${student.indicators.join(' | ')}
-                </span>
-            </div>
-
-            <div class="growth-trend-grid">
-                <!-- 위험도 등급 변화 이력 -->
-                <div class="growth-trend-chart-card">
-                    <h4 class="chart-title">📊 월별 위험도 추이</h4>
-                    <div class="chart-canvas-wrapper"><canvas id="gt-detail-risk-chart"></canvas></div>
-                </div>
-
-                <!-- 감정 긍정/부정 타임라인 -->
-                <div class="growth-trend-chart-card">
-                    <h4 class="chart-title">😊 감정 긍정/부정 추이</h4>
-                    <div class="chart-canvas-wrapper"><canvas id="gt-detail-emotion-chart"></canvas></div>
-                </div>
-
-                <!-- 감정 기록 히트맵 -->
-                <div class="growth-trend-chart-card full-width">
-                    <h4 class="chart-title">📅 감정 기록 히트맵</h4>
-                    <div id="gt-detail-heatmap" class="emotion-heatmap-container"></div>
-                </div>
-
-                <!-- 교우관계 지수 변화 -->
-                <div class="growth-trend-chart-card">
-                    <h4 class="chart-title">🤝 교우관계 지수 변화</h4>
-                    <div class="chart-canvas-wrapper"><canvas id="gt-detail-relation-chart"></canvas></div>
-                </div>
-
-                <!-- 고민 망원경 이력 -->
-                <div class="growth-trend-chart-card">
-                    <h4 class="chart-title">🔭 고민 망원경 사용 이력</h4>
-                    <div id="gt-detail-worry-list"></div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    setTimeout(() => {
-        gtDrawDetailRiskChart(student, months);
-        gtDrawDetailEmotionChart(student, months);
-        gtDrawDetailHeatmap(student, studentEmotions);
-        gtDrawDetailRelationChart(student, months);
-        gtRenderDetailWorryList(student);
-    }, 100);
-}
-window.gtShowStudentDetail = gtShowStudentDetail;
-
-function gtBackToTracking() {
-    window.GrowthTrendModule.state.selectedDetailStudent = null;
-    gtDestroyAllCharts();
-    gtRenderStudentTracking();
-}
-window.gtBackToTracking = gtBackToTracking;
-
-// ----- 학생 상세 차트들 -----
-
-function gtDrawDetailRiskChart(student, months) {
-    const ctx = document.getElementById('gt-detail-risk-chart');
-    if (!ctx) return;
-
-    const state = window.GrowthTrendModule.state;
-    const studentEmotions = state.emotionData.filter(e => gtGetStudentKey(e) === student.key);
-
-    const riskScores = months.map(month => {
-        const me = studentEmotions.filter(e => gtGetMonthFromDate(e.date) === month);
-        if (me.length === 0) return null;
-        const pos = me.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
-        return Math.round(pos / me.length * 10);
-    });
-
-    window.GrowthTrendModule.charts.detailRisk = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: months.map(gtFormatMonth),
-            datasets: [{
-                label: '위험도 점수',
-                data: riskScores,
-                borderColor: '#667eea',
-                backgroundColor: 'rgba(102,126,234,0.1)',
-                fill: true,
-                tension: 0.3,
-                pointRadius: 6,
-                pointBackgroundColor: riskScores.map(s => {
-                    if (s === null) return '#ccc';
-                    if (s >= 9) return '#00BCD4';
-                    if (s >= 7) return '#8BC34A';
-                    if (s >= 5) return '#F9A825';
-                    if (s >= 3) return '#F57C00';
-                    return '#F44336';
-                })
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { y: { min: 0, max: 10, title: { display: true, text: '점수' } } },
-            plugins: { legend: { display: false } }
-        }
-    });
-}
-
-function gtDrawDetailEmotionChart(student, months) {
-    const ctx = document.getElementById('gt-detail-emotion-chart');
-    if (!ctx) return;
-
-    const state = window.GrowthTrendModule.state;
-    const studentEmotions = state.emotionData.filter(e => gtGetStudentKey(e) === student.key);
-
-    const posRates = [], negRates = [];
-    months.forEach(month => {
-        const me = studentEmotions.filter(e => gtGetMonthFromDate(e.date) === month);
-        if (me.length === 0) { posRates.push(null); negRates.push(null); return; }
-        posRates.push(Math.round(me.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length / me.length * 100));
-        negRates.push(Math.round(me.filter(e => gtClassifyEmotion(e.emotion) === 'negative').length / me.length * 100));
-    });
-
-    window.GrowthTrendModule.charts.detailEmotion = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: months.map(gtFormatMonth),
-            datasets: [
-                { label: '긍정(%)', data: posRates, borderColor: '#4CAF50', tension: 0.3, fill: false },
-                { label: '부정(%)', data: negRates, borderColor: '#F44336', tension: 0.3, fill: false }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { y: { min: 0, max: 100 } },
-            plugins: { legend: { position: 'bottom' } }
-        }
-    });
-}
-
-function gtDrawDetailHeatmap(student, studentEmotions) {
-    const container = document.getElementById('gt-detail-heatmap');
-    if (!container) return;
-
-    const state = window.GrowthTrendModule.state;
-    const [sy, sm] = state.startMonth.split('-').map(Number);
-    const [ey, em] = state.endMonth.split('-').map(Number);
-
-    // 날짜별 감정 맵핑
-    const dateMap = {};
-    studentEmotions.forEach(e => {
-        const date = typeof e.date === 'string' ? e.date : '';
-        if (date) {
-            dateMap[date] = gtClassifyEmotion(e.emotion);
-        }
-    });
-
-    // 히트맵 셀 생성
-    let html = '<div class="emotion-heatmap">';
-    let current = new Date(sy, sm - 1, 1);
-    const end = new Date(ey, em, 0);
-
-    while (current <= end) {
-        const dateStr = `${current.getFullYear()}-${String(current.getMonth()+1).padStart(2,'0')}-${String(current.getDate()).padStart(2,'0')}`;
-        const type = dateMap[dateStr];
-        let color = '#f0f0f0'; // 기록 없음
-        if (type === 'positive') color = '#4CAF50';
-        else if (type === 'negative') color = '#F44336';
-        else if (type === 'neutral') color = '#F9A825';
-
-        html += `<div class="heatmap-cell" style="background:${color}" title="${dateStr}: ${type || '기록없음'}"></div>`;
-        current.setDate(current.getDate() + 1);
-    }
-
-    html += '</div>';
-    html += `
-        <div class="heatmap-legend">
-            <div class="legend-box" style="background:#f0f0f0"></div> 기록없음
-            <div class="legend-box" style="background:#4CAF50"></div> 긍정
-            <div class="legend-box" style="background:#F9A825"></div> 중립
-            <div class="legend-box" style="background:#F44336"></div> 부정
-        </div>`;
-
-    container.innerHTML = html;
-}
-
-function gtDrawDetailRelationChart(student, months) {
-    const ctx = document.getElementById('gt-detail-relation-chart');
-    if (!ctx) return;
-
-    const state = window.GrowthTrendModule.state;
-
-    // 해당 학생이 선택받은 횟수 월별 추적
-    const receivedCounts = months.map(month => {
-        const mr = state.relationshipData.filter(r => r.month === month);
-        if (mr.length === 0) return null;
-        let count = 0;
-        mr.forEach(r => {
-            const ans = r.answers || {};
-            Object.values(ans).forEach(arr => {
-                if (Array.isArray(arr) && arr.includes(student.key)) count++;
-            });
-        });
-        return count;
-    });
-
-    window.GrowthTrendModule.charts.detailRelation = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: months.map(gtFormatMonth),
-            datasets: [{ label: '선택받은 횟수', data: receivedCounts, backgroundColor: '#00BCD4' }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: { y: { beginAtZero: true } },
-            plugins: { legend: { display: false } }
-        }
-    });
-}
-
-function gtRenderDetailWorryList(student) {
-    const container = document.getElementById('gt-detail-worry-list');
-    if (!container) return;
-
-    const state = window.GrowthTrendModule.state;
-    const studentWorries = state.worryData.filter(w => {
-        const key = `${w.grade}-${w.class}-${w.studentNumber || w.number || ''}`;
-        return key === student.key;
-    });
-
-    if (studentWorries.length === 0) {
-        container.innerHTML = '<p style="color:#999; text-align:center; padding:20px;">고민 작성 기록이 없습니다</p>';
-        return;
-    }
-
-    let html = '<div style="max-height:250px; overflow-y:auto;">';
-    studentWorries.forEach(w => {
-        let dateStr = '';
-        let d = w.createdAt;
-        if (d && d.toDate) d = d.toDate();
-        if (d instanceof Date) dateStr = `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
-
-        html += `
-            <div style="padding:10px; border-bottom:1px solid #f0f0f0;">
-                <div style="font-size:0.8rem; color:#888;">${dateStr}</div>
-                <div style="font-size:0.9rem; color:#333; margin-top:4px;">${w.title || w.content || '(내용없음)'}</div>
-            </div>`;
-    });
-    html += '</div>';
-    container.innerHTML = html;
-}
-
-// ----- 감지 기준 설정 모달 -----
-
-function gtShowSensitivitySettings() {
-    const s = window.GrowthTrendModule.state.sensitivity;
-
-    const html = `
-        <div class="sensitivity-modal" onclick="if(event.target===this)gtCloseSensitivityModal()">
-            <div class="modal-content">
-                <h3>⚙ 감지 기준 설정</h3>
-
-                <div class="setting-row">
-                    <span class="setting-label">추천 학생 비율</span>
-                    <div class="setting-control">
-                        <input type="range" min="10" max="30" value="${s.recommendPercent}" id="gt-s-percent" oninput="document.getElementById('gt-s-percent-val').textContent=this.value+'%'">
-                        <span class="value-display" id="gt-s-percent-val">${s.recommendPercent}%</span>
-                    </div>
-                </div>
-
-                <div class="setting-row">
-                    <span class="setting-label">감정 비율 변화 기준</span>
-                    <div class="setting-control">
-                        <input type="range" min="10" max="30" value="${s.emotionRatioChange}" id="gt-s-emotion" oninput="document.getElementById('gt-s-emotion-val').textContent=this.value+'%p'">
-                        <span class="value-display" id="gt-s-emotion-val">${s.emotionRatioChange}%p</span>
-                    </div>
-                </div>
-
-                <div class="setting-row">
-                    <span class="setting-label">최소 감지 지표 수</span>
-                    <div class="setting-control">
-                        <input type="range" min="1" max="3" value="${s.minIndicators}" id="gt-s-min" oninput="document.getElementById('gt-s-min-val').textContent=this.value+'개'">
-                        <span class="value-display" id="gt-s-min-val">${s.minIndicators}개</span>
-                    </div>
-                </div>
-
-                <div class="modal-actions">
-                    <button class="btn-cancel" onclick="gtCloseSensitivityModal()">취소</button>
-                    <button class="btn-apply" onclick="gtApplySensitivity()">적용</button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    document.body.insertAdjacentHTML('beforeend', html);
-}
-window.gtShowSensitivitySettings = gtShowSensitivitySettings;
-
-function gtCloseSensitivityModal() {
-    const modal = document.querySelector('.sensitivity-modal');
-    if (modal) modal.remove();
-}
-window.gtCloseSensitivityModal = gtCloseSensitivityModal;
-
-function gtApplySensitivity() {
-    const s = window.GrowthTrendModule.state.sensitivity;
-    s.recommendPercent = parseInt(document.getElementById('gt-s-percent').value);
-    s.emotionRatioChange = parseInt(document.getElementById('gt-s-emotion').value);
-    s.minIndicators = parseInt(document.getElementById('gt-s-min').value);
-
-    gtCloseSensitivityModal();
-    gtRenderStudentTracking();
-}
-window.gtApplySensitivity = gtApplySensitivity;
-
-// =================================================================
 // Gemini API 호출
 // =================================================================
 async function gtCallGeminiAPI(prompt) {
@@ -2341,6 +1658,15 @@ async function gtCallGeminiAPI(prompt) {
     }
     throw new Error('AI 응답을 파싱할 수 없습니다.');
 }
+
+// =================================================================
+// 모달 닫기 (PDF export 등에서 공유 사용)
+// =================================================================
+function gtCloseModal() {
+    const overlay = document.querySelector('.gt-modal-overlay');
+    if (overlay) overlay.remove();
+}
+window.gtCloseModal = gtCloseModal;
 
 // =================================================================
 // 보고서 출력: PDF
@@ -2471,22 +1797,7 @@ function gtExportExcel() {
     const ws1 = XLSX.utils.aoa_to_sheet(emotionSheetData);
     XLSX.utils.book_append_sheet(wb, ws1, '월별감정통계');
 
-    // Sheet 2: 학생별 변화 점수
-    const studentSheetData = [['이름', '학년', '반', '전반기 긍정률(%)', '후반기 긍정률(%)', '변화량(%p)', '주요 변화']];
-    const allStudents = [...state.notableStudents.positive, ...state.notableStudents.negative];
-    allStudents.forEach(s => {
-        const c = s.changes;
-        studentSheetData.push([
-            s.name, s.grade, s.classNum,
-            Math.round(c.firstPosRate), Math.round(c.lastPosRate),
-            Math.round(c.posChange),
-            s.indicators.join(', ')
-        ]);
-    });
-    const ws2 = XLSX.utils.aoa_to_sheet(studentSheetData);
-    XLSX.utils.book_append_sheet(wb, ws2, '주목학생');
-
-    // Sheet 3: 고민 망원경 통계
+    // Sheet 2: 고민 망원경 통계
     const worrySheetData = [['월', '작성건수']];
     months.forEach(month => {
         const count = state.worryData.filter(w => {
@@ -2814,7 +2125,7 @@ function gtCalcDescriptiveStats(studentStats) {
         const sd = Math.sqrt(variance);
         const sorted = [...valid].sort((a,b)=>a-b);
         const median = n%2===0 ? (sorted[n/2-1]+sorted[n/2])/2 : sorted[Math.floor(n/2)];
-        return { m: mean.toFixed(2), sd: sd.toFixed(2), mdn: median.toFixed(2), values: valid };
+        return { m: mean.toFixed(3), sd: sd.toFixed(3), mdn: median.toFixed(3), values: valid };
     };
 
     const rows = variables.map(v => {
@@ -2945,9 +2256,9 @@ function gtRenderPrePostRows(prepost) {
         return `
             <tr class="${r.significant ? 'rs-sig-row' : ''}">
                 <td class="rs-var-name">${r.label}</td>
-                <td>${r.preMean.toFixed(2)}(${r.preSD.toFixed(2)})</td>
-                <td>${r.postMean.toFixed(2)}(${r.postSD.toFixed(2)})</td>
-                <td class="${r.diffMean>0?'rs-positive':r.diffMean<0?'rs-negative':''}">${r.diffMean>0?'+':''}${r.diffMean.toFixed(2)}</td>
+                <td>${r.preMean.toFixed(3)}(${r.preSD.toFixed(3)})</td>
+                <td>${r.postMean.toFixed(3)}(${r.postSD.toFixed(3)})</td>
+                <td class="${r.diffMean>0?'rs-positive':r.diffMean<0?'rs-negative':''}">${r.diffMean>0?'+':''}${r.diffMean.toFixed(3)}</td>
                 <td>${r.W.toFixed(1)}</td>
                 <td>${pStr}</td>
                 <td>${sigIcon}</td>
@@ -3232,7 +2543,7 @@ function gtExportResearchExcel() {
         if (r.insufficient) { ppData.push([r.label, r.n, '데이터 부족']); return; }
         ppData.push([r.label, r.n, +r.preMean.toFixed(3), +r.preSD.toFixed(3),
             +r.postMean.toFixed(3), +r.postSD.toFixed(3), +r.diffMean.toFixed(3),
-            +r.W.toFixed(1), +r.p.toFixed(4), +r.cohenD.toFixed(3), r.effectLabel]);
+            +r.W.toFixed(1), +r.p.toFixed(3), +r.cohenD.toFixed(3), r.effectLabel]);
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ppData), '사전사후비교');
 
