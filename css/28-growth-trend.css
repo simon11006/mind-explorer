@@ -1171,3 +1171,51 @@
     font-size: 0.9rem;
     font-weight: 600;
 }
+
+/* 사전/사후 기간 선택 */
+.rs-period-grid {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+.rs-period-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.rs-period-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #374151;
+    min-width: 60px;
+}
+.rs-period-sep {
+    color: #6b7280;
+    font-weight: 600;
+}
+.rs-month-sel {
+    padding: 6px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    background: #f9fafb;
+    cursor: pointer;
+}
+.rs-month-sel:focus {
+    outline: none;
+    border-color: #0D9488;
+}
+.rs-period-apply-btn {
+    padding: 8px 20px;
+    background: #0D9488;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.rs-period-apply-btn:hover {
+    background: #0f766e;
+}

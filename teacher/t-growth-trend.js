@@ -17,6 +17,11 @@ window.GrowthTrendModule.state = {
     selectedSchool: '',
     startMonth: '',
     endMonth: '',
+    // 연구통계 사전/사후 기간 선택 (null이면 기본값: 첫달/마지막달)
+    researchPreStart: null,
+    researchPreEnd: null,
+    researchPostStart: null,
+    researchPostEnd: null,
     // 캐시 데이터
     emotionData: [],
     studentData: [],
@@ -608,6 +613,27 @@ function gtGetMonthList() {
     return months;
 }
 
+function gtGetResearchPeriods() {
+    var state = window.GrowthTrendModule.state;
+    var months = gtGetMonthList();
+    if (months.length === 0) return { preMonths: [], postMonths: [] };
+    var first = months[0];
+    var last = months[months.length - 1];
+    var preStart = state.researchPreStart || first;
+    var preEnd = state.researchPreEnd || first;
+    var postStart = state.researchPostStart || last;
+    var postEnd = state.researchPostEnd || last;
+    var preMonths = months.filter(function(m) { return m >= preStart && m <= preEnd; });
+    var postMonths = months.filter(function(m) { return m >= postStart && m <= postEnd; });
+    return { preMonths: preMonths, postMonths: postMonths };
+}
+
+function gtBuildResearchMonthOptions(months, selectedValue) {
+    return months.map(function(m) {
+        return '<option value="' + m + '"' + (m === selectedValue ? ' selected' : '') + '>' + gtFormatMonth(m) + '</option>';
+    }).join('');
+}
+
 function gtGetMonthFromDate(dateStr) {
     // 테스트된 데이터 계층(window.MaumData) 위임. 미로딩 시 기존 로직으로 폴백(동작 보존).
     if (window.MaumData && typeof window.MaumData.firestoreToYM === 'function') {
@@ -955,7 +981,7 @@ function gtDrawIntensityChart(months) {
         const monthEmotions = state.emotionData.filter(e => gtGetMonthFromDate(e.date) === month);
         if (monthEmotions.length === 0) { avgIntensities.push(null); return; }
         const sum = monthEmotions.reduce((acc, e) => acc + (parseInt(e.intensity) || 3), 0);
-        avgIntensities.push(Math.round(sum / monthEmotions.length * 10) / 10);
+        avgIntensities.push(Math.round(sum / monthEmotions.length * 1000) / 1000);
     });
 
     const chart = new Chart(ctx, {
@@ -1844,6 +1870,21 @@ function gtRenderResearchStats() {
         return;
     }
 
+    // 분석 대상 레이블 (비관리자는 학교+학년+반 표시)
+    var _tInfo = (typeof TeacherDashboard !== 'undefined' && TeacherDashboard.teacherInfo) || {};
+    var analysisTarget = (!TeacherDashboard.isAdminMode && _tInfo.grade && _tInfo.class)
+        ? (state.selectedSchool + ' ' + _tInfo.grade + '학년 ' + _tInfo.class + '반')
+        : state.selectedSchool;
+
+    // 사전/사후 기간 기본값 초기화 (데이터 로드 후 첫 렌더링 시)
+    var _allMonths = gtGetMonthList();
+    if (_allMonths.length > 0) {
+        if (!state.researchPreStart) state.researchPreStart = _allMonths[0];
+        if (!state.researchPreEnd)   state.researchPreEnd   = _allMonths[0];
+        if (!state.researchPostStart) state.researchPostStart = _allMonths[_allMonths.length - 1];
+        if (!state.researchPostEnd)   state.researchPostEnd   = _allMonths[_allMonths.length - 1];
+    }
+
     // 학생별 사전-사후 데이터 산출
     const studentStats = gtCalcStudentLevelStats();
     const descriptive = gtCalcDescriptiveStats(studentStats);
@@ -1852,15 +1893,40 @@ function gtRenderResearchStats() {
     const participation = gtCalcParticipationRate();
     const rciResults = gtCalcRCI(studentStats);
 
+    var _preStartOpts  = gtBuildResearchMonthOptions(_allMonths, state.researchPreStart);
+    var _preEndOpts    = gtBuildResearchMonthOptions(_allMonths, state.researchPreEnd);
+    var _postStartOpts = gtBuildResearchMonthOptions(_allMonths, state.researchPostStart);
+    var _postEndOpts   = gtBuildResearchMonthOptions(_allMonths, state.researchPostEnd);
+
     subContent.innerHTML = `
         <div class="research-stats-container">
+            <!-- 사전/사후 기간 선택 -->
+            <div class="rs-section rs-period-selector">
+                <h4 class="rs-section-title"><i class='bx bx-calendar-edit'></i> 사전·사후 기간 설정</h4>
+                <div class="rs-period-grid">
+                    <div class="rs-period-row">
+                        <span class="rs-period-label">사전(Pre)</span>
+                        <select id="rs-pre-start" class="rs-month-sel">${_preStartOpts}</select>
+                        <span class="rs-period-sep">~</span>
+                        <select id="rs-pre-end" class="rs-month-sel">${_preEndOpts}</select>
+                    </div>
+                    <div class="rs-period-row">
+                        <span class="rs-period-label">사후(Post)</span>
+                        <select id="rs-post-start" class="rs-month-sel">${_postStartOpts}</select>
+                        <span class="rs-period-sep">~</span>
+                        <select id="rs-post-end" class="rs-month-sel">${_postEndOpts}</select>
+                    </div>
+                    <button class="rs-period-apply-btn" onclick="gtApplyResearchPeriod()">적용</button>
+                </div>
+            </div>
+
             <!-- 연구 개요 -->
             <div class="rs-section rs-overview">
                 <h4 class="rs-section-title"><i class='bx bx-info-circle'></i> 연구 개요</h4>
                 <div class="rs-overview-grid">
                     <div class="rs-stat-box">
                         <span class="rs-stat-label">분석 대상</span>
-                        <span class="rs-stat-value">${state.selectedSchool}</span>
+                        <span class="rs-stat-value">${analysisTarget}</span>
                     </div>
                     <div class="rs-stat-box">
                         <span class="rs-stat-label">분석 기간</span>
@@ -2025,9 +2091,7 @@ function gtCalcStudentLevelStats() {
     const months = gtGetMonthList();
     if (months.length < 2) return [];
 
-    const midIdx = Math.floor(months.length / 2);
-    const preMonths = months.slice(0, midIdx);
-    const postMonths = months.slice(midIdx);
+    const { preMonths, postMonths } = gtGetResearchPeriods();
 
     // 학생별 감정 데이터 그룹핑
     const studentMap = {};
@@ -2103,9 +2167,7 @@ function gtCalcStudentLevelStats() {
 
 // ===== 기술통계 산출 =====
 function gtCalcDescriptiveStats(studentStats) {
-    const state = window.GrowthTrendModule.state;
-    const months = gtGetMonthList();
-    const midIdx = Math.floor(months.length / 2);
+    const { preMonths, postMonths } = gtGetResearchPeriods();
 
     const variables = [
         { key: 'posRate', label: '긍정 감정 비율(%)' },
@@ -2139,8 +2201,8 @@ function gtCalcDescriptiveStats(studentStats) {
 
     return {
         rows,
-        prePeriod: months.length > 0 ? `${gtFormatMonth(months[0])} ~ ${gtFormatMonth(months[midIdx-1] || months[0])}` : '-',
-        postPeriod: months.length > 1 ? `${gtFormatMonth(months[midIdx])} ~ ${gtFormatMonth(months[months.length-1])}` : '-'
+        prePeriod: preMonths.length > 0 ? `${gtFormatMonth(preMonths[0])} ~ ${gtFormatMonth(preMonths[preMonths.length-1])}` : '-',
+        postPeriod: postMonths.length > 0 ? `${gtFormatMonth(postMonths[0])} ~ ${gtFormatMonth(postMonths[postMonths.length-1])}` : '-'
     };
 }
 
@@ -2516,13 +2578,13 @@ function gtExportResearchExcel() {
         rawData.push([
             s.key, s.name, s.grade, s.classNum,
             s.pre.posRate !== null ? +s.pre.posRate.toFixed(2) : '',
-            s.pre.intensity !== null ? +s.pre.intensity.toFixed(2) : '',
+            s.pre.intensity !== null ? +s.pre.intensity.toFixed(3) : '',
             s.pre.diversity, s.pre.count, s.pre.worry, s.pre.peerSelection,
             s.post.posRate !== null ? +s.post.posRate.toFixed(2) : '',
-            s.post.intensity !== null ? +s.post.intensity.toFixed(2) : '',
+            s.post.intensity !== null ? +s.post.intensity.toFixed(3) : '',
             s.post.diversity, s.post.count, s.post.worry, s.post.peerSelection,
             s.post.posRate !== null && s.pre.posRate !== null ? +(s.post.posRate - s.pre.posRate).toFixed(2) : '',
-            s.post.intensity !== null && s.pre.intensity !== null ? +(s.post.intensity - s.pre.intensity).toFixed(2) : '',
+            s.post.intensity !== null && s.pre.intensity !== null ? +(s.post.intensity - s.pre.intensity).toFixed(3) : '',
             rci ? +rci.rci.toFixed(3) : '',
             rci ? (rci.category === 'improved' ? '유의한 호전' : rci.category === 'worsened' ? '유의한 악화' : '변화없음') : ''
         ]);
@@ -2569,5 +2631,20 @@ function gtExportResearchExcel() {
 }
 window.gtExportResearchExcel = gtExportResearchExcel;
 window.gtRenderResearchStats = gtRenderResearchStats;
+
+function gtApplyResearchPeriod() {
+    var state = window.GrowthTrendModule.state;
+    var preStart  = document.getElementById('rs-pre-start');
+    var preEnd    = document.getElementById('rs-pre-end');
+    var postStart = document.getElementById('rs-post-start');
+    var postEnd   = document.getElementById('rs-post-end');
+    if (!preStart || !postEnd) return;
+    state.researchPreStart  = preStart.value;
+    state.researchPreEnd    = preEnd.value;
+    state.researchPostStart = postStart.value;
+    state.researchPostEnd   = postEnd.value;
+    gtRenderResearchStats();
+}
+window.gtApplyResearchPeriod = gtApplyResearchPeriod;
 
 console.log('✅ 성장 추이 분석 모듈 로드 완료');
