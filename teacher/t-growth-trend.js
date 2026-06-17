@@ -149,6 +149,10 @@ async function renderGrowthTrendTab() {
                 <button class="sub-tab-btn ${state.currentSubTab === 'semester-compare' ? 'active' : ''}" onclick="gtSwitchSubTab('semester-compare')">
                     <i class='bx bx-transfer-alt'></i> 학기 비교
                 </button>
+                ${gtMeasureFlagOn() ? `
+                <button class="sub-tab-btn ${state.currentSubTab === 'measurement' ? 'active' : ''}" onclick="gtSwitchSubTab('measurement')">
+                    <i class='bx bx-pulse'></i> 마음 지표(새 모델)
+                </button>` : ''}
             </div>
 
             <!-- 서브 탭 콘텐츠 -->
@@ -258,7 +262,7 @@ function gtSwitchSubTab(tabName) {
     // 탭 버튼 활성화 업데이트
     document.querySelectorAll('.growth-trend-sub-tabs .sub-tab-btn').forEach(btn => {
         btn.classList.remove('active');
-        const labelMap = {'school-wide':'전체 분석','by-grade':'학년별 분석','student-tracking':'학생 변화 추적','research-stats':'연구 통계','semester-compare':'학기 비교'};
+        const labelMap = {'school-wide':'전체 분석','by-grade':'학년별 분석','student-tracking':'학생 변화 추적','research-stats':'연구 통계','semester-compare':'학기 비교','measurement':'마음 지표'};
         if (btn.textContent.trim().includes(labelMap[tabName] || '')) {
             btn.classList.add('active');
         }
@@ -279,7 +283,31 @@ function gtRenderCurrentSubTab() {
         case 'student-tracking': gtRenderStudentTracking(); break;
         case 'research-stats': gtRenderResearchStats(); break;
         case 'semester-compare': gtRenderSemesterCompare(); break;
+        case 'measurement': gtRenderMeasurement(); break;
     }
+}
+
+// ?measure=new 플래그(기본 OFF). ON일 때만 "마음 지표(새 모델)" 하위 탭 노출.
+function gtMeasureFlagOn() {
+    try {
+        return new URLSearchParams(window.location.search).get('measure') === 'new';
+    } catch (e) {
+        return false;
+    }
+}
+
+// ----- 마음 지표 (과제 B, 비병리화, src/ui/measurement-view.js 위임, 플래그 뒤) -----
+function gtRenderMeasurement() {
+    const state = window.GrowthTrendModule.state;
+    const container = document.getElementById('gt-sub-content');
+    if (!container) return;
+    if (!window.MaumData || typeof window.MaumData.renderMeasurementView !== 'function') {
+        container.innerHTML = '<div class="growth-trend-empty"><p>마음 지표 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.</p></div>';
+        return;
+    }
+    window.MaumData.renderMeasurementView(container, {
+        emotions: state.emotionData || [],
+    });
 }
 
 // ----- 학기 비교 (신규 기능, src/ui/semester-compare.js 위임) -----

@@ -10,6 +10,7 @@ import { mapSnapshot } from './repository.js';
 import { testCollections, getCollection } from './collections.js';
 import { mountModuleCards } from '../ui/module-cards.js';
 import { renderSemesterCompare } from '../ui/semester-compare.js';
+import { renderMeasurementView } from '../ui/measurement-view.js';
 import { initPitrView, renderPitrResultHTML, renderPitrResultsSection } from '../tests/pitr.js';
 import { initKfdView, renderKfdResultHTML, renderKfdResultsSection } from '../tests/kfd.js';
 import { renderStudentDrawingTests } from '../tests/teacher-drawing-loader.js';
@@ -64,6 +65,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   riskDistributionShift,
   // 학기초/말 비교 화면 렌더러 (성장추이 탭에서 사용)
   renderSemesterCompare,
+  // 마음 지표(과제 B, 비병리화) 화면 렌더러 — ?measure=new 플래그 뒤에서만 사용
+  renderMeasurementView,
   // 감정 어휘 카탈로그 + 단계 로직 (감정 나침반/감정 학습하기 공용 단일 출처)
   EMOTION_CATALOG,
   emotionMaxLevel: EMOTION_MAX_LEVEL,
