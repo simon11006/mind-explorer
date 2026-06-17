@@ -138,11 +138,16 @@
   `emotion-module.js` 렌더를 panel/label/cards 3계층으로 교체, `css/09-emotion-module.css`의 옛 `emotion-zones` 블록을
   `emotion-family-panels`(2열 grid·600px↓ 1열·tier별 카드 밀도)로 대체. check-syntax+vitest(185)+build 통과. 코드 잔존 zone 참조 0.
   ⚠️ **Step 7 프리뷰 스크린샷(태블릿 세로/가로 2열·옅은 틀·잘림0)은 미실시** → 사용자 라이브 확인 항목에 포함.
-- **🟢 다음에 바로 할 일: Phase A2 — 감정 분류 단일출처화(미착수).** 계획 `plans/2026-06-16-emotion-family-grouping.md`의
-  Task 6~8. 긍정/부정/중립 판정이 **하드코딩 12개 목록**(legacy-utils `getEmotionCategory` + t-growth-trend `GT_*` 등 8개 파일)
-  으로만 되어 확장·신규 감정이 분석에서 무시됨 → **카탈로그 `category` 단일출처로** 교체. ⚠️ 교사 화면 긍정률/위험도 숫자가
-  바뀜(누락 교정) → 파일 단위 커밋·더미 검증. **사용자 체크포인트 대기 중**(A1 후 진행 여부 확인 요청한 상태).
-  측정 모델 재설계(다양성·강도추이 중심, 긍정률 의존 축소)는 **과제 B로 연기**(spec §7).
+- **Phase A2 완료(2026-06-16): 감정 분류 단일출처화.** 긍정/부정/중립 판정이 하드코딩 12개 목록으로만 되어
+  확장·신규 감정(짜증나/신나/무서워 등 22개)이 분석에서 **무시(neutral 처리)** 되던 것을 → 카탈로그 `category` 단일출처로 교체.
+  - **Task 6:** `emotionCategoryOf(name)`/`emotionNamesByCategory(cat)` 카탈로그 함수 추가(+2테스트=총 187), 브리지 노출,
+    `shared/legacy-utils.js` `getEmotionCategory`를 브리지 위임(폴백 보존)으로 전환 → 전역 소비처 자동 반영.
+  - **Task 7(파일 단위 커밋·검증):** t-growth-trend(`gtClassifyEmotion` 위임, GT_* 배열은 폴백만), student-dashboard,
+    t-students-main, t-today, t-students-detail, t-analysis의 **분류 로직 하드코딩 배열을 전부 `getEmotionCategory`/`emotionCategoryOf` 호출로 교체**.
+    ⚠️ **표시/열거용 배열(`allEmotions`/`gradeEmotions`/`analysisEmotions`)은 분류 로직이 아니므로 보존(범위 밖)**. emotion-module은 이미 `emotionObj.category` 직접 사용이라 무변경.
+  - **Task 8:** check-syntax+vitest(187)+build 통과. 더미 검증: 확장·신규 22개가 기존엔 전부 neutral→이제 정확 분류
+    (카탈로그 positive 14·negative 16·neutral 4). **⚠️ 교사 화면 긍정률/위험도 숫자가 이제 바뀜(누락 교정)** — 라이브에서 확인 권장.
+  - 측정 모델 재설계(다양성·강도추이 중심, 긍정률 의존 축소)는 **과제 B로 연기**(spec §7).
 - **다음 단계:** 🔴 **실 로그인 라이브 검증(가장 중요·사용자 몫)** — 위 감정 학습 퀴즈 + 감정 나침반 그리드 포함. 이후 스펙 단계 C(리액트 점진 이관). 임상 프롬프트 검토 권장.
   **🔴 사용자 라이브 확인(가장 중요):** ⓐ학생으로 PITR/KFD 완주 → AI 질문 뜨고 `pitr_tests`/`kfd_tests` 저장(+analysis)되는지
   ⓑ교사 학생상세에서 그 그림·문답·AI해석이 보이는지 ⓒ대량 청소가 다른 화면 안 깨뜨렸는지(미확인 화면들).
