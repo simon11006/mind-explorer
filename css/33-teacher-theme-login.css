@@ -300,10 +300,12 @@
     opacity: 0.75 !important;
 }
 
-#teacher-dashboard > .teacher-header .brand-favicon {
-    font-size: 1.75rem !important;
-    -webkit-text-fill-color: initial !important;
-    color: initial !important;
+#teacher-dashboard > .teacher-header .brand-char-img {
+    height: 52px !important;
+    width: auto !important;
+    object-fit: contain !important;
+    display: block !important;
+    flex-shrink: 0 !important;
 }
 
 #teacher-dashboard > .teacher-header .dashboard-mode-label {
