@@ -249,6 +249,15 @@ export function createDrawingTest(config) {
       const answers = {};
       for (const q of askedQuestions) answers[q.id] = (el.querySelector(`#dtest-${q.id}`).value || '').trim();
 
+      // 표준 질문은 모두 답변해야 제출 가능 (AI 추가 질문은 선택)
+      const unanswered = askedQuestions.filter((q) => q.source === 'standard' && !answers[q.id]);
+      if (unanswered.length > 0) {
+        const idx = askedQuestions.indexOf(unanswered[0]) + 1;
+        alert(`${idx}번 질문에 답변을 적어줘! 모든 질문에 답해야 제출할 수 있어. 💙`);
+        el.querySelector(`#dtest-${unanswered[0].id}`).focus();
+        return;
+      }
+
       // 제출 → (선택)종합 AI 해석 생성 → 저장 → 완료. 해석 실패/없음은 null로 graceful.
       el.innerHTML = `
         <div class="module-content dtest-content">
