@@ -132,6 +132,19 @@
     (10/13/17/21/24/28/31/34). 핵심12·기존27 이름/분류/색/아이콘 불변. 학습 콘텐츠 7개 추가.
   - `groupEmotionsByZone`→`groupEmotionsByFamily`(브리지·렌더). 밀도 티어 더 컴팩트화 → 34개도 태블릿 세로/가로 한 화면.
   - 순수 테스트 추가(총 184), 프리뷰 단계1/4/8 검증(콘솔0). 선택 동작·폴백 불변.
+- **과제 B 착수(2026-06-17): 측정 모델 재설계 — 비병리화, 플래그 뒤 새 화면.** 사용자 결정(2026-06-17):
+  ①플래그 뒤 새 화면 병행 ②비병리화 재구성. 설계 `specs/2026-06-17-measurement-model-redesign-design.md`,
+  계획 `plans/2026-06-17-measurement-model-redesign.md`.
+  - **선행 조사:** 현행 모델 전수 파악(건강도 안전성30/긍정도25 + classifyStudent at-risk가 "부정>긍정" 전제 = 병리화,
+    긍정률 과의존, 카탈로그 긍정14:부정16 비대칭으로 긍정률 구조적 하향 편향). t-analysis `calculateSafetyScore`의
+    죽은 하드코딩 `riskEmotions` 배열도 제거(단일출처 잔재).
+  - **Phase B1 완료:** 순수 코어 `src/data/measurement.js`(emotionGranularity·intensitySummary/Trend·emotionDistribution·
+    supportSignals, 교육자 조정 가능 임계값, +15테스트) + 브리지 노출. **화면 미연결 = 동작 0 변화.**
+  - **Phase B2 완료:** `src/ui/measurement-view.js`(computeMeasurement + 순수 renderMeasurementHTML, XSS이스케이프, +4테스트=총 206) +
+    `css/31-measurement.css`. 성장추이 탭에 **"마음 지표(새 모델)" 하위 탭을 `?measure=new` 플래그 뒤**로 배선
+    (gtMeasureFlagOn). **플래그 OFF=기본 → 기존 화면 100% 불변.** check-syntax+vitest(206)+build 통과.
+  - ⚠️ **남음:** 플래그 ON 라이브 검증(교사 로그인 → 성장추이 → ?measure=new → 마음 지표 탭), 교육자 임계값 확정,
+    기본 노출 전환 여부 결정(현재 병행). 리포트/설정UI 반영은 후속.
 - **Task 5b 완료(2026-06-16): 2열×3줄 "가족 패널 + 옅은 틀" 레이아웃.**
   "가로 한 줄 라벨 + 카드 흐름"을 **6가족을 2열×3줄 패널**(옅은 가족색 사각틀 + 라벨 + 내부 카드그리드)로 교체.
   카드는 고유색 유지, 틀의 옅은 가족색(FAMILY_TINTS 6개)이 그룹 표시. `groupEmotionsByFamily` 그룹 객체에 `tint` 추가(+1테스트=총 185),
