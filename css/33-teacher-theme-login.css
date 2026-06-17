@@ -44,13 +44,13 @@
     border: none !important;
     border-bottom: 1px solid rgba(0, 106, 108, 0.08) !important;
     box-shadow: 0 1px 8px rgba(0, 106, 108, 0.06) !important;
-    /* 고정 48px 네비바 */
+    /* 얇은 글로벌 네비바 (56px) — 페이지 헤더와 위계 대비 */
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    height: 48px !important;
-    min-height: 48px !important;
-    max-height: 48px !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    max-height: 56px !important;
     padding: 0 24px !important;
     box-sizing: border-box !important;
 }
@@ -130,18 +130,18 @@
 #teacher-dashboard .growth-trend-header,
 #teacher-dashboard .settings-header {
     background: linear-gradient(135deg, #006a6c 0%, #0A7A70 50%, #0D9488 100%) !important;
-    box-shadow: 0 6px 20px rgba(0, 106, 108, 0.15) !important;
-    border-radius: 14px !important;
-    /* 전 탭 동일 크기 — 고정 슬림 높이 + 내용 세로 중앙 정렬 */
+    box-shadow: 0 8px 24px rgba(0, 106, 108, 0.18) !important;
+    border-radius: 16px !important;
+    /* 전 탭 동일 크기 — 존재감 있는 페이지 헤더(90px) + 내용 세로 중앙 정렬 */
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
     box-sizing: border-box !important;
-    min-height: 64px !important;
-    height: 64px !important;
-    max-height: 64px !important;
-    padding: 0 22px !important;
-    margin: 0 0 18px 0 !important;
+    min-height: 90px !important;
+    height: 90px !important;
+    max-height: 90px !important;
+    padding: 0 28px !important;
+    margin: 0 0 22px 0 !important;
 }
 
 /* 4. 카드 — 부드러운 흰 카드 + 틸 그림자, 둥근 모서리 ------- */
@@ -209,14 +209,14 @@
     box-shadow: 0 8px 20px rgba(0, 106, 108, 0.28) !important;
 }
 
-/* 6. 섹션 헤더 제목/부제 — 슬림 배너에 맞춰 한 단계 작게 */
+/* 6. 페이지 헤더(90px) 제목/부제 — 존재감 있는 크기 */
 #teacher-dashboard .teacher-header-unified h2,
 #teacher-dashboard .teacher-header-unified .dashboard-title,
 #teacher-dashboard .unified-tab-header .tab-title,
 #teacher-dashboard .dashboard-header h2,
 #teacher-dashboard .section-main-title {
-    font-size: 1.4rem !important;
-    line-height: 1.25 !important;
+    font-size: 1.55rem !important;
+    line-height: 1.2 !important;
 }
 
 #teacher-dashboard .teacher-header-unified p,
@@ -224,8 +224,8 @@
 #teacher-dashboard .unified-tab-header .tab-subtitle,
 #teacher-dashboard .dashboard-header .header-subtitle,
 #teacher-dashboard .section-description {
-    font-size: 0.85rem !important;
-    margin-top: 3px !important;
+    font-size: 0.9rem !important;
+    margin-top: 4px !important;
 }
 
 /* 헤더 내 통계칩·날짜버튼 살짝 컴팩트하게 */
