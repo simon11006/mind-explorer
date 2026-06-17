@@ -1775,16 +1775,16 @@ function showTeacherRegister() {
                 <div style="margin-bottom: 1.5rem; border: 1px solid #ddd; border-radius: 0.75rem; padding: 1rem 1.25rem;">
                     <div style="font-weight: 700; margin-bottom: 0.7rem;">동의 항목</div>
 
-                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; cursor: pointer; margin-bottom: 0.55rem;">
-                        <input type="checkbox" id="modal-reg-teacher-privacy-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; cursor: pointer;">
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-bottom: 0.55rem;">
+                        <input type="checkbox" id="modal-reg-teacher-privacy-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; flex-shrink: 0; cursor: pointer;">
                         <span><span style="color:#dc2626;">[필수]</span> 개인정보 수집·이용에 동의합니다.</span>
                     </label>
-                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; cursor: pointer; margin-bottom: 0.55rem;">
-                        <input type="checkbox" id="modal-reg-teacher-thirdparty-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; cursor: pointer;">
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; margin-bottom: 0.55rem;">
+                        <input type="checkbox" id="modal-reg-teacher-thirdparty-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; flex-shrink: 0; cursor: pointer;">
                         <span><span style="color:#dc2626;">[필수]</span> 개인정보 제3자 제공에 동의합니다.</span>
                     </label>
-                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-weight: 600; cursor: pointer;">
-                        <input type="checkbox" id="modal-reg-teacher-guardian-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; cursor: pointer;">
+                    <label style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.9rem; font-weight: 600; cursor: pointer;">
+                        <input type="checkbox" id="modal-reg-teacher-guardian-agree" style="width: 1.1rem; height: 1.1rem; margin-top: 0.1rem; flex-shrink: 0; cursor: pointer;">
                         <span><span style="color:#dc2626;">[필수]</span> 본 서비스를 이용하는 학생(미성년자)의 개인정보 수집·이용 및 제3자 제공에 대해 보호자(법정대리인)의 동의를 받았음을 확인합니다.</span>
                     </label>
 
