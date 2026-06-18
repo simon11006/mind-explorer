@@ -363,6 +363,12 @@
     margin-top: 0 !important;
 }
 
+/* 성장 추이 분석 컨테이너 — 상단 패딩 제거로 헤더 위치 통일 */
+#teacher-dashboard > .teacher-content .growth-trend-container {
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
 /* 그리드 내부 여백을 콘텐츠 폭에 맞게 정돈 */
 #teacher-dashboard .analysis-grid,
 #teacher-dashboard .action-grid {
