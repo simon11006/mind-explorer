@@ -8,6 +8,11 @@
 - **React migration priority 4 completed (2026-06-18):**
   Teacher student-management tab shell moved to a React island. The island preserves the existing DOM contract used by legacy code: `#student-search`, `#sort-by`, `#student-table-body`, `#student-pagination`, `#active-count`, `#attention-count`, and `#inactive-count`. Existing data loading, row rendering, search/sort handlers, student detail entry, edit/delete, bulk upload, and status-help logic remain in `teacher/t-students-main.js`.
   Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (222 passed), and `npm.cmd run build` passed.
+- **React migration priority 5 completed (2026-06-19):**
+  Teacher "오늘 마음 날씨" tab shell moved to a React island. The island preserves the legacy DOM contract for screenshot download, date navigation, `#today-emotion-chart`, `#week-emotion-trend`, `#ai-recommendation-content`, `#ai-chat-count`, `#ai-chat-students-container`, `#scheduled-counseling-count`, and `#scheduled-counseling-container`. Existing Firestore loading, chart drawing, AI recommendation, counseling, screenshot, and AI chat logic remain in `teacher/t-today.js`.
+- **React migration priority 6 completed (2026-06-19):**
+  Teacher "검사 결과" overview shell moved to a React island. The island preserves `#quarter-select`, `#batch-report-btn`, `#delete-all-btn`, `#select-all-tests`, `#normal-test-actions`, `#bulk-test-actions`, `#selected-test-count`, `.test-checkbox`, and `.student-status-table tbody`. Existing SCT/HTP/personality/relationship report generation, detail navigation, bulk actions, and risk-row rendering remain in `teacher/t-overview.js`.
+  Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (222 passed), and `npm.cmd run build` passed.
 
 > 새 세션은 이 파일 + plan 문서 + `git log`로 컨텍스트를 복원한다.
 

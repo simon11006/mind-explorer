@@ -23,6 +23,18 @@ function getTodayDateKST() {
  */
 let selectedDate = getTodayDateKST();
 
+function mountTeacherTodayViewIfAvailable(container, opts = {}) {
+    if (typeof window.mountTeacherTodayView !== 'function') {
+        return false;
+    }
+    try {
+        return !!window.mountTeacherTodayView(container, opts);
+    } catch (error) {
+        console.error('React 오늘 마음 날씨 탭 마운트 실패, 기존 렌더러로 전환:', error);
+        return false;
+    }
+}
+
 /**
  * 오늘 마음 날씨 탭 렌더링 - 개선된 버전
  */
@@ -66,6 +78,9 @@ async function renderTodayTab(dateOverride = null) {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
+            if (mountTeacherTodayViewIfAvailable(contentArea, { needsFilter: true })) {
+                return;
+            }
             contentArea.innerHTML = `
                 <div class="today-emotions-container" style="min-height: calc(100vh - 250px);">
                     <div class="analysis-header">
@@ -148,8 +163,39 @@ async function renderTodayTab(dateOverride = null) {
         window.currentStats = stats;
         window.currentEmotions = todayEmotions;
 
+        const alertCardsHtml = alerts.length > 0 ? 
+            alerts.map(alert => createAlertCard(alert)).join('') :
+            `<div class="no-alerts">
+                <p>😊 오늘은 특별한 알림이 없습니다!</p>
+                <p class="alert-note">부정 감정(슬퍼, 화가 나, 걱정돼, 외로워)을 강도 5로 기록한 학생이 있으면 알림이 표시됩니다.</p>
+            </div>`;
+        const notParticipatedHtml = stats.totalStudents === 0 ? 
+            '<p class="empty-message">📝 등록된 학생이 없습니다.</p>' :
+            stats.notParticipated.length > 0 ? 
+                stats.notParticipated.map(student => `
+                    <div class="student-item-compact">
+                        <span class="student-number">${student.number}번</span>
+                        <span class="student-name">${student.name}</span>
+                    </div>
+                `).join('') :
+                '<p class="empty-message">모든 학생이 참여했습니다! 🎉</p>';
+        const counselingCardsHtml = todayCounselingRequests.length > 0 ? 
+            todayCounselingRequests.map(request => createCounselingRequestCard(request)).join('') :
+            '<div class="empty-counseling-message">오늘 상담 신청한 학생이 없습니다.</div>';
+
         // HTML 생성
-        contentArea.innerHTML = `
+        if (!mountTeacherTodayViewIfAvailable(contentArea, {
+            todayLabel: formatDateKoreanWithDay(today),
+            stats,
+            alertsCount: alerts.length,
+            alertCardsHtml,
+            notParticipatedHtml,
+            todayCounselingCount: todayCounselingRequests.length,
+            counselingCardsHtml,
+            aiChatCount: aiChatSessions.length,
+            hasEmotions: todayEmotions.length > 0
+        })) {
+            contentArea.innerHTML = `
             <div class="today-dashboard" style="min-height: calc(100vh - 250px);">
                 <div class="dashboard-header teacher-header-unified app-shell__teacher-header">
                     <div class="header-content">
@@ -390,6 +436,7 @@ async function renderTodayTab(dateOverride = null) {
                 </div>
             </div>
         `;
+        }
 
         // 스크린샷 버튼 이벤트 즉시 설정 (HTML 생성 직후)
         if (window.setupScreenshotButtonNow) {

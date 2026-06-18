@@ -27,6 +27,18 @@ window.OverviewModule.state = {
     viewMode: 'overview'
 };
 
+function mountTeacherTestsViewIfAvailable(container, opts = {}) {
+    if (typeof window.mountTeacherTestsView !== 'function') {
+        return false;
+    }
+    try {
+        return !!window.mountTeacherTestsView(container, opts);
+    } catch (error) {
+        console.error('React 검사 결과 탭 마운트 실패, 기존 렌더러로 전환:', error);
+        return false;
+    }
+}
+
 // 분기 정보
 const QuarterInfo = {
     1: { name: '1분기 (3-5월)', months: [3, 4, 5] },
@@ -1256,6 +1268,9 @@ async function renderTestsTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
+            if (mountTeacherTestsViewIfAvailable(contentArea, { needsFilter: true })) {
+                return;
+            }
             contentArea.innerHTML = `
                 <div class="tests-overview-container" style="min-height: calc(100vh - 250px);">
                     <div class="analysis-header">
@@ -1334,6 +1349,18 @@ async function showTestsOverview() {
     // 현재 선택된 분기에 따른 버튼 텍스트 결정
     const currentQuarter = window.OverviewModule.state.currentQuarter;
     const quarterName = currentQuarter === 'all' ? '전체' : QuarterInfo[currentQuarter]?.name || `${currentQuarter}분기`;
+    const riskListHtml = generateAIRiskStudentsList(stats.priorityStudents);
+    const tableRowsHtml = generateAIStudentStatusRows(stats);
+
+    if (mountTeacherTestsViewIfAvailable(contentArea, {
+        stats,
+        currentQuarter,
+        quarterName,
+        riskListHtml,
+        tableRowsHtml
+    })) {
+        return;
+    }
 
     contentArea.innerHTML = `
     <div class="tests-overview" style="min-height: calc(100vh - 250px);">

@@ -40,6 +40,8 @@ import { mountEmotionGrid } from '../ui/emotion-grid/mount.js';
 import { mountEmotionFlowShell } from '../ui/emotion-flow/mount.js';
 import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import { mountTeacherStudentsView } from '../ui/teacher-students/mount.js';
+import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
+import { mountTeacherTestsView } from '../ui/teacher-tests/mount.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -137,6 +139,8 @@ window.mountEmotionGrid = mountEmotionGrid;
 window.mountEmotionFlowShell = mountEmotionFlowShell;
 window.mountStudentDashboardShell = mountStudentDashboardShell;
 window.mountTeacherStudentsView = mountTeacherStudentsView;
+window.mountTeacherTodayView = mountTeacherTodayView;
+window.mountTeacherTestsView = mountTeacherTestsView;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;

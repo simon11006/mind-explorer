@@ -1,0 +1,227 @@
+import React from 'react';
+
+function Header({ todayLabel }) {
+  return (
+    <div className="dashboard-header teacher-header-unified app-shell__teacher-header">
+      <div className="header-content">
+        <div className="title-section">
+          <h2 className="dashboard-title">
+            <i className="bx bx-sun" /> 오늘 마음 날씨
+          </h2>
+          <p className="header-subtitle">선택한 날짜의 우리 반 친구들의 마음을 확인해보세요</p>
+        </div>
+      </div>
+      <div className="header-actions">
+        <button
+          id="screenshot-download-btn-unique"
+          className="btn btn-primary"
+          type="button"
+          onClick={() => window.downloadTodayWeatherScreenshot?.()}
+          title="오늘 마음 날씨 결과를 이미지로 다운로드"
+          style={{
+            background: 'rgba(255, 255, 255, 0.2)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+            color: 'white',
+            padding: '10px 16px',
+            borderRadius: 8,
+            fontWeight: 600,
+            fontSize: '0.9rem',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            transition: 'all 0.3s ease',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+            cursor: 'pointer',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          <i className="bx bx-download" /> 결과 다운로드
+        </button>
+      </div>
+      <div className="date-navigation">
+        <button className="btn btn-icon date-nav-btn" type="button" onClick={() => window.navigateDate?.('prev')} title="이전 날">
+          <i className="bx bx-chevron-left" />
+        </button>
+        <span className="date-display" onClick={() => window.showDatePicker?.()}>{todayLabel}</span>
+        <button className="btn btn-icon date-nav-btn" type="button" onClick={() => window.navigateDate?.('next')} title="다음 날">
+          <i className="bx bx-chevron-right" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function SummaryCard({ type, icon, title, value, unit = '명', subtext }) {
+  return (
+    <div className={`today-summary-card ${type}`}>
+      <div className="today-card-icon">
+        <i className={`bx ${icon}`} />
+      </div>
+      <div className="today-card-content">
+        <h3>{title}</h3>
+        <div className="today-value-unit-container">
+          <div className="today-card-value">{value}</div>
+          <div className="today-card-subtext">{unit}</div>
+        </div>
+        {subtext ? <div className="today-card-subtext">{subtext}</div> : null}
+      </div>
+    </div>
+  );
+}
+
+function FilterRequired() {
+  return (
+    <div className="today-emotions-container" style={{ minHeight: 'calc(100vh - 250px)' }}>
+      <div className="analysis-header">
+        <div className="header-content">
+          <div className="title-section">
+            <h2 className="page-title">
+              <i className="bx bx-sun" /> 오늘 마음 날씨
+            </h2>
+            <p className="page-subtitle">오늘 우리 반 학생들의 마음상태를 확인해보세요</p>
+          </div>
+        </div>
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
+        <div style={{ textAlign: 'center', background: '#f8f9fa', padding: '40px 60px', borderRadius: 12, border: '2px solid #e9ecef' }}>
+          <div style={{ color: '#495057', fontSize: '1.4rem', fontWeight: 600, marginBottom: 8 }}>
+            학교, 학년, 반을 선택해주세요
+          </div>
+          <div style={{ color: '#6c757d', fontSize: '1rem' }}>
+            상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다.
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function TeacherTodayView({
+  needsFilter = false,
+  todayLabel = '',
+  stats = {},
+  alertsCount = 0,
+  alertCardsHtml = '',
+  notParticipatedHtml = '',
+  todayCounselingCount = 0,
+  counselingCardsHtml = '',
+  aiChatCount = 0,
+  hasEmotions = false,
+}) {
+  if (needsFilter) return <FilterRequired />;
+
+  return (
+    <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
+      <Header todayLabel={todayLabel} />
+
+      <div className="today-summary-cards">
+        <SummaryCard type="total" icon="bx-group" title="전체 학생" value={stats.totalStudents || 0} />
+        <SummaryCard type="participated" icon="bx-check-circle" title="감정 기록" value={stats.participatedStudents || 0} subtext={`${stats.participationRate || 0}%`} />
+        <SummaryCard type="attention" icon="bx-error-circle" title="관찰 필요" value={stats.attentionNeeded || 0} />
+        <SummaryCard
+          type="pending"
+          icon="bx-time-five"
+          title="대기 중"
+          value={stats.notParticipated?.length || 0}
+          subtext={(stats.totalStudents || 0) === 0 ? '등록된 학생 없음' : '미참여 학생'}
+        />
+      </div>
+
+      <div className="alerts-section">
+        <h3 className="section-title">
+          <i className="bx bx-bell" /> 긴급 알림
+          <span className="alert-count">{alertsCount}</span>
+        </h3>
+        <div className="alerts-container" dangerouslySetInnerHTML={{ __html: alertCardsHtml }} />
+      </div>
+
+      <div className="dashboard-grid">
+        <div className="dashboard-card">
+          <h3 className="today-section-title">
+            <i className="bx bx-pie-chart-alt-2" /> 오늘의 감정 분포
+            <span className="count-badge">{stats.participatedStudents || 0}명</span>
+          </h3>
+          <div className="chart-container">
+            <canvas id="today-emotion-chart" />
+          </div>
+        </div>
+
+        <div className="dashboard-card">
+          <h3 className="today-section-title">
+            <i className="bx bx-user-x" /> 미참여 학생
+            <span className="count-badge">{stats.notParticipated?.length || 0}명</span>
+          </h3>
+          <div className="student-list student-grid-3" dangerouslySetInnerHTML={{ __html: notParticipatedHtml }} />
+        </div>
+      </div>
+
+      <div className="counseling-two-column-grid">
+        <div className="counseling-requests-section">
+          <h3 className="section-title">
+            <i className="bx bx-message-dots" /> 오늘 상담 신청 학생
+            <span className="alert-count">{todayCounselingCount}</span>
+          </h3>
+          <div className="counseling-requests-grid-compact" dangerouslySetInnerHTML={{ __html: counselingCardsHtml }} />
+        </div>
+
+        <div className="scheduled-counseling-section">
+          <h3 className="section-title">
+            <i className="bx bx-calendar-check" /> 오늘 예정된 상담
+            <span className="alert-count" id="scheduled-counseling-count">0</span>
+          </h3>
+          <div className="scheduled-counseling-list" id="scheduled-counseling-container" />
+        </div>
+      </div>
+
+      <div className="ai-chat-students-section">
+        <h3 className="section-title">
+          <i className="bx bx-bot" /> AI 마음돌봄이와 대화한 학생
+          <span className="alert-count" id="ai-chat-count">{aiChatCount}</span>
+        </h3>
+        <div className="ai-chat-students-grid" id="ai-chat-students-container" />
+      </div>
+
+      <div className="dashboard-card full-width" style={{ marginBottom: 30 }}>
+        <h3 className="today-section-title">
+          <i className="bx bx-line-chart" /> 최근 한달 감정 추이
+        </h3>
+        <div className="chart-container" style={{ marginBottom: 0, height: 400 }}>
+          <canvas id="week-emotion-trend" />
+        </div>
+        <div className="chart-description" style={{ textAlign: 'center', marginTop: -20, marginBottom: 10, padding: 10, color: '#666', fontSize: 14 }}>
+          <p style={{ margin: 0, padding: '5px 0' }}><strong>감정 건강도</strong> (긍정% - 부정%) | +는 좋음(파랑), -는 주의(핑크), 0은 보통</p>
+        </div>
+      </div>
+
+      <div className="ai-recommendation-section">
+        <div className="section-header">
+          <h3 className="section-title">
+            <i className="bx bx-brain" /> 오늘의 AI 학급활동 추천
+            <span className="ai-badge">AI</span>
+          </h3>
+          {hasEmotions ? (
+            <button className="btn btn-secondary btn-refresh" type="button" onClick={() => window.refreshAIRecommendation?.()}>
+              <i className="bx bx-refresh" /> 새로운 추천
+            </button>
+          ) : null}
+        </div>
+        {hasEmotions ? (
+          <div id="ai-recommendation-content" className="ai-recommendation-content">
+            <div className="loading-recommendation">
+              <div className="loading-spinner" />
+              <p>오늘 학생들의 감정을 분석하여 맞춤형 활동을 추천하고 있습니다...</p>
+            </div>
+          </div>
+        ) : (
+          <div className="no-emotions-section">
+            <div className="no-emotions-card">
+              <div className="no-emotions-icon">📭</div>
+              <h3>오늘 기록된 감정기록이 없습니다</h3>
+              <p>학생들이 감정을 기록하면 AI가 맞춤형 학급활동을 추천해드릴게요.</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
