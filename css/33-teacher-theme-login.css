@@ -347,8 +347,14 @@
 }
 
 /* 콘텐츠 영역 상단 패딩 축소 — 탭 헤더를 위로 */
+/* 탭 전환 시 opacity 2단계 전환 제거 — 즉시 표시 */
 #teacher-dashboard > .teacher-content {
     padding: 10px 24px 24px !important;
+    transition: none !important;
+}
+
+#teacher-dashboard > .teacher-content.loading {
+    opacity: 1 !important;
 }
 
 /* 모든 탭 첫 번째 요소 상단 마진 제거 — 탭 간 위치 통일 */
