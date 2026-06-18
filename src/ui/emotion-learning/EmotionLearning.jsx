@@ -2,7 +2,7 @@
 // 현재 학급 단계(level)의 "다음 단계(+1)"에서 새로 등장하는 감정을 미리 배운다.
 // 최고 단계면 전체 감정 복습 모드. 둘러보기 → 확인 퀴즈(5문항/80% 통과) → 결과(통과 시 기록 저장).
 // 데이터는 카탈로그/콘텐츠/퀴즈 모듈에서 직접, 저장은 window.saveEmotionLearningProgress.
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   MAX_LEVEL,
   emotionsForLevel,
@@ -48,6 +48,20 @@ export function EmotionLearning({ grade, level, student, completedLevel }) {
   const [qi, setQi] = useState(0);
   const [answers, setAnswers] = useState([]);
   const [saved, setSaved] = useState(false);
+  const resultCorrect = view === 'result' ? scoreQuiz(quiz, answers) : 0;
+  const resultPassed = view === 'result' ? isQuizPassed(resultCorrect, quiz.length) : false;
+
+  useEffect(() => {
+    if (view !== 'result' || !resultPassed || saved || !student) return;
+    setSaved(true);
+    if (typeof window.saveEmotionLearningProgress === 'function') {
+      window.saveEmotionLearningProgress({
+        school: student.school, grade: student.grade, class: student.class,
+        number: student.number, name: student.name,
+        level: currentLevel, quizTotal: quiz.length, quizCorrect: resultCorrect,
+      });
+    }
+  }, [currentLevel, quiz.length, resultCorrect, resultPassed, saved, student, view]);
 
   function startQuiz() {
     const q = buildEmotionQuiz({ level: currentLevel });
@@ -120,18 +134,8 @@ export function EmotionLearning({ grade, level, student, completedLevel }) {
   }
 
   function renderResult() {
-    const correct = scoreQuiz(quiz, answers);
-    const passed = isQuizPassed(correct, quiz.length);
-    if (passed && !saved && student) {
-      setSaved(true);
-      if (typeof window.saveEmotionLearningProgress === 'function') {
-        window.saveEmotionLearningProgress({
-          school: student.school, grade: student.grade, class: student.class,
-          number: student.number, name: student.name,
-          level: currentLevel, quizTotal: quiz.length, quizCorrect: correct,
-        });
-      }
-    }
+    const correct = resultCorrect;
+    const passed = resultPassed;
     return (
       <div className="el-root">
         <div className="el-header">
