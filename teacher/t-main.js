@@ -229,7 +229,7 @@ function createDashboardLayout() {
         <!-- 헤더 영역 -->
         <header class="teacher-header">
             <div class="teacher-brand-section">
-                <button class="brand-home-btn" onclick="handleTeacherLogout()">
+                <button class="brand-home-btn" onclick="loadTab('today')">
                     <i class="bx bx-compass brand-icon"></i>
                     <div class="dashboard-title-stack">
                         <h1 class="dashboard-title"><span class="brand-text">마음탐험대</span></h1>

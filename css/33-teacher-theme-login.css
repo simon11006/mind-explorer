@@ -297,7 +297,9 @@
     font-family: inherit !important;
     display: inline-flex !important;
     align-items: center !important;
+    gap: 8px !important;
     transition: opacity 0.2s ease !important;
+    text-decoration: none !important;
 }
 
 #teacher-dashboard > .teacher-header .brand-home-btn:hover {
@@ -305,11 +307,13 @@
 }
 
 #teacher-dashboard > .teacher-header .brand-icon {
-    font-size: 1.8rem !important;
+    font-size: 1.9rem !important;
     color: #0D9488 !important;
     -webkit-text-fill-color: #0D9488 !important;
     flex-shrink: 0 !important;
     line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
 }
 
 #teacher-dashboard > .teacher-header .dashboard-mode-label {
