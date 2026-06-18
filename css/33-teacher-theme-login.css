@@ -368,8 +368,10 @@
    좌우 40px 더 좁게 만들어 화면 크기가 달라 보였음) */
 #teacher-dashboard > .teacher-content .growth-trend-container {
     padding: 0 !important;
-    margin: 0 auto !important;
+    margin: 0 !important;
     max-width: none !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
 }
 
 /* 탭 내부 비동기 로딩 영역 — 공간 선점으로 레이아웃 이동 최소화
