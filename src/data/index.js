@@ -35,6 +35,7 @@ import { mountStudentRecords } from '../ui/student-records/mount.js';
 import { mountEmotionDiary } from '../ui/emotion-diary/mount.js';
 import { mountGrowthTrend } from '../ui/growth-trend/mount.js';
 import { mountMeasurementView } from '../ui/measurement/mount.js';
+import { mountTeacherShell } from '../ui/teacher-shell/mount.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -127,6 +128,7 @@ window.mountEmotionDiary = mountEmotionDiary;
 window.mountGrowthTrend = mountGrowthTrend;
 // 교사 마음 지표 화면 리액트 island.
 window.mountMeasurementView = mountMeasurementView;
+window.mountTeacherShell = mountTeacherShell;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;

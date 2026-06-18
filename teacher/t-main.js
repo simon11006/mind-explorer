@@ -225,6 +225,18 @@ function createDashboardLayout() {
         document.body.classList.add('admin-mode');
     }
 
+    if (typeof window.mountTeacherShell === 'function') {
+        window.mountTeacherShell(dashboardContainer, {
+            tabs: getTeacherTabItems(),
+            isAdminMode: TeacherDashboard.isAdminMode,
+            currentTab: TeacherDashboard.currentTab || 'today',
+            onHome: () => loadTab('today'),
+            onTabClick: (tabName) => loadTab(tabName),
+            onLogout: handleTeacherLogout
+        });
+        return;
+    }
+
     dashboardContainer.innerHTML = `
         <!-- 헤더 영역 -->
         <header class="teacher-header">
@@ -412,28 +424,44 @@ function createTabButtons() {
     }
 }
 
+function getTeacherTabItems() {
+    const template = document.createElement('template');
+    template.innerHTML = createTabButtons();
+    return Array.from(template.content.querySelectorAll('.tab-btn')).map((button) => {
+        const icon = button.querySelector('i');
+        const label = button.querySelector('span');
+        return {
+            id: button.dataset.tab,
+            icon: icon ? icon.className : '',
+            label: label ? label.textContent.trim() : button.dataset.tab
+        };
+    });
+}
+
 /**
  * 탭 이벤트 설정
  */
 function setupTabEvents() {
     const tabButtons = document.querySelectorAll('.teacher-tabs .tab-btn');
 
-    tabButtons.forEach(btn => {
-        btn.addEventListener('click', function() {
-            const tabName = this.dataset.tab;
+    if (!document.querySelector('.teacher-tabs[data-react-shell="true"]')) {
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabName = this.dataset.tab;
 
-            // 활성 탭 변경
-            tabButtons.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
+                // 활성 탭 변경
+                tabButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
 
-            // 탭 로드
-            loadTab(tabName);
+                // 탭 로드
+                loadTab(tabName);
+            });
         });
-    });
+    }
 
     // 로그아웃 버튼
     const logoutBtn = document.getElementById('teacher-logout-btn');
-    if (logoutBtn) {
+    if (logoutBtn && logoutBtn.dataset.reactHandler !== 'true') {
         logoutBtn.addEventListener('click', handleTeacherLogout);
     }
 
