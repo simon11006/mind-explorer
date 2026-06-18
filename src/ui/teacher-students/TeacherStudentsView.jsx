@@ -1,0 +1,136 @@
+import React from 'react';
+
+function Header({ needsFilter = false }) {
+  return (
+    <div className={`analysis-header${needsFilter ? '' : ' teacher-header-unified app-shell__teacher-header'}`}>
+      <div className="header-content">
+        <div className="title-section">
+          <h2 className="page-title">
+            <i className="bx bx-group" /> 학생 관리
+          </h2>
+          <p className="page-subtitle">우리 반 학생들의 정보를 관리하고 분석해보세요</p>
+        </div>
+      </div>
+      <div className="header-actions">
+        <button className="btn btn-secondary" type="button" onClick={() => window.showBulkUploadModal?.()}>
+          <i className="bx bx-upload" /> 학생 등록
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function FilterRequired() {
+  return (
+    <div className="students-management" style={{ minHeight: 'calc(100vh - 250px)' }}>
+      <Header needsFilter />
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
+        <div style={{ textAlign: 'center', background: '#f8f9fa', padding: '40px 60px', borderRadius: 12, border: '2px solid #e9ecef' }}>
+          <div style={{ color: '#495057', fontSize: '1.4rem', fontWeight: 600, marginBottom: 8 }}>
+            학교, 학년, 반을 선택해주세요
+          </div>
+          <div style={{ color: '#6c757d', fontSize: '1rem' }}>
+            상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LoadingStat() {
+  return <span style={{ fontSize: '0.9rem', color: '#999' }}>로딩중</span>;
+}
+
+export function TeacherStudentsView({ studentCount = 0, needsFilter = false }) {
+  if (needsFilter) return <FilterRequired />;
+
+  return (
+    <div className="students-management" style={{ minHeight: 'calc(100vh - 250px)' }}>
+      <Header />
+
+      <div className="search-filter-section">
+        <div className="search-box">
+          <i className="bx bx-search" />
+          <input
+            type="text"
+            id="student-search"
+            placeholder="이름 또는 번호로 검색"
+            onKeyUp={(event) => window.handleStudentSearch?.(event)}
+          />
+        </div>
+        <div className="filter-controls">
+          <select id="sort-by" defaultValue="number" onChange={() => window.handleSortChange?.()}>
+            <option value="number">번호순</option>
+            <option value="name">이름순</option>
+            <option value="lastActivity">최근 활동순</option>
+            <option value="emotionCount">감정 기록순</option>
+          </select>
+          <button className="btn btn-icon" type="button" onClick={() => window.toggleSortOrder?.()} title="정렬 순서 변경">
+            <i className="bx bx-sort-up" />
+          </button>
+        </div>
+      </div>
+
+      <div className="student-stats-cards">
+        <div className="stat-card">
+          <div className="stat-icon"><i className="bx bx-user" /></div>
+          <div className="stat-content">
+            <div className="stat-value">{studentCount}<small>명</small></div>
+            <div className="stat-label">전체 학생</div>
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-icon"><i className="bx bx-check-circle" /></div>
+          <div className="stat-content">
+            <div className="stat-value" id="active-count"><LoadingStat /></div>
+            <div className="stat-label">활동</div>
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-icon"><i className="bx bx-error-circle" /></div>
+          <div className="stat-content">
+            <div className="stat-value" id="attention-count"><LoadingStat /></div>
+            <div className="stat-label">주의 <small>(최근 1주일)</small></div>
+          </div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-icon"><i className="bx bx-time" /></div>
+          <div className="stat-content">
+            <div className="stat-value" id="inactive-count"><LoadingStat /></div>
+            <div className="stat-label">미참여</div>
+          </div>
+        </div>
+      </div>
+
+      <div className="student-table-container">
+        <table className="student-table">
+          <thead>
+            <tr>
+              <th className="text-center">번호</th>
+              <th className="text-center">이름</th>
+              <th className="text-center">성별</th>
+              <th className="text-center">최근 감정</th>
+              <th className="text-center">마지막 활동</th>
+              <th className="text-center">감정 기록</th>
+              <th className="text-center test-col">SCT</th>
+              <th className="text-center test-col">HTP</th>
+              <th className="text-center test-col">성격검사</th>
+              <th className="text-center test-col">교우관계</th>
+              <th className="text-center">
+                마음 상태
+                <button className="status-help-btn" type="button" onClick={() => window.showStatusHelpModal?.()} title="상태 기준 보기">
+                  <i className="bx bx-help-circle" />
+                </button>
+              </th>
+              <th className="text-center">관리</th>
+            </tr>
+          </thead>
+          <tbody id="student-table-body" />
+        </table>
+      </div>
+
+      <div className="pagination" id="student-pagination" />
+    </div>
+  );
+}

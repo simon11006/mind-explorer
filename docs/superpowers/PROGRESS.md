@@ -5,6 +5,9 @@
   2. Cleaned the emotion learning island by moving quiz pass/progress saving out of render and into `useEffect`.
   3. Added a React island shell for the student dashboard while preserving `#student-name`, `#student-info`, `#current-date`, `.modules-grid`, and footer button contracts. Existing module-card rendering, click binding, and hidden-module logic still run unchanged.
   Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (222 passed), and `npm.cmd run build` passed. Commits: `f0e7a5c`, `13ed7e3`, plus the student dashboard shell commit in the current git log.
+- **React migration priority 4 completed (2026-06-18):**
+  Teacher student-management tab shell moved to a React island. The island preserves the existing DOM contract used by legacy code: `#student-search`, `#sort-by`, `#student-table-body`, `#student-pagination`, `#active-count`, `#attention-count`, and `#inactive-count`. Existing data loading, row rendering, search/sort handlers, student detail entry, edit/delete, bulk upload, and status-help logic remain in `teacher/t-students-main.js`.
+  Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (222 passed), and `npm.cmd run build` passed.
 
 > 새 세션은 이 파일 + plan 문서 + `git log`로 컨텍스트를 복원한다.
 

@@ -22,6 +22,19 @@ let StudentManagement = {
 /**
  * 학생 관리 탭 렌더링
  */
+function mountTeacherStudentsViewIfAvailable(contentArea, options = {}) {
+    if (!contentArea || typeof window.mountTeacherStudentsView !== 'function') {
+        return false;
+    }
+    try {
+        window.mountTeacherStudentsView(contentArea, options);
+        return true;
+    } catch (error) {
+        console.warn('React teacher students view mount failed; keeping legacy markup.', error);
+        return false;
+    }
+}
+
 async function renderStudentsTab() {
     const contentArea = document.getElementById('tab-content');
 
@@ -53,6 +66,9 @@ async function renderStudentsTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
+            if (mountTeacherStudentsViewIfAvailable(contentArea, { needsFilter: true })) {
+                return;
+            }
             contentArea.innerHTML = `
                 <div class="students-management" style="min-height: calc(100vh - 250px);">
                     <div class="analysis-header">
@@ -105,6 +121,13 @@ async function renderStudentsTab() {
         }
 
         // HTML 렌더링 (통계는 나중에 로드)
+        if (mountTeacherStudentsViewIfAvailable(contentArea, { studentCount: StudentManagement.students.length })) {
+            displayStudentListOptimized().then(() => {
+                updateStudentStatsBackground();
+            });
+            return;
+        }
+
         const stats = {
             active: '<span style="font-size: 0.9rem; color: #999;">로딩중</span>',
             attention: '<span style="font-size: 0.9rem; color: #999;">로딩중</span>',
