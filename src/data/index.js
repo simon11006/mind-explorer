@@ -32,6 +32,7 @@ import {
 } from './emotion-catalog.js';
 import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
 import { mountStudentRecords } from '../ui/student-records/mount.js';
+import { mountEmotionDiary } from '../ui/emotion-diary/mount.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -56,6 +57,7 @@ import {
   bestCompletedLevel,
 } from './emotion-learning-progress.js';
 import { summarizeStudentRecords, STUDENT_RECORD_TESTS } from './student-records.js';
+import { recentEmotionDiaryEntries } from './emotion-diary.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -110,12 +112,15 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   bestCompletedLevel,
   summarizeStudentRecords,
   studentRecordTests: STUDENT_RECORD_TESTS,
+  recentEmotionDiaryEntries,
 });
 
 // 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).
 window.mountEmotionLearning = mountEmotionLearning;
 // 학생 "내 기록" 요약 리액트 island.
 window.mountStudentRecords = mountStudentRecords;
+// 학생 감정 일기 카드 리액트 island.
+window.mountEmotionDiary = mountEmotionDiary;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;

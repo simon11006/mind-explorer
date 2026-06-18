@@ -174,6 +174,9 @@
 - **단계 C-1 완료(2026-06-18): 학생 "내 기록" React island 1차.** 기존 학생 프로필 감정/검사 상세 탭은 그대로 두고,
   상단 `#student-records-mount`에 읽기 전용 요약 island를 추가. classic 래퍼가 감정·SCT·HTP·PITR·KFD·성격·교우관계·감정학습 기록을 조회해
   React 컴포넌트에 전달하고, 순수 `summarizeStudentRecords`가 건수/최신 기록/학습 최고 단계를 계산. check-syntax + vitest 220 + build 통과.
+- **단계 C-2 완료(2026-06-18): 감정 일기 카드 React island 1차.** `addEmotionDiary` 호출과 기존 `.diary-card[data-date]` 계약을 유지한 채,
+  React mount가 있을 때 감정 일기 카드/빈 상태를 island로 렌더. `highlightEmotionInDiary`가 쓰는 class/data-date는 그대로 보존하고,
+  mount 미준비 시 기존 DOM 렌더링으로 fallback. 순수 `recentEmotionDiaryEntries` helper와 테스트 추가.
 - **다음 단계:** 🔴 **실 로그인 라이브 검증(가장 중요·사용자 몫)** — 위 감정 학습 퀴즈 + 감정 나침반 그리드 포함. 이후 스펙 단계 C(리액트 점진 이관). 임상 프롬프트 검토 권장.
   **🔴 사용자 라이브 확인(가장 중요):** ⓐ학생으로 PITR/KFD 완주 → AI 질문 뜨고 `pitr_tests`/`kfd_tests` 저장(+analysis)되는지
   ⓑ교사 학생상세에서 그 그림·문답·AI해석이 보이는지 ⓒ대량 청소가 다른 화면 안 깨뜨렸는지(미확인 화면들).

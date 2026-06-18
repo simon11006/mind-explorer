@@ -1298,6 +1298,49 @@ function addEmotionDiary(emotions, parentContainer) {
     console.log('새로운 감정 일기장 섹션 생성');
 
     // 최근 한 달 감정 기록이 없으면 메시지 표시
+    if (window.mountEmotionDiary) {
+        const diaryMount = document.createElement('div');
+        diarySection.appendChild(diaryMount);
+
+        const recentEntries = window.MaumData && window.MaumData.recentEmotionDiaryEntries
+            ? window.MaumData.recentEmotionDiaryEntries(emotions, 30)
+            : [...emotions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 30);
+        const today = getCurrentDate();
+        const diaryItems = recentEntries.map(emotion => {
+            const intensity = emotion.intensity;
+            const isToday = emotion.date === today;
+            return {
+                date: emotion.date,
+                dateDisplay: isToday ? (window.t ? window.t('common.today') : '오늘') : formatDate(emotion.date),
+                intensityLabel: getIntensityLabel(intensity),
+                icon: getEmotionIcon(emotion.emotion),
+                iconSize: `${1.5 + (intensity * 0.2)}rem`,
+                name: getTranslatedEmotion(emotion.emotion),
+                reason: emotion.reason || '이유 없음',
+                categoryClass: getEmotionCategory(emotion.emotion),
+                isToday
+            };
+        });
+
+        window.mountEmotionDiary(diaryMount, {
+            items: diaryItems,
+            empty: {
+                icon: '📕',
+                title: window.t ? window.t('profile.emotionHistory.monthlyNoRecords.title') : '최근 1개월간 감정 기록이 없어요',
+                subtitle: window.t ? window.t('profile.emotionHistory.monthlyNoRecords.subtitle') : '오늘의 감정을 기록해보세요.',
+                button: window.t ? window.t('profile.emotionHistory.monthlyNoRecords.button') : '감정 기록하기'
+            },
+            onRecordEmotion: () => openModule('emotion')
+        });
+
+        try {
+            parentContainer.appendChild(diarySection);
+        } catch (error) {
+            console.error("媛먯젙 ?쇨린??異붽? ?ㅻ쪟:", error);
+        }
+        return;
+    }
+
     if (emotions.length === 0) {
         diarySection.innerHTML += `
             <div class="empty-month-emotions">
