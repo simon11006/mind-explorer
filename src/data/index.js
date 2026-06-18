@@ -44,6 +44,7 @@ import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
 import { mountTeacherTestsView } from '../ui/teacher-tests/mount.js';
 import { mountTeacherCounselingView } from '../ui/teacher-counseling/mount.js';
 import { mountTeacherResourceShareView } from '../ui/teacher-resource-share/mount.js';
+import { mountLegacyTestModuleShells } from '../ui/legacy-test-modules/mount.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -145,6 +146,7 @@ window.mountTeacherTodayView = mountTeacherTodayView;
 window.mountTeacherTestsView = mountTeacherTestsView;
 window.mountTeacherCounselingView = mountTeacherCounselingView;
 window.mountTeacherResourceShareView = mountTeacherResourceShareView;
+window.mountLegacyTestModuleShells = mountLegacyTestModuleShells;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;
@@ -157,6 +159,12 @@ window.renderKfdResultsSection = renderKfdResultsSection;
 window.renderStudentDrawingTests = renderStudentDrawingTests;
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
+
+const legacyTestShellsMounted = mountLegacyTestModuleShells();
+console.log(
+  '[MaumData] legacy test module shells',
+  legacyTestShellsMounted.length ? `react-rendered (${legacyTestShellsMounted.join(', ')})` : 'static (fallback)'
+);
 
 // 학생 대시보드 카드를 레지스트리 순회로 생성(정적 마크업과 테스트로 증명된 동등 구조).
 // 실패 시 정적 카드 유지(폴백). 클릭 핸들러/i18n은 이 시점 이후(로그인 후/언어변경 시)에 동작.
