@@ -1,5 +1,11 @@
 # 진행 로그 (PROGRESS)
 
+- **React migration priorities 1-3 completed (2026-06-18):**
+  1. Added a React island shell for the full student emotion compass flow. Existing `emotion-module.js` behavior still owns selection, intensity, reason, recommendation, counseling, meal, and AI chat logic through the same DOM IDs/classes.
+  2. Cleaned the emotion learning island by moving quiz pass/progress saving out of render and into `useEffect`.
+  3. Added a React island shell for the student dashboard while preserving `#student-name`, `#student-info`, `#current-date`, `.modules-grid`, and footer button contracts. Existing module-card rendering, click binding, and hidden-module logic still run unchanged.
+  Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (222 passed), and `npm.cmd run build` passed. Commits: `f0e7a5c`, `13ed7e3`, plus the student dashboard shell commit in the current git log.
+
 > 새 세션은 이 파일 + plan 문서 + `git log`로 컨텍스트를 복원한다.
 
 ## 다음에 할 일

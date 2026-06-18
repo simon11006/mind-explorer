@@ -38,6 +38,7 @@ import { mountMeasurementView } from '../ui/measurement/mount.js';
 import { mountTeacherShell } from '../ui/teacher-shell/mount.js';
 import { mountEmotionGrid } from '../ui/emotion-grid/mount.js';
 import { mountEmotionFlowShell } from '../ui/emotion-flow/mount.js';
+import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -133,6 +134,7 @@ window.mountMeasurementView = mountMeasurementView;
 window.mountTeacherShell = mountTeacherShell;
 window.mountEmotionGrid = mountEmotionGrid;
 window.mountEmotionFlowShell = mountEmotionFlowShell;
+window.mountStudentDashboardShell = mountStudentDashboardShell;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;
@@ -148,6 +150,9 @@ console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData))
 
 // 학생 대시보드 카드를 레지스트리 순회로 생성(정적 마크업과 테스트로 증명된 동등 구조).
 // 실패 시 정적 카드 유지(폴백). 클릭 핸들러/i18n은 이 시점 이후(로그인 후/언어변경 시)에 동작.
+const studentShellMounted = mountStudentDashboardShell('student-dashboard');
+console.log('[MaumData] student dashboard shell', studentShellMounted ? 'react-rendered' : 'static (fallback)');
+
 const cardsMounted = mountModuleCards(testCollections);
 console.log('[MaumData] module cards', cardsMounted ? 'registry-rendered' : 'static (fallback)');
 
