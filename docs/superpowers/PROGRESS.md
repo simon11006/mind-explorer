@@ -180,6 +180,9 @@
 - **단계 C-3 완료(2026-06-18): 교사 성장 추이 화면 React island 1차.** 최근 작업 화면이라 보수적 조각 이관 대신
   성장 추이 컨테이너/헤더/학교·기간 선택/서브탭/로딩 상태를 React가 통째로 렌더하도록 전환. 기존 차트·학기 비교·마음 지표 렌더러는
   검증된 함수 그대로 `#gt-sub-content`에 연결하고, mount 미준비 시 기존 `innerHTML` 화면으로 fallback.
+- **단계 C-4 완료(2026-06-18): 마음 지표 새 모델 React island 1차.** 새 실험 기능이라 기존 문자열 HTML 화면을 정상 경로에서 우회하고
+  `MeasurementView.jsx`가 학급 요약/감정 분포/학생별 지표 표를 통째로 렌더. 순수 `computeMeasurement`와 기존 `renderMeasurementHTML`은
+  테스트·fallback용으로 보존하고, 성장 추이 `gtRenderMeasurement`는 `window.mountMeasurementView`를 우선 호출.
 - **다음 단계:** 🔴 **실 로그인 라이브 검증(가장 중요·사용자 몫)** — 위 감정 학습 퀴즈 + 감정 나침반 그리드 포함. 이후 스펙 단계 C(리액트 점진 이관). 임상 프롬프트 검토 권장.
   **🔴 사용자 라이브 확인(가장 중요):** ⓐ학생으로 PITR/KFD 완주 → AI 질문 뜨고 `pitr_tests`/`kfd_tests` 저장(+analysis)되는지
   ⓑ교사 학생상세에서 그 그림·문답·AI해석이 보이는지 ⓒ대량 청소가 다른 화면 안 깨뜨렸는지(미확인 화면들).

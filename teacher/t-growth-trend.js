@@ -347,6 +347,12 @@ function gtRenderMeasurement() {
     const state = window.GrowthTrendModule.state;
     const container = document.getElementById('gt-sub-content');
     if (!container) return;
+    if (typeof window.mountMeasurementView === 'function') {
+        window.mountMeasurementView(container, {
+            emotions: state.emotionData || [],
+        });
+        return;
+    }
     if (!window.MaumData || typeof window.MaumData.renderMeasurementView !== 'function') {
         container.innerHTML = '<div class="growth-trend-empty"><p>마음 지표 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.</p></div>';
         return;
