@@ -16,6 +16,10 @@
 
 > 새 세션은 이 파일 + plan 문서 + `git log`로 컨텍스트를 복원한다.
 
+- **React migration priority 7 completed (2026-06-19):**
+  Teacher counseling management and resource-share tab shells moved to React islands. Counseling preserves `.counseling-tabs .tab-btn[data-view]`, header stat selectors, and `#counseling-content`; existing request, schedule, calendar, record, modal, and Firestore logic remain in `teacher/t-counseling.js`. Resource share preserves `#grade-filter`, `#subject-filter`, `#module-filter`, `#search-filter`, and `#resource-content`; existing post loading, filtering, write/edit forms, files, likes, comments, and Firestore logic remain in `teacher/t-resource-share.js`.
+  Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (222 passed), and `npm.cmd run build` passed.
+
 ## 다음에 할 일
 > **방향 전환(2026-06-11):** 이제 메인 작업은 **"청소 우선(cleanup-first)"** — 죽은/미사용/중복 코드를
 > 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조

@@ -26,6 +26,18 @@ window.ResourceShareState = {
     uploadedFiles: [] // 업로드된 파일 목록
 };
 
+function mountTeacherResourceShareViewIfAvailable(container, opts = {}) {
+    if (typeof window.mountTeacherResourceShareView !== 'function') {
+        return false;
+    }
+    try {
+        return !!window.mountTeacherResourceShareView(container, opts);
+    } catch (error) {
+        console.error('React 수업 아이디어 공유터 탭 마운트 실패, 기존 렌더러로 전환:', error);
+        return false;
+    }
+}
+
 /**
  * 수업 아이디어 공유터 탭 렌더링 메인 함수
  */
@@ -66,7 +78,8 @@ async function renderResourceShareMain() {
     const contentArea = document.getElementById('tab-content');
     
     // 기본 레이아웃 생성
-    contentArea.innerHTML = `
+    if (!mountTeacherResourceShareViewIfAvailable(contentArea)) {
+        contentArea.innerHTML = `
         <div class="resource-share-container" style="min-height: calc(100vh - 250px);">
             <!-- 헤더 영역 -->
             <div class="resource-share-header teacher-header-unified app-shell__teacher-header">
@@ -154,6 +167,8 @@ async function renderResourceShareMain() {
             </div>
         </div>
     `;
+
+    }
 
     // 초기 게시글 로드
     console.log('🔧 loadResourcePosts 호출');

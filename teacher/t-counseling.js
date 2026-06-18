@@ -42,6 +42,18 @@ let CounselingState = {
     isTabActive: false
 };
 
+function mountTeacherCounselingViewIfAvailable(container, opts = {}) {
+    if (typeof window.mountTeacherCounselingView !== 'function') {
+        return false;
+    }
+    try {
+        return !!window.mountTeacherCounselingView(container, opts);
+    } catch (error) {
+        console.error('React 상담 관리 탭 마운트 실패, 기존 렌더러로 전환:', error);
+        return false;
+    }
+}
+
 
 /**
  * 상담 관리 탭 렌더링 (메인 함수) - 개선된 버전
@@ -269,6 +281,15 @@ async function loadCounselingData(school, grade, classNum) {
  */
 function renderMainUI() {
     const contentArea = document.getElementById('tab-content');
+
+    if (mountTeacherCounselingViewIfAvailable(contentArea, {
+        newRequestsCount: getNewRequestsCount(),
+        todayScheduleCount: getTodayScheduleCount(),
+        monthlyCount: getMonthlyCount(),
+        initialContentHtml: renderRequestsView()
+    })) {
+        return;
+    }
 
     contentArea.innerHTML = `
         <div class="counseling-main-container" style="min-height: calc(100vh - 250px);">
