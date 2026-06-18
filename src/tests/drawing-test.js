@@ -6,6 +6,7 @@
  * 마크업 클래스는 공용 `.dtest-*` (css/30-drawing-test.css). 모듈 화면(screenId)에 자기 DOM을 렌더.
  */
 import { attachDrawingCanvas } from '../ui/drawing-canvas.js';
+import { mountDrawingTestScreen } from '../ui/drawing-test/mount.js';
 
 const PEN_COLORS = ['#222222', '#2e86de', '#27ae60', '#e74c3c', '#f1c40f', '#8e44ad', '#7f8c8d'];
 
@@ -37,6 +38,15 @@ export function createDrawingTest(config) {
   const drawingKey = config.testType;
   let _canvas = null;
   const root = () => document.getElementById(config.screenId);
+
+  function mountScreen(el, view, opts = {}) {
+    try {
+      return !!mountDrawingTestScreen(el, { view, config, ...opts });
+    } catch (error) {
+      console.error(`${config.testType} React 그림검사 화면 마운트 실패, 기존 렌더러로 전환:`, error);
+      return false;
+    }
+  }
 
   function currentStudent() {
     const u = (window.AppState && window.AppState.currentUser) || {};
@@ -123,7 +133,8 @@ export function createDrawingTest(config) {
     const el = root();
     if (!el) return;
     _canvas = null;
-    el.innerHTML = `
+    if (!mountScreen(el, 'intro')) {
+      el.innerHTML = `
       <div class="module-content dtest-content">
         <div class="dtest-intro">
           <div class="dtest-emoji">${config.emoji}</div>
@@ -134,6 +145,7 @@ export function createDrawingTest(config) {
           <button class="dtest-btn dtest-btn-ghost" id="dtest-back-intro">대시보드로</button>
         </div>
       </div>`;
+    }
     el.querySelector('#dtest-start').addEventListener('click', renderDrawing);
     el.querySelector('#dtest-back-intro').addEventListener('click', goBackToDashboard);
   }
@@ -141,7 +153,8 @@ export function createDrawingTest(config) {
   function renderDrawing() {
     const el = root();
     if (!el) return;
-    el.innerHTML = `
+    if (!mountScreen(el, 'drawing', { penColors: PEN_COLORS })) {
+      el.innerHTML = `
       <div class="module-content dtest-content">
         <h2 class="dtest-step-title">${escapeHtml(config.stepTitle)}</h2>
         <div class="dtest-toolbar">
@@ -159,6 +172,7 @@ export function createDrawingTest(config) {
           <button class="dtest-btn dtest-btn-primary" id="dtest-done">다 그렸어요 →</button>
         </div>
       </div>`;
+    }
 
     _canvas = attachDrawingCanvas(el.querySelector('#dtest-canvas'));
     let penWidth = 3;
@@ -200,7 +214,8 @@ export function createDrawingTest(config) {
     // AI 추가 질문 생성기가 있으면 로딩 화면을 잠깐 보여주고 호출(실패 시 표준만).
     let extra = [];
     if (typeof config.extraQuestionProvider === 'function') {
-      el.innerHTML = `
+      if (!mountScreen(el, 'loading', { message: '그림을 살펴보고 있어요...<br>잠깐만 기다려줘! 🔎' })) {
+        el.innerHTML = `
         <div class="module-content dtest-content">
           <div class="dtest-ai-loading">
             <div class="dtest-emoji">${config.emoji}</div>
@@ -208,6 +223,7 @@ export function createDrawingTest(config) {
             <div class="dtest-spinner"></div>
           </div>
         </div>`;
+      }
       try {
         // 표준 질문을 함께 넘겨, AI가 "겹치지 않는" 추가 질문을 만들게 한다.
         const raw = await config.extraQuestionProvider(drawingDataUrl, config.standardQuestions);
@@ -227,7 +243,8 @@ export function createDrawingTest(config) {
   function renderQuestions(drawingDataUrl, askedQuestions) {
     const el = root();
     if (!el) return;
-    el.innerHTML = `
+    if (!mountScreen(el, 'questions', { drawingDataUrl, askedQuestions })) {
+      el.innerHTML = `
       <div class="module-content dtest-content">
         <h2 class="dtest-step-title">${escapeHtml(config.questionsTitle)}</h2>
         <div class="dtest-preview"><img src="${drawingDataUrl}" alt="내가 그린 그림"></div>
@@ -243,6 +260,7 @@ export function createDrawingTest(config) {
           <button class="dtest-btn dtest-btn-primary" id="dtest-submit">제출하기</button>
         </div>
       </div>`;
+    }
 
     el.querySelector('#dtest-back-q').addEventListener('click', renderDrawing);
 
@@ -278,7 +296,8 @@ export function createDrawingTest(config) {
       }
 
       // 제출 → (선택)종합 AI 해석 생성 → 저장 → 완료. 해석 실패/없음은 null로 graceful.
-      el.innerHTML = `
+      if (!mountScreen(el, 'loading', { message: '마음을 살펴보고 정리하는 중이에요...<br>잠깐만 기다려줘! 💙' })) {
+        el.innerHTML = `
         <div class="module-content dtest-content">
           <div class="dtest-ai-loading">
             <div class="dtest-emoji">${config.emoji}</div>
@@ -286,6 +305,7 @@ export function createDrawingTest(config) {
             <div class="dtest-spinner"></div>
           </div>
         </div>`;
+      }
       try {
         let analysis = null;
         if (typeof config.analysisProvider === 'function') {
@@ -318,7 +338,8 @@ export function createDrawingTest(config) {
     const el = root();
     if (!el) return;
     _canvas = null;
-    el.innerHTML = `
+    if (!mountScreen(el, 'complete')) {
+      el.innerHTML = `
       <div class="module-content dtest-content">
         <div class="dtest-complete">
           <div class="dtest-emoji">🌈</div>
@@ -327,6 +348,7 @@ export function createDrawingTest(config) {
           <button class="dtest-btn dtest-btn-primary" id="dtest-done-home">대시보드로 돌아가기</button>
         </div>
       </div>`;
+    }
     el.querySelector('#dtest-done-home').addEventListener('click', goBackToDashboard);
   }
 
