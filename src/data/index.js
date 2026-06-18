@@ -45,6 +45,7 @@ import { mountTeacherTestsView } from '../ui/teacher-tests/mount.js';
 import { mountTeacherCounselingView } from '../ui/teacher-counseling/mount.js';
 import { mountTeacherResourceShareView } from '../ui/teacher-resource-share/mount.js';
 import { mountLegacyTestModuleShells } from '../ui/legacy-test-modules/mount.js';
+import { installAppRouterBridge } from '../app/router.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -147,6 +148,7 @@ window.mountTeacherTestsView = mountTeacherTestsView;
 window.mountTeacherCounselingView = mountTeacherCounselingView;
 window.mountTeacherResourceShareView = mountTeacherResourceShareView;
 window.mountLegacyTestModuleShells = mountLegacyTestModuleShells;
+window.installAppRouterBridge = installAppRouterBridge;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;
@@ -159,6 +161,9 @@ window.renderKfdResultsSection = renderKfdResultsSection;
 window.renderStudentDrawingTests = renderStudentDrawingTests;
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
+
+const appRouter = installAppRouterBridge();
+console.log('[MaumData] app router bridge', appRouter ? 'installed' : 'static (fallback)');
 
 const legacyTestShellsMounted = mountLegacyTestModuleShells();
 console.log(

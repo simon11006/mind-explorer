@@ -28,6 +28,10 @@
   Completed the remaining legacy test module bodies for SCT, HTP, worry telescope, personality, and relationship through `src/ui/legacy-test-modules`. The new React shell captures the existing static module markup and remounts it through React while preserving the legacy IDs/classes, inline handlers, and screen containers that existing module scripts depend on. Existing progression, question handling, drawing logic, scoring, AI analysis, Firestore writes, and result rendering remain owned by the established module files. Together with the PITR/KFD drawing-test shell, priority 8 is complete.
   Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (222 passed), and `npm.cmd run build` passed.
 
+- **React migration priority 9 started (2026-06-19):**
+  Added the first global state/routing bridge in `src/app/router.js`. `installAppRouterBridge()` wraps the existing legacy `window.showScreen` entry point without changing its behavior, exposes `window.MaumRouter.navigate()`, tracks current/previous screens, and emits `maum:route-before-change` / `maum:route-after-change` events for future React-owned routing. Added unit coverage for route state transitions, legacy `showScreen` preservation, and future `skipLegacy` React routes.
+  Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (226 passed), and `npm.cmd run build` passed.
+
 ## 다음에 할 일
 > **방향 전환(2026-06-11):** 이제 메인 작업은 **"청소 우선(cleanup-first)"** — 죽은/미사용/중복 코드를
 > 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조
