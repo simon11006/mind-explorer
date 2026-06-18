@@ -60,6 +60,8 @@ describe('installAppRouterBridge', () => {
       'maum:route-before-change',
       'maum:route-after-change',
     ]);
+    expect(windowRef.navigateToScreen('student-dashboard')).toBe(true);
+    expect(router.getState().currentScreen).toBe('student-dashboard');
   });
 
   it('can navigate without the legacy renderer for future React routes', () => {
@@ -78,6 +80,24 @@ describe('installAppRouterBridge', () => {
     });
     expect(router.getState()).toEqual({
       currentScreen: 'student-dashboard',
+      previousScreen: 'login-screen',
+    });
+  });
+
+  it('syncs when legacy code updates AppState directly', () => {
+    const appState = { currentScreen: 'login-screen', previousScreen: null };
+    const windowRef = {
+      AppState: appState,
+      dispatchEvent: vi.fn(),
+    };
+
+    const router = installAppRouterBridge({ windowRef, appState });
+    appState.previousScreen = 'login-screen';
+    appState.currentScreen = 'student-profile';
+
+    expect(router.syncFromAppState()).toBe(true);
+    expect(router.getState()).toEqual({
+      currentScreen: 'student-profile',
       previousScreen: 'login-screen',
     });
   });

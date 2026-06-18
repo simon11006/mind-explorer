@@ -32,6 +32,10 @@
   Added the first global state/routing bridge in `src/app/router.js`. `installAppRouterBridge()` wraps the existing legacy `window.showScreen` entry point without changing its behavior, exposes `window.MaumRouter.navigate()`, tracks current/previous screens, and emits `maum:route-before-change` / `maum:route-after-change` events for future React-owned routing. Added unit coverage for route state transitions, legacy `showScreen` preservation, and future `skipLegacy` React routes.
   Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (226 passed), and `npm.cmd run build` passed.
 
+- **React migration priority 9 completed (2026-06-19):**
+  Finished the global state/routing cleanup layer. `app.js` now exposes `navigateToScreen()` and `setAppScreenState()` so internal navigation and `AppState.currentScreen` writes go through one route-aware entry point. Remaining legacy callers in teacher/detail/drawing-test flows were moved from direct `showScreen(...)` calls to `navigateToScreen(...)` while preserving a fallback where needed. `MaumRouter.syncFromAppState()` keeps the React-side route bridge aligned with legacy AppState updates, leaving priority 10 free to focus on the final React app conversion.
+  Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (227 passed), and `npm.cmd run build` passed.
+
 ## 다음에 할 일
 > **방향 전환(2026-06-11):** 이제 메인 작업은 **"청소 우선(cleanup-first)"** — 죽은/미사용/중복 코드를
 > 가장 안전한 것부터 하나씩 제거한다. 전체 로드맵·절차·체크리스트는 루트 **`ROADMAP.md`** 참조

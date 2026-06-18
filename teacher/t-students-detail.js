@@ -3472,8 +3472,8 @@ async function viewSCTResult(testId) {
                         
                         // 교사 대시보드의 학생관리 탭으로 돌아가기
                         window.location.hash = '#teacher-dashboard';
-                        if (typeof showScreen === 'function') {
-                            showScreen('teacher-dashboard');
+                        if (typeof navigateToScreen === 'function') {
+                            navigateToScreen('teacher-dashboard');
                         }
                         
                         // 학생관리 탭이 활성화되도록 설정
@@ -3627,8 +3627,8 @@ async function viewHTPResult(testId) {
                         
                         // 교사 대시보드의 학생관리 탭으로 돌아가기
                         window.location.hash = '#teacher-dashboard';
-                        if (typeof showScreen === 'function') {
-                            showScreen('teacher-dashboard');
+                        if (typeof navigateToScreen === 'function') {
+                            navigateToScreen('teacher-dashboard');
                         }
                         
                         // 학생관리 탭이 활성화되도록 설정
@@ -4106,7 +4106,7 @@ function handleRelationshipTeacherReturn(originalUser) {
     
     // SCT와 동일한 방식으로 처리
     window.AppState.currentTestId = null;
-    showScreen('teacher-dashboard');
+    navigateToScreen('teacher-dashboard');
     
     // 학생 관리 탭 활성화 (SCT와 동일)
     setTimeout(() => {
@@ -4203,7 +4203,7 @@ function handlePersonalityTeacherReturn(originalUser) {
     
     // SCT와 동일한 방식으로 처리
     window.AppState.currentTestId = null;
-    showScreen('teacher-dashboard');
+    navigateToScreen('teacher-dashboard');
     
     // 학생 관리 탭 활성화 (SCT와 동일)
     setTimeout(() => {
@@ -5581,7 +5581,7 @@ async function viewPersonalityResultFromTeacher(testId) {
 
             // 성격돋보기 결과 화면 표시
             if (typeof window.viewPersonalityResult === 'function') {
-                showScreen('personality-result');
+                navigateToScreen('personality-result');
                 
                 setTimeout(() => {
                     // 성격돋보기 결과 표시

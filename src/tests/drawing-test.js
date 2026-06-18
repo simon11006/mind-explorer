@@ -355,7 +355,8 @@ export function createDrawingTest(config) {
   function goBackToDashboard() {
     if (_canvas && _canvas.destroy) _canvas.destroy();
     _canvas = null;
-    if (typeof window.showScreen === 'function') window.showScreen('student-dashboard');
+    if (typeof window.navigateToScreen === 'function') window.navigateToScreen('student-dashboard');
+    else if (typeof window.showScreen === 'function') window.showScreen('student-dashboard');
   }
 
   function initView() { renderIntro(); }

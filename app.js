@@ -466,6 +466,31 @@ const AppState = {
 // window 객체에도 AppState 접근 가능하도록 설정
 window.AppState = AppState;
 
+function setAppScreenState(screenId, options = {}) {
+    if (!screenId) return false;
+
+    AppState.previousScreen = AppState.currentScreen;
+    AppState.currentScreen = screenId;
+
+    if (Object.prototype.hasOwnProperty.call(options, 'currentModule')) {
+        AppState.currentModule = options.currentModule;
+    }
+
+    if (window.MaumRouter && typeof window.MaumRouter.syncFromAppState === 'function') {
+        window.MaumRouter.syncFromAppState(AppState);
+    }
+
+    return true;
+}
+
+function navigateToScreen(screenId, options = {}) {
+    if (window.MaumRouter && typeof window.MaumRouter.navigate === 'function') {
+        return window.MaumRouter.navigate(screenId, options);
+    }
+
+    return showScreen(screenId);
+}
+
 // 앱 초기화 함수
 document.addEventListener('DOMContentLoaded', function() {
     initApp();
@@ -781,7 +806,7 @@ async function initializeTeacherDashboard() {
         
         // 3초 후 로그인 화면으로 돌아가기
         setTimeout(() => {
-            showScreen('login-screen');
+            navigateToScreen('login-screen');
             // AppState 초기화
             AppState.currentUser = null;
             AppState.isTeacher = false;
@@ -1408,14 +1433,14 @@ function checkLoginStatus() {
             }
         
             if (AppState.isTeacher || AppState.isAdmin) {
-                showScreen('teacher-dashboard');
+                navigateToScreen('teacher-dashboard');
         
                 // 교사/관리자 대시보드 초기화
                 setTimeout(() => {
                     initializeTeacherDashboard();
                 }, 100);
             } else {
-                showScreen('student-dashboard');
+                navigateToScreen('student-dashboard');
                 setTimeout(async () => {
                     // 🔧 수정: student-dashboard.js의 함수 호출
                     if (typeof window.updateStudentDashboard === 'function') {
@@ -1437,7 +1462,7 @@ function checkLoginStatus() {
                 }
             }
         } else {
-            showScreen('login-screen');
+            navigateToScreen('login-screen');
             const studentTab = document.querySelector('#login-screen .tab-btn[data-tab="student-login"]');
             if (studentTab) {
                 studentTab.click();
@@ -1448,7 +1473,7 @@ function checkLoginStatus() {
         // 오류 발생 시 세션 정리하고 로그인 화면으로
         clearSession();
         localStorage.removeItem('currentUser');
-        showScreen('login-screen');
+        navigateToScreen('login-screen');
     }
 }
 
@@ -2248,7 +2273,7 @@ async function handleStudentLogin() {
                 window.applyUserAvatar(studentData.avatar);
             }
             
-            showScreen('student-dashboard');
+            navigateToScreen('student-dashboard');
             
             // 안내 팝업 확인 및 표시 (로그인 후 약간 지연)
             setTimeout(() => { checkAndShowNotice('student'); }, 700);
@@ -2328,7 +2353,7 @@ async function handleTeacherLogin() {
                 console.log('관리자 모드로 로그인됨');
             }
         
-            showScreen('teacher-dashboard');
+            navigateToScreen('teacher-dashboard');
             
             // 안내 팝업 확인 및 표시 (로그인 후 약간 지연)
             setTimeout(() => { checkAndShowNotice(result.isAdmin ? 'admin' : 'teacher'); }, 1000);
@@ -2818,8 +2843,7 @@ function setupDashboardEvents() {
             }
 
             // AppState 업데이트
-            AppState.previousScreen = AppState.currentScreen;
-            AppState.currentScreen = 'student-profile';
+            setAppScreenState('student-profile');
             
             // 스크롤 위치 초기화
             window.scrollTo({ top: 0, behavior: 'auto' });
@@ -2894,7 +2918,6 @@ function handleLogout() {
     AppState.isTeacher = false;
     AppState.isAdmin = false;
     AppState.isStudent = false;
-    AppState.currentScreen = 'login-screen';
     AppState.currentModule = null;
     // API 키는 기본값으로 리셋 (관리자가 다시 설정할 수 있음)
     AppState.apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
@@ -2909,7 +2932,7 @@ function handleLogout() {
 
     localStorage.removeItem('currentUser');
 
-    showScreen('login-screen');
+    navigateToScreen('login-screen');
 }
 
 // 🆕 전역 로그아웃 함수 (checkLoginStatus에서 호출용)
@@ -2934,9 +2957,7 @@ function openModule(module) {
     // 🆕 교사용 모드 플래그 초기화 (학생이 모듈에 진입할 때)
     window.isTeacherViewMode = false;
 
-    AppState.previousScreen = AppState.currentScreen;
-    AppState.currentModule = module;
-    AppState.currentScreen = `${module}-module`;
+    setAppScreenState(`${module}-module`, { currentModule: module });
 
     // 🆕 모듈 열기 전에 스크롤을 맨 위로 이동 (태블릿 대응)
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -3171,8 +3192,6 @@ function showScreen(screenId) {
         return;
     }
 
-    AppState.previousScreen = AppState.currentScreen;
-
     const selectedScreen = document.getElementById(screenId);
     if (!selectedScreen) {
         console.error("요청한 화면을 찾을 수 없습니다:", screenId);
@@ -3195,7 +3214,7 @@ function showScreen(screenId) {
         selectedScreen.style.display = 'flex';
     }
 
-    AppState.currentScreen = screenId;
+    setAppScreenState(screenId);
     console.log("화면 전환 완료:", screenId);
 
     // 🆕 태블릿 대시보드 최적화 클래스 관리
@@ -3327,6 +3346,8 @@ window.showAlert = showAlert;
 window.showLoading = showLoading;
 window.hideLoading = hideLoading;
 window.showScreen = showScreen;
+window.navigateToScreen = navigateToScreen;
+window.setAppScreenState = setAppScreenState;
 window.handleLogout = handleLogout;
 window.getEmotionIcon = getEmotionIcon;
 window.getEmotionColor = getEmotionColor;

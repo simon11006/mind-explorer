@@ -1876,7 +1876,7 @@ function handleTeacherLogout() {
         localStorage.removeItem('userType');
 
         // 로그인 화면으로 이동
-        showScreen('login-screen');
+        navigateToScreen('login-screen');
     }
 }
 

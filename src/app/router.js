@@ -80,6 +80,13 @@ export function installAppRouterBridge({ windowRef = window, appState = windowRe
     getState() {
       return routeState.snapshot();
     },
+    syncFromAppState(nextAppState = appState) {
+      const screenId = nextAppState?.currentScreen;
+      if (!screenId || screenId === routeState.currentScreen) {
+        return false;
+      }
+      return routeState.transitionTo(screenId);
+    },
     getLegacyShowScreen() {
       return originalShowScreen;
     },
@@ -92,6 +99,10 @@ export function installAppRouterBridge({ windowRef = window, appState = windowRe
       return router.navigate(screenId);
     };
   }
+
+  windowRef.navigateToScreen = function routedNavigateToScreen(screenId, options) {
+    return router.navigate(screenId, options);
+  };
 
   return router;
 }

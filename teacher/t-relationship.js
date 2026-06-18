@@ -4888,8 +4888,8 @@ async function rtrComputeIncoming(studentNumber) {
 function goBackFromRelationshipReport() {
     if (window.TeacherDashboard && typeof window.TeacherDashboard.showTab === 'function') {
         window.TeacherDashboard.showTab('relationships');
-    } else if (typeof showScreen === 'function') {
-        showScreen('teacher-dashboard');
+    } else if (typeof navigateToScreen === 'function') {
+        navigateToScreen('teacher-dashboard');
     }
 }
 window.goBackFromRelationshipReport = goBackFromRelationshipReport;
