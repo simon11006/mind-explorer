@@ -304,10 +304,12 @@
     opacity: 0.75 !important;
 }
 
-#teacher-dashboard > .teacher-header .brand-emoji {
+#teacher-dashboard > .teacher-header .brand-icon {
     font-size: 1.8rem !important;
-    line-height: 1 !important;
+    color: #0D9488 !important;
+    -webkit-text-fill-color: #0D9488 !important;
     flex-shrink: 0 !important;
+    line-height: 1 !important;
 }
 
 #teacher-dashboard > .teacher-header .dashboard-mode-label {

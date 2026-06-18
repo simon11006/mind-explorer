@@ -230,7 +230,7 @@ function createDashboardLayout() {
         <header class="teacher-header">
             <div class="teacher-brand-section">
                 <button class="brand-home-btn" onclick="handleTeacherLogout()">
-                    <span class="brand-emoji">🌱</span>
+                    <i class="bx bx-compass brand-icon"></i>
                     <div class="dashboard-title-stack">
                         <h1 class="dashboard-title"><span class="brand-text">마음탐험대</span></h1>
                         <span class="dashboard-mode-label">${TeacherDashboard.isAdminMode ? '관리자 대시보드' : '교사 대시보드'}</span>
