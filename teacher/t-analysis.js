@@ -101,13 +101,13 @@ async function renderAnalysisTab() {
 
         console.log('🔍 적용된 필터:', { school, grade, classNum });
 
-        // 학생 목록 로드
+        // HTML 구조 먼저 표시 (즉시 렌더링 — 스피너 → 스켈레톤 전환 제거)
+        contentArea.innerHTML = createAnalysisHTML();
+
+        // 학생 목록 로드 (HTML 렌더 후 비동기 시작)
         console.log('📊 학생 목록 로드 시작...');
         window.AnalysisModule.state.students = await getStudentsByClass(school, grade, classNum);
         console.log(`📊 학생 목록 로드 완료: ${window.AnalysisModule.state.students.length}명`);
-
-        // HTML 구조 생성
-        contentArea.innerHTML = createAnalysisHTML();
 
         // 초기 데이터 로드
         console.log('📊 감정분석 데이터 로드 시작...');

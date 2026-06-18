@@ -369,6 +369,21 @@
     margin-top: 0 !important;
 }
 
+/* 탭 내부 비동기 로딩 영역 — 공간 선점으로 레이아웃 이동 최소화
+   (고민망원경·수업아이디어공유터·감정분석 게시글/차트 로딩 영역) */
+#teacher-dashboard > .teacher-content #teacher-worry-board,
+#teacher-dashboard > .teacher-content #resource-content,
+#teacher-dashboard > .teacher-content #key-metrics {
+    min-height: calc(100vh - 480px) !important;
+}
+
+/* 내부 loading-container 높이 — 전체 페이지 대비 비율 유지 */
+#teacher-dashboard > .teacher-content .worry-board-content .loading-container,
+#teacher-dashboard > .teacher-content #resource-content .loading-container,
+#teacher-dashboard > .teacher-content #key-metrics .loading-container {
+    min-height: calc(100vh - 480px) !important;
+}
+
 /* 그리드 내부 여백을 콘텐츠 폭에 맞게 정돈 */
 #teacher-dashboard .analysis-grid,
 #teacher-dashboard .action-grid {

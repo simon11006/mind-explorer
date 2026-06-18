@@ -94,8 +94,8 @@ async function renderGrowthTrendTab() {
     contentArea.innerHTML = `
         <div class="growth-trend-container">
             <!-- 헤더 -->
-            <div class="growth-trend-header">
-                <div class="header-top">
+            <div class="growth-trend-header teacher-header-unified">
+                <div class="header-content">
                     <div>
                         <h2 class="page-title"><i class='bx bx-trending-up'></i>성장 추이 분석</h2>
                         <div class="page-subtitle">학생들의 심리적 성장 변화를 기간별로 분석합니다</div>
