@@ -186,6 +186,9 @@
 - **단계 C-5 완료(2026-06-18): 교사 대시보드 shell React island 1차.** `createDashboardLayout()`이 `window.mountTeacherShell`을 우선 호출해
   최상위 교사 헤더/관리자 필터/탭 네비/`#tab-content` shell을 React로 렌더. 탭 목록은 기존 `createTabButtons()` 결과를 파싱해 재사용하고,
   각 탭의 실제 콘텐츠 렌더링은 기존 `loadTab()`/탭별 renderer가 그대로 담당. mount 미사용 시 기존 innerHTML 경로로 fallback.
+- **단계 C-6 완료(2026-06-18): 감정 나침반 선택 그리드 React island 1차.** 학생 감정 선택 화면의 `#emotion-buttons` 내부 가족 패널/감정 버튼을
+  `EmotionGrid.jsx`가 렌더. 컨테이너 클래스(`emotion-family-panels`, `tier-*`, `grade-*`)와 `.emotion-button[data-emotion]` 계약은 유지하고,
+  클릭 이후 흐름은 기존 `selectEmotion()`이 그대로 담당. mount 미사용 시 기존 DOM 생성 경로로 fallback.
 - **다음 단계:** 🔴 **실 로그인 라이브 검증(가장 중요·사용자 몫)** — 위 감정 학습 퀴즈 + 감정 나침반 그리드 포함. 이후 스펙 단계 C(리액트 점진 이관). 임상 프롬프트 검토 권장.
   **🔴 사용자 라이브 확인(가장 중요):** ⓐ학생으로 PITR/KFD 완주 → AI 질문 뜨고 `pitr_tests`/`kfd_tests` 저장(+analysis)되는지
   ⓑ교사 학생상세에서 그 그림·문답·AI해석이 보이는지 ⓒ대량 청소가 다른 화면 안 깨뜨렸는지(미확인 화면들).
