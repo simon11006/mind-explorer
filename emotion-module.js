@@ -143,6 +143,20 @@ const EmotionState = {
 };
 
 // 감정 상태 초기화 함수 (새로운 기록을 위해)
+function mountEmotionFlowShellIfAvailable() {
+    const emotionModule = document.getElementById('emotion-module');
+    if (!emotionModule || typeof window.mountEmotionFlowShell !== 'function') {
+        return false;
+    }
+    try {
+        window.mountEmotionFlowShell(emotionModule);
+        return true;
+    } catch (error) {
+        console.warn('React emotion flow shell mount failed; keeping static markup.', error);
+        return false;
+    }
+}
+
 function resetEmotionState() {
     
     // 감정 상태 초기화
@@ -199,6 +213,8 @@ function clearEmotionUI() {
 
 // 모듈 초기화
 async function initEmotionModule() {
+    mountEmotionFlowShellIfAvailable();
+
     // 사용자 정보가 있을 때만 감정 버튼 생성
     const currentUser = await getCurrentUserInfo();
     if (currentUser) {
@@ -276,6 +292,8 @@ async function initEmotionView() {
         resetEmotionState();
 
         // 🔧 학년별 감정 버튼 새로 생성 (비동기로 처리하여 즉시 표시)
+        mountEmotionFlowShellIfAvailable();
+
         createEmotionButtons();
 
         // 감정 선택 화면 바로 표시

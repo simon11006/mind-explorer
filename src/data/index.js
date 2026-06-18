@@ -37,6 +37,7 @@ import { mountGrowthTrend } from '../ui/growth-trend/mount.js';
 import { mountMeasurementView } from '../ui/measurement/mount.js';
 import { mountTeacherShell } from '../ui/teacher-shell/mount.js';
 import { mountEmotionGrid } from '../ui/emotion-grid/mount.js';
+import { mountEmotionFlowShell } from '../ui/emotion-flow/mount.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -131,6 +132,7 @@ window.mountGrowthTrend = mountGrowthTrend;
 window.mountMeasurementView = mountMeasurementView;
 window.mountTeacherShell = mountTeacherShell;
 window.mountEmotionGrid = mountEmotionGrid;
+window.mountEmotionFlowShell = mountEmotionFlowShell;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;
