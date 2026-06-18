@@ -738,20 +738,25 @@ async function loadTab(tabName) {
 
     // 콘텐츠 영역 높이를 미리 설정하여 화면 크기 변화 방지
     contentArea.style.minHeight = 'calc(100vh - 200px)';
-    
-    // 동적 로딩 UI 표시
+
+    // 로딩 스켈레톤 — 최종 레이아웃(헤더 117px + 본문)과 같은 위치/형태로
+    // 상단 정렬해 표시한다. 가운데 작은 스피너가 떴다가 본문으로 바뀌는
+    // "2단계 전환"을 없애기 위함. (헤더가 실제 콘텐츠와 같은 자리에 놓임)
     contentArea.innerHTML = `
-        <div class="teacher-loading">
-            <div class="teacher-loading-spinner"></div>
-            <div class="teacher-loading-text">
-                ${loadingText}
-                <div class="teacher-loading-dots">
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
+        <div class="tab-skeleton" aria-busy="true" aria-label="${loadingText}">
+            <div class="tab-skeleton-header">
+                <div class="tab-skeleton-header-text">
+                    <span class="sk-line sk-line-title"></span>
+                    <span class="sk-line sk-line-sub"></span>
                 </div>
             </div>
-            <div class="teacher-loading-subtext">${randomSubText}</div>
+            <div class="tab-skeleton-row">
+                <div class="tab-skeleton-card"></div>
+                <div class="tab-skeleton-card"></div>
+                <div class="tab-skeleton-card"></div>
+                <div class="tab-skeleton-card"></div>
+            </div>
+            <div class="tab-skeleton-block"></div>
         </div>
     `;
 

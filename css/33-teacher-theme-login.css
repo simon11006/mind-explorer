@@ -363,25 +363,99 @@
     margin-top: 0 !important;
 }
 
-/* 성장 추이 분석 컨테이너 — 상단 패딩 제거로 헤더 위치 통일 */
+/* 성장 추이 분석 컨테이너 — 패딩 제거로 다른 탭(analysis/worry/resource:
+   padding 0)과 동일한 콘텐츠 폭·헤더 위치로 통일. (기존 padding:20px가
+   좌우 40px 더 좁게 만들어 화면 크기가 달라 보였음) */
 #teacher-dashboard > .teacher-content .growth-trend-container {
-    padding-top: 0 !important;
-    margin-top: 0 !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    max-width: none !important;
 }
 
 /* 탭 내부 비동기 로딩 영역 — 공간 선점으로 레이아웃 이동 최소화
-   (고민망원경·수업아이디어공유터·감정분석 게시글/차트 로딩 영역) */
+   (고민망원경·수업아이디어공유터·감정분석·성장추이 로딩 영역) */
 #teacher-dashboard > .teacher-content #teacher-worry-board,
 #teacher-dashboard > .teacher-content #resource-content,
-#teacher-dashboard > .teacher-content #key-metrics {
+#teacher-dashboard > .teacher-content #key-metrics,
+#teacher-dashboard > .teacher-content #gt-sub-content {
     min-height: calc(100vh - 480px) !important;
 }
 
 /* 내부 loading-container 높이 — 전체 페이지 대비 비율 유지 */
 #teacher-dashboard > .teacher-content .worry-board-content .loading-container,
 #teacher-dashboard > .teacher-content #resource-content .loading-container,
-#teacher-dashboard > .teacher-content #key-metrics .loading-container {
+#teacher-dashboard > .teacher-content #key-metrics .loading-container,
+#teacher-dashboard > .teacher-content #gt-sub-content .growth-trend-loading {
     min-height: calc(100vh - 480px) !important;
+}
+
+/* ── 탭 로딩 스켈레톤 — 가운데 떠있는 작은 스피너 대신, 최종 레이아웃과
+   같은 자리에 헤더/카드 형태를 상단 정렬로 깔아 2단계 전환을 없앤다. ── */
+#teacher-dashboard > .teacher-content .tab-skeleton {
+    display: block !important;
+    width: 100% !important;
+    max-width: 1280px !important;
+    margin: 0 auto !important;
+}
+#teacher-dashboard > .teacher-content .tab-skeleton-header {
+    height: 117px !important;
+    border-radius: 16px !important;
+    margin: 0 0 22px 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 36px !important;
+    box-sizing: border-box !important;
+    background: linear-gradient(135deg, #006a6c 0%, #0A7A70 50%, #0D9488 100%) !important;
+    opacity: 0.55 !important;
+}
+#teacher-dashboard > .teacher-content .tab-skeleton-header-text {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+}
+#teacher-dashboard > .teacher-content .tab-skeleton .sk-line-title {
+    width: 240px !important; height: 26px !important;
+    background: rgba(255,255,255,0.55) !important; border-radius: 7px !important;
+    display: block !important;
+}
+#teacher-dashboard > .teacher-content .tab-skeleton .sk-line-sub {
+    width: 360px !important; height: 14px !important;
+    background: rgba(255,255,255,0.35) !important; border-radius: 6px !important;
+    display: block !important;
+}
+#teacher-dashboard > .teacher-content .tab-skeleton-row {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 18px !important;
+    margin-bottom: 22px !important;
+}
+#teacher-dashboard > .teacher-content .tab-skeleton-card {
+    height: 110px !important;
+    border-radius: 16px !important;
+    background: #eef2f3 !important;
+}
+#teacher-dashboard > .teacher-content .tab-skeleton-block {
+    height: 340px !important;
+    border-radius: 16px !important;
+    background: #eef2f3 !important;
+}
+/* 은은한 셔머 — 로딩 중임을 알리되 위치 변화는 없음 */
+#teacher-dashboard > .teacher-content .tab-skeleton-card,
+#teacher-dashboard > .teacher-content .tab-skeleton-block,
+#teacher-dashboard > .teacher-content .tab-skeleton .sk-line-title,
+#teacher-dashboard > .teacher-content .tab-skeleton .sk-line-sub {
+    position: relative !important;
+    overflow: hidden !important;
+    animation: tabSkeletonPulse 1.4s ease-in-out infinite !important;
+}
+@keyframes tabSkeletonPulse {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.6; }
+}
+@media (max-width: 900px) {
+    #teacher-dashboard > .teacher-content .tab-skeleton-row {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
 }
 
 /* 그리드 내부 여백을 콘텐츠 폭에 맞게 정돈 */
