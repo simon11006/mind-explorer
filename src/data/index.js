@@ -31,7 +31,12 @@ import {
   emotionNamesByCategory,
 } from './emotion-catalog.js';
 import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
-import { classSettingsDocId, resolveEmotionLevel } from './class-settings.js';
+import {
+  classSettingsDocId,
+  normalizeHiddenModules,
+  resolveEmotionLevel,
+  visibleModuleIds,
+} from './class-settings.js';
 import { getEmotionContent } from './emotion-content.js';
 import { groupEmotionsByFamily, emotionGridDensityTier } from './emotion-grid.js';
 import {
@@ -79,6 +84,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   // 학급 설정(감정 단계) 순수 헬퍼
   classSettingsDocId,
   resolveEmotionLevel,
+  normalizeHiddenModules,
+  visibleModuleIds,
   // 감정 학습 콘텐츠(뜻/예시) 조회
   getEmotionContent,
   // 감정 나침반 그리드 배치(감정 가족 + 밀도 티어)

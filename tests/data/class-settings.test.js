@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { classSettingsDocId, resolveEmotionLevel } from '../../src/data/class-settings.js';
+import {
+  classSettingsDocId,
+  normalizeHiddenModules,
+  resolveEmotionLevel,
+  visibleModuleIds,
+} from '../../src/data/class-settings.js';
 
 describe('classSettingsDocId', () => {
   it('학교_학년_반 형식', () => {
@@ -29,5 +34,36 @@ describe('resolveEmotionLevel', () => {
   it('잘못된 값은 학년 기본값', () => {
     expect(resolveEmotionLevel({ emotionLevel: 0 }, 5)).toBe(2);
     expect(resolveEmotionLevel({ emotionLevel: 'abc' }, 4)).toBe(1);
+  });
+});
+
+describe('normalizeHiddenModules', () => {
+  const allowed = ['emotion', 'sct', 'emotion-learning'];
+
+  it('미설정/잘못된 값은 빈 배열', () => {
+    expect(normalizeHiddenModules(null, allowed)).toEqual([]);
+    expect(normalizeHiddenModules('emotion', allowed)).toEqual([]);
+  });
+
+  it('문자열 id만 허용하고 중복 제거', () => {
+    expect(normalizeHiddenModules(['emotion', 'emotion', '', 3, 'sct'], allowed))
+      .toEqual(['emotion', 'sct']);
+  });
+
+  it('allowedIds가 있으면 실제 모듈 id만 남긴다', () => {
+    expect(normalizeHiddenModules(['emotion', 'unknown', 'emotion-learning'], allowed))
+      .toEqual(['emotion', 'emotion-learning']);
+  });
+});
+
+describe('visibleModuleIds', () => {
+  it('숨김 모듈을 제외한 표시 목록을 유지한다', () => {
+    const all = ['emotion', 'sct', 'emotion-learning'];
+    expect(visibleModuleIds(all, ['sct'])).toEqual(['emotion', 'emotion-learning']);
+  });
+
+  it('숨김 목록이 없으면 전체 표시', () => {
+    const all = ['emotion', 'sct'];
+    expect(visibleModuleIds(all, null)).toEqual(all);
   });
 });

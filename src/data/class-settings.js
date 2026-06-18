@@ -14,3 +14,34 @@ export function resolveEmotionLevel(settingData, grade) {
   if (Number.isFinite(n) && n >= 1) return Math.min(n, MAX_LEVEL);
   return getDefaultLevel(grade);
 }
+
+// 학급별 학생 화면 모듈 숨김 목록 정규화.
+// - 미설정/잘못된 값은 빈 배열(전체 표시)
+// - 문자열 id만 허용
+// - allowedIds가 있으면 실제 학생 모듈 id만 저장
+// - 중복은 제거하되 기존 순서는 유지
+export function normalizeHiddenModules(hiddenModules, allowedIds = []) {
+  if (!Array.isArray(hiddenModules)) return [];
+  const allowed = Array.isArray(allowedIds) && allowedIds.length
+    ? new Set(allowedIds.map(String))
+    : null;
+  const seen = new Set();
+  const result = [];
+  for (const raw of hiddenModules) {
+    if (typeof raw !== 'string') continue;
+    const id = raw.trim();
+    if (!id) continue;
+    if (allowed && !allowed.has(id)) continue;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    result.push(id);
+  }
+  return result;
+}
+
+// 모듈 id 목록에서 숨김 목록을 제외한 표시 대상 계산(기본: 전체 표시).
+export function visibleModuleIds(moduleIds, hiddenModules) {
+  if (!Array.isArray(moduleIds)) return [];
+  const hidden = new Set(normalizeHiddenModules(hiddenModules, moduleIds));
+  return moduleIds.filter((id) => !hidden.has(String(id)));
+}

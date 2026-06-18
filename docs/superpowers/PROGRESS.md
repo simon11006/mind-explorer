@@ -168,6 +168,9 @@
     `#emotion-module:not(.hidden)` flex 컬럼 100dvh, `#emotion-selection` flex:1, `#emotion-buttons.emotion-family-panels` grid-template-rows:repeat(3,1fr)/align-items:stretch, 패널 flex 컬럼.
   - 그림검사 AI 프롬프트 임상 품질 개선: `buildAnalysisPrompt` 역할·원칙·level 기준 구체화(비병리화 강조), `buildQuestionPrompt` 자유응답 유도 추가, PITR/KFD guidance 5가지 관찰 포인트 번호 체계.
   - 211 테스트 유지.
+- **단계 B 모듈 큐레이션 안전망 완료(2026-06-18):** 최신 clone에 이미 들어와 있던 교사 설정 "학생 화면 구성"(`classSettings.hiddenModules`) +
+  학생 대시보드 `.module-card.is-hidden` 반영 경로를 점검하고, `normalizeHiddenModules`/`visibleModuleIds` 순수 헬퍼와 테스트를 추가.
+  Firestore 래퍼가 실제 학생 모듈 id만 저장/반환하도록 정규화해 하위호환(미설정=전체 표시) 고정. check-syntax + vitest 216 + build 통과.
 - **다음 단계:** 🔴 **실 로그인 라이브 검증(가장 중요·사용자 몫)** — 위 감정 학습 퀴즈 + 감정 나침반 그리드 포함. 이후 스펙 단계 C(리액트 점진 이관). 임상 프롬프트 검토 권장.
   **🔴 사용자 라이브 확인(가장 중요):** ⓐ학생으로 PITR/KFD 완주 → AI 질문 뜨고 `pitr_tests`/`kfd_tests` 저장(+analysis)되는지
   ⓑ교사 학생상세에서 그 그림·문답·AI해석이 보이는지 ⓒ대량 청소가 다른 화면 안 깨뜨렸는지(미확인 화면들).

@@ -57,6 +57,24 @@
   }
   window.markEmotionLevelPrompted = markEmotionLevelPrompted;
 
+  function getStudentModuleIds() {
+    const md = window.MaumData;
+    const ids = (md && Array.isArray(md.testCollections))
+      ? md.testCollections.map(c => c && c.id).filter(Boolean)
+      : [];
+    ids.push('emotion-learning');
+    return ids;
+  }
+
+  function normalizeHiddenModulesForClass(hiddenModules) {
+    const md = window.MaumData;
+    const allowed = getStudentModuleIds();
+    if (md && typeof md.normalizeHiddenModules === 'function') {
+      return md.normalizeHiddenModules(hiddenModules, allowed);
+    }
+    return Array.isArray(hiddenModules) ? hiddenModules.filter(id => allowed.indexOf(id) !== -1) : [];
+  }
+
   // 학급에서 학생에게 숨길 모듈 id 목록 조회(기본: 빈 배열 = 전체 노출).
   async function getClassHiddenModules(school, grade, cls) {
     const md = window.MaumData;
@@ -65,7 +83,7 @@
       const ref = window.doc(window.db, 'classSettings', id);
       const snap = await window.getDoc(ref);
       const data = snap && snap.exists() ? snap.data() : null;
-      return (data && Array.isArray(data.hiddenModules)) ? data.hiddenModules : [];
+      return normalizeHiddenModulesForClass(data && data.hiddenModules);
     } catch (e) {
       console.warn('학급 숨김 모듈 조회 실패, 전체 노출로 처리:', e);
       return [];
@@ -82,7 +100,7 @@
       school: school,
       grade: grade,
       class: cls,
-      hiddenModules: Array.isArray(hiddenModules) ? hiddenModules : [],
+      hiddenModules: normalizeHiddenModulesForClass(hiddenModules),
       updatedAt: new Date().toISOString(),
     }, { merge: true });
   }
