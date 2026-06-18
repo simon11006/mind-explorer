@@ -2839,6 +2839,10 @@ function setupDashboardEvents() {
                 if (AppState.currentUser && AppState.currentUser.avatar && typeof window.applyUserAvatar === 'function') {
                     window.applyUserAvatar(AppState.currentUser.avatar);
                 }
+
+                if (typeof window.loadStudentRecordOverview === 'function') {
+                    window.loadStudentRecordOverview();
+                }
                 
                 // 감정기록 탭을 바로 활성화 (깜빡임 없이)
                 const tabButtons = document.querySelectorAll('#student-profile .tab-btn');

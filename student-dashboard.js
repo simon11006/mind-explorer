@@ -722,6 +722,10 @@ async function loadStudentProfile() {
         applyUserAvatar(AppState.currentUser.avatar);
     }
 
+    if (typeof window.loadStudentRecordOverview === 'function') {
+        window.loadStudentRecordOverview();
+    }
+
     // 모든 탭 컨텐츠 확실하게 숨기기 - style.display 속성 사용
     const tabContents = document.querySelectorAll('#student-profile .tab-content');
     tabContents.forEach(content => {
@@ -811,6 +815,115 @@ async function loadStudentProfile() {
 }
 
 // 감정 기록 로드 - 이중 로딩 방지만 적용
+function snapshotToRecords(snapshot) {
+    const records = [];
+    if (!snapshot || typeof snapshot.forEach !== 'function') return records;
+    snapshot.forEach(doc => records.push({ id: doc.id, ...doc.data() }));
+    return records;
+}
+
+async function queryRecords(collectionName, conditions) {
+    try {
+        const ref = window.collection(window.db, collectionName);
+        const q = window.query(ref, ...conditions.map(([field, value]) => window.where(field, '==', value)));
+        const snap = await window.getDocs(q);
+        return snapshotToRecords(snap);
+    } catch (e) {
+        console.warn(`${collectionName} 기록 조회 실패:`, e);
+        return [];
+    }
+}
+
+async function queryRecordsAny(collectionName, conditionSets) {
+    const all = [];
+    const seen = new Set();
+    for (const conditions of conditionSets) {
+        const records = await queryRecords(collectionName, conditions);
+        records.forEach((record) => {
+            const key = record.id || JSON.stringify(record);
+            if (!seen.has(key)) {
+                seen.add(key);
+                all.push(record);
+            }
+        });
+    }
+    return all;
+}
+
+async function loadStudentRecordOverview() {
+    const mount = document.getElementById('student-records-mount');
+    const u = (window.AppState && window.AppState.currentUser) || AppState.currentUser;
+    if (!mount || !u || typeof window.mountStudentRecords !== 'function') return;
+
+    window.mountStudentRecords(mount, { loading: true });
+
+    const school = u.school;
+    const grade = u.grade;
+    const cls = u.class;
+    const number = u.studentNumber || u.number;
+    const numberStr = String(number);
+    const studentId = `${school}_${grade}_${cls}_${number}`;
+
+    try {
+        const [
+            emotions,
+            sct,
+            htp,
+            pitr,
+            kfd,
+            personality,
+            relationship,
+            learningProgress,
+        ] = await Promise.all([
+            queryRecordsAny('emotions', [
+                [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
+                [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
+            ]),
+            queryRecordsAny('sct_tests', [
+                [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
+                [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
+            ]),
+            queryRecordsAny('htp_tests', [
+                [['studentInfo.school', school], ['studentInfo.grade', grade], ['studentInfo.class', cls], ['studentInfo.number', number]],
+                [['studentInfo.school', school], ['studentInfo.grade', String(grade)], ['studentInfo.class', cls], ['studentInfo.number', numberStr]],
+            ]),
+            queryRecordsAny('pitr_tests', [
+                [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
+                [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
+            ]),
+            queryRecordsAny('kfd_tests', [
+                [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
+                [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
+            ]),
+            queryRecordsAny('personalityResults', [
+                [['studentId', studentId]],
+                [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
+                [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
+            ]),
+            queryRecordsAny('relationshipResults', [
+                [['studentId', studentId]],
+                [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
+                [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
+            ]),
+            (typeof window.getStudentEmotionLearningProgress === 'function')
+                ? window.getStudentEmotionLearningProgress(school, grade, cls, number)
+                : Promise.resolve([]),
+        ]);
+
+        window.mountStudentRecords(mount, {
+            data: {
+                emotions,
+                learningProgress,
+                tests: { sct, htp, pitr, kfd, personality, relationship },
+            },
+        });
+    } catch (e) {
+        console.error('내 기록 요약 로드 실패:', e);
+        window.mountStudentRecords(mount, { error: e.message || '알 수 없는 오류' });
+    }
+}
+window.loadStudentRecordOverview = loadStudentRecordOverview;
+
 async function loadEmotionHistory() {
     // 간단한 이중 로딩 방지
     if (window.isLoadingEmotionHistory) {
