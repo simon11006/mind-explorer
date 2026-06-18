@@ -2140,7 +2140,7 @@ function gtCalcStudentLevelStats() {
         const calcMetrics = (records) => {
             if (records.length === 0) return { posRate: null, intensity: null, diversity: null, count: 0 };
             const pos = records.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
-            const intensities = records.map(e => e.intensity || 3).filter(v => v > 0);
+            const intensities = records.map(e => Number(e.intensity) || 3).filter(v => v > 0);
             const types = new Set(records.map(e => e.emotion)).size;
             return {
                 posRate: (pos / records.length) * 100,
