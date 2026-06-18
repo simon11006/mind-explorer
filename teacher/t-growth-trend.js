@@ -91,6 +91,54 @@ async function renderGrowthTrendTab() {
         state.selectedSchool = schools[0];
     }
 
+    if (!TeacherDashboard.isAdminMode) {
+        const adminOnlyTabs = ['school-wide', 'by-grade'];
+        if (adminOnlyTabs.includes(state.currentSubTab)) {
+            state.currentSubTab = 'semester-compare';
+        }
+    }
+
+    if (window.mountGrowthTrend) {
+        window.mountGrowthTrend(contentArea, {
+            state: {
+                currentSubTab: state.currentSubTab,
+                selectedSchool: state.selectedSchool,
+                startMonth: state.startMonth,
+                endMonth: state.endMonth
+            },
+            schools,
+            isAdminMode: TeacherDashboard.isAdminMode,
+            teacherInfo: TeacherDashboard.teacherInfo || {},
+            measureEnabled: gtMeasureFlagOn(),
+            onInitialLoad: async ({ selectedSchool, startMonth, endMonth, currentSubTab }) => {
+                state.selectedSchool = selectedSchool || state.selectedSchool;
+                state.startMonth = startMonth;
+                state.endMonth = endMonth;
+                state.currentSubTab = currentSubTab;
+                await gtLoadAllData();
+                gtRenderCurrentSubTab();
+            },
+            onApplyScope: async ({ selectedSchool, startMonth, endMonth, currentSubTab }) => {
+                state.selectedSchool = selectedSchool || state.selectedSchool;
+                state.startMonth = startMonth;
+                state.endMonth = endMonth;
+                state.currentSubTab = currentSubTab;
+                state.dataLoaded = false;
+                gtDestroyAllCharts();
+                await gtLoadAllData();
+                gtRenderCurrentSubTab();
+            },
+            onSwitchSubTab: async (tabName) => {
+                state.currentSubTab = tabName;
+                gtDestroyAllCharts();
+                gtRenderCurrentSubTab();
+            },
+            onExportPDF: () => gtExportPDF(),
+            onExportExcel: () => gtExportExcel()
+        });
+        return;
+    }
+
     contentArea.innerHTML = `
         <div class="growth-trend-container">
             <!-- 헤더 -->

@@ -33,6 +33,7 @@ import {
 import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
 import { mountStudentRecords } from '../ui/student-records/mount.js';
 import { mountEmotionDiary } from '../ui/emotion-diary/mount.js';
+import { mountGrowthTrend } from '../ui/growth-trend/mount.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -121,6 +122,8 @@ window.mountEmotionLearning = mountEmotionLearning;
 window.mountStudentRecords = mountStudentRecords;
 // 학생 감정 일기 카드 리액트 island.
 window.mountEmotionDiary = mountEmotionDiary;
+// 교사 성장 추이 분석 화면 리액트 island.
+window.mountGrowthTrend = mountGrowthTrend;
 
 // 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
 window.initPitrView = initPitrView;

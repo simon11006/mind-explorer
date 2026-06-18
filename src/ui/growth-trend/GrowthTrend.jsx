@@ -1,0 +1,174 @@
+import React, { useEffect, useMemo, useState } from 'react';
+
+const TAB_LABELS = {
+  'school-wide': { icon: 'bx bx-building', label: '전체 분석', adminOnly: true },
+  'by-grade': { icon: 'bx bx-layer', label: '학년별 분석', adminOnly: true },
+  'research-stats': { icon: 'bx bx-bar-chart-alt-2', label: '연구 통계' },
+  'semester-compare': { icon: 'bx bx-transfer-alt', label: '학기 비교' },
+  measurement: { icon: 'bx bx-pulse', label: '마음 지표(새 모델)' },
+};
+
+function monthParts(value) {
+  const [year, month] = String(value || '').split('-').map(Number);
+  const now = new Date();
+  return {
+    year: year || now.getFullYear(),
+    month: month || now.getMonth() + 1,
+  };
+}
+
+function monthValue(parts) {
+  return `${parts.year}-${String(parts.month).padStart(2, '0')}`;
+}
+
+function MonthSelector({ idPrefix, value, onChange }) {
+  const currentYear = new Date().getFullYear();
+  const years = [];
+  for (let year = currentYear - 5; year <= currentYear + 1; year += 1) years.push(year);
+  const months = Array.from({ length: 12 }, (_, index) => index + 1);
+  const selected = monthParts(value);
+
+  function update(next) {
+    onChange(monthValue({ ...selected, ...next }));
+  }
+
+  return (
+    <div className="gt-month-selector">
+      <select
+        id={`${idPrefix}-year`}
+        className="gt-year-select"
+        value={selected.year}
+        onChange={(event) => update({ year: Number(event.target.value) })}
+      >
+        {years.map((year) => <option value={year} key={year}>{year}년</option>)}
+      </select>
+      <select
+        id={`${idPrefix}-month-sel`}
+        className="gt-month-select"
+        value={selected.month}
+        onChange={(event) => update({ month: Number(event.target.value) })}
+      >
+        {months.map((month) => <option value={month} key={month}>{month}월</option>)}
+      </select>
+    </div>
+  );
+}
+
+function LoadingBlock() {
+  return (
+    <div className="growth-trend-loading">
+      <div className="gt-spinner" />
+      <p>데이터를 불러오는 중...</p>
+    </div>
+  );
+}
+
+export function GrowthTrend({
+  state,
+  schools = [],
+  isAdminMode = false,
+  teacherInfo = {},
+  measureEnabled = true,
+  onInitialLoad,
+  onApplyScope,
+  onSwitchSubTab,
+  onExportPDF,
+  onExportExcel,
+}) {
+  const visibleTabs = useMemo(() => Object.entries(TAB_LABELS)
+    .filter(([id, tab]) => (id !== 'measurement' || measureEnabled) && (isAdminMode || !tab.adminOnly)), [isAdminMode, measureEnabled]);
+
+  const initialTab = visibleTabs.some(([id]) => id === state.currentSubTab)
+    ? state.currentSubTab
+    : visibleTabs[0]?.[0] || 'semester-compare';
+  const [selectedSchool, setSelectedSchool] = useState(state.selectedSchool || schools[0] || '');
+  const [startMonth, setStartMonth] = useState(state.startMonth || '');
+  const [endMonth, setEndMonth] = useState(state.endMonth || '');
+  const [activeTab, setActiveTab] = useState(initialTab);
+  const [loading, setLoading] = useState(true);
+
+  const classLabel = teacherInfo.grade && teacherInfo.class
+    ? `${teacherInfo.grade}학년 ${teacherInfo.class}반`
+    : teacherInfo.school || '';
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      setLoading(true);
+      await onInitialLoad?.({ selectedSchool, startMonth, endMonth, currentSubTab: activeTab });
+      if (alive) setLoading(false);
+    })();
+    return () => { alive = false; };
+  }, []);
+
+  async function applyScope() {
+    setLoading(true);
+    await onApplyScope?.({ selectedSchool, startMonth, endMonth, currentSubTab: activeTab });
+    setLoading(false);
+  }
+
+  async function switchTab(tabName) {
+    setActiveTab(tabName);
+    setLoading(true);
+    await onSwitchSubTab?.(tabName);
+    setLoading(false);
+  }
+
+  return (
+    <div className="growth-trend-container">
+      <div className="growth-trend-header">
+        <div className="header-top">
+          <div>
+            <h2 className="page-title"><i className="bx bx-trending-up" />성장 추이 분석</h2>
+            <div className="page-subtitle">학생들의 마음 성장 변화를 기간별로 분석합니다</div>
+          </div>
+          <div className="growth-trend-report-actions">
+            <button className="report-btn" type="button" onClick={onExportPDF}>
+              <i className="bx bxs-file-pdf" /> PDF
+            </button>
+            <button className="report-btn" type="button" onClick={onExportExcel}>
+              <i className="bx bxs-file-export" /> Excel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="growth-trend-scope">
+        {isAdminMode ? (
+          <>
+            <span className="scope-label">🏫 학교</span>
+            <select id="gt-school-select" value={selectedSchool} onChange={(event) => setSelectedSchool(event.target.value)}>
+              {schools.map((school) => <option value={school} key={school}>{school}</option>)}
+            </select>
+          </>
+        ) : (
+          <>
+            <span className="scope-label">🏫 학급</span>
+            <span className="scope-class-badge">{classLabel}</span>
+          </>
+        )}
+        <span className="scope-label">📅 기간</span>
+        <MonthSelector idPrefix="gt-start" value={startMonth} onChange={setStartMonth} />
+        <span className="scope-separator">~</span>
+        <MonthSelector idPrefix="gt-end" value={endMonth} onChange={setEndMonth} />
+        <button className="scope-apply-btn" type="button" onClick={applyScope}>적용</button>
+      </div>
+
+      <div className="growth-trend-sub-tabs">
+        {visibleTabs.map(([id, tab]) => (
+          <button
+            className={`sub-tab-btn ${activeTab === id ? 'active' : ''}`}
+            type="button"
+            onClick={() => switchTab(id)}
+            key={id}
+          >
+            <i className={tab.icon} /> {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {loading && <LoadingBlock />}
+      <div id="gt-sub-content" style={{ display: loading ? 'none' : undefined }} />
+    </div>
+  );
+}
