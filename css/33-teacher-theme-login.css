@@ -304,14 +304,10 @@
     opacity: 0.75 !important;
 }
 
-#teacher-dashboard > .teacher-header .brand-char-img {
-    height: 52px !important;
-    width: auto !important;
-    object-fit: contain !important;
-    display: inline-block !important;
-    vertical-align: middle !important;
+#teacher-dashboard > .teacher-header .brand-emoji {
+    font-size: 1.8rem !important;
+    line-height: 1 !important;
     flex-shrink: 0 !important;
-    margin-right: 6px !important;
 }
 
 #teacher-dashboard > .teacher-header .dashboard-mode-label {
