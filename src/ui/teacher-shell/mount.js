@@ -1,5 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
 import { TeacherShell } from './TeacherShell.jsx';
 
 const roots = new WeakMap();
@@ -15,6 +16,8 @@ export function mountTeacherShell(container, opts = {}) {
     root = createRoot(el);
     roots.set(el, root);
   }
-  root.render(React.createElement(TeacherShell, opts));
+  // flushSync forces synchronous render so #tab-content exists
+  // before the caller's loadTab() runs immediately after mount.
+  flushSync(() => { root.render(React.createElement(TeacherShell, opts)); });
   return root;
 }
