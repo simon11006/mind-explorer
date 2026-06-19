@@ -1,75 +1,207 @@
 # React SPA Completion Plan
 
-## Current Status
+## How To Read This Plan
 
-The project is now a Vite-backed hybrid React app. React islands own several student, teacher, and emotion-flow surfaces, while the remaining classic scripts still own major side effects such as routing, Firebase reads/writes, teacher reports, test modules, and legacy DOM rendering.
+This is the live checklist for finishing the React migration.
+
+- `[x]` means completed and verified.
+- `[~]` means started or partially complete.
+- `[ ]` means not started.
+- Keep each checked item small enough to verify with tests and, when UI is involved, browser smoke checks.
+- Do not remove classic scripts in bulk. Convert one ownership boundary at a time and keep fallback behavior until coverage exists.
+
+## Current Progress Snapshot
+
+- [x] Vite-backed hybrid app is in place.
+- [x] React islands already own several student, teacher, test-shell, and emotion-flow surfaces.
+- [x] Priority 1-9 React island migration work is effectively complete.
+- [~] Full React SPA migration has started with Phase 1.
+- [~] Phase 1 has one completed slice: `src/app/main.js` now owns the late app ESM bootstrap.
+- [ ] Phases 2-6 remain.
+
+Current branch status as of 2026-06-19:
+
+- Latest completed commit: `caa2239 feat: consolidate app esm bootstrap`.
+- `main` is ahead of `origin/main` by 1 commit.
 
 ## Completion Goal
 
-Make the app a full React SPA where `index.html` loads a small ESM entry only, React owns screen routing and state boundaries, and legacy modules are either converted to ESM services/components or retired behind tested adapters.
+Make the app a full React SPA where:
+
+- `index.html` loads vendor assets, root markup, and a small number of ESM entry scripts only.
+- React/router owns screen routing and app state boundaries.
+- Firebase and Firestore access flows through tested ESM repositories/services.
+- Teacher screens, reports, emotion flows, and test modules are React/ESM-owned.
+- Legacy globals remain only as temporary compatibility wrappers until no callers remain.
+- Classic app script tags are removed after equivalent coverage exists.
 
 ## Phase 1: ESM Entry Consolidation
 
-- Create one app entry module under `src/app`.
-- Move the current script loading contract from `index.html` into explicit ESM imports where safe.
-- Keep classic scripts only through narrow compatibility adapters while their side effects are being moved.
-- Acceptance:
-  - `index.html` contains only vendor links, root markup, and module entry scripts.
-  - Firebase, app-shell, data bridge, and React island bootstraps load from owned ESM files.
-  - `node tools/check-react-migration.mjs` guards the contract.
+Goal: make app bootstrapping explicit and progressively move safe initialization out of `index.html` into owned ESM entry points.
+
+- [x] Create one late app entry module under `src/app`.
+  - Done: `src/app/main.js`.
+- [x] Route the existing app-shell and data bridge bootstraps through the late app entry.
+  - Done: `index.html` now loads `src/app/main.js` instead of separate `src/shell/app-shell.js` and `src/data/index.js` module tags.
+- [x] Preserve classic script order so `src/data/index.js` still runs after `app.js` defines `showScreen`.
+- [x] Update `tools/check-react-migration.mjs` to guard the new late entry contract.
+- [x] Remove the obsolete direct app-shell copy entry from `vite.config.js`.
+- [ ] Move the late inline `load`/`initApp` fallback bootstrap from `index.html` into an ESM helper.
+  - Suggested file: `src/app/legacy-init-fallback.js`.
+  - Keep behavior identical: wait for `load`, delay 1000ms, call `initApp()` only when `AppState.currentScreen` is absent.
+  - Add unit coverage for the timing/guard behavior without touching real DOM globals.
+- [ ] Decide whether the login-tab inline helper block should move now or later.
+  - Only move if every referenced global and DOM contract is understood.
+  - If risky, document it as a deferred classic compatibility block.
+- [ ] Add a script inventory section to `tools/check-react-migration.mjs`.
+  - Count remaining classic app scripts.
+  - Fail only on regressions at first, not on the existing known classic script list.
+- [ ] Update `PROGRESS.md` after each completed Phase 1 slice.
+
+Phase 1 acceptance:
+
+- [ ] `index.html` has Firebase early bootstrap plus one late app ESM entry for migrated app code.
+- [ ] Safe inline bootstrap code has moved to owned ESM modules.
+- [ ] Existing classic scripts still run in the same order where required.
+- [ ] `node tools/check-react-migration.mjs` guards the current migration contract.
+- [ ] Verification passes:
+  - `node tools/check-syntax.mjs`
+  - `node tools/check-react-migration.mjs`
+  - `npx.cmd vitest run`
+  - `npm.cmd run build`
 
 ## Phase 2: React Router And App State Ownership
 
-- Move `showScreen`, `navigateToScreen`, and `AppState.currentScreen` ownership into a React-compatible router layer.
-- Keep old global functions as wrappers during the transition.
-- Add smoke tests for login, student dashboard, teacher dashboard, module entry, and back navigation.
-- Acceptance:
-  - Screen transitions emit route events from one router module.
-  - Legacy callers can still call `showScreen`, but React/router is the source of truth.
+Goal: make one router module the source of truth for screen transitions while keeping legacy globals as wrappers.
+
+- [x] Add the first router bridge.
+  - Done: `src/app/router.js`.
+- [x] Expose `window.MaumRouter.navigate()` and route events.
+- [x] Move known internal navigation paths from direct `showScreen(...)` to `navigateToScreen(...)` where already completed.
+- [ ] Add focused smoke-style unit tests for key route flows.
+  - Login screen to student dashboard.
+  - Login screen to teacher dashboard.
+  - Student dashboard to module screen.
+  - Module back navigation.
+  - Teacher tab/detail back navigation.
+- [ ] Add a router contract test that proves legacy `showScreen(...)` callers still work.
+- [ ] Move remaining direct `AppState.currentScreen = ...` writes behind `setAppScreenState(...)` or router APIs.
+- [ ] Add route event consumers only after the source-of-truth behavior is verified.
+
+Phase 2 acceptance:
+
+- [ ] Screen transitions emit route events from one router module.
+- [ ] Legacy callers can still call `showScreen`, but React/router is the source of truth.
+- [ ] Remaining direct screen-state writes are either removed or documented as temporary compatibility exceptions.
 
 ## Phase 3: Firebase And Repository Layer Migration
 
-- Move direct Firestore calls out of classic scripts into `src/data` repositories.
-- Replace global Firebase function usage with imported repository APIs.
-- Add fixture-backed tests for read/write payload builders before replacing live paths.
-- Acceptance:
-  - Student records, emotion diary, test results, teacher overviews, and counseling requests have ESM repository functions.
-  - Classic modules no longer create Firestore queries directly except through temporary adapters.
+Goal: move Firestore reads/writes out of classic scripts into tested ESM repositories and services.
+
+- [x] Add data foundation helpers.
+  - Done: `src/data/dates.js`, `src/data/repository.js`, `src/data/collections.js`, and bridge exposure through `src/data/index.js`.
+- [~] Some pure payload/summary helpers already exist for emotion learning, comparison, measurement, drawing tests, and student records.
+- [ ] Create repository modules for student records.
+- [ ] Create repository modules for emotion diary entries.
+- [ ] Create repository modules for emotion learning progress.
+- [ ] Create repository modules for test results.
+  - SCT.
+  - HTP.
+  - PITR.
+  - KFD.
+  - Worry.
+  - Personality.
+  - Relationship.
+- [ ] Create repository modules for teacher overviews and report caches.
+- [ ] Create repository modules for counseling requests/schedules/records.
+- [ ] Replace classic direct Firestore queries one flow at a time.
+- [ ] Keep temporary adapters where classic modules still need global Firebase APIs.
+- [ ] Add fixture-backed tests for read/write payload builders before replacing live paths.
+
+Phase 3 acceptance:
+
+- [ ] Student records, emotion diary, test results, teacher overviews, reports, and counseling requests have ESM repository functions.
+- [ ] Classic modules no longer create Firestore queries directly except through documented temporary adapters.
+- [ ] Repository behavior has unit coverage for mapping, filtering, document IDs, and write payloads.
 
 ## Phase 4: Teacher And Report Screens To React
 
-- Convert teacher dashboard tabs one at a time into React screens.
-- Start with lower-risk tabs that already have React islands, then move report-heavy flows after smoke coverage exists.
-- Preserve existing print/report DOM contracts until PDF/print verification is added.
-- Acceptance:
-  - Teacher today, students, tests, counseling, resources, growth trend, and reports mount from React/ESM.
-  - Report print flows pass visual smoke checks before legacy renderers are removed.
+Goal: convert teacher-facing screens and report flows into React/ESM ownership without breaking print/report DOM contracts.
+
+- [x] Teacher shell React island exists.
+- [x] Teacher today tab shell React island exists.
+- [x] Teacher students tab shell React island exists.
+- [x] Teacher tests/overview tab shell React island exists.
+- [x] Teacher counseling tab shell React island exists.
+- [x] Teacher resource-share tab shell React island exists.
+- [x] Growth trend React island exists.
+- [ ] Convert teacher today tab logic from classic DOM rendering to React-owned state/rendering.
+- [ ] Convert teacher students list/detail flows to React-owned screens.
+- [ ] Convert tests/overview tab logic to React-owned screens.
+- [ ] Convert counseling management logic to React-owned screens.
+- [ ] Convert resource share list/detail/forms to React-owned screens.
+- [ ] Convert growth trend and measurement subviews fully to React-owned screens.
+- [ ] Convert report generation screens after repository coverage exists.
+- [ ] Preserve print/PDF/report DOM contracts until visual smoke checks exist.
+
+Phase 4 acceptance:
+
+- [ ] Teacher today, students, tests, counseling, resources, growth trend, measurement, and reports mount from React/ESM.
+- [ ] Report print flows pass visual smoke checks before legacy renderers are removed.
+- [ ] Classic teacher scripts no longer own primary DOM rendering for converted tabs.
 
 ## Phase 5: Test Modules And Emotion Module Final Conversion
 
-- Move `emotion-module.js`, SCT, HTP, worry, personality, and relationship modules behind React screens.
-- Extract AI, meal, counseling, and recommendation side effects into services.
-- Keep DOM bridge tests until the final legacy DOM owners are removed.
-- Acceptance:
-  - Major module screens are React components.
-  - Side effects live in services/repositories.
-  - Existing user flows pass Vitest plus browser smoke checks.
+Goal: move student modules behind React screens and extract side effects into services/repositories.
+
+- [x] Emotion flow React shell exists.
+- [x] Emotion flow screen-level components exist.
+- [x] Emotion flow DOM bridges exist for intensity, reason, screen switching, actions, and selected emotion labels.
+- [x] Drawing test shell for PITR/KFD exists.
+- [x] Legacy test module shells for SCT, HTP, worry, personality, and relationship exist.
+- [ ] Move `emotion-module.js` Firestore, AI, meal, counseling, and recommendation side effects into services.
+- [ ] Convert emotion selection/intensity/reason/recommendation/counseling behavior from DOM-owned to React-owned state.
+- [ ] Convert SCT module behavior to React-owned state and repository/service calls.
+- [ ] Convert HTP module behavior to React-owned state and repository/service calls.
+- [ ] Convert PITR/KFD behavior to React-owned state and repository/service calls.
+- [ ] Convert worry module behavior to React-owned state and repository/service calls.
+- [ ] Convert personality module behavior to React-owned state and repository/service calls.
+- [ ] Convert relationship module behavior to React-owned state and repository/service calls.
+- [ ] Keep DOM bridge tests until each legacy DOM owner is fully removed.
+
+Phase 5 acceptance:
+
+- [ ] Major module screens are React components.
+- [ ] AI, persistence, counseling, meal, and recommendation side effects live in services/repositories.
+- [ ] Existing student user flows pass Vitest plus browser smoke checks.
 
 ## Phase 6: Remove Classic Script Dependency
 
-- Remove classic script tags from `index.html`.
-- Delete compatibility adapters that no longer have callers.
-- Tighten the migration checker to fail if non-module app scripts are reintroduced.
-- Acceptance:
-  - Vite build has no classic app script warnings.
-  - `index.html` has no legacy app script tags.
-  - Full verification passes:
-    - `node tools/check-syntax.mjs`
-    - `node tools/check-react-migration.mjs`
-    - `npx.cmd vitest run`
-    - `npm.cmd run build`
-    - Browser smoke check on the local Vite server
+Goal: remove the remaining classic app script dependency only after ownership has moved and tests can catch regressions.
 
-## Working Rule
+- [ ] Remove classic app script tags from `index.html`.
+- [ ] Delete compatibility adapters that no longer have callers.
+- [ ] Remove obsolete global exports from `window` once all callers are migrated.
+- [ ] Tighten `tools/check-react-migration.mjs` to fail if non-module app scripts are reintroduced.
+- [ ] Remove Vite classic script copying for migrated files.
+- [ ] Confirm Vite build no longer emits classic app script warnings.
+- [ ] Run full verification.
 
-Do not remove remaining classic scripts in bulk. Convert one ownership boundary at a time, keep fallback behavior until coverage exists, and update this plan after each completed phase.
+Phase 6 acceptance:
+
+- [ ] `index.html` has no legacy app script tags.
+- [ ] Vite build has no classic app script warnings.
+- [ ] Full verification passes:
+  - `node tools/check-syntax.mjs`
+  - `node tools/check-react-migration.mjs`
+  - `npx.cmd vitest run`
+  - `npm.cmd run build`
+  - Browser smoke check on the local Vite server.
+
+## Immediate Next Work
+
+The next code task should be the smallest remaining Phase 1 item:
+
+- [ ] Move the late inline `load`/`initApp` fallback bootstrap from `index.html` into `src/app/legacy-init-fallback.js`, import it from `src/app/main.js`, add focused tests, and verify with the standard four commands.
+
+Do this before starting Phase 2-6 work.
