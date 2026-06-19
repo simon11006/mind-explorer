@@ -39,6 +39,7 @@ const localScriptEntries = [
   'relationship-module.js',
   'relationship-report.js',
   'class-emotion-level.js',
+  'emotion-learning-progress.js',
   'teacher',
   'src/shell/app-shell.js',
 ];

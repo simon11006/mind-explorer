@@ -37,15 +37,6 @@ function AdminControlPanel() {
   );
 }
 
-function LoadingPlaceholder() {
-  return (
-    <div className="loading-container">
-      <div className="loading-spinner" />
-      <p>로딩 중...</p>
-    </div>
-  );
-}
-
 export function TeacherShell({
   tabs = [],
   isAdminMode = false,
@@ -118,9 +109,10 @@ export function TeacherShell({
         </div>
       </nav>
 
-      <main className="teacher-content" id="tab-content">
-        <LoadingPlaceholder />
-      </main>
+      {/* 탭 콘텐츠는 레거시 loadTab()이 innerHTML로 채운다. React가 자식을
+          관리하면 legacy의 innerHTML 교체와 충돌(removeChild NotFoundError)하므로
+          이 컨테이너는 비워서 렌더하고 내용 소유권을 legacy에 둔다. */}
+      <main className="teacher-content" id="tab-content" />
     </>
   );
 }
