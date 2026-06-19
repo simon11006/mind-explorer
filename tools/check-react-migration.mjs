@@ -1,0 +1,44 @@
+import fs from 'node:fs';
+
+const html = fs.readFileSync('index.html', 'utf8');
+const failures = [];
+
+function expect(condition, message) {
+  if (!condition) {
+    failures.push(message);
+  }
+}
+
+expect(
+  html.includes('<script type="module" src="src/app/firebase-bootstrap.js"></script>'),
+  'Firebase bootstrap must be loaded from src/app/firebase-bootstrap.js.'
+);
+expect(
+  !html.includes('import { initializeApp }'),
+  'Firebase initializeApp import must not be inline in index.html.'
+);
+expect(
+  !html.includes('https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'),
+  'Duplicate late SheetJS script must stay removed.'
+);
+expect(
+  html.includes('<script type="module" src="src/shell/app-shell.js"></script>'),
+  'App shell bootstrap must be loaded as an ES module.'
+);
+expect(
+  !html.includes('<script src="src/shell/app-shell.js" defer></script>'),
+  'App shell bootstrap must not regress to a classic script.'
+);
+
+const htmlCloseCount = (html.match(/<\/html>/g) || []).length;
+expect(htmlCloseCount === 1, `index.html must have exactly one closing </html>; found ${htmlCloseCount}.`);
+
+if (failures.length) {
+  console.error('React migration checks failed:');
+  for (const failure of failures) {
+    console.error(`- ${failure}`);
+  }
+  process.exit(1);
+}
+
+console.log('OK - React migration bootstrap checks passed');

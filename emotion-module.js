@@ -241,14 +241,12 @@ async function initEmotionModule() {
         }
         
         // 선택된 감정 텍스트 업데이트
-        const selectedEmotionText = document.getElementById('selected-emotion-text');
-        if (selectedEmotionText && window.selectedEmotion) {
-            selectedEmotionText.textContent = getTranslatedEmotionName(window.selectedEmotion.name);
-        }
-        
-        const reasonEmotionText = document.getElementById('reason-emotion-text');
-        if (reasonEmotionText && window.selectedEmotion) {
-            reasonEmotionText.textContent = `${getTranslatedEmotionName(window.selectedEmotion.name)} (강도: ${window.selectedIntensity || 3})`;
+        if (window.selectedEmotion) {
+            renderEmotionSelection('selected-emotion-icon', 'selected-emotion-text', window.selectedEmotion);
+            renderEmotionSelection('reason-emotion-icon', 'reason-emotion-text', window.selectedEmotion, {
+                includeIntensity: true,
+                intensity: window.selectedIntensity || 3
+            });
         }
         
         // 공통 이유 버튼이 현재 표시되어 있으면 다시 생성
@@ -1672,6 +1670,19 @@ function getTranslatedCommonReason(reason) {
 
 // 강도 선택 페이지 이벤트 리스너
 function setupIntensitySelectionListeners() {
+    if (window.MaumData && typeof window.MaumData.bindIntensityControls === 'function') {
+        const bound = window.MaumData.bindIntensityControls({
+            documentRef: document,
+            onChange: function(value) {
+                updateIntensityUI(value);
+                selectIntensity(value);
+            }
+        });
+        if (bound.sliderBound || bound.numberCount > 0) {
+            console.log('React bridge intensity listeners ready:', bound);
+            return;
+        }
+    }
     console.log('🔧 강도 선택 이벤트 리스너 설정 시작');
     
     // 강도 슬라이더
@@ -1716,11 +1727,15 @@ function setupIntensitySelectionListeners() {
 
 // 강도 UI 업데이트
 function updateIntensityUI(value) {
+    const intensityViewState = window.MaumData && typeof window.MaumData.getIntensityViewState === 'function'
+        ? window.MaumData.getIntensityViewState(value, typeof t === 'function' ? t : null)
+        : null;
+    const normalizedIntensity = intensityViewState ? String(intensityViewState.value) : String(value);
     // 강도 숫자 버튼 업데이트
     const intensityNumbers = document.querySelectorAll('.intensity-number');
     intensityNumbers.forEach(number => {
         number.style.transition = 'all 0.3s ease'; // transition 효과 추가
-        if (number.dataset.value === value) {
+        if (number.dataset.value === normalizedIntensity) {
             number.classList.add('active');
         } else {
             number.classList.remove('active');
@@ -1730,15 +1745,17 @@ function updateIntensityUI(value) {
     // 슬라이더 값 업데이트
     const slider = document.getElementById('intensity-slider');
     if (slider) {
-        slider.value = value;
+        slider.value = normalizedIntensity;
     }
 
     // 강도 텍스트 업데이트
     const intensityText = document.getElementById('intensity-text');
     if (intensityText) {
         let intensityDescription = '';
-        const intensityValue = parseInt(value);
-        if (typeof t === 'function') {
+        const intensityValue = intensityViewState ? intensityViewState.value : parseInt(value);
+        if (intensityViewState) {
+            intensityDescription = intensityViewState.label;
+        } else if (typeof t === 'function') {
             intensityDescription = t(`emotion.intensityLevels.${intensityValue}`) || '보통';
         } else {
             switch(intensityValue) {
@@ -1762,28 +1779,50 @@ function updateIntensityUI(value) {
         '5': '#ffcdd2'  // 연빨강 — 아주 많이
     };
     var selectionEl = document.querySelector('.intensity-selection');
-    if (selectionEl && intensityBgColors[String(value)]) {
-        selectionEl.style.backgroundColor = intensityBgColors[String(value)];
+    if (selectionEl) {
+        const bgColor = intensityViewState ? intensityViewState.backgroundColor : intensityBgColors[normalizedIntensity];
+        if (bgColor) {
+            selectionEl.style.backgroundColor = bgColor;
+        }
     }
 
     // 상단 감정 아이콘 크기 업데이트 (미리보기 대신 상단 아이콘 크기 변경)
-    updateEmotionIconSize(value);
+    updateEmotionIconSize(normalizedIntensity);
 }
 
 // 상단 감정 아이콘 크기 업데이트
 function updateEmotionIconSize(value) {
     const emotionIcon = document.getElementById('selected-emotion-icon');
     if (emotionIcon && EmotionState.selectedEmotion) {
+        const viewState = window.MaumData && typeof window.MaumData.getIntensityViewState === 'function'
+            ? window.MaumData.getIntensityViewState(value)
+            : null;
         const intensity = parseInt(value);
         // 아이콘 크기 조정 (1-5 강도에 따라 크기 변경)
         const iconSize = 2 + (intensity * 0.3); // 기본 2em에서 최대 3.5em까지 커짐
-        emotionIcon.style.fontSize = `${iconSize}em`;
+        emotionIcon.style.fontSize = `${viewState ? viewState.iconSizeEm : iconSize}em`;
         emotionIcon.style.transition = 'font-size 0.3s ease';
     }
 }
 
 // 이유 입력 페이지 이벤트 리스너
 function setupReasonInputListeners() {
+    if (window.MaumData && typeof window.MaumData.bindReasonControls === 'function') {
+        const bound = window.MaumData.bindReasonControls({
+            documentRef: document,
+            minLength: EmotionState.minReasonLength,
+            onSubmit: submitEmotion,
+            onCommonReason: selectCommonReason,
+            onInput: function(value) {
+                EmotionState.emotionReason = value;
+                EmotionState.isCustomReason = true;
+            }
+        });
+        if (bound.inputBound || bound.commonReasonsBound || bound.submitBound) {
+            console.log('React bridge reason listeners ready:', bound);
+            return;
+        }
+    }
     // 감정 제출 버튼
     const submitButton = document.getElementById('submit-emotion');
     if (submitButton) {
@@ -1837,6 +1876,19 @@ function selectCommonReason(reason) {
 
 // 추천 및 활동 페이지 이벤트 리스너 - 수정됨
 function setupRecommendationListeners() {
+    if (window.MaumData && typeof window.MaumData.bindRecommendationActions === 'function') {
+        const bound = window.MaumData.bindRecommendationActions({
+            documentRef: document,
+            onComplete: handleEmotionRecordComplete,
+            onNeedHelp: function() {
+                showEmotionContent('counseling-options');
+            }
+        });
+        if (bound.completeBound || bound.needHelpBound) {
+            console.log('React bridge recommendation listeners ready:', bound);
+            return;
+        }
+    }
     // 기존 이벤트 리스너 제거 (중복 등록 방지)
     const tryRecommendationsBtn = document.getElementById('try-recommendations');
     const needMoreHelpBtn = document.getElementById('need-more-help');
@@ -2112,6 +2164,27 @@ function addDashboardInfoBoxStyles() {
 
 // 상담 옵션 페이지 이벤트 리스너
 function setupCounselingOptionListeners() {
+    if (window.MaumData && typeof window.MaumData.bindCounselingActions === 'function') {
+        const bound = window.MaumData.bindCounselingActions({
+            documentRef: document,
+            onTeacher: function() {
+                updateCounselingTopicsUI();
+                const counselingTopics = document.getElementById('counseling-topics');
+                if (counselingTopics) {
+                    counselingTopics.classList.remove('hidden');
+                }
+            },
+            onAi: showAIChatModal,
+            onBoard: function() {
+                window.openModule('worry');
+            },
+            onMeal: openMealCheckScreen
+        });
+        if (bound.teacherBound || bound.aiBound || bound.boardBound || bound.mealBound) {
+            console.log('React bridge counseling listeners ready:', bound);
+            return;
+        }
+    }
     // 상담 옵션 버튼들
     const teacherCounselingBtn = document.getElementById('teacher-counseling');
     const aiCounselingBtn = document.getElementById('ai-counseling');
@@ -2392,16 +2465,9 @@ function selectEmotion(emotionName) {
         EmotionState.isCustomReason = true;
 
         // 선택한 감정 표시
-        const selectedEmotionIcon = document.getElementById('selected-emotion-icon');
-        const selectedEmotionText = document.getElementById('selected-emotion-text');
-
-        if (selectedEmotionIcon) {
-            selectedEmotionIcon.textContent = emotion.icon;
-            selectedEmotionIcon.style.fontSize = '3em'; // 초기 크기 설정
-        }
-        if (selectedEmotionText) {
-            selectedEmotionText.textContent = emotion.name;
-        }
+        renderEmotionSelection('selected-emotion-icon', 'selected-emotion-text', emotion, {
+            initialIconSize: '3em'
+        });
 
         // 감정 선택 애니메이션 효과
         playEmotionSelectionEffect(emotion);
@@ -2719,17 +2785,43 @@ function forceTranslateIntensityScreen() {
     }, 100);
 }
 
-// 감정 표시 업데이트 (공통 함수)
-function updateEmotionDisplay(iconId, textId, emotion) {
+function renderEmotionSelection(iconId, textId, emotion, options = {}) {
+    if (window.MaumData && typeof window.MaumData.renderSelectedEmotion === 'function') {
+        return window.MaumData.renderSelectedEmotion({
+            documentRef: document,
+            emotion,
+            iconId,
+            textId,
+            translateEmotion: getTranslatedEmotionName,
+            includeIntensity: options.includeIntensity,
+            intensity: options.intensity,
+            intensityLabel: options.intensityLabel || '강도',
+            initialIconSize: options.initialIconSize
+        });
+    }
+
     const iconElement = document.getElementById(iconId);
     const textElement = document.getElementById(textId);
 
-    if (iconElement) iconElement.textContent = emotion.icon;
-    if (textElement) {
-        // 번역된 감정명 사용
-        const translatedName = getTranslatedEmotionName(emotion.name);
-        textElement.textContent = translatedName;
+    if (iconElement) {
+        iconElement.textContent = emotion.icon;
+        if (options.initialIconSize) {
+            iconElement.style.fontSize = options.initialIconSize;
+        }
     }
+    if (textElement) {
+        const translatedName = getTranslatedEmotionName(emotion.name);
+        textElement.textContent = options.includeIntensity
+            ? `${translatedName} (${options.intensityLabel || '강도'}: ${options.intensity || 3})`
+            : translatedName;
+    }
+
+    return Boolean(iconElement || textElement);
+}
+
+// 감정 표시 업데이트 (공통 함수)
+function updateEmotionDisplay(iconId, textId, emotion) {
+    renderEmotionSelection(iconId, textId, emotion);
 }
 
 // 강도 선택
@@ -2767,6 +2859,15 @@ async function loadTeacherMinReasonLength() {
 
 // 글자 수 카운터 UI 업데이트
 function updateReasonCharCounter(currentLength) {
+    if (window.MaumData && typeof window.MaumData.applyReasonCounterState === 'function') {
+        window.MaumData.applyReasonCounterState({
+            documentRef: document,
+            length: currentLength,
+            minLength: EmotionState.minReasonLength
+        });
+        return;
+    }
+
     const min = EmotionState.minReasonLength;
     let counterEl = document.getElementById('reason-char-counter');
 
@@ -3378,6 +3479,11 @@ async function requestTeacherCounseling() {
 
 // 감정 모듈 내 컨텐츠 화면 전환 - 단순화된 버전
 function showEmotionContent(contentId) {
+    if (window.MaumData && typeof window.MaumData.showEmotionFlowScreen === 'function') {
+        if (window.MaumData.showEmotionFlowScreen({ documentRef: document, contentId })) {
+            return;
+        }
+    }
     // 모든 화면 숨기기
     const contents = [
         'emotion-selection',

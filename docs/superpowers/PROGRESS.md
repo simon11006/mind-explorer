@@ -1,5 +1,42 @@
 # 진행 로그 (PROGRESS)
 
+- **React migration follow-up completed (2026-06-19):**
+  Finished decomposing the student emotion compass React shell into screen-level islands:
+  `EmotionSelectionScreen`, `EmotionIntensityScreen`, `EmotionReasonScreen`, `EmotionRecommendationScreen`,
+  `CounselingOptionsScreen`, `MealCheckScreen`, `AiChatModal`, and `EmotionModuleFooter`.
+  `EmotionFlowShell` is now a small composition layer while preserving the legacy DOM contract used by `emotion-module.js`,
+  including `#emotion-selection`, `#emotion-buttons`, `#emotion-intensity`, `#emotion-reason`,
+  `#emotion-recommendation`, `#counseling-options`, `#meal-check-screen`, `#ai-chat-modal`, and `#emotion-back-btn`.
+  Existing `emotion-module.js` behavior still owns emotion loading, `window.mountEmotionGrid`, `selectEmotion`,
+  intensity/reason navigation, persistence, AI, meal, and counseling logic.
+  Also removed the duplicate closing `</html>` tag in `index.html` as a safe final-bootstrap cleanup.
+  Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (230 passed), and `npm.cmd run build` passed.
+
+- **React migration intensity step completed (2026-06-19):**
+  Extracted shared intensity view-state helpers in `src/ui/emotion-flow/intensity-state.js` for normalization,
+  labels, background color, and icon size. `EmotionIntensityScreen` now uses the shared `INTENSITY_LEVELS`,
+  and `src/data/index.js` exposes the helpers through `window.MaumData` so legacy `emotion-module.js`
+  can consume the same calculations without changing its event, navigation, persistence, AI, meal, or counseling side effects.
+  Added focused tests for intensity view state. Verification: `node tools/check-syntax.mjs`,
+  `npx.cmd vitest run` (233 passed), and `npm.cmd run build` passed.
+
+- **React migration intensity event bridge completed (2026-06-19):**
+  Added `src/ui/emotion-flow/intensity-dom.js` with `bindIntensityControls()`, a React-friendly DOM adapter for
+  slider and number-button events. `setupIntensitySelectionListeners()` now uses this bridge through `window.MaumData`
+  when available, and falls back to the legacy inline listener setup otherwise. Existing intensity UI updates,
+  `selectIntensity`, reason navigation, persistence, AI, meal, and counseling side effects remain unchanged.
+  Added adapter coverage. Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (234 passed),
+  and `npm.cmd run build` passed.
+
+- **React migration remaining bridge steps completed (2026-06-19):**
+  Completed the next four-step pass for the emotion compass migration:
+  reason input state/event bridge (`reason-state.js`, `reason-dom.js`), shared emotion flow screen switching
+  (`screen-dom.js`), recommendation/counseling action adapters (`action-dom.js`), and safe bootstrap cleanup.
+  `emotion-module.js` now routes reason listeners, reason counter state, recommendation actions, counseling actions,
+  and screen visibility through `window.MaumData` bridges when available, with legacy fallback paths preserved.
+  Safe classic-script cleanup removed the duplicate late SheetJS load and preserved the primary head SheetJS load.
+  Verification: `node tools/check-syntax.mjs`, `npx.cmd vitest run` (239 passed), and `npm.cmd run build` passed.
+
 - **React migration priorities 1-3 completed (2026-06-18):**
   1. Added a React island shell for the full student emotion compass flow. Existing `emotion-module.js` behavior still owns selection, intensity, reason, recommendation, counseling, meal, and AI chat logic through the same DOM IDs/classes.
   2. Cleaned the emotion learning island by moving quiz pass/progress saving out of render and into `useEffect`.
@@ -288,3 +325,10 @@
   - `npx vitest run`(2 passed) / `npm run build`(정상) 통과. `.claude/launch.json`(vite-dev preset) 추가.
   - 시사점: "audit 문서의 소스 규칙"을 옮기는 방식은 **최종 cascade 승자**(i18n/후순위 override/분기점)를 놓칠 수 있음.
     기본값 전환 전 §3(teacher) 포함 모든 이전 화면을 computed-style A/B로 검증할 것.
+## 2026-06-19 React migration finalization pass
+
+- Extracted inline Firebase initialization into `src/app/firebase-bootstrap.js`.
+- Converted `src/shell/app-shell.js` to an ES module with unit coverage.
+- Added selected-emotion, shell-island, and bootstrap contract helpers/tests.
+- Preserved remaining classic scripts intentionally; they still own teacher/report/test side effects.
+- Final verification baseline: `node tools/check-syntax.mjs`, `node tools/check-react-migration.mjs`, `npx.cmd vitest run`, `npm.cmd run build`.

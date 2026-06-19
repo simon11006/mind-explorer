@@ -38,6 +38,22 @@ import { mountMeasurementView } from '../ui/measurement/mount.js';
 import { mountTeacherShell } from '../ui/teacher-shell/mount.js';
 import { mountEmotionGrid } from '../ui/emotion-grid/mount.js';
 import { mountEmotionFlowShell } from '../ui/emotion-flow/mount.js';
+import {
+  INTENSITY_LEVELS,
+  getIntensityLabel,
+  getIntensityViewState,
+  normalizeIntensity,
+} from '../ui/emotion-flow/intensity-state.js';
+import { bindIntensityControls } from '../ui/emotion-flow/intensity-dom.js';
+import { getReasonCounterState } from '../ui/emotion-flow/reason-state.js';
+import {
+  applyReasonCounterState,
+  bindReasonControls,
+  ensureReasonCounter,
+} from '../ui/emotion-flow/reason-dom.js';
+import { EMOTION_FLOW_SCREEN_IDS, showEmotionFlowScreen } from '../ui/emotion-flow/screen-dom.js';
+import { bindCounselingActions, bindRecommendationActions } from '../ui/emotion-flow/action-dom.js';
+import { renderSelectedEmotion } from '../ui/emotion-flow/selected-dom.js';
 import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import { mountTeacherStudentsView } from '../ui/teacher-students/mount.js';
 import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
@@ -46,6 +62,7 @@ import { mountTeacherCounselingView } from '../ui/teacher-counseling/mount.js';
 import { mountTeacherResourceShareView } from '../ui/teacher-resource-share/mount.js';
 import { mountLegacyTestModuleShells } from '../ui/legacy-test-modules/mount.js';
 import { installAppRouterBridge } from '../app/router.js';
+import { mountShellIslands } from '../app/shell-islands.js';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
@@ -126,6 +143,20 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   summarizeStudentRecords,
   studentRecordTests: STUDENT_RECORD_TESTS,
   recentEmotionDiaryEntries,
+  emotionIntensityLevels: INTENSITY_LEVELS,
+  getIntensityLabel,
+  getIntensityViewState,
+  normalizeIntensity,
+  bindIntensityControls,
+  getReasonCounterState,
+  ensureReasonCounter,
+  applyReasonCounterState,
+  bindReasonControls,
+  emotionFlowScreenIds: EMOTION_FLOW_SCREEN_IDS,
+  showEmotionFlowScreen,
+  bindRecommendationActions,
+  bindCounselingActions,
+  renderSelectedEmotion,
 });
 
 // 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).
@@ -165,17 +196,14 @@ console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData))
 const appRouter = installAppRouterBridge();
 console.log('[MaumData] app router bridge', appRouter ? 'installed' : 'static (fallback)');
 
-const legacyTestShellsMounted = mountLegacyTestModuleShells();
-console.log(
-  '[MaumData] legacy test module shells',
-  legacyTestShellsMounted.length ? `react-rendered (${legacyTestShellsMounted.join(', ')})` : 'static (fallback)'
-);
+mountShellIslands({
+  mountLegacyTestModuleShells,
+  mountStudentDashboardShell,
+  logger: console,
+});
 
 // 학생 대시보드 카드를 레지스트리 순회로 생성(정적 마크업과 테스트로 증명된 동등 구조).
 // 실패 시 정적 카드 유지(폴백). 클릭 핸들러/i18n은 이 시점 이후(로그인 후/언어변경 시)에 동작.
-const studentShellMounted = mountStudentDashboardShell('student-dashboard');
-console.log('[MaumData] student dashboard shell', studentShellMounted ? 'react-rendered' : 'static (fallback)');
-
 const cardsMounted = mountModuleCards(testCollections);
 console.log('[MaumData] module cards', cardsMounted ? 'registry-rendered' : 'static (fallback)');
 

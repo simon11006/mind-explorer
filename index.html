@@ -1548,128 +1548,7 @@
             </div>
         </div>
 
-        <script type="module">
-            // 추적 방지 관련 오류 무시 (콘솔 정리)
-            const originalError = console.error;
-            console.error = function (...args) {
-                const message = args.join(' ');
-                if (message.includes('cleardot.gif') ||
-                    message.includes('Tracking Prevention') ||
-                    message.includes('googleapis.com')) {
-                    return; // Google 추적 관련 오류 무시
-                }
-                originalError.apply(console, args);
-            };
-
-            // Firebase SDK 임포트 - 최신 버전으로 업데이트
-            import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-            import { getAnalytics } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js";
-            import { getFirestore } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-            import { getAuth } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-            import {
-                getStorage,
-                ref,
-                uploadBytes,
-                getDownloadURL,
-                deleteObject
-            } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
-            import {
-                collection,
-                query,
-                where,
-                getDocs,
-                getDoc,
-                setDoc,
-                addDoc,
-                updateDoc,
-                deleteDoc,
-                doc,
-                writeBatch,
-                increment,
-                arrayUnion,
-                orderBy,
-                limit,
-                startAfter,
-                endBefore
-            } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-            // Firebase 설정 - 최신 정보로 업데이트
-            const firebaseConfig = {
-                apiKey: "AIzaSyAJhjkDfhGrktd87kWkIXLv6lsTbbvtIsQ",
-                authDomain: "reademotion-916b4.firebaseapp.com",
-                projectId: "reademotion-916b4",
-                storageBucket: "reademotion-916b4.firebasestorage.app",
-                messagingSenderId: "337808809822",
-                appId: "1:337808809822:web:7e9c40665191d6946eb9cf",
-                measurementId: "G-18HH0TR783"
-            };
-
-            try {
-                // Firebase 초기화
-                const app = initializeApp(firebaseConfig);
-
-                // Analytics는 프로덕션 환경에서만 초기화 (추적 방지 오류 해결)
-                let analytics = null;
-                if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-                    try {
-                        analytics = getAnalytics(app);
-                    } catch (analyticsError) {
-                        console.warn('⚠️ Analytics 초기화 실패 (추적 방지 활성화):', analyticsError);
-                    }
-                } else {
-                    console.log('🔧 개발 환경 - Analytics 비활성화');
-                }
-
-                const db = getFirestore(app);
-                const auth = getAuth(app);
-                const storage = getStorage(app);
-
-                // 전역 변수로 Firebase 객체 노출
-                window.db = db;
-                window.firebaseApp = app;
-                window.auth = auth;
-                window.storage = storage;
-
-                // Firestore 함수들을 전역으로 노출
-                window.collection = collection;
-                window.query = query;
-                window.where = where;
-                window.getDocs = getDocs;
-                window.getDoc = getDoc;
-                window.setDoc = setDoc;
-                window.addDoc = addDoc;
-                window.updateDoc = updateDoc;
-                window.deleteDoc = deleteDoc;
-                window.doc = doc;
-                window.writeBatch = writeBatch;
-                window.increment = increment;
-                window.arrayUnion = arrayUnion;
-                window.orderBy = orderBy;
-                window.limit = limit;
-                window.startAfter = startAfter;
-                window.endBefore = endBefore;
-
-                // Firebase Storage 함수들을 전역으로 노출
-                window.ref = ref;
-                window.uploadBytes = uploadBytes;
-                window.getDownloadURL = getDownloadURL;
-                window.deleteObject = deleteObject;
-
-                // Firebase 초기화 성공
-
-                // Firebase 준비 완료 이벤트 발송
-                window.dispatchEvent(new CustomEvent('firebaseReady', {
-                    detail: { db, app, auth, storage }
-                }));
-
-            } catch (error) {
-                console.error("Firebase 초기화 오류:", error);
-                alert("데이터베이스 연결에 실패했습니다. 페이지를 새로고침 해주세요.");
-            }
-        </script>
-
-        <!-- 외부 라이브러리 -->
-        <script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+        <script type="module" src="src/app/firebase-bootstrap.js"></script>
 
         <!-- 공용 레거시 유틸 (중복 통합본, 가장 먼저 로드) -->
         <script src="shared/legacy-utils.js"></script>
@@ -1709,7 +1588,7 @@
         <script src="teacher/t-growth-trend.js" defer></script>
         <script src="class-emotion-level.js" defer></script>
         <script src="emotion-learning-progress.js" defer></script>
-        <script src="src/shell/app-shell.js" defer></script>
+        <script type="module" src="src/shell/app-shell.js"></script>
         <script type="module" src="src/data/index.js"></script>
 
         <script>
@@ -2182,7 +2061,5 @@
             }
         </script>
 </body>
-
-</html>
 
 </html>
