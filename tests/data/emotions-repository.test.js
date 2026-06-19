@@ -1,0 +1,86 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  EMOTIONS_COLLECTION,
+  classEmotionDateConditions,
+  fetchClassEmotionRecordsByDate,
+  fetchStudentEmotionRecords,
+  studentEmotionConditions,
+} from '../../src/data/emotions-repository.js';
+
+function fakeDeps(docs = []) {
+  return {
+    db: { name: 'db' },
+    collection: vi.fn((...args) => ({ kind: 'collection', args })),
+    query: vi.fn((ref, ...conditions) => ({ ref, conditions })),
+    where: vi.fn((field, op, value) => ({ field, op, value })),
+    getDocs: vi.fn(async () => ({
+      docs: docs.map((doc) => ({
+        id: doc.id,
+        data: () => doc.data,
+      })),
+    })),
+  };
+}
+
+describe('emotions repository', () => {
+  it('builds student emotion conditions', () => {
+    expect(studentEmotionConditions({
+      school: 'A초',
+      grade: 3,
+      class: '2반',
+      number: 5,
+    })).toEqual([
+      ['school', '==', 'A초'],
+      ['grade', '==', 3],
+      ['class', '==', '2반'],
+      ['studentNumber', '==', 5],
+    ]);
+  });
+
+  it('builds class/date emotion conditions with optional filters', () => {
+    expect(classEmotionDateConditions({ date: '2026-06-19', school: 'A초', grade: 3, class: '2반' })).toEqual([
+      ['date', '==', '2026-06-19'],
+      ['school', '==', 'A초'],
+      ['grade', '==', 3],
+      ['class', '==', '2반'],
+    ]);
+    expect(classEmotionDateConditions({ date: '2026-06-19' })).toEqual([
+      ['date', '==', '2026-06-19'],
+    ]);
+  });
+
+  it('fetches student emotion records from Firestore deps', async () => {
+    const deps = fakeDeps([{ id: 'e1', data: { emotion: '기뻐' } }]);
+
+    const result = await fetchStudentEmotionRecords({
+      school: 'A초',
+      grade: 3,
+      class: '2반',
+      number: 5,
+    }, deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, EMOTIONS_COLLECTION);
+    expect(deps.where.mock.calls).toEqual([
+      ['school', '==', 'A초'],
+      ['grade', '==', 3],
+      ['class', '==', '2반'],
+      ['studentNumber', '==', 5],
+    ]);
+    expect(result).toEqual([{ id: 'e1', emotion: '기뻐' }]);
+  });
+
+  it('fetches class emotion records for one date', async () => {
+    const deps = fakeDeps([{ id: 'e2', data: { date: '2026-06-19' } }]);
+
+    const result = await fetchClassEmotionRecordsByDate({
+      date: '2026-06-19',
+      school: 'A초',
+    }, deps);
+
+    expect(deps.where.mock.calls).toEqual([
+      ['date', '==', '2026-06-19'],
+      ['school', '==', 'A초'],
+    ]);
+    expect(result).toEqual([{ id: 'e2', date: '2026-06-19' }]);
+  });
+});

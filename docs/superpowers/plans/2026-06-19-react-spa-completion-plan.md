@@ -111,8 +111,9 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
   - Done: `src/data/class-settings-repository.js` now owns classSettings Firestore reads/writes for emotion level, prompted semester, and hidden modules.
 - [x] Create repository modules for emotion learning progress.
   - Done: `src/data/emotion-learning-progress-repository.js` now owns `emotionLearningProgress` save/student-read/class-read operations.
+- [x] Create repository modules for emotion records / diary reads.
+  - Done: `src/data/emotions-repository.js` now owns student emotion-history reads and class/date emotion reads used by student diary, teacher student detail, and teacher today data paths.
 - [ ] Create repository modules for student records.
-- [ ] Create repository modules for emotion diary entries.
 - [ ] Create repository modules for test results.
   - SCT.
   - HTP.
@@ -125,7 +126,8 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
 - [ ] Create repository modules for counseling requests/schedules/records.
 - [~] Replace classic direct Firestore queries one flow at a time.
   - Done for `class-emotion-level.js` and `emotion-learning-progress.js`; both classic wrappers now delegate to ESM repositories when `window.MaumData` is available.
-  - Remaining scan after this pass: 793 direct Firestore-related call sites across classic modules and temporary adapters.
+  - Done for selected emotion-record read paths in `student-dashboard.js`, `teacher/t-students-detail.js`, and `teacher/t-today.js`.
+  - Remaining scan after this pass: 792 direct Firestore-related call sites across classic modules and temporary adapters.
 - [ ] Keep temporary adapters where classic modules still need global Firebase APIs.
 - [ ] Add fixture-backed tests for read/write payload builders before replacing live paths.
 
@@ -149,6 +151,9 @@ Goal: convert teacher-facing screens and report flows into React/ESM ownership w
 - [x] Teacher settings emotion-level control renders through React when the bridge is available.
   - Done: `src/ui/teacher-emotion-level/TeacherEmotionLevelControl.jsx` and mount bridge.
   - Existing level adjustment, semester prompt, and progress summary behavior are preserved through callbacks and repository-backed window APIs.
+- [~] Teacher today data path is partially repository-backed.
+  - Done: today/date emotion reads now prefer `window.MaumData.fetchClassEmotionRecordsByDate`.
+  - Added `src/ui/teacher-today/today-summary.js` as the pure stats helper for the next render-ownership step.
 - [ ] Convert teacher today tab logic from classic DOM rendering to React-owned state/rendering.
 - [ ] Convert teacher students list/detail flows to React-owned screens.
 - [ ] Convert tests/overview tab logic to React-owned screens.
@@ -217,8 +222,8 @@ Phase 6 acceptance:
 Phase 1 and Phase 2 are complete for the current hybrid boundary. Phase 3 and Phase 4 have started, but are not complete overall.
 
 - [ ] Continue Phase 3 with the next low-risk repository.
-  - Recommended next target: emotion diary, because it already has pure helpers and a limited student UI surface.
+  - Recommended next target: student record/test result repositories, starting with the student profile summary paths.
 - [ ] Continue Phase 4 by moving one teacher tab from shell-only React to React-owned state/rendering.
-  - Recommended next target: teacher today summary data after a repository exists for its reads.
+  - Recommended next target: teacher today summary rendering using `computeTeacherTodayStats`.
 
 Do this before starting Phase 5-6 work.

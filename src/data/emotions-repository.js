@@ -1,0 +1,55 @@
+export const EMOTIONS_COLLECTION = 'emotions';
+
+function requireFirestore(deps) {
+  for (const key of ['db', 'collection', 'query', 'where', 'getDocs']) {
+    if (!deps?.[key]) {
+      throw new Error(`Missing Firestore dependency: ${key}`);
+    }
+  }
+  return deps;
+}
+
+function docsFromSnapshot(snapshot) {
+  if (Array.isArray(snapshot?.docs)) {
+    return snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
+  }
+
+  const out = [];
+  snapshot?.forEach?.((docSnap) => {
+    out.push({ id: docSnap.id, ...docSnap.data() });
+  });
+  return out;
+}
+
+export function studentEmotionConditions({ school, grade, class: cls, number }) {
+  return [
+    ['school', '==', school],
+    ['grade', '==', grade],
+    ['class', '==', cls],
+    ['studentNumber', '==', number],
+  ];
+}
+
+export function classEmotionDateConditions({ school, grade, class: cls, date }) {
+  const conditions = [['date', '==', date]];
+  if (school) conditions.push(['school', '==', school]);
+  if (grade) conditions.push(['grade', '==', grade]);
+  if (cls) conditions.push(['class', '==', cls]);
+  return conditions;
+}
+
+async function fetchEmotionRecordsByConditions(conditions, deps) {
+  const fs = requireFirestore(deps);
+  const ref = fs.collection(fs.db, EMOTIONS_COLLECTION);
+  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const snap = await fs.getDocs(q);
+  return docsFromSnapshot(snap);
+}
+
+export async function fetchStudentEmotionRecords(args, deps) {
+  return fetchEmotionRecordsByConditions(studentEmotionConditions(args), deps);
+}
+
+export async function fetchClassEmotionRecordsByDate(args, deps) {
+  return fetchEmotionRecordsByConditions(classEmotionDateConditions(args), deps);
+}

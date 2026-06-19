@@ -519,6 +519,21 @@ async function renderTodayTab(dateOverride = null) {
 async function getTodayEmotions(school, grade, classNum, targetDate = null) {
     try {
         const date = targetDate || selectedDate || getTodayDate();
+        if (window.MaumData && typeof window.MaumData.fetchClassEmotionRecordsByDate === 'function') {
+            return await window.MaumData.fetchClassEmotionRecordsByDate({
+                date,
+                school,
+                grade,
+                class: classNum
+            }, {
+                db: window.db,
+                collection: window.collection || collection,
+                query: window.query || query,
+                where: window.where || where,
+                getDocs: window.getDocs || getDocs
+            });
+        }
+
         const emotionsRef = collection(window.db, "emotions");
         
         // 쿼리 조건을 배열로 구성하여 한 번에 처리
@@ -610,6 +625,21 @@ function getPast10Weekdays(targetDate = null, count = 20) {
  */
 async function getDailyEmotions(date, school, grade, classNum) {
     try {
+        if (window.MaumData && typeof window.MaumData.fetchClassEmotionRecordsByDate === 'function') {
+            return await window.MaumData.fetchClassEmotionRecordsByDate({
+                date,
+                school,
+                grade,
+                class: classNum
+            }, {
+                db: window.db,
+                collection: window.collection || collection,
+                query: window.query || query,
+                where: window.where || where,
+                getDocs: window.getDocs || getDocs
+            });
+        }
+
         const emotionsRef = collection(window.db, "emotions");
         
         // 쿼리 조건을 배열로 구성하여 한 번에 처리

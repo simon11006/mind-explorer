@@ -2146,6 +2146,24 @@ function renderCommunicationLevel(commLevel) {
  */
 async function getStudentEmotionHistory(student) {
     try {
+        if (window.MaumData && typeof window.MaumData.fetchStudentEmotionRecords === 'function') {
+            const emotions = await window.MaumData.fetchStudentEmotionRecords({
+                school: student.school,
+                grade: student.grade,
+                class: student.class,
+                number: student.number
+            }, {
+                db: window.db,
+                collection: window.collection || collection,
+                query: window.query || query,
+                where: window.where || where,
+                getDocs: window.getDocs || getDocs
+            });
+
+            emotions.sort((a, b) => new Date(b.date) - new Date(a.date));
+            return emotions.slice(0, 50);
+        }
+
         const emotionsRef = collection(window.db, "emotions");
         const q = query(
             emotionsRef,

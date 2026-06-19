@@ -445,13 +445,12 @@ async function loadActivityStats() {
 
     try {
         // 감정 기록 수 가져오기
-        const emotionsRef = collection(window.db, "emotions");
-        const emotionsQuery = query(emotionsRef, 
-            where("school", "==", AppState.currentUser.school),
-            where("grade", "==", AppState.currentUser.grade),
-            where("class", "==", AppState.currentUser.class),
-            where("studentNumber", "==", AppState.currentUser.number)
-        );
+        const loadCurrentStudentEmotionSnapshot = async () => recordsToSnapshotLike(await fetchCurrentStudentEmotionRecords(
+            AppState.currentUser.school,
+            AppState.currentUser.grade,
+            AppState.currentUser.class,
+            AppState.currentUser.number
+        ));
         const emotionsSnapshot = await getDocs(emotionsQuery);
         const emotionCount = emotionsSnapshot.size;
 
@@ -850,6 +849,44 @@ async function queryRecordsAny(collectionName, conditionSets) {
     return all;
 }
 
+function firestoreReadDeps() {
+    return {
+        db: window.db,
+        collection: window.collection || collection,
+        query: window.query || query,
+        where: window.where || where,
+        getDocs: window.getDocs || getDocs
+    };
+}
+
+async function fetchCurrentStudentEmotionRecords(school, grade, cls, number) {
+    const md = window.MaumData;
+    if (md && typeof md.fetchStudentEmotionRecords === 'function') {
+        return await md.fetchStudentEmotionRecords({
+            school: school,
+            grade: grade,
+            class: cls,
+            number: number
+        }, firestoreReadDeps());
+    }
+
+    const numberStr = String(number);
+    return queryRecordsAny('emotions', [
+        [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
+        [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
+    ]);
+}
+
+function recordsToSnapshotLike(records) {
+    return {
+        docs: records.map((record) => ({ id: record.id, data: () => record })),
+        size: records.length,
+        forEach(callback) {
+            this.docs.forEach(callback);
+        }
+    };
+}
+
 async function loadStudentRecordOverview() {
     const mount = document.getElementById('student-records-mount');
     const u = (window.AppState && window.AppState.currentUser) || AppState.currentUser;
@@ -875,10 +912,7 @@ async function loadStudentRecordOverview() {
             relationship,
             learningProgress,
         ] = await Promise.all([
-            queryRecordsAny('emotions', [
-                [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
-                [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
-            ]),
+            fetchCurrentStudentEmotionRecords(school, grade, cls, number),
             queryRecordsAny('sct_tests', [
                 [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
                 [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
@@ -1028,14 +1062,14 @@ async function loadEmotionHistory() {
         let emotionsSnapshot;
         try {
             // 첫 번째 시도
-            emotionsSnapshot = await getDocs(emotionsQuery);
+            emotionsSnapshot = await loadCurrentStudentEmotionSnapshot();
             console.log(`📊 첫 번째 조회 결과: ${emotionsSnapshot.size}개`);
             
             // 탭 이동 시에는 재조회 건너뛰기 (속도 최적화)
             // 첫 로딩이나 실제 새로고침이 필요한 경우만 재조회
             if (emotionsSnapshot.size === 0 && window.emotionDataNeedsRefresh) {
                 console.log('🔄 필요시에만 재조회');
-                const freshSnapshot = await getDocs(emotionsQuery);
+                const freshSnapshot = await loadCurrentStudentEmotionSnapshot();
                 console.log(`📊 재조회 결과: ${freshSnapshot.size}개`);
                 
                 if (freshSnapshot.size > 0) {

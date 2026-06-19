@@ -57,6 +57,7 @@ import { renderSelectedEmotion } from '../ui/emotion-flow/selected-dom.js';
 import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import { mountTeacherStudentsView } from '../ui/teacher-students/mount.js';
 import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
+import { computeTeacherTodayStats } from '../ui/teacher-today/today-summary.js';
 import { mountTeacherTestsView } from '../ui/teacher-tests/mount.js';
 import { mountTeacherCounselingView } from '../ui/teacher-counseling/mount.js';
 import { mountTeacherResourceShareView } from '../ui/teacher-resource-share/mount.js';
@@ -102,6 +103,10 @@ import {
 } from './emotion-learning-progress-repository.js';
 import { summarizeStudentRecords, STUDENT_RECORD_TESTS } from './student-records.js';
 import { recentEmotionDiaryEntries } from './emotion-diary.js';
+import {
+  fetchClassEmotionRecordsByDate,
+  fetchStudentEmotionRecords,
+} from './emotions-repository.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -166,6 +171,9 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   summarizeStudentRecords,
   studentRecordTests: STUDENT_RECORD_TESTS,
   recentEmotionDiaryEntries,
+  fetchClassEmotionRecordsByDate,
+  fetchStudentEmotionRecords,
+  computeTeacherTodayStats,
   emotionIntensityLevels: INTENSITY_LEVELS,
   getIntensityLabel,
   getIntensityViewState,

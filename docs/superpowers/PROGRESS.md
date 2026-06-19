@@ -1,5 +1,15 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: emotion records repository boundary (2026-06-19):**
+  Added `src/data/emotions-repository.js` for `emotions` collection reads, covering student emotion-history
+  records and class/date emotion records. `student-dashboard.js` now uses the repository-backed path for the
+  student record overview and emotion history load, while preserving the existing snapshot-shaped rendering path.
+  `teacher/t-students-detail.js` now prefers the same repository for student emotion history, and `teacher/t-today.js`
+  now prefers `fetchClassEmotionRecordsByDate` for today/daily emotion reads. Added `src/ui/teacher-today/today-summary.js`
+  as a pure stats helper for the next Phase 4 teacher-today render ownership step, but did not force the legacy
+  `calculateTodayStats` body rewrite yet because the existing function still owns AI emergency-count side effects.
+  Remaining direct Firestore-related scan count: 792.
+
 - **React SPA Phase 3-4 first repository/UI boundary completed (2026-06-19):**
   Started Phase 3 by moving two low-risk Firestore boundaries behind ESM repositories:
   `src/data/class-settings-repository.js` now owns `classSettings` reads/writes for emotion level,
