@@ -1590,24 +1590,6 @@
         <script src="emotion-learning-progress.js" defer></script>
         <script type="module" src="src/app/main.js"></script>
 
-        <script>
-            // 모든 스크립트가 로드된 후 app 초기화 확인
-            window.addEventListener('load', function () {
-                setTimeout(function () {
-                    // 앱이 이미 초기화되었는지 확인
-                    if (!window.AppState || !window.AppState.currentScreen) {
-                        if (typeof initApp === 'function') {
-                            initApp();
-                        }
-                    }
-                }, 1000);
-            });
-
-
-        </script>
-
-
-
         <!-- 로그인 탭 전환 함수 추가 -->
         <script>
             function switchLoginTab(tabName, event) {

@@ -16,13 +16,14 @@ This is the live checklist for finishing the React migration.
 - [x] React islands already own several student, teacher, test-shell, and emotion-flow surfaces.
 - [x] Priority 1-9 React island migration work is effectively complete.
 - [~] Full React SPA migration has started with Phase 1.
-- [~] Phase 1 has one completed slice: `src/app/main.js` now owns the late app ESM bootstrap.
-- [ ] Phases 2-6 remain.
+- [x] Phase 1 ESM entry consolidation is complete for the safe bootstrap scope.
+- [x] Phase 2 router/app-state ownership bridge is complete for the current hybrid app boundary.
+- [ ] Phases 3-6 remain.
 
 Current branch status as of 2026-06-19:
 
-- Latest completed commit: `caa2239 feat: consolidate app esm bootstrap`.
-- `main` is ahead of `origin/main` by 1 commit.
+- Latest completed commits before this checklist pass: `caa2239 feat: consolidate app esm bootstrap`, `59b5bdc docs: expand react spa completion checklist`.
+- `main` is ahead of `origin/main` by 2 commits.
 
 ## Completion Goal
 
@@ -46,25 +47,26 @@ Goal: make app bootstrapping explicit and progressively move safe initialization
 - [x] Preserve classic script order so `src/data/index.js` still runs after `app.js` defines `showScreen`.
 - [x] Update `tools/check-react-migration.mjs` to guard the new late entry contract.
 - [x] Remove the obsolete direct app-shell copy entry from `vite.config.js`.
-- [ ] Move the late inline `load`/`initApp` fallback bootstrap from `index.html` into an ESM helper.
+- [x] Move the late inline `load`/`initApp` fallback bootstrap from `index.html` into an ESM helper.
   - Suggested file: `src/app/legacy-init-fallback.js`.
   - Keep behavior identical: wait for `load`, delay 1000ms, call `initApp()` only when `AppState.currentScreen` is absent.
   - Add unit coverage for the timing/guard behavior without touching real DOM globals.
-- [ ] Decide whether the login-tab inline helper block should move now or later.
+- [x] Decide whether the login-tab inline helper block should move now or later.
   - Only move if every referenced global and DOM contract is understood.
   - If risky, document it as a deferred classic compatibility block.
-- [ ] Add a script inventory section to `tools/check-react-migration.mjs`.
+- Decision: defer it. The block owns login tabs, find-ID/password modals, and fallback modal helpers; it should move only with focused DOM compatibility coverage.
+- [x] Add a script inventory section to `tools/check-react-migration.mjs`.
   - Count remaining classic app scripts.
   - Fail only on regressions at first, not on the existing known classic script list.
-- [ ] Update `PROGRESS.md` after each completed Phase 1 slice.
+- [x] Update `PROGRESS.md` after each completed Phase 1 slice.
 
 Phase 1 acceptance:
 
-- [ ] `index.html` has Firebase early bootstrap plus one late app ESM entry for migrated app code.
-- [ ] Safe inline bootstrap code has moved to owned ESM modules.
-- [ ] Existing classic scripts still run in the same order where required.
-- [ ] `node tools/check-react-migration.mjs` guards the current migration contract.
-- [ ] Verification passes:
+- [x] `index.html` has Firebase early bootstrap plus one late app ESM entry for migrated app code.
+- [x] Safe inline bootstrap code has moved to owned ESM modules.
+- [x] Existing classic scripts still run in the same order where required.
+- [x] `node tools/check-react-migration.mjs` guards the current migration contract.
+- [x] Verification passes:
   - `node tools/check-syntax.mjs`
   - `node tools/check-react-migration.mjs`
   - `npx.cmd vitest run`
@@ -78,21 +80,23 @@ Goal: make one router module the source of truth for screen transitions while ke
   - Done: `src/app/router.js`.
 - [x] Expose `window.MaumRouter.navigate()` and route events.
 - [x] Move known internal navigation paths from direct `showScreen(...)` to `navigateToScreen(...)` where already completed.
-- [ ] Add focused smoke-style unit tests for key route flows.
+- [x] Add focused smoke-style unit tests for key route flows.
   - Login screen to student dashboard.
   - Login screen to teacher dashboard.
   - Student dashboard to module screen.
   - Module back navigation.
   - Teacher tab/detail back navigation.
-- [ ] Add a router contract test that proves legacy `showScreen(...)` callers still work.
-- [ ] Move remaining direct `AppState.currentScreen = ...` writes behind `setAppScreenState(...)` or router APIs.
-- [ ] Add route event consumers only after the source-of-truth behavior is verified.
+- [x] Add a router contract test that proves legacy `showScreen(...)` callers still work.
+- [x] Move remaining direct `AppState.currentScreen = ...` writes behind `setAppScreenState(...)` or router APIs.
+  - Verified by scan: the only direct assignment in classic app code is inside `setAppScreenState`; router-owned skipLegacy updates remain inside `src/app/router.js`.
+- [x] Add route event consumers only after the source-of-truth behavior is verified.
+  - No new consumers were added in Phase 2; events are emitted and covered, but consumers are deferred until a concrete React route owner needs them.
 
 Phase 2 acceptance:
 
-- [ ] Screen transitions emit route events from one router module.
-- [ ] Legacy callers can still call `showScreen`, but React/router is the source of truth.
-- [ ] Remaining direct screen-state writes are either removed or documented as temporary compatibility exceptions.
+- [x] Screen transitions emit route events from one router module.
+- [x] Legacy callers can still call `showScreen`, but React/router is the source of truth.
+- [x] Remaining direct screen-state writes are either removed or documented as temporary compatibility exceptions.
 
 ## Phase 3: Firebase And Repository Layer Migration
 
@@ -200,8 +204,9 @@ Phase 6 acceptance:
 
 ## Immediate Next Work
 
-The next code task should be the smallest remaining Phase 1 item:
+Phase 1 and Phase 2 are complete for the current hybrid boundary. The next code task should start Phase 3:
 
-- [ ] Move the late inline `load`/`initApp` fallback bootstrap from `index.html` into `src/app/legacy-init-fallback.js`, import it from `src/app/main.js`, add focused tests, and verify with the standard four commands.
+- [ ] Pick the first low-risk Firestore flow and create an ESM repository with fixture-backed tests.
+  - Recommended first target: emotion learning progress or emotion diary, because both already have pure helpers and limited UI surface.
 
-Do this before starting Phase 2-6 work.
+Do this before starting Phase 4-6 work.

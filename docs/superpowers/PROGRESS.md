@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 1-2 checklist completed for current hybrid boundary (2026-06-19):**
+  Finished the remaining safe Phase 1 bootstrap work by moving the late inline `load`/`initApp` fallback into
+  `src/app/legacy-init-fallback.js`, imported from `src/app/main.js`, with focused unit coverage. The login-tab
+  inline helper block is explicitly deferred because it owns tab switching, find-ID/password modals, and fallback
+  modal helpers that need dedicated DOM compatibility coverage before moving.
+  Strengthened `tools/check-react-migration.mjs` with a classic app script inventory guard; it now reports
+  31 known classic app scripts and fails only on unexpected additions. For Phase 2, added route-flow tests for
+  student dashboard/module/back navigation, teacher dashboard/detail/back navigation, and legacy `showScreen`
+  entry-point support. A direct state-write scan confirmed remaining `AppState.currentScreen` writes are centralized
+  through `setAppScreenState`, with router-owned skipLegacy updates contained in `src/app/router.js`.
+  Updated the React SPA completion plan to mark Phase 1 and Phase 2 complete for the current hybrid boundary and
+  set Phase 3 repository migration as the next track.
+  Verification: `node tools/check-react-migration.mjs` (31 known classic app scripts remain),
+  `node tools/check-syntax.mjs`, `npx.cmd vitest run` (252 passed), and `npm.cmd run build` passed.
+
 - **React SPA Phase 1 entry consolidation started (2026-06-19):**
   Added `src/app/main.js` as the post-classic ESM app entry and routed the existing app-shell and data bridge
   bootstraps through it. `index.html` now loads one late app module instead of separate `src/shell/app-shell.js`

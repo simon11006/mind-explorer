@@ -101,4 +101,89 @@ describe('installAppRouterBridge', () => {
       previousScreen: 'login-screen',
     });
   });
+
+  it('covers the student dashboard to module and back navigation flow', () => {
+    const appState = { currentScreen: 'login-screen', previousScreen: null };
+    const legacyShowScreen = vi.fn((screenId) => {
+      appState.previousScreen = appState.currentScreen;
+      appState.currentScreen = screenId;
+    });
+    const windowRef = {
+      AppState: appState,
+      showScreen: legacyShowScreen,
+      dispatchEvent: vi.fn(),
+    };
+
+    const router = installAppRouterBridge({ windowRef, appState });
+
+    expect(windowRef.navigateToScreen('student-dashboard')).toBe(true);
+    expect(windowRef.navigateToScreen('emotion-module')).toBe(true);
+    expect(windowRef.navigateToScreen('student-dashboard')).toBe(true);
+
+    expect(legacyShowScreen).toHaveBeenCalledTimes(3);
+    expect(legacyShowScreen.mock.calls.map(([screenId]) => screenId)).toEqual([
+      'student-dashboard',
+      'emotion-module',
+      'student-dashboard',
+    ]);
+    expect(router.getState()).toEqual({
+      currentScreen: 'student-dashboard',
+      previousScreen: 'emotion-module',
+    });
+  });
+
+  it('covers the teacher dashboard detail and back navigation flow', () => {
+    const appState = { currentScreen: 'login-screen', previousScreen: null };
+    const legacyShowScreen = vi.fn((screenId) => {
+      appState.previousScreen = appState.currentScreen;
+      appState.currentScreen = screenId;
+    });
+    const events = [];
+    const FakeCustomEvent = function FakeCustomEvent(type, init) {
+      this.type = type;
+      this.detail = init?.detail;
+    };
+    const windowRef = {
+      AppState: appState,
+      showScreen: legacyShowScreen,
+      CustomEvent: FakeCustomEvent,
+      dispatchEvent: vi.fn((event) => events.push(event)),
+    };
+
+    const router = installAppRouterBridge({ windowRef, appState });
+
+    expect(windowRef.showScreen('teacher-dashboard')).toBe(true);
+    expect(windowRef.navigateToScreen('student-detail')).toBe(true);
+    expect(windowRef.navigateToScreen('teacher-dashboard')).toBe(true);
+
+    expect(router.getState()).toEqual({
+      currentScreen: 'teacher-dashboard',
+      previousScreen: 'student-detail',
+    });
+    expect(events.filter((event) => event.type === 'maum:route-after-change')).toHaveLength(3);
+    expect(events.at(-1).detail).toEqual({
+      currentScreen: 'teacher-dashboard',
+      previousScreen: 'student-detail',
+      requestedScreen: 'teacher-dashboard',
+    });
+  });
+
+  it('keeps legacy showScreen as a supported route entry point', () => {
+    const appState = { currentScreen: 'login-screen', previousScreen: null };
+    const legacyShowScreen = vi.fn((screenId) => {
+      appState.previousScreen = appState.currentScreen;
+      appState.currentScreen = screenId;
+    });
+    const windowRef = {
+      AppState: appState,
+      showScreen: legacyShowScreen,
+      dispatchEvent: vi.fn(),
+    };
+
+    const router = installAppRouterBridge({ windowRef, appState });
+
+    expect(windowRef.showScreen('student-dashboard')).toBe(true);
+    expect(legacyShowScreen).toHaveBeenCalledWith('student-dashboard');
+    expect(router.getState().currentScreen).toBe('student-dashboard');
+  });
 });
