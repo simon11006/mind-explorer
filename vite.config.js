@@ -41,7 +41,6 @@ const localScriptEntries = [
   'class-emotion-level.js',
   'emotion-learning-progress.js',
   'teacher',
-  'src/shell/app-shell.js',
 ];
 
 export default defineConfig({

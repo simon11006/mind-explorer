@@ -14,6 +14,10 @@ expect(
   'Firebase bootstrap must be loaded from src/app/firebase-bootstrap.js.'
 );
 expect(
+  html.includes('<script type="module" src="src/app/main.js"></script>'),
+  'App ESM bootstrap must be loaded from src/app/main.js.'
+);
+expect(
   !html.includes('import { initializeApp }'),
   'Firebase initializeApp import must not be inline in index.html.'
 );
@@ -22,8 +26,12 @@ expect(
   'Duplicate late SheetJS script must stay removed.'
 );
 expect(
-  html.includes('<script type="module" src="src/shell/app-shell.js"></script>'),
-  'App shell bootstrap must be loaded as an ES module.'
+  !html.includes('<script type="module" src="src/shell/app-shell.js"></script>'),
+  'App shell bootstrap must be routed through src/app/main.js.'
+);
+expect(
+  !html.includes('<script type="module" src="src/data/index.js"></script>'),
+  'Data bridge bootstrap must be routed through src/app/main.js.'
 );
 expect(
   !html.includes('<script src="src/shell/app-shell.js" defer></script>'),

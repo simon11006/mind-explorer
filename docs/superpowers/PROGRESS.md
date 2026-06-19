@@ -1,5 +1,14 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 1 entry consolidation started (2026-06-19):**
+  Added `src/app/main.js` as the post-classic ESM app entry and routed the existing app-shell and data bridge
+  bootstraps through it. `index.html` now loads one late app module instead of separate `src/shell/app-shell.js`
+  and `src/data/index.js` module tags, preserving the classic script order so the router bridge still wraps the
+  legacy `showScreen` after `app.js` loads. Updated `tools/check-react-migration.mjs` to guard the new contract
+  and removed the old app-shell copy entry from `vite.config.js`.
+  Verification: `node tools/check-react-migration.mjs`, `node tools/check-syntax.mjs`,
+  `npx.cmd vitest run` (246 passed), and `npm.cmd run build` passed.
+
 - **React migration follow-up completed (2026-06-19):**
   Finished decomposing the student emotion compass React shell into screen-level islands:
   `EmotionSelectionScreen`, `EmotionIntensityScreen`, `EmotionReasonScreen`, `EmotionRecommendationScreen`,
