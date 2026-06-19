@@ -877,6 +877,51 @@ async function fetchCurrentStudentEmotionRecords(school, grade, cls, number) {
     ]);
 }
 
+async function fetchCurrentStudentTestRecords(user) {
+    const md = window.MaumData;
+    if (md && typeof md.fetchStudentRecordTests === 'function') {
+        return await md.fetchStudentRecordTests(user, firestoreReadDeps());
+    }
+
+    const school = user.school;
+    const grade = user.grade;
+    const cls = user.class;
+    const number = user.studentNumber || user.number;
+    const numberStr = String(number);
+    const studentId = `${school}_${grade}_${cls}_${number}`;
+
+    const [sct, htp, pitr, kfd, personality, relationship] = await Promise.all([
+        queryRecordsAny('sct_tests', [
+            [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
+            [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
+        ]),
+        queryRecordsAny('htp_tests', [
+            [['studentInfo.school', school], ['studentInfo.grade', grade], ['studentInfo.class', cls], ['studentInfo.number', number]],
+            [['studentInfo.school', school], ['studentInfo.grade', String(grade)], ['studentInfo.class', cls], ['studentInfo.number', numberStr]],
+        ]),
+        queryRecordsAny('pitr_tests', [
+            [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
+            [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
+        ]),
+        queryRecordsAny('kfd_tests', [
+            [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
+            [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
+        ]),
+        queryRecordsAny('personalityResults', [
+            [['studentId', studentId]],
+            [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
+            [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
+        ]),
+        queryRecordsAny('relationshipResults', [
+            [['studentId', studentId]],
+            [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
+            [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
+        ]),
+    ]);
+
+    return { sct, htp, pitr, kfd, personality, relationship };
+}
+
 function recordsToSnapshotLike(records) {
     return {
         docs: records.map((record) => ({ id: record.id, data: () => record })),
@@ -898,47 +943,10 @@ async function loadStudentRecordOverview() {
     const grade = u.grade;
     const cls = u.class;
     const number = u.studentNumber || u.number;
-    const numberStr = String(number);
-    const studentId = `${school}_${grade}_${cls}_${number}`;
-
     try {
-        const [
-            emotions,
-            sct,
-            htp,
-            pitr,
-            kfd,
-            personality,
-            relationship,
-            learningProgress,
-        ] = await Promise.all([
+        const [emotions, tests, learningProgress] = await Promise.all([
             fetchCurrentStudentEmotionRecords(school, grade, cls, number),
-            queryRecordsAny('sct_tests', [
-                [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
-                [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
-            ]),
-            queryRecordsAny('htp_tests', [
-                [['studentInfo.school', school], ['studentInfo.grade', grade], ['studentInfo.class', cls], ['studentInfo.number', number]],
-                [['studentInfo.school', school], ['studentInfo.grade', String(grade)], ['studentInfo.class', cls], ['studentInfo.number', numberStr]],
-            ]),
-            queryRecordsAny('pitr_tests', [
-                [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
-                [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
-            ]),
-            queryRecordsAny('kfd_tests', [
-                [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
-                [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
-            ]),
-            queryRecordsAny('personalityResults', [
-                [['studentId', studentId]],
-                [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
-                [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
-            ]),
-            queryRecordsAny('relationshipResults', [
-                [['studentId', studentId]],
-                [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
-                [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
-            ]),
+            fetchCurrentStudentTestRecords(u),
             (typeof window.getStudentEmotionLearningProgress === 'function')
                 ? window.getStudentEmotionLearningProgress(school, grade, cls, number)
                 : Promise.resolve([]),
@@ -948,7 +956,7 @@ async function loadStudentRecordOverview() {
             data: {
                 emotions,
                 learningProgress,
-                tests: { sct, htp, pitr, kfd, personality, relationship },
+                tests,
             },
         });
     } catch (e) {

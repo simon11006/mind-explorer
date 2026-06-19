@@ -8,7 +8,10 @@
   now prefers `fetchClassEmotionRecordsByDate` for today/daily emotion reads. Added `src/ui/teacher-today/today-summary.js`
   as a pure stats helper for the next Phase 4 teacher-today render ownership step, but did not force the legacy
   `calculateTodayStats` body rewrite yet because the existing function still owns AI emergency-count side effects.
-  Remaining direct Firestore-related scan count: 792.
+  Added `src/data/student-records-repository.js` for the student profile record summary test-result read set
+  (SCT, HTP, PITR, KFD, personality, relationship) and wired `student-dashboard.js` to use it through
+  `window.MaumData.fetchStudentRecordTests` with the existing fallback preserved.
+  Remaining classic-file direct Firestore-related scan count: 777.
 
 - **React SPA Phase 3-4 first repository/UI boundary completed (2026-06-19):**
   Started Phase 3 by moving two low-risk Firestore boundaries behind ESM repositories:

@@ -102,6 +102,7 @@ import {
   fetchClassEmotionLearningProgress,
 } from './emotion-learning-progress-repository.js';
 import { summarizeStudentRecords, STUDENT_RECORD_TESTS } from './student-records.js';
+import { fetchStudentRecordTests } from './student-records-repository.js';
 import { recentEmotionDiaryEntries } from './emotion-diary.js';
 import {
   fetchClassEmotionRecordsByDate,
@@ -170,6 +171,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchClassEmotionLearningProgress,
   summarizeStudentRecords,
   studentRecordTests: STUDENT_RECORD_TESTS,
+  fetchStudentRecordTests,
   recentEmotionDiaryEntries,
   fetchClassEmotionRecordsByDate,
   fetchStudentEmotionRecords,

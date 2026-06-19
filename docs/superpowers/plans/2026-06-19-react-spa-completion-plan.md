@@ -113,7 +113,8 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
   - Done: `src/data/emotion-learning-progress-repository.js` now owns `emotionLearningProgress` save/student-read/class-read operations.
 - [x] Create repository modules for emotion records / diary reads.
   - Done: `src/data/emotions-repository.js` now owns student emotion-history reads and class/date emotion reads used by student diary, teacher student detail, and teacher today data paths.
-- [ ] Create repository modules for student records.
+- [x] Create repository modules for student records.
+  - Done: `src/data/student-records-repository.js` now owns the student profile summary test-result read set for SCT, HTP, PITR, KFD, personality, and relationship.
 - [ ] Create repository modules for test results.
   - SCT.
   - HTP.
@@ -127,7 +128,8 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
 - [~] Replace classic direct Firestore queries one flow at a time.
   - Done for `class-emotion-level.js` and `emotion-learning-progress.js`; both classic wrappers now delegate to ESM repositories when `window.MaumData` is available.
   - Done for selected emotion-record read paths in `student-dashboard.js`, `teacher/t-students-detail.js`, and `teacher/t-today.js`.
-  - Remaining scan after this pass: 792 direct Firestore-related call sites across classic modules and temporary adapters.
+  - Done for the student profile record summary path in `student-dashboard.js`.
+  - Remaining classic-file scan after this pass: 777 direct Firestore-related call sites across classic modules and temporary adapters.
 - [ ] Keep temporary adapters where classic modules still need global Firebase APIs.
 - [ ] Add fixture-backed tests for read/write payload builders before replacing live paths.
 
@@ -222,7 +224,7 @@ Phase 6 acceptance:
 Phase 1 and Phase 2 are complete for the current hybrid boundary. Phase 3 and Phase 4 have started, but are not complete overall.
 
 - [ ] Continue Phase 3 with the next low-risk repository.
-  - Recommended next target: student record/test result repositories, starting with the student profile summary paths.
+  - Recommended next target: teacher today supporting repositories for counseling requests, worry posts, AI chat sessions, and scheduled counseling.
 - [ ] Continue Phase 4 by moving one teacher tab from shell-only React to React-owned state/rendering.
   - Recommended next target: teacher today summary rendering using `computeTeacherTodayStats`.
 
