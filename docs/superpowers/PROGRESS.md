@@ -1,5 +1,14 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: teacher-today support repository boundary (2026-06-19):**
+  Added `src/data/teacher-today-repository.js` for teacher-today support reads: pending counseling requests,
+  unanswered worry posts, selected-day AI chat sessions, and selected-day scheduled counseling. `src/data/index.js`
+  exposes these through `window.MaumData`, and `teacher/t-today.js` now prefers the repository-backed path for
+  those reads while preserving the existing direct-Firestore fallback behavior. Added focused repository tests for
+  scoped query condition builders, Korean-day AI chat date ranges, and class-prefix filtering.
+  This is still a safe boundary migration rather than final deletion of legacy query code, so the classic-file
+  direct Firestore-related scan count remains 777.
+
 - **React SPA Phase 3 continued: emotion records repository boundary (2026-06-19):**
   Added `src/data/emotions-repository.js` for `emotions` collection reads, covering student emotion-history
   records and class/date emotion records. `student-dashboard.js` now uses the repository-backed path for the

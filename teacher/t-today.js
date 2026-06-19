@@ -671,6 +671,20 @@ async function getDailyEmotions(date, school, grade, classNum) {
  */
 async function getUnansweredWorryPosts(school, grade, classNum) {
     try {
+        if (window.MaumData && typeof window.MaumData.fetchUnansweredWorryPosts === 'function') {
+            return await window.MaumData.fetchUnansweredWorryPosts({
+                school,
+                grade,
+                class: classNum
+            }, {
+                db: window.db,
+                collection: window.collection || collection,
+                query: window.query || query,
+                where: window.where || where,
+                getDocs: window.getDocs || getDocs
+            });
+        }
+
         const postsRef = collection(window.db, "worryPosts");
         
         const conditions = [where("hasTeacherReply", "==", false)];
@@ -2877,6 +2891,20 @@ async function submitImmediateCounseling(event, originalRequestId, scheduleId, s
  */
 async function getPendingCounselingRequests(school, grade, classNum) {
     try {
+        if (window.MaumData && typeof window.MaumData.fetchPendingCounselingRequests === 'function') {
+            return await window.MaumData.fetchPendingCounselingRequests({
+                school,
+                grade,
+                class: classNum
+            }, {
+                db: window.db,
+                collection: window.collection || collection,
+                query: window.query || query,
+                where: window.where || where,
+                getDocs: window.getDocs || getDocs
+            });
+        }
+
         const counselingRef = collection(window.db, "counselingRequests");
         
         const conditions = [where("status", "==", "requested")];
@@ -4026,6 +4054,21 @@ async function getTodayAIChatSessions(school, grade, classNum, targetDate) {
         }
 
         // 해당 학급의 모든 학생 ID 패턴 생성
+        if (window.MaumData && typeof window.MaumData.fetchTodayAIChatSessions === 'function') {
+            return await window.MaumData.fetchTodayAIChatSessions({
+                school,
+                grade,
+                class: classNum,
+                date: targetDate
+            }, {
+                db: window.db,
+                collection: window.collection,
+                query: window.query,
+                where: window.where,
+                getDocs: window.getDocs
+            });
+        }
+
         const studentIdPattern = `${school}_${grade}_${classNum}_`;
         
         // 날짜 범위 설정 (해당 날짜 00:00:00 ~ 23:59:59)
@@ -4110,6 +4153,21 @@ async function getTodayScheduledCounseling(school, grade, classNum, targetDate) 
         }
 
         // 상담 기록에서 오늘 날짜로 예정된 상담 찾기 (counselingRecords 컬렉션 사용)
+        if (window.MaumData && typeof window.MaumData.fetchScheduledCounselingForDate === 'function') {
+            return await window.MaumData.fetchScheduledCounselingForDate({
+                date: targetDate,
+                school,
+                grade,
+                class: classNum
+            }, {
+                db: window.db,
+                collection: window.collection,
+                query: window.query,
+                where: window.where,
+                getDocs: window.getDocs
+            });
+        }
+
         const counselingRef = window.collection(window.db, 'counselingRecords');
         const conditions = [
             window.where('status', '==', 'scheduled'),
