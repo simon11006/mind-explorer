@@ -3459,6 +3459,32 @@ async function renderEmotionLevelControl() {
         // 학기 자동 추천(제안만): 새 학기 + 아직 이번 학기 제안 안 함 + 최고 단계 아님
         const semKey = md.academicSemesterKey ? md.academicSemesterKey(new Date()) : '';
         const showPrompt = level < max && !!semKey && inf.promptedSemester !== semKey;
+        const renderReactEmotionLevelControl = (progressSummary) => {
+            if (typeof window.mountTeacherEmotionLevelControl !== 'function') return false;
+            return !!window.mountTeacherEmotionLevelControl(box, {
+                level,
+                max,
+                emotions,
+                next,
+                showPrompt,
+                progressSummary,
+                onAdjust: adjustEmotionLevel,
+                onRaisePrompt: raiseEmotionLevelFromPrompt,
+                onDismissPrompt: dismissEmotionLevelPrompt
+            });
+        };
+
+        if (renderReactEmotionLevelControl(null)) {
+            if (typeof window.getClassEmotionLearningProgress === 'function' && md.summarizeClassProgress) {
+                window.getClassEmotionLearningProgress(info.school, info.grade, info.class)
+                    .then((docs) => {
+                        renderReactEmotionLevelControl(md.summarizeClassProgress(docs, level));
+                    })
+                    .catch((e) => console.warn('학급 학습 완료 요약 조회 실패:', e));
+            }
+            return;
+        }
+
         const promptHtml = showPrompt ? `
             <div style="margin-bottom:12px; padding:10px 12px; background:#e8f5e9; border-left:4px solid #43a047; border-radius:8px;">
                 <div style="font-weight:700; margin-bottom:6px;">🌱 새 학기예요!</div>

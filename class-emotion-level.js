@@ -6,10 +6,22 @@
 (function () {
   'use strict';
 
+  function firestoreDeps() {
+    return {
+      db: window.db,
+      doc: window.doc,
+      getDoc: window.getDoc,
+      setDoc: window.setDoc
+    };
+  }
+
   // 학급의 현재 감정 단계(1~8) 조회. 실패/미설정 시 학년 기본값.
   async function getClassEmotionLevel(school, grade, cls) {
     const md = window.MaumData;
     try {
+      if (md && typeof md.fetchClassEmotionLevel === 'function') {
+        return await md.fetchClassEmotionLevel({ school: school, grade: grade, class: cls }, firestoreDeps());
+      }
       const id = md.classSettingsDocId(school, grade, cls);
       const ref = window.doc(window.db, 'classSettings', id);
       const snap = await window.getDoc(ref);
@@ -26,6 +38,9 @@
   async function getClassEmotionInfo(school, grade, cls) {
     const md = window.MaumData;
     try {
+      if (md && typeof md.fetchClassEmotionInfo === 'function') {
+        return await md.fetchClassEmotionInfo({ school: school, grade: grade, class: cls }, firestoreDeps());
+      }
       const id = md.classSettingsDocId(school, grade, cls);
       const ref = window.doc(window.db, 'classSettings', id);
       const snap = await window.getDoc(ref);
@@ -45,6 +60,14 @@
   // 이번 학기 진급 제안을 이미 보여줬음을 기록(같은 학기 반복 제안 방지).
   async function markEmotionLevelPrompted(school, grade, cls, semesterKey) {
     const md = window.MaumData;
+    if (md && typeof md.saveEmotionLevelPrompted === 'function') {
+      return await md.saveEmotionLevelPrompted({
+        school: school,
+        grade: grade,
+        class: cls,
+        semesterKey: semesterKey
+      }, firestoreDeps());
+    }
     const id = md.classSettingsDocId(school, grade, cls);
     const ref = window.doc(window.db, 'classSettings', id);
     await window.setDoc(ref, {
@@ -79,6 +102,14 @@
   async function getClassHiddenModules(school, grade, cls) {
     const md = window.MaumData;
     try {
+      const allowed = getStudentModuleIds();
+      if (md && typeof md.fetchClassHiddenModules === 'function') {
+        return await md.fetchClassHiddenModules({
+          school: school,
+          grade: grade,
+          class: cls
+        }, firestoreDeps(), allowed);
+      }
       const id = md.classSettingsDocId(school, grade, cls);
       const ref = window.doc(window.db, 'classSettings', id);
       const snap = await window.getDoc(ref);
@@ -94,6 +125,16 @@
   // 학급 숨김 모듈 목록 저장(교사용).
   async function setClassHiddenModules(school, grade, cls, hiddenModules) {
     const md = window.MaumData;
+    const allowed = getStudentModuleIds();
+    if (md && typeof md.saveClassHiddenModules === 'function') {
+      return await md.saveClassHiddenModules({
+        school: school,
+        grade: grade,
+        class: cls,
+        hiddenModules: hiddenModules,
+        allowedIds: allowed
+      }, firestoreDeps());
+    }
     const id = md.classSettingsDocId(school, grade, cls);
     const ref = window.doc(window.db, 'classSettings', id);
     await window.setDoc(ref, {
@@ -109,6 +150,14 @@
   // 학급 감정 단계 저장(교사용). 1~8로 보정.
   async function setClassEmotionLevel(school, grade, cls, level) {
     const md = window.MaumData;
+    if (md && typeof md.saveClassEmotionLevel === 'function') {
+      return await md.saveClassEmotionLevel({
+        school: school,
+        grade: grade,
+        class: cls,
+        level: level
+      }, firestoreDeps());
+    }
     const max = (md && md.emotionMaxLevel) || 8;
     let lvl = parseInt(level, 10);
     if (!Number.isFinite(lvl) || lvl < 1) lvl = 1;

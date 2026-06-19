@@ -1,0 +1,102 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  CLASS_SETTINGS_COLLECTION,
+  fetchClassEmotionInfo,
+  fetchClassEmotionLevel,
+  fetchClassHiddenModules,
+  saveClassEmotionLevel,
+  saveClassHiddenModules,
+  saveEmotionLevelPrompted,
+} from '../../src/data/class-settings-repository.js';
+
+function fakeDeps(data = null) {
+  return {
+    db: { name: 'db' },
+    doc: vi.fn((...args) => ({ kind: 'doc', args })),
+    getDoc: vi.fn(async () => ({
+      exists: () => data !== null,
+      data: () => data,
+    })),
+    setDoc: vi.fn(async () => undefined),
+  };
+}
+
+describe('class settings repository', () => {
+  it('fetches resolved emotion level and prompt metadata', async () => {
+    const deps = fakeDeps({ emotionLevel: 4, emotionLevelPromptedSemester: '2026-1' });
+
+    await expect(fetchClassEmotionLevel({ school: 'A초', grade: 3, class: '2반' }, deps)).resolves.toBe(4);
+    await expect(fetchClassEmotionInfo({ school: 'A초', grade: 3, class: '2반' }, deps)).resolves.toEqual({
+      level: 4,
+      promptedSemester: '2026-1',
+    });
+    expect(deps.doc).toHaveBeenCalledWith(deps.db, CLASS_SETTINGS_COLLECTION, 'A초_3_2반');
+  });
+
+  it('falls back to grade default when no settings document exists', async () => {
+    const deps = fakeDeps(null);
+
+    await expect(fetchClassEmotionLevel({ school: 'A초', grade: 6, class: '2반' }, deps)).resolves.toBe(2);
+  });
+
+  it('saves prompted semester with merge semantics', async () => {
+    const deps = fakeDeps();
+
+    await saveEmotionLevelPrompted({
+      school: 'A초',
+      grade: 3,
+      class: '2반',
+      semesterKey: '2026-1',
+      now: 'now',
+    }, deps);
+
+    expect(deps.setDoc).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ emotionLevelPromptedSemester: '2026-1', updatedAt: 'now' }),
+      { merge: true }
+    );
+  });
+
+  it('normalizes hidden modules on read and write', async () => {
+    const deps = fakeDeps({ hiddenModules: ['emotion', 'bad', 'emotion'] });
+
+    await expect(fetchClassHiddenModules(
+      { school: 'A초', grade: 3, class: '2반' },
+      deps,
+      ['emotion', 'sct']
+    )).resolves.toEqual(['emotion']);
+
+    await saveClassHiddenModules({
+      school: 'A초',
+      grade: 3,
+      class: '2반',
+      hiddenModules: ['emotion', 'bad', 'sct'],
+      allowedIds: ['emotion', 'sct'],
+      now: 'now',
+    }, deps);
+
+    expect(deps.setDoc).toHaveBeenLastCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ hiddenModules: ['emotion', 'sct'] }),
+      { merge: true }
+    );
+  });
+
+  it('clamps saved emotion level', async () => {
+    const deps = fakeDeps();
+
+    await expect(saveClassEmotionLevel({
+      school: 'A초',
+      grade: 3,
+      class: '2반',
+      level: 99,
+      now: 'now',
+    }, deps)).resolves.toBe(8);
+
+    expect(deps.setDoc).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ emotionLevel: 8 }),
+      { merge: true }
+    );
+  });
+});

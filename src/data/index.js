@@ -60,6 +60,7 @@ import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
 import { mountTeacherTestsView } from '../ui/teacher-tests/mount.js';
 import { mountTeacherCounselingView } from '../ui/teacher-counseling/mount.js';
 import { mountTeacherResourceShareView } from '../ui/teacher-resource-share/mount.js';
+import { mountTeacherEmotionLevelControl } from '../ui/teacher-emotion-level/mount.js';
 import { mountLegacyTestModuleShells } from '../ui/legacy-test-modules/mount.js';
 import { installAppRouterBridge } from '../app/router.js';
 import { mountShellIslands } from '../app/shell-islands.js';
@@ -69,6 +70,14 @@ import {
   resolveEmotionLevel,
   visibleModuleIds,
 } from './class-settings.js';
+import {
+  fetchClassEmotionInfo,
+  fetchClassEmotionLevel,
+  fetchClassHiddenModules,
+  saveClassEmotionLevel,
+  saveClassHiddenModules,
+  saveEmotionLevelPrompted,
+} from './class-settings-repository.js';
 import { getEmotionContent } from './emotion-content.js';
 import { groupEmotionsByFamily, emotionGridDensityTier } from './emotion-grid.js';
 import {
@@ -86,6 +95,11 @@ import {
   summarizeClassProgress,
   bestCompletedLevel,
 } from './emotion-learning-progress.js';
+import {
+  saveEmotionLearningProgressRecord,
+  fetchStudentEmotionLearningProgress,
+  fetchClassEmotionLearningProgress,
+} from './emotion-learning-progress-repository.js';
 import { summarizeStudentRecords, STUDENT_RECORD_TESTS } from './student-records.js';
 import { recentEmotionDiaryEntries } from './emotion-diary.js';
 
@@ -120,6 +134,12 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   resolveEmotionLevel,
   normalizeHiddenModules,
   visibleModuleIds,
+  fetchClassEmotionInfo,
+  fetchClassEmotionLevel,
+  fetchClassHiddenModules,
+  saveClassEmotionLevel,
+  saveClassHiddenModules,
+  saveEmotionLevelPrompted,
   // 감정 학습 콘텐츠(뜻/예시) 조회
   getEmotionContent,
   // 감정 나침반 그리드 배치(감정 가족 + 밀도 티어)
@@ -140,6 +160,9 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   buildProgressPayload,
   summarizeClassProgress,
   bestCompletedLevel,
+  saveEmotionLearningProgressRecord,
+  fetchStudentEmotionLearningProgress,
+  fetchClassEmotionLearningProgress,
   summarizeStudentRecords,
   studentRecordTests: STUDENT_RECORD_TESTS,
   recentEmotionDiaryEntries,
@@ -178,6 +201,7 @@ window.mountTeacherTodayView = mountTeacherTodayView;
 window.mountTeacherTestsView = mountTeacherTestsView;
 window.mountTeacherCounselingView = mountTeacherCounselingView;
 window.mountTeacherResourceShareView = mountTeacherResourceShareView;
+window.mountTeacherEmotionLevelControl = mountTeacherEmotionLevelControl;
 window.mountLegacyTestModuleShells = mountLegacyTestModuleShells;
 window.installAppRouterBridge = installAppRouterBridge;
 

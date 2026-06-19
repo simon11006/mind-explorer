@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3-4 first repository/UI boundary completed (2026-06-19):**
+  Started Phase 3 by moving two low-risk Firestore boundaries behind ESM repositories:
+  `src/data/class-settings-repository.js` now owns `classSettings` reads/writes for emotion level,
+  prompted semester, and hidden modules, and `src/data/emotion-learning-progress-repository.js`
+  now owns `emotionLearningProgress` save/student-read/class-read operations. The existing classic wrappers
+  `class-emotion-level.js` and `emotion-learning-progress.js` keep the same `window.*` API but delegate to
+  the ESM repositories through `window.MaumData` when available, preserving legacy callers.
+  Started Phase 4 beyond shell-only islands by moving the teacher settings emotion-level control rendering to
+  `src/ui/teacher-emotion-level/TeacherEmotionLevelControl.jsx` with a mount bridge. Existing adjustment,
+  semester prompt, and progress summary behavior is preserved through callbacks and the repository-backed
+  compatibility APIs.
+  Important: Phase 3 and Phase 4 are **not complete overall**. A repository scan still finds 793 direct
+  Firestore-related call sites across classic modules and temporary adapters. Next recommended Phase 3 target:
+  emotion diary repository; next recommended Phase 4 target: teacher today summary data after its repository exists.
+  Verification: `node tools/check-react-migration.mjs` (31 known classic app scripts remain),
+  `node tools/check-syntax.mjs`, `npx.cmd vitest run` (262 passed), and `npm.cmd run build` passed.
+
 - **React SPA Phase 1-2 checklist completed for current hybrid boundary (2026-06-19):**
   Finished the remaining safe Phase 1 bootstrap work by moving the late inline `load`/`initApp` fallback into
   `src/app/legacy-init-fallback.js`, imported from `src/app/main.js`, with focused unit coverage. The login-tab

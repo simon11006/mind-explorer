@@ -18,7 +18,9 @@ This is the live checklist for finishing the React migration.
 - [~] Full React SPA migration has started with Phase 1.
 - [x] Phase 1 ESM entry consolidation is complete for the safe bootstrap scope.
 - [x] Phase 2 router/app-state ownership bridge is complete for the current hybrid app boundary.
-- [ ] Phases 3-6 remain.
+- [~] Phase 3 repository migration has started with class settings and emotion learning progress.
+- [~] Phase 4 teacher React ownership has started beyond shells with the teacher emotion-level control.
+- [ ] Phases 3-6 remain overall.
 
 Current branch status as of 2026-06-19:
 
@@ -105,9 +107,12 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
 - [x] Add data foundation helpers.
   - Done: `src/data/dates.js`, `src/data/repository.js`, `src/data/collections.js`, and bridge exposure through `src/data/index.js`.
 - [~] Some pure payload/summary helpers already exist for emotion learning, comparison, measurement, drawing tests, and student records.
+- [x] Create repository modules for class settings.
+  - Done: `src/data/class-settings-repository.js` now owns classSettings Firestore reads/writes for emotion level, prompted semester, and hidden modules.
+- [x] Create repository modules for emotion learning progress.
+  - Done: `src/data/emotion-learning-progress-repository.js` now owns `emotionLearningProgress` save/student-read/class-read operations.
 - [ ] Create repository modules for student records.
 - [ ] Create repository modules for emotion diary entries.
-- [ ] Create repository modules for emotion learning progress.
 - [ ] Create repository modules for test results.
   - SCT.
   - HTP.
@@ -118,7 +123,9 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
   - Relationship.
 - [ ] Create repository modules for teacher overviews and report caches.
 - [ ] Create repository modules for counseling requests/schedules/records.
-- [ ] Replace classic direct Firestore queries one flow at a time.
+- [~] Replace classic direct Firestore queries one flow at a time.
+  - Done for `class-emotion-level.js` and `emotion-learning-progress.js`; both classic wrappers now delegate to ESM repositories when `window.MaumData` is available.
+  - Remaining scan after this pass: 793 direct Firestore-related call sites across classic modules and temporary adapters.
 - [ ] Keep temporary adapters where classic modules still need global Firebase APIs.
 - [ ] Add fixture-backed tests for read/write payload builders before replacing live paths.
 
@@ -139,6 +146,9 @@ Goal: convert teacher-facing screens and report flows into React/ESM ownership w
 - [x] Teacher counseling tab shell React island exists.
 - [x] Teacher resource-share tab shell React island exists.
 - [x] Growth trend React island exists.
+- [x] Teacher settings emotion-level control renders through React when the bridge is available.
+  - Done: `src/ui/teacher-emotion-level/TeacherEmotionLevelControl.jsx` and mount bridge.
+  - Existing level adjustment, semester prompt, and progress summary behavior are preserved through callbacks and repository-backed window APIs.
 - [ ] Convert teacher today tab logic from classic DOM rendering to React-owned state/rendering.
 - [ ] Convert teacher students list/detail flows to React-owned screens.
 - [ ] Convert tests/overview tab logic to React-owned screens.
@@ -204,9 +214,11 @@ Phase 6 acceptance:
 
 ## Immediate Next Work
 
-Phase 1 and Phase 2 are complete for the current hybrid boundary. The next code task should start Phase 3:
+Phase 1 and Phase 2 are complete for the current hybrid boundary. Phase 3 and Phase 4 have started, but are not complete overall.
 
-- [ ] Pick the first low-risk Firestore flow and create an ESM repository with fixture-backed tests.
-  - Recommended first target: emotion learning progress or emotion diary, because both already have pure helpers and limited UI surface.
+- [ ] Continue Phase 3 with the next low-risk repository.
+  - Recommended next target: emotion diary, because it already has pure helpers and a limited student UI surface.
+- [ ] Continue Phase 4 by moving one teacher tab from shell-only React to React-owned state/rendering.
+  - Recommended next target: teacher today summary data after a repository exists for its reads.
 
-Do this before starting Phase 4-6 work.
+Do this before starting Phase 5-6 work.
