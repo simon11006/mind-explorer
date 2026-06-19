@@ -5,6 +5,7 @@ export const STUDENT_RECORD_TESTS = [
   { id: 'kfd', label: '우리 가족', icon: '🏡' },
   { id: 'personality', label: '성격돋보기', icon: '🔍' },
   { id: 'relationship', label: '교우관계지도', icon: '🤝' },
+  { id: 'worry', label: '고민 망원경', icon: '👀' },
 ];
 
 function toTime(value) {

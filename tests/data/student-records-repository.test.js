@@ -59,7 +59,7 @@ describe('student records repository', () => {
   });
 
   it('fetches all student test record groups', async () => {
-    const deps = fakeDeps(Array.from({ length: 14 }, (_, index) => [
+    const deps = fakeDeps(Array.from({ length: 17 }, (_, index) => [
       { id: `r${index}`, data: { index } },
     ]));
 
@@ -77,6 +77,7 @@ describe('student records repository', () => {
       'pitr',
       'relationship',
       'sct',
+      'worry',
     ].sort());
     expect(result.sct.length).toBeGreaterThan(0);
     expect(deps.collection).toHaveBeenCalledWith(deps.db, 'sct_tests');

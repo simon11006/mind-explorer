@@ -9,6 +9,11 @@
   This is still a safe boundary migration rather than final deletion of legacy query code, so the classic-file
   direct Firestore-related scan count remains 777.
 
+- **React SPA Phase 3 continued: student worry records added to summary boundary (2026-06-19):**
+  Extended `src/data/student-records-repository.js` so the student profile record summary also reads matching
+  `worryPosts` records. `src/data/student-records.js` now includes the `worry` summary card metadata, and focused
+  repository/summary tests cover the expanded record group.
+
 - **React SPA Phase 3 continued: emotion records repository boundary (2026-06-19):**
   Added `src/data/emotions-repository.js` for `emotions` collection reads, covering student emotion-history
   records and class/date emotion records. `student-dashboard.js` now uses the repository-backed path for the

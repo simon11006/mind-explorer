@@ -83,6 +83,14 @@ export function studentRecordConditionSets(student = {}) {
         [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
       ],
     },
+    worry: {
+      collection: 'worryPosts',
+      conditionSets: [
+        [['studentId', studentId]],
+        [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
+        [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
+      ],
+    },
   };
 }
 

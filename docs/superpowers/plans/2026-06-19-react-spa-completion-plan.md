@@ -114,7 +114,7 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
 - [x] Create repository modules for emotion records / diary reads.
   - Done: `src/data/emotions-repository.js` now owns student emotion-history reads and class/date emotion reads used by student diary, teacher student detail, and teacher today data paths.
 - [x] Create repository modules for student records.
-  - Done: `src/data/student-records-repository.js` now owns the student profile summary test-result read set for SCT, HTP, PITR, KFD, personality, and relationship.
+  - Done: `src/data/student-records-repository.js` now owns the student profile summary test-result read set for SCT, HTP, PITR, KFD, personality, relationship, and worry posts.
 - [x] Create repository modules for teacher-today support data.
   - Done: `src/data/teacher-today-repository.js` now owns repository-backed reads for pending counseling requests, unanswered worry posts, AI chat sessions for a selected day/class, and scheduled counseling for a selected day/class.
 - [ ] Create repository modules for test results.
@@ -131,7 +131,7 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
 - [~] Replace classic direct Firestore queries one flow at a time.
   - Done for `class-emotion-level.js` and `emotion-learning-progress.js`; both classic wrappers now delegate to ESM repositories when `window.MaumData` is available.
   - Done for selected emotion-record read paths in `student-dashboard.js`, `teacher/t-students-detail.js`, and `teacher/t-today.js`.
-  - Done for the student profile record summary path in `student-dashboard.js`.
+  - Done for the student profile record summary path in `student-dashboard.js`, including worry post counts in the same summary boundary.
   - Done for selected teacher-today support reads in `teacher/t-today.js`: pending counseling requests, unanswered worry posts, AI chat sessions, and scheduled counseling now prefer `window.MaumData` repositories while preserving classic fallbacks.
   - Remaining classic-file scan after this pass: 777 direct Firestore-related call sites across classic modules and temporary adapters.
 - [ ] Keep temporary adapters where classic modules still need global Firebase APIs.
