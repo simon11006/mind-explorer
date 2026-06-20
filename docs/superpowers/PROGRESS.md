@@ -1,5 +1,19 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: counseling record/request write boundaries (2026-06-20):**
+  Extended `src/data/counseling-records-repository.js` with `saveCounselingRecord` (explicit-id setDoc)
+  and `createCounselingRecord` (addDoc), and `src/data/counseling-requests-repository.js` with
+  `updateCounselingRequest` (explicit-id updateDoc), all exposed through `window.MaumData`.
+  `teacher/t-counseling.js` now prefers these helpers for the schedule-record save, request-flow record
+  save + linked request status update, and the immediate-record addDoc, preserving direct Firestore
+  fallbacks. Query-derived DocumentReference writes (delete/update by ref) are intentionally left for a
+  follow-up since they don't map cleanly to id-based repositories. Added focused repository tests (total 318).
+
+- **React SPA Phase 3 continued: pitr/kfd results through repository (2026-06-20):**
+  The shared `src/tests/drawing-test.js` save path now prefers `window.MaumData.createTestResult` for
+  pitr/kfd result creation (config.testType maps to the `*_tests` collection), with the direct `addDoc`
+  fallback preserved. Completes the test-result create boundary for all supported test types.
+
 - **React SPA Phase 3 continued: report cache repository boundary (2026-06-20):**
   Added `src/data/report-cache-repository.js` for the teacher report cache collections `ai_analysis_results`
   and `comprehensive_reports` (save/fetch/delete/query doc primitives), exposed through `window.MaumData`.

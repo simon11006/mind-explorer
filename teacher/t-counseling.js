@@ -1478,7 +1478,13 @@ async function submitNewSchedule(event) {
         };
 
         // Firebase에 저장 (doc ID 명시적으로 설정)
-        await window.setDoc(window.doc(window.db, "counselingRecords", uniqueId), counselingRecord);
+        if (window.MaumData && typeof window.MaumData.saveCounselingRecord === 'function') {
+            await window.MaumData.saveCounselingRecord(uniqueId, counselingRecord, {
+                db: window.db, doc: window.doc, setDoc: window.setDoc,
+            });
+        } else {
+            await window.setDoc(window.doc(window.db, "counselingRecords", uniqueId), counselingRecord);
+        }
 
         showAlert('상담 일정이 등록되었습니다!');
         hideModal();
@@ -1559,18 +1565,30 @@ async function submitCounselingForm(event, requestId, isImmediate) {
         }
 
         // Firebase에 저장 (고유 ID 사용)
-        await window.setDoc(window.doc(window.db, "counselingRecords", uniqueId), counselingRecord);
+        if (window.MaumData && typeof window.MaumData.saveCounselingRecord === 'function') {
+            await window.MaumData.saveCounselingRecord(uniqueId, counselingRecord, {
+                db: window.db, doc: window.doc, setDoc: window.setDoc,
+            });
+        } else {
+            await window.setDoc(window.doc(window.db, "counselingRecords", uniqueId), counselingRecord);
+        }
 
         // 상담 요청 상태 업데이트
         if (request.id) {
-            const requestDoc = window.doc(window.db, "counselingRequests", request.id);
-            await window.updateDoc(requestDoc, {
+            const requestUpdate = {
                 status: isImmediate ? 'completed' : 'scheduled',
                 scheduledDate: data.date,
                 scheduledTime: data.time,
                 assignedTeacher: teacherInfo.name,
                 updatedAt: new Date().toISOString()
-            });
+            };
+            if (window.MaumData && typeof window.MaumData.updateCounselingRequest === 'function') {
+                await window.MaumData.updateCounselingRequest(request.id, requestUpdate, {
+                    db: window.db, doc: window.doc, updateDoc: window.updateDoc,
+                });
+            } else {
+                await window.updateDoc(window.doc(window.db, "counselingRequests", request.id), requestUpdate);
+            }
         }
 
         showAlert(isImmediate ? '상담이 완료되었습니다!' : '상담 일정이 등록되었습니다!');
@@ -3200,7 +3218,13 @@ async function submitScheduleForStudent(event, preselectedNumber, preselectedNam
             createdDate: getCurrentDate()
         };
 
-        await window.addDoc(window.collection(window.db, "counselingRecords"), counselingRecord);
+        if (window.MaumData && typeof window.MaumData.createCounselingRecord === 'function') {
+            await window.MaumData.createCounselingRecord(counselingRecord, {
+                db: window.db, collection: window.collection, addDoc: window.addDoc,
+            });
+        } else {
+            await window.addDoc(window.collection(window.db, "counselingRecords"), counselingRecord);
+        }
 
         showAlert('상담 일정이 등록되었습니다!');
         hideModal();

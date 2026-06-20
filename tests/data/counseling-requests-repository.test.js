@@ -1,7 +1,26 @@
 import { describe, expect, it, vi } from 'vitest';
-import { saveCounselingRequest } from '../../src/data/counseling-requests-repository.js';
+import {
+  saveCounselingRequest,
+  updateCounselingRequest,
+} from '../../src/data/counseling-requests-repository.js';
 
 describe('counseling requests repository', () => {
+  it('updates a request by explicit id', async () => {
+    const deps = {
+      db: { name: 'db' },
+      doc: vi.fn((...args) => ({ kind: 'doc', args })),
+      updateDoc: vi.fn(async () => undefined),
+    };
+
+    await expect(updateCounselingRequest('request-1', { status: 'scheduled' }, deps))
+      .resolves.toEqual({ id: 'request-1', status: 'scheduled' });
+    expect(deps.doc).toHaveBeenCalledWith(deps.db, 'counselingRequests', 'request-1');
+    expect(deps.updateDoc).toHaveBeenCalledWith(
+      { kind: 'doc', args: [deps.db, 'counselingRequests', 'request-1'] },
+      { status: 'scheduled' },
+    );
+  });
+
   it('saves requests by explicit id', async () => {
     const deps = {
       db: { name: 'db' },

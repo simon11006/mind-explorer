@@ -12,3 +12,9 @@ export async function saveCounselingRequest(id, payload, deps) {
   await fs.setDoc(fs.doc(fs.db, 'counselingRequests', id), payload);
   return { id, ...payload };
 }
+
+export async function updateCounselingRequest(id, payload, deps) {
+  const fs = requireFirestore(deps, ['db', 'doc', 'updateDoc']);
+  await fs.updateDoc(fs.doc(fs.db, 'counselingRequests', id), payload);
+  return { id, ...payload };
+}

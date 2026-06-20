@@ -139,8 +139,12 @@ import {
   createAIChatSession,
   updateAIChatSession,
 } from './ai-chat-sessions-repository.js';
-import { saveCounselingRequest } from './counseling-requests-repository.js';
-import { updateCounselingRecordStatus } from './counseling-records-repository.js';
+import { saveCounselingRequest, updateCounselingRequest } from './counseling-requests-repository.js';
+import {
+  updateCounselingRecordStatus,
+  saveCounselingRecord,
+  createCounselingRecord,
+} from './counseling-records-repository.js';
 import {
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
@@ -243,7 +247,10 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   createAIChatSession,
   updateAIChatSession,
   saveCounselingRequest,
+  updateCounselingRequest,
   updateCounselingRecordStatus,
+  saveCounselingRecord,
+  createCounselingRecord,
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,
