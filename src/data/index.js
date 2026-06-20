@@ -104,6 +104,13 @@ import {
 import { summarizeStudentRecords, STUDENT_RECORD_TESTS } from './student-records.js';
 import { fetchStudentRecordTests } from './student-records-repository.js';
 import {
+  createTestResult,
+  fetchTestResult,
+  getTestResultCollection,
+  queryTestResults,
+  updateTestResult,
+} from './test-results-repository.js';
+import {
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,
@@ -178,6 +185,11 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   summarizeStudentRecords,
   studentRecordTests: STUDENT_RECORD_TESTS,
   fetchStudentRecordTests,
+  createTestResult,
+  fetchTestResult,
+  getTestResultCollection,
+  queryTestResults,
+  updateTestResult,
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,

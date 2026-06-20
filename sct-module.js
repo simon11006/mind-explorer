@@ -1047,7 +1047,13 @@ async function showSctResults() {
             });
 
             // Firestore에 저장 (한 번만)
-            const docRef = await addDoc(collection(window.db, "sct_tests"), testData);
+            const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
+                ? await window.MaumData.createTestResult('sct', testData, {
+                    db: window.db,
+                    collection: window.collection || collection,
+                    addDoc: window.addDoc || addDoc
+                })
+                : await addDoc(collection(window.db, "sct_tests"), testData);
             const testId = docRef.id;
 
             // 전역 상태에 testId 저장

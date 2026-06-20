@@ -1,5 +1,12 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: test-result repository boundary started (2026-06-20):**
+  Added `src/data/test-results-repository.js` as the shared ESM boundary for supported test-result collections
+  (`sct`, `htp`, `pitr`, `kfd`, `personality`, `relationship`, and `worry`). The data bridge now exposes
+  create/update/fetch/query helpers through `window.MaumData`. `sct-module.js` and `htp-module.js` now prefer
+  `window.MaumData.createTestResult` for result creation while preserving their direct `addDoc` fallback paths.
+  Added focused repository tests for collection mapping, create, update/fetch, and query behavior.
+
 - **React SPA Phase 3 continued: teacher-today support repository boundary (2026-06-19):**
   Added `src/data/teacher-today-repository.js` for teacher-today support reads: pending counseling requests,
   unanswered worry posts, selected-day AI chat sessions, and selected-day scheduled counseling. `src/data/index.js`

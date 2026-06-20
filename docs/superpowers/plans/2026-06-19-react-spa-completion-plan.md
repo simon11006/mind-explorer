@@ -117,9 +117,9 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
   - Done: `src/data/student-records-repository.js` now owns the student profile summary test-result read set for SCT, HTP, PITR, KFD, personality, relationship, and worry posts.
 - [x] Create repository modules for teacher-today support data.
   - Done: `src/data/teacher-today-repository.js` now owns repository-backed reads for pending counseling requests, unanswered worry posts, AI chat sessions for a selected day/class, and scheduled counseling for a selected day/class.
-- [ ] Create repository modules for test results.
-  - SCT.
-  - HTP.
+- [~] Create repository modules for test results.
+  - SCT: started with repository-backed result creation.
+  - HTP: started with repository-backed result creation.
   - PITR.
   - KFD.
   - Worry.
@@ -133,6 +133,7 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
   - Done for selected emotion-record read paths in `student-dashboard.js`, `teacher/t-students-detail.js`, and `teacher/t-today.js`.
   - Done for the student profile record summary path in `student-dashboard.js`, including worry post counts in the same summary boundary.
   - Done for selected teacher-today support reads in `teacher/t-today.js`: pending counseling requests, unanswered worry posts, AI chat sessions, and scheduled counseling now prefer `window.MaumData` repositories while preserving classic fallbacks.
+  - Started for test-result writes: `sct-module.js` and `htp-module.js` now prefer `window.MaumData.createTestResult` while preserving direct `addDoc` fallbacks.
   - Remaining classic-file scan after this pass: 777 direct Firestore-related call sites across classic modules and temporary adapters.
 - [ ] Keep temporary adapters where classic modules still need global Firebase APIs.
 - [ ] Add fixture-backed tests for read/write payload builders before replacing live paths.

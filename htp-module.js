@@ -4926,11 +4926,10 @@ async function saveHtpResult(testData, analysisResult) {
           }
       }
 
-      const htpTestsRef = collection(window.db, "htp_tests");
       const currentDate = getCurrentDate();
       const currentDateTime = new Date().toISOString();
 
-      const docRef = await addDoc(htpTestsRef, {
+      const resultPayload = {
           studentId: AppState.currentUser.id,
           studentInfo: {
               school: AppState.currentUser.school,
@@ -4951,7 +4950,16 @@ async function saveHtpResult(testData, analysisResult) {
           answers: testData.answers,
           questionsAndAnswers: testData.answers,
           analysis: analysisResult
-      });
+      };
+
+      const htpTestsRef = collection(window.db, "htp_tests");
+      const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
+          ? await window.MaumData.createTestResult('htp', resultPayload, {
+              db: window.db,
+              collection: window.collection || collection,
+              addDoc: window.addDoc || addDoc
+          })
+          : await addDoc(htpTestsRef, resultPayload);
 
       AppState.currentTestId = docRef.id;
       return docRef.id;
