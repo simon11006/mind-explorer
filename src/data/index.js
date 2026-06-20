@@ -59,6 +59,10 @@ import {
   callGeminiGenerateContent,
   extractGeminiText,
 } from '../services/gemini-service.js';
+import {
+  findMealSchoolInfo as findMealSchoolInfoService,
+  getMealDataByDate as getMealDataByDateService,
+} from '../services/meal-service.js';
 import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import { mountTeacherStudentsView } from '../ui/teacher-students/mount.js';
 import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
@@ -238,6 +242,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   buildGeminiRequestBody,
   callGeminiGenerateContent,
   extractGeminiText,
+  findMealSchoolInfoService,
+  getMealDataByDateService,
 });
 
 // 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).

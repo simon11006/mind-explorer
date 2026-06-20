@@ -5015,6 +5015,14 @@ window.selectMealSchool = async function(index) {
 
 // 학교 정보 검색 (NEIS API)
 async function findMealSchoolInfo(schoolName) {
+    if (window.MaumData && typeof window.MaumData.findMealSchoolInfoService === 'function') {
+        return await window.MaumData.findMealSchoolInfoService({
+            apiKey: NEIS_API_KEY,
+            schoolName,
+            fetchImpl: fetch
+        });
+    }
+
     const url = `https://open.neis.go.kr/hub/schoolInfo?KEY=${NEIS_API_KEY}&Type=json&pIndex=1&pSize=20&SCHUL_NM=${encodeURIComponent(schoolName)}`;
     const response = await fetch(url);
     const data = await response.json();
@@ -5025,6 +5033,15 @@ async function findMealSchoolInfo(schoolName) {
 
 // 날짜별 급식 정보 조회
 async function getMealDataByDate(schoolInfo, date) {
+    if (window.MaumData && typeof window.MaumData.getMealDataByDateService === 'function') {
+        return await window.MaumData.getMealDataByDateService({
+            apiKey: NEIS_API_KEY,
+            schoolInfo,
+            date,
+            fetchImpl: fetch
+        });
+    }
+
     const dateStr = date.getFullYear() +
         String(date.getMonth() + 1).padStart(2, '0') +
         String(date.getDate()).padStart(2, '0');
