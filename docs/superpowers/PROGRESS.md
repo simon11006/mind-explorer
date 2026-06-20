@@ -1,5 +1,18 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 10: dangerouslySetInnerHTML 제거 — TeacherTestsView (2026-06-20):**
+  `TeacherTestsView`의 두 `dangerouslySetInnerHTML` 모두 React 컴포넌트로 교체.
+  (1) risk list: `RiskList` 컴포넌트가 `priorityStudents[]` 배열을 받아 렌더링. `t-overview.js`는
+  `stats.priorityStudents`를 HTML 문자열 대신 직접 전달. (2) tbody: `StudentStatusRow` / `StudentStatusTable`
+  컴포넌트가 `sortedStudents[]`와 `stats.studentTestStatus`를 받아 렌더링. 각 행의 버튼 onClick은
+  `window.showSCTDetailFromOverview` / `window.generateIndividualReport` 등 기존 window.* 호출 패턴 유지.
+  `t-overview.js`는 `generateAIStudentStatusRows` HTML 생성 함수 호출 제거.
+  양쪽 모두 `dangerouslySetInnerHTML` fallback prop 보존(이전 버전 호환).
+  추가: `RISK_LEVEL_COLOR` 맵과 `RiskBadge` 컴포넌트로 위험도 색상 일관성 유지.
+  검증: `check-syntax.mjs` OK, `vitest run` 385/385 통과. 커밋: `9c8d57f`, `c57445c`.
+  **남은 dangerouslySetInnerHTML**: `TeacherCounselingView.jsx` 1개 (counseling-content — 전체 탭 로직
+  마이그레이션 필요, 대규모 Phase 10 후속 작업), `TeacherTestsView.jsx` 2개 (fallback only).
+
 - **React SPA Phase 13b: window.MaumData.testCollections 브릿지 제거 (2026-06-20):**
   `StudentDashboardShell.jsx`에서 `useModuleCollections` 폴링 훅을 제거하고
   `testCollections`를 `src/data/collections.js`에서 직접 ESM import로 교체.
