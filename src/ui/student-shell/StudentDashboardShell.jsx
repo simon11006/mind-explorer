@@ -1,12 +1,57 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useWindowAppState } from '../../app/AppStateContext.jsx';
 
-export function StudentDashboardShell() {
+function useKoreanDate() {
+  const [dateStr, setDateStr] = useState('');
+
+  useEffect(() => {
+    function format() {
+      if (typeof window !== 'undefined' && window.I18n?.formatDate) {
+        return window.I18n.formatDate(new Date());
+      }
+      const today = new Date();
+      const days = ['일', '월', '화', '수', '목', '금', '토'];
+      return `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일 ${days[today.getDay()]}요일`;
+    }
+
+    setDateStr(format());
+
+    const id = window.setInterval(() => setDateStr(format()), 60_000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return dateStr;
+}
+
+export function StudentDashboardShell({ windowRef = typeof window !== 'undefined' ? window : null }) {
+  const { currentUser } = useWindowAppState(windowRef);
+  const dateStr = useKoreanDate();
+
+  const name = currentUser?.name || '학생';
+  const grade = currentUser?.grade;
+  const cls = currentUser?.class;
+  const number = currentUser?.number;
+
+  let greeting = `안녕하세요, ${name}님!`;
+  let studentInfo = grade ? `${grade}학년 ${cls}반 ${number}번` : '';
+
+  if (typeof window !== 'undefined' && typeof window.t === 'function') {
+    try {
+      greeting = window.t('dashboard.greeting', { name });
+      if (grade) {
+        studentInfo = window.t('dashboard.studentInfo', { grade, class: cls, number });
+      }
+    } catch (_) {
+      // fall through to defaults
+    }
+  }
+
   return (
     <>
       <header className="app-shell__student-header">
-        <h1 id="dashboard-greeting">안녕하세요, <span id="student-name">학생</span>!</h1>
-        <p id="student-info">3학년 1반 1번</p>
-        <p id="current-date">2025년 5월 9일 금요일</p>
+        <h1 id="dashboard-greeting">{greeting}</h1>
+        <p id="student-info">{studentInfo}</p>
+        <p id="current-date">{dateStr}</p>
       </header>
       <div className="main-content">
         <div className="modules-grid" />
@@ -21,4 +66,10 @@ export function StudentDashboardShell() {
       </div>
     </>
   );
+}
+
+export function mountStudentDashboardShellLegacyCompat(el) {
+  if (!el) return false;
+  const nameEl = el.querySelector('#student-name') || el.querySelector('[id="student-name"]');
+  return nameEl ? nameEl.hasAttribute('data-react-rendered') : false;
 }
