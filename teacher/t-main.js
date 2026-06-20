@@ -93,6 +93,36 @@ async function deleteTestResultsByConditionsPreferRepo(type, conditions) {
     return { deletedCount: snap.docs.length };
 }
 
+// 단일 문서 삭제 helpers (admin 고아데이터 삭제 등)
+function singleDeleteDeps() {
+    return { db: window.db, doc: window.doc, deleteDoc: window.deleteDoc };
+}
+async function deleteEmotionByIdPreferRepo(id) {
+    if (window.MaumData?.deleteEmotionById) {
+        return window.MaumData.deleteEmotionById(id, singleDeleteDeps());
+    }
+    await deleteDoc(doc(window.db, 'emotions', id));
+    return { id };
+}
+async function deleteTestResultByIdPreferRepo(type, id) {
+    if (window.MaumData?.deleteTestResult) {
+        return window.MaumData.deleteTestResult(type, id, singleDeleteDeps());
+    }
+    const collectionMap = {
+        sct: 'sct_tests', htp: 'htp_tests',
+        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
+    };
+    await deleteDoc(doc(window.db, collectionMap[type] || type, id));
+    return { id };
+}
+async function deleteWorryPostByIdPreferRepo(id) {
+    if (window.MaumData?.deleteWorryPost) {
+        return window.MaumData.deleteWorryPost(id, singleDeleteDeps());
+    }
+    await deleteDoc(doc(window.db, 'worryPosts', id));
+    return { id };
+}
+
 // 공지(system/notice, noticeHistory) Firestore 쓰기 경계.
 // window.MaumData(src/data/notices-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백한다.
 function noticesRepoDeps() {
@@ -7194,8 +7224,7 @@ async function executeOrphanedDataDeletion() {
             console.log(`📝 감정 기록 ${orphanedData.emotions.length}건 삭제 시작`);
             for (const emotion of orphanedData.emotions) {
                 try {
-                    const docRef = doc(window.db, "emotions", emotion.id);
-                    await deleteDoc(docRef);
+                    await deleteEmotionByIdPreferRepo(emotion.id);
                     deletedCounts.emotions++;
                     console.log(`✅ 감정 기록 삭제: ${emotion.school} ${emotion.grade}학년 ${emotion.class}반 ${emotion.studentNumber}번`);
                 } catch (error) {
@@ -7209,8 +7238,7 @@ async function executeOrphanedDataDeletion() {
             console.log(`📊 SCT 검사 ${orphanedData.sctTests.length}건 삭제 시작`);
             for (const sct of orphanedData.sctTests) {
                 try {
-                    const docRef = doc(window.db, "sct_tests", sct.id);
-                    await deleteDoc(docRef);
+                    await deleteTestResultByIdPreferRepo('sct', sct.id);
                     deletedCounts.sctTests++;
                     console.log(`✅ SCT 검사 삭제: ${sct.school} ${sct.grade}학년 ${sct.class}반 ${sct.studentNumber}번`);
                 } catch (error) {
@@ -7224,8 +7252,7 @@ async function executeOrphanedDataDeletion() {
             console.log(`🎨 HTP 검사 ${orphanedData.htpTests.length}건 삭제 시작`);
             for (const htp of orphanedData.htpTests) {
                 try {
-                    const docRef = doc(window.db, "htp_tests", htp.id);
-                    await deleteDoc(docRef);
+                    await deleteTestResultByIdPreferRepo('htp', htp.id);
                     deletedCounts.htpTests++;
                     console.log(`✅ HTP 검사 삭제: ${htp.school} ${htp.grade}학년 ${htp.class}반 ${htp.studentNumber}번`);
                 } catch (error) {
@@ -7239,8 +7266,7 @@ async function executeOrphanedDataDeletion() {
             console.log(`💭 고민 게시판 글 ${orphanedData.worryPosts.length}건 삭제 시작`);
             for (const worry of orphanedData.worryPosts) {
                 try {
-                    const docRef = doc(window.db, "worryPosts", worry.id);
-                    await deleteDoc(docRef);
+                    await deleteWorryPostByIdPreferRepo(worry.id);
                     deletedCounts.worryPosts++;
                     console.log(`✅ 고민 게시판 글 삭제: ${worry.title}`);
                 } catch (error) {
