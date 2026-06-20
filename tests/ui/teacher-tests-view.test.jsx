@@ -87,4 +87,35 @@ describe('TeacherTestsView', () => {
     expect(hasText(tree, '20')).toBe(true);
     expect(hasText(tree, '15/20')).toBe(true);
   });
+
+  it('renders student rows from sortedStudents', () => {
+    const sortedStudents = [
+      { id: 's1', number: 1, name: '첫번째학생' },
+      { id: 's2', number: 2, name: '두번째학생' },
+    ];
+    const studentTestStatus = {
+      1: { sct: true, htp: false, sctReportGenerated: true, htpReportGenerated: false, comprehensiveReportGenerated: false, personalityCompleted: false, sctRiskLevel: 'good', sctTest: { id: 'sct1' } },
+      2: { sct: false, htp: false, sctReportGenerated: false, htpReportGenerated: false, comprehensiveReportGenerated: false, personalityCompleted: false },
+    };
+    const tree = TeacherTestsView({ sortedStudents, stats: { studentTestStatus }, priorityStudents: [] });
+    expect(hasText(tree, '첫번째학생')).toBe(true);
+    expect(hasText(tree, '두번째학생')).toBe(true);
+    expect(hasText(tree, '결과보기')).toBe(true);
+    expect(hasText(tree, '미완료')).toBe(true);
+  });
+
+  it('shows risk badge for completed SCT report', () => {
+    const sortedStudents = [{ id: 's1', number: 1, name: '학생' }];
+    const studentTestStatus = {
+      1: { sct: true, htp: false, sctReportGenerated: true, htpReportGenerated: false, comprehensiveReportGenerated: false, personalityCompleted: false, sctRiskLevel: 'attention', sctTest: { id: 't1' } },
+    };
+    const tree = TeacherTestsView({ sortedStudents, stats: { studentTestStatus }, priorityStudents: [] });
+    expect(hasText(tree, '관심 필요')).toBe(true);
+  });
+
+  it('falls back to dangerouslySetInnerHTML tbody when sortedStudents is null', () => {
+    const tree = TeacherTestsView({ sortedStudents: null, tableRowsHtml: '<tr><td>fallback</td></tr>', priorityStudents: [], stats: {} });
+    const nodes = flatten(tree).filter((n) => n.props?.dangerouslySetInnerHTML);
+    expect(nodes.length).toBeGreaterThan(0);
+  });
 });
