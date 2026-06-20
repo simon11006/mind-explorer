@@ -23,7 +23,6 @@ const allowedClassicAppScripts = new Set([
   'teacher/t-resource-share.js',
   'relationship-report.js',
   'teacher/t-relationship.js',
-  'teacher/t-growth-trend.js',
 ]);
 
 function expect(condition, message) {

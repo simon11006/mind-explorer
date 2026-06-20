@@ -1055,6 +1055,7 @@ function gtSetRiskDistMode(mode) {
     const months = window.GrowthTrendModule._riskDistMonths;
     if (months) gtDrawRiskDistChart(months);
 }
+window.gtSetRiskDistMode = gtSetRiskDistMode;
 
 function gtCalcMonthlyRiskDistribution(months) {
     const state = window.GrowthTrendModule.state;
