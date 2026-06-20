@@ -4522,24 +4522,36 @@ async function deleteExistingRelationshipData() {
         });
         
         // relationshipResults 컬렉션에서 기존 데이터 삭제
-        const testQuery = window.query(
-            window.collection(window.db, 'relationshipResults'),
-            window.where('studentId', '==', studentId),
-            window.where('month', '==', currentMonth)
-        );
-        
-        const snapshot = await window.getDocs(testQuery);
-        
-        if (!snapshot.empty) {
+        const conditions = [
+            ['studentId', '==', studentId],
+            ['month', '==', currentMonth],
+        ];
+        let deletedCount;
+        if (window.MaumData && typeof window.MaumData.deleteTestResultsByConditions === 'function') {
+            const res = await window.MaumData.deleteTestResultsByConditions('relationship', conditions, {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, getDocs: window.getDocs, deleteDoc: window.deleteDoc,
+            });
+            deletedCount = res.deletedCount;
+        } else {
+            const testQuery = window.query(
+                window.collection(window.db, 'relationshipResults'),
+                window.where('studentId', '==', studentId),
+                window.where('month', '==', currentMonth)
+            );
+            const snapshot = await window.getDocs(testQuery);
             const deletePromises = [];
             snapshot.forEach(doc => {
                 deletePromises.push(window.deleteDoc(doc.ref));
                 console.log('🗑️ 삭제할 문서 ID:', doc.id);
             });
-            
             await Promise.all(deletePromises);
+            deletedCount = deletePromises.length;
+        }
+
+        if (deletedCount > 0) {
             console.log('✅ 기존 교우관계지도 데이터 삭제 완료');
-            
+
             // 교사 화면 캐시 무효화
             if (window.TeacherRelationship) {
                 window.TeacherRelationship.sociogramData = null;

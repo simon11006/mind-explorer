@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   createTestResult,
+  deleteTestResultsByConditions,
   fetchTestResult,
   getTestResultCollection,
   queryTestResults,
@@ -75,5 +76,30 @@ describe('test results repository', () => {
     ]);
     expect(deps.where).toHaveBeenCalledWith('school', '==', 'alpha');
     expect(deps.collection).toHaveBeenCalledWith(deps.db, 'personalityResults');
+  });
+
+  it('deletes test results matching conditions via their refs', async () => {
+    const refA = { path: 'a' };
+    const refB = { path: 'b' };
+    const deps = {
+      ...fakeDeps(),
+      getDocs: vi.fn(async () => ({
+        docs: [
+          { id: 'a', ref: refA, data: () => ({}) },
+          { id: 'b', ref: refB, data: () => ({}) },
+        ],
+      })),
+      deleteDoc: vi.fn(async () => undefined),
+    };
+
+    const result = await deleteTestResultsByConditions('relationship', [
+      ['studentId', '==', 's1'],
+      ['month', '==', '2026-06'],
+    ], deps);
+
+    expect(result).toEqual({ deletedCount: 2 });
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, 'relationshipResults');
+    expect(deps.deleteDoc).toHaveBeenCalledWith(refA);
+    expect(deps.deleteDoc).toHaveBeenCalledWith(refB);
   });
 });

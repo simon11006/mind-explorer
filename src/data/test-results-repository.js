@@ -70,3 +70,15 @@ export async function queryTestResults(type, conditions = [], deps) {
   const snap = await fs.getDocs(q);
   return docsFromSnapshot(snap);
 }
+
+// 조건으로 매칭되는 문서를 조회해 모두 삭제하는 cascade 프리미티브.
+// query→doc.ref 삭제를 경계 안에 캡슐화한다.
+export async function deleteTestResultsByConditions(type, conditions = [], deps) {
+  const fs = requireFirestore(deps, ['db', 'collection', 'query', 'where', 'getDocs', 'deleteDoc']);
+  const ref = fs.collection(fs.db, collectionNameForType(type));
+  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const snap = await fs.getDocs(q);
+  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+  await Promise.all(docs.map((docSnap) => fs.deleteDoc(docSnap.ref)));
+  return { deletedCount: docs.length };
+}

@@ -122,6 +122,7 @@ import {
   getTestResultCollection,
   queryTestResults,
   updateTestResult,
+  deleteTestResultsByConditions,
 } from './test-results-repository.js';
 import {
   REPORT_CACHE_COLLECTIONS,
@@ -247,6 +248,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   getTestResultCollection,
   queryTestResults,
   updateTestResult,
+  deleteTestResultsByConditions,
   reportCacheCollections: REPORT_CACHE_COLLECTIONS,
   saveReportCacheDoc,
   fetchReportCacheDoc,

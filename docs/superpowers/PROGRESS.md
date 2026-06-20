@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: relationship cascade delete + test-result cascade primitive (2026-06-20):**
+  Added reusable `deleteTestResultsByConditions(type, conditions, deps)` to the test-results repository
+  (query→`doc.ref` delete cascade, exposed via `window.MaumData`). `relationship-module.js` now routes its
+  existing-relationship-data cascade delete (`relationshipResults` by studentId+month) through it, with the
+  direct query/delete fallback preserved. With this, ALL write paths in personality-module.js and
+  relationship-module.js prefer the repository (remaining direct calls are fallbacks only). Added a focused
+  cascade test (total 326).
+
 - **React SPA Phase 3 continued: personality teacher-reports repository (2026-06-20):**
   Added `src/data/personality-teacher-reports-repository.js` for the `personalityTeacherReports` cache
   collection: create, fetch-by-resultId, and a delete-by-resultId cascade that encapsulates the
