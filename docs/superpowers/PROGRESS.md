@@ -1,5 +1,18 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: t-overview.js remaining READ migration (2026-06-20):**
+  Re-audited the plan's "8 remaining" `t-overview.js` reads (same staleness-check discipline as the
+  earlier `t-today.js` audit) and found most already routed through generic `*PreferRepo` helpers from an
+  earlier session. Migrated what was left: the teacher-reports full-collection scan inside the
+  personality-status check (now `queryReportCacheDocsPreferRepo('personalityTeacherReports', [])`), and
+  `getAllSCTTests`/`getAllHTPTests`'s two-phase string-then-numeric `orderBy('date','desc')` queries via a
+  new `queryTestResultsOrderedPreferRepo(type, conditions, orderByField)` helper that forwards to
+  `window.MaumData.queryTestResults`'s now-`orderByField`-capable signature (added in the
+  relationship-module.js slice). Also migrated `getPersonalityResults()` — previously left unmigrated
+  because `queryTestResults` had no `orderBy` support at the time; now that it does, routed through the
+  same helper. Verification: `node tools/check-syntax.mjs` OK, `npx vitest run` (347 passed). Commit:
+  `d1709db`.
+
 - **React SPA Phase 3 continued: worry-module.js READ migration (2026-06-20):**
   Migrated all `worryPosts`/`students` Firestore reads in `worry-module.js` to prefer `window.MaumData`,
   falling back to direct Firestore: the admin school/grade/class selector population (two `students`
