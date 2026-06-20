@@ -83,6 +83,10 @@ export function StudentDashboardShell({ windowRef = typeof window !== 'undefined
       <div className="main-content">
         <div className="modules-grid" data-react-rendered="true">
           {testCollections.map((c) => <ModuleCard key={c.id} collection={c} />)}
+          <ModuleCard key="emotion-learning" collection={{
+            id: 'emotion-learning',
+            ui: { icon: '📚', i18nKey: 'emotionLearning', screenId: 'emotion-learning', title: '감정 학습하기', description: '감정 단어를 배워봐요' },
+          }} />
         </div>
       </div>
       <div className="dashboard-footer">

@@ -422,7 +422,7 @@ console.log('[MaumData] module cards', cardsMounted ? 'registry-rendered' : 'sta
 // 로그인 시 updateStudentDashboard가 .module-card를 순회하며 openModule로 바인딩한다.
 try {
   const grid = document.querySelector('#student-dashboard .modules-grid');
-  if (grid && !grid.querySelector('[data-module="emotion-learning"]')) {
+  if (grid && grid.getAttribute('data-react-rendered') !== 'true' && !grid.querySelector('[data-module="emotion-learning"]')) {
     const card = document.createElement('div');
     card.className = 'module-card';
     card.dataset.module = 'emotion-learning';
