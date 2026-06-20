@@ -3,9 +3,7 @@ import fs from 'node:fs';
 const html = fs.readFileSync('index.html', 'utf8');
 const failures = [];
 
-const allowedClassicAppScripts = new Set([
-  'app.js',
-]);
+const allowedClassicAppScripts = new Set();
 
 function expect(condition, message) {
   if (!condition) {

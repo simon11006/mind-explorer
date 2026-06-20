@@ -3357,6 +3357,8 @@ window.registerTeacher = registerTeacher;
 window.initializeTeacherDashboard = initializeTeacherDashboard;
 window.showTeacherRegister = showTeacherRegister;
 window.handleModalTeacherRegistration = handleModalTeacherRegistration;
+window.downloadStudentManual = downloadStudentManual;
+window.downloadTeacherManual = downloadTeacherManual;
 // checkTodayEmotion 함수 제거됨 - emotion-module.js가 대체
 
 // 모달 관련 전역 함수 등록
