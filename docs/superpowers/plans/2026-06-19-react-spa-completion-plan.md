@@ -195,6 +195,7 @@ Goal: move student modules behind React screens and extract side effects into se
   - Started: student emotion record saves now prefer `window.MaumData.saveEmotionRecord`.
   - Started: NEIS meal search/date lookups now prefer `window.MaumData` service helpers via `src/services/meal-service.js`.
 - [ ] Convert emotion selection/intensity/reason/recommendation/counseling behavior from DOM-owned to React-owned state.
+  - Started: emotion record payload and recommendation emotion-info construction now prefer ESM state helpers.
 - [ ] Convert SCT module behavior to React-owned state and repository/service calls.
 - [ ] Convert HTP module behavior to React-owned state and repository/service calls.
 - [ ] Convert PITR/KFD behavior to React-owned state and repository/service calls.

@@ -44,6 +44,11 @@
   The emotion module's meal school lookup and date lookup now prefer `window.MaumData` service helpers while
   preserving direct `fetch` fallbacks. Added focused service tests.
 
+- **React SPA Phase 5 continued: emotion record state helper boundary (2026-06-20):**
+  Added `src/ui/emotion-flow/emotion-record-state.js` for emotion record payload and recommendation emotion-info
+  construction. `emotion-module.js` now prefers these ESM helpers during emotion submission while preserving the
+  classic inline fallback. Added focused state-helper tests.
+
 - **React SPA Phase 3 continued: teacher-today support repository boundary (2026-06-19):**
   Added `src/data/teacher-today-repository.js` for teacher-today support reads: pending counseling requests,
   unanswered worry posts, selected-day AI chat sessions, and selected-day scheduled counseling. `src/data/index.js`

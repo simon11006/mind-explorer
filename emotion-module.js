@@ -3079,19 +3079,28 @@ async function submitEmotion() {
 
         // 감정 기록 저장 - 안전성 검사 추가
         try {
-            const emotionPayload = {
-                school: currentUser.school,
-                grade: currentUser.grade,
-                class: currentUser.class,
-                studentNumber: currentUser.number,
-                studentName: currentUser.name,
-                date: today,
-                dateTime: currentDateTime,
-                emotion: EmotionState.selectedEmotion.name,
-                intensity: EmotionState.selectedIntensity,
-                reason: reason,
-                category: EmotionState.selectedEmotion.category
-            };
+            const emotionPayload = window.MaumData && typeof window.MaumData.buildEmotionRecordPayload === 'function'
+                ? window.MaumData.buildEmotionRecordPayload({
+                    user: currentUser,
+                    selectedEmotion: EmotionState.selectedEmotion,
+                    intensity: EmotionState.selectedIntensity,
+                    reason,
+                    date: today,
+                    dateTime: currentDateTime
+                })
+                : {
+                    school: currentUser.school,
+                    grade: currentUser.grade,
+                    class: currentUser.class,
+                    studentNumber: currentUser.number,
+                    studentName: currentUser.name,
+                    date: today,
+                    dateTime: currentDateTime,
+                    emotion: EmotionState.selectedEmotion.name,
+                    intensity: EmotionState.selectedIntensity,
+                    reason: reason,
+                    category: EmotionState.selectedEmotion.category
+                };
             if (window.MaumData && typeof window.MaumData.saveEmotionRecord === 'function') {
                 await window.MaumData.saveEmotionRecord({
                     id: emotionKey,
@@ -3125,15 +3134,23 @@ async function submitEmotion() {
         );
 
         // 감정 정보 객체 생성 (추천 화면에서 사용할 수 있도록 전역 저장)
-        const emotionInfo = {
-            emotion: EmotionState.selectedEmotion.name,
-            icon: EmotionState.selectedEmotion.icon,
-            intensity: EmotionState.selectedIntensity,
-            reason: reason,
-            date: today,
-            timestamp: currentDateTime,
-            category: EmotionState.selectedEmotion.category
-        };
+        const emotionInfo = window.MaumData && typeof window.MaumData.buildEmotionInfo === 'function'
+            ? window.MaumData.buildEmotionInfo({
+                selectedEmotion: EmotionState.selectedEmotion,
+                intensity: EmotionState.selectedIntensity,
+                reason,
+                date: today,
+                timestamp: currentDateTime
+            })
+            : {
+                emotion: EmotionState.selectedEmotion.name,
+                icon: EmotionState.selectedEmotion.icon,
+                intensity: EmotionState.selectedIntensity,
+                reason: reason,
+                date: today,
+                timestamp: currentDateTime,
+                category: EmotionState.selectedEmotion.category
+            };
 
         // 전역 변수에 저장 (추천 화면에서 사용)
         EmotionState.lastEmotionInfo = emotionInfo;

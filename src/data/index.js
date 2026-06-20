@@ -47,6 +47,10 @@ import {
 import { bindIntensityControls } from '../ui/emotion-flow/intensity-dom.js';
 import { getReasonCounterState } from '../ui/emotion-flow/reason-state.js';
 import {
+  buildEmotionInfo,
+  buildEmotionRecordPayload,
+} from '../ui/emotion-flow/emotion-record-state.js';
+import {
   applyReasonCounterState,
   bindReasonControls,
   ensureReasonCounter,
@@ -231,6 +235,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   normalizeIntensity,
   bindIntensityControls,
   getReasonCounterState,
+  buildEmotionInfo,
+  buildEmotionRecordPayload,
   ensureReasonCounter,
   applyReasonCounterState,
   bindReasonControls,
