@@ -821,11 +821,19 @@ function formatCounselingDate(dateString) {
 // 상담 상태 업데이트 함수
 async function updateCounselingStatus(counselingId, newStatus) {
     try {
-        const counselingRef = doc(window.db, "counselingRecords", counselingId);
-        await updateDoc(counselingRef, {
-            status: newStatus,
-            updatedAt: new Date().toISOString()
-        });
+        if (window.MaumData && typeof window.MaumData.updateCounselingRecordStatus === 'function') {
+            await window.MaumData.updateCounselingRecordStatus(counselingId, newStatus, {
+                db: window.db,
+                doc: window.doc || doc,
+                updateDoc: window.updateDoc || updateDoc
+            });
+        } else {
+            const counselingRef = doc(window.db, "counselingRecords", counselingId);
+            await updateDoc(counselingRef, {
+                status: newStatus,
+                updatedAt: new Date().toISOString()
+            });
+        }
         console.log(`상담 ${counselingId} 상태가 ${newStatus}로 업데이트됨`);
     } catch (error) {
         console.error("상담 상태 업데이트 오류:", error);
