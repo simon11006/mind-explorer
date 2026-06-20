@@ -1,13 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { testCollections } from '../../src/data/collections.js';
 import { renderModuleCardsHTML } from '../../src/ui/module-cards.js';
-
-/*
- * 레지스트리 생성 카드 ↔ index.html 정적 카드 "동등성" 테스트.
- * 주석/공백 차이를 제거(정규화)하면 두 마크업이 완전히 같아야 한다.
- * → 런타임에 정적 카드를 생성 카드로 교체해도 DOM 구조가 1:1 동일함을 보장.
- */
+import { StudentDashboardShell } from '../../src/ui/student-shell/StudentDashboardShell.jsx';
 
 function normalize(html) {
   return html
@@ -17,13 +13,19 @@ function normalize(html) {
     .trim();
 }
 
-describe('레지스트리 생성 카드 ↔ 정적 마크업 동등성', () => {
-  it('renderModuleCardsHTML 출력이 index.html의 modules-grid 내용과 동등하다', () => {
-    const html = readFileSync('index.html', 'utf8');
-    const m = html.match(/<div class="modules-grid">([\s\S]*?)\n {16}<\/div>/);
-    expect(m, 'modules-grid 추출').toBeTruthy();
-    const staticCards = normalize(m[1]);
+describe('학생 대시보드 React shell ↔ 레지스트리 카드 계약', () => {
+  it('React shell이 modules-grid 마운트 지점을 제공한다', () => {
+    const shell = renderToStaticMarkup(React.createElement(StudentDashboardShell));
+
+    expect(shell).toContain('class="modules-grid"');
+    expect(shell).toContain('id="student-dashboard-logout-btn"');
+  });
+
+  it('renderModuleCardsHTML 출력이 모든 검사 레지스트리 카드를 포함한다', () => {
     const generated = normalize(renderModuleCardsHTML(testCollections));
-    expect(generated).toBe(staticCards);
+
+    for (const item of testCollections) {
+      expect(generated).toContain(`data-module="${item.id}"`);
+    }
   });
 });

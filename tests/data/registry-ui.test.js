@@ -1,21 +1,22 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { testCollections } from '../../src/data/collections.js';
+import { renderModuleCardsHTML } from '../../src/ui/module-cards.js';
 
 /*
- * 레지스트리 ↔ index.html 일관성 테스트.
- * 마크업(학생 대시보드 카드, 모듈 화면)을 바꾸지 않고, 레지스트리가 실제 마크업과
- * 일치함을 강제한다. 카드/화면을 바꾸면 이 테스트가 알려주고, 새 검사를 추가할 땐
- * 레지스트리 항목 + 카드 + 화면이 함께 추가됐는지 검증하게 된다.
+ * 레지스트리 ↔ 학생 대시보드 카드 일관성 테스트.
+ * 학생 대시보드는 React shell + registry 렌더러가 소유한다. 새 검사를 추가할 땐
+ * 레지스트리 항목 + 생성 카드 + 화면이 함께 추가됐는지 검증한다.
  */
 
 const html = readFileSync('index.html', 'utf8');
 
-// modules-grid 안의 카드들 파싱: data-module, 아이콘, i18n 키
+// registry 렌더러가 만든 카드들 파싱: data-module, 아이콘, i18n 키
 function parseCards() {
   const cards = [];
+  const cardsHtml = renderModuleCardsHTML(testCollections);
   const re = /<div class="module-card" data-module="([a-z]+)">\s*<div class="module-icon">([^<]+)<\/div>\s*<h2 data-i18n="([^"]+)">/g;
-  for (const m of html.matchAll(re)) {
+  for (const m of cardsHtml.matchAll(re)) {
     cards.push({ module: m[1], icon: m[2], i18nTitle: m[3] });
   }
   return cards;

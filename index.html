@@ -96,65 +96,7 @@
         <div id="login-screen" class="screen" data-react-owned="login-screen"></div>
 
         <!-- 학생 메인 대시보드 -->
-        <div id="student-dashboard" class="screen hidden">
-            <header class="app-shell__student-header">
-                <h1 id="dashboard-greeting">안녕하세요, <span id="student-name">학생</span>님!</h1>
-                <p id="student-info">3학년 1반 1번</p>
-                <p id="current-date">2025년 5월 9일 금요일</p>
-            </header>
-            <div class="main-content">
-                <div class="modules-grid">
-                    <!-- 첫 번째 줄: 감정나침반, 생각 탐험수첩, 마음 그림여행 -->
-                    <div class="module-card" data-module="emotion">
-                        <div class="module-icon">🧭</div>
-                        <h2 data-i18n="modules.emotion.title">감정 나침반</h2>
-                        <p data-i18n="modules.emotion.description">오늘의 기분을 기록해봐요</p>
-                    </div>
-                    <div class="module-card" data-module="sct">
-                        <div class="module-icon">📝</div>
-                        <h2 data-i18n="modules.sct.title">생각 탐험수첩</h2>
-                        <p data-i18n="modules.sct.description">문장완성검사로 내 마음 탐험하기</p>
-                    </div>
-                    <div class="module-card" data-module="htp">
-                        <div class="module-icon">🎨</div>
-                        <h2 data-i18n="modules.htp.title">마음 그림여행</h2>
-                        <p data-i18n="modules.htp.description">그림으로 내 마음 표현하기</p>
-                    </div>
-                    <div class="module-card" data-module="pitr">
-                        <div class="module-icon">🌧️</div>
-                        <h2 data-i18n="modules.pitr.title">빗속의 나</h2>
-                        <p data-i18n="modules.pitr.description">비 오는 날의 나를 그려봐요</p>
-                    </div>
-                    <div class="module-card" data-module="kfd">
-                        <div class="module-icon">🏡</div>
-                        <h2 data-i18n="modules.kfd.title">우리 가족</h2>
-                        <p data-i18n="modules.kfd.description">가족이 함께 있는 모습을 그려봐요</p>
-                    </div>
-                    <!-- 두 번째 줄: 고민망원경, 성격돋보기, 교우관계지도 -->
-                    <div class="module-card" data-module="worry">
-                        <div class="module-icon">👀</div>
-                        <h2 data-i18n="modules.worry.title">고민 망원경</h2>
-                        <p data-i18n="modules.worry.description">고민을 나누고 해결해요</p>
-                    </div>
-                    <div class="module-card" data-module="personality">
-                        <div class="module-icon">🔍</div>
-                        <h2 data-i18n="modules.personality.title">성격돋보기</h2>
-                        <p data-i18n="modules.personality.description">나의 성격을 탐험해봐요</p>
-                    </div>
-                    <div class="module-card" data-module="relationship">
-                        <div class="module-icon">🤝</div>
-                        <h2 data-i18n="modules.friendship.title">교우관계지도</h2>
-                        <p data-i18n="modules.friendship.description">친구들과의 관계를 알아봐요</p>
-                    </div>
-                </div>
-            </div>
-            <div class="dashboard-footer">
-                <button id="student-profile-btn" class="btn" data-i18n="dashboard.myRecords">내 기록 보기</button>
-                <!-- 🔧 수정: 로그아웃 버튼 ID 변경 -->
-                <button id="student-dashboard-logout-btn" class="btn btn-secondary"
-                    data-i18n="dashboard.logout">로그아웃</button>
-            </div>
-        </div>
+        <div id="student-dashboard" class="screen hidden" data-react-owned="student-dashboard"></div>
 
         <!-- 교사 대시보드 (관리자 모드 지원) -->
         <div id="teacher-dashboard" class="screen hidden">
