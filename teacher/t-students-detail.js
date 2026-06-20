@@ -1871,26 +1871,46 @@ async function analyzeWorryBoardActivity(student) {
         console.log('고민게시판 활동 분석 시작:', student.name);
 
         // 학생이 작성한 게시글 조회
-        const worryPostsRef = collection(window.db, "worryPosts");
-        const myPostsQuery = query(
-            worryPostsRef,
-            where("authorId", "==", student.id),
-            where("school", "==", student.school),
-            where("grade", "==", student.grade),
-            where("class", "==", student.class)
-        );
-        const myPostsSnapshot = await getDocs(myPostsQuery);
-        const myPosts = myPostsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        let myPosts, allPosts;
+        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+            const fsDeps = {
+                db: window.db, collection: window.collection || collection,
+                query: window.query || query, where: window.where || where,
+                getDocs: window.getDocs || getDocs,
+            };
+            myPosts = await window.MaumData.queryTestResults('worry', [
+                ['authorId', '==', student.id],
+                ['school', '==', student.school],
+                ['grade', '==', student.grade],
+                ['class', '==', student.class],
+            ], fsDeps);
+            allPosts = await window.MaumData.queryTestResults('worry', [
+                ['school', '==', student.school],
+                ['grade', '==', student.grade],
+                ['class', '==', student.class],
+            ], fsDeps);
+        } else {
+            const worryPostsRef = collection(window.db, "worryPosts");
+            const myPostsQuery = query(
+                worryPostsRef,
+                where("authorId", "==", student.id),
+                where("school", "==", student.school),
+                where("grade", "==", student.grade),
+                where("class", "==", student.class)
+            );
+            const myPostsSnapshot = await getDocs(myPostsQuery);
+            myPosts = myPostsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 
-        // 같은 반 모든 게시글 조회 (댓글 활동 분석용)
-        const allPostsQuery = query(
-            worryPostsRef,
-            where("school", "==", student.school),
-            where("grade", "==", student.grade),
-            where("class", "==", student.class)
-        );
-        const allPostsSnapshot = await getDocs(allPostsQuery);
-        const allPosts = allPostsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+            // 같은 반 모든 게시글 조회 (댓글 활동 분석용)
+            const allPostsQuery = query(
+                worryPostsRef,
+                where("school", "==", student.school),
+                where("grade", "==", student.grade),
+                where("class", "==", student.class)
+            );
+            const allPostsSnapshot = await getDocs(allPostsQuery);
+            allPosts = allPostsSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        }
 
         // 통계 계산
         const myPostsCount = myPosts.length;
@@ -3397,15 +3417,26 @@ async function viewSCTResult(testId) {
     
     try {
         // SCT 검사 결과 가져오기
-        const sctTestRef = doc(window.db, "sct_tests", testId);
-        const sctTestDoc = await getDoc(sctTestRef);
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('sct', testId, {
+                db: window.db, doc: window.doc || doc, getDoc: window.getDoc || getDoc,
+            });
+            if (!testData) {
+                alert('검사 결과를 찾을 수 없습니다.');
+                return;
+            }
+        } else {
+            const sctTestRef = doc(window.db, "sct_tests", testId);
+            const sctTestDoc = await getDoc(sctTestRef);
 
-        if (!sctTestDoc.exists()) {
-            alert('검사 결과를 찾을 수 없습니다.');
-            return;
+            if (!sctTestDoc.exists()) {
+                alert('검사 결과를 찾을 수 없습니다.');
+                return;
+            }
+
+            testData = sctTestDoc.data();
         }
-
-        const testData = sctTestDoc.data();
 
                     // SCT 분석 결과가 있는지 확인
         if (testData.analysis) {
@@ -3561,15 +3592,26 @@ async function viewHTPResult(testId) {
     
     try {
         // HTP 검사 결과 가져오기
-        const htpTestRef = doc(window.db, "htp_tests", testId);
-        const htpTestDoc = await getDoc(htpTestRef);
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('htp', testId, {
+                db: window.db, doc: window.doc || doc, getDoc: window.getDoc || getDoc,
+            });
+            if (!testData) {
+                alert('검사 결과를 찾을 수 없습니다.');
+                return;
+            }
+        } else {
+            const htpTestRef = doc(window.db, "htp_tests", testId);
+            const htpTestDoc = await getDoc(htpTestRef);
 
-        if (!htpTestDoc.exists()) {
-            alert('검사 결과를 찾을 수 없습니다.');
-            return;
+            if (!htpTestDoc.exists()) {
+                alert('검사 결과를 찾을 수 없습니다.');
+                return;
+            }
+
+            testData = htpTestDoc.data();
         }
-
-        const testData = htpTestDoc.data();
 
         // HTP 분석 결과가 있는지 확인
         if (testData.analysis) {
@@ -3849,22 +3891,35 @@ async function viewRelationshipResultTeacher(testId) {
             // 성격돋보기 결과 별도 조회 (교사용)
             let personalityResult = null;
             try {
-                const personalityRef = window.collection(window.db, "personalityResults");
-                const personalityQuery = window.query(
-                    personalityRef,
-                    window.where("studentNumber", "==", currentStudent.number),
-                    window.where("school", "==", currentStudent.school),
-                    window.where("grade", "==", currentStudent.grade),
-                    window.where("class", "==", currentStudent.class)
-                );
-                const personalitySnapshot = await window.getDocs(personalityQuery);
-                
-                if (!personalitySnapshot.empty) {
-                    // 가장 최신 성격돋보기 결과 사용
-                    const personalityDocs = [];
+                let personalityDocs;
+                if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+                    personalityDocs = await window.MaumData.queryTestResults('personality', [
+                        ['studentNumber', '==', currentStudent.number],
+                        ['school', '==', currentStudent.school],
+                        ['grade', '==', currentStudent.grade],
+                        ['class', '==', currentStudent.class],
+                    ], {
+                        db: window.db, collection: window.collection, query: window.query,
+                        where: window.where, getDocs: window.getDocs,
+                    });
+                } else {
+                    const personalityRef = window.collection(window.db, "personalityResults");
+                    const personalityQuery = window.query(
+                        personalityRef,
+                        window.where("studentNumber", "==", currentStudent.number),
+                        window.where("school", "==", currentStudent.school),
+                        window.where("grade", "==", currentStudent.grade),
+                        window.where("class", "==", currentStudent.class)
+                    );
+                    const personalitySnapshot = await window.getDocs(personalityQuery);
+                    personalityDocs = [];
                     personalitySnapshot.forEach(doc => {
                         personalityDocs.push({ id: doc.id, ...doc.data() });
                     });
+                }
+
+                if (personalityDocs.length > 0) {
+                    // 가장 최신 성격돋보기 결과 사용
                     personalityDocs.sort((a, b) => {
                         const dateA = new Date(a.timestamp || a.createdAt || a.completedAt);
                         const dateB = new Date(b.timestamp || b.createdAt || b.completedAt);
@@ -4271,9 +4326,19 @@ function handlePersonalityTeacherReturn(originalUser) {
  */
 async function getRelationshipTestData(testId) {
     try {
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            const result = await window.MaumData.fetchTestResult('relationship', testId, {
+                db: window.db, doc: window.doc || doc, getDoc: window.getDoc || getDoc,
+            });
+            if (!result) {
+                console.log('교우관계 검사 데이터를 찾을 수 없음:', testId);
+            }
+            return result;
+        }
+
         const docRef = doc(window.db, "relationshipResults", testId);
         const docSnap = await getDoc(docRef);
-        
+
         if (docSnap.exists()) {
             return {
                 id: docSnap.id,
@@ -5077,28 +5142,40 @@ async function getMonthlyCounselingData(student, year, month) {
         console.log(`📅 조회 기간: ${startDateStr} ~ ${endDateStr}`);
         
         // 1. 상담 기록 데이터 조회 (상담 관리 탭과 동일한 방식)
-        const recordsRef = collection(window.db, "counselingRecords");
-        const recordsQuery = query(
-            recordsRef,
-            where("school", "==", student.school),
-            where("grade", "==", student.grade),
-            where("class", "==", student.class)
-        );
-        
-        const recordsSnapshot = await getDocs(recordsQuery);
+        let counselingRecords;
+        if (window.MaumData && typeof window.MaumData.queryCounselingRecords === 'function') {
+            counselingRecords = await window.MaumData.queryCounselingRecords([
+                ['school', '==', student.school],
+                ['grade', '==', student.grade],
+                ['class', '==', student.class],
+            ], {
+                db: window.db, collection: window.collection || collection,
+                query: window.query || query, where: window.where || where,
+                getDocs: window.getDocs || getDocs,
+            });
+        } else {
+            const recordsRef = collection(window.db, "counselingRecords");
+            const recordsQuery = query(
+                recordsRef,
+                where("school", "==", student.school),
+                where("grade", "==", student.grade),
+                where("class", "==", student.class)
+            );
+            const recordsSnapshot = await getDocs(recordsQuery);
+            counselingRecords = [];
+            recordsSnapshot.forEach(doc => counselingRecords.push({ id: doc.id, ...doc.data() }));
+        }
         const requestedRecords = []; // 요청한 상담 (requested, pending 상태)
         const incompleteRecords = []; // 미완료 상담 (예약되었지만 날짜가 지난 상담)
         const scheduledRecords = []; // 예정된 상담 (미래 날짜)
         const completedRecords = [];
         const today = new Date();
         today.setHours(0, 0, 0, 0); // 오늘 날짜의 시작 시간으로 설정
-        
-        console.log(`📊 전체 상담 기록 수: ${recordsSnapshot.size}개`);
-        
+
+        console.log(`📊 전체 상담 기록 수: ${counselingRecords.length}개`);
+
         // 해당 학급의 모든 상담 기록을 확인하고 해당 학생 것만 필터링
-        recordsSnapshot.forEach(doc => {
-            const data = { id: doc.id, ...doc.data() };
-            
+        counselingRecords.forEach(data => {
             // 해당 학생의 기록인지 확인 (이름 또는 번호로 매칭)
             const isTargetStudent = (
                 data.studentName === student.name ||
@@ -5146,20 +5223,32 @@ async function getMonthlyCounselingData(student, year, month) {
         });
         
         // 2. 상담 요청 데이터도 별도로 조회
-        const requestsRef = collection(window.db, "counselingRequests");
-        const requestsQuery = query(
-            requestsRef,
-            where("school", "==", student.school),
-            where("grade", "==", student.grade),
-            where("class", "==", student.class)
-        );
-        
-        const requestsSnapshot = await getDocs(requestsQuery);
-        console.log(`📊 전체 상담 요청 수: ${requestsSnapshot.size}개`);
-        
-        requestsSnapshot.forEach(doc => {
-            const data = { id: doc.id, ...doc.data() };
-            
+        let counselingRequests;
+        if (window.MaumData && typeof window.MaumData.queryCounselingRequests === 'function') {
+            counselingRequests = await window.MaumData.queryCounselingRequests([
+                ['school', '==', student.school],
+                ['grade', '==', student.grade],
+                ['class', '==', student.class],
+            ], {
+                db: window.db, collection: window.collection || collection,
+                query: window.query || query, where: window.where || where,
+                getDocs: window.getDocs || getDocs,
+            });
+        } else {
+            const requestsRef = collection(window.db, "counselingRequests");
+            const requestsQuery = query(
+                requestsRef,
+                where("school", "==", student.school),
+                where("grade", "==", student.grade),
+                where("class", "==", student.class)
+            );
+            const requestsSnapshot = await getDocs(requestsQuery);
+            counselingRequests = [];
+            requestsSnapshot.forEach(doc => counselingRequests.push({ id: doc.id, ...doc.data() }));
+        }
+        console.log(`📊 전체 상담 요청 수: ${counselingRequests.length}개`);
+
+        counselingRequests.forEach(data => {
             // 해당 학생의 요청인지 확인
             const isTargetStudent = (
                 data.studentName === student.name ||
@@ -5606,15 +5695,26 @@ async function viewPersonalityResultFromTeacher(testId) {
         const originalUser = { ...window.AppState.currentUser };
         
         // 성격돋보기 결과 조회
-        const testRef = doc(window.db, "personalityResults", testId);
-        const testDoc = await getDoc(testRef);
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('personality', testId, {
+                db: window.db, doc: window.doc || doc, getDoc: window.getDoc || getDoc,
+            });
+            if (!testData) {
+                alert('성격돋보기 결과를 찾을 수 없습니다.');
+                return;
+            }
+        } else {
+            const testRef = doc(window.db, "personalityResults", testId);
+            const testDoc = await getDoc(testRef);
 
-        if (!testDoc.exists()) {
-            alert('성격돋보기 결과를 찾을 수 없습니다.');
-            return;
+            if (!testDoc.exists()) {
+                alert('성격돋보기 결과를 찾을 수 없습니다.');
+                return;
+            }
+
+            testData = testDoc.data();
         }
-
-        const testData = testDoc.data();
         
         if (testData && testData.scores) {
             // 임시로 학생 정보로 변경
