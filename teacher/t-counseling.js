@@ -3379,6 +3379,8 @@ window.stopAutoRefresh = stopAutoRefresh;
 window.refreshCounselingData = refreshCounselingData;
 window.getResultClass = getResultClass;
 window.getConditionClass = getConditionClass;
+// 인라인 onclick="handleScheduleClick(...)"이 bare 식별자로 참조함(동작 동일하게 명시적 노출).
+window.handleScheduleClick = handleScheduleClick;
 
 
 
