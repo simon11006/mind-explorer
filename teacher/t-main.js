@@ -122,6 +122,13 @@ async function deleteWorryPostByIdPreferRepo(id) {
     await deleteDoc(doc(window.db, 'worryPosts', id));
     return { id };
 }
+async function updateWorryPostByIdPreferRepo(id, payload) {
+    if (window.MaumData?.updateWorryPost) {
+        return window.MaumData.updateWorryPost(id, payload, { db: window.db, doc: window.doc, updateDoc: window.updateDoc });
+    }
+    await updateDoc(doc(window.db, 'worryPosts', id), payload);
+    return { id, ...payload };
+}
 async function deleteStudentByIdPreferRepo(docId) {
     if (window.MaumData?.deleteStudentById) {
         return window.MaumData.deleteStudentById(docId, singleDeleteDeps());
@@ -5298,44 +5305,22 @@ async function deleteSchoolData(schoolName) {
 
             // 학생의 교우관계지도 검사 결과 삭제
             try {
-                const relationshipRef = collection(window.db, "relationshipResults");
-                
-                // 개별 필드로 저장된 경우
-                const relationshipQuery1 = query(relationshipRef,
-                    where("school", "==", schoolName),
-                    where("grade", "==", studentGrade),
-                    where("class", "==", studentClass),
-                    where("studentNumber", "==", studentNumber)
-                );
-                const relationshipSnapshot1 = await getDocs(relationshipQuery1);
-                
+                // 개별 필드로 저장된 경우 (먼저 삭제하면 studentId로도 매칭되는 동일 문서가 자연히 제외됨)
+                const { deletedCount: relByFields } = await deleteTestResultsByConditionsPreferRepo('relationship', [
+                    ['school', '==', schoolName],
+                    ['grade', '==', studentGrade],
+                    ['class', '==', studentClass],
+                    ['studentNumber', '==', studentNumber],
+                ]);
+
                 // studentId로 저장된 경우
                 const studentId = `${schoolName}_${studentGrade}_${studentClass}_${studentNumber}`;
-                const relationshipQuery2 = query(relationshipRef,
-                    where("studentId", "==", studentId)
-                );
-                const relationshipSnapshot2 = await getDocs(relationshipQuery2);
-                
-                // 중복 제거를 위해 Set 사용
-                const deletedIds = new Set();
-                
-                for (const relationshipDoc of relationshipSnapshot1.docs) {
-                    if (!deletedIds.has(relationshipDoc.id)) {
-                        await deleteDoc(relationshipDoc.ref);
-                        deletedCounts.relationshipTests++;
-                        deletedIds.add(relationshipDoc.id);
-                    }
-                }
-                
-                for (const relationshipDoc of relationshipSnapshot2.docs) {
-                    if (!deletedIds.has(relationshipDoc.id)) {
-                        await deleteDoc(relationshipDoc.ref);
-                        deletedCounts.relationshipTests++;
-                        deletedIds.add(relationshipDoc.id);
-                    }
-                }
-                
-                console.log(`  🤝 교우관계지도 검사 ${deletedIds.size}개 삭제`);
+                const { deletedCount: relByStudentId } = await deleteTestResultsByConditionsPreferRepo('relationship', [
+                    ['studentId', '==', studentId],
+                ]);
+
+                deletedCounts.relationshipTests += relByFields + relByStudentId;
+                console.log(`  🤝 교우관계지도 검사 ${relByFields + relByStudentId}개 삭제`);
             } catch (error) {
                 console.warn(`학생 ${studentNumber}의 교우관계지도 검사 결과 삭제 중 오류:`, error);
             }
@@ -5397,7 +5382,7 @@ async function deleteSchoolData(schoolName) {
                             const deletedCount = originalCommentCount - updatedComments.length;
                             teacherCommentsDeleted += deletedCount;
                             
-                            await updateDoc(postDoc.ref, {
+                            await updateWorryPostByIdPreferRepo(postDoc.id, {
                                 comments: updatedComments
                             });
                         }
