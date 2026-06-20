@@ -9,7 +9,6 @@ const allowedClassicAppScripts = new Set([
   'emotion-module.js',
   'teacher/t-main.js',
   'teacher/t-students-detail.js',
-  'teacher/t-analysis.js',
   'teacher/t-relationship.js',
 ]);
 
