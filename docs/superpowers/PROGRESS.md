@@ -1,5 +1,71 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: worry-module.js READ migration (2026-06-20):**
+  Migrated all `worryPosts`/`students` Firestore reads in `worry-module.js` to prefer `window.MaumData`,
+  falling back to direct Firestore: the admin school/grade/class selector population (two `students`
+  queries via `queryStudents`), the main post-list query in `loadPosts` (rewritten to build plain
+  `[field,op,value]` condition arrays instead of calling `where()` directly, so it can route through
+  `queryTestResults('worry', ...)` while keeping the exact same filter semantics per role), `viewPost`,
+  `addReaction`, `editPost`, `likePost`'s post-update re-read, `updateCommentCount`, `loadComments`,
+  `toggleCommentLike`, `saveWorryCommentEdit`, `deleteWorryComment`, `markAsSolved` (all single-doc reads via
+  `fetchTestResult('worry', ...)`), `populateSchoolSelector`'s full `students` scan, and
+  `refreshUserInfo`'s two `students` lookups (school/grade/class/number match, then name/number fallback).
+  Left `likePost`'s `postLikes` collection `getDoc` as direct Firestore — no repository primitive exists
+  for that collection. Writes were already migrated in an earlier session (`updateWorryPostPreferRepo`/
+  `deleteWorryPostPreferRepo`/`createWorryPost`); this slice was reads only. Verification:
+  `node tools/check-syntax.mjs` OK, `npx vitest run` (347 passed). Commit: `2af2e47`.
+
+- **React SPA Phase 3 continued: relationship-module.js READ migration (2026-06-20):**
+  Migrated `loadClassmates` (primary `students` query plus both debug fallback full-scans —
+  all-students via `queryStudents([], ...)` and the `personalityResults` fallback scan via
+  `queryTestResults('personality', [], ...)`), `checkRelationshipTestCompletion`,
+  `getClassmatesRelationshipResults` (needed `orderBy('testDate','desc')` for its Set-based dedup-by-
+  first-seen logic — see repository change below), `getClassmatesPersonalityResults`'s dual-query
+  comparison, `checkClassPersonalityParticipation`, `checkClassParticipationStatus`, and
+  `showRelationshipResultById` to prefer `window.MaumData` (`queryStudents`, `queryTestResults`,
+  `fetchTestResult`), falling back to direct Firestore. Extended `queryTestResults` in
+  `src/data/test-results-repository.js` with an optional `orderByField` ([field, direction] pair,
+  mirroring the existing `queryEmotions`/`queryResourcePosts` convention) so the testDate-ordered
+  classmate query could move through the repository without losing dedup-order semantics; added a
+  matching unit test. Left `checkPersonalityTestStatus()`'s `limit(1)` latest-result lookup as direct
+  Firestore — no repository primitive supports `limit()`. Verification: `node tools/check-syntax.mjs`
+  OK, `npx vitest run` (347 passed). Commit: `7216430`.
+
+- **React SPA Phase 3 continued: personality-module.js READ migration (2026-06-20):**
+  Migrated 7 sites to prefer `window.MaumData`, falling back to direct Firestore: `viewPersonalityResult`
+  (single-doc fetch via `fetchTestResult`, with the downstream school/grade/class/studentNumber security
+  check left as plain field access on the returned object), the reanalysis same-student-match query
+  (`queryTestResults`, rewritten from `querySnapshot.docs.forEach` to operate on the returned array),
+  the reflection-load single-doc fetch, two byte-identical `generatePersonalityTeacherReport`/regenerate
+  blocks (migrated via one `replace_all` edit since they were truly identical), `displayTeacherReport`'s
+  nested `personalityResultId` lookup, and `generatePersonalityTeacherReportForBatch`'s result lookup.
+  `deletePersonalityTeacherReportsPreferRepo()` and the `fetchPersonalityTeacherReportByResultId` call
+  were already migrated in an earlier session — left untouched. Verification: `node tools/check-syntax.mjs`
+  OK, `npx vitest run` (346 passed). Commit: `565e815`.
+
+- **React SPA Phase 3 continued: htp-module.js READ migration (2026-06-20):**
+  Migrated 6 sites mirroring the sct-module.js pattern: the existing-HTP-tests lookup
+  (`queryTestResults('htp', ...)`), `loadHtpReflection`, `showExistingReflectionReadOnly`,
+  `makeHtpReflectionReadOnlyForTeacher`, `loadHtpResultFromDB` (confirmed its single call site discards
+  the return value, so `fetchTestResult`'s extra `id` field is harmless), and `triggerHTPAutoanalysis`
+  (kept `docRef` defined for the later `updateDoc(docRef, {analysis, analysisDate})` call). Left the
+  timestamp-ordered `limit(1)` "최신 HTP 검사 결과 testId 찾기" query (with its own sortError fallback to
+  a non-ordered query) deliberately unmigrated — no repository primitive supports `limit()`.
+  Verification: `node tools/check-syntax.mjs` OK, `npx vitest run` (346 passed). Commit: `d9a5f11`.
+
+- **React SPA Phase 3 continued: emotion-module.js + sct-module.js READ migration (2026-06-20):**
+  Audited `emotion-module.js`'s plan-tracked "7 remaining" reads and found 6 of 7 already migrated from
+  earlier sessions; migrated the one genuine gap, `cleanupExpiredCounseling()`'s direct `counselingRecords`
+  query, to prefer `window.MaumData.queryCounselingRecords`. Left the 5-variation type-combination
+  counseling-lookup retry cascade (plus its debug full-scan) unmigrated — risk of altering fallback-trigger
+  order outweighed consolidation benefit. In `sct-module.js`, migrated 4 sites: the existing-SCT-tests
+  lookup (`queryTestResults('sct', ...)`), `loadSctReflection`, `makeReflectionReadOnlyForTeacher` (also
+  fixed an else-branch bug where `studentInfo` read from a stale `testDoc.data().student` instead of the
+  new `testData`), and the auto-analysis function's single-doc fetch (kept `docRef` defined for the later
+  `updateDoc`). Left the timestamp-ordered `limit(1)` "최신 SCT 검사 결과 testId 찾기" query unmigrated for
+  the same `limit()` reason. Verification: `node tools/check-syntax.mjs` OK, `npx vitest run` (346 passed).
+  Commit: `797d450` (both emotion-module.js and sct-module.js changes landed together).
+
 - **React SPA Phase 3 continued: t-students-detail.js READ migration (2026-06-20):**
   Migrated the lower-risk Firestore reads in `teacher/t-students-detail.js` to prefer `window.MaumData`:
   `analyzeWorryBoardActivity` (my-posts/all-posts via `queryTestResults('worry', ...)`), `viewSCTResult`/
