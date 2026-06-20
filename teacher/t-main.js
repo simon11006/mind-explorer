@@ -51,6 +51,48 @@ async function updateStudentByIdPreferRepo(docId, payload) {
     return null;
 }
 
+// cascade 삭제용 deps (query + deleteDoc 필요)
+function cascadeDeleteDeps() {
+    return {
+        db: window.db,
+        collection: window.collection,
+        query: window.query,
+        where: window.where,
+        getDocs: window.getDocs,
+        deleteDoc: window.deleteDoc,
+    };
+}
+
+async function deleteEmotionsByConditionsPreferRepo(conditions) {
+    if (window.MaumData?.deleteEmotionsByConditions) {
+        return window.MaumData.deleteEmotionsByConditions(conditions, cascadeDeleteDeps());
+    }
+    // 직접 삭제 폴백
+    const ref = collection(window.db, 'emotions');
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+    return { deletedCount: snap.docs.length };
+}
+
+async function deleteTestResultsByConditionsPreferRepo(type, conditions) {
+    if (window.MaumData?.deleteTestResultsByConditions) {
+        return window.MaumData.deleteTestResultsByConditions(type, conditions, cascadeDeleteDeps());
+    }
+    // 직접 삭제 폴백: 컬렉션명은 TEST_RESULT_COLLECTIONS 에서 직접 매핑
+    const collectionMap = {
+        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
+        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
+    };
+    const collectionName = collectionMap[type];
+    if (!collectionName) throw new Error(`Unknown type: ${type}`);
+    const ref = collection(window.db, collectionName);
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+    return { deletedCount: snap.docs.length };
+}
+
 // 공지(system/notice, noticeHistory) Firestore 쓰기 경계.
 // window.MaumData(src/data/notices-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백한다.
 function noticesRepoDeps() {
@@ -5152,80 +5194,60 @@ async function deleteSchoolData(schoolName) {
 
             // 학생의 감정 기록 삭제
             try {
-                const emotionsRef = collection(window.db, "emotions");
-                const emotionsQuery = query(emotionsRef, 
-                    where("school", "==", schoolName),
-                    where("grade", "==", studentGrade),
-                    where("class", "==", studentClass),
-                    where("studentNumber", "==", studentNumber)
-                );
-                const emotionsSnapshot = await getDocs(emotionsQuery);
-                
-                for (const emotionDoc of emotionsSnapshot.docs) {
-                    await deleteDoc(emotionDoc.ref);
-                    deletedCounts.emotions++;
-                }
-                console.log(`  📝 감정 기록 ${emotionsSnapshot.size}개 삭제`);
+                const studentEmotionConditions = [
+                    ['school', '==', schoolName],
+                    ['grade', '==', studentGrade],
+                    ['class', '==', studentClass],
+                    ['studentNumber', '==', studentNumber],
+                ];
+                const { deletedCount: emotionCount } = await deleteEmotionsByConditionsPreferRepo(studentEmotionConditions);
+                deletedCounts.emotions += emotionCount;
+                console.log(`  📝 감정 기록 ${emotionCount}개 삭제`);
             } catch (error) {
                 console.warn(`학생 ${studentNumber}의 감정 기록 삭제 중 오류:`, error);
             }
 
             // 학생의 SCT 검사 결과 삭제
             try {
-                const sctRef = collection(window.db, "sct_tests");
-                const sctQuery = query(sctRef,
-                    where("school", "==", schoolName),
-                    where("grade", "==", studentGrade),
-                    where("class", "==", studentClass),
-                    where("studentNumber", "==", studentNumber)
-                );
-                const sctSnapshot = await getDocs(sctQuery);
-                
-                for (const sctDoc of sctSnapshot.docs) {
-                    await deleteDoc(sctDoc.ref);
-                    deletedCounts.sctTests++;
-                }
-                console.log(`  📋 SCT 검사 ${sctSnapshot.size}개 삭제`);
+                const studentTestConditions = [
+                    ['school', '==', schoolName],
+                    ['grade', '==', studentGrade],
+                    ['class', '==', studentClass],
+                    ['studentNumber', '==', studentNumber],
+                ];
+                const { deletedCount: sctCount } = await deleteTestResultsByConditionsPreferRepo('sct', studentTestConditions);
+                deletedCounts.sctTests += sctCount;
+                console.log(`  📋 SCT 검사 ${sctCount}개 삭제`);
             } catch (error) {
                 console.warn(`학생 ${studentNumber}의 SCT 검사 결과 삭제 중 오류:`, error);
             }
 
             // 학생의 HTP 검사 결과 삭제
             try {
-                const htpRef = collection(window.db, "htp_tests");
-                const htpQuery = query(htpRef,
-                    where("school", "==", schoolName),
-                    where("grade", "==", studentGrade),
-                    where("class", "==", studentClass),
-                    where("studentNumber", "==", studentNumber)
-                );
-                const htpSnapshot = await getDocs(htpQuery);
-                
-                for (const htpDoc of htpSnapshot.docs) {
-                    await deleteDoc(htpDoc.ref);
-                    deletedCounts.htpTests++;
-                }
-                console.log(`  🎨 HTP 검사 ${htpSnapshot.size}개 삭제`);
+                const studentTestConditions = [
+                    ['school', '==', schoolName],
+                    ['grade', '==', studentGrade],
+                    ['class', '==', studentClass],
+                    ['studentNumber', '==', studentNumber],
+                ];
+                const { deletedCount: htpCount } = await deleteTestResultsByConditionsPreferRepo('htp', studentTestConditions);
+                deletedCounts.htpTests += htpCount;
+                console.log(`  🎨 HTP 검사 ${htpCount}개 삭제`);
             } catch (error) {
                 console.warn(`학생 ${studentNumber}의 HTP 검사 결과 삭제 중 오류:`, error);
             }
 
             // 학생의 성격돋보기 검사 결과 삭제
             try {
-                const personalityRef = collection(window.db, "personalityResults");
-                const personalityQuery = query(personalityRef,
-                    where("school", "==", schoolName),
-                    where("grade", "==", studentGrade),
-                    where("class", "==", studentClass),
-                    where("studentNumber", "==", studentNumber)
-                );
-                const personalitySnapshot = await getDocs(personalityQuery);
-                
-                for (const personalityDoc of personalitySnapshot.docs) {
-                    await deleteDoc(personalityDoc.ref);
-                    deletedCounts.personalityTests++;
-                }
-                console.log(`  🔍 성격돋보기 검사 ${personalitySnapshot.size}개 삭제`);
+                const studentTestConditions = [
+                    ['school', '==', schoolName],
+                    ['grade', '==', studentGrade],
+                    ['class', '==', studentClass],
+                    ['studentNumber', '==', studentNumber],
+                ];
+                const { deletedCount: personalityCount } = await deleteTestResultsByConditionsPreferRepo('personality', studentTestConditions);
+                deletedCounts.personalityTests += personalityCount;
+                console.log(`  🔍 성격돋보기 검사 ${personalityCount}개 삭제`);
             } catch (error) {
                 console.warn(`학생 ${studentNumber}의 성격돋보기 검사 결과 삭제 중 오류:`, error);
             }
@@ -5355,15 +5377,9 @@ async function deleteSchoolData(schoolName) {
         
         // 학교명으로만 저장된 감정 기록 정리
         try {
-            const remainingEmotionsRef = collection(window.db, "emotions");
-            const remainingEmotionsQuery = query(remainingEmotionsRef, where("school", "==", schoolName));
-            const remainingEmotionsSnapshot = await getDocs(remainingEmotionsQuery);
-            
-            for (const emotionDoc of remainingEmotionsSnapshot.docs) {
-                await deleteDoc(emotionDoc.ref);
-                deletedCounts.emotions++;
-            }
-            console.log(`  📝 잔여 감정 기록 ${remainingEmotionsSnapshot.size}개 삭제`);
+            const { deletedCount: remainingCount } = await deleteEmotionsByConditionsPreferRepo([['school', '==', schoolName]]);
+            deletedCounts.emotions += remainingCount;
+            console.log(`  📝 잔여 감정 기록 ${remainingCount}개 삭제`);
         } catch (error) {
             console.warn('잔여 감정 기록 삭제 중 오류:', error);
         }

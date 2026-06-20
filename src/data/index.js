@@ -187,6 +187,7 @@ import {
   fetchEmotionRecordById,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
+  deleteEmotionsByConditions,
 } from './emotions-repository.js';
 import {
   fetchMealSchoolInfo as fetchMealSchoolInfoCache,
@@ -304,6 +305,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchEmotionRecordById,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
+  deleteEmotionsByConditions,
   fetchMealSchoolInfoCache,
   saveMealSchoolInfoCache,
   computeTeacherTodayStats,

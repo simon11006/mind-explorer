@@ -92,3 +92,15 @@ export async function fetchEmotionRecordById(id, deps) {
   }
   return { id, ...snap.data() };
 }
+
+export async function deleteEmotionsByConditions(conditions = [], deps) {
+  if (!deps?.db || !deps?.collection || !deps?.query || !deps?.where || !deps?.getDocs || !deps?.deleteDoc) {
+    throw new Error('Missing Firestore dependency for deleteEmotionsByConditions');
+  }
+  const ref = deps.collection(deps.db, EMOTIONS_COLLECTION);
+  const q = deps.query(ref, ...conditions.map(([field, op, value]) => deps.where(field, op, value)));
+  const snap = await deps.getDocs(q);
+  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+  await Promise.all(docs.map((docSnap) => deps.deleteDoc(docSnap.ref)));
+  return { deletedCount: docs.length };
+}

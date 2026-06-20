@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   EMOTIONS_COLLECTION,
   classEmotionDateConditions,
+  deleteEmotionsByConditions,
   fetchClassEmotionRecordsByDate,
   fetchEmotionRecordById,
   emotionRecordDocId,
@@ -9,6 +10,10 @@ import {
   fetchStudentEmotionRecords,
   studentEmotionConditions,
 } from '../../src/data/emotions-repository.js';
+
+function fakeRef() {
+  return { kind: 'ref' };
+}
 
 function fakeDeps(docs = []) {
   return {
@@ -19,9 +24,11 @@ function fakeDeps(docs = []) {
     getDocs: vi.fn(async () => ({
       docs: docs.map((doc) => ({
         id: doc.id,
+        ref: fakeRef(),
         data: () => doc.data,
       })),
     })),
+    deleteDoc: vi.fn(async () => undefined),
   };
 }
 
@@ -136,5 +143,24 @@ describe('emotions repository', () => {
     };
 
     await expect(fetchEmotionRecordById('missing-id', deps)).resolves.toBeNull();
+  });
+
+  it('deletes all emotions matching conditions', async () => {
+    const docs = [{ id: 'e1', data: {} }, { id: 'e2', data: {} }];
+    const deps = fakeDeps(docs);
+
+    const result = await deleteEmotionsByConditions([['school', '==', 'Alpha']], deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, EMOTIONS_COLLECTION);
+    expect(deps.where).toHaveBeenCalledWith('school', '==', 'Alpha');
+    expect(deps.deleteDoc).toHaveBeenCalledTimes(2);
+    expect(result).toEqual({ deletedCount: 2 });
+  });
+
+  it('returns deletedCount 0 when no emotions match', async () => {
+    const deps = fakeDeps([]);
+    const result = await deleteEmotionsByConditions([['school', '==', 'Nobody']], deps);
+    expect(result).toEqual({ deletedCount: 0 });
+    expect(deps.deleteDoc).not.toHaveBeenCalled();
   });
 });
