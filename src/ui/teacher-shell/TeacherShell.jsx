@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useWindowAppState } from '../../app/AppStateContext.jsx';
 
 function AdminControlPanel() {
   return (
@@ -37,6 +38,19 @@ function AdminControlPanel() {
   );
 }
 
+function useTeacherLabel(currentUser, isAdminMode) {
+  if (!currentUser) return '';
+  if (isAdminMode) {
+    return `${currentUser.name || '관리자'} 선생님 (시스템 관리자)`;
+  }
+  const { school, grade, class: cls, name } = currentUser;
+  if (school && grade && cls && name) {
+    return `${school} ${grade}학년 ${cls}반 ${name} 선생님`;
+  }
+  if (name) return `${name} 선생님`;
+  return '';
+}
+
 export function TeacherShell({
   tabs = [],
   isAdminMode = false,
@@ -44,8 +58,11 @@ export function TeacherShell({
   onHome,
   onTabClick,
   onLogout,
+  windowRef = typeof window !== 'undefined' ? window : null,
 }) {
   const [activeTab, setActiveTab] = useState(currentTab || 'today');
+  const { currentUser } = useWindowAppState(windowRef);
+  const teacherLabel = useTeacherLabel(currentUser, isAdminMode);
 
   function selectTab(tabId) {
     setActiveTab(tabId);
@@ -74,9 +91,7 @@ export function TeacherShell({
         </div>
         <div className="teacher-right-section">
           <div className="teacher-details">
-            <span id="teacher-name" />
-            <span id="teacher-school" />
-            <span id="teacher-class" />
+            <span id="teacher-class">{teacherLabel}</span>
           </div>
           <button
             className="btn btn-secondary"
