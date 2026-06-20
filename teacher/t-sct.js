@@ -3,6 +3,26 @@
  * 파일: teacher/t-sct.js
  */
 
+// ── Repository PreferRepo helpers ──────────────────────────────────────────
+function sctRepoCacheDeps() {
+    return { db: window.db, doc: window.doc, setDoc: window.setDoc, deleteDoc: window.deleteDoc };
+}
+async function saveSCTAnalysisCachePreferRepo(docId, data) {
+    if (window.MaumData?.saveReportCacheDoc) {
+        return window.MaumData.saveReportCacheDoc('ai_analysis_results', docId, data, sctRepoCacheDeps());
+    }
+    const ref = window.doc(window.db, 'ai_analysis_results', docId);
+    await window.setDoc(ref, data);
+}
+async function deleteSCTAnalysisCachePreferRepo(docId) {
+    if (window.MaumData?.deleteReportCacheDoc) {
+        return window.MaumData.deleteReportCacheDoc('ai_analysis_results', docId, sctRepoCacheDeps());
+    }
+    const ref = window.doc(window.db, 'ai_analysis_results', docId);
+    await window.deleteDoc(ref);
+}
+// ──────────────────────────────────────────────────────────────────────────
+
 // SCT 모듈 네임스페이스 초기화
 window.SCTModule = window.SCTModule || {};
 
@@ -279,13 +299,11 @@ window.SCTModule.api = {
                 docId = `${testId}_${testType}`;
             }
             
-            const docRef = doc(window.db, "ai_analysis_results", docId);
-
-            await setDoc(docRef, {
+            await saveSCTAnalysisCachePreferRepo(docId, {
                 testId: testId,
                 testType: testType,
                 analysisResult: analysisResult,
-                studentInfo: studentInfo, // 학생 정보도 저장
+                studentInfo: studentInfo,
                 createdAt: new Date().toISOString(),
                 version: 1
             });
@@ -358,9 +376,7 @@ window.SCTModule.api = {
                 docId = `${testId}_${testType}`;
             }
             
-            const docRef = doc(window.db, "ai_analysis_results", docId);
-
-            await deleteDoc(docRef);
+            await deleteSCTAnalysisCachePreferRepo(docId);
             delete window.SCTModule.state.aiResults[docId];
 
             console.log(`AI 분석 결과 삭제 완료: ${docId}`);
