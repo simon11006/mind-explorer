@@ -5,8 +5,6 @@ const failures = [];
 
 const allowedClassicAppScripts = new Set([
   'shared/legacy-utils.js',
-  'lang/translations.js',
-  'lang/i18n.js',
   'app.js',
   'student-dashboard.js',
   'emotion-module.js',
