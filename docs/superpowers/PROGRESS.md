@@ -1,5 +1,16 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 13b: window.MaumData.testCollections 브릿지 제거 (2026-06-20):**
+  `StudentDashboardShell.jsx`에서 `useModuleCollections` 폴링 훅을 제거하고
+  `testCollections`를 `src/data/collections.js`에서 직접 ESM import로 교체.
+  이 과정에서 `index.js`의 DOM 추가 코드(`emotion-learning` 카드)가 React가 마운트된 후
+  덮어씌워지는 동작 버그를 발견·수정: `StudentDashboardShell`에 `emotion-learning` 카드 추가,
+  `index.js`의 DOM 추가 블록에 `data-react-rendered` 가드 추가.
+  검증: `check-syntax.mjs` OK(110 파일), `vitest run` 375/375 통과.
+  커밋: `f4a9233`(브릿지 제거), `d0340b4`(동작 버그 수정).
+  **다음 Phase 12/13b 작업:** `window.MaumData` bridge는 클래식 JS(`src/tests/drawing-test.js`,
+  `src/tests/teacher-drawing-loader.js`)에서만 남아 있으며, 이는 Phase 13b에서 점진적으로 처리.
+
 - **버그 수정: teachers 컬렉션 id 충돌로 인한 잘못된 문서 참조 (2026-06-20):**
   이번 세션에서 `t-main.js`의 여러 함수를 `queryTeachersPreferRepo`(→`queryTeachers`)로 옮기는 중,
   `teachers` 컬렉션 문서가 자신만의 로그인용 `id` 필드(생성 시 `addDoc`로 별도 저장, Firestore 실제
