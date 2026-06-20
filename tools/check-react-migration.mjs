@@ -7,8 +7,6 @@ const allowedClassicAppScripts = new Set([
   'shared/legacy-utils.js',
   'lang/translations.js',
   'lang/i18n.js',
-  'lang/sct-questions.js',
-  'lang/module-integration.js',
   'app.js',
   'student-dashboard.js',
   'emotion-module.js',
