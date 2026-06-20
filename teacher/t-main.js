@@ -10,6 +10,20 @@
  * - 공통 유틸리티 함수
  */
 
+// 공지(system/notice, noticeHistory) Firestore 쓰기 경계.
+// window.MaumData(src/data/notices-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백한다.
+function noticesRepoDeps() {
+    return {
+        db: window.db,
+        doc: window.doc,
+        collection: window.collection,
+        setDoc: window.setDoc,
+        updateDoc: window.updateDoc,
+        deleteDoc: window.deleteDoc,
+        addDoc: window.addDoc,
+    };
+}
+
 // 교사 대시보드 전역 상태 관리
 window.TeacherDashboard = {
     currentTab: 'today',
@@ -3042,13 +3056,15 @@ async function saveNoticeSettings() {
         const updatedAt = new Date().toISOString();
         const noticeData = { title, content, target, startDate, endDate, isActive, updatedAt };
 
-        const noticeRef = window.doc(window.db, 'system', 'notice');
-        await window.setDoc(noticeRef, noticeData);
+        if (window.MaumData && typeof window.MaumData.saveSystemNotice === 'function') {
+            await window.MaumData.saveSystemNotice(noticeData, noticesRepoDeps());
+        } else {
+            await window.setDoc(window.doc(window.db, 'system', 'notice'), noticeData);
+        }
 
         // 발송 이력 기록 (noticeHistory 컬렉션에 추가)
         try {
-            const historyRef = window.collection(window.db, 'noticeHistory');
-            await window.addDoc(historyRef, {
+            const historyData = {
                 title,
                 content,
                 target,
@@ -3057,7 +3073,12 @@ async function saveNoticeSettings() {
                 isActive,
                 savedAt: updatedAt,
                 savedBy: window.AppState?.currentUser?.name || '관리자'
-            });
+            };
+            if (window.MaumData && typeof window.MaumData.addNoticeHistory === 'function') {
+                await window.MaumData.addNoticeHistory(historyData, noticesRepoDeps());
+            } else {
+                await window.addDoc(window.collection(window.db, 'noticeHistory'), historyData);
+            }
         } catch (histErr) {
             console.warn('이력 저장 오류 (무시):', histErr);
         }
@@ -3087,8 +3108,11 @@ async function deleteNoticeSettings() {
             return;
         }
 
-        const noticeRef = window.doc(window.db, 'system', 'notice');
-        await window.deleteDoc(noticeRef);
+        if (window.MaumData && typeof window.MaumData.deleteSystemNotice === 'function') {
+            await window.MaumData.deleteSystemNotice(noticesRepoDeps());
+        } else {
+            await window.deleteDoc(window.doc(window.db, 'system', 'notice'));
+        }
 
         // 폼 초기화
         ['notice-title', 'notice-content', 'notice-start-date', 'notice-end-date'].forEach(id => {
@@ -3295,8 +3319,11 @@ window.stopCurrentNotice = async function stopCurrentNotice() {
             showNotification('Firebase가 연결되지 않았습니다.', 'error');
             return;
         }
-        const noticeRef = window.doc(window.db, 'system', 'notice');
-        await window.updateDoc(noticeRef, { isActive: false });
+        if (window.MaumData && typeof window.MaumData.updateSystemNotice === 'function') {
+            await window.MaumData.updateSystemNotice({ isActive: false }, noticesRepoDeps());
+        } else {
+            await window.updateDoc(window.doc(window.db, 'system', 'notice'), { isActive: false });
+        }
 
         // 토글 UI 업데이트
         const toggle = document.getElementById('notice-active-toggle');
@@ -3359,8 +3386,11 @@ window.loadHistoryToForm = function loadHistoryToForm(docId) {
 async function deleteNoticeHistory(docId) {
     if (!confirm('이 발송 이력을 삭제하시겠습니까?')) return;
     try {
-        const historyRef = window.doc(window.db, 'noticeHistory', docId);
-        await window.deleteDoc(historyRef);
+        if (window.MaumData && typeof window.MaumData.deleteNoticeHistoryEntry === 'function') {
+            await window.MaumData.deleteNoticeHistoryEntry(docId, noticesRepoDeps());
+        } else {
+            await window.deleteDoc(window.doc(window.db, 'noticeHistory', docId));
+        }
         // 편집 중인 이력이 삭제된 경우 편집 모드 해제
         if (window._editingHistoryDocId === docId) cancelHistoryEdit();
         showNotification('발송 이력이 삭제되었습니다.', 'success');
@@ -3396,8 +3426,11 @@ window.updateNoticeHistory = async function updateNoticeHistory(docId) {
             content:   contentEl?.value?.trim() || '',
         };
 
-        const historyRef = window.doc(window.db, 'noticeHistory', docId);
-        await window.updateDoc(historyRef, updateData);
+        if (window.MaumData && typeof window.MaumData.updateNoticeHistoryEntry === 'function') {
+            await window.MaumData.updateNoticeHistoryEntry(docId, updateData, noticesRepoDeps());
+        } else {
+            await window.updateDoc(window.doc(window.db, 'noticeHistory', docId), updateData);
+        }
 
         showNotification('이력이 수정되었습니다.', 'success');
         cancelHistoryEdit();

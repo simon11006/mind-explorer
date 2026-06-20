@@ -137,6 +137,14 @@ import {
   fetchPersonalityTeacherReportByResultId,
 } from './personality-teacher-reports-repository.js';
 import {
+  saveSystemNotice,
+  updateSystemNotice,
+  deleteSystemNotice,
+  addNoticeHistory,
+  updateNoticeHistoryEntry,
+  deleteNoticeHistoryEntry,
+} from './notices-repository.js';
+import {
   createWorryPost,
   deleteWorryPost,
   updateWorryPost,
@@ -257,6 +265,12 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   createPersonalityTeacherReport,
   fetchPersonalityTeacherReportByResultId,
   deletePersonalityTeacherReportsByResultId,
+  saveSystemNotice,
+  updateSystemNotice,
+  deleteSystemNotice,
+  addNoticeHistory,
+  updateNoticeHistoryEntry,
+  deleteNoticeHistoryEntry,
   createWorryPost,
   deleteWorryPost,
   updateWorryPost,

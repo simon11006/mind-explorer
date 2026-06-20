@@ -1,5 +1,14 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: notices repository boundary (2026-06-20):**
+  Added `src/data/notices-repository.js` for the admin announcement feature: the single `system/notice`
+  document (save/update/delete) and `noticeHistory` collection (add/update-entry/delete-entry), exposed via
+  `window.MaumData`. `teacher/t-main.js` now routes all six notice writes (save+history-append, clear,
+  stop/deactivate, history delete, history edit) through repository-preferring helpers with direct
+  fallbacks. This is the isolated, low-risk slice of t-main; its student/teacher CRUD, cross-collection
+  cascade deletes, and "delete all data" admin flows are deliberately deferred to a dedicated session with
+  live verification. Added focused tests (total 329).
+
 - **React SPA Phase 3 continued: relationship cascade delete + test-result cascade primitive (2026-06-20):**
   Added reusable `deleteTestResultsByConditions(type, conditions, deps)` to the test-results repository
   (query→`doc.ref` delete cascade, exposed via `window.MaumData`). `relationship-module.js` now routes its
