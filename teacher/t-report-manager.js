@@ -953,12 +953,17 @@ async function regenerateHTPAnalysisNew(testId) {
         
         console.error('❌ HTP 재분석 오류:', error);
         alert(`❌ HTP 재분석 중 오류가 발생했습니다.\n\n오류 내용: ${error.message}\n\n다시 시도해주세요.`);
-        
+
         // 검사 결과 목록으로 돌아가기
         if (typeof showTestsOverview === 'function') {
             showTestsOverview();
         }
     }
 }
+
+// ESM 전환 시 클래식 스크립트의 암묵적 전역 누출을 대체하기 위한 명시적 노출.
+// teacher/t-sct.js, teacher/t-htp.js가 바깥에서 bare 식별자로 참조함(동작 동일).
+window.regenerateSCTAnalysisNew = regenerateSCTAnalysisNew;
+window.regenerateHTPAnalysisNew = regenerateHTPAnalysisNew;
 
 console.log('🎯 새로운 교사용 결과보고서 관리 시스템 로드 완료'); 
