@@ -94,6 +94,110 @@ async function deleteTestResultsByConditionsPreferRepo(type, conditions) {
     return { deletedCount: snap.docs.length };
 }
 
+function batchUpdateDeps() {
+    return {
+        db: window.db,
+        collection: window.collection,
+        query: window.query,
+        where: window.where,
+        getDocs: window.getDocs,
+        updateDoc: window.updateDoc,
+    };
+}
+
+async function batchUpdateStudentsByConditionsPreferRepo(conditions, updateFn) {
+    if (window.MaumData?.batchUpdateStudentsByConditions) {
+        return window.MaumData.batchUpdateStudentsByConditions(conditions, updateFn, batchUpdateDeps());
+    }
+    const ref = collection(window.db, 'students');
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    let updatedCount = 0;
+    await Promise.all(snap.docs.map(async (d) => {
+        const update = updateFn({ id: d.id, ...d.data() });
+        if (!update) return;
+        await updateDoc(d.ref, update);
+        updatedCount++;
+    }));
+    return { updatedCount };
+}
+
+async function batchUpdateEmotionsByConditionsPreferRepo(conditions, updateFn) {
+    if (window.MaumData?.batchUpdateEmotionsByConditions) {
+        return window.MaumData.batchUpdateEmotionsByConditions(conditions, updateFn, batchUpdateDeps());
+    }
+    const ref = collection(window.db, 'emotions');
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    let updatedCount = 0;
+    await Promise.all(snap.docs.map(async (d) => {
+        const update = updateFn({ id: d.id, ...d.data() });
+        if (!update) return;
+        await updateDoc(d.ref, update);
+        updatedCount++;
+    }));
+    return { updatedCount };
+}
+
+async function batchUpdateTestResultsByConditionsPreferRepo(type, conditions, updateFn) {
+    if (window.MaumData?.batchUpdateTestResultsByConditions) {
+        return window.MaumData.batchUpdateTestResultsByConditions(type, conditions, updateFn, batchUpdateDeps());
+    }
+    const collectionMap = {
+        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
+        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
+    };
+    const collectionName = collectionMap[type];
+    if (!collectionName) throw new Error(`Unknown type: ${type}`);
+    const ref = collection(window.db, collectionName);
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    let updatedCount = 0;
+    await Promise.all(snap.docs.map(async (d) => {
+        const update = updateFn({ id: d.id, ...d.data() });
+        if (!update) return;
+        await updateDoc(d.ref, update);
+        updatedCount++;
+    }));
+    return { updatedCount };
+}
+
+// 교사 컬렉션은 로그인용 id 필드가 docId와 별개로 존재(id-collision 주의) — 합쳐진 객체의 .id로
+// ref를 만들지 않도록, 직접 폴백 분기에서는 docSnap.ref를 그대로 쓴다(repo 분기는 동일 보장).
+async function batchUpdateTeachersByConditionsPreferRepo(conditions, updateFn) {
+    if (window.MaumData?.batchUpdateTeachersByConditions) {
+        return window.MaumData.batchUpdateTeachersByConditions(conditions, updateFn, batchUpdateDeps());
+    }
+    const ref = collection(window.db, 'teachers');
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    let updatedCount = 0;
+    await Promise.all(snap.docs.map(async (d) => {
+        const update = updateFn({ id: d.id, ...d.data() });
+        if (!update) return;
+        await updateDoc(d.ref, update);
+        updatedCount++;
+    }));
+    return { updatedCount };
+}
+
+async function batchUpdateCounselingRecordsByConditionsPreferRepo(conditions, updateFn) {
+    if (window.MaumData?.batchUpdateCounselingRecordsByConditions) {
+        return window.MaumData.batchUpdateCounselingRecordsByConditions(conditions, updateFn, batchUpdateDeps());
+    }
+    const ref = collection(window.db, 'counselingRecords');
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    let updatedCount = 0;
+    await Promise.all(snap.docs.map(async (d) => {
+        const update = updateFn({ id: d.id, ...d.data() });
+        if (!update) return;
+        await updateDoc(d.ref, update);
+        updatedCount++;
+    }));
+    return { updatedCount };
+}
+
 // 읽기 전용 쿼리 helpers. window.MaumData가 있으면 우선 쓰고, 없으면 직접 쿼리로 폴백.
 async function queryStudentsPreferRepo(conditions = []) {
     if (window.MaumData?.queryStudents) {
@@ -6292,18 +6396,12 @@ async function handleSchoolRename(event) {
         showNotification('학교명을 변경하고 있습니다... 잠시만 기다려주세요.', 'info');
         
         // 교사 데이터 업데이트 (기존 타입 보존)
-        const teachersRef = collection(window.db, "teachers");
-        const teachersQuery = query(teachersRef, where("school", "==", currentSchool));
-        const teachersSnapshot = await getDocs(teachersQuery);
-        
-        const teacherBatch = writeBatch(window.db);
-        teachersSnapshot.forEach(doc => {
-            const teacherData = doc.data();
+        await batchUpdateTeachersByConditionsPreferRepo([["school", "==", currentSchool]], (teacherData) => {
             // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
             const updateData = {
                 school: newSchool
             };
-            
+
             // 기존 필드가 있는 경우에만 포함 (undefined 방지)
             if (teacherData.grade !== undefined) {
                 updateData.grade = teacherData.grade;
@@ -6311,25 +6409,18 @@ async function handleSchoolRename(event) {
             if (teacherData.class !== undefined) {
                 updateData.class = teacherData.class;
             }
-            
+
             console.log(`교사 ${teacherData.name}: 기존 타입 보존 (grade: ${typeof teacherData.grade}, class: ${typeof teacherData.class})`);
-            teacherBatch.update(doc.ref, updateData);
+            return updateData;
         });
-        await teacherBatch.commit();
-        
+
         // 학생 데이터 업데이트 (기존 타입 보존)
-        const studentsRef = collection(window.db, "students");
-        const studentsQuery = query(studentsRef, where("school", "==", currentSchool));
-        const studentsSnapshot = await getDocs(studentsQuery);
-        
-        const studentBatch = writeBatch(window.db);
-        studentsSnapshot.forEach(doc => {
-            const studentData = doc.data();
+        await batchUpdateStudentsByConditionsPreferRepo([["school", "==", currentSchool]], (studentData) => {
             // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
             const updateData = {
                 school: newSchool
             };
-            
+
             // 기존 필드가 있는 경우에만 포함 (undefined 방지)
             if (studentData.grade !== undefined) {
                 updateData.grade = studentData.grade;
@@ -6340,25 +6431,18 @@ async function handleSchoolRename(event) {
             if (studentData.number !== undefined) {
                 updateData.number = studentData.number;
             }
-            
+
             console.log(`학생 ${studentData.name}: 기존 타입 보존 (grade: ${typeof studentData.grade}, class: ${typeof studentData.class}, number: ${typeof studentData.number})`);
-            studentBatch.update(doc.ref, updateData);
+            return updateData;
         });
-        await studentBatch.commit();
-        
+
         // 감정기록 업데이트 (기존 타입 보존)
-        const emotionsRef = collection(window.db, "emotions");
-        const emotionsQuery = query(emotionsRef, where("school", "==", currentSchool));
-        const emotionsSnapshot = await getDocs(emotionsQuery);
-        
-        const emotionBatch = writeBatch(window.db);
-        emotionsSnapshot.forEach(doc => {
-            const emotionData = doc.data();
+        await batchUpdateEmotionsByConditionsPreferRepo([["school", "==", currentSchool]], (emotionData) => {
             // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
             const updateData = {
                 school: newSchool
             };
-            
+
             // 기존 필드가 있는 경우에만 포함 (undefined 방지)
             if (emotionData.grade !== undefined) {
                 updateData.grade = emotionData.grade;
@@ -6369,24 +6453,17 @@ async function handleSchoolRename(event) {
             if (emotionData.studentNumber !== undefined) {
                 updateData.studentNumber = emotionData.studentNumber;
             }
-            
-            emotionBatch.update(doc.ref, updateData);
+
+            return updateData;
         });
-        await emotionBatch.commit();
-        
+
         // 검사결과 업데이트 (SCT, HTP) - 기존 타입 보존
-        const sctRef = collection(window.db, "sct_tests");
-        const sctQuery = query(sctRef, where("school", "==", currentSchool));
-        const sctSnapshot = await getDocs(sctQuery);
-        
-        const sctBatch = writeBatch(window.db);
-        sctSnapshot.forEach(doc => {
-            const sctData = doc.data();
+        await batchUpdateTestResultsByConditionsPreferRepo('sct', [["school", "==", currentSchool]], (sctData) => {
             // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
             const updateData = {
                 school: newSchool
             };
-            
+
             // 기존 필드가 있는 경우에만 포함 (undefined 방지)
             if (sctData.grade !== undefined) {
                 updateData.grade = sctData.grade;
@@ -6397,23 +6474,16 @@ async function handleSchoolRename(event) {
             if (sctData.studentNumber !== undefined) {
                 updateData.studentNumber = sctData.studentNumber;
             }
-            
-            sctBatch.update(doc.ref, updateData);
+
+            return updateData;
         });
-        await sctBatch.commit();
-        
-        const htpRef = collection(window.db, "htp_tests");
-        const htpQuery = query(htpRef, where("school", "==", currentSchool));
-        const htpSnapshot = await getDocs(htpQuery);
-        
-        const htpBatch = writeBatch(window.db);
-        htpSnapshot.forEach(doc => {
-            const htpData = doc.data();
+
+        await batchUpdateTestResultsByConditionsPreferRepo('htp', [["school", "==", currentSchool]], (htpData) => {
             // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
             const updateData = {
                 school: newSchool
             };
-            
+
             // 기존 필드가 있는 경우에만 포함 (undefined 방지)
             if (htpData.grade !== undefined) {
                 updateData.grade = htpData.grade;
@@ -6424,24 +6494,17 @@ async function handleSchoolRename(event) {
             if (htpData.studentNumber !== undefined) {
                 updateData.studentNumber = htpData.studentNumber;
             }
-            
-            htpBatch.update(doc.ref, updateData);
+
+            return updateData;
         });
-        await htpBatch.commit();
-        
+
         // 고민게시판 글 업데이트 (기존 타입 보존)
-        const worryRef = collection(window.db, "worryPosts");
-        const worryQuery = query(worryRef, where("school", "==", currentSchool));
-        const worrySnapshot = await getDocs(worryQuery);
-        
-        const worryBatch = writeBatch(window.db);
-        worrySnapshot.forEach(doc => {
-            const worryData = doc.data();
+        await batchUpdateTestResultsByConditionsPreferRepo('worry', [["school", "==", currentSchool]], (worryData) => {
             // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
             const updateData = {
                 school: newSchool
             };
-            
+
             // 기존 필드가 있는 경우에만 포함 (undefined 방지)
             if (worryData.grade !== undefined) {
                 updateData.grade = worryData.grade;
@@ -6452,12 +6515,15 @@ async function handleSchoolRename(event) {
             if (worryData.studentNumber !== undefined) {
                 updateData.studentNumber = worryData.studentNumber;
             }
-            
-            worryBatch.update(doc.ref, updateData);
+
+            return updateData;
         });
-        await worryBatch.commit();
-        
+
         // 교우관계 데이터 업데이트 (기존 타입 보존)
+        // ⚠️ 의도적으로 직접 Firestore 코드 유지: 아래 컬렉션명("relationship_tests")은 실제 데이터가
+        // 저장되는 컬렉션명("relationshipResults")과 불일치하는 기존 버그. 동작 불변 규칙에 따라
+        // repository의 올바른 매핑(relationship → relationshipResults)으로 옮기면 기존(고장난) 동작이
+        // 바뀌게 되므로, 이 블록만은 마이그레이션하지 않고 그대로 둔다.
         const relationshipRef = collection(window.db, "relationship_tests");
         const relationshipQuery = query(relationshipRef, where("school", "==", currentSchool));
         const relationshipSnapshot = await getDocs(relationshipQuery);
@@ -6483,18 +6549,12 @@ async function handleSchoolRename(event) {
         await relationshipBatch.commit();
         
         // 상담기록 업데이트 (기존 타입 보존)
-        const counselingRef = collection(window.db, "counselingRecords");
-        const counselingQuery = query(counselingRef, where("school", "==", currentSchool));
-        const counselingSnapshot = await getDocs(counselingQuery);
-        
-        const counselingBatch = writeBatch(window.db);
-        counselingSnapshot.forEach(doc => {
-            const counselingData = doc.data();
+        await batchUpdateCounselingRecordsByConditionsPreferRepo([["school", "==", currentSchool]], (counselingData) => {
             // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
             const updateData = {
                 school: newSchool
             };
-            
+
             // 기존 필드가 있는 경우에만 포함 (undefined 방지)
             if (counselingData.grade !== undefined) {
                 updateData.grade = counselingData.grade;
@@ -6505,10 +6565,9 @@ async function handleSchoolRename(event) {
             if (counselingData.studentNumber !== undefined) {
                 updateData.studentNumber = counselingData.studentNumber;
             }
-            
-            counselingBatch.update(doc.ref, updateData);
+
+            return updateData;
         });
-        await counselingBatch.commit();
         
         hideModal();
         showNotification(`학교명이 성공적으로 "${newSchool}"로 변경되었습니다!`, 'success');
@@ -6528,166 +6587,118 @@ async function handleSchoolRename(event) {
 async function updateStudentRelatedData(oldData, newData) {
     try {
         // 감정기록 업데이트
-        const emotionsRef = collection(window.db, "emotions");
-        const emotionsQuery = query(emotionsRef, 
-            where("school", "==", oldData.school),
-            where("grade", "==", oldData.grade),
-            where("class", "==", oldData.class),
-            where("studentNumber", "==", oldData.number)
-        );
-        const emotionsSnapshot = await getDocs(emotionsQuery);
-        
-        const emotionBatch = writeBatch(window.db);
-        emotionsSnapshot.forEach(doc => {
-            emotionBatch.update(doc.ref, {
-                school: newData.school,
-                grade: newData.grade,
-                class: newData.class,
-                studentNumber: newData.number
-            });
-        });
-        await emotionBatch.commit();
-        
+        await batchUpdateEmotionsByConditionsPreferRepo([
+            ["school", "==", oldData.school],
+            ["grade", "==", oldData.grade],
+            ["class", "==", oldData.class],
+            ["studentNumber", "==", oldData.number]
+        ], () => ({
+            school: newData.school,
+            grade: newData.grade,
+            class: newData.class,
+            studentNumber: newData.number
+        }));
+
         // SCT 검사결과 업데이트
-        const sctRef = collection(window.db, "sct_tests");
-        const sctQuery = query(sctRef,
-            where("school", "==", oldData.school),
-            where("grade", "==", oldData.grade),
-            where("class", "==", oldData.class),
-            where("studentNumber", "==", oldData.number)
-        );
-        const sctSnapshot = await getDocs(sctQuery);
-        
-        const sctBatch = writeBatch(window.db);
-        sctSnapshot.forEach(doc => {
-            sctBatch.update(doc.ref, {
-                school: newData.school,
-                grade: newData.grade,
-                class: newData.class,
-                studentNumber: newData.number
-            });
-        });
-        await sctBatch.commit();
-        
+        await batchUpdateTestResultsByConditionsPreferRepo('sct', [
+            ["school", "==", oldData.school],
+            ["grade", "==", oldData.grade],
+            ["class", "==", oldData.class],
+            ["studentNumber", "==", oldData.number]
+        ], () => ({
+            school: newData.school,
+            grade: newData.grade,
+            class: newData.class,
+            studentNumber: newData.number
+        }));
+
         // HTP 검사결과 업데이트
-        const htpRef = collection(window.db, "htp_tests");
-        const htpQuery = query(htpRef,
-            where("school", "==", oldData.school),
-            where("grade", "==", oldData.grade),
-            where("class", "==", oldData.class),
-            where("studentNumber", "==", oldData.number)
-        );
-        const htpSnapshot = await getDocs(htpQuery);
-        
-        const htpBatch = writeBatch(window.db);
-        htpSnapshot.forEach(doc => {
-            htpBatch.update(doc.ref, {
-                school: newData.school,
-                grade: newData.grade,
-                class: newData.class,
-                studentNumber: newData.number
-            });
-        });
-        await htpBatch.commit();
-        
+        await batchUpdateTestResultsByConditionsPreferRepo('htp', [
+            ["school", "==", oldData.school],
+            ["grade", "==", oldData.grade],
+            ["class", "==", oldData.class],
+            ["studentNumber", "==", oldData.number]
+        ], () => ({
+            school: newData.school,
+            grade: newData.grade,
+            class: newData.class,
+            studentNumber: newData.number
+        }));
+
         // 고민게시판 글 업데이트 (작성자 정보) - 개선됨
-        const worryRef = collection(window.db, "worryPosts");
-        
+
         // 1. authorId를 사용하여 해당 학생의 모든 게시글 찾기 (주 식별자)
-        const worryQueryById = query(worryRef,
-            where("authorId", "==", oldData.id)
-        );
-        const worrySnapshot = await getDocs(worryQueryById);
-        
-        const worryBatch = writeBatch(window.db);
-        worrySnapshot.forEach(doc => {
-            worryBatch.update(doc.ref, {
-                school: newData.school,
-                grade: newData.grade,
-                class: newData.class,
-                authorName: newData.name // 작성자명도 업데이트
-                // authorId는 변경하지 않음 (학생 고유 식별자)
-            });
-        });
-        
+        await batchUpdateTestResultsByConditionsPreferRepo('worry', [
+            ["authorId", "==", oldData.id]
+        ], () => ({
+            school: newData.school,
+            grade: newData.grade,
+            class: newData.class,
+            authorName: newData.name // 작성자명도 업데이트
+            // authorId는 변경하지 않음 (학생 고유 식별자)
+        }));
+
         // 2. 혹시 authorId 연결이 끊어진 데이터가 있을 경우를 대비한 추가 검색
         // 기존 학교/학년/반/번호 조합으로 작성된 글 중 authorId가 다른 것들을 찾기
-        const worryQueryByLocation = query(worryRef,
-            where("school", "==", oldData.school),
-            where("grade", "==", oldData.grade),
-            where("class", "==", oldData.class),
-            where("studentNumber", "==", oldData.number)
-        );
-        const worryLocationSnapshot = await getDocs(worryQueryByLocation);
-        
-        worryLocationSnapshot.forEach(doc => {
-            const docData = doc.data();
+        await batchUpdateTestResultsByConditionsPreferRepo('worry', [
+            ["school", "==", oldData.school],
+            ["grade", "==", oldData.grade],
+            ["class", "==", oldData.class],
+            ["studentNumber", "==", oldData.number]
+        ], (docData) => {
             // authorId가 현재 학생과 다르면 재연결
             if (docData.authorId !== oldData.id) {
-                worryBatch.update(doc.ref, {
+                return {
                     school: newData.school,
                     grade: newData.grade,
                     class: newData.class,
                     authorName: newData.name,
                     authorId: newData.id // authorId 재연결
-                });
+                };
             }
+            return null;
         });
-        
-        await worryBatch.commit();
-        
+
         // 상담기록 업데이트 (학생 이름과 번호)
-        const counselingRef = collection(window.db, "counselingRecords");
-        
+
         // 1. 학생 ID로 상담기록 찾기 (가장 정확한 방법)
         if (oldData.id) {
-            const counselingQueryById = query(counselingRef,
-                where("studentId", "==", oldData.id)
-            );
-            const counselingSnapshot = await getDocs(counselingQueryById);
-            
-            const counselingBatch = writeBatch(window.db);
-            counselingSnapshot.forEach(doc => {
-                counselingBatch.update(doc.ref, {
+            await batchUpdateCounselingRecordsByConditionsPreferRepo([
+                ["studentId", "==", oldData.id]
+            ], () => ({
+                school: newData.school,
+                grade: newData.grade,
+                class: newData.class,
+                studentNumber: newData.number,
+                studentName: newData.name // 학생 이름 업데이트
+            }));
+        }
+
+        // 2. 학교/학년/반/번호 조합으로 상담기록 찾기 (studentId가 없는 경우 대비)
+        await batchUpdateCounselingRecordsByConditionsPreferRepo([
+            ["school", "==", oldData.school],
+            ["grade", "==", oldData.grade],
+            ["class", "==", oldData.class],
+            ["studentNumber", "==", oldData.number]
+        ], (docData) => {
+            // studentId가 없거나 현재 학생과 다른 경우 업데이트
+            if (!docData.studentId || docData.studentId !== oldData.id) {
+                return {
                     school: newData.school,
                     grade: newData.grade,
                     class: newData.class,
                     studentNumber: newData.number,
-                    studentName: newData.name // 학생 이름 업데이트
-                });
-            });
-            await counselingBatch.commit();
-        }
-        
-        // 2. 학교/학년/반/번호 조합으로 상담기록 찾기 (studentId가 없는 경우 대비)
-        const counselingQueryByLocation = query(counselingRef,
-            where("school", "==", oldData.school),
-            where("grade", "==", oldData.grade),
-            where("class", "==", oldData.class),
-            where("studentNumber", "==", oldData.number)
-        );
-        const counselingLocationSnapshot = await getDocs(counselingQueryByLocation);
-        
-        if (counselingLocationSnapshot.size > 0) {
-            const counselingBatch2 = writeBatch(window.db);
-            counselingLocationSnapshot.forEach(doc => {
-                const docData = doc.data();
-                // studentId가 없거나 현재 학생과 다른 경우 업데이트
-                if (!docData.studentId || docData.studentId !== oldData.id) {
-                    counselingBatch2.update(doc.ref, {
-                        school: newData.school,
-                        grade: newData.grade,
-                        class: newData.class,
-                        studentNumber: newData.number,
-                        studentName: newData.name,
-                        studentId: newData.id // studentId 재연결
-                    });
-                }
-            });
-            await counselingBatch2.commit();
-        }
-        
+                    studentName: newData.name,
+                    studentId: newData.id // studentId 재연결
+                };
+            }
+            return null;
+        });
+
         // 교우관계 데이터 업데이트
+        // ⚠️ 의도적으로 직접 Firestore 코드 유지: 아래 컬렉션명("relationship_tests")은 실제 데이터가
+        // 저장되는 컬렉션명("relationshipResults")과 불일치하는 기존 버그. handleSchoolRename과
+        // 동일한 이유로 이 블록은 마이그레이션하지 않고 그대로 둔다.
         const relationshipRef = collection(window.db, "relationship_tests");
         const relationshipQuery = query(relationshipRef,
             where("school", "==", oldData.school),
