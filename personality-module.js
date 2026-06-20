@@ -10,6 +10,41 @@
  * - 결과 보고서 생성
  */
 
+// personalityTeacherReports Firestore 접근 경계.
+// window.MaumData(src/data/personality-teacher-reports-repository.js)가 있으면 우선 쓰고,
+// 없으면 기존 직접 호출로 폴백한다. 동작은 동일하다.
+function personalityTeacherReportDeps() {
+    return {
+        db: window.db,
+        collection: window.collection || collection,
+        query: window.query || query,
+        where: window.where || where,
+        getDocs: window.getDocs || getDocs,
+        addDoc: window.addDoc || addDoc,
+        deleteDoc: window.deleteDoc || deleteDoc,
+    };
+}
+
+async function createPersonalityTeacherReportPreferRepo(reportData) {
+    if (window.MaumData && typeof window.MaumData.createPersonalityTeacherReport === 'function') {
+        return window.MaumData.createPersonalityTeacherReport(reportData, personalityTeacherReportDeps());
+    }
+    return addDoc(collection(window.db, "personalityTeacherReports"), reportData);
+}
+
+async function deletePersonalityTeacherReportsPreferRepo(resultId) {
+    if (window.MaumData && typeof window.MaumData.deletePersonalityTeacherReportsByResultId === 'function') {
+        return window.MaumData.deletePersonalityTeacherReportsByResultId(resultId, personalityTeacherReportDeps());
+    }
+    const reportsRef = collection(window.db, "personalityTeacherReports");
+    const q = query(reportsRef, where("personalityResultId", "==", resultId));
+    const querySnapshot = await getDocs(q);
+    if (!querySnapshot.empty) {
+        await Promise.all(querySnapshot.docs.map((d) => deleteDoc(d.ref)));
+    }
+    return { deletedCount: querySnapshot.size };
+}
+
 // 성격돋보기 모듈 전역 상태
 const PersonalityModule = {
     questions: [],
@@ -3692,7 +3727,7 @@ async function generatePersonalityTeacherReport(testId) {
             createdBy: window.TeacherDashboard?.teacherInfo?.name || 'Unknown'
         };
 
-        const reportRef = await addDoc(collection(window.db, "personalityTeacherReports"), reportData);
+        const reportRef = await createPersonalityTeacherReportPreferRepo(reportData);
         console.log('교사용 보고서 저장 완료:', reportRef.id);
 
         hideLoading();
@@ -3984,18 +4019,21 @@ async function viewPersonalityTeacherReport(testId) {
     try {
         console.log('교사용 성격돋보기 보고서 조회 시작:', testId);
 
-        // 교사용 보고서 조회
-        const reportsRef = collection(window.db, "personalityTeacherReports");
-        const q = query(reportsRef, where("personalityResultId", "==", testId));
-        const querySnapshot = await getDocs(q);
+        // 교사용 보고서 조회 (리포지토리 우선, 첫 매칭 또는 null)
+        let reportData;
+        if (window.MaumData && typeof window.MaumData.fetchPersonalityTeacherReportByResultId === 'function') {
+            reportData = await window.MaumData.fetchPersonalityTeacherReportByResultId(testId, personalityTeacherReportDeps());
+        } else {
+            const reportsRef = collection(window.db, "personalityTeacherReports");
+            const q = query(reportsRef, where("personalityResultId", "==", testId));
+            const querySnapshot = await getDocs(q);
+            reportData = querySnapshot.empty ? null : querySnapshot.docs[0].data();
+        }
 
-        if (querySnapshot.empty) {
+        if (!reportData) {
             alert('교사용 보고서를 찾을 수 없습니다.');
             return;
         }
-
-        const reportDoc = querySnapshot.docs[0];
-        const reportData = reportDoc.data();
 
         // 교사용 보고서 표시
         displayTeacherReport(reportData);
@@ -4511,17 +4549,9 @@ async function regeneratePersonalityTeacherReport(testId) {
             console.log('🔄 재분석 버튼 상태 변경 완료');
         }
 
-        // 기존 교사용 보고서 조회 및 삭제
-        const reportsRef = collection(window.db, "personalityTeacherReports");
-        const q = query(reportsRef, where("personalityResultId", "==", testId));
-        const querySnapshot = await getDocs(q);
-        
-        if (!querySnapshot.empty) {
-            // 기존 보고서 삭제
-            const deletePromises = querySnapshot.docs.map(doc => deleteDoc(doc.ref));
-            await Promise.all(deletePromises);
-            console.log('✅ 기존 교사용 보고서 삭제 완료');
-        }
+        // 기존 교사용 보고서 조회 및 삭제 (리포지토리가 cascade 캡슐화)
+        await deletePersonalityTeacherReportsPreferRepo(testId);
+        console.log('✅ 기존 교사용 보고서 삭제 완료');
 
         // 성격돋보기 결과 조회
         const testRef = doc(window.db, "personalityResults", testId);
@@ -4567,7 +4597,7 @@ async function regeneratePersonalityTeacherReport(testId) {
             isRegenerated: true  // 재분석 표시
         };
 
-        const reportRef = await addDoc(collection(window.db, "personalityTeacherReports"), reportData);
+        const reportRef = await createPersonalityTeacherReportPreferRepo(reportData);
         console.log('재분석된 교사용 보고서 저장 완료:', reportRef.id);
 
         hideLoading();
@@ -4681,7 +4711,7 @@ async function generatePersonalityTeacherReportForBatch(testId, studentInfo) {
             createdBy: window.TeacherDashboard?.teacherInfo?.name || 'Unknown'
         };
         
-        const reportRef = await window.addDoc(window.collection(window.db, "personalityTeacherReports"), reportData);
+        const reportRef = await createPersonalityTeacherReportPreferRepo(reportData);
         console.log('일괄처리용 교사용 보고서 저장 완료:', reportRef.id);
         
         return reportRef.id;

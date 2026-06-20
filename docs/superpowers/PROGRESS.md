@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: personality teacher-reports repository (2026-06-20):**
+  Added `src/data/personality-teacher-reports-repository.js` for the `personalityTeacherReports` cache
+  collection: create, fetch-by-resultId, and a delete-by-resultId cascade that encapsulates the
+  query→`doc.ref` deletion inside the boundary. Exposed via `window.MaumData`. `personality-module.js`
+  now routes all three teacher-report creates, the teacher-report view read, and the regenerate cascade
+  delete through repository-preferring helpers, with direct Firestore fallbacks preserved. Added focused
+  repository tests (4, total 325).
+
 - **React SPA Phase 3 continued: personality/relationship result updates routed (2026-06-20):**
   Routed the remaining single-collection result updates through `window.MaumData.updateTestResult`:
   `personality-module.js` reflection auto-save (`personalityResults`) and `relationship-module.js`

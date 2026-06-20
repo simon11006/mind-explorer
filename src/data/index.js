@@ -131,6 +131,11 @@ import {
   saveReportCacheDoc,
 } from './report-cache-repository.js';
 import {
+  createPersonalityTeacherReport,
+  deletePersonalityTeacherReportsByResultId,
+  fetchPersonalityTeacherReportByResultId,
+} from './personality-teacher-reports-repository.js';
+import {
   createWorryPost,
   deleteWorryPost,
   updateWorryPost,
@@ -247,6 +252,9 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchReportCacheDoc,
   deleteReportCacheDoc,
   queryReportCacheDocs,
+  createPersonalityTeacherReport,
+  fetchPersonalityTeacherReportByResultId,
+  deletePersonalityTeacherReportsByResultId,
   createWorryPost,
   deleteWorryPost,
   updateWorryPost,
