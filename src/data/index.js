@@ -124,6 +124,7 @@ import {
   updateTestResult,
   deleteTestResult,
   deleteTestResultsByConditions,
+  batchUpdateTestResultsByConditions,
 } from './test-results-repository.js';
 import {
   REPORT_CACHE_COLLECTIONS,
@@ -168,6 +169,7 @@ import {
   updateCounselingRecord,
   deleteCounselingRecord,
   queryCounselingRecords,
+  batchUpdateCounselingRecordsByConditions,
 } from './counseling-records-repository.js';
 import {
   fetchPendingCounselingRequests,
@@ -182,6 +184,7 @@ import {
   updateTeacherById,
   createTeacher,
   deleteTeacherById,
+  batchUpdateTeachersByConditions,
 } from './teacher-settings-repository.js';
 import {
   fetchStudentByClassIdentity,
@@ -191,6 +194,7 @@ import {
   updateStudentById,
   createStudent,
   deleteStudentById,
+  batchUpdateStudentsByConditions,
 } from './students-repository.js';
 import { queryResourcePosts } from './resource-share-repository.js';
 import { recentEmotionDiaryEntries } from './emotion-diary.js';
@@ -202,6 +206,7 @@ import {
   queryEmotions,
   deleteEmotionById,
   deleteEmotionsByConditions,
+  batchUpdateEmotionsByConditions,
 } from './emotions-repository.js';
 import {
   fetchMealSchoolInfo as fetchMealSchoolInfoCache,
@@ -278,6 +283,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   updateTestResult,
   deleteTestResult,
   deleteTestResultsByConditions,
+  batchUpdateTestResultsByConditions,
   reportCacheCollections: REPORT_CACHE_COLLECTIONS,
   saveReportCacheDoc,
   fetchReportCacheDoc,
@@ -308,6 +314,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   updateCounselingRecord,
   deleteCounselingRecord,
   queryCounselingRecords,
+  batchUpdateCounselingRecordsByConditions,
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,
@@ -318,6 +325,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   updateTeacherById,
   createTeacher,
   deleteTeacherById,
+  batchUpdateTeachersByConditions,
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
   fetchStudentById,
@@ -325,6 +333,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   updateStudentById,
   createStudent,
   deleteStudentById,
+  batchUpdateStudentsByConditions,
   queryResourcePosts,
   recentEmotionDiaryEntries,
   fetchClassEmotionRecordsByDate,
@@ -333,6 +342,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchStudentEmotionRecords,
   queryEmotions,
   deleteEmotionsByConditions,
+  batchUpdateEmotionsByConditions,
   fetchMealSchoolInfoCache,
   saveMealSchoolInfoCache,
   computeTeacherTodayStats,

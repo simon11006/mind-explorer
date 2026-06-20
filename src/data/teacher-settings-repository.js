@@ -61,6 +61,25 @@ export async function queryTeachers(conditions = [], deps) {
   return out;
 }
 
+// 조건에 매칭되는 문서를 조회한 뒤 updateFn(docData)이 반환한 부분 업데이트를 각 문서에 적용.
+// updateFn이 null/undefined를 반환하면 해당 문서는 건너뜀(불필요한 쓰기 방지).
+export async function batchUpdateTeachersByConditions(conditions, updateFn, deps) {
+  const fs = requireFirestore(deps);
+  if (!deps?.updateDoc) throw new Error('Missing Firestore dependency: updateDoc');
+  const ref = fs.collection(fs.db, TEACHERS_COLLECTION);
+  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const snap = await fs.getDocs(q);
+  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+  let updatedCount = 0;
+  await Promise.all(docs.map(async (docSnap) => {
+    const update = updateFn({ id: docSnap.id, ...docSnap.data() });
+    if (!update) return;
+    await fs.updateDoc(docSnap.ref, update);
+    updatedCount++;
+  }));
+  return { updatedCount };
+}
+
 export async function updateTeacherByUserId(userId, payload, deps) {
   const fs = requireUpdate(deps);
   const ref = fs.collection(fs.db, TEACHERS_COLLECTION);

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  batchUpdateCounselingRecordsByConditions,
   createCounselingRecord,
   deleteCounselingRecord,
   queryCounselingRecords,
@@ -106,5 +107,32 @@ describe('counseling records repository', () => {
 
     expect(deps.collection).toHaveBeenCalledWith(deps.db, 'counselingRecords');
     expect(deps.where).toHaveBeenCalledTimes(3);
+  });
+
+  it('batch updates only docs where updateFn returns a truthy payload', async () => {
+    const refA = { kind: 'doc-ref', id: 'a' };
+    const refB = { kind: 'doc-ref', id: 'b' };
+    const deps = {
+      db: { name: 'db' },
+      collection: vi.fn((...args) => ({ kind: 'collection', args })),
+      query: vi.fn((ref, ...conditions) => ({ ref, conditions })),
+      where: vi.fn((field, op, value) => ({ field, op, value })),
+      getDocs: vi.fn(async () => ({
+        docs: [
+          { id: 'rec-a', ref: refA, data: () => ({ school: 'Old' }) },
+          { id: 'rec-b', ref: refB, data: () => ({ school: 'New' }) },
+        ],
+      })),
+      updateDoc: vi.fn(async () => undefined),
+    };
+
+    const result = await batchUpdateCounselingRecordsByConditions([['school', '==', 'Old']], (data) => (
+      data.school === 'Old' ? { school: 'New' } : null
+    ), deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, 'counselingRecords');
+    expect(deps.updateDoc).toHaveBeenCalledTimes(1);
+    expect(deps.updateDoc).toHaveBeenCalledWith(refA, { school: 'New' });
+    expect(result).toEqual({ updatedCount: 1 });
   });
 });

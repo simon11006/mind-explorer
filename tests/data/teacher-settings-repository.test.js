@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   TEACHERS_COLLECTION,
+  batchUpdateTeachersByConditions,
   createTeacher,
   fetchTeacherMinReasonLength,
   normalizeMinReasonLength,
@@ -121,5 +122,32 @@ describe('teacher settings repository', () => {
   it('returns an empty array when no teachers match', async () => {
     const deps = fakeDeps(null, true);
     await expect(queryTeachers([], deps)).resolves.toEqual([]);
+  });
+
+  it('batch updates only docs where updateFn returns a truthy payload', async () => {
+    const refA = { kind: 'doc-ref', id: 'a' };
+    const refB = { kind: 'doc-ref', id: 'b' };
+    const deps = {
+      db: { name: 'db' },
+      collection: vi.fn((...args) => ({ kind: 'collection', args })),
+      query: vi.fn((ref, ...conditions) => ({ ref, conditions })),
+      where: vi.fn((field, op, value) => ({ field, op, value })),
+      getDocs: vi.fn(async () => ({
+        docs: [
+          { id: 'teacher-a', ref: refA, data: () => ({ school: 5 }) },
+          { id: 'teacher-b', ref: refB, data: () => ({ school: 'Alpha' }) },
+        ],
+      })),
+      updateDoc: vi.fn(async () => undefined),
+    };
+
+    const updateFn = (data) => (typeof data.school !== 'string' ? { school: String(data.school) } : null);
+
+    const result = await batchUpdateTeachersByConditions([['school', '==', 5]], updateFn, deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, TEACHERS_COLLECTION);
+    expect(deps.updateDoc).toHaveBeenCalledTimes(1);
+    expect(deps.updateDoc).toHaveBeenCalledWith(refA, { school: '5' });
+    expect(result).toEqual({ updatedCount: 1 });
   });
 });

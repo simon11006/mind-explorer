@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  batchUpdateTestResultsByConditions,
   createTestResult,
   deleteTestResultsByConditions,
   fetchTestResult,
@@ -115,5 +116,28 @@ describe('test results repository', () => {
     expect(deps.collection).toHaveBeenCalledWith(deps.db, 'relationshipResults');
     expect(deps.deleteDoc).toHaveBeenCalledWith(refA);
     expect(deps.deleteDoc).toHaveBeenCalledWith(refB);
+  });
+
+  it('batch updates only docs where updateFn returns a truthy payload', async () => {
+    const refA = { path: 'a' };
+    const refB = { path: 'b' };
+    const deps = {
+      ...fakeDeps(),
+      getDocs: vi.fn(async () => ({
+        docs: [
+          { id: 'a', ref: refA, data: () => ({ school: 'Alpha' }) },
+          { id: 'b', ref: refB, data: () => ({ school: 'Beta' }) },
+        ],
+      })),
+    };
+
+    const result = await batchUpdateTestResultsByConditions('worry', [
+      ['school', '==', 'Alpha'],
+    ], (data) => (data.school === 'Alpha' ? { school: 'Gamma' } : null), deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, 'worryPosts');
+    expect(deps.updateDoc).toHaveBeenCalledTimes(1);
+    expect(deps.updateDoc).toHaveBeenCalledWith(refA, { school: 'Gamma' });
+    expect(result).toEqual({ updatedCount: 1 });
   });
 });

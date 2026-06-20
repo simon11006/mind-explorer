@@ -83,6 +83,25 @@ export async function deleteTestResult(type, id, deps) {
   return { id };
 }
 
+// 조건에 매칭되는 문서를 조회한 뒤 updateFn(docData)이 반환한 부분 업데이트를 각 문서에 적용.
+// updateFn이 null/undefined를 반환하면 해당 문서는 건너뜀(불필요한 쓰기 방지).
+export async function batchUpdateTestResultsByConditions(type, conditions, updateFn, deps) {
+  const fs = requireFirestore(deps, ['db', 'collection', 'query', 'where', 'getDocs']);
+  if (!deps?.updateDoc) throw new Error('Missing Firestore dependency: updateDoc');
+  const ref = fs.collection(fs.db, collectionNameForType(type));
+  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const snap = await fs.getDocs(q);
+  const docs = Array.isArray(snap?.docs) ? snap.docs : [];
+  let updatedCount = 0;
+  await Promise.all(docs.map(async (docSnap) => {
+    const update = updateFn({ id: docSnap.id, ...docSnap.data() });
+    if (!update) return;
+    await fs.updateDoc(docSnap.ref, update);
+    updatedCount++;
+  }));
+  return { updatedCount };
+}
+
 // 조건으로 매칭되는 문서를 조회해 모두 삭제하는 cascade 프리미티브.
 // query→doc.ref 삭제를 경계 안에 캡슐화한다.
 export async function deleteTestResultsByConditions(type, conditions = [], deps) {

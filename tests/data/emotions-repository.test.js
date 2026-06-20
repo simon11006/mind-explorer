@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   EMOTIONS_COLLECTION,
+  batchUpdateEmotionsByConditions,
   classEmotionDateConditions,
   deleteEmotionsByConditions,
   fetchClassEmotionRecordsByDate,
@@ -177,5 +178,32 @@ describe('emotions repository', () => {
     expect(deps.where).toHaveBeenCalledWith('school', '==', 'A초');
     expect(deps.orderBy).toHaveBeenCalledWith('date', 'asc');
     expect(result).toEqual([{ id: 'e1', date: '2026-06-01' }]);
+  });
+
+  it('batch updates only docs where updateFn returns a truthy payload', async () => {
+    const refA = { kind: 'ref', id: 'a' };
+    const refB = { kind: 'ref', id: 'b' };
+    const deps = {
+      db: { name: 'db' },
+      collection: vi.fn((...args) => ({ kind: 'collection', args })),
+      query: vi.fn((ref, ...conditions) => ({ ref, conditions })),
+      where: vi.fn((field, op, value) => ({ field, op, value })),
+      getDocs: vi.fn(async () => ({
+        docs: [
+          { id: 'e1', ref: refA, data: () => ({ school: 'Old' }) },
+          { id: 'e2', ref: refB, data: () => ({ school: 'New' }) },
+        ],
+      })),
+      updateDoc: vi.fn(async () => undefined),
+    };
+
+    const result = await batchUpdateEmotionsByConditions([['school', '==', 'Old']], (data) => (
+      data.school === 'Old' ? { school: 'New' } : null
+    ), deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, EMOTIONS_COLLECTION);
+    expect(deps.updateDoc).toHaveBeenCalledTimes(1);
+    expect(deps.updateDoc).toHaveBeenCalledWith(refA, { school: 'New' });
+    expect(result).toEqual({ updatedCount: 1 });
   });
 });
