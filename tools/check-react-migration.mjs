@@ -4,7 +4,6 @@ const html = fs.readFileSync('index.html', 'utf8');
 const failures = [];
 
 const allowedClassicAppScripts = new Set([
-  'shared/legacy-utils.js',
   'app.js',
   'student-dashboard.js',
   'emotion-module.js',

@@ -315,3 +315,26 @@ function goBackToStudentList() {
     // 학생 관리 탭 콘텐츠 렌더링
     renderStudentsTab();
 }
+
+// ESM 전환 시 클래식 스크립트의 암묵적 전역 누출(top-level function → window.X)을
+// 대체하기 위한 명시적 노출. 동작 동일(기존에도 window.X로 항상 접근 가능했음).
+window.formatDate = formatDate;
+window.getCurrentDate = getCurrentDate;
+window.formatDateKorean = formatDateKorean;
+window.getCurrentDateTime = getCurrentDateTime;
+window.getTodayDate = getTodayDate;
+window.getCurrentTime = getCurrentTime;
+window.formatTestDate = formatTestDate;
+window.getEmotionIcon = getEmotionIcon;
+window.getEmotionColor = getEmotionColor;
+window.getEmotionCategory = getEmotionCategory;
+window.getStudentEmoji = getStudentEmoji;
+window.getAvatarIcon = getAvatarIcon;
+window.getTimeOptions = getTimeOptions;
+window.generateDataHash = generateDataHash;
+window.formatAIAnalysisText = formatAIAnalysisText;
+window.showLoading = showLoading;
+window.hideLoading = hideLoading;
+window.showNotification = showNotification;
+window.showNoDataMessage = showNoDataMessage;
+window.goBackToStudentList = goBackToStudentList;
