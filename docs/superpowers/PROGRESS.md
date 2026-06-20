@@ -1,5 +1,23 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: t-students-detail.js READ migration (2026-06-20):**
+  Migrated the lower-risk Firestore reads in `teacher/t-students-detail.js` to prefer `window.MaumData`:
+  `analyzeWorryBoardActivity` (my-posts/all-posts via `queryTestResults('worry', ...)`), `viewSCTResult`/
+  `viewHTPResult`/`viewPersonalityResultFromTeacher` single-doc fetches (`fetchTestResult`),
+  `getRelationshipTestData` (`fetchTestResult('relationship', ...)`), the teacher-view personality lookup
+  inside the relationship-result flow (`queryTestResults('personality', ...)`), and
+  `getMonthlyCounselingData`'s two collection scans (`queryCounselingRecords`/`queryCounselingRequests`).
+  All fall back to direct Firestore when the bridge isn't loaded. Verification: `check-syntax.mjs` OK,
+  `vitest run` (346 passed). Commit: `4612c74`.
+  **Deliberately left unmigrated** (documented in the commit message, not silently skipped):
+  `getStudentTestResults()` — a single function with multiple sequential retry layers per test type
+  (numeric→string type fallback for SCT/HTP/personality, plus a `studentId`-based primary lookup +
+  individual-field retry + string-type retry for relationship, plus a debug `limit(5)` full-collection
+  scan) — rewriting this onto the simpler repository primitives risked subtly changing retry/fallback
+  behavior for a read-only debug-heavy function, which the "behavior never changes" rule weighs against.
+  Also left the `aiChatSessions` query block at the bottom of the file alone — no repository primitive for
+  that collection exists yet and the queries have their own multi-level fallback logic.
+
 - **React SPA Phase 3 continued: t-growth-trend.js READ migration + t-today.js audit (2026-06-20):**
   Added `queryEmotions` (optional `orderBy`) to `emotions-repository.js` and `queryTeachers` to
   `teacher-settings-repository.js`; reused existing `queryStudents`/`queryTestResults` to migrate all 10
