@@ -122,6 +122,20 @@ async function deleteWorryPostByIdPreferRepo(id) {
     await deleteDoc(doc(window.db, 'worryPosts', id));
     return { id };
 }
+async function deleteStudentByIdPreferRepo(docId) {
+    if (window.MaumData?.deleteStudentById) {
+        return window.MaumData.deleteStudentById(docId, singleDeleteDeps());
+    }
+    await deleteDoc(doc(window.db, 'students', docId));
+    return { id: docId };
+}
+async function deleteTeacherByIdPreferRepo(docId) {
+    if (window.MaumData?.deleteTeacherById) {
+        return window.MaumData.deleteTeacherById(docId, singleDeleteDeps());
+    }
+    await deleteDoc(doc(window.db, 'teachers', docId));
+    return { id: docId };
+}
 
 // 공지(system/notice, noticeHistory) Firestore 쓰기 경계.
 // window.MaumData(src/data/notices-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백한다.
@@ -5342,8 +5356,8 @@ async function deleteSchoolData(schoolName) {
                     // 게시글 내의 댓글 개수도 카운트 (댓글은 게시글 문서 내 comments 배열에 저장됨)
                     const commentsCount = postData.comments ? postData.comments.length : 0;
                     deletedCounts.comments += commentsCount;
-                    
-                    await deleteDoc(postDoc.ref);
+
+                    await deleteWorryPostByIdPreferRepo(postDoc.id);
                     deletedCounts.posts++;
                 }
                 console.log(`  💭 게시글 ${postsSnapshot.size}개 및 관련 댓글 삭제`);
@@ -5352,7 +5366,7 @@ async function deleteSchoolData(schoolName) {
             }
 
             // 학생 문서 삭제
-            await deleteDoc(studentDoc.ref);
+            await deleteStudentByIdPreferRepo(studentDoc.id);
             deletedCounts.students++;
             totalDeleted++;
         }
@@ -5397,7 +5411,7 @@ async function deleteSchoolData(schoolName) {
             }
             
             // 교사 문서 삭제
-            await deleteDoc(teacherDoc.ref);
+            await deleteTeacherByIdPreferRepo(teacherDoc.id);
             deletedCounts.teachers++;
             totalDeleted++;
         }
@@ -5565,7 +5579,7 @@ async function deleteTeacherAccount() {
 
         if (!teacherSnapshot.empty) {
             const teacherDoc = teacherSnapshot.docs[0];
-            await deleteDoc(teacherDoc.ref);
+            await deleteTeacherByIdPreferRepo(teacherDoc.id);
             console.log('교사 계정 삭제 완료');
         }
 

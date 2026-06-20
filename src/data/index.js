@@ -178,12 +178,14 @@ import {
   updateTeacherByUserId,
   updateTeacherById,
   createTeacher,
+  deleteTeacherById,
 } from './teacher-settings-repository.js';
 import {
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
   updateStudentById,
   createStudent,
+  deleteStudentById,
 } from './students-repository.js';
 import { recentEmotionDiaryEntries } from './emotion-diary.js';
 import {
@@ -305,10 +307,12 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   updateTeacherByUserId,
   updateTeacherById,
   createTeacher,
+  deleteTeacherById,
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
   updateStudentById,
   createStudent,
+  deleteStudentById,
   recentEmotionDiaryEntries,
   fetchClassEmotionRecordsByDate,
   fetchEmotionRecordById,

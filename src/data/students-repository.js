@@ -66,3 +66,11 @@ export async function createStudent(payload, deps) {
   const ref = deps.collection(deps.db, STUDENTS_COLLECTION);
   return deps.addDoc(ref, payload);
 }
+
+export async function deleteStudentById(docId, deps) {
+  if (!deps?.db || !deps?.doc || !deps?.deleteDoc) {
+    throw new Error('Missing Firestore dependency: db, doc, or deleteDoc');
+  }
+  await deps.deleteDoc(deps.doc(deps.db, STUDENTS_COLLECTION, docId));
+  return { id: docId };
+}
