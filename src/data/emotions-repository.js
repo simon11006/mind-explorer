@@ -18,6 +18,15 @@ function requireEmotionWriteFirestore(deps) {
   return deps;
 }
 
+function requireEmotionReadFirestore(deps) {
+  for (const key of ['db', 'doc', 'getDoc']) {
+    if (!deps?.[key]) {
+      throw new Error(`Missing Firestore dependency: ${key}`);
+    }
+  }
+  return deps;
+}
+
 function docsFromSnapshot(snapshot) {
   if (Array.isArray(snapshot?.docs)) {
     return snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
@@ -73,4 +82,13 @@ export async function saveEmotionRecord(args, deps) {
   const ref = fs.doc(fs.db, EMOTIONS_COLLECTION, id);
   await fs.setDoc(ref, args.payload);
   return { id, ...args.payload };
+}
+
+export async function fetchEmotionRecordById(id, deps) {
+  const fs = requireEmotionReadFirestore(deps);
+  const snap = await fs.getDoc(fs.doc(fs.db, EMOTIONS_COLLECTION, id));
+  if (!snap?.exists?.()) {
+    return null;
+  }
+  return { id, ...snap.data() };
 }

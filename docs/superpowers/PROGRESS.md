@@ -1,5 +1,11 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 5 continued: today emotion record read repository boundary (2026-06-20):**
+  Extended `src/data/emotions-repository.js` with `fetchEmotionRecordById` and exposed it through
+  `window.MaumData`. `emotion-module.js` now prefers that repository helper when checking whether the current
+  student has already recorded today's emotion, with the direct `getDoc` fallback preserved. Added focused tests
+  for found and missing document reads.
+
 - **React SPA Phase 5 continued: meal school cache repository boundary (2026-06-20):**
   Added `src/data/meal-school-cache-repository.js` for cached NEIS school-info reads and writes in
   `schoolSettings`. `emotion-module.js` now prefers `window.MaumData.fetchMealSchoolInfoCache` and

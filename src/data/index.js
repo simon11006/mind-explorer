@@ -143,6 +143,7 @@ import {
 import { recentEmotionDiaryEntries } from './emotion-diary.js';
 import {
   fetchClassEmotionRecordsByDate,
+  fetchEmotionRecordById,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
 } from './emotions-repository.js';
@@ -232,6 +233,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchUnansweredWorryPosts,
   recentEmotionDiaryEntries,
   fetchClassEmotionRecordsByDate,
+  fetchEmotionRecordById,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
   fetchMealSchoolInfoCache,

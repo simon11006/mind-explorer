@@ -363,10 +363,21 @@ async function checkTodayEmotionStatus() {
         console.log("오늘 감정 기록 확인 중:", emotionKey);
 
         // 먼저 오늘 감정 기록 확인
-        const todayEmotionDoc = await window.getDoc(window.doc(window.db, "emotions", emotionKey));
+        let emotionData = null;
+        if (window.MaumData && typeof window.MaumData.fetchEmotionRecordById === 'function') {
+            emotionData = await window.MaumData.fetchEmotionRecordById(emotionKey, {
+                db: window.db,
+                doc: window.doc,
+                getDoc: window.getDoc
+            });
+        } else {
+            const todayEmotionDoc = await window.getDoc(window.doc(window.db, "emotions", emotionKey));
+            if (todayEmotionDoc.exists()) {
+                emotionData = todayEmotionDoc.data();
+            }
+        }
 
-        if (todayEmotionDoc.exists()) {
-            const emotionData = todayEmotionDoc.data();
+        if (emotionData) {
             EmotionState.todayEmotionStatus = {
                 recorded: true,
                 data: emotionData

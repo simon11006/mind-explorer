@@ -3,6 +3,7 @@ import {
   EMOTIONS_COLLECTION,
   classEmotionDateConditions,
   fetchClassEmotionRecordsByDate,
+  fetchEmotionRecordById,
   emotionRecordDocId,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
@@ -108,5 +109,32 @@ describe('emotions repository', () => {
     });
     expect(deps.doc).toHaveBeenCalledWith(deps.db, EMOTIONS_COLLECTION, 'alpha_3_2_5_2026-06-20');
     expect(deps.setDoc).toHaveBeenCalledWith({ kind: 'doc', args: [deps.db, EMOTIONS_COLLECTION, 'alpha_3_2_5_2026-06-20'] }, { emotion: 'happy' });
+  });
+
+  it('fetches one emotion record by document id', async () => {
+    const deps = {
+      db: { name: 'db' },
+      doc: vi.fn((...args) => ({ kind: 'doc', args })),
+      getDoc: vi.fn(async () => ({
+        exists: () => true,
+        data: () => ({ emotion: 'happy' }),
+      })),
+    };
+
+    await expect(fetchEmotionRecordById('emotion-id', deps)).resolves.toEqual({
+      id: 'emotion-id',
+      emotion: 'happy',
+    });
+    expect(deps.doc).toHaveBeenCalledWith(deps.db, EMOTIONS_COLLECTION, 'emotion-id');
+  });
+
+  it('returns null when an emotion record document is missing', async () => {
+    const deps = {
+      db: { name: 'db' },
+      doc: vi.fn((...args) => ({ kind: 'doc', args })),
+      getDoc: vi.fn(async () => ({ exists: () => false })),
+    };
+
+    await expect(fetchEmotionRecordById('missing-id', deps)).resolves.toBeNull();
   });
 });
