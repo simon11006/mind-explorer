@@ -1459,7 +1459,13 @@ async function submitPost() {
 
         console.log('게시글 등록 데이터:', postData);
 
-        const docRef = await addDoc(collection(window.db, "worryPosts"), postData);
+        const docRef = window.MaumData && typeof window.MaumData.createWorryPost === 'function'
+            ? await window.MaumData.createWorryPost(postData, {
+                db: window.db,
+                collection: window.collection || collection,
+                addDoc: window.addDoc || addDoc
+            })
+            : await addDoc(collection(window.db, "worryPosts"), postData);
         console.log('게시글 등록 완료:', docRef.id);
 
         closeWriteModal();
@@ -1899,7 +1905,15 @@ async function saveEdit(postId) {
             editedDate: getCurrentDateTime() // 수정 날짜 추가
         };
 
-        await updateDoc(doc(window.db, "worryPosts", postId), updateData);
+        if (window.MaumData && typeof window.MaumData.updateWorryPost === 'function') {
+            await window.MaumData.updateWorryPost(postId, updateData, {
+                db: window.db,
+                doc: window.doc || doc,
+                updateDoc: window.updateDoc || updateDoc
+            });
+        } else {
+            await updateDoc(doc(window.db, "worryPosts", postId), updateData);
+        }
         
         // 수정 완료 메시지와 함께 사용자에게 선택권 제공
         const userChoice = confirm('게시글이 성공적으로 수정되었습니다! 🎉\n\n확인을 누르면 게시판 목록으로 돌아갑니다.\n취소를 누르면 수정된 게시글을 확인할 수 있습니다.');

@@ -122,12 +122,14 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
   - HTP: started with repository-backed result creation.
   - PITR.
   - KFD.
-  - Worry.
+  - Worry: started with repository-backed post creation and edit updates.
   - Personality: started with repository-backed result creation and reanalysis update.
   - Relationship: started with repository-backed result creation and reanalysis update.
 - [ ] Create repository modules for teacher overviews and report caches.
 - [~] Create repository modules for counseling requests/schedules/records.
   - Started through teacher-today support reads; broader counseling management writes, records, and calendar flows still need dedicated repository coverage.
+- [~] Create repository modules for worry posts.
+  - Started through `src/data/worry-posts-repository.js`; `worry-module.js` now prefers repository-backed post creation and edit updates.
 - [~] Replace classic direct Firestore queries one flow at a time.
   - Done for `class-emotion-level.js` and `emotion-learning-progress.js`; both classic wrappers now delegate to ESM repositories when `window.MaumData` is available.
   - Done for selected emotion-record read paths in `student-dashboard.js`, `teacher/t-students-detail.js`, and `teacher/t-today.js`.

@@ -111,6 +111,11 @@ import {
   updateTestResult,
 } from './test-results-repository.js';
 import {
+  createWorryPost,
+  deleteWorryPost,
+  updateWorryPost,
+} from './worry-posts-repository.js';
+import {
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,
@@ -190,6 +195,9 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   getTestResultCollection,
   queryTestResults,
   updateTestResult,
+  createWorryPost,
+  deleteWorryPost,
+  updateWorryPost,
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,
