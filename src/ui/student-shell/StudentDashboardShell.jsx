@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { testCollections } from '../../data/collections.js';
 import { useWindowAppState } from '../../app/AppStateContext.jsx';
 
 function ModuleCard({ collection }) {
@@ -27,26 +28,6 @@ function ModuleCard({ collection }) {
   );
 }
 
-function useModuleCollections(windowRef) {
-  const [collections, setCollections] = useState(
-    () => windowRef?.MaumData?.testCollections ?? null
-  );
-
-  useEffect(() => {
-    if (collections !== null) return;
-    const id = window.setInterval(() => {
-      const cols = windowRef?.MaumData?.testCollections;
-      if (cols) {
-        setCollections(cols);
-        window.clearInterval(id);
-      }
-    }, 50);
-    return () => window.clearInterval(id);
-  }, [collections, windowRef]);
-
-  return collections;
-}
-
 function useKoreanDate() {
   const [dateStr, setDateStr] = useState('');
 
@@ -72,7 +53,6 @@ function useKoreanDate() {
 export function StudentDashboardShell({ windowRef = typeof window !== 'undefined' ? window : null }) {
   const { currentUser } = useWindowAppState(windowRef);
   const dateStr = useKoreanDate();
-  const collections = useModuleCollections(windowRef);
 
   const name = currentUser?.name || '학생';
   const grade = currentUser?.grade;
@@ -101,10 +81,8 @@ export function StudentDashboardShell({ windowRef = typeof window !== 'undefined
         <p id="current-date">{dateStr}</p>
       </header>
       <div className="main-content">
-        <div className="modules-grid" data-react-rendered={collections ? 'true' : undefined}>
-          {collections
-            ? collections.map((c) => <ModuleCard key={c.id} collection={c} />)
-            : null}
+        <div className="modules-grid" data-react-rendered="true">
+          {testCollections.map((c) => <ModuleCard key={c.id} collection={c} />)}
         </div>
       </div>
       <div className="dashboard-footer">
