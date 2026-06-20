@@ -1,11 +1,40 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   createCounselingRecord,
+  deleteCounselingRecord,
   saveCounselingRecord,
+  updateCounselingRecord,
   updateCounselingRecordStatus,
 } from '../../src/data/counseling-records-repository.js';
 
 describe('counseling records repository', () => {
+  it('updates a record with an arbitrary payload by id', async () => {
+    const deps = {
+      db: { name: 'db' },
+      doc: vi.fn((...args) => ({ kind: 'doc', args })),
+      updateDoc: vi.fn(async () => undefined),
+    };
+
+    await expect(updateCounselingRecord('rec-1', { date: '2026-06-20' }, deps))
+      .resolves.toEqual({ id: 'rec-1', date: '2026-06-20' });
+    expect(deps.doc).toHaveBeenCalledWith(deps.db, 'counselingRecords', 'rec-1');
+    expect(deps.updateDoc).toHaveBeenCalledWith(
+      { kind: 'doc', args: [deps.db, 'counselingRecords', 'rec-1'] },
+      { date: '2026-06-20' },
+    );
+  });
+
+  it('deletes a record by id', async () => {
+    const deps = {
+      db: { name: 'db' },
+      doc: vi.fn((...args) => ({ kind: 'doc', args })),
+      deleteDoc: vi.fn(async () => undefined),
+    };
+
+    await expect(deleteCounselingRecord('rec-1', deps)).resolves.toEqual({ id: 'rec-1' });
+    expect(deps.deleteDoc).toHaveBeenCalledWith({ kind: 'doc', args: [deps.db, 'counselingRecords', 'rec-1'] });
+  });
+
   it('saves a counseling record at an explicit id', async () => {
     const deps = {
       db: { name: 'db' },

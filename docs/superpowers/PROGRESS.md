@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: counseling write boundary completed (2026-06-20):**
+  Added `updateCounselingRecord`/`deleteCounselingRecord` and `deleteCounselingRequest` to the counseling
+  repositories (exposed via `window.MaumData`). `teacher/t-counseling.js` now routes ALL its Firestore
+  write paths through repository-preferring helpers — schedule-complete update, request delete, record
+  delete (3 sites), record update-or-create (update + setDoc), and the immediate-record addDoc — each with
+  the original direct call preserved as fallback. Existence-check/verification reads (getDoc) are left in
+  place by design. Every write op in this classic module now prefers the ESM boundary. Total 321 tests.
+
 - **React SPA Phase 3 continued: counseling record/request write boundaries (2026-06-20):**
   Extended `src/data/counseling-records-repository.js` with `saveCounselingRecord` (explicit-id setDoc)
   and `createCounselingRecord` (addDoc), and `src/data/counseling-requests-repository.js` with

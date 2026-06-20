@@ -27,3 +27,15 @@ export async function createCounselingRecord(payload, deps) {
   const fs = requireFirestore(deps, ['db', 'collection', 'addDoc']);
   return fs.addDoc(fs.collection(fs.db, 'counselingRecords'), payload);
 }
+
+export async function updateCounselingRecord(id, payload, deps) {
+  const fs = requireFirestore(deps, ['db', 'doc', 'updateDoc']);
+  await fs.updateDoc(fs.doc(fs.db, 'counselingRecords', id), payload);
+  return { id, ...payload };
+}
+
+export async function deleteCounselingRecord(id, deps) {
+  const fs = requireFirestore(deps, ['db', 'doc', 'deleteDoc']);
+  await fs.deleteDoc(fs.doc(fs.db, 'counselingRecords', id));
+  return { id };
+}

@@ -18,3 +18,9 @@ export async function updateCounselingRequest(id, payload, deps) {
   await fs.updateDoc(fs.doc(fs.db, 'counselingRequests', id), payload);
   return { id, ...payload };
 }
+
+export async function deleteCounselingRequest(id, deps) {
+  const fs = requireFirestore(deps, ['db', 'doc', 'deleteDoc']);
+  await fs.deleteDoc(fs.doc(fs.db, 'counselingRequests', id));
+  return { id };
+}

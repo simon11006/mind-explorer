@@ -9,6 +9,39 @@
  * 4. 상담 후 관리 (follow-up)
  */
 
+// 상담 record/request Firestore 쓰기 경계.
+// window.MaumData(src/data/counseling-*-repository.js)가 있으면 그쪽을 우선 쓰고,
+// 없으면 기존 직접 Firestore 호출(폴백 ref)을 사용한다. 동작은 동일하다.
+async function deleteCounselingRecordPreferRepo(recordId, fallbackRef) {
+    if (window.MaumData && typeof window.MaumData.deleteCounselingRecord === 'function') {
+        return window.MaumData.deleteCounselingRecord(recordId, {
+            db: window.db, doc: window.doc, deleteDoc: window.deleteDoc,
+        });
+    }
+    await window.deleteDoc(fallbackRef);
+    return { id: recordId };
+}
+
+async function updateCounselingRecordPreferRepo(recordId, payload, fallbackRef) {
+    if (window.MaumData && typeof window.MaumData.updateCounselingRecord === 'function') {
+        return window.MaumData.updateCounselingRecord(recordId, payload, {
+            db: window.db, doc: window.doc, updateDoc: window.updateDoc,
+        });
+    }
+    await window.updateDoc(fallbackRef, payload);
+    return { id: recordId, ...payload };
+}
+
+async function saveCounselingRecordPreferRepo(recordId, payload, fallbackRef) {
+    if (window.MaumData && typeof window.MaumData.saveCounselingRecord === 'function') {
+        return window.MaumData.saveCounselingRecord(recordId, payload, {
+            db: window.db, doc: window.doc, setDoc: window.setDoc,
+        });
+    }
+    await window.setDoc(fallbackRef, payload);
+    return { id: recordId, ...payload };
+}
+
 /**
  * 상담 상태를 동적으로 결정하는 함수
  */
@@ -878,7 +911,7 @@ async function submitCounselingConduct(event, scheduleId) {
         }
 
         // 문서가 존재하면 업데이트
-        await window.updateDoc(scheduleDoc, {
+        const scheduleUpdate = {
             status: 'completed',
             summary: data.summary,
             result: data.result,
@@ -888,7 +921,14 @@ async function submitCounselingConduct(event, scheduleId) {
             nextDate: data.nextDate || null,
             completedAt: new Date().toISOString(),
             updatedBy: TeacherDashboard.teacherInfo?.name || 'Unknown'
-        });
+        };
+        if (window.MaumData && typeof window.MaumData.updateCounselingRecord === 'function') {
+            await window.MaumData.updateCounselingRecord(scheduleId, scheduleUpdate, {
+                db: window.db, doc: window.doc, updateDoc: window.updateDoc,
+            });
+        } else {
+            await window.updateDoc(scheduleDoc, scheduleUpdate);
+        }
 
         showAlert('상담이 완료되었습니다!');
         hideModal();
@@ -1192,8 +1232,13 @@ async function deleteRequest(requestId) {
     try {
         // Firebase에서 삭제
         if (request.id) {
-            const requestDoc = window.doc(window.db, "counselingRequests", request.id);
-            await window.deleteDoc(requestDoc);
+            if (window.MaumData && typeof window.MaumData.deleteCounselingRequest === 'function') {
+                await window.MaumData.deleteCounselingRequest(request.id, {
+                    db: window.db, doc: window.doc, deleteDoc: window.deleteDoc,
+                });
+            } else {
+                await window.deleteDoc(window.doc(window.db, "counselingRequests", request.id));
+            }
         }
 
         hideLoading();
@@ -2103,7 +2148,7 @@ async function deleteRecord(recordId) {
         } else {
             // Firebase에서 삭제
             console.log('🗑️ Firebase에서 삭제 실행');
-            await window.deleteDoc(recordDoc);
+            await deleteCounselingRecordPreferRepo(recordId, recordDoc);
             console.log('✅ Firebase 삭제 성공');
             showAlert('상담 기록이 삭제되었습니다.');
         }
@@ -2736,7 +2781,7 @@ async function submitEditCounseling(event, recordId) {
                 console.log('📤 업데이트할 데이터 (최종 확인):', updateData);
                 
                 // 문서가 존재하면 업데이트
-                await window.updateDoc(recordDoc, updateData);
+                await updateCounselingRecordPreferRepo(recordId, updateData, recordDoc);
                 console.log('✅ 기존 상담 기록 업데이트 완료:', recordId);
                 
                 // 🔧 업데이트 확인 (필수)
@@ -2775,7 +2820,7 @@ async function submitEditCounseling(event, recordId) {
                         ...updateData,
                         id: recordId // ID 보장
                     };
-                    await window.setDoc(recordDoc, newRecordData);
+                    await saveCounselingRecordPreferRepo(recordId, newRecordData, recordDoc);
                     console.log('✅ 새 상담 기록 생성 완료:', recordId);
                 } else {
                     throw new Error('로컬 상태에서도 상담 기록을 찾을 수 없습니다.');
@@ -3007,7 +3052,7 @@ async function deleteScheduledRecord(recordId) {
             showAlert('이미 삭제된 일정입니다. 화면에서 제거합니다.');
         } else {
             // Firebase에서 삭제
-            await window.deleteDoc(recordDoc);
+            await deleteCounselingRecordPreferRepo(recordId, recordDoc);
             console.log('✅ Firebase에서 일정 삭제 완료');
             showAlert(isPastDate ? '지난 상담 일정이 삭제되었습니다.' : '상담이 취소되었습니다.');
         }
@@ -3342,7 +3387,7 @@ async function deleteCompletedRecord(recordId) {
         } else {
             // Firebase에서 삭제
             console.log('🗑️ Firebase에서 삭제 실행');
-            await window.deleteDoc(recordDoc);
+            await deleteCounselingRecordPreferRepo(recordId, recordDoc);
             console.log('✅ Firebase 삭제 성공');
             showAlert('상담 기록이 삭제되었습니다.');
         }
