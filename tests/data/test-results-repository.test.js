@@ -78,6 +78,20 @@ describe('test results repository', () => {
     expect(deps.collection).toHaveBeenCalledWith(deps.db, 'personalityResults');
   });
 
+  it('queries test results with an orderBy clause', async () => {
+    const deps = { ...fakeDeps(), orderBy: vi.fn((field, direction) => ({ field, direction })) };
+
+    const result = await queryTestResults('relationship', [
+      ['school', '==', 'alpha'],
+    ], deps, ['testDate', 'desc']);
+
+    expect(result).toEqual([
+      { id: 'a', value: 1 },
+      { id: 'b', value: 2 },
+    ]);
+    expect(deps.orderBy).toHaveBeenCalledWith('testDate', 'desc');
+  });
+
   it('deletes test results matching conditions via their refs', async () => {
     const refA = { path: 'a' };
     const refB = { path: 'b' };

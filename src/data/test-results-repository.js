@@ -63,10 +63,15 @@ export async function fetchTestResult(type, id, deps) {
   return { id: snap.id, ...snap.data() };
 }
 
-export async function queryTestResults(type, conditions = [], deps) {
+// orderByField: optional [field, direction] pair, e.g. ['testDate', 'desc'].
+export async function queryTestResults(type, conditions = [], deps, orderByField) {
   const fs = requireFirestore(deps, ['db', 'collection', 'query', 'where', 'getDocs']);
   const ref = fs.collection(fs.db, collectionNameForType(type));
-  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const constraints = conditions.map(([field, op, value]) => fs.where(field, op, value));
+  if (orderByField && fs.orderBy) {
+    constraints.push(fs.orderBy(orderByField[0], orderByField[1] || 'asc'));
+  }
+  const q = fs.query(ref, ...constraints);
   const snap = await fs.getDocs(q);
   return docsFromSnapshot(snap);
 }
