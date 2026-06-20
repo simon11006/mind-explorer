@@ -3310,6 +3310,13 @@ window.deleteResourcePost = deleteResourcePost;
 window.showResourceEdit = showResourceEdit;
 window.cancelResourceEdit = cancelResourceEdit;
 window.submitResourceEdit = submitResourceEdit;
+// 인라인 onclick이 bare 식별자로 참조함(동작 동일하게 명시적 노출).
+window.cancelCommentEdit = cancelCommentEdit;
+window.deleteComment = deleteComment;
+window.editComment = editComment;
+window.loadResourcePosts = loadResourcePosts;
+window.saveCommentEdit = saveCommentEdit;
+window.selectColor = selectColor;
 
 /**
  * 리치 텍스트 에디터 설정
