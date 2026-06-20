@@ -117,19 +117,21 @@ Goal: move Firestore reads/writes out of classic scripts into tested ESM reposit
   - Done: `src/data/student-records-repository.js` now owns the student profile summary test-result read set for SCT, HTP, PITR, KFD, personality, relationship, and worry posts.
 - [x] Create repository modules for teacher-today support data.
   - Done: `src/data/teacher-today-repository.js` now owns repository-backed reads for pending counseling requests, unanswered worry posts, AI chat sessions for a selected day/class, and scheduled counseling for a selected day/class.
-- [~] Create repository modules for test results.
-  - SCT: started with repository-backed result creation.
-  - HTP: started with repository-backed result creation.
-  - PITR.
-  - KFD.
-  - Worry: started with repository-backed post creation and edit updates.
-  - Personality: started with repository-backed result creation and reanalysis update.
-  - Relationship: started with repository-backed result creation and reanalysis update.
-- [ ] Create repository modules for teacher overviews and report caches.
-- [~] Create repository modules for counseling requests/schedules/records.
-  - Started through teacher-today support reads; broader counseling management writes, records, and calendar flows still need dedicated repository coverage.
-- [~] Create repository modules for worry posts.
-  - Started through `src/data/worry-posts-repository.js`; `worry-module.js` now prefers repository-backed post creation and edit updates.
+- [x] Create repository modules for test results.
+  - All create paths route through `createTestResult` (SCT, HTP, PITR, KFD via the drawing-test factory, personality, relationship).
+  - All single-collection update paths route through `updateTestResult` (personality reanalysis + reflection, relationship reanalysis + friend-recommendation).
+  - Worry post create/edit already routed; remaining worry post writes completed (see below).
+  - Added reusable `deleteTestResultsByConditions` cascade primitive; relationship existing-data cleanup now uses it.
+- [~] Create repository modules for teacher overviews and report caches.
+  - Done: report caches `ai_analysis_results` + `comprehensive_reports` via `src/data/report-cache-repository.js` (t-overview save/load/delete/cleanup).
+  - Done: `personalityTeacherReports` via `src/data/personality-teacher-reports-repository.js` (create/fetch/cascade-delete).
+  - Remaining: t-overview READ queries (personalityResults scans, etc.) are still direct.
+- [x] Create repository modules for counseling requests/schedules/records.
+  - `teacher/t-counseling.js` now routes every Firestore WRITE (record save/update/delete, request save/update/delete) through `src/data/counseling-*-repository.js`. Reads/verification getDoc left in place.
+- [x] Create repository modules for worry posts.
+  - `worry-module.js` now routes ALL `worryPosts` writes (create, edit, reaction, comments add/edit/delete, solved-mark, post delete) through `src/data/worry-posts-repository.js`.
+- [x] Create repository module for admin notices.
+  - `src/data/notices-repository.js` owns `system/notice` + `noticeHistory` writes; `teacher/t-main.js` routes all six.
 - [~] Replace classic direct Firestore queries one flow at a time.
   - Done for `class-emotion-level.js` and `emotion-learning-progress.js`; both classic wrappers now delegate to ESM repositories when `window.MaumData` is available.
   - Done for selected emotion-record read paths in `student-dashboard.js`, `teacher/t-students-detail.js`, and `teacher/t-today.js`.
@@ -241,10 +243,22 @@ Phase 6 acceptance:
 
 ## Immediate Next Work
 
-Phase 1 and Phase 2 are complete for the current hybrid boundary. Phase 3 and Phase 4 have started, but are not complete overall.
+Phase 1 and Phase 2 are complete for the current hybrid boundary. As of 2026-06-20, all bounded/low-risk
+classic-module WRITE paths now prefer ESM repositories with direct fallbacks: test results (all 7 types,
+create+update), report caches, personality teacher reports, counseling (full write surface), worry (full
+write surface), and admin notices. Each landed as its own small verified commit.
 
-- [ ] Continue Phase 3 with the next low-risk repository.
-  - Recommended next target: test-result repositories for SCT/HTP/PITR/KFD/worry/personality/relationship, or broader counseling management write paths after teacher-today support reads.
+Recommended next targets, in safety order:
+
+- [ ] **t-main.js student/teacher CRUD + cascade deletes (HIGH RISK — needs live verification).**
+  - `t-main.js` still owns student/teacher create/update/delete, the cross-collection cascade deletes that
+    fire when a student/teacher is removed (emotions, sct_tests, htp_tests, personalityResults,
+    relationshipResults, relationship_tests, worryPosts, counselingRecords), and "delete all data" admin
+    wipe flows. The reusable `deleteTestResultsByConditions` primitive already exists to help.
+  - Do these ONE collection at a time, behind new `students`/`teachers` repositories, and request a teacher
+    login smoke test after each slice. Do NOT batch-migrate the destructive admin-wipe flows blind.
+- [ ] Migrate remaining READ queries (t-overview personalityResults scans, notice reads, etc.) once writes
+  are settled.
 - [ ] Continue Phase 4 by moving one teacher tab from shell-only React to React-owned state/rendering.
   - Recommended next target: teacher today summary rendering using `computeTeacherTodayStats`.
 
