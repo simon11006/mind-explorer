@@ -10,6 +10,29 @@
  * - AI 결과 통합 관리
  */
 
+const TeacherDashboard = new Proxy({}, {
+    get(_target, prop) {
+        return window.TeacherDashboard?.[prop];
+    },
+    set(_target, prop, value) {
+        if (!window.TeacherDashboard) {
+            window.TeacherDashboard = {};
+        }
+        window.TeacherDashboard[prop] = value;
+        return true;
+    }
+});
+
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const getDoc = (...args) => window.getDoc(...args);
+const setDoc = (...args) => window.setDoc(...args);
+const deleteDoc = (...args) => window.deleteDoc(...args);
+const doc = (...args) => window.doc(...args);
+const orderBy = (...args) => window.orderBy(...args);
+
 // Gemini API 설정 (공통) - 담임교사 API 키 우선 사용
 let OVERVIEW_GEMINI_API_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
 const OVERVIEW_GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';

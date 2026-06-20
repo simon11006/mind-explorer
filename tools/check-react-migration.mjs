@@ -11,7 +11,6 @@ const allowedClassicAppScripts = new Set([
   'teacher/t-today.js',
   'teacher/t-students-detail.js',
   'teacher/t-analysis.js',
-  'teacher/t-overview.js',
   'teacher/t-relationship.js',
 ]);
 
