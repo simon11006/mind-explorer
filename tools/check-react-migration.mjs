@@ -9,7 +9,6 @@ const allowedClassicAppScripts = new Set([
   'emotion-module.js',
   'sct-module.js',
   'htp-module.js',
-  'worry-module.js',
   'personality-module.js?v=20241228154000',
   'relationship-module.js',
   'teacher/t-main.js',
