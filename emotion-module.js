@@ -3378,7 +3378,7 @@ async function requestTeacherCounseling() {
         }
 
         // Firebase에 저장 (정확한 날짜와 시간 정보)
-        await window.setDoc(window.doc(window.db, "counselingRequests", requestId), {
+        const requestPayload = {
             school: currentUser.school,
             grade: currentUser.grade,
             class: currentUser.class,
@@ -3402,7 +3402,17 @@ async function requestTeacherCounseling() {
             requestSource: 'emotion-module',
             clientTimestamp: now.getTime(), // 클라이언트 타임스탬프
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone // 시간대 정보
-        });
+        };
+
+        if (window.MaumData && typeof window.MaumData.saveCounselingRequest === 'function') {
+            await window.MaumData.saveCounselingRequest(requestId, requestPayload, {
+                db: window.db,
+                doc: window.doc,
+                setDoc: window.setDoc
+            });
+        } else {
+            await window.setDoc(window.doc(window.db, "counselingRequests", requestId), requestPayload);
+        }
 
         // 다국어 지원 성공 메시지
         let successMessage = window.t ? window.t('emotion.aiChat.teacherRequest.success') : '담임선생님께 상담 요청이 전달되었습니다. 선생님께서 연락주실 때까지 기다려주세요.';
