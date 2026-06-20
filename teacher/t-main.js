@@ -2869,11 +2869,9 @@ async function updateBasicInfo() {
         }
         
         // Firestore에서 교사 정보 업데이트
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef, where("id", "==", currentUser.id));
-        const snapshot = await getDocs(q);
+        const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
 
-        if (snapshot.empty) {
+        if (teacherDocs.length === 0) {
             showNotification('교사 정보를 찾을 수 없습니다.', 'error');
             return;
         }
@@ -2886,7 +2884,7 @@ async function updateBasicInfo() {
             updatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, doc(window.db, 'teachers', teacherDocs[0].id));
 
         showNotification('기본 정보가 성공적으로 업데이트되었습니다!', 'success');
 
@@ -2918,16 +2916,14 @@ async function saveClassSettings() {
         }
 
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
-        const teachersRef = collection(window.db, 'teachers');
-        const q = query(teachersRef, where('id', '==', currentUser.id));
-        const snapshot = await getDocs(q);
+        const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
 
-        if (snapshot.empty) {
+        if (teacherDocs.length === 0) {
             showNotification('교사 정보를 찾을 수 없습니다.', 'error');
             return;
         }
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, { minReasonLength }, snapshot.docs[0].ref);
+        await updateTeacherByUserIdPreferRepo(currentUser.id, { minReasonLength }, doc(window.db, 'teachers', teacherDocs[0].id));
 
         currentUser.minReasonLength = minReasonLength;
         TeacherDashboard.teacherInfo = currentUser;
@@ -2968,20 +2964,18 @@ async function changePassword() {
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
         // 현재 비밀번호 검증
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef, 
-            where("id", "==", currentUser.id),
-            where("password", "==", currentPassword)
-        );
-        const snapshot = await getDocs(q);
+        const teacherDocs = await queryTeachersPreferRepo([
+            ['id', '==', currentUser.id],
+            ['password', '==', currentPassword],
+        ]);
 
-        if (snapshot.empty) {
+        if (teacherDocs.length === 0) {
             showNotification('현재 비밀번호가 올바르지 않습니다.', 'error');
             return;
         }
 
         // 비밀번호 업데이트
-        await updateTeacherByUserIdPreferRepo(currentUser.id, { password: newPassword, passwordUpdatedAt: new Date() }, snapshot.docs[0].ref);
+        await updateTeacherByUserIdPreferRepo(currentUser.id, { password: newPassword, passwordUpdatedAt: new Date() }, doc(window.db, 'teachers', teacherDocs[0].id));
 
         // 입력 필드 초기화
         document.getElementById('current-password').value = '';
@@ -3018,11 +3012,9 @@ async function updateSecuritySettings() {
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
         // Firestore에서 보안 설정 업데이트
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef, where("id", "==", currentUser.id));
-        const snapshot = await getDocs(q);
+        const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
 
-        if (snapshot.empty) {
+        if (teacherDocs.length === 0) {
             showNotification('교사 정보를 찾을 수 없습니다.', 'error');
             return;
         }
@@ -3033,7 +3025,7 @@ async function updateSecuritySettings() {
             securityUpdatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, doc(window.db, 'teachers', teacherDocs[0].id));
 
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
@@ -3065,11 +3057,9 @@ async function updateApiKey() {
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
         // Firestore에서 API 키 업데이트
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef, where("id", "==", currentUser.id));
-        const snapshot = await getDocs(q);
+        const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
 
-        if (snapshot.empty) {
+        if (teacherDocs.length === 0) {
             showNotification('교사 정보를 찾을 수 없습니다.', 'error');
             return;
         }
@@ -3079,7 +3069,7 @@ async function updateApiKey() {
             apiKeyUpdatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, doc(window.db, 'teachers', teacherDocs[0].id));
 
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
@@ -3998,23 +3988,17 @@ async function checkApiStatusData() {
 async function loadSystemStats() {
     try {
         // 교사 수 계산
-        const teachersRef = collection(window.db, "teachers");
-        const teachersSnapshot = await getDocs(teachersRef);
-        const totalTeachers = teachersSnapshot.size;
+        const totalTeachers = (await queryTeachersPreferRepo([])).length;
 
         // 학생 수 계산
-        const studentsRef = collection(window.db, "students");
-        const studentsSnapshot = await getDocs(studentsRef);
-        const totalStudents = studentsSnapshot.size;
+        const totalStudents = (await queryStudentsPreferRepo([])).length;
 
         // 학교 수 계산 - getSchoolList 함수 사용
         const schoolsList = await getSchoolList();
         const totalSchools = schoolsList.length;
 
         // 감정 기록 수 계산
-        const emotionsRef = collection(window.db, "emotions");
-        const emotionsSnapshot = await getDocs(emotionsRef);
-        const totalEmotions = emotionsSnapshot.size;
+        const totalEmotions = (await queryEmotionsPreferRepo([])).length;
 
         // UI 업데이트
         document.getElementById('total-teachers').textContent = totalTeachers;
@@ -4410,25 +4394,22 @@ async function updateAdminAccount() {
                 // 일반 교사 계정인 경우 (Firebase에서 처리)
                 console.log('비밀번호 변경 시도 - ID:', currentUser.id);
 
-                const teachersRef = collection(window.db, "teachers");
-                const q = query(teachersRef, 
-                    where("id", "==", currentUser.id),
-                    where("password", "==", currentPassword)
-                );
-                const snapshot = await getDocs(q);
-                
-                console.log('비밀번호 검증 결과:', !snapshot.empty);
+                const teacherDocs = await queryTeachersPreferRepo([
+                    ['id', '==', currentUser.id],
+                    ['password', '==', currentPassword],
+                ]);
 
-                if (snapshot.empty) {
+                console.log('비밀번호 검증 결과:', teacherDocs.length > 0);
+
+                if (teacherDocs.length === 0) {
                     showNotification('현재 비밀번호가 올바르지 않습니다.', 'error');
                     return;
                 }
 
                 // 비밀번호 업데이트
-                const teacherDoc = snapshot.docs[0];
-                console.log('업데이트할 문서 ID:', teacherDoc.id);
+                console.log('업데이트할 문서 ID:', teacherDocs[0].id);
 
-                await updateTeacherByUserIdPreferRepo(currentUser.id, { name, password: newPassword }, teacherDoc.ref);
+                await updateTeacherByUserIdPreferRepo(currentUser.id, { name, password: newPassword }, doc(window.db, 'teachers', teacherDocs[0].id));
 
                 console.log('비밀번호 업데이트 완료');
 
@@ -4472,12 +4453,10 @@ async function updateAdminAccount() {
                 }
             } else {
                 // 일반 교사 이름 업데이트
-                const teachersRef = collection(window.db, "teachers");
-                const q = query(teachersRef, where("id", "==", currentUser.id));
-                const snapshot = await getDocs(q);
+                const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
 
-                if (!snapshot.empty) {
-                    await updateTeacherByUserIdPreferRepo(currentUser.id, { name }, snapshot.docs[0].ref);
+                if (teacherDocs.length > 0) {
+                    await updateTeacherByUserIdPreferRepo(currentUser.id, { name }, doc(window.db, 'teachers', teacherDocs[0].id));
 
                     showNotification('이름이 업데이트되었습니다.', 'success');
                 } else {
@@ -4533,15 +4512,13 @@ async function checkDataTypeStatus() {
     
     try {
         // 교사 데이터 타입 확인
-        const teachersRef = collection(window.db, "teachers");
-        const teachersSnapshot = await getDocs(teachersRef);
-        
+        const teacherDocs = await queryTeachersPreferRepo([]);
+
         let teacherStringType = 0;
         let teacherNumberType = 0;
         let teacherMixedType = 0;
-        
-        teachersSnapshot.forEach(doc => {
-            const data = doc.data();
+
+        teacherDocs.forEach(data => {
             if (data.grade !== null && data.grade !== undefined && data.class !== null && data.class !== undefined) {
                 const gradeType = typeof data.grade;
                 const classType = typeof data.class;
@@ -4557,15 +4534,13 @@ async function checkDataTypeStatus() {
         });
         
         // 학생 데이터 타입 확인
-        const studentsRef = collection(window.db, "students");
-        const studentsSnapshot = await getDocs(studentsRef);
-        
+        const studentDocs = await queryStudentsPreferRepo([]);
+
         let studentStringType = 0;
         let studentNumberType = 0;
         let studentMixedType = 0;
-        
-        studentsSnapshot.forEach(doc => {
-            const data = doc.data();
+
+        studentDocs.forEach(data => {
             if (data.grade !== null && data.grade !== undefined && data.class !== null && data.class !== undefined) {
                 const gradeType = typeof data.grade;
                 const classType = typeof data.class;
