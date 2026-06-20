@@ -8,6 +8,32 @@
  * - 긴급 알림 관리
  */
 
+const TeacherDashboard = new Proxy({}, {
+    get(_target, prop) {
+        return window.TeacherDashboard?.[prop];
+    },
+    set(_target, prop, value) {
+        if (!window.TeacherDashboard) {
+            window.TeacherDashboard = {};
+        }
+        window.TeacherDashboard[prop] = value;
+        return true;
+    }
+});
+
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const addDoc = (...args) => window.addDoc(...args);
+const deleteDoc = (...args) => window.deleteDoc(...args);
+const doc = (...args) => window.doc(...args);
+const showAlert = (...args) => typeof window.showAlert === 'function' ? window.showAlert(...args) : window.alert(args[0]);
+const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
+const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
+const showModal = (...args) => typeof window.showModal === 'function' ? window.showModal(...args) : undefined;
+const hideModal = (...args) => typeof window.hideModal === 'function' ? window.hideModal(...args) : undefined;
+
 // 상담 기록/요청 리포지토리 경계.
 // window.MaumData(src/data/counseling-*-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백.
 function counselingRepoDepsToday() {

@@ -8,7 +8,6 @@ const allowedClassicAppScripts = new Set([
   'student-dashboard.js',
   'emotion-module.js',
   'teacher/t-main.js',
-  'teacher/t-today.js',
   'teacher/t-students-detail.js',
   'teacher/t-analysis.js',
   'teacher/t-relationship.js',
