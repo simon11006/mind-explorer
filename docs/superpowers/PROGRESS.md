@@ -1,5 +1,15 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 13b: drawing-test.js + teacher-drawing-loader.js window.MaumData 제거 (2026-06-20):**
+  `src/tests/drawing-test.js`: `window.MaumData.createTestResult` → `createTestResult` 직접 import
+  (`src/data/test-results-repository.js`). 폴백 불필요 — deps를 그대로 전달하므로 동작 동일.
+  `src/tests/teacher-drawing-loader.js`: `window.MaumData.mapSnapshot` → `mapSnapshot` 직접 import
+  (`src/data/repository.js`). 인라인 폴백 제거.
+  **결과:** `src/ui/`와 `src/tests/` 전체에서 `window.MaumData` 직접 참조 0. 남은 사용처는
+  `class-emotion-level.js`, `emotion-learning-progress.js`(클래식 스크립트 — ESM import 불가),
+  `emotion-module.js`·`app.js`(prefer-repo 패턴 내부). 이들은 Phase 13d(ESM 통합) 이후에 처리.
+  검증: `check-syntax.mjs` OK, `vitest run` 385/385 통과. 커밋: `849c693`.
+
 - **React SPA Phase 3: t-main.js READ migration 완료 (2026-06-20):**
   `teacher/t-main.js`의 모든 마이그레이션 가능한 getDocs/getDoc 호출을 prefer-repo 패턴으로 이전.
   (1) 교사 설정 5함수(`updateBasicInfo`, `saveClassSettings`, `changePassword`, `updateSecuritySettings`,
