@@ -1,5 +1,87 @@
 import React from 'react';
 
+const EMOTION_ICONS = {
+  emotion: '😟',
+  counseling: '💬',
+  ai_emergency: '🤖🚨',
+};
+
+function AlertCard({ alert }) {
+  const levelClass = { high: 'alert-high', medium: 'alert-medium', low: 'alert-low' }[alert.level] || '';
+  const icon = EMOTION_ICONS[alert.type] || '📝';
+
+  function handleAction() {
+    if (alert.action === 'counseling') window.scheduleCounseling?.(alert.studentNumber);
+    else if (alert.action === 'schedule') window.viewCounselingRequest?.(alert.studentNumber);
+    else if (alert.action === 'reply') window.goToWorryBoard?.();
+  }
+
+  const actionLabel = { counseling: '상담 예약', schedule: '요청 확인', reply: '답변하기' }[alert.action];
+
+  return (
+    <div className={`alert-card ${levelClass}`}>
+      <div className="alert-left">
+        <div className="alert-icon">{icon}</div>
+        <div className="student-info">
+          <div className="student-name">{alert.studentNumber}번 {alert.studentName || ''}</div>
+          <div className="student-message">{alert.message}</div>
+        </div>
+      </div>
+      <div className="alert-center">
+        {alert.reason ? (
+          <div className="student-story-text">"{alert.reason}"</div>
+        ) : (
+          <div className="no-reason"><span>작성된 내용이 없습니다</span></div>
+        )}
+      </div>
+      <div className="alert-right">
+        {actionLabel && (
+          <button className="btn btn-primary btn-sm" type="button" onClick={handleAction}>
+            {actionLabel}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function CounselingRequestCard({ request }) {
+  const urgencyClass = { urgent: 'urgent', high: 'high', normal: 'normal' }[request.urgency] || 'normal';
+  const emoji = typeof window !== 'undefined' && typeof window.getStudentEmoji === 'function'
+    ? window.getStudentEmoji(request.studentNumber)
+    : '👤';
+
+  return (
+    <div className={`counseling-request-card-compact ${urgencyClass}`}>
+      <div className="compact-student-info">
+        <div className="compact-avatar">{emoji}</div>
+        <div className="compact-details">
+          <div className="compact-name">{request.studentNumber}번 {request.studentName}</div>
+          <div className="compact-topic">{request.topic}</div>
+        </div>
+      </div>
+      <div className="compact-actions">
+        <button
+          className="btn-compact btn-schedule"
+          type="button"
+          onClick={() => window.scheduleFromToday?.(request.id)}
+        >
+          일정잡기
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function StudentNotParticipated({ student }) {
+  return (
+    <div className="student-item-compact">
+      <span className="student-number">{student.number}번</span>
+      <span className="student-name">{student.name}</span>
+    </div>
+  );
+}
+
 function Header({ todayLabel }) {
   return (
     <div className="dashboard-header teacher-header-unified app-shell__teacher-header">
@@ -100,39 +182,48 @@ export function TeacherTodayView({
   needsFilter = false,
   todayLabel = '',
   stats = {},
-  alertsCount = 0,
-  alertCardsHtml = '',
-  notParticipatedHtml = '',
-  todayCounselingCount = 0,
-  counselingCardsHtml = '',
+  alerts = [],
+  counselingRequests = [],
   aiChatCount = 0,
   hasEmotions = false,
 }) {
   if (needsFilter) return <FilterRequired />;
+
+  const notParticipated = stats.notParticipated || [];
+  const totalStudents = stats.totalStudents || 0;
 
   return (
     <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
       <Header todayLabel={todayLabel} />
 
       <div className="today-summary-cards">
-        <SummaryCard type="total" icon="bx-group" title="전체 학생" value={stats.totalStudents || 0} />
+        <SummaryCard type="total" icon="bx-group" title="전체 학생" value={totalStudents} />
         <SummaryCard type="participated" icon="bx-check-circle" title="감정 기록" value={stats.participatedStudents || 0} subtext={`${stats.participationRate || 0}%`} />
         <SummaryCard type="attention" icon="bx-error-circle" title="관찰 필요" value={stats.attentionNeeded || 0} />
         <SummaryCard
           type="pending"
           icon="bx-time-five"
           title="대기 중"
-          value={stats.notParticipated?.length || 0}
-          subtext={(stats.totalStudents || 0) === 0 ? '등록된 학생 없음' : '미참여 학생'}
+          value={notParticipated.length}
+          subtext={totalStudents === 0 ? '등록된 학생 없음' : '미참여 학생'}
         />
       </div>
 
       <div className="alerts-section">
         <h3 className="section-title">
           <i className="bx bx-bell" /> 긴급 알림
-          <span className="alert-count">{alertsCount}</span>
+          <span className="alert-count">{alerts.length}</span>
         </h3>
-        <div className="alerts-container" dangerouslySetInnerHTML={{ __html: alertCardsHtml }} />
+        <div className="alerts-container">
+          {alerts.length > 0 ? (
+            alerts.map((alert, i) => <AlertCard key={alert.studentNumber ?? i} alert={alert} />)
+          ) : (
+            <div className="no-alerts">
+              <p>😊 오늘은 특별한 알림이 없습니다!</p>
+              <p className="alert-note">부정 감정(슬퍼, 화가 나, 걱정돼, 외로워)을 강도 5로 기록한 학생이 있으면 알림이 표시됩니다.</p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="dashboard-grid">
@@ -149,9 +240,19 @@ export function TeacherTodayView({
         <div className="dashboard-card">
           <h3 className="today-section-title">
             <i className="bx bx-user-x" /> 미참여 학생
-            <span className="count-badge">{stats.notParticipated?.length || 0}명</span>
+            <span className="count-badge">{notParticipated.length}명</span>
           </h3>
-          <div className="student-list student-grid-3" dangerouslySetInnerHTML={{ __html: notParticipatedHtml }} />
+          <div className="student-list student-grid-3">
+            {notParticipated.length > 0 ? (
+              notParticipated.map((s) => (
+                <StudentNotParticipated key={`${s.number}-${s.name}`} student={s} />
+              ))
+            ) : totalStudents === 0 ? (
+              <p className="empty-message">📝 등록된 학생이 없습니다.</p>
+            ) : (
+              <p className="empty-message">모든 학생이 참여했습니다! 🎉</p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -159,9 +260,17 @@ export function TeacherTodayView({
         <div className="counseling-requests-section">
           <h3 className="section-title">
             <i className="bx bx-message-dots" /> 오늘 상담 신청 학생
-            <span className="alert-count">{todayCounselingCount}</span>
+            <span className="alert-count">{counselingRequests.length}</span>
           </h3>
-          <div className="counseling-requests-grid-compact" dangerouslySetInnerHTML={{ __html: counselingCardsHtml }} />
+          <div className="counseling-requests-grid-compact">
+            {counselingRequests.length > 0 ? (
+              counselingRequests.map((req) => (
+                <CounselingRequestCard key={req.id} request={req} />
+              ))
+            ) : (
+              <div className="empty-counseling-message">오늘 상담 신청한 학생이 없습니다.</div>
+            )}
+          </div>
         </div>
 
         <div className="scheduled-counseling-section">

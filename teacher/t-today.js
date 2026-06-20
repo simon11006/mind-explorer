@@ -250,11 +250,8 @@ async function renderTodayTab(dateOverride = null) {
         if (!mountTeacherTodayViewIfAvailable(contentArea, {
             todayLabel: formatDateKoreanWithDay(today),
             stats,
-            alertsCount: alerts.length,
-            alertCardsHtml,
-            notParticipatedHtml,
-            todayCounselingCount: todayCounselingRequests.length,
-            counselingCardsHtml,
+            alerts,
+            counselingRequests: todayCounselingRequests,
             aiChatCount: aiChatSessions.length,
             hasEmotions: todayEmotions.length > 0
         })) {
