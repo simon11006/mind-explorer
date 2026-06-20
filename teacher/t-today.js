@@ -8,6 +8,43 @@
  * - 긴급 알림 관리
  */
 
+// 상담 기록/요청 리포지토리 경계.
+// window.MaumData(src/data/counseling-*-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백.
+function counselingRepoDepsToday() {
+    return {
+        db: window.db,
+        doc: window.doc,
+        collection: window.collection,
+        addDoc: window.addDoc,
+        updateDoc: window.updateDoc,
+        deleteDoc: window.deleteDoc,
+    };
+}
+
+async function createCounselingRecordPreferRepoToday(payload) {
+    if (window.MaumData?.createCounselingRecord) {
+        return window.MaumData.createCounselingRecord(payload, counselingRepoDepsToday());
+    }
+    return addDoc(collection(window.db, 'counselingRecords'), payload);
+}
+
+async function updateCounselingRecordPreferRepoToday(id, payload) {
+    if (window.MaumData?.updateCounselingRecord) {
+        return window.MaumData.updateCounselingRecord(id, payload, counselingRepoDepsToday());
+    }
+    const ref = window.doc(window.db, 'counselingRecords', id);
+    await window.updateDoc(ref, payload);
+    return null;
+}
+
+async function deleteCounselingRequestPreferRepoToday(id) {
+    if (window.MaumData?.deleteCounselingRequest) {
+        return window.MaumData.deleteCounselingRequest(id, counselingRepoDepsToday());
+    }
+    await deleteDoc(doc(window.db, 'counselingRequests', id));
+    return null;
+}
+
 /**
  * 한국 시간대로 오늘 날짜 가져오기
  */
@@ -2874,11 +2911,10 @@ async function submitImmediateCounseling(event, originalRequestId, scheduleId, s
         // Firebase에 저장 - 예정된 상담인 경우 기존 문서 업데이트, 즉시 상담인 경우 새 문서 생성
         if (scheduleId.startsWith('immediate_')) {
             // 즉시 상담인 경우 새 문서 생성
-            await addDoc(collection(window.db, "counselingRecords"), counselingRecord);
+            await createCounselingRecordPreferRepoToday(counselingRecord);
         } else {
             // 예정된 상담인 경우 기존 문서 업데이트
-            const scheduleDoc = window.doc(window.db, "counselingRecords", scheduleId);
-            await window.updateDoc(scheduleDoc, {
+            await updateCounselingRecordPreferRepoToday(scheduleId, {
                 status: 'completed',
                 summary: data.summary,
                 result: data.result,
@@ -2894,8 +2930,7 @@ async function submitImmediateCounseling(event, originalRequestId, scheduleId, s
         // 원래 상담 요청 삭제
         if (originalRequestId) {
             try {
-                const requestDoc = doc(window.db, "counselingRequests", originalRequestId);
-                await deleteDoc(requestDoc);
+                await deleteCounselingRequestPreferRepoToday(originalRequestId);
             } catch (error) {
                 console.error('상담 요청 삭제 오류:', error);
                 // 상담 기록은 성공했으므로 계속 진행
@@ -3081,12 +3116,11 @@ async function submitScheduleForm(event, requestId) {
         };
 
         // Firebase에 저장
-        await addDoc(collection(window.db, "counselingRecords"), counselingRecord);
+        await createCounselingRecordPreferRepoToday(counselingRecord);
 
         // 원래 상담 요청 삭제
         try {
-            const requestDoc = doc(window.db, "counselingRequests", requestId);
-            await deleteDoc(requestDoc);
+            await deleteCounselingRequestPreferRepoToday(requestId);
         } catch (error) {
             console.error('상담 요청 삭제 오류:', error);
             // 상담 기록은 성공했으므로 계속 진행
@@ -3342,7 +3376,7 @@ async function submitNewScheduleFromToday(event) {
             createdBy: teacherInfo.name
         };
 
-        await addDoc(collection(window.db, "counselingRecords"), counselingRecord);
+        await createCounselingRecordPreferRepoToday(counselingRecord);
 
         showAlert('상담 일정이 등록되었습니다!');
         hideModal();
@@ -3391,7 +3425,7 @@ async function submitScheduleFormWithStudent(event, studentNumber, studentName) 
             createdBy: teacherInfo.name
         };
 
-        await addDoc(collection(window.db, "counselingRecords"), counselingRecord);
+        await createCounselingRecordPreferRepoToday(counselingRecord);
 
         showAlert('상담 일정이 등록되었습니다!');
         hideModal();

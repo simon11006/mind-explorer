@@ -9,6 +9,22 @@
  * - 과거 데이터 네비게이션
  */
 
+// 상담 기록 리포지토리 경계.
+function counselingRepoDepsAnalysis() {
+    return {
+        db: window.db,
+        collection: window.collection,
+        addDoc: window.addDoc,
+    };
+}
+
+async function createCounselingRecordPreferRepoAnalysis(payload) {
+    if (window.MaumData?.createCounselingRecord) {
+        return window.MaumData.createCounselingRecord(payload, counselingRepoDepsAnalysis());
+    }
+    return addDoc(collection(window.db, 'counselingRecords'), payload);
+}
+
 // 감정 분석 전용 상태 관리
 window.AnalysisModule = window.AnalysisModule || {};
 window.AnalysisModule.state = {
@@ -3794,7 +3810,7 @@ async function submitScheduleFromAnalysis(event, preselectedNumber, preselectedN
         };
 
         // 상담관리 탭과 동일한 컬렉션에 저장
-        await addDoc(collection(window.db, "counselingRecords"), counselingRecord);
+        await createCounselingRecordPreferRepoAnalysis(counselingRecord);
 
         showAlert('상담 일정이 등록되었습니다!');
         hideModal();
