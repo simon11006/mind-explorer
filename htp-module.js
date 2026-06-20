@@ -3,6 +3,33 @@
  * 마음그림여행 모듈 - 파일 업로드 문제 해결 및 코드 정리 버전
  */
 
+const AppState = new Proxy({}, {
+    get(_target, prop) {
+        return window.AppState?.[prop];
+    },
+    set(_target, prop, value) {
+        if (!window.AppState) {
+            window.AppState = {};
+        }
+        window.AppState[prop] = value;
+        return true;
+    }
+});
+
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const getDoc = (...args) => window.getDoc(...args);
+const addDoc = (...args) => window.addDoc(...args);
+const updateDoc = (...args) => window.updateDoc(...args);
+const doc = (...args) => window.doc(...args);
+const orderBy = (...args) => window.orderBy(...args);
+const limit = (...args) => window.limit(...args);
+const t = (...args) => typeof window.t === 'function' ? window.t(...args) : args[1] || args[0];
+const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
+const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
+
 // ================================================================
 // 1. HTP 모듈 상태 관리
 // ================================================================
