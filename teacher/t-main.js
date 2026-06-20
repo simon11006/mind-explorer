@@ -54,6 +54,30 @@ async function updateTeacherByUserIdPreferRepo(userId, payload, fallbackRef) {
     return null;
 }
 
+// helper: prefer-repo 경로에서 교사 존재 검증 + 업데이트를 원자적으로 수행.
+// extraConditions: [['field', 'op', 'value'], ...] — ID 조건 외의 추가 조건(예: 비밀번호 검증).
+// notFoundMessage: 빈 결과 시 사용자에게 보여줄 알림 메시지.
+// 반환: 성공 시 true, 실패(빈 결과 or 오류) 시 false.
+async function validateAndUpdateTeacherPreferRepo(userId, extraConditions, updateData, notFoundMessage) {
+    if (window.MaumData?.updateTeacherByUserId) {
+        const conditions = [['id', '==', userId], ...extraConditions];
+        const docs = window.MaumData.queryTeachers
+            ? await window.MaumData.queryTeachers(conditions, teacherSettingsRepoDeps())
+            : await queryTeachersPreferRepo(conditions);
+        if (!docs.length) { showNotification(notFoundMessage, 'error'); return false; }
+        await window.MaumData.updateTeacherByUserId(userId, { ...updateData, updatedAt: new Date() }, teacherSettingsRepoDeps());
+        return true;
+    }
+    // 직접 Firestore 폴백
+    const teachersRef = collection(window.db, 'teachers');
+    const conditions = [['id', '==', userId], ...extraConditions];
+    const q = query(teachersRef, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snapshot = await getDocs(q);
+    if (snapshot.empty) { showNotification(notFoundMessage, 'error'); return false; }
+    await updateDoc(snapshot.docs[0].ref, { ...updateData, updatedAt: new Date() });
+    return true;
+}
+
 async function updateTeacherByIdPreferRepo(docId, payload) {
     if (window.MaumData?.updateTeacherById) {
         return window.MaumData.updateTeacherById(docId, payload, teacherSettingsRepoDeps());
@@ -2993,25 +3017,15 @@ async function updateBasicInfo() {
             }
         }
         
-        // Firestore에서 교사 정보 업데이트
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef, where("id", "==", currentUser.id));
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            showNotification('교사 정보를 찾을 수 없습니다.', 'error');
-            return;
-        }
-
         const updateData = {
             name: name,
             school: finalSchool,
             grade: String(finalGrade || ''),
             class: String(finalClassNum || ''),
-            updatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
+        const ok = await validateAndUpdateTeacherPreferRepo(currentUser.id, [], updateData, '교사 정보를 찾을 수 없습니다.');
+        if (!ok) return;
 
         showNotification('기본 정보가 성공적으로 업데이트되었습니다!', 'success');
 
@@ -3043,16 +3057,8 @@ async function saveClassSettings() {
         }
 
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
-        const teachersRef = collection(window.db, 'teachers');
-        const q = query(teachersRef, where('id', '==', currentUser.id));
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            showNotification('교사 정보를 찾을 수 없습니다.', 'error');
-            return;
-        }
-
-        await updateTeacherByUserIdPreferRepo(currentUser.id, { minReasonLength }, snapshot.docs[0].ref);
+        const ok = await validateAndUpdateTeacherPreferRepo(currentUser.id, [], { minReasonLength }, '교사 정보를 찾을 수 없습니다.');
+        if (!ok) return;
 
         currentUser.minReasonLength = minReasonLength;
         TeacherDashboard.teacherInfo = currentUser;
@@ -3092,21 +3098,14 @@ async function changePassword() {
         // 현재 사용자 정보 가져오기
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
-        // 현재 비밀번호 검증
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef,
-            where("id", "==", currentUser.id),
-            where("password", "==", currentPassword)
+        // 현재 비밀번호 검증 + 업데이트
+        const ok = await validateAndUpdateTeacherPreferRepo(
+            currentUser.id,
+            [['password', '==', currentPassword]],
+            { password: newPassword, passwordUpdatedAt: new Date() },
+            '현재 비밀번호가 올바르지 않습니다.'
         );
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            showNotification('현재 비밀번호가 올바르지 않습니다.', 'error');
-            return;
-        }
-
-        // 비밀번호 업데이트
-        await updateTeacherByUserIdPreferRepo(currentUser.id, { password: newPassword, passwordUpdatedAt: new Date() }, snapshot.docs[0].ref);
+        if (!ok) return;
 
         // 입력 필드 초기화
         document.getElementById('current-password').value = '';
@@ -3139,28 +3138,16 @@ async function updateSecuritySettings() {
             return;
         }
 
-        // 현재 사용자 정보 가져오기
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
-
-        // Firestore에서 보안 설정 업데이트
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef, where("id", "==", currentUser.id));
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            showNotification('교사 정보를 찾을 수 없습니다.', 'error');
-            return;
-        }
-
         const updateData = {
             securityQuestion: securityQuestion,
             securityAnswer: securityAnswer,
             securityUpdatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
+        const ok = await validateAndUpdateTeacherPreferRepo(currentUser.id, [], updateData, '교사 정보를 찾을 수 없습니다.');
+        if (!ok) return;
 
-        // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
         TeacherDashboard.teacherInfo = currentUser;
         window.AppState.currentUser = currentUser;
@@ -3189,22 +3176,13 @@ async function updateApiKey() {
         // 현재 사용자 정보 가져오기
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
-        // Firestore에서 API 키 업데이트
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef, where("id", "==", currentUser.id));
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            showNotification('교사 정보를 찾을 수 없습니다.', 'error');
-            return;
-        }
-
         const updateData = {
             apiKey: apiKey || null,
             apiKeyUpdatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
+        const ok = await validateAndUpdateTeacherPreferRepo(currentUser.id, [], updateData, '교사 정보를 찾을 수 없습니다.');
+        if (!ok) return;
 
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
