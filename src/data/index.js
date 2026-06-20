@@ -146,6 +146,10 @@ import {
   saveEmotionRecord,
   fetchStudentEmotionRecords,
 } from './emotions-repository.js';
+import {
+  fetchMealSchoolInfo as fetchMealSchoolInfoCache,
+  saveMealSchoolInfo as saveMealSchoolInfoCache,
+} from './meal-school-cache-repository.js';
 
 window.MaumData = Object.assign(window.MaumData || {}, {
   firestoreToYM,
@@ -230,6 +234,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchClassEmotionRecordsByDate,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
+  fetchMealSchoolInfoCache,
+  saveMealSchoolInfoCache,
   computeTeacherTodayStats,
   emotionIntensityLevels: INTENSITY_LEVELS,
   getIntensityLabel,

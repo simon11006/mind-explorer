@@ -4918,11 +4918,21 @@ async function openMealCheckScreen() {
     // Firebase에서 캐시된 NEIS 코드 조회
     if (user && user.school) {
         try {
-            const cacheKey = `${user.school}_${user.grade}_${user.class}`.replace(/[^a-zA-Z0-9가-힣_]/g, '');
-            const cacheRef = window.doc(window.db, 'schoolSettings', cacheKey);
-            const cacheSnap = await window.getDoc(cacheRef);
-            if (cacheSnap.exists()) {
-                cachedMealSchoolInfo = cacheSnap.data().neisInfo;
+            if (window.MaumData && typeof window.MaumData.fetchMealSchoolInfoCache === 'function') {
+                cachedMealSchoolInfo = await window.MaumData.fetchMealSchoolInfoCache(user, {
+                    db: window.db,
+                    doc: window.doc,
+                    getDoc: window.getDoc
+                });
+            } else {
+                const cacheKey = `${user.school}_${user.grade}_${user.class}`.replace(/[^a-zA-Z0-9가-힣_]/g, '');
+                const cacheRef = window.doc(window.db, 'schoolSettings', cacheKey);
+                const cacheSnap = await window.getDoc(cacheRef);
+                if (cacheSnap.exists()) {
+                    cachedMealSchoolInfo = cacheSnap.data().neisInfo;
+                }
+            }
+            if (cachedMealSchoolInfo) {
                 console.log('✅ Firebase 캐시에서 학교 NEIS 정보 로드:', cachedMealSchoolInfo.SCHUL_NM);
                 await loadMealForDate(mealCurrentDate);
                 return;
@@ -4961,9 +4971,17 @@ async function openMealCheckScreen() {
 async function saveMealSchoolInfoToFirebase(schoolInfo) {
     try {
         const user = AppState.currentUser;
-        const cacheKey = `${user.school}_${user.grade}_${user.class}`.replace(/[^a-zA-Z0-9가-힣_]/g, '');
-        const cacheRef = window.doc(window.db, 'schoolSettings', cacheKey);
-        await window.setDoc(cacheRef, { neisInfo: schoolInfo, savedAt: new Date().toISOString() });
+        if (window.MaumData && typeof window.MaumData.saveMealSchoolInfoCache === 'function') {
+            await window.MaumData.saveMealSchoolInfoCache(user, schoolInfo, {
+                db: window.db,
+                doc: window.doc,
+                setDoc: window.setDoc
+            });
+        } else {
+            const cacheKey = `${user.school}_${user.grade}_${user.class}`.replace(/[^a-zA-Z0-9가-힣_]/g, '');
+            const cacheRef = window.doc(window.db, 'schoolSettings', cacheKey);
+            await window.setDoc(cacheRef, { neisInfo: schoolInfo, savedAt: new Date().toISOString() });
+        }
         console.log('✅ 학교 NEIS 정보 Firebase 저장 완료');
     } catch (e) {
         console.warn('Firebase 저장 실패:', e);

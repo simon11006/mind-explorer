@@ -1,5 +1,11 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 5 continued: meal school cache repository boundary (2026-06-20):**
+  Added `src/data/meal-school-cache-repository.js` for cached NEIS school-info reads and writes in
+  `schoolSettings`. `emotion-module.js` now prefers `window.MaumData.fetchMealSchoolInfoCache` and
+  `window.MaumData.saveMealSchoolInfoCache` when opening/saving the meal screen cache, while preserving the direct
+  Firebase fallback. Added focused repository coverage for cache keys, fetches, and saves.
+
 - **React SPA Phase 3 continued: test-result repository boundary started (2026-06-20):**
   Added `src/data/test-results-repository.js` as the shared ESM boundary for supported test-result collections
   (`sct`, `htp`, `pitr`, `kfd`, `personality`, `relationship`, and `worry`). The data bridge now exposes
