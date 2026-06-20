@@ -4,18 +4,23 @@ import {
   fetchTeacherMinReasonLength,
   normalizeMinReasonLength,
   teacherClassConditions,
+  updateTeacherByUserId,
+  updateTeacherById,
 } from '../../src/data/teacher-settings-repository.js';
 
 function fakeDeps(docData, empty = false) {
+  const fakeRef = { kind: 'doc-ref' };
   return {
     db: { name: 'db' },
+    doc: vi.fn((...args) => ({ kind: 'doc', args })),
     collection: vi.fn((...args) => ({ kind: 'collection', args })),
     query: vi.fn((ref, ...conditions) => ({ ref, conditions })),
     where: vi.fn((field, op, value) => ({ field, op, value })),
     getDocs: vi.fn(async () => ({
       empty,
-      docs: empty ? [] : [{ data: () => docData }],
+      docs: empty ? [] : [{ id: 'teacher-doc', ref: fakeRef, data: () => docData }],
     })),
+    updateDoc: vi.fn(async () => undefined),
   };
 }
 
@@ -52,5 +57,37 @@ describe('teacher settings repository', () => {
 
     await expect(fetchTeacherMinReasonLength({ school: 'Alpha', grade: 3, class: 2 }, deps))
       .resolves.toBeNull();
+  });
+
+  it('updates teacher by userId and returns merged result', async () => {
+    const deps = fakeDeps({ name: 'Kim' });
+
+    const result = await updateTeacherByUserId('teacher1', { name: 'Lee' }, deps);
+
+    expect(deps.where).toHaveBeenCalledWith('id', '==', 'teacher1');
+    expect(deps.updateDoc).toHaveBeenCalledWith(
+      { kind: 'doc-ref' },
+      expect.objectContaining({ name: 'Lee', updatedAt: expect.any(Date) })
+    );
+    expect(result).toMatchObject({ id: 'teacher-doc', name: 'Lee' });
+  });
+
+  it('returns null when no teacher matches updateTeacherByUserId', async () => {
+    const deps = fakeDeps(null, true);
+    await expect(updateTeacherByUserId('nobody', { name: 'X' }, deps)).resolves.toBeNull();
+    expect(deps.updateDoc).not.toHaveBeenCalled();
+  });
+
+  it('updates teacher by doc id via updateTeacherById', async () => {
+    const deps = fakeDeps({});
+
+    const result = await updateTeacherById('doc-abc', { school: 'Beta' }, deps);
+
+    expect(deps.doc).toHaveBeenCalledWith(deps.db, TEACHERS_COLLECTION, 'doc-abc');
+    expect(deps.updateDoc).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'doc' }),
+      expect.objectContaining({ school: 'Beta', updatedAt: expect.any(Date) })
+    );
+    expect(result).toMatchObject({ id: 'doc-abc', school: 'Beta' });
   });
 });

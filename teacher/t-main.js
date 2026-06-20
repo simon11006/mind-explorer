@@ -10,6 +10,47 @@
  * - 공통 유틸리티 함수
  */
 
+// 교사/학생 프로필 업데이트 경계.
+// window.MaumData(src/data/teacher-settings-repository.js, students-repository.js)가 있으면 우선 쓰고,
+// 없으면 직접 updateDoc 폴백.
+function teacherSettingsRepoDeps() {
+    return {
+        db: window.db,
+        doc: window.doc,
+        collection: window.collection,
+        query: window.query,
+        where: window.where,
+        getDocs: window.getDocs,
+        updateDoc: window.updateDoc,
+    };
+}
+
+async function updateTeacherByUserIdPreferRepo(userId, payload, fallbackRef) {
+    if (window.MaumData?.updateTeacherByUserId) {
+        return window.MaumData.updateTeacherByUserId(userId, payload, teacherSettingsRepoDeps());
+    }
+    await updateDoc(fallbackRef, { ...payload, updatedAt: new Date() });
+    return null;
+}
+
+async function updateTeacherByIdPreferRepo(docId, payload) {
+    if (window.MaumData?.updateTeacherById) {
+        return window.MaumData.updateTeacherById(docId, payload, teacherSettingsRepoDeps());
+    }
+    const ref = doc(window.db, 'teachers', docId);
+    await updateDoc(ref, { ...payload, updatedAt: new Date() });
+    return null;
+}
+
+async function updateStudentByIdPreferRepo(docId, payload) {
+    if (window.MaumData?.updateStudentById) {
+        return window.MaumData.updateStudentById(docId, payload, teacherSettingsRepoDeps());
+    }
+    const ref = doc(window.db, 'students', docId);
+    await updateDoc(ref, { ...payload, updatedAt: new Date() });
+    return null;
+}
+
 // 공지(system/notice, noticeHistory) Firestore 쓰기 경계.
 // window.MaumData(src/data/notices-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백한다.
 function noticesRepoDeps() {
@@ -2725,7 +2766,6 @@ async function updateBasicInfo() {
             return;
         }
 
-        const teacherDoc = snapshot.docs[0];
         const updateData = {
             name: name,
             school: finalSchool,
@@ -2734,7 +2774,7 @@ async function updateBasicInfo() {
             updatedAt: new Date()
         };
 
-        await updateDoc(teacherDoc.ref, updateData);
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
 
         showNotification('기본 정보가 성공적으로 업데이트되었습니다!', 'success');
 
@@ -2775,7 +2815,7 @@ async function saveClassSettings() {
             return;
         }
 
-        await updateDoc(snapshot.docs[0].ref, { minReasonLength, updatedAt: new Date() });
+        await updateTeacherByUserIdPreferRepo(currentUser.id, { minReasonLength }, snapshot.docs[0].ref);
 
         currentUser.minReasonLength = minReasonLength;
         TeacherDashboard.teacherInfo = currentUser;
@@ -2829,11 +2869,7 @@ async function changePassword() {
         }
 
         // 비밀번호 업데이트
-        const teacherDoc = snapshot.docs[0];
-        await updateDoc(teacherDoc.ref, {
-            password: newPassword,
-            passwordUpdatedAt: new Date()
-        });
+        await updateTeacherByUserIdPreferRepo(currentUser.id, { password: newPassword, passwordUpdatedAt: new Date() }, snapshot.docs[0].ref);
 
         // 입력 필드 초기화
         document.getElementById('current-password').value = '';
@@ -2879,14 +2915,13 @@ async function updateSecuritySettings() {
             return;
         }
 
-        const teacherDoc = snapshot.docs[0];
         const updateData = {
             securityQuestion: securityQuestion,
             securityAnswer: securityAnswer,
             securityUpdatedAt: new Date()
         };
 
-        await updateDoc(teacherDoc.ref, updateData);
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
 
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
@@ -2927,13 +2962,12 @@ async function updateApiKey() {
             return;
         }
 
-        const teacherDoc = snapshot.docs[0];
         const updateData = {
             apiKey: apiKey || null,
             apiKeyUpdatedAt: new Date()
         };
 
-        await updateDoc(teacherDoc.ref, updateData);
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
 
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
@@ -4281,12 +4315,8 @@ async function updateAdminAccount() {
                 // 비밀번호 업데이트
                 const teacherDoc = snapshot.docs[0];
                 console.log('업데이트할 문서 ID:', teacherDoc.id);
-                
-                await updateDoc(teacherDoc.ref, {
-                    name: name,
-                    password: newPassword,
-                    updatedAt: new Date()
-                });
+
+                await updateTeacherByUserIdPreferRepo(currentUser.id, { name, password: newPassword }, teacherDoc.ref);
 
                 console.log('비밀번호 업데이트 완료');
 
@@ -4335,11 +4365,7 @@ async function updateAdminAccount() {
                 const snapshot = await getDocs(q);
 
                 if (!snapshot.empty) {
-                    const teacherDoc = snapshot.docs[0];
-                    await updateDoc(teacherDoc.ref, {
-                        name: name,
-                        updatedAt: new Date()
-                    });
+                    await updateTeacherByUserIdPreferRepo(currentUser.id, { name }, snapshot.docs[0].ref);
 
                     showNotification('이름이 업데이트되었습니다.', 'success');
                 } else {
@@ -6135,14 +6161,8 @@ async function handleTeacherTransfer(event) {
         showNotification('교사 소속을 변경하고 있습니다...', 'info');
         
         // 교사 정보 업데이트
-        const teacherRef = doc(window.db, "teachers", teacherId);
-        await updateDoc(teacherRef, {
-            school: newSchool,
-            grade: newGrade,
-            class: newClass,
-            updatedAt: new Date()
-        });
-        
+        await updateTeacherByIdPreferRepo(teacherId, { school: newSchool, grade: newGrade, class: newClass });
+
         hideModal();
         showNotification('교사 소속이 성공적으로 변경되었습니다!', 'success');
         
@@ -6190,14 +6210,8 @@ async function handleStudentTransfer(event) {
         const oldData = studentDoc.data();
         
         // 학생 정보 업데이트
-        await updateDoc(studentRef, {
-            school: newSchool,
-            grade: newGrade,
-            class: newClass,
-            number: newNumber,
-            updatedAt: new Date()
-        });
-        
+        await updateStudentByIdPreferRepo(studentId, { school: newSchool, grade: newGrade, class: newClass, number: newNumber });
+
         // 관련 데이터 업데이트 (감정기록, 검사결과 등)
         await updateStudentRelatedData(oldData, {
             school: newSchool,

@@ -5,11 +5,13 @@ import {
   fetchStudentByNameNumber,
   studentClassIdentityConditions,
   studentNameNumberConditions,
+  updateStudentById,
 } from '../../src/data/students-repository.js';
 
 function fakeDeps(docData = null) {
   return {
     db: { name: 'db' },
+    doc: vi.fn((...args) => ({ kind: 'doc', args })),
     collection: vi.fn((...args) => ({ kind: 'collection', args })),
     query: vi.fn((ref, ...conditions) => ({ ref, conditions })),
     where: vi.fn((field, op, value) => ({ field, op, value })),
@@ -17,6 +19,7 @@ function fakeDeps(docData = null) {
       empty: !docData,
       docs: docData ? [{ id: 'student-doc', data: () => docData }] : [],
     })),
+    updateDoc: vi.fn(async () => undefined),
   };
 }
 
@@ -78,5 +81,18 @@ describe('students repository', () => {
       class: 2,
       number: 5,
     }, fakeDeps(null))).resolves.toBeNull();
+  });
+
+  it('updates a student by doc id', async () => {
+    const deps = fakeDeps({ name: 'Min' });
+
+    const result = await updateStudentById('student-abc', { grade: 4, class: 2 }, deps);
+
+    expect(deps.doc).toHaveBeenCalledWith(deps.db, STUDENTS_COLLECTION, 'student-abc');
+    expect(deps.updateDoc).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'doc' }),
+      expect.objectContaining({ grade: 4, class: 2, updatedAt: expect.any(Date) })
+    );
+    expect(result).toMatchObject({ id: 'student-abc', grade: 4, class: 2 });
   });
 });

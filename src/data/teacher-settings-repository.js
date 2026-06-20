@@ -9,6 +9,19 @@ function requireFirestore(deps) {
   return deps;
 }
 
+function requireUpdate(deps) {
+  requireFirestore(deps);
+  if (!deps?.updateDoc) throw new Error('Missing Firestore dependency: updateDoc');
+  return deps;
+}
+
+function requireDoc(deps) {
+  if (!deps?.db || !deps?.doc || !deps?.updateDoc) {
+    throw new Error('Missing Firestore dependency: db, doc, or updateDoc');
+  }
+  return deps;
+}
+
 export function teacherClassConditions({ school, grade, class: cls }) {
   return [
     ['school', '==', school],
@@ -33,4 +46,23 @@ export async function fetchTeacherMinReasonLength(args, deps) {
     return null;
   }
   return normalizeMinReasonLength(snap.docs[0].data().minReasonLength);
+}
+
+export async function updateTeacherByUserId(userId, payload, deps) {
+  const fs = requireUpdate(deps);
+  const ref = fs.collection(fs.db, TEACHERS_COLLECTION);
+  const q = fs.query(ref, fs.where('id', '==', userId));
+  const snap = await fs.getDocs(q);
+  if (snap.empty) return null;
+  const update = { ...payload, updatedAt: new Date() };
+  await fs.updateDoc(snap.docs[0].ref, update);
+  return { id: snap.docs[0].id, ...update };
+}
+
+export async function updateTeacherById(docId, payload, deps) {
+  const fs = requireDoc(deps);
+  const ref = fs.doc(fs.db, TEACHERS_COLLECTION, docId);
+  const update = { ...payload, updatedAt: new Date() };
+  await fs.updateDoc(ref, update);
+  return { id: docId, ...update };
 }

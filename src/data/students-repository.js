@@ -48,3 +48,13 @@ export async function fetchStudentByClassIdentity(args, deps) {
 export async function fetchStudentByNameNumber(args, deps) {
   return fetchFirstStudentByConditions(studentNameNumberConditions(args), deps);
 }
+
+export async function updateStudentById(docId, payload, deps) {
+  if (!deps?.db || !deps?.doc || !deps?.updateDoc) {
+    throw new Error('Missing Firestore dependency: db, doc, or updateDoc');
+  }
+  const ref = deps.doc(deps.db, STUDENTS_COLLECTION, docId);
+  const update = { ...payload, updatedAt: new Date() };
+  await deps.updateDoc(ref, update);
+  return { id: docId, ...update };
+}
