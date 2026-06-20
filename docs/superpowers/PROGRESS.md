@@ -1,5 +1,37 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3: student/teacher CRUD + cascade-delete write boundary completed (2026-06-20):**
+  Completed the plan's "HIGH RISK" immediate-next-work item. `teacher/t-students-main.js` `deleteStudent()`
+  cascade (SCT/HTP/emotions/worryPosts + final student doc) now routes through
+  `deleteTestResultsByConditionsPreferRepo`/`deleteEmotionsByConditionsPreferRepo`/`deleteStudentByIdPreferRepo`,
+  preserving the dual string/numeric-type query fallback behavior exactly. `teacher/t-main.js`'s admin
+  school-delete flow now routes its remaining direct `deleteDoc`/`updateDoc` calls (relationshipResults
+  dual-query cascade, worryPosts teacher-comment cleanup) through repository helpers too — the manual
+  Set-based ID dedup for the relationship cascade was removed since sequential deletion means the second
+  query can no longer match an already-deleted doc. A full repo scan confirms student/teacher
+  create/update/delete (including bulk paths in `t-teacher-management.js`) now exclusively go through
+  `*PreferRepo` helpers with direct-Firestore fallbacks — no more bare `addDoc`/`updateDoc`/`deleteDoc` on
+  `students`/`teachers` outside those helper bodies.
+  Also migrated two condition-only `personalityResults` reads in `teacher/t-overview.js` (full-collection
+  scan for overview stats, per-student filtered lookup) through a new `queryTestResultsPreferRepo()` using
+  `window.MaumData.queryTestResults`. Left `getPersonalityResults()` (uses Firestore `orderBy`) unmigrated
+  since the repository's `queryTestResults` primitive has no `orderBy` support and changing it risked
+  altering result ordering — documented as a deferred case, not a gap to silently route around.
+  Verification: `node tools/check-syntax.mjs`, `npx vitest run` (337 passed). Three commits:
+  `dbf7064`, `f764044`, `af1f07d`.
+  **Not done / explicitly remaining:** the vast majority of direct Firestore READ queries across
+  `t-main.js`, `t-overview.js`, `t-students-detail.js`, `t-counseling.js`, `t-resource-share.js`,
+  `t-growth-trend.js`, `emotion-module.js`, and the sct/htp/personality/relationship/worry modules are
+  still direct (the PROGRESS history's "777 direct Firestore-related call sites" scan count was from
+  2026-06-19 and has not been rerun/driven to zero). Phase 4 (teacher screens to React-owned
+  state/rendering beyond shells), Phase 5 (test module React conversion + side-effect extraction), and
+  Phase 6 (removing classic `<script>` tags from `index.html`) have **not** been started this session —
+  they are large, multi-file, high-blast-radius efforts that the plan itself sequences after the write
+  boundary (just completed) and explicitly recommends doing one bounded slice at a time with live
+  verification, which was deferred per this session's instruction to skip smoke-testing until the user
+  does a final pass. Recommended next step per the plan: migrate remaining READ queries file-by-file, then
+  resume Phase 4 with `teacher/t-today.js` (already has `computeTeacherTodayStats` to lean on).
+
 - **React SPA Phase 3 continued: notices repository boundary (2026-06-20):**
   Added `src/data/notices-repository.js` for the admin announcement feature: the single `system/notice`
   document (save/update/delete) and `noticeHistory` collection (add/update-entry/delete-entry), exposed via
