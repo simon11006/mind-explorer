@@ -4512,27 +4512,13 @@ async function updateAdminAccount() {
                 // 일반 교사 계정인 경우 (Firebase에서 처리)
                 console.log('비밀번호 변경 시도 - ID:', currentUser.id);
 
-                const teachersRef = collection(window.db, "teachers");
-                const q = query(teachersRef,
-                    where("id", "==", currentUser.id),
-                    where("password", "==", currentPassword)
+                const ok = await validateAndUpdateTeacherPreferRepo(
+                    currentUser.id,
+                    [['password', '==', currentPassword]],
+                    { name, password: newPassword, passwordUpdatedAt: new Date() },
+                    '현재 비밀번호가 올바르지 않습니다.'
                 );
-                const snapshot = await getDocs(q);
-
-                console.log('비밀번호 검증 결과:', !snapshot.empty);
-
-                if (snapshot.empty) {
-                    showNotification('현재 비밀번호가 올바르지 않습니다.', 'error');
-                    return;
-                }
-
-                // 비밀번호 업데이트
-                const teacherDoc = snapshot.docs[0];
-                console.log('업데이트할 문서 ID:', teacherDoc.id);
-
-                await updateTeacherByUserIdPreferRepo(currentUser.id, { name, password: newPassword }, teacherDoc.ref);
-
-                console.log('비밀번호 업데이트 완료');
+                if (!ok) return;
 
                 // 로컬 상태도 업데이트
                 currentUser.password = newPassword;
@@ -4574,19 +4560,9 @@ async function updateAdminAccount() {
                 }
             } else {
                 // 일반 교사 이름 업데이트
-                const teachersRef = collection(window.db, "teachers");
-                const q = query(teachersRef, where("id", "==", currentUser.id));
-                const snapshot = await getDocs(q);
-
-                if (!snapshot.empty) {
-                    await updateTeacherByUserIdPreferRepo(currentUser.id, { name }, snapshot.docs[0].ref);
-
-                    showNotification('이름이 업데이트되었습니다.', 'success');
-                } else {
-                    console.error('교사 계정을 찾을 수 없습니다:', currentUser.id);
-                    showNotification('교사 계정을 찾을 수 없습니다.', 'error');
-                    return;
-                }
+                const ok = await validateAndUpdateTeacherPreferRepo(currentUser.id, [], { name }, '교사 계정을 찾을 수 없습니다.');
+                if (!ok) return;
+                showNotification('이름이 업데이트되었습니다.', 'success');
             }
         }
 
@@ -5461,13 +5437,11 @@ async function deleteSchoolData(schoolName) {
 
             // 교사가 작성한 댓글 삭제 (모든 게시글에서 해당 교사 댓글 찾아서 제거)
             try {
-                const allPostsRef = collection(window.db, "worryPosts");
-                const allPostsSnapshot = await getDocs(allPostsRef);
+                const allPosts = await queryTestResultsPreferRepo('worry', []);
 
                 let teacherCommentsDeleted = 0;
 
-                for (const postDoc of allPostsSnapshot.docs) {
-                    const postData = postDoc.data();
+                for (const postData of allPosts) {
                     if (postData.comments && Array.isArray(postData.comments)) {
                         // 해당 교사가 작성한 댓글을 제외한 새로운 댓글 배열 생성
                         const originalCommentCount = postData.comments.length;
@@ -5478,7 +5452,7 @@ async function deleteSchoolData(schoolName) {
                             const deletedCount = originalCommentCount - updatedComments.length;
                             teacherCommentsDeleted += deletedCount;
 
-                            await updateWorryPostByIdPreferRepo(postDoc.id, {
+                            await updateWorryPostByIdPreferRepo(postData.id, {
                                 comments: updatedComments
                             });
                         }
