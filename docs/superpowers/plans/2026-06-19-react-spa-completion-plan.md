@@ -250,8 +250,9 @@ Goal: introduce a real React app host that observes route/app state before it st
 - [x] Mount an invisible React app host from `src/app/main.js`.
 - [x] Mirror `MaumRouter` + `AppState` into a React-owned snapshot.
 - [x] Add tests proving route events update the React host.
-- [ ] Emit `maum:app-state-change` from login/logout/profile updates.
-- [ ] Convert login screen tab/modal helpers from inline script to React-compatible ESM helpers.
+- [x] Emit `maum:app-state-change` from login/logout/core screen updates.
+- [x] Convert login screen tab/modal helpers from inline script to React-compatible ESM helpers.
+- [x] Remove inline scripts and inline event handlers from `index.html`, guarded by `tools/check-react-migration.mjs`.
 - [ ] Move `login-screen` ownership to a React component while preserving existing login functions.
 
 Phase 7 acceptance:
@@ -265,7 +266,8 @@ Phase 7 acceptance:
 Goal: remove direct feature access to global state and centralize app/session state.
 
 - [ ] Add `AppStateProvider` or equivalent app-state store.
-- [ ] Move session restore/logout state changes behind typed actions.
+- [~] Move session restore/logout state changes behind typed actions.
+  - Started: login success and logout now use `src/app/app-state.js` helpers.
 - [ ] Replace direct `AppState` writes in feature modules with store/router actions.
 - [ ] Keep `window.AppState` as a compatibility facade until all callers are migrated.
 
