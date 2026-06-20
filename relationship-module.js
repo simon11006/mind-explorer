@@ -1326,7 +1326,14 @@ async function completeRelationshipTest() {
             personalityLinked: !!RelationshipModule.personalityResult
         };
         
-        await window.addDoc(window.collection(window.db, 'relationshipResults'), resultData);
+        const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
+            ? await window.MaumData.createTestResult('relationship', resultData, {
+                db: window.db,
+                collection: window.collection,
+                addDoc: window.addDoc
+            })
+            : await window.addDoc(window.collection(window.db, 'relationshipResults'), resultData);
+        resultData.id = docRef.id;
         
         RelationshipModule.lastResult = resultData;
         RelationshipModule.isCompleted = true;
@@ -1366,8 +1373,16 @@ async function saveReanalysisResult(resultData) {
         console.log('🔄 업데이트할 데이터:', updateData);
         
         // Firestore에서 기존 문서 업데이트
-        const docRef = window.doc(window.db, 'relationshipResults', resultData.id);
-        await window.updateDoc(docRef, updateData);
+        if (window.MaumData && typeof window.MaumData.updateTestResult === 'function') {
+            await window.MaumData.updateTestResult('relationship', resultData.id, updateData, {
+                db: window.db,
+                doc: window.doc,
+                updateDoc: window.updateDoc
+            });
+        } else {
+            const docRef = window.doc(window.db, 'relationshipResults', resultData.id);
+            await window.updateDoc(docRef, updateData);
+        }
         
         console.log('✅ Firestore 업데이트 완료');
         

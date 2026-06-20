@@ -5,7 +5,9 @@
   (`sct`, `htp`, `pitr`, `kfd`, `personality`, `relationship`, and `worry`). The data bridge now exposes
   create/update/fetch/query helpers through `window.MaumData`. `sct-module.js` and `htp-module.js` now prefer
   `window.MaumData.createTestResult` for result creation while preserving their direct `addDoc` fallback paths.
-  Added focused repository tests for collection mapping, create, update/fetch, and query behavior.
+  `personality-module.js` and `relationship-module.js` now also prefer the repository helpers for result creation
+  and reanalysis updates, with direct Firestore fallbacks still intact. Added focused repository tests for collection
+  mapping, create, update/fetch, and query behavior.
 
 - **React SPA Phase 3 continued: teacher-today support repository boundary (2026-06-19):**
   Added `src/data/teacher-today-repository.js` for teacher-today support reads: pending counseling requests,

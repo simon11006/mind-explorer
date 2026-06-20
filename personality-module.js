@@ -2770,8 +2770,16 @@ async function savePersonalityResult(scores, analysis, aiResults = null, isReana
                         
                         if (latestDoc) {
                             // 기존 문서 업데이트
-                            const docRef = window.doc(window.db, 'personalityResults', latestDoc.id);
-                            await window.updateDoc(docRef, personalityResult);
+                            if (window.MaumData && typeof window.MaumData.updateTestResult === 'function') {
+                                await window.MaumData.updateTestResult('personality', latestDoc.id, personalityResult, {
+                                    db: window.db,
+                                    doc: window.doc,
+                                    updateDoc: window.updateDoc
+                                });
+                            } else {
+                                const docRef = window.doc(window.db, 'personalityResults', latestDoc.id);
+                                await window.updateDoc(docRef, personalityResult);
+                            }
                             console.log('🔄 성격돋보기 재분석 결과 Firestore 업데이트 완료:', latestDoc.id);
                             
                             // 기존 문서 ID 유지
@@ -2779,30 +2787,48 @@ async function savePersonalityResult(scores, analysis, aiResults = null, isReana
                             PersonalityModule.lastResultId = latestDoc.id;
                         } else {
                             // 이상하게 문서가 없으면 새로 생성
-                const docRef = await window.addDoc(
-                    window.collection(window.db, 'personalityResults'),
-                    personalityResult
-                );
+                const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
+                    ? await window.MaumData.createTestResult('personality', personalityResult, {
+                        db: window.db,
+                        collection: window.collection,
+                        addDoc: window.addDoc
+                    })
+                    : await window.addDoc(
+                        window.collection(window.db, 'personalityResults'),
+                        personalityResult
+                    );
                             console.log('🆕 성격돋보기 재분석 결과 신규 생성 (기존 문서 없음):', docRef.id);
                             PersonalityModule.lastTestId = docRef.id;
                             PersonalityModule.lastResultId = docRef.id;
                         }
                     } else {
                         // 기존 문서가 없으면 새로 생성
-                        const docRef = await window.addDoc(
-                            window.collection(window.db, 'personalityResults'),
-                            personalityResult
-                        );
+                        const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
+                            ? await window.MaumData.createTestResult('personality', personalityResult, {
+                                db: window.db,
+                                collection: window.collection,
+                                addDoc: window.addDoc
+                            })
+                            : await window.addDoc(
+                                window.collection(window.db, 'personalityResults'),
+                                personalityResult
+                            );
                         console.log('🆕 성격돋보기 재분석 결과 신규 생성 (기존 쿼리 결과 없음):', docRef.id);
                         PersonalityModule.lastTestId = docRef.id;
                         PersonalityModule.lastResultId = docRef.id;
                     }
                 } else {
                     // 🆕 신규 검사: 새로운 문서 생성
-                    const docRef = await window.addDoc(
-                        window.collection(window.db, 'personalityResults'),
-                        personalityResult
-                    );
+                    const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
+                        ? await window.MaumData.createTestResult('personality', personalityResult, {
+                            db: window.db,
+                            collection: window.collection,
+                            addDoc: window.addDoc
+                        })
+                        : await window.addDoc(
+                            window.collection(window.db, 'personalityResults'),
+                            personalityResult
+                        );
                     console.log('🆕 성격돋보기 신규 결과 Firestore 저장 완료:', docRef.id);
                 
                 // 성찰일지와 연결할 수 있도록 testId 저장
