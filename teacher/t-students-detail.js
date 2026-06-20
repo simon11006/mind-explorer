@@ -10,6 +10,39 @@
  * - 소통 레벨 및 배지 시스템
  */
 
+// ── Repository PreferRepo helpers ──────────────────────────────────────────
+function studentDetailRepoDeps() {
+    return {
+        db: window.db,
+        doc: window.doc,
+        deleteDoc: window.deleteDoc,
+        collection: window.collection,
+        query: window.query,
+        where: window.where,
+        getDocs: window.getDocs,
+    };
+}
+async function deleteEmotionByIdPreferRepo(emotionId) {
+    if (window.MaumData?.deleteEmotionById) {
+        return window.MaumData.deleteEmotionById(emotionId, studentDetailRepoDeps());
+    }
+    await window.deleteDoc(window.doc(window.db, 'emotions', emotionId));
+    return { id: emotionId };
+}
+async function deleteTestResultPreferRepo(type, id) {
+    if (window.MaumData?.deleteTestResult) {
+        return window.MaumData.deleteTestResult(type, id, studentDetailRepoDeps());
+    }
+    const collectionMap = {
+        sct: 'sct_tests', htp: 'htp_tests',
+        personality: 'personalityResults', relationship: 'relationshipResults',
+    };
+    const col = collectionMap[type] || 'unknown';
+    await window.deleteDoc(window.doc(window.db, col, id));
+    return { id };
+}
+// ──────────────────────────────────────────────────────────────────────────
+
 // 상담 & 소통 탭 상태 관리
 let CounselingDetailState = {
     currentDate: new Date(),
@@ -3716,7 +3749,7 @@ async function deleteEmotionRecord(emotionId) {
     }
 
     try {
-        await deleteDoc(doc(window.db, "emotions", emotionId));
+        await deleteEmotionByIdPreferRepo(emotionId);
         alert('감정 기록이 삭제되었습니다.');
 
         // 일기장 다시 렌더링
@@ -4279,11 +4312,7 @@ async function deleteTestRecord(testId, testType, studentName) {
         showLoading('검사 기록을 삭제하는 중...');
 
         // 1. 검사 기록 삭제 (Firebase에서 삭제)
-        const collection = testType === 'sct' ? 'sct_tests' : 
-                          testType === 'htp' ? 'htp_tests' : 
-                          testType === 'personality' ? 'personalityResults' :
-                          testType === 'relationship' ? 'relationshipResults' : 'unknown';
-        await deleteDoc(doc(window.db, collection, testId));
+        await deleteTestResultPreferRepo(testType, testId);
         console.log(`${testTypeName} 검사 기록 삭제 완료: ${testId}`);
 
         // 2. AI 분석 결과도 삭제 (Firebase에서 삭제)
