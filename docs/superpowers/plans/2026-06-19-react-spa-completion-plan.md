@@ -20,7 +20,9 @@ This is the live checklist for finishing the React migration.
 - [x] Phase 2 router/app-state ownership bridge is complete for the current hybrid app boundary.
 - [~] Phase 3 repository migration has started with class settings, emotion learning progress, emotion records, student records, and teacher-today support data.
 - [~] Phase 4 teacher React ownership has started beyond shells with the teacher emotion-level control and teacher-today data helpers.
-- [ ] Phases 3-6 remain overall.
+- [~] Phases 3-5 remain overall because many screens are still DOM-owned.
+- [x] Phase 6 ESM/classic-script removal is complete for the current app script boundary.
+- [ ] Phase 7+ full React ownership remains.
 
 Current branch status as of 2026-06-19:
 
@@ -222,24 +224,89 @@ Phase 5 acceptance:
 
 Goal: remove the remaining classic app script dependency only after ownership has moved and tests can catch regressions.
 
-- [ ] Remove classic app script tags from `index.html`.
+- [x] Remove classic app script tags from `index.html`.
 - [ ] Delete compatibility adapters that no longer have callers.
 - [ ] Remove obsolete global exports from `window` once all callers are migrated.
-- [ ] Tighten `tools/check-react-migration.mjs` to fail if non-module app scripts are reintroduced.
-- [ ] Remove Vite classic script copying for migrated files.
-- [ ] Confirm Vite build no longer emits classic app script warnings.
-- [ ] Run full verification.
+- [x] Tighten `tools/check-react-migration.mjs` to fail if non-module app scripts are reintroduced.
+- [x] Remove Vite classic script copying for migrated files.
+- [x] Confirm Vite build no longer emits classic app script warnings.
+- [x] Run full verification.
 
 Phase 6 acceptance:
 
-- [ ] `index.html` has no legacy app script tags.
-- [ ] Vite build has no classic app script warnings.
-- [ ] Full verification passes:
+- [x] `index.html` has no legacy app script tags.
+- [x] Vite build has no classic app script warnings.
+- [x] Full verification passes:
   - `node tools/check-syntax.mjs`
   - `node tools/check-react-migration.mjs`
   - `npx.cmd vitest run`
   - `npm.cmd run build`
-  - Browser smoke check on the local Vite server.
+- [ ] Browser smoke check on the local Vite server.
+
+## Phase 7: React App Host And Route Ownership
+
+Goal: introduce a real React app host that observes route/app state before it starts replacing legacy DOM screens.
+
+- [x] Mount an invisible React app host from `src/app/main.js`.
+- [x] Mirror `MaumRouter` + `AppState` into a React-owned snapshot.
+- [x] Add tests proving route events update the React host.
+- [ ] Emit `maum:app-state-change` from login/logout/profile updates.
+- [ ] Convert login screen tab/modal helpers from inline script to React-compatible ESM helpers.
+- [ ] Move `login-screen` ownership to a React component while preserving existing login functions.
+
+Phase 7 acceptance:
+
+- [ ] React owns the app-level route/auth snapshot.
+- [ ] Login screen no longer depends on inline script functions.
+- [ ] Legacy screens still work through the router bridge during the transition.
+
+## Phase 8: React State And Service Boundaries
+
+Goal: remove direct feature access to global state and centralize app/session state.
+
+- [ ] Add `AppStateProvider` or equivalent app-state store.
+- [ ] Move session restore/logout state changes behind typed actions.
+- [ ] Replace direct `AppState` writes in feature modules with store/router actions.
+- [ ] Keep `window.AppState` as a compatibility facade until all callers are migrated.
+
+## Phase 9: Student React Ownership
+
+Goal: make student-facing screens React-owned.
+
+- [ ] Convert login/student dashboard/profile shell to React-owned routes.
+- [ ] Convert emotion history, test history, badges, and settings tabs.
+- [ ] Convert emotion compass behavior from DOM-owned to React-owned state.
+- [ ] Convert student test result viewers behind React components.
+
+## Phase 10: Teacher React Ownership
+
+Goal: make teacher/admin screens React-owned.
+
+- [ ] Convert teacher today tab from shell-only to React state/rendering.
+- [ ] Convert students list/detail.
+- [ ] Convert tests/overview/report manager.
+- [ ] Convert counseling, resource share, growth trend, and settings/admin flows.
+- [ ] Preserve print/report DOM contracts until browser smoke checks exist.
+
+## Phase 11: Test Module React Ownership
+
+Goal: remove DOM-owned module bodies.
+
+- [ ] Convert PITR/KFD first.
+- [ ] Convert personality and relationship.
+- [ ] Convert SCT and HTP.
+- [ ] Convert worry board.
+- [ ] Move AI/Firestore side effects into services/repositories before deleting legacy owners.
+
+## Phase 12: Legacy Removal
+
+Goal: finish the transition from hybrid to complete React SPA.
+
+- [ ] Remove inline `onclick` attributes from `index.html`.
+- [ ] Remove `innerHTML` screen renderers after equivalent React components exist.
+- [ ] Remove `window.*` exports that have no callers.
+- [ ] Delete obsolete legacy script files or reduce them to tested services.
+- [ ] Add browser smoke coverage for login, student, teacher, and all major modules.
 
 ## Immediate Next Work
 

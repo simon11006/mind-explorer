@@ -466,6 +466,21 @@ const AppState = {
 // window 객체에도 AppState 접근 가능하도록 설정
 window.AppState = AppState;
 
+function notifyAppStateChange(reason = 'app-state') {
+    if (typeof window.dispatchEvent !== 'function') return;
+
+    window.dispatchEvent(new CustomEvent('maum:app-state-change', {
+        detail: {
+            reason,
+            currentScreen: AppState.currentScreen,
+            previousScreen: AppState.previousScreen,
+            currentModule: AppState.currentModule,
+            userType: AppState.userType,
+            isAuthenticated: Boolean(AppState.currentUser)
+        }
+    }));
+}
+
 function setAppScreenState(screenId, options = {}) {
     if (!screenId) return false;
 
@@ -480,6 +495,7 @@ function setAppScreenState(screenId, options = {}) {
         window.MaumRouter.syncFromAppState(AppState);
     }
 
+    notifyAppStateChange('screen-state');
     return true;
 }
 
@@ -2235,6 +2251,7 @@ async function handleStudentLogin() {
             }
 
             localStorage.setItem('currentUser', JSON.stringify(AppState.currentUser));
+            notifyAppStateChange('student-login');
 
             // 🆕 새 세션 생성
             createNewSession();
@@ -2342,6 +2359,7 @@ async function handleTeacherLogin() {
             setGlobalApiKey(finalApiKey);
         
             localStorage.setItem('currentUser', JSON.stringify(AppState.currentUser));
+            notifyAppStateChange('teacher-login');
 
             // 🆕 새 세션 생성
             createNewSession();
@@ -2931,6 +2949,7 @@ function handleLogout() {
     console.log('🧹 세션 정리 완료');
 
     localStorage.removeItem('currentUser');
+    notifyAppStateChange('logout');
 
     navigateToScreen('login-screen');
 }
@@ -3348,6 +3367,7 @@ window.hideLoading = hideLoading;
 window.showScreen = showScreen;
 window.navigateToScreen = navigateToScreen;
 window.setAppScreenState = setAppScreenState;
+window.notifyAppStateChange = notifyAppStateChange;
 window.handleLogout = handleLogout;
 window.getEmotionIcon = getEmotionIcon;
 window.getEmotionColor = getEmotionColor;
