@@ -37,6 +37,55 @@ async function updateStudentByIdPreferRepo(docId, payload) {
     return null;
 }
 
+async function deleteStudentByIdPreferRepo(docId) {
+    if (window.MaumData?.deleteStudentById) {
+        const deps = { db: window.db, doc: window.doc, deleteDoc: window.deleteDoc };
+        return window.MaumData.deleteStudentById(docId, deps);
+    }
+    await deleteDoc(doc(window.db, 'students', docId));
+    return { id: docId };
+}
+
+// cascade 삭제용 deps (query + deleteDoc 필요)
+function cascadeDeleteDeps() {
+    return {
+        db: window.db,
+        collection: window.collection,
+        query: window.query,
+        where: window.where,
+        getDocs: window.getDocs,
+        deleteDoc: window.deleteDoc,
+    };
+}
+
+async function deleteEmotionsByConditionsPreferRepo(conditions) {
+    if (window.MaumData?.deleteEmotionsByConditions) {
+        return window.MaumData.deleteEmotionsByConditions(conditions, cascadeDeleteDeps());
+    }
+    const ref = collection(window.db, 'emotions');
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+    return { deletedCount: snap.docs.length };
+}
+
+async function deleteTestResultsByConditionsPreferRepo(type, conditions) {
+    if (window.MaumData?.deleteTestResultsByConditions) {
+        return window.MaumData.deleteTestResultsByConditions(type, conditions, cascadeDeleteDeps());
+    }
+    const collectionMap = {
+        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
+        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
+    };
+    const collectionName = collectionMap[type];
+    if (!collectionName) throw new Error(`Unknown type: ${type}`);
+    const ref = collection(window.db, collectionName);
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+    return { deletedCount: snap.docs.length };
+}
+
 // 학생 관리 상태
 let StudentManagement = {
     students: [],
@@ -1403,156 +1452,88 @@ async function deleteStudent(studentId) {
             worryPosts: 0
         };
 
-        // 1. SCT 검사 결과 삭제
+        // 1. SCT 검사 결과 삭제 (문자열 타입 + 숫자 타입 혼재 데이터 모두 처리)
         try {
-            const sctTestsRef = collection(window.db, "sct_tests");
-            
-            // 문자열로 먼저 검색
-            let sctQuery = query(sctTestsRef,
-                where("student.school", "==", studentSchool),
-                where("student.grade", "==", String(studentGrade)),
-                where("student.class", "==", String(studentClass)),
-                where("student.number", "==", studentNumber)
-            );
-            let sctSnapshot = await getDocs(sctQuery);
-            
-            for (const sctDoc of sctSnapshot.docs) {
-                await deleteDoc(sctDoc.ref);
-                deletedCounts.sctTests++;
-            }
-            
-            // 숫자로도 검색 (혼재된 데이터 타입 처리)
-            sctQuery = query(sctTestsRef,
-                where("student.school", "==", studentSchool),
-                where("student.grade", "==", parseInt(studentGrade)),
-                where("student.class", "==", parseInt(studentClass)),
-                where("student.number", "==", studentNumber)
-            );
-            const sctSnapshot2 = await getDocs(sctQuery);
-            
-            for (const sctDoc of sctSnapshot2.docs) {
-                await deleteDoc(sctDoc.ref);
-                deletedCounts.sctTests++;
-            }
-            
+            const { deletedCount: sctStr } = await deleteTestResultsByConditionsPreferRepo('sct', [
+                ["student.school", "==", studentSchool],
+                ["student.grade", "==", String(studentGrade)],
+                ["student.class", "==", String(studentClass)],
+                ["student.number", "==", studentNumber],
+            ]);
+            const { deletedCount: sctNum } = await deleteTestResultsByConditionsPreferRepo('sct', [
+                ["student.school", "==", studentSchool],
+                ["student.grade", "==", parseInt(studentGrade)],
+                ["student.class", "==", parseInt(studentClass)],
+                ["student.number", "==", studentNumber],
+            ]);
+            deletedCounts.sctTests = sctStr + sctNum;
             console.log(`  📝 SCT 검사 결과 ${deletedCounts.sctTests}개 삭제`);
         } catch (error) {
             console.warn(`SCT 검사 결과 삭제 중 오류:`, error);
         }
 
-        // 2. HTP 검사 결과 삭제
+        // 2. HTP 검사 결과 삭제 (문자열 타입 + 숫자 타입 혼재 데이터 모두 처리)
         try {
-            const htpTestsRef = collection(window.db, "htp_tests");
-            
-            // 문자열로 먼저 검색
-            let htpQuery = query(htpTestsRef,
-                where("studentInfo.school", "==", studentSchool),
-                where("studentInfo.grade", "==", String(studentGrade)),
-                where("studentInfo.class", "==", String(studentClass)),
-                where("studentInfo.number", "==", studentNumber)
-            );
-            let htpSnapshot = await getDocs(htpQuery);
-            
-            for (const htpDoc of htpSnapshot.docs) {
-                await deleteDoc(htpDoc.ref);
-                deletedCounts.htpTests++;
-            }
-            
-            // 숫자로도 검색 (혼재된 데이터 타입 처리)
-            htpQuery = query(htpTestsRef,
-                where("studentInfo.school", "==", studentSchool),
-                where("studentInfo.grade", "==", parseInt(studentGrade)),
-                where("studentInfo.class", "==", parseInt(studentClass)),
-                where("studentInfo.number", "==", studentNumber)
-            );
-            const htpSnapshot2 = await getDocs(htpQuery);
-            
-            for (const htpDoc of htpSnapshot2.docs) {
-                await deleteDoc(htpDoc.ref);
-                deletedCounts.htpTests++;
-            }
-            
+            const { deletedCount: htpStr } = await deleteTestResultsByConditionsPreferRepo('htp', [
+                ["studentInfo.school", "==", studentSchool],
+                ["studentInfo.grade", "==", String(studentGrade)],
+                ["studentInfo.class", "==", String(studentClass)],
+                ["studentInfo.number", "==", studentNumber],
+            ]);
+            const { deletedCount: htpNum } = await deleteTestResultsByConditionsPreferRepo('htp', [
+                ["studentInfo.school", "==", studentSchool],
+                ["studentInfo.grade", "==", parseInt(studentGrade)],
+                ["studentInfo.class", "==", parseInt(studentClass)],
+                ["studentInfo.number", "==", studentNumber],
+            ]);
+            deletedCounts.htpTests = htpStr + htpNum;
             console.log(`  🎨 HTP 검사 결과 ${deletedCounts.htpTests}개 삭제`);
         } catch (error) {
             console.warn(`HTP 검사 결과 삭제 중 오류:`, error);
         }
 
-        // 3. 감정 기록 삭제
+        // 3. 감정 기록 삭제 (숫자 타입 + 문자열 타입 혼재 데이터 모두 처리)
         try {
-            const emotionsRef = collection(window.db, "emotions");
-            
-            // 숫자로 먼저 검색
-            let emotionsQuery = query(emotionsRef,
-                where("school", "==", studentSchool),
-                where("grade", "==", parseInt(studentGrade)),
-                where("class", "==", parseInt(studentClass)),
-                where("studentNumber", "==", studentNumber)
-            );
-            let emotionsSnapshot = await getDocs(emotionsQuery);
-            
-            for (const emotionDoc of emotionsSnapshot.docs) {
-                await deleteDoc(emotionDoc.ref);
-                deletedCounts.emotions++;
-            }
-            
-            // 문자열로도 검색 (혼재된 데이터 타입 처리)
-            emotionsQuery = query(emotionsRef,
-                where("school", "==", studentSchool),
-                where("grade", "==", String(studentGrade)),
-                where("class", "==", String(studentClass)),
-                where("studentNumber", "==", studentNumber)
-            );
-            const emotionsSnapshot2 = await getDocs(emotionsQuery);
-            
-            for (const emotionDoc of emotionsSnapshot2.docs) {
-                await deleteDoc(emotionDoc.ref);
-                deletedCounts.emotions++;
-            }
-            
+            const { deletedCount: emoNum } = await deleteEmotionsByConditionsPreferRepo([
+                ["school", "==", studentSchool],
+                ["grade", "==", parseInt(studentGrade)],
+                ["class", "==", parseInt(studentClass)],
+                ["studentNumber", "==", studentNumber],
+            ]);
+            const { deletedCount: emoStr } = await deleteEmotionsByConditionsPreferRepo([
+                ["school", "==", studentSchool],
+                ["grade", "==", String(studentGrade)],
+                ["class", "==", String(studentClass)],
+                ["studentNumber", "==", studentNumber],
+            ]);
+            deletedCounts.emotions = emoNum + emoStr;
             console.log(`  😊 감정 기록 ${deletedCounts.emotions}개 삭제`);
         } catch (error) {
             console.warn(`감정 기록 삭제 중 오류:`, error);
         }
 
-        // 4. 고민 게시글 삭제
+        // 4. 고민 게시글 삭제 (숫자 타입 + 문자열 타입 혼재 데이터 모두 처리)
         try {
-            const worryPostsRef = collection(window.db, "worryPosts");
-            
-            // 숫자로 먼저 검색
-            let worryQuery = query(worryPostsRef,
-                where("school", "==", studentSchool),
-                where("grade", "==", parseInt(studentGrade)),
-                where("class", "==", parseInt(studentClass)),
-                where("studentNumber", "==", studentNumber)
-            );
-            let worrySnapshot = await getDocs(worryQuery);
-            
-            for (const worryDoc of worrySnapshot.docs) {
-                await deleteDoc(worryDoc.ref);
-                deletedCounts.worryPosts++;
-            }
-            
-            // 문자열로도 검색 (혼재된 데이터 타입 처리)
-            worryQuery = query(worryPostsRef,
-                where("school", "==", studentSchool),
-                where("grade", "==", String(studentGrade)),
-                where("class", "==", String(studentClass)),
-                where("studentNumber", "==", studentNumber)
-            );
-            const worrySnapshot2 = await getDocs(worryQuery);
-            
-            for (const worryDoc of worrySnapshot2.docs) {
-                await deleteDoc(worryDoc.ref);
-                deletedCounts.worryPosts++;
-            }
-            
+            const { deletedCount: worryNum } = await deleteTestResultsByConditionsPreferRepo('worry', [
+                ["school", "==", studentSchool],
+                ["grade", "==", parseInt(studentGrade)],
+                ["class", "==", parseInt(studentClass)],
+                ["studentNumber", "==", studentNumber],
+            ]);
+            const { deletedCount: worryStr } = await deleteTestResultsByConditionsPreferRepo('worry', [
+                ["school", "==", studentSchool],
+                ["grade", "==", String(studentGrade)],
+                ["class", "==", String(studentClass)],
+                ["studentNumber", "==", studentNumber],
+            ]);
+            deletedCounts.worryPosts = worryNum + worryStr;
             console.log(`  💭 고민 게시글 ${deletedCounts.worryPosts}개 삭제`);
         } catch (error) {
             console.warn(`고민 게시글 삭제 중 오류:`, error);
         }
 
         // 5. 마지막으로 학생 문서 삭제
-        await deleteDoc(studentDocRef);
+        await deleteStudentByIdPreferRepo(studentId);
         
         const totalDeleted = deletedCounts.sctTests + deletedCounts.htpTests + deletedCounts.emotions + deletedCounts.worryPosts;
         
