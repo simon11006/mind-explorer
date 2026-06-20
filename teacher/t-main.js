@@ -10,6 +10,27 @@
  * - 공통 유틸리티 함수
  */
 
+const AppState = new Proxy({}, {
+    get(_target, prop) { return window.AppState?.[prop]; },
+    set(_target, prop, value) {
+        if (!window.AppState) window.AppState = {};
+        window.AppState[prop] = value;
+        return true;
+    }
+});
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const getDoc = (...args) => window.getDoc(...args);
+const updateDoc = (...args) => window.updateDoc(...args);
+const deleteDoc = (...args) => window.deleteDoc(...args);
+const doc = (...args) => window.doc(...args);
+const orderBy = (...args) => window.orderBy(...args);
+const writeBatch = (...args) => window.writeBatch(...args);
+const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
+const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
+
 // 교사/학생 프로필 업데이트 경계.
 // window.MaumData(src/data/teacher-settings-repository.js, students-repository.js)가 있으면 우선 쓰고,
 // 없으면 직접 updateDoc 폴백.
@@ -331,7 +352,7 @@ function noticesRepoDeps() {
 }
 
 // 교사 대시보드 전역 상태 관리
-window.TeacherDashboard = {
+const TeacherDashboard = window.TeacherDashboard = {
     currentTab: 'today',
     teacherInfo: null,
     students: [],
@@ -3201,6 +3222,7 @@ async function updateApiKey() {
 // 전역 함수로 노출 (이미 위에서 등록됨)
 window.loadTab = loadTab;
 window.renderTeacherManagementTab = renderTeacherManagementTab;
+window.renderSchoolManagementTab = renderSchoolManagementTab;
 window.renderSettingsTab = renderSettingsTab;
 window.renderWorryBoardTab = renderWorryBoardTab;
 window.loadWorryBoardStats = loadWorryBoardStats;
@@ -3718,6 +3740,7 @@ window.saveClassSettings = saveClassSettings;
 window.changePassword = changePassword;
 window.updateSecuritySettings = updateSecuritySettings;
 window.updateApiKey = updateApiKey;
+window.testTeacherApiKey = testTeacherApiKey;
 
 // ===== 감정 단계 관리 (교사 설정) =====
 // 우리 반의 감정 단계를 조회/표시하고 교사가 ▲/▼로 조절. 단계는 classSettings에 저장되며
@@ -3943,6 +3966,9 @@ window.fixDataTypeConsistency = fixDataTypeConsistency;
 window.fixGradeToStringConsistency = fixGradeToStringConsistency;
 window.fixAllDataToStringConsistency = fixAllDataToStringConsistency;
 window.deleteSchoolData = deleteSchoolData;
+window.openTeacherTransferModal = openTeacherTransferModal;
+window.openStudentTransferModal = openStudentTransferModal;
+window.openSchoolRenameModal = openSchoolRenameModal;
 
 /**
  * 백그라운드에서 시스템 통계 로드 (UI 업데이트 포함)
@@ -8072,6 +8098,8 @@ window.scanOrphanedData = scanOrphanedData;
 window.previewReconnection = previewReconnection;
 window.updateStudentRelatedData = updateStudentRelatedData;
 window.updateAllCounselingRecordNames = updateAllCounselingRecordNames;
+window.openOrphanedDataDeleteModal = openOrphanedDataDeleteModal;
+window.executeOrphanedDataDeletion = executeOrphanedDataDeletion;
 
 // 🔍 교사 대시보드 진단 도구
 window.diagnoseTeacherDashboard = function() {

@@ -5,7 +5,6 @@ const failures = [];
 
 const allowedClassicAppScripts = new Set([
   'app.js',
-  'teacher/t-main.js',
 ]);
 
 function expect(condition, message) {
