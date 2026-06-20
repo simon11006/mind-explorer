@@ -3,6 +3,27 @@
  * 학생의 감정을 기록하고 분석하는 모듈
  */
 
+const AppState = new Proxy({}, {
+    get(_target, prop) { return window.AppState?.[prop]; },
+    set(_target, prop, value) {
+        if (!window.AppState) window.AppState = {};
+        window.AppState[prop] = value;
+        return true;
+    }
+});
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const updateDoc = (...args) => window.updateDoc(...args);
+const doc = (...args) => window.doc(...args);
+const showAlert = (...args) => typeof window.showAlert === 'function' ? window.showAlert(...args) : window.alert(args[0]);
+const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
+const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
+const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
+const t = (...args) => typeof window.t === 'function' ? window.t(...args) : args[0];
+const translateEmotion = (...args) => typeof window.translateEmotion === 'function' ? window.translateEmotion(...args) : args[0];
+
 // 감정 데이터 - 학년별 감정 (3-4학년: 9개, 5-6학년: 12개)
 const emotions = [
     // 긍정 감정 (첫 번째 행) - 기본 3개 + 고학년용 1개
@@ -5325,6 +5346,7 @@ function hideMealStates() {
 
 // 급식 관련 함수 전역 노출
 window.changeMealDate = changeMealDate;
+window.showEmotionContent = showEmotionContent;
 
 // 모듈 초기화 함수를 전역으로 노출
 window.initEmotionModule = initEmotionModule;

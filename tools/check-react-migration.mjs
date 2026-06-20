@@ -5,7 +5,6 @@ const failures = [];
 
 const allowedClassicAppScripts = new Set([
   'app.js',
-  'emotion-module.js',
   'teacher/t-main.js',
 ]);
 
