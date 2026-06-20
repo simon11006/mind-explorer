@@ -26,6 +26,8 @@ export function mountModuleCards(collections) {
   try {
     const grid = document.querySelector('#student-dashboard .modules-grid');
     if (!grid) return false;
+    // React already rendered cards — skip innerHTML overwrite to avoid conflict.
+    if (grid.getAttribute('data-react-rendered') === 'true') return true;
     grid.innerHTML = renderModuleCardsHTML(collections);
     return true;
   } catch (e) {
