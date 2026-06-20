@@ -328,8 +328,14 @@ export function createDrawingTest(config) {
     if (!window.db || typeof window.collection !== 'function' || typeof window.addDoc !== 'function') {
       throw new Error('Firestore가 준비되지 않았습니다');
     }
-    const ref = window.collection(window.db, config.saveCollection);
-    const docRef = await window.addDoc(ref, payload);
+    // 테스트 결과 리포지토리 경계를 우선 사용(pitr/kfd → *_tests). 없으면 직접 addDoc 폴백.
+    const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
+      ? await window.MaumData.createTestResult(config.testType, payload, {
+          db: window.db,
+          collection: window.collection,
+          addDoc: window.addDoc,
+        })
+      : await window.addDoc(window.collection(window.db, config.saveCollection), payload);
     console.log(`✅ ${config.testType} 저장 완료:`, docRef.id);
     return docRef.id;
   }

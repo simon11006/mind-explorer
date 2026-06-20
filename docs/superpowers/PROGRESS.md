@@ -1,5 +1,12 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: report cache repository boundary (2026-06-20):**
+  Added `src/data/report-cache-repository.js` for the teacher report cache collections `ai_analysis_results`
+  and `comprehensive_reports` (save/fetch/delete/query doc primitives), exposed through `window.MaumData`.
+  `teacher/t-overview.js` now routes AI-analysis-result save/load/delete and comprehensive-report
+  save/load/delete-cleanup through repository-preferring helpers, preserving the direct Firestore fallbacks
+  and the existing docId/payload/verification/cache logic. Added focused repository tests (6, total 315).
+
 - **React SPA Phase 5 continued: emotion student refresh repository boundary (2026-06-20):**
   Added `src/data/students-repository.js` for student lookup reads by class identity and by name/number. The emotion
   module now prefers `window.MaumData.fetchStudentByClassIdentity` and `window.MaumData.fetchStudentByNameNumber`
