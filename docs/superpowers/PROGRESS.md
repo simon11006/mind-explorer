@@ -9,6 +9,11 @@
   and reanalysis updates, with direct Firestore fallbacks still intact. Added focused repository tests for collection
   mapping, create, update/fetch, and query behavior.
 
+- **React SPA Phase 4 continued: teacher-today stats helper connected (2026-06-20):**
+  `teacher/t-today.js` now prefers `window.MaumData.computeTeacherTodayStats` for the core today-tab stats
+  calculation, while preserving the existing classic calculation as a fallback and keeping the AI emergency
+  attention-count augmentation in place.
+
 - **React SPA Phase 3 continued: teacher-today support repository boundary (2026-06-19):**
   Added `src/data/teacher-today-repository.js` for teacher-today support reads: pending counseling requests,
   unanswered worry posts, selected-day AI chat sessions, and selected-day scheduled counseling. `src/data/index.js`

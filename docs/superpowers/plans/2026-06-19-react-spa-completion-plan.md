@@ -161,7 +161,7 @@ Goal: convert teacher-facing screens and report flows into React/ESM ownership w
 - [~] Teacher today data path is partially repository-backed.
   - Done: today/date emotion reads now prefer `window.MaumData.fetchClassEmotionRecordsByDate`.
   - Done: teacher-today support reads now prefer `window.MaumData` repositories for pending counseling requests, unanswered worry posts, AI chat sessions, and scheduled counseling.
-  - Added `src/ui/teacher-today/today-summary.js` as the pure stats helper for the next render-ownership step.
+  - Done: `calculateTodayStats` now prefers `window.MaumData.computeTeacherTodayStats` while preserving classic fallback and AI emergency augmentation.
 - [ ] Convert teacher today tab logic from classic DOM rendering to React-owned state/rendering.
 - [ ] Convert teacher students list/detail flows to React-owned screens.
 - [ ] Convert tests/overview tab logic to React-owned screens.

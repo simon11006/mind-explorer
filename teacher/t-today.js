@@ -713,6 +713,37 @@ async function getUnansweredWorryPosts(school, grade, classNum) {
  * 오늘의 통계 계산
  */
 async function calculateTodayStats(students, todayEmotions) {
+    if (window.MaumData && typeof window.MaumData.computeTeacherTodayStats === 'function') {
+        const stats = window.MaumData.computeTeacherTodayStats(students, todayEmotions, { getEmotionCategory });
+        let attentionNeeded = stats.attentionNeeded;
+
+        try {
+            const teacherInfo = TeacherDashboard.teacherInfo;
+            if (teacherInfo) {
+                const today = new Date();
+                const todayStr = today.toISOString().split('T')[0];
+                const aiSessions = await getTodayAIChatSessions(teacherInfo.school, teacherInfo.grade, teacherInfo.class, todayStr);
+                const emotionStudentNumbers = new Set(todayEmotions.filter(e =>
+                    getEmotionCategory(e.emotion) === 'negative' && Number(e.intensity) === 5
+                ).map(e => e.studentNumber));
+                const aiEmergencyStudents = aiSessions.filter(session => {
+                    if (!checkSessionEmergency(session)) return false;
+                    const studentNumber = session.studentNumber || session.studentId?.split('_')[3];
+                    return !emotionStudentNumbers.has(studentNumber);
+                });
+                attentionNeeded += aiEmergencyStudents.length;
+            }
+        } catch (error) {
+            console.error('AI emergency stats error:', error);
+        }
+
+        return {
+            ...stats,
+            attentionNeeded,
+            pendingActions: stats.notParticipated.length
+        };
+    }
+
     const totalStudents = students.length;
     const participatedStudents = todayEmotions.length;
     const participationRate = totalStudents > 0 ? 
