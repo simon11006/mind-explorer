@@ -525,6 +525,22 @@ async function queryTestResultsPreferRepo(type, conditions) {
     return out;
 }
 
+async function queryTestResultsOrderedPreferRepo(type, conditions, orderByField) {
+    if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+        return window.MaumData.queryTestResults(type, conditions, reportCacheDeps(), orderByField);
+    }
+    const collectionMap = {
+        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
+        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
+    };
+    const ref = collection(window.db, collectionMap[type] || type);
+    const q = query(ref, ...conditions.map(([field, op, value]) => where(field, op, value)), orderBy(orderByField[0], orderByField[1] || 'asc'));
+    const snap = await getDocs(q);
+    const out = [];
+    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
+    return out;
+}
+
 async function deletePersonalityTeacherReportsByStudentInfoPreferRepo(student) {
     if (window.MaumData && typeof window.MaumData.deletePersonalityTeacherReportsByStudentInfo === 'function') {
         return window.MaumData.deletePersonalityTeacherReportsByStudentInfo(student, reportCacheDeps());
@@ -2761,11 +2777,7 @@ async function calculateQuarterlyTestStats() {
     // 교사용 성격검사 분석 보고서 상태 확인
     if (window.db) {
         try {
-            const teacherReportsSnapshot = await window.getDocs(window.collection(window.db, 'personalityTeacherReports'));
-            const teacherReports = teacherReportsSnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
+            const teacherReports = await queryReportCacheDocsPreferRepo('personalityTeacherReports', []);
 
             teacherReports.forEach(report => {
                 const student = window.OverviewModule.state.students.find(s => 
@@ -3673,52 +3685,24 @@ async function preloadAIResults() {
 
 async function getAllSCTTests(school, grade, classNum) {
     try {
-        const testsRef = collection(window.db, "sct_tests");
-        let q = testsRef;
+        const stringConditions = [];
+        if (school) stringConditions.push(['student.school', '==', String(school)]);
+        if (grade) stringConditions.push(['student.grade', '==', String(grade)]);
+        if (classNum) stringConditions.push(['student.class', '==', String(classNum)]);
 
-        // 🔧 문자열 통일 후 수정: 타입 변환 처리
-        if (school) q = query(q, where("student.school", "==", String(school)));
-        if (grade) {
-            // 문자열로 먼저 시도
-            q = query(q, where("student.grade", "==", String(grade)));
-        }
-        if (classNum) {
-            q = query(q, where("student.class", "==", String(classNum)));
-        }
-
-        q = query(q, orderBy("date", "desc"));
-
-        let snapshot = await getDocs(q);
-        let tests = [];
-
-        snapshot.forEach(doc => {
-            tests.push({
-                id: doc.id,
-                ...doc.data()
-            });
-        });
+        let tests = await queryTestResultsOrderedPreferRepo('sct', stringConditions, ['date', 'desc']);
 
         // 🔍 문자열 검색으로 찾지 못했으면 숫자로 재시도 (혹시 남은 데이터를 위해)
         if (tests.length === 0 && (grade || classNum)) {
             console.log('🔍 SCT 검사 문자열 검색 실패, 숫자로 재시도');
-            
-            q = testsRef;
-            if (school) q = query(q, where("student.school", "==", String(school)));
-            if (grade) q = query(q, where("student.grade", "==", parseInt(grade)));
-            if (classNum) q = query(q, where("student.class", "==", parseInt(classNum)));
-            
-            q = query(q, orderBy("date", "desc"));
-            
-            snapshot = await getDocs(q);
-            tests = [];
-            
-            snapshot.forEach(doc => {
-                tests.push({
-                    id: doc.id,
-                    ...doc.data()
-                });
-            });
-            
+
+            const numericConditions = [];
+            if (school) numericConditions.push(['student.school', '==', String(school)]);
+            if (grade) numericConditions.push(['student.grade', '==', parseInt(grade)]);
+            if (classNum) numericConditions.push(['student.class', '==', parseInt(classNum)]);
+
+            tests = await queryTestResultsOrderedPreferRepo('sct', numericConditions, ['date', 'desc']);
+
             console.log('🔍 SCT 검사 숫자 검색 결과:', tests.length);
         }
 
@@ -3731,52 +3715,24 @@ async function getAllSCTTests(school, grade, classNum) {
 }
 async function getAllHTPTests(school, grade, classNum) {
     try {
-        const testsRef = collection(window.db, "htp_tests");
-        let q = testsRef;
+        const stringConditions = [];
+        if (school) stringConditions.push(['studentInfo.school', '==', String(school)]);
+        if (grade) stringConditions.push(['studentInfo.grade', '==', String(grade)]);
+        if (classNum) stringConditions.push(['studentInfo.class', '==', String(classNum)]);
 
-        // 🔧 문자열 통일 후 수정: 타입 변환 처리
-        if (school) q = query(q, where("studentInfo.school", "==", String(school)));
-        if (grade) {
-            // 문자열로 먼저 시도
-            q = query(q, where("studentInfo.grade", "==", String(grade)));
-        }
-        if (classNum) {
-            q = query(q, where("studentInfo.class", "==", String(classNum)));
-        }
-
-        q = query(q, orderBy("date", "desc"));
-
-        let snapshot = await getDocs(q);
-        let tests = [];
-
-        snapshot.forEach(doc => {
-            tests.push({
-                id: doc.id,
-                ...doc.data()
-            });
-        });
+        let tests = await queryTestResultsOrderedPreferRepo('htp', stringConditions, ['date', 'desc']);
 
         // 🔧 문자열 검색으로 찾지 못했으면 숫자로 재시도 (혹시 남은 데이터를 위해)
         if (tests.length === 0 && (grade || classNum)) {
             console.log('🔍 HTP 검사 문자열 검색 실패, 숫자로 재시도');
-            
-            q = testsRef;
-            if (school) q = query(q, where("studentInfo.school", "==", String(school)));
-            if (grade) q = query(q, where("studentInfo.grade", "==", parseInt(grade)));
-            if (classNum) q = query(q, where("studentInfo.class", "==", parseInt(classNum)));
-            
-            q = query(q, orderBy("date", "desc"));
-            
-            snapshot = await getDocs(q);
-            tests = [];
-            
-            snapshot.forEach(doc => {
-                tests.push({
-                    id: doc.id,
-                    ...doc.data()
-                });
-            });
-            
+
+            const numericConditions = [];
+            if (school) numericConditions.push(['studentInfo.school', '==', String(school)]);
+            if (grade) numericConditions.push(['studentInfo.grade', '==', parseInt(grade)]);
+            if (classNum) numericConditions.push(['studentInfo.class', '==', parseInt(classNum)]);
+
+            tests = await queryTestResultsOrderedPreferRepo('htp', numericConditions, ['date', 'desc']);
+
             console.log('🔍 HTP 검사 숫자 검색 결과:', tests.length);
         }
 
@@ -4821,26 +4777,12 @@ async function getPersonalityResults(student) {
             return [];
         }
         
-        const q = window.query(
-            window.collection(window.db, 'personalityResults'),
-            window.where('school', '==', student.school),
-            window.where('grade', '==', student.grade),
-            window.where('class', '==', student.class),
-            window.where('studentNumber', '==', student.number),
-            window.orderBy('timestamp', 'desc')
-        );
-        
-        const querySnapshot = await window.getDocs(q);
-        const results = [];
-        
-        querySnapshot.forEach((doc) => {
-            results.push({
-                id: doc.id,
-                ...doc.data()
-            });
-        });
-        
-        return results;
+        return await queryTestResultsOrderedPreferRepo('personality', [
+            ['school', '==', student.school],
+            ['grade', '==', student.grade],
+            ['class', '==', student.class],
+            ['studentNumber', '==', student.number],
+        ], ['timestamp', 'desc']);
         
     } catch (error) {
         console.error('성격검사 결과 조회 오류:', error);
