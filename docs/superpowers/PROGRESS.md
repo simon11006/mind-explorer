@@ -19,6 +19,11 @@
   through `window.MaumData`. `worry-module.js` now prefers repository-backed post creation and edit updates while
   preserving the direct Firestore fallbacks. Added focused repository tests.
 
+- **React SPA Phase 5 started: Gemini service boundary (2026-06-20):**
+  Added `src/services/gemini-service.js` for Gemini generateContent request construction, response extraction,
+  and HTTP calls. `emotion-module.js` now prefers `window.MaumData.callGeminiGenerateContent` for both emotion
+  feedback and AI chat responses while preserving the original direct `fetch` fallbacks. Added focused service tests.
+
 - **React SPA Phase 3 continued: teacher-today support repository boundary (2026-06-19):**
   Added `src/data/teacher-today-repository.js` for teacher-today support reads: pending counseling requests,
   unanswered worry posts, selected-day AI chat sessions, and selected-day scheduled counseling. `src/data/index.js`

@@ -3603,6 +3603,16 @@ async function generateEmotionFeedback(emotion, intensity, reason) {
             }
         };
 
+        if (window.MaumData && typeof window.MaumData.callGeminiGenerateContent === 'function') {
+            const text = await window.MaumData.callGeminiGenerateContent({
+                apiKey,
+                prompt,
+                generationConfig: requestBody.generationConfig,
+                fetchImpl: fetch
+            });
+            return `<p class="feedback-message">${text}</p>`;
+        }
+
         const response = await fetch(requestUrl, {
             method: 'POST',
             headers: {
@@ -4705,6 +4715,21 @@ ${conversationSummary}
     // Gemini API 직접 호출 (충돌 방지)
     const apiKey = await window.getActiveApiKey();
     
+    if (window.MaumData && typeof window.MaumData.callGeminiGenerateContent === 'function') {
+        return await window.MaumData.callGeminiGenerateContent({
+            apiKey,
+            prompt,
+            generationConfig: {
+                temperature: 0.7,
+                topK: 40,
+                topP: 0.95,
+                maxOutputTokens: 1024,
+                thinkingConfig: { thinkingBudget: 0 }
+            },
+            fetchImpl: fetch
+        });
+    }
+
     const apiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
         method: 'POST',
         headers: {
