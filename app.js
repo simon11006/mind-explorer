@@ -3,6 +3,8 @@
  * 메인 애플리케이션 JavaScript
  */
 
+import { clearAuthenticatedUser, setAuthenticatedUser } from './src/app/app-state.js';
+
 /**
  * ============================================================
  *  공용 보고서 인쇄 유틸리티 (iframe 방식)
@@ -2237,12 +2239,7 @@ async function handleStudentLogin() {
                 console.log('🔄 기존 정보로 로그인 계속 진행');
             }
             
-            AppState.currentUser = {
-                ...studentData,
-                isTeacher: false,
-                isAdmin: false
-            };
-            AppState.userType = 'student';
+            setAuthenticatedUser(AppState, studentData, { userType: 'student' });
 
             const teacherApiKey = await getTeacherApiKey(studentData.school, studentData.grade, studentData.class);
             if (teacherApiKey && teacherApiKey.trim() !== '') {
@@ -2342,14 +2339,11 @@ async function handleTeacherLogin() {
         const result = await teacherLogin(id, password);
 
         if (result.success) {
-            AppState.currentUser = {
-                ...result.data,
+            setAuthenticatedUser(AppState, result.data, {
+                userType: result.isAdmin ? 'admin' : 'teacher',
                 isTeacher: true,
                 isAdmin: result.isAdmin || false
-            };
-            AppState.isAdmin = result.isAdmin || false;
-            AppState.isTeacher = true;
-            AppState.userType = result.isAdmin ? 'admin' : 'teacher';
+            });
         
             // 🆕 API 키 확인 및 전역 설정
             const finalApiKey = determineActiveApiKey(result.data);
@@ -2932,14 +2926,9 @@ function setupDashboardEvents() {
 function handleLogout() {
     console.log('🚪 로그아웃 처리 시작');
     
-    AppState.currentUser = null;
-    AppState.isTeacher = false;
-    AppState.isAdmin = false;
-    AppState.isStudent = false;
-    AppState.currentModule = null;
-    // API 키는 기본값으로 리셋 (관리자가 다시 설정할 수 있음)
-    AppState.apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
-    AppState.userType = null;
+    clearAuthenticatedUser(AppState, {
+        defaultApiKey: 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg'
+    });
 
     // 관리자 모드 클래스 제거
     document.body.classList.remove('admin-mode');
