@@ -21,13 +21,102 @@ This is the live checklist for finishing the React migration.
 - [~] Phase 3 repository migration has started with class settings, emotion learning progress, emotion records, student records, and teacher-today support data.
 - [~] Phase 4 teacher React ownership has started beyond shells with the teacher emotion-level control and teacher-today data helpers.
 - [~] Phases 3-5 remain overall because many screens are still DOM-owned.
-- [x] Phase 6 ESM/classic-script removal is complete for the current app script boundary.
-- [ ] Phase 7+ full React ownership remains.
+- [x] Phase 6 ESM/classic-script removal is complete **for the current app script boundary only** — this means the `<script>` tags are now `type="module"`, NOT that the 30+ monolith files stopped owning DOM/Firestore/`window`. See "Plan Review Findings" below before reading this as near-done.
+- [ ] Phase 7+ full React ownership remains (this is the bulk of the real work).
 
 Current branch status as of 2026-06-19:
 
 - Latest completed commits before this checklist pass: `caa2239 feat: consolidate app esm bootstrap`, `59b5bdc docs: expand react spa completion checklist`, `0d87be5 feat: complete react spa phases 1 and 2`, `cdf5d00 feat: start react spa phases 3 and 4`, `a2b517b feat: add emotions repository boundary`, `96293da feat: add student records repository boundary`.
 - `main` is ahead of `origin/main` by 6 commits before the current teacher-today repository pass.
+
+## Plan Review Findings (2026-06-20) — READ THIS BEFORE TRUSTING THE CHECKBOXES
+
+A review found the checkbox state above is honest *for what it measures* but easy to
+misread as "almost done." Five corrections to keep a fresh session from drawing the
+wrong conclusion:
+
+1. **"Phase 6 complete / no legacy app scripts" is about script-tag FORM, not ownership.**
+   The 30+ monolithic vanilla files (`emotion-module.js`, `t-main.js`, `sct-module.js`,
+   the `teacher/t-*.js` set, etc.) were converted from `<script defer>` to
+   `<script type="module">`. `tools/check-react-migration.mjs` only counts non-module
+   app scripts, so it reports 0 and Phase 6 reads "done." But those files **still own all
+   DOM rendering, still call Firestore directly, and still rely on `window.*` globals**
+   (bridged by `src/app/legacy-globals.js`). Phase 6 = "tag form migrated," NOT "DOM
+   ownership migrated." The real work (Phases 8-12) is the large remainder.
+   - Action item: before relying on `type="module"` semantics, confirm these files still
+     work as modules (module top-level declarations are NOT global; functions are exposed
+     via `legacy-globals.js` / explicit `window.X =`). If anything relies on implicit global
+     hoisting it is a latent break — verify with `node tools/check-syntax.mjs` + live load.
+
+2. **The real progress metric is the direct-Firestore-call-site burndown, and it is not
+   tracked as checkboxes.** It moved 793 → 777 and has not been re-scanned to zero. Use the
+   burndown table below as the single source of truth for Phase 3, not the prose in
+   "Immediate Next Work."
+
+3. **Phases 4-5 are superseded by Phases 9-11 — do not work both.** Phase 4 (Teacher → React)
+   is the same scope as Phase 10; Phase 5 (test modules + emotion final) overlaps Phase 11
+   and the emotion parts of Phase 9. Treat 4/5 as earlier drafts kept for history. The
+   forward backlog after Phase 3 reads finish is: **Phase 8 (state store) → 9 (student) →
+   10 (teacher) → 11 (test modules) → 12 (legacy removal) → 13 (de-bridge to idiomatic React).**
+   Phases 1-12 give a *structural* React SPA that still uses global bridges; **Phase 13 is the
+   actual "complete React app" finish line** (real router, hooks/store instead of
+   `window.MaumData`/`window.AppState`, single ESM entry, component tests).
+
+4. **Systemic write-routing hazard (found 2026-06-20, commit `79afadf`):** the repository
+   merge pattern `{ id: docSnap.id, ...docSnap.data() }` lets a payload `id` field in the
+   document data OVERWRITE the real Firestore doc id (left-to-right spread). `teachers`
+   stores its own login `id`, so write/delete refs built from the merged `.id` pointed at
+   the WRONG document — a "behavior never changes" violation. **Before routing any
+   collection's WRITES through a repository `.id`, grep that collection's create payload for
+   an `id` field and confirm no collision.** Add this audit as a precondition to every
+   remaining write-boundary slice. (Verified clean so far: students, emotions, sct_tests,
+   htp_tests, worryPosts.)
+
+5. **Live verification is being deferred indefinitely, but this is a production app (real
+   schools on Firebase).** Almost every phase acceptance requires a browser smoke check that
+   keeps slipping. Adopt a hard gate: **no phase may be marked `[x]` complete until a teacher
+   login + student flow smoke pass is recorded in `PROGRESS.md`** (see `SMOKE-CHECKLIST.md`).
+   Repository/read migrations may land per-commit on `check-syntax` + `vitest`, but the
+   *phase* does not close without live evidence.
+
+Mandatory verification after every slice (carry-over from ROADMAP §3-4):
+`node tools/check-syntax.mjs` (REQUIRED — `npm run build` does not parse classic JS) →
+`npx vitest run` → for any UI-affecting slice, a dev-server load with console-error-zero.
+Behavior never changes; commit small; `git revert` on doubt.
+
+### Phase 3 burndown — direct Firestore READ call sites per classic file
+
+Source of truth for "Replace classic direct Firestore queries one flow at a time."
+Numbers are remaining tracked READ call sites as of 2026-06-20; drive each to 0, then
+re-run the full repo scan to refresh the 777 total.
+
+- [x] `teacher/t-main.js` — 0 (migrated `ff0e6ec`/`c7166bb`; batch-fix/cascade-delete/limit() calls left by design)
+- [ ] `teacher/t-students-detail.js` — 20 (`getStudentTestResults` retry cascade + `aiChatSessions` deferred, documented)
+- [x] `teacher/t-growth-trend.js` — 0 (migrated `53d3da8`)
+- [x] `teacher/t-today.js` — 0 (audit found already migrated; stale counter)
+- [x] `teacher/t-overview.js` — 0 (migrated `d1709db`; `orderBy`/`limit` cases resolved)
+- [x] `teacher/t-counseling.js` — 0 (migrated `0735664`/`fa40e1f`)
+- [x] `emotion-module.js` — 0 (1 genuine gap migrated `797d450`; 5-variation retry cascade deferred, documented)
+- [x] `sct-module.js` — 0 (migrated `797d450`; `limit(1)` latest-testId left, documented)
+- [x] `htp-module.js` — 0 (migrated `d9a5f11`; `limit(1)` latest-testId left, documented)
+- [x] `personality-module.js` — 0 (migrated `565e815`)
+- [x] `relationship-module.js` — 0 (migrated `7216430`; `limit(1)` left, documented)
+- [x] `worry-module.js` — 0 (migrated `2af2e47`; `postLikes` getDoc left — no primitive)
+- [ ] **Re-run full direct-Firestore scan to replace the stale 777 total once t-main.js + t-students-detail.js land.**
+
+> Convention being preserved: where a query uses `limit(...)` or a retry/fallback cascade
+> whose trigger ORDER matters, it is left direct **on purpose** and documented in the commit
+> + PROGRESS, not silently skipped. New repository primitives (`orderByField`, etc.) are
+> added only when a flow genuinely needs them.
+
+### End-state definition-of-done inventory (drive each to 0 in Phase 12)
+
+These are the real "is it actually a React SPA" gauges; none are tracked yet. Add counts:
+
+- [ ] `window.*` exports with no remaining callers — count via grep, remove.
+- [ ] inline `onclick=`/`on*=` handlers inside classic *module bodies* (not just `index.html`).
+- [ ] `innerHTML`-based screen renderers still owning a route.
+- [ ] classic module files reduced to tested services (or deleted).
 
 ## Completion Goal
 
@@ -152,6 +241,8 @@ Phase 3 acceptance:
 
 ## Phase 4: Teacher And Report Screens To React
 
+> ⚠️ SUPERSEDED by Phase 10 (same scope). Kept for history; do the work under Phase 10, not here.
+
 Goal: convert teacher-facing screens and report flows into React/ESM ownership without breaking print/report DOM contracts.
 
 - [x] Teacher shell React island exists.
@@ -184,6 +275,8 @@ Phase 4 acceptance:
 - [ ] Classic teacher scripts no longer own primary DOM rendering for converted tabs.
 
 ## Phase 5: Test Modules And Emotion Module Final Conversion
+
+> ⚠️ SUPERSEDED by Phase 11 (test modules) + Phase 9 (emotion). Kept for history; do the work there.
 
 Goal: move student modules behind React screens and extract side effects into services/repositories.
 
@@ -311,6 +404,66 @@ Goal: finish the transition from hybrid to complete React SPA.
 - [ ] Remove `window.*` exports that have no callers.
 - [ ] Delete obsolete legacy script files or reduce them to tested services.
 - [ ] Add browser smoke coverage for login, student, teacher, and all major modules.
+
+## Phase 13: De-Bridge To An Idiomatic React App (the actual "complete React app" finish line)
+
+Goal: Phases 1-12 leave a *structural* React SPA that still talks through global
+compatibility bridges (`window.MaumData`, `window.AppState`, `window.MaumRouter`), a
+hand-listed set of ~30 module `<script>` tags, and an "observer-only" React router. A
+**complete** React app removes those scaffolds. Only start this AFTER Phase 12 is green and
+a full smoke pass is recorded — this layer is pure scaffolding removal, highest blast radius,
+so it goes last. "Behavior never changes" still holds: do each removal as its own revertible
+slice with `check-syntax` + `vitest` + a live smoke check.
+
+### 13a. Real React Router owns the URL
+- [ ] Replace the observer-only host (Phase 7's invisible host mirroring `MaumRouter`) with a
+  real router that owns route → screen rendering (e.g. React Router or a small owned router).
+- [ ] Map every existing screen id to a route; make `navigateToScreen(...)` delegate to the
+  React router instead of the reverse.
+- [ ] Keep `showScreen(...)` / `window.MaumRouter` as thin shims that call the router, then
+  remove them once no caller remains (grep to prove 0).
+- [ ] Decide URL strategy (hash vs path) and preserve deep-link/back-button behavior; add a
+  route test per screen.
+
+### 13b. Server state via hooks/context, not `window.MaumData`
+- [ ] Introduce a data-access layer consumed by import, not by global bridge — wrap the
+  existing tested repositories in hooks/context (React Query or an owned `useX` + provider).
+- [ ] Convert React-owned screens to read through those hooks instead of `window.MaumData.*`.
+- [ ] Once a repository has no `window.MaumData` consumers left, drop its bridge export
+  (grep to prove 0 callers before removing each one).
+- [ ] Delete `src/app/legacy-globals.js` bridges as their globals reach 0 callers.
+
+### 13c. App/session state via a real store, not `window.AppState`
+- [ ] Stand up the `AppStateProvider`/store from Phase 8 as the source of truth.
+- [ ] Migrate feature reads/writes off `window.AppState` to store actions/selectors.
+- [ ] Remove the `window.AppState` compatibility facade once callers reach 0.
+
+### 13d. Single ESM entry / real import graph
+- [ ] Collapse the ~30 hand-listed `<script type="module">` tags in `index.html` into one
+  entry (`src/app/main.{jsx,js}`) that imports the module graph.
+- [ ] `index.html` ends with: vendor assets + root markup + one app entry script.
+- [ ] Remove the per-file ordering assumptions (modules import what they need explicitly).
+- [ ] Tighten `tools/check-react-migration.mjs` to fail if more than one app entry tag exists.
+
+### 13e. Component/integration test layer
+- [ ] Add React Testing Library (or equivalent) coverage for login, student dashboard, one
+  test module, and one teacher tab — replacing reliance on manual browser smoke for regressions.
+- [ ] Keep repository/service unit tests; add render+interaction tests for converted screens.
+
+Phase 13 acceptance — the "complete React app" definition of done:
+
+- [ ] `index.html` has no `window.*` bridge dependency; app boots from one ESM entry.
+- [ ] `window.MaumData`, `window.AppState`, `window.MaumRouter`, and `legacy-globals.js` are
+  deleted (grep proves 0 callers).
+- [ ] A real React router owns routing; `showScreen` is gone.
+- [ ] Server state flows through hooks/context; app/session state through a store.
+- [ ] Component/integration tests cover the primary flows; CI green without manual smoke.
+- [ ] Full smoke pass (teacher + student) recorded in `PROGRESS.md`.
+
+> Note: 13b/13c can proceed screen-by-screen in parallel with Phase 9-11 conversions — when
+> you convert a screen to React-owned, wire it to hooks/store directly instead of the bridge,
+> so you don't pay the conversion cost twice. The bridges only get *deleted* here, but new
+> code should stop *adding* bridge callers from Phase 9 onward.
 
 ## Immediate Next Work
 

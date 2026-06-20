@@ -1,5 +1,18 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3: t-main.js READ migration 완료 (2026-06-20):**
+  `teacher/t-main.js`의 모든 마이그레이션 가능한 getDocs/getDoc 호출을 prefer-repo 패턴으로 이전.
+  (1) 교사 설정 5함수(`updateBasicInfo`, `saveClassSettings`, `changePassword`, `updateSecuritySettings`,
+  `updateApiKey`) → `validateAndUpdateTeacherPreferRepo` 헬퍼로 통일. 커밋: `ff0e6ec`.
+  (2) `updateAdminAccount`의 비밀번호·이름 업데이트 2곳 → 동일 헬퍼. `deleteSchoolData`의 worryPosts
+  전체 스캔 → `queryTestResultsPreferRepo('worry', [])`. 커밋: `c7166bb`.
+  **의도적으로 남긴 직접 Firestore 호출(동작 변경 불가):**
+  - admin 배치 fix 함수 3개: `writeBatch`에 `docSnap.ref` 필요
+  - `deleteSchoolData` 교사 루프: `teacherDoc.id`(Firestore 문서 ID)를 `deleteTeacherByIdPreferRepo`에 사용 — teachers `.id` 충돌 문제로 migrate 불가
+  - `loadTeachersForTransfer`: `doc.id`(Firestore 문서 ID)를 option value로 사용
+  - `loadNoticeHistory`, `getApproximateCount`: `limit()` 쿼리, primitive 없음
+  검증: `check-syntax.mjs` OK(110 파일), `vitest run` 385/385 통과.
+
 - **React SPA Phase 10: dangerouslySetInnerHTML 제거 — TeacherTestsView (2026-06-20):**
   `TeacherTestsView`의 두 `dangerouslySetInnerHTML` 모두 React 컴포넌트로 교체.
   (1) risk list: `RiskList` 컴포넌트가 `priorityStudents[]` 배열을 받아 렌더링. `t-overview.js`는
