@@ -198,6 +198,7 @@ Goal: move student modules behind React screens and extract side effects into se
   - Started: meal school NEIS cache get/save now prefers `window.MaumData` meal cache repository helpers.
   - Started: today emotion record reads now prefer `window.MaumData.fetchEmotionRecordById`.
   - Started: recent student emotion-history reads now prefer `window.MaumData.fetchStudentEmotionRecords`.
+  - Started: teacher min-reason-length reads now prefer `window.MaumData.fetchTeacherMinReasonLength`.
 - [ ] Convert emotion selection/intensity/reason/recommendation/counseling behavior from DOM-owned to React-owned state.
   - Started: emotion record payload and recommendation emotion-info construction now prefer ESM state helpers.
 - [ ] Convert SCT module behavior to React-owned state and repository/service calls.

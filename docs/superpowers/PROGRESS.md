@@ -1,5 +1,10 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 5 continued: teacher min reason setting repository boundary (2026-06-20):**
+  Added `src/data/teacher-settings-repository.js` for teacher class setting reads and exposed
+  `fetchTeacherMinReasonLength` through `window.MaumData`. The emotion module now prefers this repository helper
+  when loading the teacher-configured minimum reason length, with the original direct query fallback preserved.
+
 - **React SPA Phase 5 continued: recent emotion history read repository boundary (2026-06-20):**
   `emotion-module.js` now prefers `window.MaumData.fetchStudentEmotionRecords` when loading the current student's
   recent emotion history for recommendation context, while preserving the original direct Firestore query fallback

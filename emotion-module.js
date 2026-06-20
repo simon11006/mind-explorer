@@ -2871,19 +2871,30 @@ async function loadTeacherMinReasonLength() {
         if (!currentUser || !currentUser.school || !currentUser.grade || !currentUser.class) return;
         if (!window.db || !window.collection || !window.query || !window.where || !window.getDocs) return;
 
-        const teachersRef = window.collection(window.db, 'teachers');
-        const q = window.query(teachersRef,
-            window.where('school', '==', currentUser.school),
-            window.where('grade', '==', String(currentUser.grade)),
-            window.where('class', '==', String(currentUser.class))
-        );
-        const snap = await window.getDocs(q);
-        if (!snap.empty) {
-            const teacherData = snap.docs[0].data();
-            if (typeof teacherData.minReasonLength === 'number' && teacherData.minReasonLength > 0) {
-                EmotionState.minReasonLength = teacherData.minReasonLength;
-            } else {
-                EmotionState.minReasonLength = 30;
+        if (window.MaumData && typeof window.MaumData.fetchTeacherMinReasonLength === 'function') {
+            const minReasonLength = await window.MaumData.fetchTeacherMinReasonLength(currentUser, {
+                db: window.db,
+                collection: window.collection,
+                query: window.query,
+                where: window.where,
+                getDocs: window.getDocs
+            });
+            EmotionState.minReasonLength = minReasonLength || 30;
+        } else {
+            const teachersRef = window.collection(window.db, 'teachers');
+            const q = window.query(teachersRef,
+                window.where('school', '==', currentUser.school),
+                window.where('grade', '==', String(currentUser.grade)),
+                window.where('class', '==', String(currentUser.class))
+            );
+            const snap = await window.getDocs(q);
+            if (!snap.empty) {
+                const teacherData = snap.docs[0].data();
+                if (typeof teacherData.minReasonLength === 'number' && teacherData.minReasonLength > 0) {
+                    EmotionState.minReasonLength = teacherData.minReasonLength;
+                } else {
+                    EmotionState.minReasonLength = 30;
+                }
             }
         }
     } catch (e) {
