@@ -8,7 +8,6 @@ const allowedClassicAppScripts = new Set([
   'student-dashboard.js',
   'emotion-module.js',
   'teacher/t-main.js',
-  'teacher/t-relationship.js',
 ]);
 
 function expect(condition, message) {

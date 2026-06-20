@@ -3,6 +3,25 @@
  * Firebase 데이터와 연동하여 실제 학생 정보를 표시하는 소시오그램
  */
 
+const TeacherDashboard = new Proxy({}, {
+    get(_target, prop) {
+        return window.TeacherDashboard?.[prop];
+    },
+    set(_target, prop, value) {
+        if (!window.TeacherDashboard) {
+            window.TeacherDashboard = {};
+        }
+        window.TeacherDashboard[prop] = value;
+        return true;
+    }
+});
+
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const d3 = window.d3;
+
 // 전역 상태 관리
 const TeacherRelationship = {
     selectedClass: null,
@@ -4084,7 +4103,7 @@ function showStudentOutgoingLinks(studentId, links, statusText, sociogramData) {
 /**
  * 전체 학생 표시로 리셋
  */
-function resetToAllStudents(links, statusText) {
+function resetToAllStudentsLegacy(links, statusText) {
     console.log('🔄 모든 화살표 다시 표시');
     
     // 선택된 학생 ID 초기화
@@ -5740,6 +5759,9 @@ window.confirmDeleteStudentRelationshipResult = confirmDeleteStudentRelationship
 window.closeStudentRelationshipDetailModal = closeStudentRelationshipDetailModal;
 window.showStatsTooltip = showStatsTooltip;
 window.closeStatsTooltip = closeStatsTooltip;
+window.showRelationshipStyleTooltip = showRelationshipStyleTooltip;
+window.closeRelationshipStyleTooltip = closeRelationshipStyleTooltip;
+window.generateAIRoleGuide = generateAIRoleGuide;
 window.generateAIRoleGuideWithOptions = generateAIRoleGuideWithOptions;
 // window.showStudentTypesTooltip = showStudentTypesTooltip; // 함수가 정의되지 않음
 // window.closeStudentTypesTooltip = closeStudentTypesTooltip; // 함수가 정의되지 않음
