@@ -509,6 +509,22 @@ async function queryReportCacheDocsPreferRepo(collectionName, conditions) {
     return out;
 }
 
+async function queryTestResultsPreferRepo(type, conditions) {
+    if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+        return window.MaumData.queryTestResults(type, conditions, reportCacheDeps());
+    }
+    const collectionMap = {
+        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
+        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
+    };
+    const ref = collection(window.db, collectionMap[type] || type);
+    const q = query(ref, ...conditions.map(([field, op, value]) => where(field, op, value)));
+    const snap = await getDocs(q);
+    const out = [];
+    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
+    return out;
+}
+
 async function deletePersonalityTeacherReportsByStudentInfoPreferRepo(student) {
     if (window.MaumData && typeof window.MaumData.deletePersonalityTeacherReportsByStudentInfo === 'function') {
         return window.MaumData.deletePersonalityTeacherReportsByStudentInfo(student, reportCacheDeps());
@@ -2597,11 +2613,7 @@ async function calculateQuarterlyTestStats() {
     if (window.db) {
         try {
             // Firebase에서 성격검사 결과 조회
-            const personalitySnapshot = await window.getDocs(window.collection(window.db, 'personalityResults'));
-            personalityResults = personalitySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
+            personalityResults = await queryTestResultsPreferRepo('personality', []);
         } catch (error) {
             console.warn('성격검사 결과 조회 실패:', error);
         }
@@ -5242,20 +5254,15 @@ async function generateBulkReportsForStudentsWithProgress(selectedStudents, prog
             let personalityTest = null;
             if (window.db) {
                 try {
-                    const personalitySnapshot = await window.getDocs(window.query(
-                        window.collection(window.db, 'personalityResults'),
-                        window.where('school', '==', student.school),
-                        window.where('grade', '==', student.grade),
-                        window.where('class', '==', student.class),
-                        window.where('studentNumber', '==', student.number)
-                    ));
-                    
-                    if (!personalitySnapshot.empty) {
+                    const personalityResults = await queryTestResultsPreferRepo('personality', [
+                        ['school', '==', student.school],
+                        ['grade', '==', student.grade],
+                        ['class', '==', student.class],
+                        ['studentNumber', '==', student.number],
+                    ]);
+
+                    if (personalityResults.length > 0) {
                         // 가장 최근 성격돋보기 검사 선택
-                        const personalityResults = personalitySnapshot.docs.map(doc => ({
-                            id: doc.id,
-                            ...doc.data()
-                        }));
                         personalityTest = personalityResults.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
                     }
                 } catch (error) {
