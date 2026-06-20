@@ -71,7 +71,7 @@
         <div class="modal-container">
             <div class="modal-header">
                 <h3 id="modal-title">모달 제목</h3>
-                <button class="modal-close" onclick="hideModal()">&times;</button>
+                <button class="modal-close" data-action="hide-modal">&times;</button>
             </div>
             <div class="modal-body" id="modal-body">
                 <!-- 모달 내용은 동적으로 로드됨 -->
@@ -111,11 +111,11 @@
                                 <option value="th">ไทย</option>
                             </select>
                         </div>
-                        <button type="button" class="login-top-btn" onclick="downloadStudentManual(event)">
+                        <button type="button" class="login-top-btn" data-action="download-student-manual">
                             <i class='bx bx-help-circle'></i>
                             <span data-i18n="login.downloadManual">학생용 설명서</span>
                         </button>
-                        <button type="button" class="login-top-btn" onclick="downloadTeacherManual(event)">
+                        <button type="button" class="login-top-btn" data-action="download-teacher-manual">
                             <i class='bx bx-help-circle'></i>
                             <span>교사용 설명서</span>
                         </button>
@@ -149,10 +149,8 @@
                             <!-- 학생/선생님 토글 -->
                             <div class="login-toggle-wrap">
                                 <button class="login-toggle-btn active" data-tab="student-login"
-                                    onclick="switchLoginTab('student-login', event)"
                                     data-i18n="login.student">학생</button>
                                 <button class="login-toggle-btn" data-tab="teacher-login"
-                                    onclick="switchLoginTab('teacher-login', event)"
                                     data-i18n="login.teacher">선생님</button>
                             </div>
 
@@ -161,7 +159,7 @@
                                 <div class="login-form-header">
                                     <h3 data-i18n="login.studentLogin">학생 로그인</h3>
                                     <button type="button" class="login-manual-btn login-manual-btn-teacher hidden"
-                                        onclick="downloadTeacherManual(event)">
+                                        data-action="download-teacher-manual">
                                         <i class='bx bx-download'></i> 교사용 설명서
                                     </button>
                                 </div>
@@ -231,14 +229,14 @@
                                     <div class="login-teacher-btns">
                                         <button type="submit" class="login-submit-btn">로그인</button>
                                         <button type="button" id="register-teacher-btn" class="login-secondary-btn"
-                                            onclick="showTeacherRegister()">회원가입</button>
+                                            data-action="show-teacher-register">회원가입</button>
                                     </div>
                                     <div class="find-account-links">
-                                        <button type="button" class="find-link-btn" onclick="showFindIdModal()">아이디
+                                        <button type="button" class="find-link-btn" data-action="show-find-id">아이디
                                             찾기</button>
                                         <span class="separator">|</span>
                                         <button type="button" class="find-link-btn"
-                                            onclick="showFindPasswordModal()">비밀번호 찾기</button>
+                                            data-action="show-find-password">비밀번호 찾기</button>
                                     </div>
                                 </form>
                             </div>
@@ -470,7 +468,7 @@
             <!-- 급식 확인 화면 -->
             <div id="meal-check-screen" class="module-content hidden">
                 <div class="meal-header">
-                    <button class="back-btn" onclick="showEmotionContent('counseling-options')">
+                    <button class="back-btn" data-action="show-emotion-content" data-content-id="counseling-options">
                         <i class='bx bx-arrow-back'></i>
                         <span>돌아가기</span>
                     </button>
@@ -484,10 +482,10 @@
                 </div>
 
                 <div class="meal-date-nav" id="meal-date-nav" style="display: none;">
-                    <button class="meal-date-btn" onclick="changeMealDate(-1)"><i
+                    <button class="meal-date-btn" data-action="change-meal-date" data-delta="-1"><i
                             class='bx bx-chevron-left'></i></button>
                     <span id="meal-date-label"></span>
-                    <button class="meal-date-btn" onclick="changeMealDate(1)"><i
+                    <button class="meal-date-btn" data-action="change-meal-date" data-delta="1"><i
                             class='bx bx-chevron-right'></i></button>
                 </div>
 
@@ -1157,7 +1155,7 @@
         <div id="emotion-learning-module" class="module-screen hidden">
             <div style="max-width: 980px; margin: 0 auto; padding: 1rem;">
                 <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
-                    <button class="btn btn-secondary" onclick="window.showScreen('student-dashboard')">돌아가기</button>
+                    <button class="btn btn-secondary" data-action="go-student-dashboard">돌아가기</button>
                 </div>
                 <div id="emotion-learning-mount"></div>
             </div>
@@ -1370,12 +1368,12 @@
                                         <span id="user-name-display">학생</span>
                                         <input type="text" id="user-name-input" class="name-edit-input hidden"
                                             placeholder="이름을 입력하세요" maxlength="10">
-                                        <button id="edit-name-btn" class="edit-btn" onclick="editUserName()"
+                                        <button id="edit-name-btn" class="edit-btn" data-action="edit-user-name"
                                             data-i18n="profile.settings.userInfo.editButton">수정</button>
-                                        <button id="save-name-btn" class="save-btn hidden" onclick="saveUserName()"
+                                        <button id="save-name-btn" class="save-btn hidden" data-action="save-user-name"
                                             data-i18n="profile.settings.userInfo.saveButton">저장</button>
                                         <button id="cancel-name-btn" class="cancel-btn hidden"
-                                            onclick="cancelEditName()"
+                                            data-action="cancel-edit-name"
                                             data-i18n="profile.settings.userInfo.cancelButton">취소</button>
                                     </p>
                                 </div>
@@ -1467,7 +1465,7 @@
             <div class="modal-container small">
                 <div class="modal-header">
                     <h3>아이디 찾기</h3>
-                    <button class="modal-close" onclick="hideFindModals()">&times;</button>
+                    <button class="modal-close" data-action="hide-find-modals">&times;</button>
                 </div>
                 <div class="modal-body">
                     <form id="find-id-form">
@@ -1496,7 +1494,7 @@
                             <input type="text" id="find-id-answer" placeholder="보안질문의 답변을 입력하세요" required>
                         </div>
                         <div class="modal-actions">
-                            <button type="button" class="btn btn-secondary" onclick="hideFindModals()">취소</button>
+                            <button type="button" class="btn btn-secondary" data-action="hide-find-modals">취소</button>
                             <button type="submit" class="btn btn-primary">아이디 찾기</button>
                         </div>
                     </form>
@@ -1510,7 +1508,7 @@
             <div class="modal-container small">
                 <div class="modal-header">
                     <h3>비밀번호 찾기</h3>
-                    <button class="modal-close" onclick="hideFindModals()">&times;</button>
+                    <button class="modal-close" data-action="hide-find-modals">&times;</button>
                 </div>
                 <div class="modal-body">
                     <form id="find-password-form">
@@ -1539,7 +1537,7 @@
                             <input type="text" id="find-pw-answer" placeholder="보안질문의 답변을 입력하세요" required>
                         </div>
                         <div class="modal-actions">
-                            <button type="button" class="btn btn-secondary" onclick="hideFindModals()">취소</button>
+                            <button type="button" class="btn btn-secondary" data-action="hide-find-modals">취소</button>
                             <button type="submit" class="btn btn-primary">비밀번호 찾기</button>
                         </div>
                     </form>

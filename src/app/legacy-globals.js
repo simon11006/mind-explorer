@@ -310,6 +310,34 @@ function installModalFallbacks() {
   }
 }
 
+function bindLegacyGlobalActions() {
+  document.addEventListener('click', (event) => {
+    const tabButton = event.target.closest('#login-screen .login-toggle-btn[data-tab]');
+    if (tabButton) {
+      switchLoginTab(tabButton.dataset.tab, event);
+      return;
+    }
+
+    const actionEl = event.target.closest('[data-action]');
+    if (!actionEl) return;
+
+    const action = actionEl.dataset.action;
+    if (action === 'hide-modal') window.hideModal?.();
+    if (action === 'download-student-manual') window.downloadStudentManual?.(event);
+    if (action === 'download-teacher-manual') window.downloadTeacherManual?.(event);
+    if (action === 'show-teacher-register') window.showTeacherRegister?.();
+    if (action === 'show-find-id') showFindIdModal();
+    if (action === 'show-find-password') showFindPasswordModal();
+    if (action === 'hide-find-modals') hideFindModals();
+    if (action === 'show-emotion-content') window.showEmotionContent?.(actionEl.dataset.contentId);
+    if (action === 'change-meal-date') window.changeMealDate?.(Number(actionEl.dataset.delta || 0));
+    if (action === 'go-student-dashboard') window.showScreen?.('student-dashboard');
+    if (action === 'edit-user-name') window.editUserName?.();
+    if (action === 'save-user-name') window.saveUserName?.();
+    if (action === 'cancel-edit-name') window.cancelEditName?.();
+  });
+}
+
 if (typeof window !== 'undefined') {
   window.switchLoginTab = switchLoginTab;
   window.showTeacherRegister = window.showTeacherRegister || showTeacherRegisterFallback;
@@ -320,4 +348,5 @@ if (typeof window !== 'undefined') {
   window.callGeminiAPI = callGeminiAPI;
 
   installModalFallbacks();
+  bindLegacyGlobalActions();
 }

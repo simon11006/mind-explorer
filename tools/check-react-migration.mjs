@@ -53,6 +53,11 @@ expect(
   inlineScriptCount === 0,
   `index.html must not define inline scripts during React migration; found ${inlineScriptCount}.`
 );
+const inlineHandlerCount = (html.match(/\son[a-z]+\s*=/g) || []).length;
+expect(
+  inlineHandlerCount === 0,
+  `index.html must not define inline event handlers during React migration; found ${inlineHandlerCount}.`
+);
 
 const classicAppScripts = scriptTags
   .map((attrs) => {
