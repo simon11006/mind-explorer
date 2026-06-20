@@ -1,5 +1,48 @@
 import React from 'react';
 
+const RISK_LEVEL_TEXT = {
+  excellent: '매우 건강함',
+  good: '건강함',
+  normal: '성장중',
+  attention: '관심 필요',
+  danger: '집중 지원',
+};
+
+function RiskList({ students = [] }) {
+  if (!students.length) {
+    return (
+      <div className="no-risk" style={{ textAlign: 'center' }}>
+        <i className="bx bx-check-circle" />
+        <p style={{ textAlign: 'center', margin: '10px 0' }}>AI 분석 결과 현재 고위험 학생이 없습니다.</p>
+        <p className="ai-confidence" style={{ textAlign: 'center', margin: '5px 0' }}>분석 신뢰도: 높음</p>
+      </div>
+    );
+  }
+  return (
+    <>
+      {students.map((student) => {
+        const level = student.comprehensiveRisk?.level;
+        const score = student.comprehensiveRisk?.score;
+        const icon = level === 'danger' ? '🚨' : '⚠️';
+        const levelText = RISK_LEVEL_TEXT[level] || level || '';
+        return (
+          <div key={student.number} className={`risk-item ${level} ai-enhanced`}>
+            <div className="risk-student-info">
+              <div className="student-name">{student.number}번 {student.name}</div>
+              <div className="ai-risk-summary">
+                <span className="risk-icon">{icon}</span>
+                <span className="risk-text">AI 종합 위험도: {levelText}</span>
+                <span className="risk-score">({score}점)</span>
+              </div>
+              <div className="ai-recommendation-preview">전문적 상담과 지속적 관찰이 필요한 학생입니다</div>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 function Header({ currentQuarter = 1 }) {
   return (
     <div className="analysis-header teacher-header-unified app-shell__teacher-header">
@@ -72,6 +115,7 @@ export function TeacherTestsView({
   stats = {},
   currentQuarter = 1,
   quarterName = '',
+  priorityStudents = null,
   riskListHtml = '',
   tableRowsHtml = '',
 }) {
@@ -94,7 +138,9 @@ export function TeacherTestsView({
           <i className="bx bx-bell" /> AI 통합 위험 감지 알림
           <span className="risk-count">{stats.priorityStudents?.length || 0}</span>
         </h3>
-        <div className="risk-list" dangerouslySetInnerHTML={{ __html: riskListHtml }} />
+        {priorityStudents !== null
+          ? <div className="risk-list"><RiskList students={priorityStudents} /></div>
+          : <div className="risk-list" dangerouslySetInnerHTML={{ __html: riskListHtml }} />}
       </div>
 
       <div className="test-status-section">
