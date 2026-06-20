@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: t-growth-trend.js READ migration + t-today.js audit (2026-06-20):**
+  Added `queryEmotions` (optional `orderBy`) to `emotions-repository.js` and `queryTeachers` to
+  `teacher-settings-repository.js`; reused existing `queryStudents`/`queryTestResults` to migrate all 10
+  `teacher/t-growth-trend.js` Firestore reads (`gtGetSchoolList`, `gtFetchEmotions`, `gtFetchStudents`,
+  `gtFetchSCTTests`/`HTPTests`/`PitrTests`/`KfdTests` via a shared `gtQueryTestResultsBySchool` helper,
+  `gtFetchPersonalityTests`, `gtFetchRelationships`, `gtFetchWorries`) to prefer `window.MaumData`, falling
+  back to direct Firestore. All client-side date/month filtering and the personality full-scan semantics
+  preserved exactly. Verification: `check-syntax.mjs` OK, `vitest run` (346 passed). Commit: `53d3da8`.
+  Then audited `teacher/t-today.js`'s tracked 6 read sites (`getDailyEmotions`/`getTodayEmotions`,
+  `getUnansweredWorryPosts`, `getPendingCounselingRequests`, `getTodayAIChatSessions`,
+  `getTodayScheduledCounseling`) — found all 6 were **already** wired through `window.MaumData.fetch*` with
+  direct-Firestore fallback from an earlier session; the plan's "6 remaining" counter was stale. No changes
+  needed there. (One unmigrated single-doc `getDoc` for an individual `aiChatSessions` session in
+  `showAIChatSessionModal` remains, but that's outside the tracked collection-query count.)
+
 - **React SPA Phase 3 continued: t-counseling.js + t-resource-share.js READ migration (2026-06-20):**
   Added `queryCounselingRecords`/`queryCounselingRequests` (with optional `orderBy`) to the counseling
   repositories, `queryStudents` to `students-repository.js`, and a new `src/data/resource-share-repository.js`
