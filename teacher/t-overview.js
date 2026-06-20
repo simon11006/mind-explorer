@@ -456,6 +456,59 @@ async function callGeminiAPI(prompt, options = {}) {
 // AI 분석 결과 저장 및 조회 시스템
 // =================================================================
 
+// 리포트 캐시(ai_analysis_results / comprehensive_reports) Firestore 접근 경계.
+// window.MaumData(src/data/report-cache-repository.js)가 있으면 그쪽을 우선 쓰고,
+// 없으면 기존 직접 Firestore 호출로 폴백한다. 동작은 동일하다.
+function reportCacheDeps() {
+    return {
+        db: window.db,
+        doc: window.doc || doc,
+        setDoc: window.setDoc || setDoc,
+        getDoc: window.getDoc || getDoc,
+        deleteDoc: window.deleteDoc || deleteDoc,
+        collection: window.collection || collection,
+        query: window.query || query,
+        where: window.where || where,
+        getDocs: window.getDocs || getDocs,
+    };
+}
+
+async function saveReportCacheDocPreferRepo(collectionName, docId, data) {
+    if (window.MaumData && typeof window.MaumData.saveReportCacheDoc === 'function') {
+        return window.MaumData.saveReportCacheDoc(collectionName, docId, data, reportCacheDeps());
+    }
+    await setDoc(doc(window.db, collectionName, docId), data, { merge: false });
+    return { id: docId };
+}
+
+async function fetchReportCacheDocPreferRepo(collectionName, docId) {
+    if (window.MaumData && typeof window.MaumData.fetchReportCacheDoc === 'function') {
+        return window.MaumData.fetchReportCacheDoc(collectionName, docId, reportCacheDeps());
+    }
+    const snap = await getDoc(doc(window.db, collectionName, docId));
+    return snap && snap.exists() ? { id: snap.id, ...snap.data() } : null;
+}
+
+async function deleteReportCacheDocPreferRepo(collectionName, docId) {
+    if (window.MaumData && typeof window.MaumData.deleteReportCacheDoc === 'function') {
+        return window.MaumData.deleteReportCacheDoc(collectionName, docId, reportCacheDeps());
+    }
+    await deleteDoc(doc(window.db, collectionName, docId));
+    return { id: docId };
+}
+
+async function queryReportCacheDocsPreferRepo(collectionName, conditions) {
+    if (window.MaumData && typeof window.MaumData.queryReportCacheDocs === 'function') {
+        return window.MaumData.queryReportCacheDocs(collectionName, conditions, reportCacheDeps());
+    }
+    const ref = collection(window.db, collectionName);
+    const q = query(ref, ...conditions.map(([field, op, value]) => where(field, op, value)));
+    const snap = await getDocs(q);
+    const out = [];
+    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
+    return out;
+}
+
 /**
  * AI 분석 결과 저장 (학교별 구분 개선)
  * @param {string} testId - 테스트 ID
@@ -476,8 +529,6 @@ async function saveAIAnalysisResult(testId, testType, analysisResult, studentInf
             docId = `${testId}_${testType}`;
         }
         
-        const docRef = doc(window.db, "ai_analysis_results", docId);
-
         // 입력 데이터 검증
         if (!analysisResult || typeof analysisResult !== 'object') {
             console.error('AI 분석 결과가 유효하지 않음:', analysisResult);
@@ -538,7 +589,7 @@ async function saveAIAnalysisResult(testId, testType, analysisResult, studentInf
         };
 
         // Firebase에 저장
-        await setDoc(docRef, saveData, { merge: false });
+        await saveReportCacheDocPreferRepo("ai_analysis_results", docId, saveData);
 
         console.log(`✅ AI 분석 결과 저장 완료: ${docId}`);
 
@@ -550,9 +601,8 @@ async function saveAIAnalysisResult(testId, testType, analysisResult, studentInf
         window.OverviewModule.state.aiResults[legacyKey] = cleanedAnalysisResult;
 
         // 저장 직후 검증
-        const verification = await getDoc(docRef);
-        if (verification.exists()) {
-            const savedData = verification.data();
+        const savedData = await fetchReportCacheDocPreferRepo("ai_analysis_results", docId);
+        if (savedData) {
             if (savedData.analysisResult && typeof savedData.analysisResult === 'object') {
                 console.log(`✅ AI 분석 결과 저장 검증 성공: ${docId}`);
                 return true;
@@ -610,11 +660,9 @@ async function loadAIAnalysisResult(testId, testType, studentInfo = null) {
             return window.OverviewModule.state.aiResults[legacyKey];
         }
 
-        const docRef = doc(window.db, "ai_analysis_results", docId);
-        const docSnap = await getDoc(docRef);
+        const data = await fetchReportCacheDocPreferRepo("ai_analysis_results", docId);
 
-        if (docSnap.exists()) {
-            const data = docSnap.data();
+        if (data) {
             console.log(`AI 분석 결과 로드 완료: ${docId}`);
             // 🔧 학교별 구분된 키로 캐시 저장
             window.OverviewModule.state.aiResults[docId] = data.analysisResult;
@@ -657,9 +705,8 @@ async function deleteAIAnalysisResult(testId, testType, studentInfo = null) {
         
         for (const docId of uniqueDocIds) {
             try {
-                const docRef = doc(window.db, "ai_analysis_results", docId);
-                await deleteDoc(docRef);
-                
+                await deleteReportCacheDocPreferRepo("ai_analysis_results", docId);
+
                 // 로컬 상태에서도 삭제
                 delete window.OverviewModule.state.aiResults[docId];
                 delete window.OverviewModule.state.aiResults[`${testId}_${testType}`]; // 레거시 키도 삭제
@@ -702,8 +749,6 @@ async function saveComprehensiveReport(studentNumber, report, studentInfo = null
             docId = `comprehensive_${studentNumber}`;
         }
         
-        const docRef = doc(window.db, "comprehensive_reports", docId);
-
         // 입력 데이터 검증
         if (!report || typeof report !== 'object') {
             console.error('종합 보고서 데이터가 유효하지 않음:', report);
@@ -744,8 +789,8 @@ async function saveComprehensiveReport(studentNumber, report, studentInfo = null
             dataChecksum: generateSimpleChecksum(cleanReport) // 데이터 무결성 검증용
         };
 
-        // Firestore에 저장
-        await setDoc(docRef, saveData, { merge: false }); // merge: false로 완전 덮어쓰기
+        // Firestore에 저장 (merge: false로 완전 덮어쓰기)
+        await saveReportCacheDocPreferRepo("comprehensive_reports", docId, saveData);
 
         console.log(`✅ 종합 보고서 저장 완료: 학생 ${studentNumber}`);
         
@@ -759,9 +804,8 @@ async function saveComprehensiveReport(studentNumber, report, studentInfo = null
         console.log(`💾 종합분석 결과 캐시 저장 완료: 학생 ${studentNumber} (구조화된 형태)`);
 
         // 저장 직후 즉시 검증
-        const verification = await getDoc(docRef);
-        if (verification.exists()) {
-            const savedData = verification.data();
+        const savedData = await fetchReportCacheDocPreferRepo("comprehensive_reports", docId);
+        if (savedData) {
             if (savedData.report && savedData.report.overallScore !== undefined) {
                 console.log(`✅ 종합 보고서 저장 검증 성공: 학생 ${studentNumber}`);
                 return true;
@@ -804,12 +848,12 @@ async function loadComprehensiveReport(studentNumber, studentInfo = null) {
             docId = `comprehensive_${studentNumber}`;
         }
         
-        const docRef = doc(window.db, "comprehensive_reports", docId);
-        const docSnap = await getDoc(docRef);
+        const fetchedReport = await fetchReportCacheDocPreferRepo("comprehensive_reports", docId);
 
-        if (docSnap.exists()) {
-            const data = docSnap.data();
-            
+        if (fetchedReport) {
+            // 리포지토리가 주입하는 id는 제외해 기존 docSnap.data() 의미를 보존한다.
+            const { id: _ignoredReportId, ...data } = fetchedReport;
+
             // 빈 문서나 유효하지 않은 데이터 체크
             if (!data || Object.keys(data).length === 0) {
                 console.log(`ℹ️ 종합보고서 빈 문서 (학생 ${studentNumber})`);
@@ -1122,50 +1166,37 @@ async function deleteComprehensiveReport(studentNumber, studentInfo = null) {
         console.log(`🔍 ${studentInfo?.name || studentNumber} 학생의 모든 종합분석 보고서 Firestore에서 조회 중...`);
         
         // 🔧 Firestore에서 해당 학생의 모든 종합분석 보고서 직접 조회
-        const comprehensiveReportsRef = collection(window.db, "comprehensive_reports");
-        
-        // 다양한 패턴으로 조회 (기존 방식과 새 방식 모두 호환)
+        // 다양한 패턴으로 조회 (기존 방식과 새 방식 모두 호환) — 조건 배열로 표현
         const queryPatterns = [];
-        
+
         if (studentInfo) {
             // 1. 새로운 방식: studentInfo 기반 조회
-            const q1 = query(comprehensiveReportsRef, 
-                where("studentInfo.number", "==", studentInfo.number),
-                where("studentInfo.school", "==", studentInfo.school),
-                where("studentInfo.grade", "==", studentInfo.grade),
-                where("studentInfo.class", "==", studentInfo.class)
-            );
-            queryPatterns.push(q1);
-            
+            queryPatterns.push([
+                ["studentInfo.number", "==", studentInfo.number],
+                ["studentInfo.school", "==", studentInfo.school],
+                ["studentInfo.grade", "==", studentInfo.grade],
+                ["studentInfo.class", "==", studentInfo.class],
+            ]);
+
             // 2. 기존 방식: studentNumber 기반 조회
-            const q2 = query(comprehensiveReportsRef, 
-                where("studentNumber", "==", studentInfo.number)
-            );
-            queryPatterns.push(q2);
+            queryPatterns.push([["studentNumber", "==", studentInfo.number]]);
         } else {
             // studentInfo가 없는 경우 studentNumber로만 조회
-            const q = query(comprehensiveReportsRef, 
-                where("studentNumber", "==", studentNumber)
-            );
-            queryPatterns.push(q);
+            queryPatterns.push([["studentNumber", "==", studentNumber]]);
         }
-        
+
         // 모든 패턴으로 조회하여 종합분석 보고서 수집
         const allComprehensiveReports = [];
         const foundDocIds = new Set();
-        
-        for (const queryPattern of queryPatterns) {
+
+        for (const conditions of queryPatterns) {
             try {
-                const querySnapshot = await getDocs(queryPattern);
-                querySnapshot.forEach((doc) => {
-                    if (!foundDocIds.has(doc.id)) {
-                        const reportData = {
-                            id: doc.id,
-                            ...doc.data()
-                        };
+                const docs = await queryReportCacheDocsPreferRepo("comprehensive_reports", conditions);
+                docs.forEach((reportData) => {
+                    if (!foundDocIds.has(reportData.id)) {
                         allComprehensiveReports.push(reportData);
-                        foundDocIds.add(doc.id);
-                        console.log(`📝 발견된 종합분석 보고서:`, doc.id, reportData.date || reportData.createdAt);
+                        foundDocIds.add(reportData.id);
+                        console.log(`📝 발견된 종합분석 보고서:`, reportData.id, reportData.date || reportData.createdAt);
                     }
                 });
             } catch (queryError) {
@@ -1184,9 +1215,8 @@ async function deleteComprehensiveReport(studentNumber, studentInfo = null) {
             for (const report of allComprehensiveReports) {
                 try {
                     console.log(`🗑️ 종합분석 보고서 삭제 중: ${report.id}`);
-                    const docRef = doc(window.db, "comprehensive_reports", report.id);
-                    await deleteDoc(docRef);
-                    
+                    await deleteReportCacheDocPreferRepo("comprehensive_reports", report.id);
+
                     console.log(`✅ 종합 보고서 삭제 완료: ${report.id}`);
                     deletedCount++;
                 } catch (deleteError) {
