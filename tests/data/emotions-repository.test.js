@@ -3,6 +3,8 @@ import {
   EMOTIONS_COLLECTION,
   classEmotionDateConditions,
   fetchClassEmotionRecordsByDate,
+  emotionRecordDocId,
+  saveEmotionRecord,
   fetchStudentEmotionRecords,
   studentEmotionConditions,
 } from '../../src/data/emotions-repository.js';
@@ -82,5 +84,29 @@ describe('emotions repository', () => {
       ['school', '==', 'A초'],
     ]);
     expect(result).toEqual([{ id: 'e2', date: '2026-06-19' }]);
+  });
+
+  it('saves emotion records by stable document id', async () => {
+    const deps = {
+      db: { name: 'db' },
+      doc: vi.fn((...args) => ({ kind: 'doc', args })),
+      setDoc: vi.fn(async () => undefined),
+    };
+    const args = {
+      school: 'alpha',
+      grade: 3,
+      class: '2',
+      number: 5,
+      date: '2026-06-20',
+      payload: { emotion: 'happy' },
+    };
+
+    expect(emotionRecordDocId(args)).toBe('alpha_3_2_5_2026-06-20');
+    await expect(saveEmotionRecord(args, deps)).resolves.toEqual({
+      id: 'alpha_3_2_5_2026-06-20',
+      emotion: 'happy',
+    });
+    expect(deps.doc).toHaveBeenCalledWith(deps.db, EMOTIONS_COLLECTION, 'alpha_3_2_5_2026-06-20');
+    expect(deps.setDoc).toHaveBeenCalledWith({ kind: 'doc', args: [deps.db, EMOTIONS_COLLECTION, 'alpha_3_2_5_2026-06-20'] }, { emotion: 'happy' });
   });
 });

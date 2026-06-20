@@ -34,6 +34,11 @@
   teacher-counseling request flow now builds the same payload and prefers `window.MaumData.saveCounselingRequest`,
   preserving the original direct `setDoc` fallback. Added focused repository tests.
 
+- **React SPA Phase 5 continued: emotion record save repository boundary (2026-06-20):**
+  Extended `src/data/emotions-repository.js` with stable document-id generation and `saveEmotionRecord`. The emotion
+  module's student emotion submission flow now builds the same payload and prefers `window.MaumData.saveEmotionRecord`,
+  preserving the original direct `setDoc` fallback. Added focused repository coverage.
+
 - **React SPA Phase 3 continued: teacher-today support repository boundary (2026-06-19):**
   Added `src/data/teacher-today-repository.js` for teacher-today support reads: pending counseling requests,
   unanswered worry posts, selected-day AI chat sessions, and selected-day scheduled counseling. `src/data/index.js`

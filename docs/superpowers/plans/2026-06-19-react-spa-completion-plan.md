@@ -192,6 +192,7 @@ Goal: move student modules behind React screens and extract side effects into se
   - Started: Gemini generateContent HTTP calls now prefer `window.MaumData.callGeminiGenerateContent` via `src/services/gemini-service.js`.
   - Started: AI chat session create/update now prefers `window.MaumData` repository helpers via `src/data/ai-chat-sessions-repository.js`.
   - Started: teacher counseling requests from the emotion module now prefer `window.MaumData.saveCounselingRequest`.
+  - Started: student emotion record saves now prefer `window.MaumData.saveEmotionRecord`.
 - [ ] Convert emotion selection/intensity/reason/recommendation/counseling behavior from DOM-owned to React-owned state.
 - [ ] Convert SCT module behavior to React-owned state and repository/service calls.
 - [ ] Convert HTP module behavior to React-owned state and repository/service calls.

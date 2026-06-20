@@ -3079,7 +3079,7 @@ async function submitEmotion() {
 
         // 감정 기록 저장 - 안전성 검사 추가
         try {
-            await window.setDoc(window.doc(window.db, "emotions", emotionKey), {
+            const emotionPayload = {
                 school: currentUser.school,
                 grade: currentUser.grade,
                 class: currentUser.class,
@@ -3091,7 +3091,19 @@ async function submitEmotion() {
                 intensity: EmotionState.selectedIntensity,
                 reason: reason,
                 category: EmotionState.selectedEmotion.category
-            });
+            };
+            if (window.MaumData && typeof window.MaumData.saveEmotionRecord === 'function') {
+                await window.MaumData.saveEmotionRecord({
+                    id: emotionKey,
+                    payload: emotionPayload
+                }, {
+                    db: window.db,
+                    doc: window.doc,
+                    setDoc: window.setDoc
+                });
+            } else {
+                await window.setDoc(window.doc(window.db, "emotions", emotionKey), emotionPayload);
+            }
             console.log("감정 기록 저장 성공:", emotionKey);
         } catch (saveError) {
             console.error("감정 기록 저장 오류:", saveError);
