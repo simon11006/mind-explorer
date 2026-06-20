@@ -3,6 +3,31 @@
  * 학생 대시보드, 프로필 및 기록 화면 관리
  */
 
+const AppState = new Proxy({}, {
+    get(_target, prop) { return window.AppState?.[prop]; },
+    set(_target, prop, value) {
+        if (!window.AppState) window.AppState = {};
+        window.AppState[prop] = value;
+        return true;
+    }
+});
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const getDoc = (...args) => window.getDoc(...args);
+const addDoc = (...args) => window.addDoc(...args);
+const updateDoc = (...args) => window.updateDoc(...args);
+const doc = (...args) => window.doc(...args);
+const orderBy = (...args) => window.orderBy(...args);
+const limit = (...args) => window.limit(...args);
+const showAlert = (...args) => typeof window.showAlert === 'function' ? window.showAlert(...args) : window.alert(args[0]);
+const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
+const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
+const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
+const t = (...args) => typeof window.t === 'function' ? window.t(...args) : args[0];
+const Chart = window.Chart;
+
 // 디버깅 플래그 설정
 const DEBUG_MODE = true;
 
