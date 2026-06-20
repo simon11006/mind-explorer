@@ -28,6 +28,15 @@ async function createStudentPreferRepo(payload) {
     return addDoc(collection(window.db, 'students'), payload);
 }
 
+async function updateStudentByIdPreferRepo(docId, payload) {
+    if (window.MaumData?.updateStudentById) {
+        return window.MaumData.updateStudentById(docId, payload, studentMgmtRepoDeps());
+    }
+    const ref = doc(window.db, 'students', docId);
+    await updateDoc(ref, { ...payload, updatedAt: new Date() });
+    return null;
+}
+
 // 학생 관리 상태
 let StudentManagement = {
     students: [],
@@ -1249,7 +1258,6 @@ async function handleEditStudent(event, studentId) {
             name: currentStudent.name
         };
         
-        const studentRef = doc(window.db, "students", studentId);
         const updateData = {
             name: formData.get('name'),
             number: newNumber,
@@ -1294,7 +1302,7 @@ async function handleEditStudent(event, studentId) {
         }
 
         // 학생 정보 업데이트
-        await updateDoc(studentRef, updateData);
+        await updateStudentByIdPreferRepo(studentId, updateData);
 
         // 🔗 관련 데이터 자동 업데이트 (학교/학년/반/번호/이름이 변경된 경우)
         if (schoolChanged || gradeChanged || classChanged || numberChanged || nameChanged) {
