@@ -860,24 +860,45 @@ async function cleanupExpiredCounseling() {
         yesterday.setDate(yesterday.getDate() - 1);
         yesterday.setHours(23, 59, 59, 999);
 
-        const expiredQuery = query(
-            collection(window.db, "counselingRecords"),
-            where("studentNumber", "==", AppState.currentUser.number),
-            where("school", "==", AppState.currentUser.school),
-            where("grade", "==", AppState.currentUser.grade),
-            where("class", "==", AppState.currentUser.class),
-            where("status", "==", "scheduled")
-        );
+        let expiredRecords;
+        if (window.MaumData && typeof window.MaumData.queryCounselingRecords === 'function') {
+            expiredRecords = await window.MaumData.queryCounselingRecords([
+                ["studentNumber", "==", AppState.currentUser.number],
+                ["school", "==", AppState.currentUser.school],
+                ["grade", "==", AppState.currentUser.grade],
+                ["class", "==", AppState.currentUser.class],
+                ["status", "==", "scheduled"]
+            ], {
+                db: window.db,
+                collection: window.collection,
+                query: window.query,
+                where: window.where,
+                getDocs: window.getDocs
+            });
+        } else {
+            const expiredQuery = query(
+                collection(window.db, "counselingRecords"),
+                where("studentNumber", "==", AppState.currentUser.number),
+                where("school", "==", AppState.currentUser.school),
+                where("grade", "==", AppState.currentUser.grade),
+                where("class", "==", AppState.currentUser.class),
+                where("status", "==", "scheduled")
+            );
 
-        const querySnapshot = await getDocs(expiredQuery);
+            const querySnapshot = await getDocs(expiredQuery);
+            expiredRecords = [];
+            querySnapshot.forEach((docSnapshot) => {
+                expiredRecords.push({ id: docSnapshot.id, ...docSnapshot.data() });
+            });
+        }
+
         const updatePromises = [];
 
-        querySnapshot.forEach((docSnapshot) => {
-            const data = docSnapshot.data();
+        expiredRecords.forEach((data) => {
             const counselingDate = new Date(data.date);
-            
+
             if (counselingDate <= yesterday) {
-                updatePromises.push(updateCounselingStatus(docSnapshot.id, "expired"));
+                updatePromises.push(updateCounselingStatus(data.id, "expired"));
             }
         });
 

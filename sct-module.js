@@ -950,23 +950,36 @@ async function showSctResults() {
                     console.log(`🔍 조회 조건: number=${studentInfo.number}, school=${studentInfo.school}, grade=${studentInfo.grade}, class=${studentInfo.class}`);
                     
                     // Firestore에서 해당 학생의 기존 SCT 검사들 조회
-                    const sctTestsRef = collection(window.db, "sct_tests");
-                    const q = query(sctTestsRef, 
-                        where("student.number", "==", studentInfo.number),
-                        where("student.school", "==", studentInfo.school),
-                        where("student.grade", "==", studentInfo.grade),
-                        where("student.class", "==", studentInfo.class)
-                    );
-                    
                     console.log(`🔍 Firestore 쿼리 실행 중...`);
-                    const querySnapshot = await getDocs(q);
-                    const existingSctTests = [];
-                    querySnapshot.forEach((doc) => {
-                        const testData = {
-                            id: doc.id,
-                            ...doc.data()
-                        };
-                        existingSctTests.push(testData);
+                    let existingSctTests;
+                    if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+                        existingSctTests = await window.MaumData.queryTestResults('sct', [
+                            ["student.number", "==", studentInfo.number],
+                            ["student.school", "==", studentInfo.school],
+                            ["student.grade", "==", studentInfo.grade],
+                            ["student.class", "==", studentInfo.class]
+                        ], {
+                            db: window.db,
+                            collection: window.collection,
+                            query: window.query,
+                            where: window.where,
+                            getDocs: window.getDocs
+                        });
+                    } else {
+                        const sctTestsRef = collection(window.db, "sct_tests");
+                        const q = query(sctTestsRef,
+                            where("student.number", "==", studentInfo.number),
+                            where("student.school", "==", studentInfo.school),
+                            where("student.grade", "==", studentInfo.grade),
+                            where("student.class", "==", studentInfo.class)
+                        );
+                        const querySnapshot = await getDocs(q);
+                        existingSctTests = [];
+                        querySnapshot.forEach((doc) => {
+                            existingSctTests.push({ id: doc.id, ...doc.data() });
+                        });
+                    }
+                    existingSctTests.forEach((testData) => {
                         console.log(`📝 발견된 SCT 검사:`, testData.id, testData.date || testData.completedAt);
                     });
                     
@@ -1768,11 +1781,19 @@ async function saveSctReflection() {
 // 🆕 기존 성찰일기 로드 함수
 async function loadSctReflection(testId) {
     try {
-        const testRef = doc(window.db, "sct_tests", testId);
-        const testDoc = await getDoc(testRef);
-        
-        if (testDoc.exists() && testDoc.data().reflection) {
-            const reflection = testDoc.data().reflection;
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('sct', testId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const testRef = doc(window.db, "sct_tests", testId);
+            const testDoc = await getDoc(testRef);
+            testData = testDoc.exists() ? { id: testDoc.id, ...testDoc.data() } : null;
+        }
+
+        if (testData && testData.reflection) {
+            const reflection = testData.reflection;
             
             // 성찰일기 내용 채우기 및 원본 데이터 저장
             const surprisedField = document.getElementById('sct-reflection-surprised');
@@ -1823,12 +1844,20 @@ function hideSctReflectionSection() {
 // 🆕 교사용 성찰일기 읽기 전용으로 변경 함수
 async function makeReflectionReadOnlyForTeacher(testId) {
     try {
-        const testRef = doc(window.db, "sct_tests", testId);
-        const testDoc = await getDoc(testRef);
-        
-        if (testDoc.exists() && testDoc.data().reflection) {
-            const reflection = testDoc.data().reflection;
-            const studentInfo = testDoc.data().student;
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('sct', testId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const testRef = doc(window.db, "sct_tests", testId);
+            const testDoc = await getDoc(testRef);
+            testData = testDoc.exists() ? { id: testDoc.id, ...testDoc.data() } : null;
+        }
+
+        if (testData && testData.reflection) {
+            const reflection = testData.reflection;
+            const studentInfo = testData.student;
             
             // 성찰일기 내용 채우기
             const surprisedField = document.getElementById('sct-reflection-surprised');
@@ -1878,7 +1907,7 @@ async function makeReflectionReadOnlyForTeacher(testId) {
             // 성찰일기가 없는 경우 메시지 표시
         } else {
             // 학생 정보 가져오기
-            const studentInfo = testDoc.data().student;
+            const studentInfo = testData ? testData.student : null;
             const reflectionSection = document.querySelector('#sct-reflection-section');
             if (reflectionSection) {
                 reflectionSection.innerHTML = `
@@ -3611,14 +3640,20 @@ async function triggerSCTAutoanalysis(savedTestId) {
         console.log('SCT 자동 분석 시작:', savedTestId);
 
         const docRef = doc(window.db, "sct_tests", savedTestId);
-        const docSnap = await getDoc(docRef);
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('sct', savedTestId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const docSnap = await getDoc(docRef);
+            testData = docSnap.exists() ? docSnap.data() : null;
+        }
 
-        if (!docSnap.exists()) {
+        if (!testData) {
             console.error('SCT 자동 분석: 테스트 데이터를 찾을 수 없습니다.');
             return false;
         }
-
-        const testData = docSnap.data();
 
         if (testData.responses) {
             SCTState.answers = {};
