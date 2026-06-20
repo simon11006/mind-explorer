@@ -312,11 +312,8 @@ function installModalFallbacks() {
 
 function bindLegacyGlobalActions() {
   document.addEventListener('click', (event) => {
-    const tabButton = event.target.closest('#login-screen .login-toggle-btn[data-tab]');
-    if (tabButton) {
-      switchLoginTab(tabButton.dataset.tab, event);
-      return;
-    }
+    // Login tab switching is now owned by React (LoginScreen.jsx onClick).
+    // No delegation needed here.
 
     const actionEl = event.target.closest('[data-action]');
     if (!actionEl) return;

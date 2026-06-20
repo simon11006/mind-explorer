@@ -1,6 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 export function LoginScreen() {
+  const [activeTab, setActiveTab] = useState('student-login');
+
+  function switchTab(tabId) {
+    setActiveTab(tabId);
+  }
+
   return (
     <>
       <header className="login-top-bar app-shell__login-bar">
@@ -49,15 +55,29 @@ export function LoginScreen() {
             <img src="images/explorer2.png" alt="탐험대 캐릭터" className="login-char-left" />
             <div className="login-card">
               <div className="login-toggle-wrap">
-                <button className="login-toggle-btn active" data-tab="student-login" data-i18n="login.student" type="button">
-                  학생
+                <button
+                  className={`login-toggle-btn${activeTab === 'student-login' ? ' active' : ''}`}
+                  data-tab="student-login"
+                  type="button"
+                  onClick={() => switchTab('student-login')}
+                >
+                  <span data-i18n="login.student">학생</span>
                 </button>
-                <button className="login-toggle-btn" data-tab="teacher-login" data-i18n="login.teacher" type="button">
-                  선생님
+                <button
+                  className={`login-toggle-btn${activeTab === 'teacher-login' ? ' active' : ''}`}
+                  data-tab="teacher-login"
+                  type="button"
+                  onClick={() => switchTab('teacher-login')}
+                >
+                  <span data-i18n="login.teacher">선생님</span>
                 </button>
               </div>
 
-              <div className="login-tab-content active" id="student-login">
+              <div
+                className={`login-tab-content${activeTab === 'student-login' ? ' active' : ''}`}
+                id="student-login"
+                style={{ display: activeTab === 'student-login' ? 'block' : 'none' }}
+              >
                 <div className="login-form-header">
                   <h3 data-i18n="login.studentLogin">학생 로그인</h3>
                   <button type="button" className="login-manual-btn login-manual-btn-teacher hidden" data-action="download-teacher-manual">
@@ -115,7 +135,11 @@ export function LoginScreen() {
                 </form>
               </div>
 
-              <div className="login-tab-content" id="teacher-login">
+              <div
+                className={`login-tab-content${activeTab === 'teacher-login' ? ' active' : ''}`}
+                id="teacher-login"
+                style={{ display: activeTab === 'teacher-login' ? 'block' : 'none' }}
+              >
                 <div className="login-form-header">
                   <h3>선생님 로그인</h3>
                 </div>
@@ -133,9 +157,9 @@ export function LoginScreen() {
                     <button type="button" id="register-teacher-btn" className="login-secondary-btn" data-action="show-teacher-register">회원가입</button>
                   </div>
                   <div className="find-account-links">
-                    <button type="button" className="find-link-btn" data-action="show-find-id">아이디 찾기</button>
+                    <button type="button" className="find-link-btn" onClick={() => window.showFindIdModal?.()}>아이디 찾기</button>
                     <span className="separator">|</span>
-                    <button type="button" className="find-link-btn" data-action="show-find-password">비밀번호 찾기</button>
+                    <button type="button" className="find-link-btn" onClick={() => window.showFindPasswordModal?.()}>비밀번호 찾기</button>
                   </div>
                 </form>
               </div>
