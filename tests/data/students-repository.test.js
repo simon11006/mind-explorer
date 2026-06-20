@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   STUDENTS_COLLECTION,
+  createStudent,
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
   studentClassIdentityConditions,
@@ -94,5 +95,20 @@ describe('students repository', () => {
       expect.objectContaining({ grade: 4, class: 2, updatedAt: expect.any(Date) })
     );
     expect(result).toMatchObject({ id: 'student-abc', grade: 4, class: 2 });
+  });
+
+  it('creates a student document', async () => {
+    const fakeDocRef = { id: 'new-stu' };
+    const deps = { ...fakeDeps(null), addDoc: vi.fn(async () => fakeDocRef) };
+    const payload = { name: 'Kim', number: 5, school: 'Alpha', grade: 3, class: 2 };
+
+    const result = await createStudent(payload, deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, STUDENTS_COLLECTION);
+    expect(deps.addDoc).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'collection' }),
+      payload
+    );
+    expect(result).toBe(fakeDocRef);
   });
 });

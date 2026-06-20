@@ -9,6 +9,25 @@
  * - 페이지네이션 및 통계
  */
 
+// 학생 생성 리포지토리 경계.
+// window.MaumData(src/data/students-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백.
+function studentMgmtRepoDeps() {
+    return {
+        db: window.db,
+        doc: window.doc,
+        collection: window.collection,
+        addDoc: window.addDoc,
+        updateDoc: window.updateDoc,
+    };
+}
+
+async function createStudentPreferRepo(payload) {
+    if (window.MaumData?.createStudent) {
+        return window.MaumData.createStudent(payload, studentMgmtRepoDeps());
+    }
+    return addDoc(collection(window.db, 'students'), payload);
+}
+
 // 학생 관리 상태
 let StudentManagement = {
     students: [],
@@ -2751,7 +2770,7 @@ async function saveBulkStudents(students) {
         }
 
         // 데이터베이스에 추가
-        const docRef = await addDoc(collection(window.db, "students"), student);
+        const docRef = await createStudentPreferRepo(student);
         batch.push({ id: docRef.id, ...student });
     }
 

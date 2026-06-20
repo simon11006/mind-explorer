@@ -66,3 +66,11 @@ export async function updateTeacherById(docId, payload, deps) {
   await fs.updateDoc(ref, update);
   return { id: docId, ...update };
 }
+
+export async function createTeacher(payload, deps) {
+  if (!deps?.db || !deps?.collection || !deps?.addDoc) {
+    throw new Error('Missing Firestore dependency: db, collection, or addDoc');
+  }
+  const ref = deps.collection(deps.db, TEACHERS_COLLECTION);
+  return deps.addDoc(ref, payload);
+}

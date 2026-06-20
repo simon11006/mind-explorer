@@ -1,6 +1,35 @@
 // teacher/t-teacher-management.js
 // 관리자 전용 교사 관리 기능
 
+// 교사 생성/업데이트 리포지토리 경계.
+// window.MaumData(src/data/teacher-settings-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백.
+function teacherMgmtRepoDeps() {
+    return {
+        db: window.db,
+        doc: window.doc,
+        collection: window.collection,
+        addDoc: window.addDoc,
+        updateDoc: window.updateDoc,
+    };
+}
+
+async function createTeacherPreferRepo(payload) {
+    if (window.MaumData?.createTeacher) {
+        return window.MaumData.createTeacher(payload, teacherMgmtRepoDeps());
+    }
+    const ref = window.collection(window.db, 'teachers');
+    return window.addDoc(ref, payload);
+}
+
+async function updateTeacherByIdPreferRepo(docId, payload) {
+    if (window.MaumData?.updateTeacherById) {
+        return window.MaumData.updateTeacherById(docId, payload, teacherMgmtRepoDeps());
+    }
+    const ref = window.doc(window.db, 'teachers', docId);
+    await window.updateDoc(ref, { ...payload, updatedAt: new Date() });
+    return null;
+}
+
 // 교사 관리 관련 변수
 let teachersData = [];
 let filteredTeachers = [];
@@ -791,7 +820,7 @@ async function saveNewTeacher(event) {
             }
         }
 
-        await window.addDoc(teachersRef, formData);
+        await createTeacherPreferRepo(formData);
         window.showNotification('새 교사가 추가되었습니다.', 'success');
 
         closeAddTeacherModal();
@@ -940,8 +969,7 @@ async function saveTeacherEdit(event) {
         }
 
         // 교사 정보 업데이트
-        const teacherDocRef = window.doc(window.db, "teachers", currentEditingTeacher.docId);
-        await window.updateDoc(teacherDocRef, formData);
+        await updateTeacherByIdPreferRepo(currentEditingTeacher.docId, formData);
         
         // 🆕 수정된 교사가 현재 로그인되어 있다면 로컬스토리지도 업데이트
         try {
@@ -1088,11 +1116,8 @@ async function changeTeacherPassword() {
     }
 
     try {
-        const teacherDocRef = window.doc(window.db, "teachers", currentEditingTeacher.docId);
-        await window.updateDoc(teacherDocRef, {
-            password: newPassword
-        });
-        
+        await updateTeacherByIdPreferRepo(currentEditingTeacher.docId, { password: newPassword });
+
         window.showNotification(`${currentEditingTeacher.name} 교사의 비밀번호가 변경되었습니다.`, 'success');
         
         // 입력 필드 초기화
@@ -1114,11 +1139,8 @@ async function resetSelectedTeacherPassword() {
     }
 
     try {
-        const teacherDocRef = window.doc(window.db, "teachers", currentEditingTeacher.docId);
-        await window.updateDoc(teacherDocRef, {
-            password: "1234"
-        });
-        
+        await updateTeacherByIdPreferRepo(currentEditingTeacher.docId, { password: '1234' });
+
         window.showNotification(`${currentEditingTeacher.name} 교사의 비밀번호가 '1234'로 초기화되었습니다.`, 'success');
         
     } catch (error) {

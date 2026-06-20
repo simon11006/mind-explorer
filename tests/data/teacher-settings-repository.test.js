@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   TEACHERS_COLLECTION,
+  createTeacher,
   fetchTeacherMinReasonLength,
   normalizeMinReasonLength,
   teacherClassConditions,
@@ -89,5 +90,20 @@ describe('teacher settings repository', () => {
       expect.objectContaining({ school: 'Beta', updatedAt: expect.any(Date) })
     );
     expect(result).toMatchObject({ id: 'doc-abc', school: 'Beta' });
+  });
+
+  it('creates a teacher document', async () => {
+    const fakeDocRef = { id: 'new-teacher' };
+    const deps = { ...fakeDeps({}), addDoc: vi.fn(async () => fakeDocRef) };
+    const payload = { name: 'Park', id: 'park01', school: 'Alpha' };
+
+    const result = await createTeacher(payload, deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, TEACHERS_COLLECTION);
+    expect(deps.addDoc).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'collection' }),
+      payload
+    );
+    expect(result).toBe(fakeDocRef);
   });
 });

@@ -58,3 +58,11 @@ export async function updateStudentById(docId, payload, deps) {
   await deps.updateDoc(ref, update);
   return { id: docId, ...update };
 }
+
+export async function createStudent(payload, deps) {
+  if (!deps?.db || !deps?.collection || !deps?.addDoc) {
+    throw new Error('Missing Firestore dependency: db, collection, or addDoc');
+  }
+  const ref = deps.collection(deps.db, STUDENTS_COLLECTION);
+  return deps.addDoc(ref, payload);
+}
