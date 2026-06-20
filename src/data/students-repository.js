@@ -1,0 +1,50 @@
+export const STUDENTS_COLLECTION = 'students';
+
+function requireFirestore(deps) {
+  for (const key of ['db', 'collection', 'query', 'where', 'getDocs']) {
+    if (!deps?.[key]) {
+      throw new Error(`Missing Firestore dependency: ${key}`);
+    }
+  }
+  return deps;
+}
+
+function firstDocData(snapshot) {
+  if (snapshot.empty || !snapshot.docs?.length) {
+    return null;
+  }
+  const first = snapshot.docs[0];
+  return { id: first.id, ...first.data() };
+}
+
+async function fetchFirstStudentByConditions(conditions, deps) {
+  const fs = requireFirestore(deps);
+  const ref = fs.collection(fs.db, STUDENTS_COLLECTION);
+  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const snap = await fs.getDocs(q);
+  return firstDocData(snap);
+}
+
+export function studentClassIdentityConditions({ school, grade, class: cls, number }) {
+  return [
+    ['school', '==', school],
+    ['grade', '==', grade],
+    ['class', '==', cls],
+    ['number', '==', number],
+  ];
+}
+
+export function studentNameNumberConditions({ name, number }) {
+  return [
+    ['name', '==', name],
+    ['number', '==', number],
+  ];
+}
+
+export async function fetchStudentByClassIdentity(args, deps) {
+  return fetchFirstStudentByConditions(studentClassIdentityConditions(args), deps);
+}
+
+export async function fetchStudentByNameNumber(args, deps) {
+  return fetchFirstStudentByConditions(studentNameNumberConditions(args), deps);
+}

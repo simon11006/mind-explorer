@@ -141,6 +141,10 @@ import {
   fetchUnansweredWorryPosts,
 } from './teacher-today-repository.js';
 import { fetchTeacherMinReasonLength } from './teacher-settings-repository.js';
+import {
+  fetchStudentByClassIdentity,
+  fetchStudentByNameNumber,
+} from './students-repository.js';
 import { recentEmotionDiaryEntries } from './emotion-diary.js';
 import {
   fetchClassEmotionRecordsByDate,
@@ -233,6 +237,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchTodayAIChatSessions,
   fetchUnansweredWorryPosts,
   fetchTeacherMinReasonLength,
+  fetchStudentByClassIdentity,
+  fetchStudentByNameNumber,
   recentEmotionDiaryEntries,
   fetchClassEmotionRecordsByDate,
   fetchEmotionRecordById,

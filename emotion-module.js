@@ -2347,18 +2347,34 @@ async function refreshStudentInfoInEmotion(userData) {
             number: userData.number
         });
         
+        const studentDeps = {
+            db: window.db,
+            collection: window.collection,
+            query: window.query,
+            where: window.where,
+            getDocs: window.getDocs
+        };
+        let latestStudentData = null;
+        let studentsRef = null;
+
         // 기존 사용자 정보로 학생 문서 찾기
-        const studentsRef = window.collection(window.db, "students");
-        const studentQuery = window.query(studentsRef,
-            window.where("school", "==", userData.school),
-            window.where("grade", "==", userData.grade),
-            window.where("class", "==", userData.class),
-            window.where("number", "==", userData.number)
-        );
-        const studentSnapshot = await window.getDocs(studentQuery);
+        if (window.MaumData && typeof window.MaumData.fetchStudentByClassIdentity === 'function') {
+            latestStudentData = await window.MaumData.fetchStudentByClassIdentity(userData, studentDeps);
+        } else {
+            studentsRef = window.collection(window.db, "students");
+            const studentQuery = window.query(studentsRef,
+                window.where("school", "==", userData.school),
+                window.where("grade", "==", userData.grade),
+                window.where("class", "==", userData.class),
+                window.where("number", "==", userData.number)
+            );
+            const studentSnapshot = await window.getDocs(studentQuery);
+            if (!studentSnapshot.empty) {
+                latestStudentData = studentSnapshot.docs[0].data();
+            }
+        }
         
-        if (!studentSnapshot.empty) {
-            const latestStudentData = studentSnapshot.docs[0].data();
+        if (latestStudentData) {
             console.log('🔄 감정모듈: 기존 정보로 학생 찾음:', latestStudentData);
             
             // 정보가 변경되었는지 확인
@@ -2399,14 +2415,22 @@ async function refreshStudentInfoInEmotion(userData) {
             // 기존 정보로 찾을 수 없는 경우, 이름과 번호로 다시 검색
             console.log('🔄 감정모듈: 기존 정보로 학생을 찾을 수 없음, 이름으로 재검색');
             
-            const nameQuery = window.query(studentsRef,
-                window.where("name", "==", userData.name),
-                window.where("number", "==", userData.number)
-            );
-            const nameSnapshot = await window.getDocs(nameQuery);
+            latestStudentData = null;
+            if (window.MaumData && typeof window.MaumData.fetchStudentByNameNumber === 'function') {
+                latestStudentData = await window.MaumData.fetchStudentByNameNumber(userData, studentDeps);
+            } else {
+                studentsRef = studentsRef || window.collection(window.db, "students");
+                const nameQuery = window.query(studentsRef,
+                    window.where("name", "==", userData.name),
+                    window.where("number", "==", userData.number)
+                );
+                const nameSnapshot = await window.getDocs(nameQuery);
+                if (!nameSnapshot.empty) {
+                    latestStudentData = nameSnapshot.docs[0].data();
+                }
+            }
             
-            if (!nameSnapshot.empty) {
-                const latestStudentData = nameSnapshot.docs[0].data();
+            if (latestStudentData) {
                 console.log('🔄 감정모듈: 이름으로 학생 찾음 (학교/학급 변경됨):', latestStudentData);
                 
                 // 업데이트된 사용자 정보 생성

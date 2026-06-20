@@ -1,5 +1,10 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 5 continued: emotion student refresh repository boundary (2026-06-20):**
+  Added `src/data/students-repository.js` for student lookup reads by class identity and by name/number. The emotion
+  module now prefers `window.MaumData.fetchStudentByClassIdentity` and `window.MaumData.fetchStudentByNameNumber`
+  while preserving its existing state/localStorage update behavior and direct Firestore fallbacks.
+
 - **React SPA Phase 5 continued: teacher min reason setting repository boundary (2026-06-20):**
   Added `src/data/teacher-settings-repository.js` for teacher class setting reads and exposed
   `fetchTeacherMinReasonLength` through `window.MaumData`. The emotion module now prefers this repository helper
