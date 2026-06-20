@@ -4607,16 +4607,14 @@ async function fixDataTypeConsistency() {
         let studentFixed = 0;
         
         // 1. 교사 데이터 수정
-        const teachersRef = collection(window.db, "teachers");
-        const teachersSnapshot = await getDocs(teachersRef);
-        
+        const teacherDocsForFix = await queryTeachersPreferRepo([]);
+
         const teacherBatch = writeBatch(window.db);
-        
-        teachersSnapshot.forEach(doc => {
-            const data = doc.data();
+
+        teacherDocsForFix.forEach(data => {
             let needsUpdate = false;
             const updateData = {};
-            
+
             if (data.grade !== null && data.grade !== undefined && typeof data.grade !== 'number') {
                 const numGrade = parseInt(data.grade);
                 if (!isNaN(numGrade)) {
@@ -4624,7 +4622,7 @@ async function fixDataTypeConsistency() {
                     needsUpdate = true;
                 }
             }
-            
+
             if (data.class !== null && data.class !== undefined && typeof data.class !== 'number') {
                 const numClass = parseInt(data.class);
                 if (!isNaN(numClass)) {
@@ -4632,25 +4630,23 @@ async function fixDataTypeConsistency() {
                     needsUpdate = true;
                 }
             }
-            
+
             if (needsUpdate) {
-                teacherBatch.update(doc.ref, updateData);
+                teacherBatch.update(doc(window.db, 'teachers', data.id), updateData);
                 teacherFixed++;
             }
         });
-        
+
         if (teacherFixed > 0) {
             await teacherBatch.commit();
         }
-        
+
         // 2. 학생 데이터 수정
-        const studentsRef = collection(window.db, "students");
-        const studentsSnapshot = await getDocs(studentsRef);
-        
+        const studentDocsForFix = await queryStudentsPreferRepo([]);
+
         // 대량 데이터를 처리하기 위해 청크 단위로 처리
-        const students = [];
-        studentsSnapshot.forEach(doc => students.push({id: doc.id, ref: doc.ref, data: doc.data()}));
-        
+        const students = studentDocsForFix.map(data => ({ id: data.id, ref: doc(window.db, 'students', data.id), data }));
+
         const chunkSize = 500; // Firestore 배치 제한
         for (let i = 0; i < students.length; i += chunkSize) {
             const chunk = students.slice(i, i + chunkSize);
@@ -4741,43 +4737,39 @@ async function fixGradeToStringConsistency() {
         console.log('🔧 학년 문자열 통일 작업 시작');
         
         // 1. 교사 데이터 수정
-        const teachersRef = collection(window.db, "teachers");
-        const teachersSnapshot = await getDocs(teachersRef);
-        
+        const teacherDocsForFix = await queryTeachersPreferRepo([]);
+
         const teacherBatch = writeBatch(window.db);
-        
-        teachersSnapshot.forEach(doc => {
-            const data = doc.data();
+
+        teacherDocsForFix.forEach(data => {
             let needsUpdate = false;
             const updateData = {};
-            
+
             if (data.grade !== null && data.grade !== undefined && typeof data.grade === 'number') {
                 updateData.grade = data.grade.toString();
                 needsUpdate = true;
                 console.log(`🔧 교사 학년 변환: ${data.name} - ${data.grade} → "${data.grade.toString()}"`);
             }
-            
+
             if (needsUpdate) {
-                teacherBatch.update(doc.ref, updateData);
+                teacherBatch.update(doc(window.db, 'teachers', data.id), updateData);
                 teacherFixed++;
             }
         });
-        
+
         if (teacherFixed > 0) {
             await teacherBatch.commit();
             console.log(`✅ 교사 데이터 수정 완료: ${teacherFixed}건`);
         }
-        
+
         // 2. 학생 데이터 수정
-        const studentsRef = collection(window.db, "students");
-        const studentsSnapshot = await getDocs(studentsRef);
-        
-        console.log(`🔧 총 학생 수: ${studentsSnapshot.size}`);
-        
+        const studentDocsForFix = await queryStudentsPreferRepo([]);
+
+        console.log(`🔧 총 학생 수: ${studentDocsForFix.length}`);
+
         // 대량 데이터를 처리하기 위해 청크 단위로 처리
-        const students = [];
-        studentsSnapshot.forEach(doc => students.push({id: doc.id, ref: doc.ref, data: doc.data()}));
-        
+        const students = studentDocsForFix.map(data => ({ id: data.id, ref: doc(window.db, 'students', data.id), data }));
+
         const chunkSize = 400; // Firestore 배치 제한을 고려
         for (let i = 0; i < students.length; i += chunkSize) {
             const chunk = students.slice(i, i + chunkSize);
@@ -4872,56 +4864,50 @@ async function fixAllDataToStringConsistency() {
         
         // === 1. 교사 데이터 수정 ===
         console.log('📝 교사 데이터 처리 시작...');
-        const teachersRef = collection(window.db, "teachers");
-        const teachersSnapshot = await getDocs(teachersRef);
-        
-        if (teachersSnapshot.size > 0) {
+        const teacherDocsForFix = await queryTeachersPreferRepo([]);
+
+        if (teacherDocsForFix.length > 0) {
             const teacherBatch = writeBatch(window.db);
-            
-            teachersSnapshot.forEach(doc => {
-                const data = doc.data();
+
+            teacherDocsForFix.forEach(data => {
                 let needsUpdate = false;
                 const updateData = {};
-                
+
                 // 학교, 학년, 반을 모두 문자열로 변환
                 if (data.school !== null && data.school !== undefined && typeof data.school !== 'string') {
                     updateData.school = String(data.school);
                     needsUpdate = true;
                 }
-                
+
                 if (data.grade !== null && data.grade !== undefined && typeof data.grade !== 'string') {
                     updateData.grade = String(data.grade);
                     needsUpdate = true;
                 }
-                
+
                 if (data.class !== null && data.class !== undefined && typeof data.class !== 'string') {
                     updateData.class = String(data.class);
                     needsUpdate = true;
                 }
-                
+
                 if (needsUpdate) {
-                    teacherBatch.update(doc.ref, updateData);
+                    teacherBatch.update(doc(window.db, 'teachers', data.id), updateData);
                     fixedCounts.teachers++;
                     console.log(`🔧 교사 변환: ${data.name} - 학교:"${updateData.school || data.school}" 학년:"${updateData.grade || data.grade}" 반:"${updateData.class || data.class}"`);
                 }
             });
-            
+
             if (fixedCounts.teachers > 0) {
                 await teacherBatch.commit();
                 console.log(`✅ 교사 데이터 수정 완료: ${fixedCounts.teachers}건`);
             }
         }
-        
+
         // === 2. 학생 데이터 수정 ===
         console.log('👨‍🎓 학생 데이터 처리 시작...');
-        const studentsRef = collection(window.db, "students");
-        const studentsSnapshot = await getDocs(studentsRef);
-        
-        if (studentsSnapshot.size > 0) {
-            const students = [];
-            studentsSnapshot.forEach(doc => {
-                students.push({ id: doc.id, data: doc.data() });
-            });
+        const studentDocsForFix = await queryStudentsPreferRepo([]);
+
+        if (studentDocsForFix.length > 0) {
+            const students = studentDocsForFix.map(data => ({ id: data.id, data }));
             
             // 청크 단위로 처리 (500개씩)
             const CHUNK_SIZE = 500;
@@ -4970,14 +4956,10 @@ async function fixAllDataToStringConsistency() {
         
         // === 3. 감정 기록 데이터 수정 ===
         console.log('😊 감정 기록 데이터 처리 시작...');
-        const emotionsRef = collection(window.db, "emotions");
-        const emotionsSnapshot = await getDocs(emotionsRef);
-        
-        if (emotionsSnapshot.size > 0) {
-            const emotions = [];
-            emotionsSnapshot.forEach(doc => {
-                emotions.push({ id: doc.id, data: doc.data() });
-            });
+        const emotionDocsForFix = await queryEmotionsPreferRepo([]);
+
+        if (emotionDocsForFix.length > 0) {
+            const emotions = emotionDocsForFix.map(data => ({ id: data.id, data }));
             
             // 청크 단위로 처리 (500개씩) - CHUNK_SIZE 재정의
             const CHUNK_SIZE = 500;
@@ -5026,14 +5008,12 @@ async function fixAllDataToStringConsistency() {
         
         // === 4. SCT 검사 데이터 수정 ===
         console.log('📝 SCT 검사 데이터 처리 시작...');
-        const sctRef = collection(window.db, "sct_tests");
-        const sctSnapshot = await getDocs(sctRef);
-        
-        if (sctSnapshot.size > 0) {
+        const sctDocsForFix = await queryTestResultsPreferRepo('sct', []);
+
+        if (sctDocsForFix.length > 0) {
             const sctBatch = writeBatch(window.db);
-            
-            sctSnapshot.forEach(doc => {
-                const data = doc.data();
+
+            sctDocsForFix.forEach(data => {
                 let needsUpdate = false;
                 const updateData = {};
                 
@@ -5063,29 +5043,27 @@ async function fixAllDataToStringConsistency() {
                 }
                 
                 if (needsUpdate) {
-                    sctBatch.update(doc.ref, updateData);
+                    sctBatch.update(doc(window.db, 'sct_tests', data.id), updateData);
                 }
             });
-            
+
             if (fixedCounts.sctTests > 0) {
                 await sctBatch.commit();
                 console.log(`✅ SCT 검사 데이터 수정 완료: ${fixedCounts.sctTests}건`);
             }
         }
-        
+
         // === 5. HTP 검사 데이터 수정 ===
         console.log('🎨 HTP 검사 데이터 처리 시작...');
-        const htpRef = collection(window.db, "htp_tests");
-        const htpSnapshot = await getDocs(htpRef);
-        
-        if (htpSnapshot.size > 0) {
+        const htpDocsForFix = await queryTestResultsPreferRepo('htp', []);
+
+        if (htpDocsForFix.length > 0) {
             const htpBatch = writeBatch(window.db);
-            
-            htpSnapshot.forEach(doc => {
-                const data = doc.data();
+
+            htpDocsForFix.forEach(data => {
                 let needsUpdate = false;
                 const updateData = {};
-                
+
                 // studentInfo 객체 내부의 데이터 수정
                 if (data.studentInfo) {
                     const studentInfoUpdates = {};
@@ -5112,10 +5090,10 @@ async function fixAllDataToStringConsistency() {
                 }
                 
                 if (needsUpdate) {
-                    htpBatch.update(doc.ref, updateData);
+                    htpBatch.update(doc(window.db, 'htp_tests', data.id), updateData);
                 }
             });
-            
+
             if (fixedCounts.htpTests > 0) {
                 await htpBatch.commit();
                 console.log(`✅ HTP 검사 데이터 수정 완료: ${fixedCounts.htpTests}건`);
