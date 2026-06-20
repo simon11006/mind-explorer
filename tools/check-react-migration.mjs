@@ -48,6 +48,12 @@ const htmlCloseCount = (html.match(/<\/html>/g) || []).length;
 expect(htmlCloseCount === 1, `index.html must have exactly one closing </html>; found ${htmlCloseCount}.`);
 
 const scriptTags = [...html.matchAll(/<script\b([^>]*)>/g)].map((match) => match[1]);
+const inlineScriptCount = scriptTags.filter((attrs) => !/\bsrc="/.test(attrs)).length;
+expect(
+  inlineScriptCount === 0,
+  `index.html must not define inline scripts during React migration; found ${inlineScriptCount}.`
+);
+
 const classicAppScripts = scriptTags
   .map((attrs) => {
     const srcMatch = attrs.match(/\bsrc="([^"]+)"/);
