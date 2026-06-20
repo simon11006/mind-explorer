@@ -10,6 +10,42 @@
  * - 소통 레벨 및 배지 시스템
  */
 
+const AppState = new Proxy({}, {
+    get(_target, prop) {
+        return window.AppState?.[prop];
+    },
+    set(_target, prop, value) {
+        if (!window.AppState) {
+            window.AppState = {};
+        }
+        window.AppState[prop] = value;
+        return true;
+    }
+});
+
+const StudentManagement = new Proxy({}, {
+    get(_target, prop) {
+        return window.StudentManagement?.[prop];
+    },
+    set(_target, prop, value) {
+        if (!window.StudentManagement) {
+            window.StudentManagement = {};
+        }
+        window.StudentManagement[prop] = value;
+        return true;
+    }
+});
+
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const getDoc = (...args) => window.getDoc(...args);
+const doc = (...args) => window.doc(...args);
+const limit = (...args) => window.limit(...args);
+const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
+const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
+
 // ── Repository PreferRepo helpers ──────────────────────────────────────────
 function studentDetailRepoDeps() {
     return {
@@ -6112,3 +6148,4 @@ window.showCounselingDataError = showCounselingDataError;
 window.ensureCounselingDataLoaded = ensureCounselingDataLoaded;
 window.loadMonthlyWorryActivity = loadMonthlyWorryActivity;
 window.loadMonthlyCounselingData = loadMonthlyCounselingData;
+window.changeCounselingMonth = changeCounselingMonth;
