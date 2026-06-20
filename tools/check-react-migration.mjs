@@ -13,7 +13,6 @@ const allowedClassicAppScripts = new Set([
   'relationship-module.js',
   'teacher/t-main.js',
   'teacher/t-today.js',
-  'teacher/t-students-main.js',
   'teacher/t-students-detail.js',
   'teacher/t-analysis.js',
   'teacher/t-overview.js',

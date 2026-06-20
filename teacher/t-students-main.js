@@ -95,6 +95,8 @@ let StudentManagement = {
     sortOrder: 'asc',
     searchKeyword: ''
 };
+// teacher/t-students-detail.js가 bare 식별자 StudentManagement로 참조함(동작 동일하게 명시적 노출).
+window.StudentManagement = StudentManagement;
 
 /**
  * 학생 관리 탭 렌더링
@@ -2860,6 +2862,9 @@ window.closeStatusHelpModal = closeStatusHelpModal;
 window.setupBulkUploadEvents = setupBulkUploadEvents;
 window.downloadTemplate = downloadTemplate;
 window.downloadExcelTemplate = downloadExcelTemplate;
+// teacher/t-students-detail.js가 bare 식별자로 참조함(동작 동일하게 명시적 노출).
+window.getStudentRecentEmotion = getStudentRecentEmotion;
+window.evaluateStudentStatus = evaluateStudentStatus;
 
 /**
  * 모든 학생의 감정 데이터를 배치로 로드 (최적화) - 수정된 버전
