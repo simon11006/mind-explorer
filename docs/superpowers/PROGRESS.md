@@ -1,5 +1,10 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 5 continued: recent emotion history read repository boundary (2026-06-20):**
+  `emotion-module.js` now prefers `window.MaumData.fetchStudentEmotionRecords` when loading the current student's
+  recent emotion history for recommendation context, while preserving the original direct Firestore query fallback
+  and client-side 30-day date filtering.
+
 - **React SPA Phase 5 continued: today emotion record read repository boundary (2026-06-20):**
   Extended `src/data/emotions-repository.js` with `fetchEmotionRecordById` and exposed it through
   `window.MaumData`. `emotion-module.js` now prefers that repository helper when checking whether the current

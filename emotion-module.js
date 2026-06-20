@@ -1144,22 +1144,38 @@ async function loadPastEmotionData() {
         const startDateStr = formatDateFromDateObject(startDate);
         const endDateStr = formatDateFromDateObject(endDate);
 
-        const emotionsRef = window.collection(window.db, "emotions");
-        // 날짜 조건을 제외하고 쿼리 작성
-        const q = window.query(
-            emotionsRef,
-            window.where("school", "==", currentUser.school),
-            window.where("grade", "==", currentUser.grade),
-            window.where("class", "==", currentUser.class),
-            window.where("studentNumber", "==", currentUser.number)
-        );
-
-        const querySnapshot = await window.getDocs(q);
         EmotionState.currentEmotionRecords = [];
+        let records = [];
+        if (window.MaumData && typeof window.MaumData.fetchStudentEmotionRecords === 'function') {
+            records = await window.MaumData.fetchStudentEmotionRecords({
+                school: currentUser.school,
+                grade: currentUser.grade,
+                class: currentUser.class,
+                number: currentUser.number
+            }, {
+                db: window.db,
+                collection: window.collection,
+                query: window.query,
+                where: window.where,
+                getDocs: window.getDocs
+            });
+        } else {
+            const emotionsRef = window.collection(window.db, "emotions");
+            // 날짜 조건을 제외하고 쿼리 작성
+            const q = window.query(
+                emotionsRef,
+                window.where("school", "==", currentUser.school),
+                window.where("grade", "==", currentUser.grade),
+                window.where("class", "==", currentUser.class),
+                window.where("studentNumber", "==", currentUser.number)
+            );
+
+            const querySnapshot = await window.getDocs(q);
+            querySnapshot.forEach(doc => records.push(doc.data()));
+        }
 
         // 클라이언트 측에서 날짜 필터링
-        querySnapshot.forEach(doc => {
-            const data = doc.data();
+        records.forEach(data => {
             if (data.date >= startDateStr && data.date <= endDateStr) {
                 EmotionState.currentEmotionRecords.push(data);
             }
