@@ -122,6 +122,7 @@ import {
   getTestResultCollection,
   queryTestResults,
   updateTestResult,
+  deleteTestResult,
   deleteTestResultsByConditions,
 } from './test-results-repository.js';
 import {
@@ -189,6 +190,7 @@ import {
   fetchEmotionRecordById,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
+  deleteEmotionById,
   deleteEmotionsByConditions,
 } from './emotions-repository.js';
 import {
@@ -264,6 +266,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   getTestResultCollection,
   queryTestResults,
   updateTestResult,
+  deleteTestResult,
   deleteTestResultsByConditions,
   reportCacheCollections: REPORT_CACHE_COLLECTIONS,
   saveReportCacheDoc,

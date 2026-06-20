@@ -71,6 +71,13 @@ export async function queryTestResults(type, conditions = [], deps) {
   return docsFromSnapshot(snap);
 }
 
+export async function deleteTestResult(type, id, deps) {
+  const fs = requireFirestore(deps, ['db', 'doc', 'deleteDoc']);
+  const ref = fs.doc(fs.db, collectionNameForType(type), id);
+  await fs.deleteDoc(ref);
+  return { id };
+}
+
 // 조건으로 매칭되는 문서를 조회해 모두 삭제하는 cascade 프리미티브.
 // query→doc.ref 삭제를 경계 안에 캡슐화한다.
 export async function deleteTestResultsByConditions(type, conditions = [], deps) {
