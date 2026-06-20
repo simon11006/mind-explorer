@@ -235,11 +235,20 @@ async function gtGetSchoolList() {
             const s = TeacherDashboard.teacherInfo && TeacherDashboard.teacherInfo.school;
             return s ? [s] : [];
         }
-        const teachersRef = window.collection(window.db, 'teachers');
-        const snapshot = await window.getDocs(teachersRef);
+        let teachers;
+        if (window.MaumData && typeof window.MaumData.queryTeachers === 'function') {
+            teachers = await window.MaumData.queryTeachers([], {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, getDocs: window.getDocs,
+            });
+        } else {
+            const teachersRef = window.collection(window.db, 'teachers');
+            const snapshot = await window.getDocs(teachersRef);
+            teachers = [];
+            snapshot.forEach(doc => teachers.push(doc.data()));
+        }
         const schools = new Set();
-        snapshot.forEach(doc => {
-            const data = doc.data();
+        teachers.forEach(data => {
             if (data.school) schools.add(data.school);
         });
         return [...schools].sort();
@@ -489,6 +498,16 @@ function gtMapSnapshot(snap) {
 
 async function gtFetchEmotions(school, startDate, endDate) {
     try {
+        if (window.MaumData && typeof window.MaumData.queryEmotions === 'function') {
+            return await window.MaumData.queryEmotions([
+                ['school', '==', school],
+                ['date', '>=', startDate],
+                ['date', '<=', endDate],
+            ], {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, orderBy: window.orderBy, getDocs: window.getDocs,
+            }, ['date', 'asc']);
+        }
         const ref = window.collection(window.db, 'emotions');
         const q = window.query(ref,
             window.where('school', '==', school),
@@ -506,6 +525,12 @@ async function gtFetchEmotions(school, startDate, endDate) {
 
 async function gtFetchStudents(school) {
     try {
+        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
+            return await window.MaumData.queryStudents([['school', '==', school]], {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, getDocs: window.getDocs,
+            });
+        }
         const ref = window.collection(window.db, 'students');
         const q = window.query(ref, window.where('school', '==', school));
         const snap = await window.getDocs(q);
@@ -516,8 +541,29 @@ async function gtFetchStudents(school) {
     }
 }
 
+async function gtQueryTestResultsBySchool(type, school) {
+    if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+        return window.MaumData.queryTestResults(type, [['student.school', '==', school]], {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs,
+        });
+    }
+    return null;
+}
+
 async function gtFetchSCTTests(school, startDate, endDate) {
     try {
+        const fromRepo = await gtQueryTestResultsBySchool('sct', school);
+        if (fromRepo) {
+            return fromRepo.filter(data => {
+                const raw = data.date || data.createdAt || '';
+                if (raw && raw.toDate) {
+                    const ds = gtToYMD(raw);
+                    return ds >= startDate && ds <= endDate;
+                }
+                return true;
+            });
+        }
         const ref = window.collection(window.db, 'sct_tests');
         // sct_tests uses student.school and date field
         const q = window.query(ref, window.where('student.school', '==', school));
@@ -541,6 +587,17 @@ async function gtFetchSCTTests(school, startDate, endDate) {
 
 async function gtFetchHTPTests(school, startDate, endDate) {
     try {
+        const fromRepo = await gtQueryTestResultsBySchool('htp', school);
+        if (fromRepo) {
+            return fromRepo.filter(data => {
+                const raw = data.date || data.createdAt || '';
+                if (raw && raw.toDate) {
+                    const ds = gtToYMD(raw);
+                    return ds >= startDate && ds <= endDate;
+                }
+                return true;
+            });
+        }
         const ref = window.collection(window.db, 'htp_tests');
         const q = window.query(ref, window.where('student.school', '==', school));
         const snap = await window.getDocs(q);
@@ -561,6 +618,17 @@ async function gtFetchHTPTests(school, startDate, endDate) {
 
 async function gtFetchPitrTests(school, startDate, endDate) {
     try {
+        const fromRepo = await gtQueryTestResultsBySchool('pitr', school);
+        if (fromRepo) {
+            return fromRepo.filter(data => {
+                const raw = data.date || data.createdAt || '';
+                if (raw && raw.toDate) {
+                    const ds = gtToYMD(raw);
+                    return ds >= startDate && ds <= endDate;
+                }
+                return true;
+            });
+        }
         const ref = window.collection(window.db, 'pitr_tests');
         const q = window.query(ref, window.where('student.school', '==', school));
         const snap = await window.getDocs(q);
@@ -581,6 +649,17 @@ async function gtFetchPitrTests(school, startDate, endDate) {
 
 async function gtFetchKfdTests(school, startDate, endDate) {
     try {
+        const fromRepo = await gtQueryTestResultsBySchool('kfd', school);
+        if (fromRepo) {
+            return fromRepo.filter(data => {
+                const raw = data.date || data.createdAt || '';
+                if (raw && raw.toDate) {
+                    const ds = gtToYMD(raw);
+                    return ds >= startDate && ds <= endDate;
+                }
+                return true;
+            });
+        }
         const ref = window.collection(window.db, 'kfd_tests');
         const q = window.query(ref, window.where('student.school', '==', school));
         const snap = await window.getDocs(q);
@@ -600,9 +679,18 @@ async function gtFetchKfdTests(school, startDate, endDate) {
 
 async function gtFetchPersonalityTests(school) {
     try {
-        const ref = window.collection(window.db, 'personalityResults');
-        const snap = await window.getDocs(ref);
-        return gtMapSnapshot(snap).filter(data =>
+        let results;
+        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+            results = await window.MaumData.queryTestResults('personality', [], {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, getDocs: window.getDocs,
+            });
+        } else {
+            const ref = window.collection(window.db, 'personalityResults');
+            const snap = await window.getDocs(ref);
+            results = gtMapSnapshot(snap);
+        }
+        return results.filter(data =>
             data.school === school || (data.student && data.student.school === school)
         );
     } catch (e) {
@@ -613,11 +701,20 @@ async function gtFetchPersonalityTests(school) {
 
 async function gtFetchRelationships(school, startMonth, endMonth) {
     try {
-        const ref = window.collection(window.db, 'relationshipResults');
-        const q = window.query(ref, window.where('school', '==', school));
-        const snap = await window.getDocs(q);
+        let results;
+        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+            results = await window.MaumData.queryTestResults('relationship', [['school', '==', school]], {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, getDocs: window.getDocs,
+            });
+        } else {
+            const ref = window.collection(window.db, 'relationshipResults');
+            const q = window.query(ref, window.where('school', '==', school));
+            const snap = await window.getDocs(q);
+            results = gtMapSnapshot(snap);
+        }
         // month 필드 기반 필터 (YYYY-MM). month 없는 문서는 기존대로 포함.
-        return gtMapSnapshot(snap).filter(data =>
+        return results.filter(data =>
             !data.month || (data.month >= startMonth && data.month <= endMonth)
         );
     } catch (e) {
@@ -628,11 +725,20 @@ async function gtFetchRelationships(school, startMonth, endMonth) {
 
 async function gtFetchWorries(school, startDate, endDate) {
     try {
-        const ref = window.collection(window.db, 'worryPosts');
-        const q = window.query(ref, window.where('school', '==', school));
-        const snap = await window.getDocs(q);
+        let results;
+        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+            results = await window.MaumData.queryTestResults('worry', [['school', '==', school]], {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, getDocs: window.getDocs,
+            });
+        } else {
+            const ref = window.collection(window.db, 'worryPosts');
+            const q = window.query(ref, window.where('school', '==', school));
+            const snap = await window.getDocs(q);
+            results = gtMapSnapshot(snap);
+        }
         // createdAt(Timestamp→YMD / 문자열) → date 순으로 날짜를 정하고, 날짜 없으면 포함(기존 동작).
-        return gtMapSnapshot(snap).filter(data => {
+        return results.filter(data => {
             let dateStr = '';
             if (data.createdAt && data.createdAt.toDate) {
                 dateStr = gtToYMD(data.createdAt);

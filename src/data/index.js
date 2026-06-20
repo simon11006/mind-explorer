@@ -177,6 +177,7 @@ import {
 } from './teacher-today-repository.js';
 import {
   fetchTeacherMinReasonLength,
+  queryTeachers,
   updateTeacherByUserId,
   updateTeacherById,
   createTeacher,
@@ -197,6 +198,7 @@ import {
   fetchEmotionRecordById,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
+  queryEmotions,
   deleteEmotionById,
   deleteEmotionsByConditions,
 } from './emotions-repository.js';
@@ -310,6 +312,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchTodayAIChatSessions,
   fetchUnansweredWorryPosts,
   fetchTeacherMinReasonLength,
+  queryTeachers,
   updateTeacherByUserId,
   updateTeacherById,
   createTeacher,
@@ -326,6 +329,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   fetchEmotionRecordById,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
+  queryEmotions,
   deleteEmotionsByConditions,
   fetchMealSchoolInfoCache,
   saveMealSchoolInfoCache,

@@ -6,6 +6,7 @@ import {
   fetchClassEmotionRecordsByDate,
   fetchEmotionRecordById,
   emotionRecordDocId,
+  queryEmotions,
   saveEmotionRecord,
   fetchStudentEmotionRecords,
   studentEmotionConditions,
@@ -162,5 +163,19 @@ describe('emotions repository', () => {
     const result = await deleteEmotionsByConditions([['school', '==', 'Nobody']], deps);
     expect(result).toEqual({ deletedCount: 0 });
     expect(deps.deleteDoc).not.toHaveBeenCalled();
+  });
+
+  it('queries emotions by conditions with optional orderBy', async () => {
+    const deps = {
+      ...fakeDeps([{ id: 'e1', data: { date: '2026-06-01' } }]),
+      orderBy: vi.fn((field, direction) => ({ kind: 'orderBy', field, direction })),
+    };
+
+    const result = await queryEmotions([['school', '==', 'A초']], deps, ['date', 'asc']);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, EMOTIONS_COLLECTION);
+    expect(deps.where).toHaveBeenCalledWith('school', '==', 'A초');
+    expect(deps.orderBy).toHaveBeenCalledWith('date', 'asc');
+    expect(result).toEqual([{ id: 'e1', date: '2026-06-01' }]);
   });
 });

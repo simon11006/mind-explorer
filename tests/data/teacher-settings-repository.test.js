@@ -4,6 +4,7 @@ import {
   createTeacher,
   fetchTeacherMinReasonLength,
   normalizeMinReasonLength,
+  queryTeachers,
   teacherClassConditions,
   updateTeacherByUserId,
   updateTeacherById,
@@ -105,5 +106,20 @@ describe('teacher settings repository', () => {
       payload
     );
     expect(result).toBe(fakeDocRef);
+  });
+
+  it('queries teachers by conditions', async () => {
+    const deps = fakeDeps({ school: 'Alpha' });
+
+    const result = await queryTeachers([['school', '==', 'Alpha']], deps);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, TEACHERS_COLLECTION);
+    expect(deps.where).toHaveBeenCalledWith('school', '==', 'Alpha');
+    expect(result).toEqual([{ id: 'teacher-doc', school: 'Alpha' }]);
+  });
+
+  it('returns an empty array when no teachers match', async () => {
+    const deps = fakeDeps(null, true);
+    await expect(queryTeachers([], deps)).resolves.toEqual([]);
   });
 });

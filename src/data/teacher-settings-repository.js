@@ -48,6 +48,19 @@ export async function fetchTeacherMinReasonLength(args, deps) {
   return normalizeMinReasonLength(snap.docs[0].data().minReasonLength);
 }
 
+export async function queryTeachers(conditions = [], deps) {
+  const fs = requireFirestore(deps);
+  const ref = fs.collection(fs.db, TEACHERS_COLLECTION);
+  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const snap = await fs.getDocs(q);
+  if (Array.isArray(snap?.docs)) {
+    return snap.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() }));
+  }
+  const out = [];
+  snap?.forEach?.((docSnap) => out.push({ id: docSnap.id, ...docSnap.data() }));
+  return out;
+}
+
 export async function updateTeacherByUserId(userId, payload, deps) {
   const fs = requireUpdate(deps);
   const ref = fs.collection(fs.db, TEACHERS_COLLECTION);

@@ -72,6 +72,19 @@ export async function fetchClassEmotionRecordsByDate(args, deps) {
   return fetchEmotionRecordsByConditions(classEmotionDateConditions(args), deps);
 }
 
+// orderByField: optional [field, direction] pair, e.g. ['date', 'asc'].
+export async function queryEmotions(conditions = [], deps, orderByField) {
+  const fs = requireFirestore(deps);
+  const ref = fs.collection(fs.db, EMOTIONS_COLLECTION);
+  const constraints = conditions.map(([field, op, value]) => fs.where(field, op, value));
+  if (orderByField && fs.orderBy) {
+    constraints.push(fs.orderBy(orderByField[0], orderByField[1] || 'asc'));
+  }
+  const q = fs.query(ref, ...constraints);
+  const snap = await fs.getDocs(q);
+  return docsFromSnapshot(snap);
+}
+
 export function emotionRecordDocId({ school, grade, class: cls, number, date }) {
   return `${school}_${grade}_${cls}_${number}_${date}`;
 }
