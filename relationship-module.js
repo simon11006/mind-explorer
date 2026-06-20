@@ -10,6 +10,21 @@
  * - 월별 검사 관리 시스템
  */
 
+const AppState = new Proxy({}, {
+    get(_target, prop) {
+        return window.AppState?.[prop];
+    },
+    set(_target, prop, value) {
+        if (!window.AppState) {
+            window.AppState = {};
+        }
+        window.AppState[prop] = value;
+        return true;
+    }
+});
+
+const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
+
 // 교우관계지도 모듈 전역 상태 관리
 const RelationshipModule = {
     currentStep: 'intro',
@@ -5721,6 +5736,8 @@ window.testRelationshipStyleAnalysis = testRelationshipStyleAnalysis;
 window.validateAllAnswers = validateAllAnswers;
 window.prevQuestion = prevQuestion;
 window.nextQuestion = nextQuestion;
+window.goBackToMainDashboard = goBackToMainDashboard;
+window.restartRelationshipTest = restartRelationshipTest;
 window.retakeRelationshipTest = restartRelationshipTest;
 window.reanalyzeRelationshipTest = reanalyzeRelationshipTest;
 window.generateFriendRecommendationsManually = generateFriendRecommendationsManually;
