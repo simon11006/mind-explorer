@@ -8,30 +8,6 @@ function parseCurrentUser() {
   }
 }
 
-export function switchLoginTab(tabName, event) {
-  document.querySelectorAll('#login-screen .login-toggle-btn').forEach((btn) => {
-    btn.classList.remove('active');
-  });
-
-  if (event?.target) {
-    event.target.classList.add('active');
-  } else {
-    const targetBtn = document.querySelector(`[data-tab="${tabName}"]`);
-    if (targetBtn) targetBtn.classList.add('active');
-  }
-
-  document.querySelectorAll('#login-screen .login-tab-content').forEach((content) => {
-    content.classList.remove('active');
-    content.style.display = 'none';
-  });
-
-  const selectedContent = document.getElementById(tabName);
-  if (selectedContent) {
-    selectedContent.classList.add('active');
-    selectedContent.style.display = 'block';
-  }
-}
-
 export function showTeacherRegisterFallback() {
   if (typeof window.showScreen === 'function') {
     window.showScreen('teacher-register');
@@ -336,7 +312,7 @@ function bindLegacyGlobalActions() {
 }
 
 if (typeof window !== 'undefined') {
-  window.switchLoginTab = switchLoginTab;
+  // window.switchLoginTab removed — tab switching is now owned by React (LoginScreen.jsx).
   window.showTeacherRegister = window.showTeacherRegister || showTeacherRegisterFallback;
   window.showFindIdModal = showFindIdModal;
   window.showFindPasswordModal = showFindPasswordModal;
