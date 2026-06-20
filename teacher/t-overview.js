@@ -1451,14 +1451,14 @@ async function showTestsOverview() {
     // 현재 선택된 분기에 따른 버튼 텍스트 결정
     const currentQuarter = window.OverviewModule.state.currentQuarter;
     const quarterName = currentQuarter === 'all' ? '전체' : QuarterInfo[currentQuarter]?.name || `${currentQuarter}분기`;
-    const tableRowsHtml = generateAIStudentStatusRows(stats);
+    const sortedStudents = [...window.OverviewModule.state.students].sort((a, b) => a.number - b.number);
 
     if (mountTeacherTestsViewIfAvailable(contentArea, {
         stats,
         currentQuarter,
         quarterName,
         priorityStudents: stats.priorityStudents || [],
-        tableRowsHtml
+        sortedStudents,
     })) {
         return;
     }

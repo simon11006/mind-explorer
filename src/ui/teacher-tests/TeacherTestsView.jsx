@@ -8,6 +8,119 @@ const RISK_LEVEL_TEXT = {
   danger: '집중 지원',
 };
 
+const RISK_LEVEL_COLOR = {
+  excellent: '#00BCD4',
+  good: '#8BC34A',
+  normal: '#F9A825',
+  attention: '#F57C00',
+  danger: '#F44336',
+};
+
+function RiskBadge({ level }) {
+  const text = RISK_LEVEL_TEXT[level] || level || '-';
+  const color = RISK_LEVEL_COLOR[level] || '#FFC107';
+  return (
+    <span className={`urgency-badge ${level}`} style={{ backgroundColor: color, color: 'white' }}>
+      {text}
+    </span>
+  );
+}
+
+function StudentStatusRow({ student, status }) {
+  if (!status) {
+    return (
+      <tr data-student-id={student.id} data-student-number={student.number}>
+        <td className="checkbox-column">
+          <label className="checkbox-container">
+            <input type="checkbox" className="test-checkbox" value={student.id} onChange={() => window.updateSelectAllTestsState?.()} />
+            <span className="checkmark" />
+          </label>
+        </td>
+        <td>{student.number}</td>
+        <td>{student.name}</td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <td><span className="not-available">-</span></td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <td><span className="not-available">-</span></td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <td><span className="not-available">-</span></td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <td><span className="not-available">-</span></td>
+      </tr>
+    );
+  }
+
+  const { sct, htp, sctReportGenerated, htpReportGenerated, comprehensiveReportGenerated, personalityCompleted, personalityTeacherReportGenerated } = status;
+
+  return (
+    <tr data-student-id={student.id} data-student-number={student.number}>
+      <td className="checkbox-column">
+        <label className="checkbox-container">
+          <input type="checkbox" className="test-checkbox" value={student.id} onChange={() => window.updateSelectAllTestsState?.()} />
+          <span className="checkmark" />
+        </label>
+      </td>
+      <td>{student.number}</td>
+      <td>{student.name}</td>
+      <td>
+        {sct ? (sctReportGenerated
+          ? <button className="btn btn-xs btn-primary" type="button" onClick={() => window.showSCTDetailFromOverview?.(status.sctTest?.id)}>결과보기</button>
+          : <button className="btn btn-xs btn-info" type="button" onClick={() => window.generateIndividualReport?.(student.number, 'sct')} title="SCT 분석 생성"><i className="bx bx-brain" /> 생성</button>)
+          : <span className="incomplete-status">미완료</span>}
+      </td>
+      <td>
+        {sct && sctReportGenerated ? <RiskBadge level={status.sctRiskLevel || 'excellent'} /> : <span className="not-available">-</span>}
+      </td>
+      <td>
+        {htp ? (htpReportGenerated
+          ? <button className="btn btn-xs btn-secondary" type="button" onClick={() => window.showHTPDetailFromOverview?.(status.htpTest?.id)}>결과보기</button>
+          : <button className="btn btn-xs btn-warning" type="button" onClick={() => window.generateIndividualReport?.(student.number, 'htp')} title="HTP 분석 생성"><i className="bx bx-brain" /> 생성</button>)
+          : <span className="incomplete-status">미완료</span>}
+      </td>
+      <td>
+        {htp && htpReportGenerated ? <RiskBadge level={status.htpRiskLevel || 'excellent'} /> : <span className="not-available">-</span>}
+      </td>
+      <td>
+        {(sct && htp && sctReportGenerated && htpReportGenerated)
+          ? (comprehensiveReportGenerated
+            ? <button className="btn btn-xs btn-success" type="button" onClick={() => window.showProfessionalReport?.(student.number)}>결과보기</button>
+            : <button className="btn btn-xs btn-success" type="button" onClick={() => window.generateIndividualReport?.(student.number, 'comprehensive')} title="종합분석 생성"><i className="bx bx-analyze" /> 생성</button>)
+          : (sct && htp)
+            ? <span className="status-pending">개별분석 대기중</span>
+            : <span className="not-available">-</span>}
+      </td>
+      <td>
+        {(sct && htp && comprehensiveReportGenerated)
+          ? <RiskBadge level={status.comprehensiveRiskLevel || 'excellent'} />
+          : <span className="not-available">-</span>}
+      </td>
+      <td className="personality-separator">
+        {personalityCompleted
+          ? (personalityTeacherReportGenerated
+            ? <button className="btn btn-xs btn-info" type="button" onClick={() => window.viewPersonalityTeacherReport?.(status.personalityTest?.id)} title="교사용 전문보고서 보기">📋 결과보기</button>
+            : <button className="btn btn-xs btn-success" type="button" onClick={() => window.generatePersonalityTeacherReport?.(status.personalityTest?.id)} title="교사용 전문보고서 생성">📋 생성</button>)
+          : <span className="incomplete-status">미완료</span>}
+      </td>
+      <td>
+        <button className="btn btn-xs btn-success" type="button" onClick={() => window.openRelationshipTeacherReport?.(student.number)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">🤝 보고서</button>
+      </td>
+    </tr>
+  );
+}
+
+function StudentStatusTable({ sortedStudents, studentTestStatus }) {
+  if (!sortedStudents?.length) {
+    return <tr><td colSpan={11}>데이터를 불러오는 중...</td></tr>;
+  }
+  return (
+    <>
+      {sortedStudents.map((student) => (
+        <StudentStatusRow key={student.id || student.number} student={student} status={studentTestStatus?.[student.number]} />
+      ))}
+    </>
+  );
+}
+
 function RiskList({ students = [] }) {
   if (!students.length) {
     return (
@@ -117,6 +230,7 @@ export function TeacherTestsView({
   quarterName = '',
   priorityStudents = null,
   riskListHtml = '',
+  sortedStudents = null,
   tableRowsHtml = '',
 }) {
   if (needsFilter) return <FilterRequired />;
@@ -188,7 +302,9 @@ export function TeacherTestsView({
                 <th>교우관계<br />(교사 보고서)</th>
               </tr>
             </thead>
-            <tbody dangerouslySetInnerHTML={{ __html: tableRowsHtml }} />
+            {sortedStudents !== null
+              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} /></tbody>
+              : <tbody dangerouslySetInnerHTML={{ __html: tableRowsHtml }} />}
           </table>
         </div>
       </div>
