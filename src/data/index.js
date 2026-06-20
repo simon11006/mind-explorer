@@ -135,6 +135,7 @@ import {
 import {
   createPersonalityTeacherReport,
   deletePersonalityTeacherReportsByResultId,
+  deletePersonalityTeacherReportsByStudentInfo,
   fetchPersonalityTeacherReportByResultId,
 } from './personality-teacher-reports-repository.js';
 import {
@@ -276,6 +277,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   createPersonalityTeacherReport,
   fetchPersonalityTeacherReportByResultId,
   deletePersonalityTeacherReportsByResultId,
+  deletePersonalityTeacherReportsByStudentInfo,
   saveSystemNotice,
   updateSystemNotice,
   deleteSystemNotice,

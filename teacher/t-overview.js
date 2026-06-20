@@ -509,6 +509,23 @@ async function queryReportCacheDocsPreferRepo(collectionName, conditions) {
     return out;
 }
 
+async function deletePersonalityTeacherReportsByStudentInfoPreferRepo(student) {
+    if (window.MaumData && typeof window.MaumData.deletePersonalityTeacherReportsByStudentInfo === 'function') {
+        return window.MaumData.deletePersonalityTeacherReportsByStudentInfo(student, reportCacheDeps());
+    }
+    const q = query(
+        collection(window.db, 'personalityTeacherReports'),
+        where('studentInfo.school', '==', student.school),
+        where('studentInfo.grade', '==', student.grade),
+        where('studentInfo.class', '==', student.class),
+        where('studentInfo.number', '==', student.number),
+    );
+    const snap = await getDocs(q);
+    const docs = snap?.docs || [];
+    await Promise.all(docs.map(function(docSnap) { return deleteDoc(docSnap.ref); }));
+    return { deletedCount: docs.length };
+}
+
 /**
  * AI 분석 결과 저장 (학교별 구분 개선)
  * @param {string} testId - 테스트 ID
@@ -3544,18 +3561,9 @@ async function deleteAllReports() {
 
                 // 성격돋보기 교사용 보고서 삭제 (검사 기록은 유지)
                 try {
-                    const teacherReportsQuery = window.query(
-                        window.collection(window.db, "personalityTeacherReports"),
-                        window.where("studentInfo.school", "==", student.school),
-                        window.where("studentInfo.grade", "==", student.grade),
-                        window.where("studentInfo.class", "==", student.class),
-                        window.where("studentInfo.number", "==", student.number)
-                    );
-                    const teacherReportsSnapshot = await window.getDocs(teacherReportsQuery);
-                    
-                    for (const teacherReportDoc of teacherReportsSnapshot.docs) {
-                        await window.deleteDoc(teacherReportDoc.ref);
-                        deletedCount++;
+                    const ptResult = await deletePersonalityTeacherReportsByStudentInfoPreferRepo(student);
+                    deletedCount += (ptResult && ptResult.deletedCount) ? ptResult.deletedCount : 0;
+                    if (ptResult && ptResult.deletedCount > 0) {
                         console.log(`성격돋보기 교사용 보고서 삭제 (${quarterName}): ${student.name}`);
                     }
                     
@@ -5296,13 +5304,15 @@ async function generateBulkReportsForStudentsWithProgress(selectedStudents, prog
             if (personalityTest) {
                 // 기존 성격돋보기 교사용 보고서 삭제 후 재생성
                 try {
-                    const reportsRef = window.collection(window.db, "personalityTeacherReports");
-                    const reportQuery = window.query(reportsRef, 
-                        window.where("personalityResultId", "==", personalityTest.id));
-                    const reportSnapshot = await window.getDocs(reportQuery);
-                    
-                    for (const doc of reportSnapshot.docs) {
-                        await window.deleteDoc(doc.ref);
+                    if (window.MaumData?.deletePersonalityTeacherReportsByResultId) {
+                        await window.MaumData.deletePersonalityTeacherReportsByResultId(
+                            personalityTest.id, reportCacheDeps());
+                    } else {
+                        const reportsRef = window.collection(window.db, 'personalityTeacherReports');
+                        const reportQuery = window.query(reportsRef,
+                            window.where('personalityResultId', '==', personalityTest.id));
+                        const reportSnapshot = await window.getDocs(reportQuery);
+                        await Promise.all(reportSnapshot.docs.map(function(d) { return window.deleteDoc(d.ref); }));
                     }
                 } catch (error) {
                     console.warn(`학생 ${student.name} 성격돋보기 기존 보고서 삭제 실패:`, error);
@@ -5780,19 +5790,9 @@ async function deleteIndividualReports(studentNumber) {
         
         // 성격돋보기(Big Five) 교사용 보고서 삭제 (검사 기록은 유지)
         try {
-            // 해당 학생의 모든 성격돋보기 교사용 보고서 찾기 (학생 정보로 직접 쿼리)
-            const teacherReportsQuery = query(
-                collection(window.db, "personalityTeacherReports"),
-                where("studentInfo.school", "==", student.school),
-                where("studentInfo.grade", "==", student.grade),
-                where("studentInfo.class", "==", student.class),
-                where("studentInfo.number", "==", student.number)
-            );
-            const teacherReportsSnapshot = await getDocs(teacherReportsQuery);
-            
-            for (const teacherReportDoc of teacherReportsSnapshot.docs) {
-                await deleteDoc(teacherReportDoc.ref);
-                console.log(`성격돋보기 교사용 보고서 삭제 완료: ${teacherReportDoc.id} (학생: ${student.name})`);
+            const ptResult = await deletePersonalityTeacherReportsByStudentInfoPreferRepo(student);
+            if (ptResult && ptResult.deletedCount > 0) {
+                console.log(`성격돋보기 교사용 보고서 삭제 완료: ${ptResult.deletedCount}건 (학생: ${student.name})`);
             }
             
             // 로컬 상태 업데이트: personalityTeacherReportGenerated를 false로 설정

@@ -37,3 +37,19 @@ export async function deletePersonalityTeacherReportsByResultId(resultId, deps) 
   await Promise.all(docs.map((docSnap) => fs.deleteDoc(docSnap.ref)));
   return { deletedCount: docs.length };
 }
+
+export async function deletePersonalityTeacherReportsByStudentInfo(studentInfo, deps) {
+  const fs = requireFirestore(deps, ['db', 'collection', 'query', 'where', 'getDocs', 'deleteDoc']);
+  const { school, grade, class: cls, number } = studentInfo;
+  const q = fs.query(
+    fs.collection(fs.db, COLLECTION),
+    fs.where('studentInfo.school', '==', school),
+    fs.where('studentInfo.grade', '==', grade),
+    fs.where('studentInfo.class', '==', cls),
+    fs.where('studentInfo.number', '==', number),
+  );
+  const snap = await fs.getDocs(q);
+  const docs = snap?.docs || [];
+  await Promise.all(docs.map((docSnap) => fs.deleteDoc(docSnap.ref)));
+  return { deletedCount: docs.length };
+}
