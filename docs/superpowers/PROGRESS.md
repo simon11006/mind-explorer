@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: t-counseling.js + t-resource-share.js READ migration (2026-06-20):**
+  Added `queryCounselingRecords`/`queryCounselingRequests` (with optional `orderBy`) to the counseling
+  repositories, `queryStudents` to `students-repository.js`, and a new `src/data/resource-share-repository.js`
+  with `queryResourcePosts` (optional `orderBy`). Rewired all three `teacher/t-counseling.js` direct reads
+  (`getCounselingRequests`, `getCounselingRecords`, `updateStudentAvatarCache`) and the one
+  `teacher/t-resource-share.js` collection-query read (`getResourcePosts`) to prefer `window.MaumData`,
+  falling back to direct Firestore — `getCounselingRecords`'s dedup-by-id/required-field validation and
+  `getCounselingRequests`'s `orderBy("date","desc")` semantics preserved exactly. Did not touch
+  `t-resource-share.js`'s many `addDoc`/`updateDoc`/`deleteDoc`/single-`getDoc` call sites (post CRUD, file
+  chunk storage) — that's a separate, larger write-boundary migration, out of scope for the "remaining READ
+  call sites" pass. Verification: `node tools/check-syntax.mjs` OK, `npx vitest run` (343 passed).
+  Commits: `0735664`, `fa40e1f`. Both `t-counseling.js` and the single tracked `t-resource-share.js` read
+  site are now fully migrated. **Remaining READ migration targets:** `t-main.js` (79), `t-overview.js` (8),
+  `t-students-detail.js` (20), `t-growth-trend.js` (10), `t-today.js` (6), `emotion-module.js` (7),
+  `sct-module.js` (2), `htp-module.js` (2), `personality-module.js` (3), `relationship-module.js` (14),
+  `worry-module.js` (6). Phase 4/5/6 still not started.
+
 - **React SPA Phase 3: student/teacher CRUD + cascade-delete write boundary completed (2026-06-20):**
   Completed the plan's "HIGH RISK" immediate-next-work item. `teacher/t-students-main.js` `deleteStudent()`
   cascade (SCT/HTP/emotions/worryPosts + final student doc) now routes through
