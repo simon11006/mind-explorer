@@ -159,6 +159,7 @@ import {
   saveCounselingRequest,
   updateCounselingRequest,
   deleteCounselingRequest,
+  queryCounselingRequests,
 } from './counseling-requests-repository.js';
 import {
   updateCounselingRecordStatus,
@@ -166,6 +167,7 @@ import {
   createCounselingRecord,
   updateCounselingRecord,
   deleteCounselingRecord,
+  queryCounselingRecords,
 } from './counseling-records-repository.js';
 import {
   fetchPendingCounselingRequests,
@@ -183,6 +185,7 @@ import {
 import {
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
+  queryStudents,
   updateStudentById,
   createStudent,
   deleteStudentById,
@@ -294,11 +297,13 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   saveCounselingRequest,
   updateCounselingRequest,
   deleteCounselingRequest,
+  queryCounselingRequests,
   updateCounselingRecordStatus,
   saveCounselingRecord,
   createCounselingRecord,
   updateCounselingRecord,
   deleteCounselingRecord,
+  queryCounselingRecords,
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,
@@ -310,6 +315,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   deleteTeacherById,
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
+  queryStudents,
   updateStudentById,
   createStudent,
   deleteStudentById,

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createCounselingRecord,
   deleteCounselingRecord,
+  queryCounselingRecords,
   saveCounselingRecord,
   updateCounselingRecord,
   updateCounselingRecordStatus,
@@ -85,5 +86,25 @@ describe('counseling records repository', () => {
       { kind: 'doc', args: [deps.db, 'counselingRecords', 'record-1'] },
       { status: 'expired', updatedAt: '2026-06-20T00:00:00.000Z' }
     );
+  });
+
+  it('queries records by conditions', async () => {
+    const docs = [{ id: 'rec-1', data: () => ({ school: 'A초' }) }];
+    const deps = {
+      db: { name: 'db' },
+      collection: vi.fn((...args) => ({ kind: 'collection', args })),
+      query: vi.fn((ref, ...constraints) => ({ kind: 'query', ref, constraints })),
+      where: vi.fn((field, op, value) => ({ kind: 'where', field, op, value })),
+      getDocs: vi.fn(async () => ({ forEach: (cb) => docs.forEach(cb) })),
+    };
+
+    await expect(queryCounselingRecords([
+      ['school', '==', 'A초'],
+      ['grade', '==', 3],
+      ['class', '==', 1],
+    ], deps)).resolves.toEqual([{ id: 'rec-1', school: 'A초' }]);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, 'counselingRecords');
+    expect(deps.where).toHaveBeenCalledTimes(3);
   });
 });

@@ -1719,13 +1719,23 @@ function selectCalendarDate(dateStr) {
  */
 async function getCounselingRequests(school, grade, classNum) {
     try {
+        const conditions = [];
+        if (school) conditions.push(['school', '==', school]);
+        if (grade) conditions.push(['grade', '==', grade]);
+        if (classNum) conditions.push(['class', '==', classNum]);
+
+        if (window.MaumData && typeof window.MaumData.queryCounselingRequests === 'function') {
+            return await window.MaumData.queryCounselingRequests(conditions, {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, orderBy: window.orderBy, getDocs: window.getDocs,
+            }, ['date', 'desc']);
+        }
+
         const requestsRef = window.collection(window.db, "counselingRequests");
         let q = requestsRef;
-
         if (school) q = window.query(q, window.where("school", "==", school));
         if (grade) q = window.query(q, window.where("grade", "==", grade));
         if (classNum) q = window.query(q, window.where("class", "==", classNum));
-
         q = window.query(q, window.orderBy("date", "desc"));
 
         const snapshot = await window.getDocs(q);
@@ -1750,44 +1760,57 @@ async function getCounselingRequests(school, grade, classNum) {
  */
 async function getCounselingRecords(school, grade, classNum) {
     try {
-        const recordsRef = window.collection(window.db, "counselingRecords");
-        const q = window.query(
-            recordsRef,
-            window.where("school", "==", school),
-            window.where("grade", "==", grade),
-            window.where("class", "==", classNum)
-        );
+        const conditions = [
+            ['school', '==', school],
+            ['grade', '==', grade],
+            ['class', '==', classNum],
+        ];
 
-        const snapshot = await window.getDocs(q);
+        let rawRecords;
+        if (window.MaumData && typeof window.MaumData.queryCounselingRecords === 'function') {
+            rawRecords = await window.MaumData.queryCounselingRecords(conditions, {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, getDocs: window.getDocs,
+            });
+        } else {
+            const recordsRef = window.collection(window.db, "counselingRecords");
+            const q = window.query(
+                recordsRef,
+                window.where("school", "==", school),
+                window.where("grade", "==", grade),
+                window.where("class", "==", classNum)
+            );
+            const snapshot = await window.getDocs(q);
+            rawRecords = [];
+            snapshot.forEach(doc => {
+                rawRecords.push({ id: doc.id, ...doc.data() });
+            });
+        }
+
         const records = [];
         const seenIds = new Set(); // 중복 제거를 위한 Set
 
-        snapshot.forEach(doc => {
+        rawRecords.forEach(data => {
             // 문서 ID 중복 확인
-            if (seenIds.has(doc.id)) {
-                console.warn('중복된 상담 기록 발견:', doc.id);
+            if (seenIds.has(data.id)) {
+                console.warn('중복된 상담 기록 발견:', data.id);
                 return;
             }
-            
-            const data = doc.data();
-            
+
             // 기본 필수 필드 검증
             if (!data.studentName || !data.date) {
-                console.warn('필수 필드가 없는 상담 기록:', doc.id, data);
+                console.warn('필수 필드가 없는 상담 기록:', data.id, data);
                 return;
             }
-            
-            seenIds.add(doc.id);
-            records.push({
-                id: doc.id,
-                ...data
-            });
+
+            seenIds.add(data.id);
+            records.push(data);
         });
 
         console.log(`📊 조회된 상담 기록: ${records.length}개 (중복 제거 완료)`);
-        
+
         return records;
-        
+
     } catch (error) {
         console.error('상담 기록 조회 오류:', error);
         return [];
@@ -1864,19 +1887,33 @@ async function updateStudentAvatarCache() {
         const teacherInfo = TeacherDashboard.teacherInfo;
         if (!teacherInfo) return;
 
-        const studentsRef = window.collection(window.db, "students");
-        const q = window.query(studentsRef,
-            window.where("school", "==", teacherInfo.school),
-            window.where("grade", "==", teacherInfo.grade),
-            window.where("class", "==", teacherInfo.class)
-        );
-        
-        const snapshot = await window.getDocs(q);
-        
-        snapshot.forEach(doc => {
-            const studentData = doc.data();
+        const conditions = [
+            ['school', '==', teacherInfo.school],
+            ['grade', '==', teacherInfo.grade],
+            ['class', '==', teacherInfo.class],
+        ];
+
+        let students;
+        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
+            students = await window.MaumData.queryStudents(conditions, {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, getDocs: window.getDocs,
+            });
+        } else {
+            const studentsRef = window.collection(window.db, "students");
+            const q = window.query(studentsRef,
+                window.where("school", "==", teacherInfo.school),
+                window.where("grade", "==", teacherInfo.grade),
+                window.where("class", "==", teacherInfo.class)
+            );
+            const snapshot = await window.getDocs(q);
+            students = [];
+            snapshot.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
+        }
+
+        students.forEach(studentData => {
             const cacheKey = `${studentData.name}_${studentData.number}`;
-            
+
             studentAvatarCache.set(cacheKey, {
                 icon: studentData.avatar ? getAvatarIcon(studentData.avatar) : getStudentAvatar(studentData.name),
                 background: studentData.theme ? getThemeColor(studentData.theme) : '#6c5ce7',

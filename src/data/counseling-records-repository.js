@@ -39,3 +39,13 @@ export async function deleteCounselingRecord(id, deps) {
   await fs.deleteDoc(fs.doc(fs.db, 'counselingRecords', id));
   return { id };
 }
+
+export async function queryCounselingRecords(conditions = [], deps) {
+  const fs = requireFirestore(deps, ['db', 'collection', 'query', 'where', 'getDocs']);
+  const ref = fs.collection(fs.db, 'counselingRecords');
+  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const snap = await fs.getDocs(q);
+  const out = [];
+  snap.forEach((docSnap) => out.push({ id: docSnap.id, ...docSnap.data() }));
+  return out;
+}

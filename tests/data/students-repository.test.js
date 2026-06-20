@@ -4,6 +4,7 @@ import {
   createStudent,
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
+  queryStudents,
   studentClassIdentityConditions,
   studentNameNumberConditions,
   updateStudentById,
@@ -110,5 +111,25 @@ describe('students repository', () => {
       payload
     );
     expect(result).toBe(fakeDocRef);
+  });
+
+  it('queries students by conditions', async () => {
+    const docs = [{ id: 'student-1', data: () => ({ name: 'Min' }) }];
+    const deps = {
+      db: { name: 'db' },
+      collection: vi.fn((...args) => ({ kind: 'collection', args })),
+      query: vi.fn((ref, ...conditions) => ({ ref, conditions })),
+      where: vi.fn((field, op, value) => ({ field, op, value })),
+      getDocs: vi.fn(async () => ({ forEach: (cb) => docs.forEach(cb) })),
+    };
+
+    await expect(queryStudents([
+      ['school', '==', 'Alpha'],
+      ['grade', '==', 3],
+      ['class', '==', 2],
+    ], deps)).resolves.toEqual([{ id: 'student-1', name: 'Min' }]);
+
+    expect(deps.collection).toHaveBeenCalledWith(deps.db, STUDENTS_COLLECTION);
+    expect(deps.where).toHaveBeenCalledTimes(3);
   });
 });

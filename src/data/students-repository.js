@@ -49,6 +49,16 @@ export async function fetchStudentByNameNumber(args, deps) {
   return fetchFirstStudentByConditions(studentNameNumberConditions(args), deps);
 }
 
+export async function queryStudents(conditions = [], deps) {
+  const fs = requireFirestore(deps);
+  const ref = fs.collection(fs.db, STUDENTS_COLLECTION);
+  const q = fs.query(ref, ...conditions.map(([field, op, value]) => fs.where(field, op, value)));
+  const snap = await fs.getDocs(q);
+  const out = [];
+  snap.forEach((docSnap) => out.push({ id: docSnap.id, ...docSnap.data() }));
+  return out;
+}
+
 export async function updateStudentById(docId, payload, deps) {
   if (!deps?.db || !deps?.doc || !deps?.updateDoc) {
     throw new Error('Missing Firestore dependency: db, doc, or updateDoc');
