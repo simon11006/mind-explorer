@@ -374,11 +374,22 @@ async function showWorryBoard(isAdmin, userData) {
                 // 선택된 학교의 학년 목록 불러오기
                 if (selectedSchool) {
                     try {
-                        const gradesSnapshot = await getDocs(
-                            query(collection(window.db, "students"), 
-                            where("school", "==", selectedSchool))
-                        );
-                        const grades = new Set(gradesSnapshot.docs.map(doc => doc.data().grade));
+                        let gradeStudents;
+                        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
+                            gradeStudents = await window.MaumData.queryStudents([
+                                ['school', '==', selectedSchool]
+                            ], {
+                                db: window.db, collection: window.collection,
+                                query: window.query, where: window.where, getDocs: window.getDocs
+                            });
+                        } else {
+                            const gradesSnapshot = await getDocs(
+                                query(collection(window.db, "students"),
+                                where("school", "==", selectedSchool))
+                            );
+                            gradeStudents = gradesSnapshot.docs.map(doc => doc.data());
+                        }
+                        const grades = new Set(gradeStudents.map(student => student.grade));
                         [...grades].sort().forEach(grade => {
                             gradeSelector.innerHTML += `<option value="${grade}">${grade}학년</option>`;
                         });
@@ -403,12 +414,24 @@ async function showWorryBoard(isAdmin, userData) {
                 // 선택된 학교, 학년의 반 목록 불러오기
                 if (selectedSchool && selectedGrade) {
                     try {
-                        const classesSnapshot = await getDocs(
-                            query(collection(window.db, "students"), 
-                            where("school", "==", selectedSchool),
-                            where("grade", "==", selectedGrade))
-                        );
-                        const classes = new Set(classesSnapshot.docs.map(doc => doc.data().class));
+                        let classStudents;
+                        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
+                            classStudents = await window.MaumData.queryStudents([
+                                ['school', '==', selectedSchool],
+                                ['grade', '==', selectedGrade]
+                            ], {
+                                db: window.db, collection: window.collection,
+                                query: window.query, where: window.where, getDocs: window.getDocs
+                            });
+                        } else {
+                            const classesSnapshot = await getDocs(
+                                query(collection(window.db, "students"),
+                                where("school", "==", selectedSchool),
+                                where("grade", "==", selectedGrade))
+                            );
+                            classStudents = classesSnapshot.docs.map(doc => doc.data());
+                        }
+                        const classes = new Set(classStudents.map(student => student.class));
                         [...classes].sort().forEach(className => {
                             classSelector.innerHTML += `<option value="${className}">${className}반</option>`;
                         });
@@ -942,6 +965,7 @@ async function loadPosts(isTeacher, userData, page = 1, searchParams = null, emo
     try {
         let q = postsRef;
         let constraints = [];
+        let conditions = [];
 
         // 🔥 필터링 조건 설정 - 권한별 엄격 구분 + 관리자 필터 연동 (수정됨)
         if (isRealAdmin) {
@@ -973,45 +997,51 @@ async function loadPosts(isTeacher, userData, page = 1, searchParams = null, emo
             // 필터 적용 (문자열로 변환)
             if (adminFilters) {
                 if (adminFilters.school) {
-                    constraints.push(where("school", "==", adminFilters.school));
+                    conditions.push(['school', '==', adminFilters.school]);
                 }
                 if (adminFilters.grade) {
-                    constraints.push(where("grade", "==", String(adminFilters.grade)));
+                    conditions.push(['grade', '==', String(adminFilters.grade)]);
                 }
                 if (adminFilters.class) {
-                    constraints.push(where("class", "==", String(adminFilters.class)));
+                    conditions.push(['class', '==', String(adminFilters.class)]);
                 }
-                
+
                 // 필터 표시 업데이트
                 setTimeout(() => updateAdminFilterDisplay(), 100);
             }
         } else if (isRealTeacher) {
             // 담당교사: 무조건 자신의 담당 반으로만 제한 (문자열로 변환)
-            constraints.push(where("school", "==", userData.school));
-            constraints.push(where("grade", "==", String(userData.grade)));
-            constraints.push(where("class", "==", String(userData.class)));
+            conditions.push(['school', '==', userData.school]);
+            conditions.push(['grade', '==', String(userData.grade)]);
+            conditions.push(['class', '==', String(userData.class)]);
         } else if (isStudent) {
             // 🔥 학생: 무조건 자신의 반으로만 제한 (절대 변경 불가, 문자열로 변환)
-            constraints.push(where("school", "==", userData.school));
-            constraints.push(where("grade", "==", String(userData.grade)));
-            constraints.push(where("class", "==", String(userData.class)));
+            conditions.push(['school', '==', userData.school]);
+            conditions.push(['grade', '==', String(userData.grade)]);
+            conditions.push(['class', '==', String(userData.class)]);
         } else {
             // 🔥 잘못된 권한 조합: 접근 차단
-            constraints.push(where("school", "==", "INVALID_ACCESS_BLOCKED"));
-        }
-
-        // 쿼리 적용
-        if (constraints.length > 0) {
-            q = query(postsRef, ...constraints);
+            conditions.push(['school', '==', 'INVALID_ACCESS_BLOCKED']);
         }
 
         // Firestore 쿼리 실행
-        const querySnapshot = await getDocs(q);
-        
-        let posts = querySnapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
-        }));
+        let posts;
+        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+            posts = await window.MaumData.queryTestResults('worry', conditions, {
+                db: window.db, collection: window.collection,
+                query: window.query, where: window.where, getDocs: window.getDocs
+            });
+        } else {
+            constraints = conditions.map(([field, op, value]) => where(field, op, value));
+            if (constraints.length > 0) {
+                q = query(postsRef, ...constraints);
+            }
+            const querySnapshot = await getDocs(q);
+            posts = querySnapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+        }
 
         // 검색 필터링
         if (searchParams && searchParams.searchText) {
@@ -1508,16 +1538,22 @@ async function viewPost(postId) {
         return;
     }
 
-    const postRef = doc(window.db, "worryPosts", postId);
-    const postSnap = await getDoc(postRef);
+    let post;
+    if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+        post = await window.MaumData.fetchTestResult('worry', postId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
+    } else {
+        const postRef = doc(window.db, "worryPosts", postId);
+        const postSnap = await getDoc(postRef);
+        post = postSnap.exists() ? { id: postSnap.id, ...postSnap.data() } : null;
+    }
 
-    if (postSnap.exists()) {
+    if (post) {
         // 게시글 상세보기 시작 전에 스크롤을 맨 위로 이동
         window.scrollTo({ top: 0, behavior: 'auto' });
-        
-        hideAllWorryScreens();
 
-        const post = postSnap.data();
+        hideAllWorryScreens();
         
         // 현재 활성 사용자 정보 가져오기 - currentUser 폴백으로 안정성 강화
         const activeUser = getCurrentActiveUser() || currentUser;
@@ -1701,14 +1737,21 @@ async function addReaction(postId, reactionId) {
 
     try {
         const postRef = doc(window.db, "worryPosts", postId);
-        const postSnap = await getDoc(postRef);
+        let post;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            post = await window.MaumData.fetchTestResult('worry', postId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const postSnap = await getDoc(postRef);
+            post = postSnap.exists() ? { id: postSnap.id, ...postSnap.data() } : null;
+        }
 
-        if (!postSnap.exists()) {
+        if (!post) {
             alert('게시글을 찾을 수 없습니다.');
             return;
         }
 
-        const post = postSnap.data();
         const userReactions = post.userReactions || {};
         
         const activeUser = getCurrentActiveUser();
@@ -1818,9 +1861,16 @@ async function deletePost(postId) {
 
 // 🔥 게시글 수정 함수 - 제목, 감정, 내용 모두 수정 가능
 async function editPost(postId) {
-    const postRef = doc(window.db, "worryPosts", postId);
-    const postSnap = await getDoc(postRef);
-    const post = postSnap.data();
+    let post;
+    if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+        post = await window.MaumData.fetchTestResult('worry', postId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
+    } else {
+        const postRef = doc(window.db, "worryPosts", postId);
+        const postSnap = await getDoc(postRef);
+        post = postSnap.data();
+    }
 
     // 기존 내용 가져오기
     const title = post.title;
@@ -1999,8 +2049,15 @@ async function likePost(postId) {
         await batch.commit();
 
         // UI 업데이트
-        const updatedPostSnap = await getDoc(postRef);
-        const updatedPost = updatedPostSnap.data();
+        let updatedPost;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            updatedPost = await window.MaumData.fetchTestResult('worry', postId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const updatedPostSnap = await getDoc(postRef);
+            updatedPost = updatedPostSnap.data();
+        }
         const likeCountElement = document.getElementById('likeCount');
         if (likeCountElement) {
             likeCountElement.textContent = updatedPost.likes;
@@ -2065,9 +2122,16 @@ async function addComment(postId) {
 
 // 댓글 수 업데이트 함수
 async function updateCommentCount(postId) {
-    const postRef = doc(window.db, "worryPosts", postId);
-    const postSnap = await getDoc(postRef);
-    const post = postSnap.data();
+    let post;
+    if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+        post = await window.MaumData.fetchTestResult('worry', postId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
+    } else {
+        const postRef = doc(window.db, "worryPosts", postId);
+        const postSnap = await getDoc(postRef);
+        post = postSnap.data();
+    }
     const commentCount = post.comments ? post.comments.length : 0;
 
     // 게시판 목록의 해당 게시글 제목 업데이트
@@ -2082,9 +2146,16 @@ async function updateCommentCount(postId) {
 
 // 댓글 불러오기 함수
 async function loadComments(postId) {
-    const postRef = doc(window.db, "worryPosts", postId);
-    const postSnap = await getDoc(postRef);
-    const post = postSnap.data();
+    let post;
+    if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+        post = await window.MaumData.fetchTestResult('worry', postId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
+    } else {
+        const postRef = doc(window.db, "worryPosts", postId);
+        const postSnap = await getDoc(postRef);
+        post = postSnap.data();
+    }
     const comments = post.comments || [];
 
     // 좋아요된 댓글을 상단으로 정렬
@@ -2241,11 +2312,18 @@ async function toggleCommentLike(postId, commentId) {
 
     try {
         const postRef = doc(window.db, "worryPosts", postId);
-        const postSnap = await getDoc(postRef);
-        const post = postSnap.data();
+        let post;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            post = await window.MaumData.fetchTestResult('worry', postId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const postSnap = await getDoc(postRef);
+            post = postSnap.data();
+        }
 
         const activeUser = getCurrentActiveUser();
-        if (!post || !activeUser || !post.authorId || 
+        if (!post || !activeUser || !post.authorId ||
             (String(activeUser.id) !== String(post.authorId) && activeUser.id != post.authorId)) {
             alert('게시글 작성자만 도움됨 표시를 할 수 있습니다.');
             return;
@@ -2327,8 +2405,15 @@ window.saveWorryCommentEdit = async function(postId, commentId) {
 
     try {
         const postRef = doc(window.db, "worryPosts", postId);
-        const postSnap = await getDoc(postRef);
-        const post = postSnap.data();
+        let post;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            post = await window.MaumData.fetchTestResult('worry', postId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const postSnap = await getDoc(postRef);
+            post = postSnap.data();
+        }
 
         const updatedComments = post.comments.map(comment => {
             if (comment.commentId === commentId) {
@@ -2364,8 +2449,15 @@ async function deleteWorryComment(postId, commentId) {
 
     try {
         const postRef = doc(window.db, "worryPosts", postId);
-        const postSnap = await getDoc(postRef);
-        const post = postSnap.data();
+        let post;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            post = await window.MaumData.fetchTestResult('worry', postId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const postSnap = await getDoc(postRef);
+            post = postSnap.data();
+        }
 
         const updatedComments = post.comments.filter(comment => comment.commentId !== commentId);
         
@@ -2387,11 +2479,18 @@ async function deleteWorryComment(postId, commentId) {
 async function markAsSolved(postId) {
     try {
         const postRef = doc(window.db, "worryPosts", postId);
-        const postSnap = await getDoc(postRef);
-        const post = postSnap.data();
+        let post;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            post = await window.MaumData.fetchTestResult('worry', postId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const postSnap = await getDoc(postRef);
+            post = postSnap.data();
+        }
 
         const activeUser = getCurrentActiveUser();
-        if (!activeUser || !post.authorId || 
+        if (!activeUser || !post.authorId ||
             (String(activeUser.id) !== String(post.authorId) && activeUser.id != post.authorId)) {
             alert('게시글 작성자만 해결 표시를 할 수 있습니다.');
             return;
@@ -2439,8 +2538,17 @@ async function populateSchoolSelector() {
 
     try {
         // 기존 학교 목록 불러오기
-        const schoolsSnapshot = await getDocs(collection(window.db, "students"));
-        const schools = new Set(schoolsSnapshot.docs.map(doc => doc.data().school).filter(school => school && school !== '전체관리'));
+        let allStudents;
+        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
+            allStudents = await window.MaumData.queryStudents([], {
+                db: window.db, collection: window.collection,
+                query: window.query, where: window.where, getDocs: window.getDocs
+            });
+        } else {
+            const schoolsSnapshot = await getDocs(collection(window.db, "students"));
+            allStudents = schoolsSnapshot.docs.map(doc => doc.data());
+        }
+        const schools = new Set(allStudents.map(student => student.school).filter(school => school && school !== '전체관리'));
 
         schoolSelector.innerHTML = '<option value="">학교 선택</option>';
         schools.forEach(school => {
@@ -2722,16 +2830,30 @@ async function refreshUserInfo(userData) {
         
         // 기존 사용자 정보로 학생 문서 찾기
         const studentsRef = collection(window.db, "students");
-        const studentQuery = query(studentsRef,
-            where("school", "==", userData.school),
-            where("grade", "==", userData.grade),
-            where("class", "==", userData.class),
-            where("number", "==", userData.number)
-        );
-        const studentSnapshot = await getDocs(studentQuery);
-        
-        if (!studentSnapshot.empty) {
-            const latestStudentData = studentSnapshot.docs[0].data();
+        let studentDocs;
+        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
+            studentDocs = await window.MaumData.queryStudents([
+                ['school', '==', userData.school],
+                ['grade', '==', userData.grade],
+                ['class', '==', userData.class],
+                ['number', '==', userData.number]
+            ], {
+                db: window.db, collection: window.collection,
+                query: window.query, where: window.where, getDocs: window.getDocs
+            });
+        } else {
+            const studentQuery = query(studentsRef,
+                where("school", "==", userData.school),
+                where("grade", "==", userData.grade),
+                where("class", "==", userData.class),
+                where("number", "==", userData.number)
+            );
+            const studentSnapshot = await getDocs(studentQuery);
+            studentDocs = studentSnapshot.docs.map(doc => doc.data());
+        }
+
+        if (studentDocs.length > 0) {
+            const latestStudentData = studentDocs[0];
             console.log('🔄 기존 정보로 학생 찾음:', latestStudentData);
             
             // 정보가 변경되었는지 확인
@@ -2775,14 +2897,26 @@ async function refreshUserInfo(userData) {
             // 기존 정보로 찾을 수 없는 경우, 이름과 번호로 다시 검색 (학교/학급이 변경된 경우)
             console.log('🔄 기존 정보로 학생을 찾을 수 없음, 이름으로 재검색');
             
-            const nameQuery = query(studentsRef,
-                where("name", "==", userData.name),
-                where("number", "==", userData.number)
-            );
-            const nameSnapshot = await getDocs(nameQuery);
-            
-            if (!nameSnapshot.empty) {
-                const latestStudentData = nameSnapshot.docs[0].data();
+            let nameDocs;
+            if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
+                nameDocs = await window.MaumData.queryStudents([
+                    ['name', '==', userData.name],
+                    ['number', '==', userData.number]
+                ], {
+                    db: window.db, collection: window.collection,
+                    query: window.query, where: window.where, getDocs: window.getDocs
+                });
+            } else {
+                const nameQuery = query(studentsRef,
+                    where("name", "==", userData.name),
+                    where("number", "==", userData.number)
+                );
+                const nameSnapshot = await getDocs(nameQuery);
+                nameDocs = nameSnapshot.docs.map(doc => doc.data());
+            }
+
+            if (nameDocs.length > 0) {
+                const latestStudentData = nameDocs[0];
                 console.log('🔄 이름으로 학생 찾음 (학교/학급 변경됨):', latestStudentData);
                 
                 // 업데이트된 사용자 정보 생성 (학생임을 명시적으로 설정)
