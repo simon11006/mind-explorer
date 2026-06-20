@@ -190,6 +190,7 @@ import {
   createStudent,
   deleteStudentById,
 } from './students-repository.js';
+import { queryResourcePosts } from './resource-share-repository.js';
 import { recentEmotionDiaryEntries } from './emotion-diary.js';
 import {
   fetchClassEmotionRecordsByDate,
@@ -319,6 +320,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   updateStudentById,
   createStudent,
   deleteStudentById,
+  queryResourcePosts,
   recentEmotionDiaryEntries,
   fetchClassEmotionRecordsByDate,
   fetchEmotionRecordById,

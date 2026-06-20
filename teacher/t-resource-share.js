@@ -230,20 +230,24 @@ async function getResourcePosts() {
             throw new Error('Firebase 데이터베이스가 초기화되지 않았습니다');
         }
 
-        // Firestore 컬렉션 참조
-        const resourceCollection = window.collection(window.db, 'resourceShare');
-        const q = window.query(resourceCollection, window.orderBy('createdAt', 'desc'));
-        const querySnapshot = await window.getDocs(q);
-        
-        const posts = [];
-        querySnapshot.forEach((doc) => {
-            const data = doc.data();
-            posts.push({
-                id: doc.id,
-                ...data,
-                createdAt: data.createdAt?.toDate?.() || new Date(data.createdAt)
-            });
-        });
+        let rawPosts;
+        if (window.MaumData && typeof window.MaumData.queryResourcePosts === 'function') {
+            rawPosts = await window.MaumData.queryResourcePosts([], {
+                db: window.db, collection: window.collection, query: window.query,
+                where: window.where, orderBy: window.orderBy, getDocs: window.getDocs,
+            }, ['createdAt', 'desc']);
+        } else {
+            const resourceCollection = window.collection(window.db, 'resourceShare');
+            const q = window.query(resourceCollection, window.orderBy('createdAt', 'desc'));
+            const querySnapshot = await window.getDocs(q);
+            rawPosts = [];
+            querySnapshot.forEach((doc) => rawPosts.push({ id: doc.id, ...doc.data() }));
+        }
+
+        const posts = rawPosts.map((data) => ({
+            ...data,
+            createdAt: data.createdAt?.toDate?.() || new Date(data.createdAt)
+        }));
 
         return posts;
 
