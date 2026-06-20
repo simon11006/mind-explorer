@@ -5,6 +5,7 @@
  */
 import { renderPitrResultsSection } from './pitr.js';
 import { renderKfdResultsSection } from './kfd.js';
+import { mapSnapshot } from '../data/repository.js';
 
 const norm = (v) => String(v == null ? '' : v).trim();
 
@@ -23,9 +24,7 @@ async function loadDrawingDocs(collection, student) {
   // 그림검사는 student.school에 저장(레지스트리 getSchool과 동일). 학교로 쿼리 후 학생으로 좁힘.
   const q = window.query ? window.query(ref, window.where('student.school', '==', student.school)) : ref;
   const snap = await window.getDocs(q);
-  const all = (window.MaumData && window.MaumData.mapSnapshot)
-    ? window.MaumData.mapSnapshot(snap)
-    : (() => { const r = []; snap.forEach((d) => r.push({ id: d.id, ...d.data() })); return r; })();
+  const all = mapSnapshot(snap);
   return filterDocsForStudent(all, student);
 }
 

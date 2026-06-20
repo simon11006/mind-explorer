@@ -7,6 +7,7 @@
  */
 import { attachDrawingCanvas } from '../ui/drawing-canvas.js';
 import { mountDrawingTestScreen } from '../ui/drawing-test/mount.js';
+import { createTestResult } from '../data/test-results-repository.js';
 
 const PEN_COLORS = ['#222222', '#2e86de', '#27ae60', '#e74c3c', '#f1c40f', '#8e44ad', '#7f8c8d'];
 
@@ -328,14 +329,11 @@ export function createDrawingTest(config) {
     if (!window.db || typeof window.collection !== 'function' || typeof window.addDoc !== 'function') {
       throw new Error('Firestore가 준비되지 않았습니다');
     }
-    // 테스트 결과 리포지토리 경계를 우선 사용(pitr/kfd → *_tests). 없으면 직접 addDoc 폴백.
-    const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
-      ? await window.MaumData.createTestResult(config.testType, payload, {
-          db: window.db,
-          collection: window.collection,
-          addDoc: window.addDoc,
-        })
-      : await window.addDoc(window.collection(window.db, config.saveCollection), payload);
+    const docRef = await createTestResult(config.testType, payload, {
+      db: window.db,
+      collection: window.collection,
+      addDoc: window.addDoc,
+    });
     console.log(`✅ ${config.testType} 저장 완료:`, docRef.id);
     return docRef.id;
   }
