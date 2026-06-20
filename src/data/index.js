@@ -121,6 +121,10 @@ import {
   updateWorryPost,
 } from './worry-posts-repository.js';
 import {
+  createAIChatSession,
+  updateAIChatSession,
+} from './ai-chat-sessions-repository.js';
+import {
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,
@@ -203,6 +207,8 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   createWorryPost,
   deleteWorryPost,
   updateWorryPost,
+  createAIChatSession,
+  updateAIChatSession,
   fetchPendingCounselingRequests,
   fetchScheduledCounselingForDate,
   fetchTodayAIChatSessions,

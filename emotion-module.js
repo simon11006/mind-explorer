@@ -4776,14 +4776,29 @@ async function saveOrUpdateChatSession() {
         
         if (currentChatSession.firestoreId) {
             // 기존 세션 업데이트
-            await window.updateDoc(window.doc(window.db, 'aiChatSessions', currentChatSession.firestoreId), {
+            const updatePayload = {
                 messages: currentChatSession.messages,
                 lastUpdateTime: currentChatSession.lastUpdateTime
-            });
+            };
+            if (window.MaumData && typeof window.MaumData.updateAIChatSession === 'function') {
+                await window.MaumData.updateAIChatSession(currentChatSession.firestoreId, updatePayload, {
+                    db: window.db,
+                    doc: window.doc,
+                    updateDoc: window.updateDoc
+                });
+            } else {
+                await window.updateDoc(window.doc(window.db, 'aiChatSessions', currentChatSession.firestoreId), updatePayload);
+            }
             console.log('AI 채팅 세션 업데이트 완료');
         } else {
             // 새 세션 생성
-            const docRef = await window.addDoc(window.collection(window.db, 'aiChatSessions'), currentChatSession);
+            const docRef = window.MaumData && typeof window.MaumData.createAIChatSession === 'function'
+                ? await window.MaumData.createAIChatSession(currentChatSession, {
+                    db: window.db,
+                    collection: window.collection,
+                    addDoc: window.addDoc
+                })
+                : await window.addDoc(window.collection(window.db, 'aiChatSessions'), currentChatSession);
             currentChatSession.firestoreId = docRef.id;
             console.log('AI 채팅 세션 생성 완료:', docRef.id);
         }

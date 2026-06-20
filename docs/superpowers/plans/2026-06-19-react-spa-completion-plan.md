@@ -190,6 +190,7 @@ Goal: move student modules behind React screens and extract side effects into se
 - [x] Legacy test module shells for SCT, HTP, worry, personality, and relationship exist.
 - [~] Move `emotion-module.js` Firestore, AI, meal, counseling, and recommendation side effects into services.
   - Started: Gemini generateContent HTTP calls now prefer `window.MaumData.callGeminiGenerateContent` via `src/services/gemini-service.js`.
+  - Started: AI chat session create/update now prefers `window.MaumData` repository helpers via `src/data/ai-chat-sessions-repository.js`.
 - [ ] Convert emotion selection/intensity/reason/recommendation/counseling behavior from DOM-owned to React-owned state.
 - [ ] Convert SCT module behavior to React-owned state and repository/service calls.
 - [ ] Convert HTP module behavior to React-owned state and repository/service calls.

@@ -24,6 +24,11 @@
   and HTTP calls. `emotion-module.js` now prefers `window.MaumData.callGeminiGenerateContent` for both emotion
   feedback and AI chat responses while preserving the original direct `fetch` fallbacks. Added focused service tests.
 
+- **React SPA Phase 5 continued: AI chat session repository boundary (2026-06-20):**
+  Added `src/data/ai-chat-sessions-repository.js` for AI chat session create/update operations. `emotion-module.js`
+  now prefers `window.MaumData.createAIChatSession` and `window.MaumData.updateAIChatSession` inside
+  `saveOrUpdateChatSession`, preserving direct Firestore fallbacks. Added focused repository tests.
+
 - **React SPA Phase 3 continued: teacher-today support repository boundary (2026-06-19):**
   Added `src/data/teacher-today-repository.js` for teacher-today support reads: pending counseling requests,
   unanswered worry posts, selected-day AI chat sessions, and selected-day scheduled counseling. `src/data/index.js`
