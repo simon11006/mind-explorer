@@ -4880,22 +4880,37 @@ async function saveHtpResult(testData, analysisResult) {
               console.log(`🔍 ${studentInfo.name} 학생의 기존 HTP 검사 Firestore에서 조회 중...`);
               
               // Firestore에서 해당 학생의 기존 HTP 검사들 조회
-              const htpTestsRef = collection(window.db, "htp_tests");
-              const q = query(htpTestsRef, 
-                  where("studentInfo.number", "==", studentInfo.number),
-                  where("studentInfo.school", "==", studentInfo.school),
-                  where("studentInfo.grade", "==", studentInfo.grade),
-                  where("studentInfo.class", "==", studentInfo.class)
-              );
-              
-              const querySnapshot = await getDocs(q);
-              const existingHtpTests = [];
-              querySnapshot.forEach((doc) => {
-                  existingHtpTests.push({
-                      id: doc.id,
-                      ...doc.data()
+              let existingHtpTests;
+              if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
+                  existingHtpTests = await window.MaumData.queryTestResults('htp', [
+                      ["studentInfo.number", "==", studentInfo.number],
+                      ["studentInfo.school", "==", studentInfo.school],
+                      ["studentInfo.grade", "==", studentInfo.grade],
+                      ["studentInfo.class", "==", studentInfo.class]
+                  ], {
+                      db: window.db,
+                      collection: window.collection,
+                      query: window.query,
+                      where: window.where,
+                      getDocs: window.getDocs
                   });
-              });
+              } else {
+                  const htpTestsRef = collection(window.db, "htp_tests");
+                  const q = query(htpTestsRef,
+                      where("studentInfo.number", "==", studentInfo.number),
+                      where("studentInfo.school", "==", studentInfo.school),
+                      where("studentInfo.grade", "==", studentInfo.grade),
+                      where("studentInfo.class", "==", studentInfo.class)
+                  );
+                  const querySnapshot = await getDocs(q);
+                  existingHtpTests = [];
+                  querySnapshot.forEach((doc) => {
+                      existingHtpTests.push({
+                          id: doc.id,
+                          ...doc.data()
+                      });
+                  });
+              }
               
               console.log(`🔍 ${studentInfo.name} 학생의 기존 HTP 검사 ${existingHtpTests.length}개 발견`);
               
@@ -5662,12 +5677,20 @@ async function saveHtpReflection() {
 // 🆕 기존 HTP 성찰일기 로드 함수
 async function loadHtpReflection(testId) {
     try {
-        const testRef = doc(window.db, "htp_tests", testId);
-        const testDoc = await getDoc(testRef);
-        
-        if (testDoc.exists() && testDoc.data().reflection) {
-            const reflection = testDoc.data().reflection;
-            
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('htp', testId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const testRef = doc(window.db, "htp_tests", testId);
+            const testDoc = await getDoc(testRef);
+            testData = testDoc.exists() ? { id: testDoc.id, ...testDoc.data() } : null;
+        }
+
+        if (testData && testData.reflection) {
+            const reflection = testData.reflection;
+
             // 성찰일기 내용 채우기 및 원본 데이터 저장
             const surprisedField = document.getElementById('htp-reflection-surprised');
             const discoveryField = document.getElementById('htp-reflection-discovery');
@@ -5717,11 +5740,19 @@ function hideHtpReflectionSection() {
 // 🆕 검사 기록 조회 시 기존 성찰일기를 읽기 전용으로 표시
 async function showExistingReflectionReadOnly(testId) {
     try {
-        const testRef = doc(window.db, "htp_tests", testId);
-        const testDoc = await getDoc(testRef);
-        
-        if (testDoc.exists() && testDoc.data().reflection) {
-            const reflection = testDoc.data().reflection;
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('htp', testId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const testRef = doc(window.db, "htp_tests", testId);
+            const testDoc = await getDoc(testRef);
+            testData = testDoc.exists() ? { id: testDoc.id, ...testDoc.data() } : null;
+        }
+
+        if (testData && testData.reflection) {
+            const reflection = testData.reflection;
             
             // 성찰일기 내용이 있는 경우만 표시
             const hasContent = reflection.surprised || reflection.discovery || reflection.strengths;
@@ -5793,12 +5824,20 @@ async function showExistingReflectionReadOnly(testId) {
 // 🆕 교사용 HTP 성찰일기 읽기 전용으로 변경 함수
 async function makeHtpReflectionReadOnlyForTeacher(testId) {
     try {
-        const testRef = doc(window.db, "htp_tests", testId);
-        const testDoc = await getDoc(testRef);
-        
-        if (testDoc.exists() && testDoc.data().reflection) {
-            const reflection = testDoc.data().reflection;
-            const studentInfo = testDoc.data().studentInfo;
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('htp', testId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const testRef = doc(window.db, "htp_tests", testId);
+            const testDoc = await getDoc(testRef);
+            testData = testDoc.exists() ? { id: testDoc.id, ...testDoc.data() } : null;
+        }
+
+        if (testData && testData.reflection) {
+            const reflection = testData.reflection;
+            const studentInfo = testData.studentInfo;
             
             // 성찰일기 내용 채우기
             const surprisedField = document.getElementById('htp-reflection-surprised');
@@ -7340,12 +7379,18 @@ async function loadHtpResultFromDB(testId) {
     }
 
     try {
-        const docRef = doc(window.db, "htp_tests", testId);
-        const docSnap = await getDoc(docRef);
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('htp', testId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const docRef = doc(window.db, "htp_tests", testId);
+            const docSnap = await getDoc(docRef);
+            testData = docSnap.exists() ? docSnap.data() : null;
+        }
 
-        if (docSnap.exists()) {
-            const testData = docSnap.data();
-
+        if (testData) {
             if (testData.drawings) {
                 HtpState.drawings = testData.drawings;
             }
@@ -7786,14 +7831,20 @@ async function triggerHTPAutoanalysis(savedTestId) {
 
     try {
         const docRef = doc(window.db, "htp_tests", savedTestId);
-        const docSnap = await getDoc(docRef);
+        let testData;
+        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
+            testData = await window.MaumData.fetchTestResult('htp', savedTestId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
+        } else {
+            const docSnap = await getDoc(docRef);
+            testData = docSnap.exists() ? docSnap.data() : null;
+        }
 
-        if (!docSnap.exists()) {
+        if (!testData) {
             console.error('HTP 자동 분석: 테스트 데이터를 찾을 수 없습니다.');
             return false;
         }
-
-        const testData = docSnap.data();
 
         if (testData.drawings) {
             HtpState.drawings = testData.drawings;
