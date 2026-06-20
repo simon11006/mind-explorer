@@ -10,6 +10,18 @@
  * - 결과 보고서 생성
  */
 
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const getDoc = (...args) => window.getDoc(...args);
+const addDoc = (...args) => window.addDoc(...args);
+const updateDoc = (...args) => window.updateDoc(...args);
+const deleteDoc = (...args) => window.deleteDoc(...args);
+const doc = (...args) => window.doc(...args);
+const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
+const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
+
 // personalityTeacherReports Firestore 접근 경계.
 // window.MaumData(src/data/personality-teacher-reports-repository.js)가 있으면 우선 쓰고,
 // 없으면 기존 직접 호출로 폴백한다. 동작은 동일하다.
