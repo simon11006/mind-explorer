@@ -3135,11 +3135,17 @@ async function autoSavePersonalityReflection() {
     
         // Firestore에 저장
         if (window.db && window.doc && window.updateDoc) {
-            const testRef = window.doc(window.db, 'personalityResults', testId);
-            await window.updateDoc(testRef, {
+            const reflectionUpdate = {
                 reflection: reflectionContent,
                 reflectionUpdatedAt: new Date().toISOString()
-            });
+            };
+            if (window.MaumData && typeof window.MaumData.updateTestResult === 'function') {
+                await window.MaumData.updateTestResult('personality', testId, reflectionUpdate, {
+                    db: window.db, doc: window.doc, updateDoc: window.updateDoc,
+                });
+            } else {
+                await window.updateDoc(window.doc(window.db, 'personalityResults', testId), reflectionUpdate);
+            }
         }
 
         // 로컬 스토리지에도 저장

@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: personality/relationship result updates routed (2026-06-20):**
+  Routed the remaining single-collection result updates through `window.MaumData.updateTestResult`:
+  `personality-module.js` reflection auto-save (`personalityResults`) and `relationship-module.js`
+  friend-recommendation save (`relationshipResults`), both with direct fallbacks preserved. All
+  test-result create + update/reanalysis/reflection paths now prefer the repository. Remaining in these
+  modules: `personalityTeacherReports` saves and cross-collection cascade deletes (separate concern).
+  Total 321 tests.
+
 - **React SPA Phase 3 continued: worry write boundary completed (2026-06-20):**
   `worry-module.js` now routes ALL its `worryPosts` Firestore writes through `window.MaumData`
   worry-posts-repository helpers. Beyond the previously-routed create and edit-update, the reaction

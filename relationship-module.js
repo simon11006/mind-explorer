@@ -1407,14 +1407,21 @@ async function saveFriendRecommendationsToFirebase(resultId, friendRecommendatio
         }
         
         // Firestore 문서 업데이트
-        const docRef = window.doc(window.db, 'relationshipResults', resultId);
         const updateData = {
             friendRecommendations: friendRecommendations,
             friendRecommendationsGeneratedAt: new Date() // 친구추천 생성 시간 기록
         };
-        
-        await window.updateDoc(docRef, updateData);
-        
+
+        if (window.MaumData && typeof window.MaumData.updateTestResult === 'function') {
+            await window.MaumData.updateTestResult('relationship', resultId, updateData, {
+                db: window.db,
+                doc: window.doc,
+                updateDoc: window.updateDoc
+            });
+        } else {
+            await window.updateDoc(window.doc(window.db, 'relationshipResults', resultId), updateData);
+        }
+
         console.log('✅ 친구추천 파이어베이스 저장 완료');
         
     } catch (error) {
