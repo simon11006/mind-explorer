@@ -1,6 +1,28 @@
 // worry-module.js - 고민망원경 모듈 (게시판 기능)
 // 권한 강화 버전 - 학생/교사는 본인 반만, 학생은 익명 표시, 관리자만 필터
 
+// worryPosts Firestore 쓰기 경계. window.MaumData(src/data/worry-posts-repository.js)가
+// 있으면 그쪽을 우선 쓰고, 없으면 기존 직접 호출(폴백 ref)을 사용한다. 동작은 동일하다.
+async function updateWorryPostPreferRepo(postId, payload, fallbackRef) {
+    if (window.MaumData && typeof window.MaumData.updateWorryPost === 'function') {
+        return window.MaumData.updateWorryPost(postId, payload, {
+            db: window.db, doc: window.doc || doc, updateDoc: window.updateDoc || updateDoc,
+        });
+    }
+    await updateDoc(fallbackRef, payload);
+    return { id: postId, ...payload };
+}
+
+async function deleteWorryPostPreferRepo(postId, fallbackRef) {
+    if (window.MaumData && typeof window.MaumData.deleteWorryPost === 'function') {
+        return window.MaumData.deleteWorryPost(postId, {
+            db: window.db, doc: window.doc || doc, deleteDoc: window.deleteDoc || deleteDoc,
+        });
+    }
+    await deleteDoc(fallbackRef);
+    return { id: postId };
+}
+
 // ================================
 // 전역 변수 선언
 // ================================
@@ -1728,10 +1750,10 @@ async function addReaction(postId, reactionId) {
         }
 
         // 업데이트
-        await updateDoc(postRef, {
+        await updateWorryPostPreferRepo(postId, {
             reactions: updatedReactions,
             userReactions: updatedUserReactions
-        });
+        }, postRef);
 
         // 화면 새로고침
         viewPost(postId);
@@ -1746,7 +1768,7 @@ async function addReaction(postId, reactionId) {
 async function deletePost(postId) {
     if (confirm('정말로 이 게시글을 삭제하시겠습니까?')) {
         try {
-            await deleteDoc(doc(window.db, "worryPosts", postId));
+            await deleteWorryPostPreferRepo(postId, doc(window.db, "worryPosts", postId));
             alert('게시글이 삭제되었습니다.');
 
             // 현재 사용자가 교사이고 교사 대시보드에서 온 경우
@@ -2027,9 +2049,9 @@ async function addComment(postId) {
             commentId: Date.now().toString()
         };
 
-        await updateDoc(postRef, {
+        await updateWorryPostPreferRepo(postId, {
             comments: arrayUnion(newComment)
-        });
+        }, postRef);
 
         document.getElementById('commentInput').value = '';
         await loadComments(postId);
@@ -2236,7 +2258,7 @@ async function toggleCommentLike(postId, commentId) {
             return comment;
         });
 
-        await updateDoc(postRef, { comments: updatedComments });
+        await updateWorryPostPreferRepo(postId, { comments: updatedComments }, postRef);
         await loadComments(postId);
 
         const likedComment = updatedComments.find(c => c.commentId === commentId);
@@ -2315,7 +2337,7 @@ window.saveWorryCommentEdit = async function(postId, commentId) {
             return comment;
         });
 
-        await updateDoc(postRef, { comments: updatedComments });
+        await updateWorryPostPreferRepo(postId, { comments: updatedComments }, postRef);
         alert('댓글이 수정되었습니다.');
         await loadComments(postId);
     } catch (error) {
@@ -2352,7 +2374,7 @@ async function deleteWorryComment(postId, commentId) {
             return;
         }
         
-        await updateDoc(postRef, { comments: updatedComments });
+        await updateWorryPostPreferRepo(postId, { comments: updatedComments }, postRef);
         await loadComments(postId);
         alert('댓글이 삭제되었습니다.');
     } catch (error) {
@@ -2375,10 +2397,10 @@ async function markAsSolved(postId) {
             return;
         }
 
-        await updateDoc(postRef, { 
+        await updateWorryPostPreferRepo(postId, {
             solved: true,
-            solvedDate: getCurrentDate() 
-        });
+            solvedDate: getCurrentDate()
+        }, postRef);
 
         // 고민 해결 완료 메시지와 함께 사용자에게 선택권 제공
         const userChoice = confirm('고민이 해결되었습니다! 축하해요! 👏\n\n확인을 누르면 게시판 목록으로 돌아갑니다.\n취소를 누르면 해결된 게시글을 다시 확인할 수 있습니다.');

@@ -1,5 +1,12 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 3 continued: worry write boundary completed (2026-06-20):**
+  `worry-module.js` now routes ALL its `worryPosts` Firestore writes through `window.MaumData`
+  worry-posts-repository helpers. Beyond the previously-routed create and edit-update, the reaction
+  update, comment additions (arrayUnion), comment edits/deletes, solved-mark, and post delete now prefer
+  `updateWorryPost`/`deleteWorryPost` via local `*PreferRepo` helpers, each with the original direct call
+  preserved as fallback. Read queries and getDoc verification stay in place. Behavior unchanged (total 321 tests).
+
 - **React SPA Phase 3 continued: counseling write boundary completed (2026-06-20):**
   Added `updateCounselingRecord`/`deleteCounselingRecord` and `deleteCounselingRequest` to the counseling
   repositories (exposed via `window.MaumData`). `teacher/t-counseling.js` now routes ALL its Firestore
