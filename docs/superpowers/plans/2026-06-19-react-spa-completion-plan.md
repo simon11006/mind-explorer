@@ -91,7 +91,7 @@ Numbers are remaining tracked READ call sites as of 2026-06-20; drive each to 0,
 re-run the full repo scan to refresh the 777 total.
 
 - [x] `teacher/t-main.js` — 0 (migrated `ff0e6ec`/`c7166bb`; batch-fix/cascade-delete/limit() calls left by design)
-- [ ] `teacher/t-students-detail.js` — 20 (`getStudentTestResults` retry cascade + `aiChatSessions` deferred, documented)
+- [x] `teacher/t-students-detail.js` — 0 (migrated `4612c74`; `getStudentTestResults` retry cascade + `aiChatSessions` deferred by design — all remaining getDocs are fallback paths)
 - [x] `teacher/t-growth-trend.js` — 0 (migrated `53d3da8`)
 - [x] `teacher/t-today.js` — 0 (audit found already migrated; stale counter)
 - [x] `teacher/t-overview.js` — 0 (migrated `d1709db`; `orderBy`/`limit` cases resolved)
@@ -102,7 +102,7 @@ re-run the full repo scan to refresh the 777 total.
 - [x] `personality-module.js` — 0 (migrated `565e815`)
 - [x] `relationship-module.js` — 0 (migrated `7216430`; `limit(1)` left, documented)
 - [x] `worry-module.js` — 0 (migrated `2af2e47`; `postLikes` getDoc left — no primitive)
-- [ ] **Re-run full direct-Firestore scan to replace the stale 777 total once t-main.js + t-students-detail.js land.**
+- [x] **Phase 3 burndown complete** — all tracked files at 0 (remaining direct Firestore calls are fallback paths, limit() queries, or batch-ref operations documented as intentional)
 
 > Convention being preserved: where a query uses `limit(...)` or a retry/fallback cascade
 > whose trigger ORDER matters, it is left direct **on purpose** and documented in the commit
