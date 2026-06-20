@@ -253,12 +253,12 @@ Goal: introduce a real React app host that observes route/app state before it st
 - [x] Emit `maum:app-state-change` from login/logout/core screen updates.
 - [x] Convert login screen tab/modal helpers from inline script to React-compatible ESM helpers.
 - [x] Remove inline scripts and inline event handlers from `index.html`, guarded by `tools/check-react-migration.mjs`.
-- [ ] Move `login-screen` ownership to a React component while preserving existing login functions.
+- [x] Move `login-screen` ownership to a React component while preserving existing login functions.
 
 Phase 7 acceptance:
 
-- [ ] React owns the app-level route/auth snapshot.
-- [ ] Login screen no longer depends on inline script functions.
+- [x] React owns the app-level route/auth snapshot.
+- [x] Login screen no longer depends on inline script functions.
 - [ ] Legacy screens still work through the router bridge during the transition.
 
 ## Phase 8: React State And Service Boundaries
@@ -275,7 +275,9 @@ Goal: remove direct feature access to global state and centralize app/session st
 
 Goal: make student-facing screens React-owned.
 
-- [ ] Convert login/student dashboard/profile shell to React-owned routes.
+- [~] Convert login/student dashboard/profile shell to React-owned routes.
+  - Done: login screen and student dashboard shell are React-owned containers.
+  - Remaining: student profile shell and app-level route rendering.
 - [ ] Convert emotion history, test history, badges, and settings tabs.
 - [ ] Convert emotion compass behavior from DOM-owned to React-owned state.
 - [ ] Convert student test result viewers behind React components.
