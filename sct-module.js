@@ -3,6 +3,34 @@
  * 문장 완성 검사(Sentence Completion Test) 구현
  */
 
+const AppState = new Proxy({}, {
+    get(_target, prop) {
+        return window.AppState?.[prop];
+    },
+    set(_target, prop, value) {
+        if (!window.AppState) {
+            window.AppState = {};
+        }
+        window.AppState[prop] = value;
+        return true;
+    }
+});
+
+const collection = (...args) => window.collection(...args);
+const query = (...args) => window.query(...args);
+const where = (...args) => window.where(...args);
+const getDocs = (...args) => window.getDocs(...args);
+const getDoc = (...args) => window.getDoc(...args);
+const addDoc = (...args) => window.addDoc(...args);
+const updateDoc = (...args) => window.updateDoc(...args);
+const doc = (...args) => window.doc(...args);
+const orderBy = (...args) => window.orderBy(...args);
+const limit = (...args) => window.limit(...args);
+const t = (...args) => typeof window.t === 'function' ? window.t(...args) : args[1] || args[0];
+const showAlert = (...args) => typeof window.showAlert === 'function' ? window.showAlert(...args) : window.alert(args[0]);
+const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
+const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
+
 // 전역에서 AppState를 안전하게 참조하는 헬퍼 함수 추가
 function getSafeAppState() {
     if (!window.AppState) {

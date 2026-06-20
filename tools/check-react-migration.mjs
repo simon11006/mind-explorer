@@ -7,7 +7,6 @@ const allowedClassicAppScripts = new Set([
   'app.js',
   'student-dashboard.js',
   'emotion-module.js',
-  'sct-module.js',
   'htp-module.js',
   'personality-module.js?v=20241228154000',
   'relationship-module.js',
