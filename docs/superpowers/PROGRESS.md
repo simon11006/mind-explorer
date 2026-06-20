@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **버그 수정: teachers 컬렉션 id 충돌로 인한 잘못된 문서 참조 (2026-06-20):**
+  이번 세션에서 `t-main.js`의 여러 함수를 `queryTeachersPreferRepo`(→`queryTeachers`)로 옮기는 중,
+  `teachers` 컬렉션 문서가 자신만의 로그인용 `id` 필드(생성 시 `addDoc`로 별도 저장, Firestore 실제
+  문서ID와는 다른 값)를 갖고 있다는 사실을 발견. 리포지토리 레이어의
+  `{ id: docSnap.id, ...docSnap.data() }` 합치기 패턴은 객체 스프레드가 좌→우로 평가되므로
+  `data().id`(로그인id)가 `docSnap.id`(실제 문서ID)를 덮어써버림. 이 합쳐진 객체의 `.id`로
+  write/delete ref를 만들면 **잘못된 교사 문서**를 가리키게 됨 — "동작 불변" 절대 규칙 위반 위험.
+  `students`/`emotions`/`sct_tests`/`htp_tests`/`worryPosts`는 생성 payload에 `id` 필드가 없어
+  동일 문제 없음을 서브에이전트 조사로 확인.
+  **조치:** `saveBasicInfo` 등 교사 설정 5곳, `fixDataTypeConsistency`/`fixGradeToStringConsistency`/
+  `fixAllDataToStringConsistency`의 교사 배치, 관리자 비밀번호/이름 변경 2곳, `deleteSchoolData`의
+  교사 삭제 루프 — 총 11곳을 직접 Firestore query+`snapshot.docs[0].ref`/`docSnap.ref` 패턴으로 되돌림
+  (`queryTeachersPreferRepo`의 `.id`를 ref 생성에 쓰지 않도록). 읽기 전용 사이트(`getLatestTeacherInfo`,
+  `checkDataTypeStatus`, `t-growth-trend.js`의 학교목록)는 `.id`를 ref로 안 쓰므로 안전, 그대로 유지.
+  검증: `node tools/check-syntax.mjs` OK(107개 파일), `npx vitest run` 349/349 통과. 커밋: `79afadf`.
+  (참고: `d9bc480`/`e21fd3d`/`38e2d15` 세 커밋에 버그가 섞여 들어갔었음 — amend 대신 새 커밋으로 수정.)
+
 - **React SPA Phase 3 continued: t-overview.js remaining READ migration (2026-06-20):**
   Re-audited the plan's "8 remaining" `t-overview.js` reads (same staleness-check discipline as the
   earlier `t-today.js` audit) and found most already routed through generic `*PreferRepo` helpers from an
