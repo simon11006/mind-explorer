@@ -51,13 +51,14 @@ async function updateStudentByIdPreferRepo(docId, payload) {
     return null;
 }
 
-// cascade 삭제용 deps (query + deleteDoc 필요)
+// cascade 삭제/조회 공용 deps (query + deleteDoc 필요; orderBy는 정렬 조회에서만 사용)
 function cascadeDeleteDeps() {
     return {
         db: window.db,
         collection: window.collection,
         query: window.query,
         where: window.where,
+        orderBy: window.orderBy,
         getDocs: window.getDocs,
         deleteDoc: window.deleteDoc,
     };
@@ -91,6 +92,73 @@ async function deleteTestResultsByConditionsPreferRepo(type, conditions) {
     const snap = await getDocs(q);
     await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
     return { deletedCount: snap.docs.length };
+}
+
+// 읽기 전용 쿼리 helpers. window.MaumData가 있으면 우선 쓰고, 없으면 직접 쿼리로 폴백.
+async function queryStudentsPreferRepo(conditions = []) {
+    if (window.MaumData?.queryStudents) {
+        return window.MaumData.queryStudents(conditions, cascadeDeleteDeps());
+    }
+    const ref = collection(window.db, 'students');
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    const out = [];
+    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
+    return out;
+}
+
+async function fetchStudentByIdPreferRepo(docId) {
+    if (window.MaumData?.fetchStudentById) {
+        return window.MaumData.fetchStudentById(docId, { db: window.db, doc: window.doc, getDoc: window.getDoc });
+    }
+    const snap = await getDoc(doc(window.db, 'students', docId));
+    return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+}
+
+async function queryTeachersPreferRepo(conditions = []) {
+    if (window.MaumData?.queryTeachers) {
+        return window.MaumData.queryTeachers(conditions, cascadeDeleteDeps());
+    }
+    const ref = collection(window.db, 'teachers');
+    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
+    const snap = await getDocs(q);
+    const out = [];
+    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
+    return out;
+}
+
+async function queryEmotionsPreferRepo(conditions = [], orderByField) {
+    if (window.MaumData?.queryEmotions) {
+        return window.MaumData.queryEmotions(conditions, cascadeDeleteDeps(), orderByField);
+    }
+    const ref = collection(window.db, 'emotions');
+    const constraints = conditions.map(([f, op, v]) => where(f, op, v));
+    if (orderByField) constraints.push(orderBy(orderByField[0], orderByField[1] || 'asc'));
+    const q = query(ref, ...constraints);
+    const snap = await getDocs(q);
+    const out = [];
+    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
+    return out;
+}
+
+async function queryTestResultsPreferRepo(type, conditions = [], orderByField) {
+    if (window.MaumData?.queryTestResults) {
+        return window.MaumData.queryTestResults(type, conditions, cascadeDeleteDeps(), orderByField);
+    }
+    const collectionMap = {
+        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
+        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
+    };
+    const collectionName = collectionMap[type];
+    if (!collectionName) throw new Error(`Unknown type: ${type}`);
+    const ref = collection(window.db, collectionName);
+    const constraints = conditions.map(([f, op, v]) => where(f, op, v));
+    if (orderByField) constraints.push(orderBy(orderByField[0], orderByField[1] || 'asc'));
+    const q = query(ref, ...constraints);
+    const snap = await getDocs(q);
+    const out = [];
+    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
+    return out;
 }
 
 // 단일 문서 삭제 helpers (admin 고아데이터 삭제 등)
@@ -1319,23 +1387,18 @@ async function renderSchoolCards(schools) {
 async function getSchoolStats(school) {
     try {
         // 교사 수 계산
-        const teachersRef = collection(window.db, "teachers");
-        const teachersQuery = query(teachersRef, where("school", "==", school));
-        const teachersSnapshot = await getDocs(teachersQuery);
-        const teachers = teachersSnapshot.size;
+        const teacherDocs = await queryTeachersPreferRepo([['school', '==', school]]);
+        const teachers = teacherDocs.length;
 
         // 학생 수 계산
-        const studentsRef = collection(window.db, "students");
-        const studentsQuery = query(studentsRef, where("school", "==", school));
-        const studentsSnapshot = await getDocs(studentsQuery);
-        const students = studentsSnapshot.size;
+        const studentDocs = await queryStudentsPreferRepo([['school', '==', school]]);
+        const students = studentDocs.length;
 
         // 학년 및 학급 정보 수집
         const gradesSet = new Set();
         const classesSet = new Set();
-        
-        studentsSnapshot.forEach(doc => {
-            const data = doc.data();
+
+        studentDocs.forEach(data => {
             if (data.grade) gradesSet.add(data.grade);
             if (data.grade && data.class) {
                 classesSet.add(`${data.grade}-${data.class}`);
@@ -2206,31 +2269,21 @@ async function loadWorryBoardStats(teacherInfo) {
             return;
         }
 
-        const postsRef = window.collection(window.db, "worryPosts");
-        let q = postsRef;
+        const worryConditions = [];
 
         // 필터 조건 적용 - 문자열로 변환하여 검색
         if (teacherInfo.school) {
-            q = window.query(q, window.where("school", "==", teacherInfo.school));
+            worryConditions.push(['school', '==', teacherInfo.school]);
         }
         if (teacherInfo.grade) {
-            q = window.query(q, window.where("grade", "==", String(teacherInfo.grade)));
+            worryConditions.push(['grade', '==', String(teacherInfo.grade)]);
         }
         if (teacherInfo.class) {
-            q = window.query(q, window.where("class", "==", String(teacherInfo.class)));
+            worryConditions.push(['class', '==', String(teacherInfo.class)]);
         }
 
         console.log('🔍 Firestore 쿼리 실행 중...');
-        const snapshot = await window.getDocs(q);
-        const posts = [];
-
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            posts.push({
-                id: doc.id,
-                ...data
-            });
-        });
+        const posts = await queryTestResultsPreferRepo('worry', worryConditions);
 
         console.log(`📊 로드된 게시글 수: ${posts.length}`);
 
@@ -2571,14 +2624,11 @@ async function getLatestTeacherInfo(teacherId) {
     try {
         console.log('🔍 최신 교사 정보 조회 시작:', teacherId);
         
-        const teachersRef = collection(window.db, "teachers");
-        const q = query(teachersRef, where("id", "==", teacherId));
-        const snapshot = await getDocs(q);
+        const teacherDocs = await queryTeachersPreferRepo([['id', '==', teacherId]]);
 
-        if (!snapshot.empty) {
-            const teacherDoc = snapshot.docs[0];
-            const latestData = teacherDoc.data();
-            
+        if (teacherDocs.length > 0) {
+            const latestData = teacherDocs[0];
+
             console.log('🔍 최신 교사 정보 조회 성공:', latestData);
             
             // 안전한 데이터 검증 및 기본값 설정
@@ -2621,8 +2671,7 @@ async function getStudentsByClass(school, grade, classNum) {
     try {
         console.log('🔍 학생 목록 조회 시작:', { school, grade, classNum });
         
-        const studentsRef = collection(window.db, "students");
-        let q;
+        let conditions;
 
         if (school && grade && classNum) {
             console.log('🔍 조건: 학교+학년+반 정확 일치');
@@ -2631,70 +2680,47 @@ async function getStudentsByClass(school, grade, classNum) {
                 grade: grade, gradeType: typeof grade,
                 classNum: classNum, classType: typeof classNum
             });
-            
-            // 타입 변환 준비
-            const gradeStr = String(grade);
+
             const gradeNum = parseInt(grade);
-            const classStr = String(classNum);
             const classNum_int = parseInt(classNum);
-            
+
             // 🔧 수정: 숫자 타입으로 먼저 시도 (현재 데이터베이스 상태에 맞춤)
-            q = query(studentsRef, 
-                where("school", "==", school),
-                where("grade", "==", gradeNum),
-                where("class", "==", classNum_int)
-            );
-            
+            conditions = [
+                ['school', '==', school],
+                ['grade', '==', gradeNum],
+                ['class', '==', classNum_int],
+            ];
+
             console.log('🔍 숫자 타입으로 검색 시도:', {grade: gradeNum, class: classNum_int});
         } else if (school && grade) {
             console.log('🔍 조건: 학교+학년 일치');
             const gradeNum = parseInt(grade);
-            q = query(studentsRef, 
-                where("school", "==", school),
-                where("grade", "==", gradeNum)
-            );
+            conditions = [
+                ['school', '==', school],
+                ['grade', '==', gradeNum],
+            ];
         } else if (school) {
             console.log('🔍 조건: 학교 일치');
-            q = query(studentsRef, 
-                where("school", "==", school)
-            );
+            conditions = [['school', '==', school]];
         } else {
             console.log('🔍 조건: 전체 학생');
-            q = studentsRef;
+            conditions = [];
         }
 
-        let snapshot = await getDocs(q);
-        let students = [];
+        let students = await queryStudentsPreferRepo(conditions);
 
-        snapshot.forEach(doc => {
-            students.push({
-                id: doc.id,
-                ...doc.data()
-            });
-        });
-        
         // 숫자로 못 찾았으면 문자열로 다시 시도 (혹시 일부 데이터가 문자열인 경우 대비)
         if (students.length === 0 && school && grade && classNum) {
             console.log('🔍 숫자 검색 실패, 문자열 타입으로 재시도');
             const gradeStr = String(grade);
             const classStr = String(classNum);
-            
-            q = query(studentsRef, 
-                where("school", "==", school),
-                where("grade", "==", gradeStr),
-                where("class", "==", classStr)
-            );
-            
+
             console.log('🔍 문자열 타입으로 검색 시도:', {grade: gradeStr, class: classStr});
-            snapshot = await getDocs(q);
-            students = [];
-            
-            snapshot.forEach(doc => {
-                students.push({
-                    id: doc.id,
-                    ...doc.data()
-                });
-            });
+            students = await queryStudentsPreferRepo([
+                ['school', '==', school],
+                ['grade', '==', gradeStr],
+                ['class', '==', classStr],
+            ]);
         }
 
         console.log(`🔍 학생 목록 조회 결과: ${students.length}명`);
@@ -2703,22 +2729,17 @@ async function getStudentsByClass(school, grade, classNum) {
         } else {
             // 학생이 없을 때 전체 학생 데이터 확인
             console.log('🔍 학생이 없음. 전체 학생 데이터 확인 중...');
-            const allStudentsRef = collection(window.db, "students");
-            const allSnapshot = await getDocs(allStudentsRef);
-            console.log(`🔍 데이터베이스 전체 학생 수: ${allSnapshot.size}명`);
-            
-            const allStudents = [];
-            allSnapshot.forEach(doc => {
-                const data = doc.data();
-                allStudents.push({
-                    name: data.name,
-                    school: data.school,
-                    grade: data.grade,
-                    class: data.class,
-                    number: data.number
-                });
-            });
-            
+            const allStudentDocs = await queryStudentsPreferRepo([]);
+            console.log(`🔍 데이터베이스 전체 학생 수: ${allStudentDocs.length}명`);
+
+            const allStudents = allStudentDocs.map(data => ({
+                name: data.name,
+                school: data.school,
+                grade: data.grade,
+                class: data.class,
+                number: data.number
+            }));
+
             console.log('🔍 전체 학생 목록:', allStudents);
             
             // 각 학생의 데이터 타입도 상세히 확인
@@ -2763,15 +2784,13 @@ async function getSchoolList() {
     try {
         console.log('🔍 전체 학교 목록 조회 시작');
         
-        const studentsRef = collection(window.db, "students");
-        const snapshot = await getDocs(studentsRef);
+        const studentDocs = await queryStudentsPreferRepo([]);
 
-        console.log('🔍 전체 학생 수:', snapshot.size);
-        
+        console.log('🔍 전체 학생 수:', studentDocs.length);
+
         const schools = new Set();
-        snapshot.forEach(doc => {
-            const data = doc.data();
-            console.log('🔍 학생의 학교 데이터:', { 
+        studentDocs.forEach(data => {
+            console.log('🔍 학생의 학교 데이터:', {
                 school: data.school,
                 name: data.name,
                 grade: data.grade

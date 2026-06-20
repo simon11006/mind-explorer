@@ -4,6 +4,7 @@ import {
   createStudent,
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
+  fetchStudentById,
   queryStudents,
   studentClassIdentityConditions,
   studentNameNumberConditions,
@@ -20,6 +21,11 @@ function fakeDeps(docData = null) {
     getDocs: vi.fn(async () => ({
       empty: !docData,
       docs: docData ? [{ id: 'student-doc', data: () => docData }] : [],
+    })),
+    getDoc: vi.fn(async () => ({
+      id: 'student-doc',
+      exists: () => !!docData,
+      data: () => docData,
     })),
     updateDoc: vi.fn(async () => undefined),
   };
@@ -83,6 +89,18 @@ describe('students repository', () => {
       class: 2,
       number: 5,
     }, fakeDeps(null))).resolves.toBeNull();
+  });
+
+  it('fetches a student by doc id', async () => {
+    const deps = fakeDeps({ name: 'Min' });
+
+    await expect(fetchStudentById('student-doc', deps))
+      .resolves.toEqual({ id: 'student-doc', name: 'Min' });
+    expect(deps.doc).toHaveBeenCalledWith(deps.db, STUDENTS_COLLECTION, 'student-doc');
+  });
+
+  it('returns null from fetchStudentById when the doc does not exist', async () => {
+    await expect(fetchStudentById('missing', fakeDeps(null))).resolves.toBeNull();
   });
 
   it('updates a student by doc id', async () => {

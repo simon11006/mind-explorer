@@ -186,6 +186,7 @@ import {
 import {
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
+  fetchStudentById,
   queryStudents,
   updateStudentById,
   createStudent,
@@ -319,6 +320,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
   deleteTeacherById,
   fetchStudentByClassIdentity,
   fetchStudentByNameNumber,
+  fetchStudentById,
   queryStudents,
   updateStudentById,
   createStudent,
