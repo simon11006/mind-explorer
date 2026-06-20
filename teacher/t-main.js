@@ -2869,9 +2869,11 @@ async function updateBasicInfo() {
         }
         
         // Firestore에서 교사 정보 업데이트
-        const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
+        const teachersRef = collection(window.db, "teachers");
+        const q = query(teachersRef, where("id", "==", currentUser.id));
+        const snapshot = await getDocs(q);
 
-        if (teacherDocs.length === 0) {
+        if (snapshot.empty) {
             showNotification('교사 정보를 찾을 수 없습니다.', 'error');
             return;
         }
@@ -2884,7 +2886,7 @@ async function updateBasicInfo() {
             updatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, doc(window.db, 'teachers', teacherDocs[0].id));
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
 
         showNotification('기본 정보가 성공적으로 업데이트되었습니다!', 'success');
 
@@ -2916,14 +2918,16 @@ async function saveClassSettings() {
         }
 
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
-        const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
+        const teachersRef = collection(window.db, 'teachers');
+        const q = query(teachersRef, where('id', '==', currentUser.id));
+        const snapshot = await getDocs(q);
 
-        if (teacherDocs.length === 0) {
+        if (snapshot.empty) {
             showNotification('교사 정보를 찾을 수 없습니다.', 'error');
             return;
         }
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, { minReasonLength }, doc(window.db, 'teachers', teacherDocs[0].id));
+        await updateTeacherByUserIdPreferRepo(currentUser.id, { minReasonLength }, snapshot.docs[0].ref);
 
         currentUser.minReasonLength = minReasonLength;
         TeacherDashboard.teacherInfo = currentUser;
@@ -2964,18 +2968,20 @@ async function changePassword() {
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
         // 현재 비밀번호 검증
-        const teacherDocs = await queryTeachersPreferRepo([
-            ['id', '==', currentUser.id],
-            ['password', '==', currentPassword],
-        ]);
+        const teachersRef = collection(window.db, "teachers");
+        const q = query(teachersRef,
+            where("id", "==", currentUser.id),
+            where("password", "==", currentPassword)
+        );
+        const snapshot = await getDocs(q);
 
-        if (teacherDocs.length === 0) {
+        if (snapshot.empty) {
             showNotification('현재 비밀번호가 올바르지 않습니다.', 'error');
             return;
         }
 
         // 비밀번호 업데이트
-        await updateTeacherByUserIdPreferRepo(currentUser.id, { password: newPassword, passwordUpdatedAt: new Date() }, doc(window.db, 'teachers', teacherDocs[0].id));
+        await updateTeacherByUserIdPreferRepo(currentUser.id, { password: newPassword, passwordUpdatedAt: new Date() }, snapshot.docs[0].ref);
 
         // 입력 필드 초기화
         document.getElementById('current-password').value = '';
@@ -3012,9 +3018,11 @@ async function updateSecuritySettings() {
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
         // Firestore에서 보안 설정 업데이트
-        const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
+        const teachersRef = collection(window.db, "teachers");
+        const q = query(teachersRef, where("id", "==", currentUser.id));
+        const snapshot = await getDocs(q);
 
-        if (teacherDocs.length === 0) {
+        if (snapshot.empty) {
             showNotification('교사 정보를 찾을 수 없습니다.', 'error');
             return;
         }
@@ -3025,7 +3033,7 @@ async function updateSecuritySettings() {
             securityUpdatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, doc(window.db, 'teachers', teacherDocs[0].id));
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
 
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
@@ -3057,9 +3065,11 @@ async function updateApiKey() {
         const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
 
         // Firestore에서 API 키 업데이트
-        const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
+        const teachersRef = collection(window.db, "teachers");
+        const q = query(teachersRef, where("id", "==", currentUser.id));
+        const snapshot = await getDocs(q);
 
-        if (teacherDocs.length === 0) {
+        if (snapshot.empty) {
             showNotification('교사 정보를 찾을 수 없습니다.', 'error');
             return;
         }
@@ -3069,7 +3079,7 @@ async function updateApiKey() {
             apiKeyUpdatedAt: new Date()
         };
 
-        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, doc(window.db, 'teachers', teacherDocs[0].id));
+        await updateTeacherByUserIdPreferRepo(currentUser.id, updateData, snapshot.docs[0].ref);
 
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
@@ -4394,22 +4404,25 @@ async function updateAdminAccount() {
                 // 일반 교사 계정인 경우 (Firebase에서 처리)
                 console.log('비밀번호 변경 시도 - ID:', currentUser.id);
 
-                const teacherDocs = await queryTeachersPreferRepo([
-                    ['id', '==', currentUser.id],
-                    ['password', '==', currentPassword],
-                ]);
+                const teachersRef = collection(window.db, "teachers");
+                const q = query(teachersRef,
+                    where("id", "==", currentUser.id),
+                    where("password", "==", currentPassword)
+                );
+                const snapshot = await getDocs(q);
 
-                console.log('비밀번호 검증 결과:', teacherDocs.length > 0);
+                console.log('비밀번호 검증 결과:', !snapshot.empty);
 
-                if (teacherDocs.length === 0) {
+                if (snapshot.empty) {
                     showNotification('현재 비밀번호가 올바르지 않습니다.', 'error');
                     return;
                 }
 
                 // 비밀번호 업데이트
-                console.log('업데이트할 문서 ID:', teacherDocs[0].id);
+                const teacherDoc = snapshot.docs[0];
+                console.log('업데이트할 문서 ID:', teacherDoc.id);
 
-                await updateTeacherByUserIdPreferRepo(currentUser.id, { name, password: newPassword }, doc(window.db, 'teachers', teacherDocs[0].id));
+                await updateTeacherByUserIdPreferRepo(currentUser.id, { name, password: newPassword }, teacherDoc.ref);
 
                 console.log('비밀번호 업데이트 완료');
 
@@ -4453,10 +4466,12 @@ async function updateAdminAccount() {
                 }
             } else {
                 // 일반 교사 이름 업데이트
-                const teacherDocs = await queryTeachersPreferRepo([['id', '==', currentUser.id]]);
+                const teachersRef = collection(window.db, "teachers");
+                const q = query(teachersRef, where("id", "==", currentUser.id));
+                const snapshot = await getDocs(q);
 
-                if (teacherDocs.length > 0) {
-                    await updateTeacherByUserIdPreferRepo(currentUser.id, { name }, doc(window.db, 'teachers', teacherDocs[0].id));
+                if (!snapshot.empty) {
+                    await updateTeacherByUserIdPreferRepo(currentUser.id, { name }, snapshot.docs[0].ref);
 
                     showNotification('이름이 업데이트되었습니다.', 'success');
                 } else {
@@ -4607,11 +4622,13 @@ async function fixDataTypeConsistency() {
         let studentFixed = 0;
         
         // 1. 교사 데이터 수정
-        const teacherDocsForFix = await queryTeachersPreferRepo([]);
+        const teachersRef = collection(window.db, "teachers");
+        const teachersSnapshot = await getDocs(teachersRef);
 
         const teacherBatch = writeBatch(window.db);
 
-        teacherDocsForFix.forEach(data => {
+        teachersSnapshot.forEach(docSnap => {
+            const data = docSnap.data();
             let needsUpdate = false;
             const updateData = {};
 
@@ -4632,7 +4649,7 @@ async function fixDataTypeConsistency() {
             }
 
             if (needsUpdate) {
-                teacherBatch.update(doc(window.db, 'teachers', data.id), updateData);
+                teacherBatch.update(docSnap.ref, updateData);
                 teacherFixed++;
             }
         });
@@ -4737,11 +4754,13 @@ async function fixGradeToStringConsistency() {
         console.log('🔧 학년 문자열 통일 작업 시작');
         
         // 1. 교사 데이터 수정
-        const teacherDocsForFix = await queryTeachersPreferRepo([]);
+        const teachersRef = collection(window.db, "teachers");
+        const teachersSnapshot = await getDocs(teachersRef);
 
         const teacherBatch = writeBatch(window.db);
 
-        teacherDocsForFix.forEach(data => {
+        teachersSnapshot.forEach(docSnap => {
+            const data = docSnap.data();
             let needsUpdate = false;
             const updateData = {};
 
@@ -4752,7 +4771,7 @@ async function fixGradeToStringConsistency() {
             }
 
             if (needsUpdate) {
-                teacherBatch.update(doc(window.db, 'teachers', data.id), updateData);
+                teacherBatch.update(docSnap.ref, updateData);
                 teacherFixed++;
             }
         });
@@ -4864,12 +4883,14 @@ async function fixAllDataToStringConsistency() {
         
         // === 1. 교사 데이터 수정 ===
         console.log('📝 교사 데이터 처리 시작...');
-        const teacherDocsForFix = await queryTeachersPreferRepo([]);
+        const teachersRef = collection(window.db, "teachers");
+        const teachersSnapshot = await getDocs(teachersRef);
 
-        if (teacherDocsForFix.length > 0) {
+        if (teachersSnapshot.size > 0) {
             const teacherBatch = writeBatch(window.db);
 
-            teacherDocsForFix.forEach(data => {
+            teachersSnapshot.forEach(docSnap => {
+                const data = docSnap.data();
                 let needsUpdate = false;
                 const updateData = {};
 
@@ -4890,7 +4911,7 @@ async function fixAllDataToStringConsistency() {
                 }
 
                 if (needsUpdate) {
-                    teacherBatch.update(doc(window.db, 'teachers', data.id), updateData);
+                    teacherBatch.update(docSnap.ref, updateData);
                     fixedCounts.teachers++;
                     console.log(`🔧 교사 변환: ${data.name} - 학교:"${updateData.school || data.school}" 학년:"${updateData.grade || data.grade}" 반:"${updateData.class || data.class}"`);
                 }
@@ -5160,16 +5181,11 @@ async function deleteSchoolData(schoolName) {
         console.log('🗑️ 학교 삭제 요청:', schoolName);
         
         // 첫 번째 확인 - 학교 정보 미리 조회
-        const studentsRef = collection(window.db, "students");
-        const studentsQuery = query(studentsRef, where("school", "==", schoolName));
-        const studentsSnapshot = await getDocs(studentsQuery);
-        
-        const teachersRef = collection(window.db, "teachers");
-        const teachersQuery = query(teachersRef, where("school", "==", schoolName));
-        const teachersSnapshot = await getDocs(teachersQuery);
-        
-        const studentCount = studentsSnapshot.size;
-        const teacherCount = teachersSnapshot.size;
+        const schoolStudentDocs = await queryStudentsPreferRepo([['school', '==', schoolName]]);
+        const schoolTeacherDocs = await queryTeachersPreferRepo([['school', '==', schoolName]]);
+
+        const studentCount = schoolStudentDocs.length;
+        const teacherCount = schoolTeacherDocs.length;
         
         if (!confirm(`⚠️ "${schoolName}" 학교의 모든 데이터를 삭제하시겠습니까?\n\n삭제될 데이터:\n📊 교사: ${teacherCount}명\n👥 학생: ${studentCount}명\n📝 모든 감정 기록\n📋 모든 검사 결과 (SCT, HTP, 성격돋보기, 교우관계지도)\n💭 모든 게시글 및 댓글\n\n⛔ 이 작업은 되돌릴 수 없습니다!`)) {
             return;
@@ -5207,8 +5223,7 @@ async function deleteSchoolData(schoolName) {
         // 1단계: 학생 관련 데이터 삭제
         console.log('1️⃣ 학생 관련 데이터 삭제 시작...');
         
-        for (const studentDoc of studentsSnapshot.docs) {
-            const studentData = studentDoc.data();
+        for (const studentData of schoolStudentDocs) {
             const studentNumber = studentData.number;
             const studentGrade = studentData.grade;
             const studentClass = studentData.class;
@@ -5299,74 +5314,75 @@ async function deleteSchoolData(schoolName) {
 
             // 학생의 게시글 삭제 (고민 망원경)
             try {
-                const postsRef = collection(window.db, "worryPosts"); // 올바른 컬렉션명 사용
-                const postsQuery = query(postsRef,
-                    where("school", "==", schoolName),
-                    where("grade", "==", studentGrade),
-                    where("class", "==", studentClass),
-                    where("studentNumber", "==", studentNumber)
-                );
-                const postsSnapshot = await getDocs(postsQuery);
-                
-                for (const postDoc of postsSnapshot.docs) {
-                    const postData = postDoc.data();
+                const studentPostDocs = await queryTestResultsPreferRepo('worry', [
+                    ['school', '==', schoolName],
+                    ['grade', '==', studentGrade],
+                    ['class', '==', studentClass],
+                    ['studentNumber', '==', studentNumber],
+                ]);
+
+                for (const postData of studentPostDocs) {
                     // 게시글 내의 댓글 개수도 카운트 (댓글은 게시글 문서 내 comments 배열에 저장됨)
                     const commentsCount = postData.comments ? postData.comments.length : 0;
                     deletedCounts.comments += commentsCount;
 
-                    await deleteWorryPostByIdPreferRepo(postDoc.id);
+                    await deleteWorryPostByIdPreferRepo(postData.id);
                     deletedCounts.posts++;
                 }
-                console.log(`  💭 게시글 ${postsSnapshot.size}개 및 관련 댓글 삭제`);
+                console.log(`  💭 게시글 ${studentPostDocs.length}개 및 관련 댓글 삭제`);
             } catch (error) {
                 console.warn(`학생 ${studentNumber}의 게시글 삭제 중 오류:`, error);
             }
 
             // 학생 문서 삭제
-            await deleteStudentByIdPreferRepo(studentDoc.id);
+            await deleteStudentByIdPreferRepo(studentData.id);
             deletedCounts.students++;
             totalDeleted++;
         }
 
         // 2단계: 교사 데이터 삭제
         console.log('2️⃣ 교사 데이터 삭제 시작...');
-        
-        for (const teacherDoc of teachersSnapshot.docs) {
+
+        const schoolTeachersRef = collection(window.db, "teachers");
+        const schoolTeachersQuery = query(schoolTeachersRef, where("school", "==", schoolName));
+        const schoolTeachersSnapshot = await getDocs(schoolTeachersQuery);
+
+        for (const teacherDoc of schoolTeachersSnapshot.docs) {
             const teacherData = teacherDoc.data();
             console.log(`👨‍🏫 교사 삭제 중: ${teacherData.name} (${teacherData.id})`);
-            
+
             // 교사가 작성한 댓글 삭제 (모든 게시글에서 해당 교사 댓글 찾아서 제거)
             try {
                 const allPostsRef = collection(window.db, "worryPosts");
                 const allPostsSnapshot = await getDocs(allPostsRef);
-                
+
                 let teacherCommentsDeleted = 0;
-                
+
                 for (const postDoc of allPostsSnapshot.docs) {
                     const postData = postDoc.data();
                     if (postData.comments && Array.isArray(postData.comments)) {
                         // 해당 교사가 작성한 댓글을 제외한 새로운 댓글 배열 생성
                         const originalCommentCount = postData.comments.length;
                         const updatedComments = postData.comments.filter(comment => comment.authorId !== teacherData.id);
-                        
+
                         // 댓글이 삭제된 경우에만 문서 업데이트
                         if (updatedComments.length < originalCommentCount) {
                             const deletedCount = originalCommentCount - updatedComments.length;
                             teacherCommentsDeleted += deletedCount;
-                            
+
                             await updateWorryPostByIdPreferRepo(postDoc.id, {
                                 comments: updatedComments
                             });
                         }
                     }
                 }
-                
+
                 deletedCounts.comments += teacherCommentsDeleted;
                 console.log(`  💬 교사 댓글 ${teacherCommentsDeleted}개 삭제`);
             } catch (error) {
                 console.warn(`교사 ${teacherData.id}의 댓글 삭제 중 오류:`, error);
             }
-            
+
             // 교사 문서 삭제
             await deleteTeacherByIdPreferRepo(teacherDoc.id);
             deletedCounts.teachers++;
