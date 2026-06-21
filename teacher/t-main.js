@@ -8096,234 +8096,20 @@ async function renderRelationshipsTab() {
     
     try {
         // 교우관계 탭 HTML 생성 - 표준 헤더 추가
-        contentArea.innerHTML = `
-            <div class="relationship-container" style="min-height: calc(100vh - 250px); width: 100%; max-width: none;">
-                <!-- 검사결과 탭과 동일한 헤더 구조 -->
-                <div class="analysis-header teacher-header-unified app-shell__teacher-header">
-                    <div class="header-content">
-                        <div class="title-section">
-                            <h2 class="page-title">
-                                <i class='bx bx-network-chart'></i> 교우관계 분석
-                            </h2>
-                            <p class="page-subtitle">학급의 교우관계를 체계적으로 분석하고 관리합니다</p>
-                        </div>
-                        <!-- 조회월 선택기 -->
-                        <div class="month-selector">
-                            <label for="relationship-month-select">조회월 선택:</label>
-                            <select id="relationship-month-select" onchange="onRelationshipMonthChange()">
-                                <!-- 기록이 있는 월 옵션들이 동적으로 생성됩니다 -->
-                            </select>
-                        </div>
-                    </div>
-                </div>
+        // 교우관계 탭 React 렌더 (폴백: static innerHTML)
+        const isAdminMode = window.TeacherDashboard && window.TeacherDashboard.isAdminMode;
+        const filters = isAdminMode ? (window.TeacherDashboard.filters || {}) : {};
+        const teacherInfo = (window.TeacherDashboard && window.TeacherDashboard.teacherInfo) || {};
+        const school = isAdminMode ? (filters.school || teacherInfo.school || '') : (teacherInfo.school || '');
+        const grade  = isAdminMode ? (filters.grade  || teacherInfo.grade  || '') : (teacherInfo.grade  || '');
+        const cls    = isAdminMode ? (filters.class  || teacherInfo.class  || '') : (teacherInfo.class  || '');
+        const needsFilter = isAdminMode && (!school || !grade || !cls);
+        if (typeof window.mountTeacherRelationshipsView === 'function') {
+            window.mountTeacherRelationshipsView(contentArea, { needsFilter });
+        } else {
+            contentArea.innerHTML = '<div class="relationship-container" style="min-height:calc(100vh - 250px)"></div>';
+        }
 
-                <!-- 메인 콘텐츠 -->
-                <div class="tab-main-content" style="width: 100%; max-width: none; opacity: 1; visibility: visible;">
-
-                    <!-- 학급 교우관계 검사현황 (최상단으로 이동) -->
-                    <div class="monthly-test-status-bottom" id="monthly-test-status-bottom" style="margin-bottom: 16px;">
-                        <!-- 검사 현황이 동적으로 생성됩니다 -->
-                    </div>
-
-                    <!-- 교우관계 통계 섹션 -->
-                    <div class="relationship-stats-section section-card" style="margin-top: 16px;">
-                        <div id="relationship-statistics">
-                            <!-- 교우관계 통계가 동적으로 생성됩니다 -->
-                            <div class="analysis-loading">
-                                <div class="loading-spinner">
-                                    <i class='bx bx-loader-alt bx-spin'></i>
-                                </div>
-                                <p>교우관계 통계를 계산하고 있습니다...</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- AI 기반 종합 분석 -->
-                    <div class="section-card" style="margin-top: 8px;">
-                        <div class="section-header">
-                            <h3 class="section-title">
-                                <i class='bx bx-brain'></i>
-                                AI 기반 종합 분석
-                            </h3>
-                            <button class="btn btn-primary btn-sm" onclick="generateAIComprehensiveAnalysis(true)">
-                                <i class='bx bx-refresh'></i> 재생성
-                            </button>
-                        </div>
-                        <div id="ai-comprehensive-analysis">
-                            <!-- AI 종합 분석 결과가 동적으로 생성됩니다 -->
-                            <div class="analysis-loading">
-                                <div class="loading-spinner">
-                                    <i class='bx bx-loader-alt bx-spin'></i>
-                                </div>
-                                <p>AI가 학급 교우관계를 종합적으로 분석하고 있습니다...</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 주제별 학생 선택 순위 -->
-                    <div class="rankings-section section-card" style="margin-top: 24px;">
-                        <div class="section-header">
-                            <h3 class="section-title">
-                                <i class='bx bx-trophy'></i>
-                                주제별 학생 선택 순위
-                            </h3>
-                            <div class="section-actions">
-                                <span class="section-description">각 영역에서 학생들이 선택한 친구들의 순위를 확인합니다</span>
-                            </div>
-                        </div>
-                        
-                        <!-- 순위 컨테이너 -->
-                        <div class="rankings-content">
-                            <div id="student-rankings" class="rankings-container">
-                                <!-- 주제별 순위가 동적으로 생성됩니다 -->
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ========== 3단계: 상세 분석 보고서 ========== -->
-                <div class="detailed-analysis-section">
-                    <!-- 주의깊게 살펴볼 영역 -->
-                    <div class="section">
-                        <h2 class="section-title">
-                            <i class='bx bx-shield-alt-2'></i>
-                            주의깊게 살펴볼 영역
-                        </h2>
-                        <div class="attention-analysis-container">
-                            <!-- 한 줄로 표현된 주의 영역 -->
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                                <!-- 사회적 고립 위험 -->
-                                <div class="attention-summary-card high-priority">
-                                    <div class="attention-header">
-                                        <div class="attention-icon">🚨</div>
-                                        <div class="attention-info">
-                                            <h4>사회적 고립 위험</h4>
-                                            <div class="attention-summary">
-                                                <span class="attention-count" id="isolated-count">-</span>명 
-                                                <span class="attention-desc">| 긍정적 관계에서 선택받지 못한 학생</span>
-                                            </div>
-                                            <div class="student-list-inline" id="isolated-students-list">
-                                                <!-- 고립 위험 학생 목록이 인라인으로 표시됩니다 -->
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 과도한 의존 관계 -->
-                                <div class="attention-summary-card medium-priority">
-                                    <div class="attention-header">
-                                        <div class="attention-icon">⚠️</div>
-                                        <div class="attention-info">
-                                            <h4>과도한 의존 관계</h4>
-                                            <div class="attention-summary">
-                                                <span class="attention-count" id="dependency-count">-</span>명 
-                                                <span class="attention-desc">| 특정 친구에게만 의존하는 패턴</span>
-                                            </div>
-                                            <div class="student-list-inline" id="dependency-students-list">
-                                                <!-- 의존 관계 학생 목록이 인라인으로 표시됩니다 -->
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 교육적 활용 가이드 -->
-                    <div class="section">
-                        <h2 class="section-title">
-                            <i class='bx bx-bulb'></i>
-                            교육적 활용 가이드
-                        </h2>
-                        
-                        <div class="guide-containers">
-                            <!-- 모둠 구성 가이드 -->
-                            <div class="guide-container">
-                                <div class="guide-header">
-                                    <h3>
-                                        <i class='bx bx-group'></i>
-                                        AI 모둠 구성 추천
-                                    </h3>
-                                    <div class="group-controls">
-                                        <label for="group-size">모둠 인원:</label>
-                                        <select id="group-size" onchange="generateGroupsWithAI(true)">
-                                            <option value="3">3명</option>
-                                            <option value="4" selected>4명</option>
-                                            <option value="5">5명</option>
-                                            <option value="6">6명</option>
-                                        </select>
-                                        <label>
-                                            <input type="checkbox" id="consider-gender" checked onchange="generateGroupsWithAI(true)">
-                                            남녀 비율 고려
-                                        </label>
-                                        <label>
-                                            <input type="checkbox" id="consider-group-learning-level" checked onchange="generateGroupsWithAI(true)">
-                                            학습 수준 고려
-                                        </label>
-                                        <button class="btn btn-primary btn-sm" onclick="generateGroupsWithAI(true)">
-                                            <i class='bx bx-refresh'></i>
-                                            생성
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="guide-content" id="group-guide-content">
-                                    <!-- 모둠 구성 내용이 동적으로 생성됩니다 -->
-                                </div>
-                            </div>
-
-                            <!-- 역할 분담 가이드 -->
-                            <div class="guide-container">
-                                <div class="guide-header">
-                                    <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
-                                        <h3 style="margin: 0;">
-                                            <i class='bx bx-user-check'></i>
-                                            AI 역할 분담 가이드 (교우관계 및 성격 고려)
-                                        </h3>
-                                        <p style="font-size: 12px; color: #6b7280; margin: 0;">
-                                            <span style="font-weight: 600; color: #059669;">★★★ 최우선</span> · 
-                                            <span style="font-weight: 600; color: #d97706;">★★☆ 권장</span> · 
-                                            <span style="font-weight: 600; color: #dc2626;">★☆☆ 적합</span>
-                                        </p>
-                                    </div>
-                                    <div style="display: flex; align-items: center; gap: 20px; margin-top: 20px;">
-                                        <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #6b7280; cursor: pointer; white-space: nowrap;">
-                                            <input type="checkbox" id="consider-learning-level" checked style="margin: 0; cursor: pointer;">
-                                            <span>학습수준 고려</span>
-                                        </label>
-                                        <button class="btn btn-primary btn-sm" onclick="generateAIRoleGuideWithOptions()">
-                                            <i class='bx bx-refresh'></i> 생성
-                                        </button>
-                                    </div>
-                                </div>
-                                <div class="guide-content" id="role-guide-content">
-                                    <!-- 역할 분담 내용이 동적으로 생성됩니다 -->
-                                </div>
-                            </div>
-
-                            <!-- 관계 개선 방안 -->
-                            <div class="guide-container">
-                                <div class="guide-header">
-                                    <h3>
-                                        <i class='bx bx-heart'></i>
-                                        관계 개선 방안
-                                    </h3>
-                                    <button class="btn btn-primary btn-sm" onclick="generateAIActivityGuide(document.getElementById('activity-guide-content'), true)">
-                                        <i class='bx bx-refresh'></i> 생성
-                                    </button>
-                                </div>
-                                <div class="guide-content" id="activity-guide-content">
-                                    <!-- 관계 개선 내용이 동적으로 생성됩니다 -->
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                
-            </div>
-        `;
-        
         // 교우관계 탭 초기화 (지연 로딩 대응)
         if (typeof window.initRelationshipTab === 'function') {
             await window.initRelationshipTab();
@@ -8380,6 +8166,7 @@ window.renderRelationshipsTab = renderRelationshipsTab;
 window.setupTabEvents = setupTabEvents;
 // teacher/t-today.js가 bare 식별자 getChartDefaultOptions로 차트 그릴 때 참조함(동작 동일).
 window.getChartDefaultOptions = getChartDefaultOptions;
+
 
 
 

@@ -78,6 +78,7 @@ import { mountTeacherTestsView } from '../ui/teacher-tests/mount.js';
 import { mountTeacherCounselingView, mountTeacherCounselingRequests, unmountTeacherCounselingRequests, mountTeacherCounselingRecords, unmountTeacherCounselingRecords, mountTeacherCounselingSchedule, unmountTeacherCounselingSchedule } from '../ui/teacher-counseling/mount.js';
 import { mountTeacherResourceShareView, mountTeacherResourcePostList, unmountTeacherResourcePostList } from '../ui/teacher-resource-share/mount.js';
 import { mountTeacherEmotionLevelControl } from '../ui/teacher-emotion-level/mount.js';
+import { mountTeacherRelationshipsView, unmountTeacherRelationshipsView } from '../ui/teacher-relationships/mount.js';
 import { mountLegacyTestModuleShells } from '../ui/legacy-test-modules/mount.js';
 import { installAppRouterBridge } from '../app/router.js';
 import { mountShellIslands } from '../app/shell-islands.js';
@@ -407,6 +408,8 @@ window.mountTeacherResourceShareView = mountTeacherResourceShareView;
 window.mountTeacherResourcePostList = mountTeacherResourcePostList;
 window.unmountTeacherResourcePostList = unmountTeacherResourcePostList;
 window.mountTeacherEmotionLevelControl = mountTeacherEmotionLevelControl;
+window.mountTeacherRelationshipsView = mountTeacherRelationshipsView;
+window.unmountTeacherRelationshipsView = unmountTeacherRelationshipsView;
 window.mountLegacyTestModuleShells = mountLegacyTestModuleShells;
 window.installAppRouterBridge = installAppRouterBridge;
 

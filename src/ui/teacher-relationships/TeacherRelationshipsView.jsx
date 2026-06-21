@@ -1,0 +1,214 @@
+import React from 'react';
+
+export function TeacherRelationshipsView({ needsFilter = false }) {
+  if (needsFilter) {
+    return (
+      <div className="relationship-container" style={{ minHeight: 'calc(100vh - 250px)' }}>
+        <div className="analysis-header teacher-header-unified app-shell__teacher-header">
+          <div className="header-content">
+            <div className="title-section">
+              <h2 className="page-title">
+                <i className="bx bx-network-chart" /> 교우관계 분석
+              </h2>
+              <p className="page-subtitle">학급의 교우관계를 체계적으로 분석하고 관리합니다</p>
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
+          <div style={{ textAlign: 'center', background: '#f8f9fa', padding: '40px 60px', borderRadius: 12, border: '2px solid #e9ecef' }}>
+            <div style={{ color: '#495057', fontSize: '1.4rem', fontWeight: 600, marginBottom: 8 }}>
+              학교, 학년, 반을 선택해주세요
+            </div>
+            <div style={{ color: '#6c757d', fontSize: '1rem' }}>
+              상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relationship-container" style={{ minHeight: 'calc(100vh - 250px)', width: '100%', maxWidth: 'none' }}>
+      <div className="analysis-header teacher-header-unified app-shell__teacher-header">
+        <div className="header-content">
+          <div className="title-section">
+            <h2 className="page-title">
+              <i className="bx bx-network-chart" /> 교우관계 분석
+            </h2>
+            <p className="page-subtitle">학급의 교우관계를 체계적으로 분석하고 관리합니다</p>
+          </div>
+          <div className="month-selector">
+            <label htmlFor="relationship-month-select">조회월 선택:</label>
+            <select id="relationship-month-select" onChange={() => window.onRelationshipMonthChange?.()}>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="tab-main-content" style={{ width: '100%', maxWidth: 'none', opacity: 1, visibility: 'visible' }}>
+        <div className="monthly-test-status-bottom" id="monthly-test-status-bottom" style={{ marginBottom: 16 }} />
+
+        <div className="relationship-stats-section section-card" style={{ marginTop: 16 }}>
+          <div id="relationship-statistics">
+            <div className="analysis-loading">
+              <div className="loading-spinner">
+                <i className="bx bx-loader-alt bx-spin" />
+              </div>
+              <p>교우관계 통계를 계산하고 있습니다...</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="section-card" style={{ marginTop: 8 }}>
+          <div className="section-header">
+            <h3 className="section-title">
+              <i className="bx bx-brain" /> AI 기반 종합 분석
+            </h3>
+            <button className="btn btn-primary btn-sm" type="button" onClick={() => window.generateAIComprehensiveAnalysis?.(true)}>
+              <i className="bx bx-refresh" /> 재생성
+            </button>
+          </div>
+          <div id="ai-comprehensive-analysis">
+            <div className="analysis-loading">
+              <div className="loading-spinner">
+                <i className="bx bx-loader-alt bx-spin" />
+              </div>
+              <p>AI가 학급 교우관계를 종합적으로 분석하고 있습니다...</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="rankings-section section-card" style={{ marginTop: 24 }}>
+          <div className="section-header">
+            <h3 className="section-title">
+              <i className="bx bx-trophy" /> 주제별 학생 선택 순위
+            </h3>
+            <div className="section-actions">
+              <span className="section-description">각 영역에서 학생들이 선택한 친구들의 순위를 확인합니다</span>
+            </div>
+          </div>
+          <div className="rankings-content">
+            <div id="student-rankings" className="rankings-container" />
+          </div>
+        </div>
+      </div>
+
+      <div className="detailed-analysis-section">
+        <div className="section">
+          <h2 className="section-title">
+            <i className="bx bx-shield-alt-2" /> 주의깊게 살펴볼 영역
+          </h2>
+          <div className="attention-analysis-container">
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+              <div className="attention-summary-card high-priority">
+                <div className="attention-header">
+                  <div className="attention-icon">🚨</div>
+                  <div className="attention-info">
+                    <h4>사회적 고립 위험</h4>
+                    <div className="attention-summary">
+                      <span className="attention-count" id="isolated-count">-</span>명{' '}
+                      <span className="attention-desc">| 긍정적 관계에서 선택받지 못한 학생</span>
+                    </div>
+                    <div className="student-list-inline" id="isolated-students-list" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="attention-summary-card medium-priority">
+                <div className="attention-header">
+                  <div className="attention-icon">⚠️</div>
+                  <div className="attention-info">
+                    <h4>과도한 의존 관계</h4>
+                    <div className="attention-summary">
+                      <span className="attention-count" id="dependency-count">-</span>명{' '}
+                      <span className="attention-desc">| 특정 친구에게만 의존하는 패턴</span>
+                    </div>
+                    <div className="student-list-inline" id="dependency-students-list" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="section">
+          <h2 className="section-title">
+            <i className="bx bx-bulb" /> 교육적 활용 가이드
+          </h2>
+          <div className="guide-containers">
+            <div className="guide-container">
+              <div className="guide-header">
+                <h3>
+                  <i className="bx bx-group" /> AI 모둠 구성 추천
+                </h3>
+                <div className="group-controls">
+                  <label htmlFor="group-size">모둠 인원:</label>
+                  <select id="group-size" onChange={() => window.generateGroupsWithAI?.(true)}>
+                    <option value="3">3명</option>
+                    <option value="4">4명</option>
+                    <option value="5">5명</option>
+                    <option value="6">6명</option>
+                  </select>
+                  <label>
+                    <input type="checkbox" id="consider-gender" defaultChecked onChange={() => window.generateGroupsWithAI?.(true)} />
+                    남녀 비율 고려
+                  </label>
+                  <label>
+                    <input type="checkbox" id="consider-group-learning-level" defaultChecked onChange={() => window.generateGroupsWithAI?.(true)} />
+                    학습 수준 고려
+                  </label>
+                  <button className="btn btn-primary btn-sm" type="button" onClick={() => window.generateGroupsWithAI?.(true)}>
+                    <i className="bx bx-refresh" /> 생성
+                  </button>
+                </div>
+              </div>
+              <div className="guide-content" id="group-guide-content" />
+            </div>
+
+            <div className="guide-container">
+              <div className="guide-header">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
+                  <h3 style={{ margin: 0 }}>
+                    <i className="bx bx-user-check" /> AI 역할 분담 가이드 (교우관계 및 성격 고려)
+                  </h3>
+                  <p style={{ fontSize: 12, color: '#6b7280', margin: 0 }}>
+                    <span style={{ fontWeight: 600, color: '#059669' }}>★★★ 최우선</span> ·{' '}
+                    <span style={{ fontWeight: 600, color: '#d97706' }}>★★☆ 권장</span> ·{' '}
+                    <span style={{ fontWeight: 600, color: '#dc2626' }}>★☆☆ 적합</span>
+                  </p>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 20 }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#6b7280', cursor: 'pointer', whiteSpace: 'nowrap' }}>
+                    <input type="checkbox" id="consider-learning-level" defaultChecked style={{ margin: 0, cursor: 'pointer' }} />
+                    <span>학습수준 고려</span>
+                  </label>
+                  <button className="btn btn-primary btn-sm" type="button" onClick={() => window.generateAIRoleGuideWithOptions?.()}>
+                    <i className="bx bx-refresh" /> 생성
+                  </button>
+                </div>
+              </div>
+              <div className="guide-content" id="role-guide-content" />
+            </div>
+
+            <div className="guide-container">
+              <div className="guide-header">
+                <h3>
+                  <i className="bx bx-heart" /> 관계 개선 방안
+                </h3>
+                <button
+                  className="btn btn-primary btn-sm"
+                  type="button"
+                  onClick={() => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true)}
+                >
+                  <i className="bx bx-refresh" /> 생성
+                </button>
+              </div>
+              <div className="guide-content" id="activity-guide-content" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
