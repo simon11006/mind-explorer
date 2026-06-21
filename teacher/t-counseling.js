@@ -587,6 +587,31 @@ function buildCounselingRequestViewModel(request) {
     };
 }
 
+// #counseling-content가 'schedule' 탭일 때의 진입점. React 마운트를 우선 시도하고
+// 미사용 환경에서만 기존 문자열 렌더(renderScheduleView)로 폴백한다. 캘린더 그리드 자체는
+// 날짜 클릭이 alert/confirm만 띄우는 자기완결형이라 dangerouslySetInnerHTML로 그대로 전달.
+function showScheduleView(contentArea) {
+    if (!contentArea) return;
+    if (typeof window.mountTeacherCounselingSchedule === 'function') {
+        window.mountTeacherCounselingSchedule(contentArea, {
+            monthLabel: `${CounselingState.currentYear}년 ${CounselingState.currentMonth + 1}월`,
+            calendarHtml: renderMonthlyCalendar(),
+            onPrevMonth: () => changeMonth(-1),
+            onNextMonth: () => changeMonth(1),
+            onShowScheduleForm: () => handleShowScheduleForm(),
+        });
+        return;
+    }
+    contentArea.innerHTML = renderScheduleView();
+}
+
+// 'schedule'이 아닌 다른 탭으로 전환하기 전에 호출 — React 루트를 정리한다.
+function hideScheduleView(contentArea) {
+    if (contentArea && typeof window.unmountTeacherCounselingSchedule === 'function') {
+        window.unmountTeacherCounselingSchedule(contentArea);
+    }
+}
+
 /**
  * 월간 캘린더 뷰 렌더링
  */
@@ -1377,19 +1402,22 @@ function switchCounselingView(viewName) {
     switch(viewName) {
         case 'requests':
             hideRecordsView(contentArea);
+            hideScheduleView(contentArea);
             showRequestsView(contentArea);
             break;
         case 'schedule':
             hideRequestsView(contentArea);
             hideRecordsView(contentArea);
-            contentArea.innerHTML = renderScheduleView();
+            showScheduleView(contentArea);
             break;
         case 'records':
             hideRequestsView(contentArea);
+            hideScheduleView(contentArea);
             showRecordsView(contentArea);
             break;
         default:
             hideRecordsView(contentArea);
+            hideScheduleView(contentArea);
             showRequestsView(contentArea);
     }
 }
@@ -2249,15 +2277,17 @@ function updateCurrentView() {
     switch(CounselingState.viewMode) {
         case 'requests':
             hideRecordsView(contentArea);
+            hideScheduleView(contentArea);
             showRequestsView(contentArea);
             break;
         case 'schedule':
             hideRequestsView(contentArea);
             hideRecordsView(contentArea);
-            contentArea.innerHTML = renderScheduleView();
+            showScheduleView(contentArea);
             break;
         case 'records':
             hideRequestsView(contentArea);
+            hideScheduleView(contentArea);
             showRecordsView(contentArea);
             break;
     }
@@ -3209,7 +3239,7 @@ async function deleteScheduledRecord(recordId) {
             // 월간 캘린더를 즉시 다시 렌더링
             const scheduleContainer = document.querySelector('.counseling-content');
             if (scheduleContainer) {
-                scheduleContainer.innerHTML = renderScheduleView();
+                showScheduleView(scheduleContainer);
             }
         }
 
