@@ -1,4 +1,16 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+
+function AIChatAndScheduleLoader({ aiChatSessions, scheduledCounselings }) {
+  useEffect(() => {
+    if (typeof window.loadAIChatStudentCards === 'function') {
+      window.loadAIChatStudentCards(aiChatSessions);
+    }
+    if (typeof window.loadScheduledCounselingCards === 'function') {
+      window.loadScheduledCounselingCards(scheduledCounselings);
+    }
+  }, [aiChatSessions, scheduledCounselings]);
+  return null;
+}
 
 const EMOTION_ICONS = {
   emotion: '😟',
@@ -189,6 +201,8 @@ export function TeacherTodayView({
   onPrevDate = () => window.navigateDate?.('prev'),
   onNextDate = () => window.navigateDate?.('next'),
   onDateClick = () => window.showDatePicker?.(),
+  aiChatSessions = [],
+  scheduledCounselings = [],
 }) {
   if (needsFilter) return <FilterRequired />;
 
@@ -197,6 +211,7 @@ export function TeacherTodayView({
 
   return (
     <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
+      <AIChatAndScheduleLoader aiChatSessions={aiChatSessions} scheduledCounselings={scheduledCounselings} />
       <Header todayLabel={todayLabel} onPrevDate={onPrevDate} onNextDate={onNextDate} onDateClick={onDateClick} />
 
       <div className="today-summary-cards">

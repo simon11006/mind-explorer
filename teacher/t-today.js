@@ -257,6 +257,8 @@ async function renderTodayTab(dateOverride = null) {
             onPrevDate: () => navigateDate('prev'),
             onNextDate: () => navigateDate('next'),
             onDateClick: () => showDatePicker(),
+            aiChatSessions,
+            scheduledCounselings: scheduledCounseling,
         })) {
             contentArea.innerHTML = `
             <div class="today-dashboard" style="min-height: calc(100vh - 250px);">
@@ -524,12 +526,6 @@ async function renderTodayTab(dateOverride = null) {
             drawTodayEmotionChart(stats.emotionGroups);
             drawWeekEmotionTrend(weekEmotions);
         }, 50);
-        
-        // AI 상담 기록 로드 (비동기로 처리하여 메인 렌더링을 차단하지 않음)
-        setTimeout(() => {
-            loadAIChatStudentCards(aiChatSessions);
-            loadScheduledCounselingCards(scheduledCounseling);
-        }, 100);
         
         // AI 추천은 비동기로 나중에 처리 (UI 블록 방지)
         if (todayEmotions.length > 0) {
