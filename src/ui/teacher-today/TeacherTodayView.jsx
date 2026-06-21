@@ -1,15 +1,106 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 
-function AIChatAndScheduleLoader({ aiChatSessions, scheduledCounselings }) {
-  useEffect(() => {
-    if (typeof window.loadAIChatStudentCards === 'function') {
-      window.loadAIChatStudentCards(aiChatSessions);
-    }
-    if (typeof window.loadScheduledCounselingCards === 'function') {
-      window.loadScheduledCounselingCards(scheduledCounselings);
-    }
-  }, [aiChatSessions, scheduledCounselings]);
-  return null;
+function parseStudentIdSafe(studentId) {
+  if (typeof window !== 'undefined' && typeof window.parseStudentId === 'function') {
+    return window.parseStudentId(studentId);
+  }
+  const parts = String(studentId || '').split('_');
+  return { school: parts[0] || '', grade: parts[1] || '', class: parts[2] || '', number: parts[3] || '' };
+}
+
+function checkSessionEmergencySafe(session) {
+  return typeof window !== 'undefined' && typeof window.checkSessionEmergency === 'function'
+    ? window.checkSessionEmergency(session)
+    : false;
+}
+
+function getEmotionCategorySafe(emotion) {
+  return typeof window !== 'undefined' && typeof window.getEmotionCategory === 'function'
+    ? window.getEmotionCategory(emotion)
+    : '';
+}
+
+function getEmotionIconSafe(emotion) {
+  return typeof window !== 'undefined' && typeof window.getEmotionIcon === 'function'
+    ? window.getEmotionIcon(emotion)
+    : '';
+}
+
+function AIChatStudentCard({ session }) {
+  const studentInfo = parseStudentIdSafe(session.studentId);
+  const startTime = new Date(session.startTime);
+  const dateString = startTime.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', weekday: 'short' });
+  const isEmergency = checkSessionEmergencySafe(session);
+  const emotion = session.emotionContext?.emotion;
+  const onView = () => window.viewAIChatSession?.(session.id);
+
+  return (
+    <div className={`mindcare-ai-card${isEmergency ? ' emergency' : ''}`} onClick={onView}>
+      <div className="mindcare-top-section">
+        <div className="mindcare-avatar">🤖</div>
+        <div className="mindcare-student-area">
+          <div className="mindcare-student-name">{studentInfo.number}번 {session.studentName}</div>
+        </div>
+        <div className="mindcare-timestamp">{dateString}</div>
+        {isEmergency ? <div className="mindcare-emergency">🚨</div> : null}
+      </div>
+      <div className="mindcare-action-section">
+        {emotion ? (
+          <div className={`mindcare-emotion-badge ${getEmotionCategorySafe(emotion)}`}>
+            {getEmotionIconSafe(emotion)} {emotion}
+          </div>
+        ) : null}
+        <button
+          className="mindcare-detail-btn"
+          type="button"
+          onClick={(e) => { e.stopPropagation(); window.viewAIChatSession?.(session.id); }}
+        >
+          상세보기
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ScheduledCounselingCard({ session }) {
+  const time = session.time || '시간 미정';
+  const studentName = session.studentName || '학생명 없음';
+  const studentNumber = session.studentNumber || '';
+  const topic = session.topic || '상담 주제 없음';
+  const location = session.location || '상담실';
+  const onView = () => window.viewScheduledCounseling?.(session.id);
+
+  return (
+    <div className="counseling-request-card-compact scheduled-card" onClick={onView}>
+      <div className="compact-student-info">
+        <div className="compact-avatar"><i className="bx bx-user" /></div>
+        <div className="compact-details">
+          <div className="compact-name">{studentName} {studentNumber ? `(${studentNumber}번)` : ''}</div>
+        </div>
+      </div>
+      <div className="scheduled-plain-text">
+        <span className="plain-text">{time}</span>
+        <span className="plain-text">{location}</span>
+        <span className="plain-text">{topic}</span>
+      </div>
+      <div className="compact-actions">
+        <button
+          className="btn-compact btn-start"
+          type="button"
+          onClick={(e) => { e.stopPropagation(); window.startCounseling?.(session.id); }}
+        >
+          <i className="bx bx-play" /> 상담 시작
+        </button>
+        <button
+          className="btn-compact btn-reschedule"
+          type="button"
+          onClick={(e) => { e.stopPropagation(); window.rescheduleCounseling?.(session.id); }}
+        >
+          <i className="bx bx-calendar-edit" /> 일정 변경
+        </button>
+      </div>
+    </div>
+  );
 }
 
 const EMOTION_ICONS = {
@@ -209,9 +300,15 @@ export function TeacherTodayView({
   const notParticipated = stats.notParticipated || [];
   const totalStudents = stats.totalStudents || 0;
 
+  const sortedScheduledCounselings = [...scheduledCounselings].sort((a, b) => {
+    const timeA = a.time || '00:00';
+    const timeB = b.time || '00:00';
+    return timeA.localeCompare(timeB);
+  });
+  const sortedAiChatSessions = [...aiChatSessions].sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
+
   return (
     <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
-      <AIChatAndScheduleLoader aiChatSessions={aiChatSessions} scheduledCounselings={scheduledCounselings} />
       <Header todayLabel={todayLabel} onPrevDate={onPrevDate} onNextDate={onNextDate} onDateClick={onDateClick} onDownloadScreenshot={onDownloadScreenshot} />
 
       <div className="today-summary-cards">
@@ -294,18 +391,40 @@ export function TeacherTodayView({
         <div className="scheduled-counseling-section">
           <h3 className="section-title">
             <i className="bx bx-calendar-check" /> 오늘 예정된 상담
-            <span className="alert-count" id="scheduled-counseling-count">0</span>
+            <span className="alert-count" id="scheduled-counseling-count">{sortedScheduledCounselings.length}</span>
           </h3>
-          <div className="scheduled-counseling-list" id="scheduled-counseling-container" />
+          <div className="scheduled-counseling-list" id="scheduled-counseling-container">
+            {sortedScheduledCounselings.length > 0 ? (
+              sortedScheduledCounselings.map((session) => (
+                <ScheduledCounselingCard key={session.id} session={session} />
+              ))
+            ) : (
+              <div className="empty-scheduled-message">
+                <p>📅 오늘 예정된 상담이 없습니다.</p>
+                <p style={{ fontSize: '0.9em', marginTop: 4, color: '#666' }}>상담 신청을 승인하면 예정된 상담으로 표시됩니다.</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       <div className="ai-chat-students-section">
         <h3 className="section-title">
           <i className="bx bx-bot" /> AI 마음돌봄이와 대화한 학생
-          <span className="alert-count" id="ai-chat-count">{aiChatCount}</span>
+          <span className="alert-count" id="ai-chat-count">{sortedAiChatSessions.length}</span>
         </h3>
-        <div className="ai-chat-students-grid" id="ai-chat-students-container" />
+        <div className="ai-chat-students-grid" id="ai-chat-students-container">
+          {sortedAiChatSessions.length > 0 ? (
+            sortedAiChatSessions.map((session) => (
+              <AIChatStudentCard key={session.id} session={session} />
+            ))
+          ) : (
+            <div className="empty-ai-chat-message">
+              <p>🤖 오늘 AI 마음돌봄이와 대화한 학생이 없습니다.</p>
+              <p style={{ fontSize: '0.9em', marginTop: 8 }}>학생들이 감정을 기록한 후 "다른 도움이 필요해요"를 선택하면 AI 상담을 이용할 수 있습니다.</p>
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="dashboard-card full-width" style={{ marginBottom: 30 }}>
