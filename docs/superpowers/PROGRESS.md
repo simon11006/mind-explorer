@@ -1,5 +1,16 @@
 # 진행 로그 (PROGRESS)
 
+- **교사 검사결과(overview) 탭 점검 + 백그라운드 새로고침 버그 수정 (2026-06-21):** 조사 결과 메인 표/위험알림 목록은
+  이전 세션에서 이미 `TeacherTestsView.jsx`(StudentStatusTable/RiskList)로 완전히 React-owned였음(props 정상 전달
+  확인). 대신 `renderTestsTab()`의 `loadExistingReportsToLocalState().then()` 백그라운드 콜백이 `.student-status-table
+  tbody`를 직접 `querySelector`+`innerHTML`로 덮어써 React가 모르게 DOM을 바꾸는 잠재 버그를 발견 → 수정.
+  `showTestsOverview`와 백그라운드 콜백이 `buildTestsOverviewMountOptions()` 공용 헬퍼로 같은 옵션을 만들어
+  React 마운트를 우선 시도하도록 통일(React 미사용 시에만 기존 문자열 렌더로 폴백).
+  검증: check-syntax + vitest 354/354 + build + 프리뷰 콘솔 에러 0. (commit `0bcef6a`)
+  - **남은 범위(의도적으로 보류):** 개별 검사보고서/종합보고서 "결과보기" 화면(showProfessionalReport 등 인쇄용
+    풀스크린 보고서)과 일괄선택 체크박스 DOM 토글(`toggleSelectAllTests` 등)은 계획 문서가 이미 "print/report DOM
+    계약은 시각 확인 전까지 보존" "Phase 13(de-bridge)에서나 다룸"으로 명시한 항목 — 지금 단계에서는 건너뜀.
+
 - **교사 학생관리 표 본문 React 전환 (2026-06-21):** `teacher/t-students-main.js`의 `displayStudentListOptimized`가
   `#student-table-body`에 직접 `innerHTML`을 넣던 것을 `window.mountTeacherStudentsView` 재호출(props로 행 데이터 전달)
   방식으로 전환. `TeacherStudentsView.jsx`에 `StudentRow`/`EmptyStudentsRow` 컴포넌트 추가, 기존 마크업·클릭 동작(상세/수정/
