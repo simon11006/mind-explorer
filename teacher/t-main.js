@@ -2267,98 +2267,13 @@ async function renderWorryBoardTab() {
         const classNum = TeacherDashboard.isAdminMode ? (filters.class || teacherInfo.class || '') : (teacherInfo.class || '');
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
-        if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
-            contentArea.innerHTML = `
-                <div class="worry-board-teacher-container" style="min-height: calc(100vh - 250px);">
-                    <div class="worry-board-header teacher-header-unified app-shell__teacher-header">
-                        <div class="header-content">
-                            <div class="header-text">
-                                <h2><i class='bx bxs-binoculars'></i> 고민 망원경 - 관리자용</h2>
-                                <p class="module-description">학교, 학년, 반을 선택하면 해당 반의 고민을 확인할 수 있습니다.</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="display: flex; justify-content: center; align-items: center; min-height: 300px;">
-                        <div style="text-align: center; background: #f8f9fa; padding: 40px 60px; border-radius: 12px; border: 2px solid #e9ecef;">
-                            <div style="color: #495057; font-size: 1.4rem; font-weight: 600; margin-bottom: 8px;">
-                                학교, 학년, 반을 선택해주세요
-                            </div>
-                            <div style="color: #6c757d; font-size: 1rem;">
-                                상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            return;
+        const needsFilter = TeacherDashboard.isAdminMode && (!school || !grade || !classNum);
+        if (typeof window.mountTeacherWorryBoardView === 'function') {
+            window.mountTeacherWorryBoardView(contentArea, { isAdminMode: !!TeacherDashboard.isAdminMode, needsFilter });
+        } else {
+            contentArea.innerHTML = '<div class="worry-board-teacher-container" style="min-height:calc(100vh - 250px)"></div>';
         }
-
-        // 교사/관리자용 고민게시판 UI 생성
-        contentArea.innerHTML = `
-            <div class="worry-board-teacher-container" style="min-height: calc(100vh - 250px);">
-                <div class="worry-board-header teacher-header-unified app-shell__teacher-header">
-                    <div class="header-content">
-                        <div class="header-text">
-                            <h2><i class='bx bxs-binoculars'></i> 고민 망원경 - ${TeacherDashboard.isAdminMode ? '관리자용' : '교사용'}</h2>
-                            <p class="module-description">
-                                ${TeacherDashboard.isAdminMode ? 
-                                    '전체 학교의 고민을 통합 관리할 수 있습니다.' : 
-                                    '학생들의 고민을 확인하고 답변할 수 있습니다.'
-                                } 모든 학생 이름이 실명으로 표시됩니다.
-                            </p>
-                        </div>
-                        ${TeacherDashboard.isAdminMode ? `
-                            <div class="header-filter-display">
-                                <div class="admin-observation-badge" id="dashboard-filter-display-text">
-                                    <span style="color: #1976d2; font-size: 14px; margin-right: 6px;">🗺️</span>
-                                    <span style="color: #1976d2;">관측 중: 전체 학교 고민 구역</span>
-                                </div>
-                            </div>
-                        ` : ''}
-                    </div>
-                </div>
-
-                <!-- 통계 카드 -->
-                <div class="worry-stats-cards" id="worry-stats-container">
-                    <div class="stat-card">
-                        <div class="card-icon">📝</div>
-                        <div class="card-content">
-                            <div class="card-value" id="total-posts">-</div>
-                            <div class="card-label">전체 고민글</div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="card-icon">❓</div>
-                        <div class="card-content">
-                            <div class="card-value" id="unanswered-posts">-</div>
-                            <div class="card-label">답변 대기</div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="card-icon">✅</div>
-                        <div class="card-content">
-                            <div class="card-value" id="solved-posts">-</div>
-                            <div class="card-label">해결 완료</div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="card-icon">💬</div>
-                        <div class="card-content">
-                            <div class="card-value" id="total-comments">-</div>
-                            <div class="card-label">총 댓글수</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 고민게시판 영역 -->
-                <div class="worry-board-content" id="teacher-worry-board">
-                    <div class="loading-container">
-                        <div class="loading-spinner"></div>
-                        <p>고민게시판을 불러오는 중...</p>
-                    </div>
-                </div>
-            </div>
-        `;
+        if (needsFilter) return;
 
         // 교사/관리자 정보 객체 생성
         const worryTeacherInfo = {
