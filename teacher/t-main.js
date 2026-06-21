@@ -1300,31 +1300,38 @@ async function renderTeacherManagementTab() {
     try {
         // 관리자가 아닌 경우 접근 제한
         if (!TeacherDashboard.isAdminMode) {
-            contentArea.innerHTML = `
-                <div class="access-denied">
-                    <i class='bx bx-lock'></i>
-                    <h3>접근 권한이 없습니다</h3>
-                    <p>교사 관리 기능은 관리자만 사용할 수 있습니다.</p>
-                </div>
-            `;
+            if (typeof window.mountTeacherManagementView === 'function') {
+                window.mountTeacherManagementView(contentArea, { accessDenied: true });
+            } else {
+                contentArea.innerHTML = `
+                    <div class="access-denied">
+                        <i class='bx bx-lock'></i>
+                        <h3>접근 권한이 없습니다</h3>
+                        <p>교사 관리 기능은 관리자만 사용할 수 있습니다.</p>
+                    </div>
+                `;
+            }
             return;
         }
 
-        // 교사 관리 컨테이너 생성 (t-teacher-management.js가 #t-management에 렌더)
-        contentArea.innerHTML = `
-            <div id="t-management">
-                <div class="loading-container">
-                    <div class="loading-spinner"></div>
-                    <p>교사 관리 시스템을 초기화하는 중...</p>
+        // 교사 관리 셸 마운트 (t-teacher-management.js가 #t-management에 렌더)
+        if (typeof window.mountTeacherManagementView === 'function') {
+            window.mountTeacherManagementView(contentArea, { accessDenied: false });
+        } else {
+            contentArea.innerHTML = `
+                <div id="t-management">
+                    <div class="loading-container">
+                        <div class="loading-spinner"></div>
+                        <p>교사 관리 시스템을 초기화하는 중...</p>
+                    </div>
                 </div>
-            </div>
-        `;
+            `;
+        }
 
         // 교사 관리 모듈 초기화
         if (typeof window.initTeacherManagement === 'function') {
             await window.initTeacherManagement();
         } else {
-            // t-teacher-management.js가 로드되지 않은 경우
             console.error("initTeacherManagement 함수를 찾을 수 없습니다. 스크립트가 로드되었는지 확인하세요.");
             contentArea.innerHTML = `
                 <div class="error-container">
