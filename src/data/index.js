@@ -67,6 +67,7 @@ import {
 import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import { mountStudentProfileShell } from '../ui/student-profile/mount.js';
 import { mountPersonalityModuleShell } from '../ui/personality-module/mount.js';
+import { mountSctModuleShell } from '../ui/sct-module/mount.js';
 import { mountTeacherStudentsView } from '../ui/teacher-students/mount.js';
 import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
 import { computeTeacherTodayStats } from '../ui/teacher-today/today-summary.js';
@@ -384,6 +385,7 @@ window.mountEmotionFlowShell = mountEmotionFlowShell;
 window.mountStudentDashboardShell = mountStudentDashboardShell;
 window.mountStudentProfileShell = mountStudentProfileShell;
 window.mountPersonalityModuleShell = mountPersonalityModuleShell;
+window.mountSctModuleShell = mountSctModuleShell;
 window.mountEmotionLearningShell = mountEmotionLearningShell;
 window.mountTeacherStudentsView = mountTeacherStudentsView;
 window.mountTeacherTodayView = mountTeacherTodayView;

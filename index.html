@@ -319,74 +319,7 @@
         </div>
 
         <!-- SCT 모듈 화면 -->
-        <div id="sct-module" class="module-screen hidden">
-            <!-- SCT 안내 화면 -->
-            <div id="sct-intro" class="module-content">
-                <div class="character-circle bounce">
-                    <span>📝</span>
-                </div>
-                <h2 data-i18n="sct.intro.title">생각 탐험수첩에 오신 것을 환영합니다!</h2>
-                <p data-i18n="sct.intro.description1">이 활동은 문장을 완성하면서 나의 생각을 자유롭게 표현하는 것이에요.</p>
-                <p data-i18n="sct.intro.description2">정답은 없어요. 그냥 떠오르는 대로 솔직하게 적어주세요!</p>
-
-                <div class="example-box">
-                    <h3 data-i18n="sct.intro.exampleTitle">예시</h3>
-                    <p data-i18n="sct.intro.example1">"우리 엄마는..." → "우리 엄마는 <strong>요리를 정말 잘하세요.</strong>"</p>
-                    <p data-i18n="sct.intro.example2">"학교에서 가장 좋은 시간은..." → "학교에서 가장 좋은 시간은 <strong>친구들과 노는 쉬는
-                            시간이에요.</strong>"</p>
-                </div>
-
-                <button id="start-sct" class="btn" data-i18n="sct.intro.startButton">시작하기</button>
-            </div>
-
-            <!-- SCT 문항 화면 (🔧 진행바 수정됨) -->
-            <div id="sct-question" class="module-content hidden">
-                <div class="sct-progress-container">
-                    <div class="sct-progress-track">
-                        <div id="sct-progress-bar" class="sct-progress-fill"></div>
-                    </div>
-                    <div class="sct-progress-text">
-                        <span class="sct-progress-label" data-i18n="sct.question.progressLabel">진행률: </span>
-                        <span id="sct-progress-percent">0%</span>
-                    </div>
-                </div>
-                <div class="question-count">
-                    <span id="current-question">1</span>/<span id="total-questions">16</span>
-                </div>
-                <h2 id="sct-question-text">나는 학교에서...</h2>
-                <div class="form-group">
-                    <textarea id="sct-answer" data-i18n-placeholder="sct.question.placeholder"
-                        placeholder="생각과 느낌, 이유 등을 구체적으로 설명하며 문장을 완성해 보세요. 한 문장이 아니어도 괜찮아요."></textarea>
-                </div>
-                <div class="question-nav" style="display: flex; gap: 10px; align-items: center;">
-                    <button id="prev-question" class="btn btn-secondary" disabled
-                        data-i18n="sct.question.previous">이전</button>
-                    <button id="next-question" class="btn" data-i18n="sct.question.next">다음</button>
-                    <button id="sct-question-back-btn" class="btn btn-secondary"
-                        style="margin-left: auto; background-color: #6c757d; color: white; font-size: 0.9rem;"
-                        data-i18n="sct.question.backToDashboard">대시보드로 돌아가기</button>
-                </div>
-            </div>
-
-            <!-- SCT 완료 화면 -->
-            <div id="sct-complete" class="module-content hidden">
-                <div class="character-circle">
-                    <span>✅</span>
-                </div>
-                <h2 data-i18n="sct.complete.title">모든 문항을 완료했어요!</h2>
-                <p data-i18n="sct.complete.description1">정말 잘했어요! 솔직하게 답해줘서 고마워요.</p>
-                <p data-i18n="sct.complete.description2">결과를 확인하려면 결과 분석 버튼을 눌러주세요!</p>
-
-                <button id="show-sct-result" class="btn" data-i18n="sct.complete.analyzeButton">결과 분석</button>
-            </div>
-
-            <!-- SCT 결과 화면 -->
-            <div id="sct-result" class="module-content hidden">
-                <!-- 결과 내용은 동적으로 로드됨 -->
-            </div>
-
-
-        </div>
+        <div id="sct-module" class="module-screen hidden" data-react-owned="sct-module"></div>
 
         <!-- HTP 모듈 화면 -->
         <div id="htp-module" class="module-screen hidden">
