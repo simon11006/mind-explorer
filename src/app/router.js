@@ -47,6 +47,31 @@ export function installAppRouterBridge({ windowRef = window, appState = windowRe
     typeof windowRef.showScreen === 'function' ? windowRef.showScreen.bind(windowRef) : null;
   const routeState = createRouteState(appState?.currentScreen || 'login-screen');
 
+  // URL hash ↔ screen sync — track programmatic navigation to avoid popstate loops.
+  let _programmaticNav = false;
+
+  function pushHashState(screenId) {
+    if (!windowRef.history || !windowRef.location) return;
+    const hash = '#' + screenId;
+    if (windowRef.location.hash !== hash) {
+      _programmaticNav = true;
+      windowRef.history.pushState(null, '', hash);
+      _programmaticNav = false;
+    }
+  }
+
+  function onPopState() {
+    if (_programmaticNav) return;
+    const screenId = (windowRef.location.hash || '').replace(/^#/, '') || 'login-screen';
+    if (screenId !== routeState.currentScreen) {
+      router.navigate(screenId, { skipHashPush: true });
+    }
+  }
+
+  if (windowRef.addEventListener) {
+    windowRef.addEventListener('popstate', onPopState);
+  }
+
   const router = {
     __reactMigrationRouter: true,
     navigate(screenId, options = {}) {
@@ -69,6 +94,10 @@ export function installAppRouterBridge({ windowRef = window, appState = windowRe
       }
 
       routeState.transitionTo(appState?.currentScreen || screenId);
+
+      if (!options.skipHashPush) {
+        pushHashState(appState?.currentScreen || screenId);
+      }
 
       const after = {
         ...routeState.snapshot(),

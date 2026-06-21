@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 12: dead window.* export 10개 제거 완료 (2026-06-21):**
+  `tools/scan-dead-window-fns.mjs` 스캐너 생성 (git ls-files 기반, `=(?!=)` 부정전방탐색으로 ===비교 오탐 방지).
+  1차 배치 (커밋 `7ad2bd2`): personality-module.js — `window.savePersonalityReflection`, `window.retryPersonalityTest`, `window.handlePersonalityTestCompletion` 제거 / relationship-module.js — `window.retakeRelationshipTest` 제거 / lang/i18n.js — `window.translateAIAnalysis` (블록형 함수) 제거 / teacher/t-main.js — `window.testTeacherTab` (디버그 함수) 제거.
+  2차 배치 (커밋 `4fd1d5e`): teacher/t-main.js — `window.diagnoseTeacherDashboard` (디버그 함수, testTeacherTab 제거로 고아화) 제거 / emotion-module.js — `window.emotionDisplayHandled` 쓰기 3곳 제거 (읽는 곳 0) / teacher/t-analysis.js — `window.selectedStudentNumber`, `window.selectedStudentForCounseling` 쓰기 제거 (읽는 곳 0).
+  스캐너 최종 결과: 0개 dead 후보. `check-syntax.mjs` OK, `vitest run` 385/385 통과.
+
+
+
 - **React SPA Phase 13b: drawing-test.js + teacher-drawing-loader.js window.MaumData 제거 (2026-06-20):**
   `src/tests/drawing-test.js`: `window.MaumData.createTestResult` → `createTestResult` 직접 import
   (`src/data/test-results-repository.js`). 폴백 불필요 — deps를 그대로 전달하므로 동작 동일.

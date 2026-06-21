@@ -113,7 +113,7 @@ re-run the full repo scan to refresh the 777 total.
 
 These are the real "is it actually a React SPA" gauges; none are tracked yet. Add counts:
 
-- [ ] `window.*` exports with no remaining callers — count via grep, remove.
+- [x] `window.*` exports with no remaining callers — Phase 12: 10 removed (7ad2bd2, 4fd1d5e). Scanner at 0.
 - [ ] inline `onclick=`/`on*=` handlers inside classic *module bodies* (not just `index.html`).
 - [ ] `innerHTML`-based screen renderers still owning a route.
 - [ ] classic module files reduced to tested services (or deleted).
