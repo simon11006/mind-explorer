@@ -1,5 +1,18 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 10 보완: 교사 신규 탭 4종 콜백 prop 패턴 적용 (2026-06-21):**
+  이전 세션에서 생성된 교사 탭 셸 4개가 Phase 10 패턴 없이 인라인 `window.*` 직접 호출로 만들어진 것을 발견.
+  모든 인라인 `onClick={() => window.xxx?.()}` → named prop + default fallback `() => window.xxx?.()` 패턴으로 전환.
+  - `TeacherSchoolMgmtView`: 3 props (onOpenTeacherTransfer, onOpenStudentTransfer, onOpenSchoolRename)
+  - `TeacherAnalysisView`: 6 props (onPrevMonth, onNextMonth, onShowPatternTab, onShowCriteria, onRegenerateAI, onDownloadScreenshot)
+  - `TeacherRelationshipsView`: 5 props (onMonthChange, onGenerateAIAnalysis, onGenerateGroups, onGenerateRoleGuide, onGenerateActivityGuide)
+  - `TeacherSettingsView`: 23 props (AdminSettings 17개 + TeacherSettings 7개), 내부 컴포넌트 분리 구조 재작성
+  `teacher/t-main.js` renderSchoolManagementTab/renderRelationshipsTab/renderSettingsTab mount 호출에 실제 로컬 함수 참조 전달.
+  `teacher/t-analysis.js` renderAnalysisTab(2곳) mount 호출에 실제 로컬 함수 참조 전달.
+  `window.stopCurrentNotice`만 named function expression 특성 상 `() => window.stopCurrentNotice?.()` 람다로 전달.
+  검증: check-syntax OK(117파일), vitest 372/372. 커밋: `6fe6ba6`.
+  **다음:** Phase 9(학생 탭 콘텐츠 React 전환 — 대규모) 또는 Phase 11(검사 모듈 React 전환) 계속.
+
 - **교사 탭 4개 정적 화면 React 전환 완료 (2026-06-21):** 교우관계·고민망원경·설정·감정분석 탭
   4개의 `contentArea.innerHTML` 블록을 각각 JSX 컴포넌트로 전환.
   각 탭 패턴: `needsFilter`/`isAdminMode`/user props → 컴포넌트, DOM ID 전부 보존, 기존 init 함수 호출 유지.
