@@ -1,6 +1,6 @@
 import React from 'react';
 
-function Header({ needsFilter = false }) {
+function Header({ needsFilter = false, onShowBulkUpload = () => window.showBulkUploadModal?.() }) {
   return (
     <div className={`analysis-header${needsFilter ? '' : ' teacher-header-unified app-shell__teacher-header'}`}>
       <div className="header-content">
@@ -12,7 +12,7 @@ function Header({ needsFilter = false }) {
         </div>
       </div>
       <div className="header-actions">
-        <button className="btn btn-secondary" type="button" onClick={() => window.showBulkUploadModal?.()}>
+        <button className="btn btn-secondary" type="button" onClick={onShowBulkUpload}>
           <i className="bx bx-upload" /> 학생 등록
         </button>
       </div>
@@ -42,12 +42,20 @@ function LoadingStat() {
   return <span style={{ fontSize: '0.9rem', color: '#999' }}>로딩중</span>;
 }
 
-export function TeacherStudentsView({ studentCount = 0, needsFilter = false }) {
+export function TeacherStudentsView({
+  studentCount = 0,
+  needsFilter = false,
+  onShowBulkUpload = () => window.showBulkUploadModal?.(),
+  onStudentSearch = (event) => window.handleStudentSearch?.(event),
+  onSortChange = () => window.handleSortChange?.(),
+  onToggleSortOrder = () => window.toggleSortOrder?.(),
+  onShowStatusHelp = () => window.showStatusHelpModal?.(),
+}) {
   if (needsFilter) return <FilterRequired />;
 
   return (
     <div className="students-management" style={{ minHeight: 'calc(100vh - 250px)' }}>
-      <Header />
+      <Header onShowBulkUpload={onShowBulkUpload} />
 
       <div className="search-filter-section">
         <div className="search-box">
@@ -56,17 +64,17 @@ export function TeacherStudentsView({ studentCount = 0, needsFilter = false }) {
             type="text"
             id="student-search"
             placeholder="이름 또는 번호로 검색"
-            onKeyUp={(event) => window.handleStudentSearch?.(event)}
+            onKeyUp={onStudentSearch}
           />
         </div>
         <div className="filter-controls">
-          <select id="sort-by" defaultValue="number" onChange={() => window.handleSortChange?.()}>
+          <select id="sort-by" defaultValue="number" onChange={onSortChange}>
             <option value="number">번호순</option>
             <option value="name">이름순</option>
             <option value="lastActivity">최근 활동순</option>
             <option value="emotionCount">감정 기록순</option>
           </select>
-          <button className="btn btn-icon" type="button" onClick={() => window.toggleSortOrder?.()} title="정렬 순서 변경">
+          <button className="btn btn-icon" type="button" onClick={onToggleSortOrder} title="정렬 순서 변경">
             <i className="bx bx-sort-up" />
           </button>
         </div>
@@ -119,7 +127,7 @@ export function TeacherStudentsView({ studentCount = 0, needsFilter = false }) {
               <th className="text-center test-col">교우관계</th>
               <th className="text-center">
                 마음 상태
-                <button className="status-help-btn" type="button" onClick={() => window.showStatusHelpModal?.()} title="상태 기준 보기">
+                <button className="status-help-btn" type="button" onClick={onShowStatusHelp} title="상태 기준 보기">
                   <i className="bx bx-help-circle" />
                 </button>
               </th>

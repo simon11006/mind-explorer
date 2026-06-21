@@ -25,7 +25,12 @@ function SelectFilter({ id, label, options }) {
   );
 }
 
-export function TeacherResourceShareView() {
+export function TeacherResourceShareView({
+  onSearchKeypress = (event) => window.handleSearchKeypress?.(event),
+  onApplySearch = () => window.applyResourceSearch?.(),
+  onResetFilters = () => window.resetResourceFilters?.(),
+  onShowResourceWrite = () => window.showResourceWrite?.(),
+} = {}) {
   return (
     <div className="resource-share-container" style={{ minHeight: 'calc(100vh - 250px)' }}>
       <div className="resource-share-header teacher-header-unified app-shell__teacher-header">
@@ -53,18 +58,18 @@ export function TeacherResourceShareView() {
                 type="text"
                 id="search-filter"
                 placeholder="제목이나 내용으로 검색하세요"
-                onKeyPress={(event) => window.handleSearchKeypress?.(event)}
+                onKeyPress={onSearchKeypress}
               />
             </div>
           </div>
           <div className="action-group">
-            <button className="btn btn-primary" type="button" onClick={() => window.applyResourceSearch?.()}>
+            <button className="btn btn-primary" type="button" onClick={onApplySearch}>
               <i className="bx bx-search" /> 검색
             </button>
-            <button className="btn btn-secondary" type="button" onClick={() => window.resetResourceFilters?.()}>
+            <button className="btn btn-secondary" type="button" onClick={onResetFilters}>
               <i className="bx bx-refresh" /> 필터 초기화
             </button>
-            <button className="btn btn-success" type="button" onClick={() => window.showResourceWrite?.()}>
+            <button className="btn btn-success" type="button" onClick={onShowResourceWrite}>
               <i className="bx bx-edit" /> 글쓰기
             </button>
           </div>

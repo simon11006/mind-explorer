@@ -145,7 +145,7 @@ async function renderStudentsTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
-            if (mountTeacherStudentsViewIfAvailable(contentArea, { needsFilter: true })) {
+            if (mountTeacherStudentsViewIfAvailable(contentArea, { needsFilter: true, onShowBulkUpload: () => showBulkUploadModal() })) {
                 return;
             }
             contentArea.innerHTML = `
@@ -200,7 +200,14 @@ async function renderStudentsTab() {
         }
 
         // HTML 렌더링 (통계는 나중에 로드)
-        if (mountTeacherStudentsViewIfAvailable(contentArea, { studentCount: StudentManagement.students.length })) {
+        if (mountTeacherStudentsViewIfAvailable(contentArea, {
+            studentCount: StudentManagement.students.length,
+            onShowBulkUpload: () => showBulkUploadModal(),
+            onStudentSearch: (event) => handleStudentSearch(event),
+            onSortChange: () => handleSortChange(),
+            onToggleSortOrder: () => toggleSortOrder(),
+            onShowStatusHelp: () => showStatusHelpModal(),
+        })) {
             displayStudentListOptimized().then(() => {
                 updateStudentStatsBackground();
             });

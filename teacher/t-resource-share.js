@@ -78,7 +78,12 @@ async function renderResourceShareMain() {
     const contentArea = document.getElementById('tab-content');
     
     // 기본 레이아웃 생성
-    if (!mountTeacherResourceShareViewIfAvailable(contentArea)) {
+    if (!mountTeacherResourceShareViewIfAvailable(contentArea, {
+        onSearchKeypress: (event) => handleSearchKeypress(event),
+        onApplySearch: () => applyResourceSearch(),
+        onResetFilters: () => resetResourceFilters(),
+        onShowResourceWrite: () => showResourceWrite(),
+    })) {
         contentArea.innerHTML = `
         <div class="resource-share-container" style="min-height: calc(100vh - 250px);">
             <!-- 헤더 영역 -->
