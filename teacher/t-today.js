@@ -253,7 +253,10 @@ async function renderTodayTab(dateOverride = null) {
             alerts,
             counselingRequests: todayCounselingRequests,
             aiChatCount: aiChatSessions.length,
-            hasEmotions: todayEmotions.length > 0
+            hasEmotions: todayEmotions.length > 0,
+            onPrevDate: () => navigateDate('prev'),
+            onNextDate: () => navigateDate('next'),
+            onDateClick: () => showDatePicker(),
         })) {
             contentArea.innerHTML = `
             <div class="today-dashboard" style="min-height: calc(100vh - 250px);">

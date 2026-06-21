@@ -82,7 +82,7 @@ function StudentNotParticipated({ student }) {
   );
 }
 
-function Header({ todayLabel }) {
+function Header({ todayLabel, onPrevDate, onNextDate, onDateClick }) {
   return (
     <div className="dashboard-header teacher-header-unified app-shell__teacher-header">
       <div className="header-content">
@@ -121,11 +121,11 @@ function Header({ todayLabel }) {
         </button>
       </div>
       <div className="date-navigation">
-        <button className="btn btn-icon date-nav-btn" type="button" onClick={() => window.navigateDate?.('prev')} title="이전 날">
+        <button className="btn btn-icon date-nav-btn" type="button" onClick={onPrevDate} title="이전 날">
           <i className="bx bx-chevron-left" />
         </button>
-        <span className="date-display" onClick={() => window.showDatePicker?.()}>{todayLabel}</span>
-        <button className="btn btn-icon date-nav-btn" type="button" onClick={() => window.navigateDate?.('next')} title="다음 날">
+        <span className="date-display" onClick={onDateClick}>{todayLabel}</span>
+        <button className="btn btn-icon date-nav-btn" type="button" onClick={onNextDate} title="다음 날">
           <i className="bx bx-chevron-right" />
         </button>
       </div>
@@ -186,6 +186,9 @@ export function TeacherTodayView({
   counselingRequests = [],
   aiChatCount = 0,
   hasEmotions = false,
+  onPrevDate = () => window.navigateDate?.('prev'),
+  onNextDate = () => window.navigateDate?.('next'),
+  onDateClick = () => window.showDatePicker?.(),
 }) {
   if (needsFilter) return <FilterRequired />;
 
@@ -194,7 +197,7 @@ export function TeacherTodayView({
 
   return (
     <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
-      <Header todayLabel={todayLabel} />
+      <Header todayLabel={todayLabel} onPrevDate={onPrevDate} onNextDate={onNextDate} onDateClick={onDateClick} />
 
       <div className="today-summary-cards">
         <SummaryCard type="total" icon="bx-group" title="전체 학생" value={totalStudents} />
