@@ -111,30 +111,12 @@ async function renderAnalysisTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
-            contentArea.innerHTML = `
-                <div class="analysis-container" style="min-height: calc(100vh - 250px);">
-                    <div class="analysis-header">
-                        <div class="header-content">
-                            <div class="title-section">
-                                <h2 class="page-title">
-                                    <i class='bx bx-bar-chart-alt-2'></i> 감정 분석
-                                </h2>
-                                <p class="page-subtitle">우리 반 학생들의 감정 패턴을 분석해보세요</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="display: flex; justify-content: center; align-items: center; min-height: 300px;">
-                        <div style="text-align: center; background: #f8f9fa; padding: 40px 60px; border-radius: 12px; border: 2px solid #e9ecef;">
-                            <div style="color: #495057; font-size: 1.4rem; font-weight: 600; margin-bottom: 8px;">
-                                학교, 학년, 반을 선택해주세요
-                            </div>
-                            <div style="color: #6c757d; font-size: 1rem;">
-                                상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
+            // 감정분석 탭 React 렌더 (needsFilter: 관리자 필터 미선택)
+            if (typeof window.mountTeacherAnalysisView === 'function') {
+                window.mountTeacherAnalysisView(contentArea, { needsFilter: true });
+            } else {
+                contentArea.innerHTML = '<div class="analysis-container" style="min-height:calc(100vh - 250px)"></div>';
+            }
             return;
         }
 
@@ -145,8 +127,12 @@ async function renderAnalysisTab() {
         window.AnalysisModule.state.students = await getStudentsByClass(school, grade, classNum);
         console.log(`📊 학생 목록 로드 완료: ${window.AnalysisModule.state.students.length}명`);
 
-        // HTML 구조 생성
-        contentArea.innerHTML = createAnalysisHTML();
+        // 감정분석 탭 React 렌더
+        if (typeof window.mountTeacherAnalysisView === 'function') {
+            window.mountTeacherAnalysisView(contentArea, { needsFilter: false });
+        } else {
+            contentArea.innerHTML = createAnalysisHTML();
+        }
 
         // 초기 데이터 로드
         console.log('📊 감정분석 데이터 로드 시작...');

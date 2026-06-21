@@ -1,0 +1,19 @@
+import React from 'react';
+import { flushSync } from 'react-dom';
+import { getOrCreateRoot } from '../shared/dom-root-registry.js';
+import { TeacherAnalysisView } from './TeacherAnalysisView.jsx';
+
+export function mountTeacherAnalysisView(container, opts = {}) {
+  const el = typeof container === 'string' ? document.getElementById(container) : container;
+  if (!el) return null;
+  const root = getOrCreateRoot(el);
+  flushSync(() => root.render(React.createElement(TeacherAnalysisView, opts)));
+  return root;
+}
+
+export function unmountTeacherAnalysisView(container) {
+  const el = typeof container === 'string' ? document.getElementById(container) : container;
+  if (!el) return;
+  const root = getOrCreateRoot(el);
+  flushSync(() => root.render(null));
+}
