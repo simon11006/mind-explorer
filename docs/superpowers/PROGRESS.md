@@ -1,5 +1,14 @@
 # 진행 로그 (PROGRESS)
 
+- **상담관리 '일정' 탭 헤더/범례 React 전환 — 상담관리 탭 3개 모두 전환 완료 (2026-06-21):** 마지막으로
+  미전환 상태였던 schedule(캘린더) 탭의 헤더(월 이동)·범례·새 상담 예약 버튼을 ScheduleView로 전환.
+  캘린더 그리드 자체(`renderMonthlyCalendar`)는 날짜 클릭이 alert/confirm만 띄우는 자기완결형 문자열
+  렌더라 새로 작성하지 않고 `dangerouslySetInnerHTML`로 그대로 전달(`TeacherTestsView.jsx`의
+  `tableRowsHtml`과 동일한 기존 검증 패턴 재사용). 이제 `#counseling-content`는 requests/schedule/records
+  세 탭 모두 동일한 "독립 React 루트 + 전환 전 unmount" 패턴을 쓴다.
+  검증: check-syntax + vitest 372/372 + build + 프리뷰 콘솔 에러 0. (commit `279d1f3`)
+  ⚠️ 라이브 스모크(달력 월 이동·날짜 클릭·새 상담 예약)는 보류 — 운영 계정 필요.
+
 - **상담관리 '기록' 탭 React 전환 + 필터 유지 버그 수정 (2026-06-21):** 보류했던 일정/기록 탭 중 기록(records)
   탭만 먼저 진행 — 캘린더(schedule)는 시각적 상호작용이 많아 라이브 검증 없이는 여전히 보류, 기록 탭은
   요청함 탭과 동일한 독립 React 루트 패턴(`mountTeacherCounselingRecords`/`unmountTeacherCounselingRecords`)으로
