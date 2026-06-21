@@ -5738,7 +5738,6 @@ window.prevQuestion = prevQuestion;
 window.nextQuestion = nextQuestion;
 window.goBackToMainDashboard = goBackToMainDashboard;
 window.restartRelationshipTest = restartRelationshipTest;
-window.retakeRelationshipTest = restartRelationshipTest;
 window.reanalyzeRelationshipTest = reanalyzeRelationshipTest;
 window.generateFriendRecommendationsManually = generateFriendRecommendationsManually;
 window.RELATIONSHIP_STYLES = RELATIONSHIP_STYLES;

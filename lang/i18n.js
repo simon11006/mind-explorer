@@ -516,24 +516,6 @@ window.getCurrentLanguage = function() {
     return window.I18n.getCurrentLanguage();
 };
 
-// AI 분석 결과 번역 함수
-window.translateAIAnalysis = async function(analysisText, targetLanguage = null) {
-    const lang = targetLanguage || window.I18n.currentLanguage;
-    
-    // 한국어이면 번역 불필요
-    if (lang === 'ko') {
-        return analysisText;
-    }
-    
-    try {
-        // AI 번역 요청
-        const response = await requestAITranslation(analysisText, lang);
-        return response || analysisText;
-    } catch (error) {
-        console.error('AI 분석 번역 오류:', error);
-        return analysisText; // 원본 텍스트 반환
-    }
-};
 
 // AI 번역 요청 함수
 async function requestAITranslation(text, targetLanguage) {

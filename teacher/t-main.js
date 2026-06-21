@@ -8106,24 +8106,6 @@ window.diagnoseTeacherDashboard = function() {
     }
 };
 
-window.testTeacherTab = async function(tabName) {
-    console.log(`🧪 ${tabName} 탭 테스트 시작`);
-    
-    try {
-        const diagnosis = window.diagnoseTeacherDashboard();
-        if (diagnosis.status === 'error') {
-            console.error('❌ 사전 진단 실패:', diagnosis.issues);
-            return { success: false, error: '사전 진단 실패', issues: diagnosis.issues };
-        }
-        
-        await loadTab(tabName);
-        console.log(`✅ ${tabName} 탭 로드 성공`);
-        return { success: true };
-    } catch (error) {
-        console.error(`❌ ${tabName} 탭 테스트 실패:`, error);
-        return { success: false, error: error.message, stack: error.stack };
-    }
-};
 
 
 /**
