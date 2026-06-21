@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **교사 수업아이디어 공유터 게시글 목록 React 전환 (2026-06-21):** `#resource-content`(list/write/view/edit
+  4화면 공유)의 목록 화면만 독립 React 루트로 전환(`mountTeacherResourcePostList`/`unmountTeacherResourcePostList`).
+  write/view/edit 진입 함수에 unmount 선행 호출 추가해 같은 DOM 노드를 React/raw innerHTML이 번갈아 가져도
+  안전하게 함(상담관리 요청함 탭과 동일 패턴). `renderResourcePostList` 함수명·호출부는 그대로 두고 내부
+  구현만 교체해 기존 검색/필터/정렬/페이지네이션 호출부 수정 없이 자동 적용됨.
+  검증: check-syntax + vitest 372/372 + build + 프리뷰 콘솔 에러 0. (commit `7642254`)
+  ⚠️ 라이브 스모크(목록/페이지네이션/정렬/글쓰기 진입 후 복귀)는 보류 — 운영 계정 필요.
+
 - **검사 모듈 6종 — 정적 화면(셸) React 전환 완료 (2026-06-21):** index.html에 정적으로 박혀있던
   PITR/KFD 외 검사 모듈 6종의 `<div id="X-module">` 내부 마크업을 PersonalityModuleShell/SctModuleShell/
   WorryModuleShell/HtpModuleShell/RelationshipModuleShell 5개 신규 컴포넌트로 옮김(StudentProfileShell과
