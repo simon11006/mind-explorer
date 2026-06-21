@@ -1,5 +1,27 @@
 # 진행 로그 (PROGRESS)
 
+- **교사 탭 4개 정적 화면 React 전환 완료 (2026-06-21):** 교우관계·고민망원경·설정·감정분석 탭
+  4개의 `contentArea.innerHTML` 블록을 각각 JSX 컴포넌트로 전환.
+  각 탭 패턴: `needsFilter`/`isAdminMode`/user props → 컴포넌트, DOM ID 전부 보존, 기존 init 함수 호출 유지.
+  - 교우관계 (`TeacherRelationshipsView`): 226줄 → needsFilter prop. commit `2739cd9`
+  - 고민망원경 (`TeacherWorryBoardView`): isAdminMode + needsFilter prop. commit `034f190`
+  - 설정 (`TeacherSettingsView`): 관리자(systemApiKey) / 교사(user obj) 분기. commit `a221df0`
+  - 감정분석 (`TeacherAnalysisView`): canvas 포함 148줄 + needsFilter. createAnalysisHTML() 폴백 유지. commit `8260a3b`
+  PowerShell line-replace로 BOM+잔여백틱 버그 → Edit 도구로 수정하는 패턴 확립.
+  검증: check-syntax OK, vitest 372/372 (모든 커밋 후). ⚠️ 라이브 스모크는 보류 — 운영 계정 필요.
+  **다음:** 남은 teacher innerHTML 스캔, Phase 9/11 계속.
+
+- **교사 교우관계 탭 정적 화면 React 전환 (2026-06-21):** `renderRelationshipsTab`의 226줄 `contentArea.innerHTML`
+  템플릿을 `TeacherRelationshipsView.jsx` + `mountTeacherRelationshipsView`로 대체.
+  모든 DOM ID 보존(`relationship-month-select`, `monthly-test-status-bottom`, `relationship-statistics`,
+  `ai-comprehensive-analysis`, `student-rankings`, `isolated-count`, `isolated-students-list`,
+  `dependency-count`, `dependency-students-list`, `group-size`, `consider-gender`,
+  `consider-group-learning-level`, `group-guide-content`, `consider-learning-level`, `role-guide-content`,
+  `activity-guide-content`). `needsFilter` prop으로 관리자 모드 필터 미선택 시 안내 메시지 표시.
+  `initRelationshipTab()` 폴링 블록 그대로 유지. PowerShell로 편집 중 BOM + 잔여 백틱 버그 발견·수정.
+  검증: check-syntax OK, vitest 372/372 통과. (commit `2739cd9`)
+  ⚠️ 라이브 스모크(교우관계 탭 렌더, AI 분석, 모둠 구성)는 보류 — 운영 계정 필요.
+
 - **상담관리 '일정' 탭 헤더/범례 React 전환 — 상담관리 탭 3개 모두 전환 완료 (2026-06-21):** 마지막으로
   미전환 상태였던 schedule(캘린더) 탭의 헤더(월 이동)·범례·새 상담 예약 버튼을 ScheduleView로 전환.
   캘린더 그리드 자체(`renderMonthlyCalendar`)는 날짜 클릭이 alert/confirm만 띄우는 자기완결형 문자열
