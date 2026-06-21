@@ -1,5 +1,18 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 10: React 컴포넌트 window.* callback prop 변환 완료 (2026-06-21):**
+  모든 React 컴포넌트의 직접 `window.*` 호출(onClick 핸들러 포함)을 callback prop 패턴으로 변환.
+  패턴: 컴포넌트에 `onXxx = () => window.xxx?.()` 기본값 prop 추가 → 하위 컴포넌트로 thread → 클래식 스크립트 mount 호출 시 실제 로컬 함수 참조 전달.
+  **교사 뷰 5개:** `TeacherTodayView` (10 callbacks + `AIChatAndScheduleLoader` useEffect 패턴, 커밋 이전 세션),
+  `TeacherCounselingView` (1 callback), `TeacherStudentsView` (5 callbacks), `TeacherResourceShareView` (4 callbacks),
+  `TeacherTestsView` (14 callbacks, `t-overview.js` 업데이트, 커밋 `482d263`).
+  **학생 컴포넌트 3개:** `EmotionLearning` (onSaveProgress), `MealCheckScreen` (onBack + onChangeMealDate),
+  `LoginScreen` (onShowFindId + onShowFindPassword). `EmotionFlowShell` + `mount.js` opts 지원 추가.
+  `app.js` + `emotion-module.js` 실제 함수 참조 전달. 커밋 `4be150d`.
+  **남은 window.* (정상):** 컴포넌트 default prop 값 안의 `window.xxx?.()` (fallback 역할, 정상), `StudentDashboardShell`의 `typeof window !== 'undefined'` 가드 내부 호출, `TeacherTodayView`의 `useEffect` 내부 호출.
+  검증: `check-syntax.mjs` OK, `vitest run` 385/385 통과.
+  **남은 주요 작업:** Phase 9 학생 탭 React 변환, Phase 11 검사 모듈 React 변환, Phase 13a-v2 전체 React Router 연결.
+
 - **React SPA Phase 13a-v1 + Phase 10 + Phase 8 확인 (2026-06-21):**
   Phase 8 확인: `src/app/AppStateContext.jsx`에 `AppStateProvider` / `useAppState()` / `useCurrentUser()` 등 이미 구현 완료. TeacherShell·StudentDashboardShell 모두 `useWindowAppState()` 사용.
   Phase 10: `TeacherCounselingView.jsx`의 `dangerouslySetInnerHTML={{ __html: initialContentHtml }}` → `useRef + useEffect`로 교체. React 컴포넌트 전체에서 `dangerouslySetInnerHTML` 0개 (fallback 포함 2개 → 0개). 커밋 `f5162df`.
