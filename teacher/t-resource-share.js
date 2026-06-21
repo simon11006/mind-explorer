@@ -207,6 +207,9 @@ async function loadResourcePosts() {
         console.error('❌ 게시글 로드 오류:', error);
         const contentArea = document.getElementById('resource-content');
         if (contentArea) {
+            if (typeof window.unmountTeacherResourcePostList === 'function') {
+                window.unmountTeacherResourcePostList(contentArea);
+            }
             contentArea.innerHTML = `
                 <div class="error-container">
                     <i class='bx bx-error-circle'></i>
@@ -342,27 +345,107 @@ function createSubjectTag(subject) {
  */
 function createModuleTag(module) {
     if (!module || module === '-') return '<span class="tag-none">-</span>';
-    
+
     const moduleClassMap = {
         '감정나침반': 'module-emotion',
         '마음그림여행': 'module-drawing',
-        '생각탐험수첩': 'module-thinking', 
+        '생각탐험수첩': 'module-thinking',
         '고민망원경': 'module-worry',
         '종합활용': 'module-comprehensive'
     };
-    
+
     const cleanModule = module.replace('HTP ', '').replace('SCT ', '');
     const moduleClass = moduleClassMap[cleanModule] || 'module-comprehensive';
-    
+
     return `<span class="module-tag ${moduleClass}">${cleanModule}</span>`;
 }
 
+// createGradeTag/createSubjectTag/createModuleTag와 동일 규칙을 React용 {label, className} 객체로.
+function gradeTagInfo(grade) {
+    if (!grade || grade === '-') return null;
+    const gradeNum = grade.replace('학년', '');
+    return { label: grade, className: `grade-tag grade-${gradeNum}` };
+}
+function subjectTagInfo(subject) {
+    if (!subject || subject === '-') return null;
+    const subjectClassMap = {
+        '국어': 'subject-korean', '수학': 'subject-math', '사회': 'subject-social',
+        '과학': 'subject-science', '도덕': 'subject-moral', '체육': 'subject-pe',
+        '음악': 'subject-music', '미술': 'subject-art', '실과': 'subject-practical',
+        '영어': 'subject-english', '창체': 'subject-creative'
+    };
+    return { label: subject, className: `subject-tag ${subjectClassMap[subject] || 'subject-creative'}` };
+}
+function moduleTagInfo(module) {
+    if (!module || module === '-') return null;
+    const moduleClassMap = {
+        '감정나침반': 'module-emotion', '마음그림여행': 'module-drawing', '생각탐험수첩': 'module-thinking',
+        '고민망원경': 'module-worry', '종합활용': 'module-comprehensive'
+    };
+    const cleanModule = module.replace('HTP ', '').replace('SCT ', '');
+    return { label: cleanModule, className: `module-tag ${moduleClassMap[cleanModule] || 'module-comprehensive'}` };
+}
+
+// renderResourcePostList(문자열 렌더)와 동일한 계산을 React용 평범한 객체로 만든다.
+function buildResourcePostRowViewModel(post, postNumber) {
+    let grades = [];
+    if (post.grades && Array.isArray(post.grades) && post.grades.length > 0) {
+        grades = post.grades.map(gradeTagInfo).filter(Boolean);
+    } else if (post.grade) {
+        const formattedGrade = post.grade.includes('학년') || post.grade === '공통' ? post.grade : post.grade + '학년';
+        grades = [gradeTagInfo(formattedGrade)].filter(Boolean);
+    }
+
+    let subjects = [];
+    if (post.subjects && Array.isArray(post.subjects) && post.subjects.length > 0) {
+        subjects = post.subjects.map(subjectTagInfo).filter(Boolean);
+    } else if (post.subject) {
+        subjects = [subjectTagInfo(post.subject)].filter(Boolean);
+    }
+
+    return {
+        id: post.id,
+        postNumber,
+        hasFiles: !!(post.files && post.files.length > 0),
+        likeCount: post.likes ? post.likes.length : 0,
+        commentCount: (post.comments && Array.isArray(post.comments)) ? post.comments.length : 0,
+        grades,
+        subjects,
+        moduleTag: moduleTagInfo(post.module),
+        title: post.title,
+        authorName: post.authorName,
+        authorSchool: post.authorSchool,
+        dateLabel: formatDate(post.createdAt),
+        views: post.views || 0,
+    };
+}
+
 /**
- * 게시글 목록 UI 렌더링 - 게시판 형식
+ * 게시글 목록 UI 렌더링 - 게시판 형식.
+ * React 마운트를 우선 시도하고(mountTeacherResourcePostList), 미사용 환경에서만
+ * 기존 문자열 렌더로 폴백한다.
  */
 function renderResourcePostList(posts) {
     const contentArea = document.getElementById('resource-content');
-    
+
+    if (typeof window.mountTeacherResourcePostList === 'function') {
+        const startIndex = (ResourceShareState.currentPage - 1) * ResourceShareState.postsPerPage;
+        const currentPagePosts = posts.slice(startIndex, startIndex + ResourceShareState.postsPerPage);
+        const rows = currentPagePosts.map((post, index) =>
+            buildResourcePostRowViewModel(post, posts.length - startIndex - index)
+        );
+        window.mountTeacherResourcePostList(contentArea, {
+            posts: rows,
+            totalCount: posts.length,
+            currentPage: ResourceShareState.currentPage,
+            postsPerPage: ResourceShareState.postsPerPage,
+            onChangePage: (page) => changeResourcePage(page),
+            onSortChange: (value) => sortResourcePosts(value),
+            onShowResourceWrite: () => showResourceWrite(),
+        });
+        return;
+    }
+
     if (posts.length === 0) {
         contentArea.innerHTML = `
             <div class="empty-state">
@@ -555,8 +638,11 @@ function changeResourcePage(page) {
 function showResourceWrite() {
     ResourceShareState.currentView = 'write';
     ResourceShareState.uploadedFiles = []; // 파일 목록 초기화
-    
+
     const contentArea = document.getElementById('resource-content');
+    if (typeof window.unmountTeacherResourcePostList === 'function') {
+        window.unmountTeacherResourcePostList(contentArea);
+    }
     contentArea.innerHTML = `
         <div class="resource-write">
             <div class="write-header-container">
@@ -1836,6 +1922,9 @@ async function incrementPostViews(postId) {
  */
 function renderResourcePostView(post) {
     const contentArea = document.getElementById('resource-content');
+    if (typeof window.unmountTeacherResourcePostList === 'function') {
+        window.unmountTeacherResourcePostList(contentArea);
+    }
     const currentUser = TeacherDashboard.teacherInfo;
     const isAuthor = post.authorId === currentUser.id;
     const isAdmin = currentUser.role === 'admin';
@@ -2536,8 +2625,11 @@ function showResourceEdit(post) {
     ResourceShareState.currentView = 'edit';
     ResourceShareState.currentPost = post;
     ResourceShareState.uploadedFiles = []; // 새로 업로드할 파일 목록
-    
+
     const contentArea = document.getElementById('resource-content');
+    if (typeof window.unmountTeacherResourcePostList === 'function') {
+        window.unmountTeacherResourcePostList(contentArea);
+    }
     contentArea.innerHTML = `
         <div class="resource-write">
             <div class="write-header-container">
