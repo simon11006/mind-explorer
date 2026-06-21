@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { TeacherCounselingView } from './TeacherCounselingView.jsx';
 import { RequestsView } from './RequestsView.jsx';
+import { RecordsView } from './RecordsView.jsx';
 
 const roots = new WeakMap();
 
@@ -52,5 +53,35 @@ export function unmountTeacherCounselingRequests(container) {
   if (root) {
     root.unmount();
     requestsRoots.delete(el);
+  }
+}
+
+// 'records' 탭도 같은 이유로 독립 루트를 쓴다 — 'requests'/'schedule'로 나갈 때 반드시 unmount.
+const recordsRoots = new WeakMap();
+
+export function mountTeacherCounselingRecords(container, opts = {}) {
+  const el = typeof container === 'string' ? document.getElementById(container) : container;
+  if (!el) {
+    console.warn('mountTeacherCounselingRecords: container not found:', container);
+    return null;
+  }
+  let root = recordsRoots.get(el);
+  if (!root) {
+    root = createRoot(el);
+    recordsRoots.set(el, root);
+  }
+  flushSync(() => {
+    root.render(React.createElement(RecordsView, opts));
+  });
+  return root;
+}
+
+export function unmountTeacherCounselingRecords(container) {
+  const el = typeof container === 'string' ? document.getElementById(container) : container;
+  if (!el) return;
+  const root = recordsRoots.get(el);
+  if (root) {
+    root.unmount();
+    recordsRoots.delete(el);
   }
 }

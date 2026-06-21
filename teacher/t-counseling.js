@@ -72,7 +72,8 @@ let CounselingState = {
     currentMonth: new Date().getMonth(),
     currentYear: new Date().getFullYear(),
     autoRefreshInterval: null,
-    isTabActive: false
+    isTabActive: false,
+    recordsFilterType: 'all' // 상담 기록 탭의 결과 필터(React 전환 시 재마운트 후에도 유지하기 위해 상태로 저장)
 };
 
 function mountTeacherCounselingViewIfAvailable(container, opts = {}) {
@@ -1082,6 +1083,113 @@ function getConditionText(condition) {
 /**
  * 상담 기록 뷰 렌더링
  */
+// 상담주제에 맞는 아이콘(기존 renderRecordCard 내부 nested 함수를 그대로 추출 — 동작 동일).
+function getTopicIcon(topic) {
+    const topicIcons = {
+        "감정문제": "😊",
+        "친구관계": "👫",
+        "학업어려움": "📚",
+        "가족문제": "👪",
+        "진로상담": "🚀",
+        "기타": "✨"
+    };
+    return topicIcons[topic] || "💬";
+}
+
+function getMonthlyCompletedRecords(year, month) {
+    return CounselingState.counselingRecords.filter(record => {
+        if (record.status !== 'completed') return false;
+        const recordDate = new Date(record.date);
+        return recordDate.getFullYear() === year && recordDate.getMonth() === month;
+    });
+}
+
+// filterRecordsByType의 switch와 동일한 규칙(records 탭 전용 — filterRecords의 this-week/this-month와는 다름).
+function applyRecordsTypeFilter(records, filterType) {
+    switch (filterType) {
+        case 'follow-up': return records.filter(record => record.followUpNeeded);
+        case 'resolved': return records.filter(record => record.result === 'resolved');
+        case 'improved': return records.filter(record => record.result === 'improved');
+        case 'ongoing': return records.filter(record => record.result === 'ongoing');
+        case 'all':
+        default: return records;
+    }
+}
+
+// renderRecordCard와 동일한 계산을 React용 평범한 객체로 만든다.
+function buildCounselingRecordViewModel(record) {
+    let displayName = record.studentName;
+    if (window.StudentManagement && window.StudentManagement.students) {
+        const student = window.StudentManagement.students.find(s =>
+            s.school === record.school &&
+            String(s.grade) === String(record.grade) &&
+            String(s.class) === String(record.class) &&
+            s.number === record.studentNumber
+        );
+        if (student) {
+            displayName = student.name;
+        }
+    }
+    const avatar = getStudentAvatarInfo(displayName, record.studentNumber);
+
+    return {
+        id: record.id,
+        statusClass: record.followUpNeeded ? 'follow-up' : 'completed',
+        studentNumber: record.studentNumber,
+        displayName,
+        avatarIcon: avatar.icon,
+        avatarBg: avatar.background,
+        dateLabel: formatDateKorean(record.date),
+        time: record.time,
+        topic: record.topic,
+        topicIcon: getTopicIcon(record.topic),
+        result: record.result || null,
+        resultIcon: record.result ? getResultIcon(record.result) : null,
+        resultText: record.result ? getResultText(record.result) : null,
+        summary: record.summary,
+        followUpNeeded: record.followUpNeeded,
+    };
+}
+
+// #counseling-content가 'records' 탭일 때의 진입점. React 마운트를 우선 시도하고
+// 미사용 환경에서만 기존 문자열 렌더(renderRecordsView)로 폴백한다.
+function showRecordsView(contentArea) {
+    if (!contentArea) return;
+    if (!CounselingState.recordsCurrentYear) {
+        const now = new Date();
+        CounselingState.recordsCurrentYear = now.getFullYear();
+        CounselingState.recordsCurrentMonth = now.getMonth();
+    }
+
+    if (typeof window.mountTeacherCounselingRecords === 'function') {
+        const filterType = CounselingState.recordsFilterType || 'all';
+        const monthly = getMonthlyCompletedRecords(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth);
+        const filtered = applyRecordsTypeFilter(monthly, filterType)
+            .sort((a, b) => new Date(a.date) - new Date(b.date));
+        window.mountTeacherCounselingRecords(contentArea, {
+            records: filtered.map(buildCounselingRecordViewModel),
+            monthName: getMonthName(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth),
+            filterType,
+            onPrevMonth: () => changeRecordsMonth(-1),
+            onNextMonth: () => changeRecordsMonth(1),
+            onFilterChange: (value) => filterRecordsByType(value),
+            onView: (id) => viewRecordDetailModal(id),
+            onScheduleFollowUp: (id) => scheduleFollowUp(id),
+            onDelete: (id) => deleteRecord(id),
+        });
+        return;
+    }
+    contentArea.innerHTML = renderRecordsView();
+}
+
+// 'records'가 아닌 다른 탭으로 전환하기 전에 호출 — React 루트를 정리해 같은 DOM 노드를
+// raw innerHTML과 React가 번갈아 차지해 다음 렌더가 깨지는 일을 막는다.
+function hideRecordsView(contentArea) {
+    if (contentArea && typeof window.unmountTeacherCounselingRecords === 'function') {
+        window.unmountTeacherCounselingRecords(contentArea);
+    }
+}
+
 function renderRecordsView() {
     // 현재 보고 있는 월 (기본값: 이번 달)
     if (!CounselingState.recordsCurrentYear) {
@@ -1094,7 +1202,7 @@ function renderRecordsView() {
     const monthlyRecords = CounselingState.counselingRecords
         .filter(record => {
             if (record.status !== 'completed') return false;
-            
+
             const recordDate = new Date(record.date);
             return recordDate.getFullYear() === CounselingState.recordsCurrentYear &&
                    recordDate.getMonth() === CounselingState.recordsCurrentMonth;
@@ -1168,19 +1276,6 @@ function renderRecordsView() {
  */
 function renderRecordCard(record) {
     const statusClass = record.followUpNeeded ? 'follow-up' : 'completed';
-    
-    // 상담주제에 맞는 아이콘 가져오기
-    function getTopicIcon(topic) {
-        const topicIcons = {
-            "감정문제": "😊",
-            "친구관계": "👫", 
-            "학업어려움": "📚",
-            "가족문제": "👪",
-            "진로상담": "🚀",
-            "기타": "✨"
-        };
-        return topicIcons[topic] || "💬";
-    }
 
     // 실시간으로 학생 정보 조회하여 최신 이름 가져오기
     let displayName = record.studentName;
@@ -1281,17 +1376,20 @@ function switchCounselingView(viewName) {
 
     switch(viewName) {
         case 'requests':
+            hideRecordsView(contentArea);
             showRequestsView(contentArea);
             break;
         case 'schedule':
             hideRequestsView(contentArea);
+            hideRecordsView(contentArea);
             contentArea.innerHTML = renderScheduleView();
             break;
         case 'records':
             hideRequestsView(contentArea);
-            contentArea.innerHTML = renderRecordsView();
+            showRecordsView(contentArea);
             break;
         default:
+            hideRecordsView(contentArea);
             showRequestsView(contentArea);
     }
 }
@@ -2150,15 +2248,17 @@ function updateCurrentView() {
 
     switch(CounselingState.viewMode) {
         case 'requests':
+            hideRecordsView(contentArea);
             showRequestsView(contentArea);
             break;
         case 'schedule':
             hideRequestsView(contentArea);
+            hideRecordsView(contentArea);
             contentArea.innerHTML = renderScheduleView();
             break;
         case 'records':
             hideRequestsView(contentArea);
-            contentArea.innerHTML = renderRecordsView();
+            showRecordsView(contentArea);
             break;
     }
 }
@@ -3036,106 +3136,13 @@ function changeRecordsMonth(direction) {
 /**
  * 상담 결과 타입별 필터링 함수
  */
+// React 경로에서는 showRecordsView가 필터를 그려준다. 이 함수는 선택값을 상태에 저장하고
+// (재마운트해도 선택이 유지되도록) 화면을 다시 그리기만 한다. React 미사용 환경에서는
+// showRecordsView가 폴백으로 renderRecordsView()를 호출함(기존 동작 그대로, 필터는 always 'all').
 function filterRecordsByType(filterType) {
+    CounselingState.recordsFilterType = filterType;
     const contentArea = document.getElementById('counseling-content');
-    if (!contentArea) return;
-
-    // 현재 월의 완료된 상담 기록 가져오기
-    let filteredRecords = CounselingState.counselingRecords
-        .filter(record => {
-            if (record.status !== 'completed') return false;
-            
-            const recordDate = new Date(record.date);
-            return recordDate.getFullYear() === CounselingState.recordsCurrentYear &&
-                   recordDate.getMonth() === CounselingState.recordsCurrentMonth;
-        });
-
-    // 타입별 필터링
-    switch(filterType) {
-        case 'follow-up':
-            filteredRecords = filteredRecords.filter(record => record.followUpNeeded);
-            break;
-        case 'resolved':
-            filteredRecords = filteredRecords.filter(record => record.result === 'resolved');
-            break;
-        case 'improved':
-            filteredRecords = filteredRecords.filter(record => record.result === 'improved');
-            break;
-        case 'ongoing':
-            filteredRecords = filteredRecords.filter(record => record.result === 'ongoing');
-            break;
-        case 'all':
-        default:
-            // 모든 기록 (이미 필터링됨)
-            break;
-    }
-
-    // 날짜순 정렬 (오름차순)
-    filteredRecords = filteredRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    const monthName = getMonthName(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth);
-
-    if (filteredRecords.length === 0) {
-        contentArea.innerHTML = `
-            <div class="records-container">
-                <div class="records-header-with-nav">
-                    <div class="records-title-with-nav">
-                        <div class="records-nav-section">
-                            <button class="nav-btn" onclick="changeRecordsMonth(-1)">◀</button>
-                            <div class="records-title-section">
-                                <h3>📝 ${monthName} 상담 기록</h3>
-                            </div>
-                            <button class="nav-btn" onclick="changeRecordsMonth(1)">▶</button>
-                        </div>
-                        <div class="records-filter">
-                            <select onchange="filterRecordsByType(this.value)">
-                                <option value="all" ${filterType === 'all' ? 'selected' : ''}>전체 보기</option>
-                                <option value="follow-up" ${filterType === 'follow-up' ? 'selected' : ''}>추가 상담 필요</option>
-                                <option value="resolved" ${filterType === 'resolved' ? 'selected' : ''}>문제 해결됨</option>
-                                <option value="improved" ${filterType === 'improved' ? 'selected' : ''}>개선됨</option>
-                                <option value="ongoing" ${filterType === 'ongoing' ? 'selected' : ''}>지속 관찰</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="empty-state">
-                    <div class="empty-icon">📝</div>
-                    <h3>해당 조건의 상담 기록이 없어요</h3>
-                    <p>다른 필터를 선택해보세요</p>
-                </div>
-            </div>
-        `;
-        return;
-    }
-
-    contentArea.innerHTML = `
-        <div class="records-container">
-            <div class="records-header-with-nav">
-                <div class="records-title-with-nav">
-                    <div class="records-nav-section">
-                        <button class="nav-btn" onclick="changeRecordsMonth(-1)">◀</button>
-                        <div class="records-title-section">
-                            <h3>📝 ${monthName} 상담 기록 (${filteredRecords.length}건)</h3>
-                        </div>
-                        <button class="nav-btn" onclick="changeRecordsMonth(1)">▶</button>
-                    </div>
-                    <div class="records-filter">
-                        <select onchange="filterRecordsByType(this.value)">
-                            <option value="all" ${filterType === 'all' ? 'selected' : ''}>전체 보기</option>
-                            <option value="follow-up" ${filterType === 'follow-up' ? 'selected' : ''}>추가 상담 필요</option>
-                            <option value="resolved" ${filterType === 'resolved' ? 'selected' : ''}>문제 해결됨</option>
-                            <option value="improved" ${filterType === 'improved' ? 'selected' : ''}>개선됨</option>
-                            <option value="ongoing" ${filterType === 'ongoing' ? 'selected' : ''}>지속 관찰</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="records-grid">
-                ${filteredRecords.map(record => renderRecordCard(record)).join('')}
-            </div>
-        </div>
-    `;
+    showRecordsView(contentArea);
 }
 
 /**
