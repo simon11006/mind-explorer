@@ -62,6 +62,35 @@ function mountTeacherTestsViewIfAvailable(container, opts = {}) {
     }
 }
 
+// showTestsOverview와 백그라운드 새로고침(renderTestsTab)이 동일한 마운트 옵션을 공유한다.
+// 중복 정의로 두 호출부가 어긋나는(특히 React/문자열 렌더가 섞이는) 사고를 막는다.
+function buildTestsOverviewMountOptions(stats) {
+    const currentQuarter = window.OverviewModule.state.currentQuarter;
+    const quarterName = currentQuarter === 'all' ? '전체' : QuarterInfo[currentQuarter]?.name || `${currentQuarter}분기`;
+    const sortedStudents = [...window.OverviewModule.state.students].sort((a, b) => a.number - b.number);
+    return {
+        stats,
+        currentQuarter,
+        quarterName,
+        priorityStudents: stats.priorityStudents || [],
+        sortedStudents,
+        onChangeQuarter: (value) => changeQuarter(value),
+        onGenerateBatchReports: () => generateBatchReports(),
+        onGenerateBatchReportsForSelected: () => generateBatchReportsForSelectedTests(),
+        onDeleteBulkSelected: () => deleteBulkTestsSelected(),
+        onDeleteAllReports: () => deleteAllReports(),
+        onToggleSelectAll: () => toggleSelectAllTests(),
+        onCheckboxChange: () => updateSelectAllTestsState(),
+        onShowSCTDetail: (id) => showSCTDetailFromOverview(id),
+        onGenerateReport: (number, type) => generateIndividualReport(number, type),
+        onShowHTPDetail: (id) => showHTPDetailFromOverview(id),
+        onShowProfessionalReport: (number) => showProfessionalReport(number),
+        onViewPersonalityReport: (id) => viewPersonalityTeacherReport(id),
+        onGeneratePersonalityReport: (id) => generatePersonalityTeacherReport(id),
+        onOpenRelationshipReport: (number) => openRelationshipTeacherReport(number),
+    };
+}
+
 // 분기 정보
 const QuarterInfo = {
     1: { name: '1분기 (3-5월)', months: [3, 4, 5] },
@@ -1353,9 +1382,14 @@ async function renderTestsTab() {
         loadExistingReportsToLocalState().then(async () => {
             // 로드 완료 후 UI 새로고침 (버튼 상태 업데이트)
             const statsRefresh = await calculateQuarterlyTestStats();
-            const tableContainer = document.querySelector('.student-status-table tbody');
-            if (tableContainer) {
-                tableContainer.innerHTML = generateAIStudentStatusRows(statsRefresh);
+            // React가 표를 그리는 중이면 React 마운트를 다시 호출(문자열 innerHTML로 직접
+            // 덮어쓰면 React가 모르는 채로 DOM이 바뀌어 다음 재렌더에서 어긋날 수 있음).
+            const refreshContentArea = document.getElementById('tab-content');
+            if (!(refreshContentArea && mountTeacherTestsViewIfAvailable(refreshContentArea, buildTestsOverviewMountOptions(statsRefresh)))) {
+                const tableContainer = document.querySelector('.student-status-table tbody');
+                if (tableContainer) {
+                    tableContainer.innerHTML = generateAIStudentStatusRows(statsRefresh);
+                }
             }
             console.log('🔄 보고서 상태에 따른 UI 새로고침 완료');
         }).catch(error => {
@@ -1447,33 +1481,12 @@ async function showTestsOverview() {
     // 🔄 새로운 보고서 시스템으로 UI 렌더링 시작
 
     const stats = await calculateQuarterlyTestStats();
-    
-    // 현재 선택된 분기에 따른 버튼 텍스트 결정
+
+    // 현재 선택된 분기에 따른 버튼 텍스트 결정 (마운트 옵션은 buildTestsOverviewMountOptions가 동일하게 계산)
     const currentQuarter = window.OverviewModule.state.currentQuarter;
     const quarterName = currentQuarter === 'all' ? '전체' : QuarterInfo[currentQuarter]?.name || `${currentQuarter}분기`;
-    const sortedStudents = [...window.OverviewModule.state.students].sort((a, b) => a.number - b.number);
 
-    if (mountTeacherTestsViewIfAvailable(contentArea, {
-        stats,
-        currentQuarter,
-        quarterName,
-        priorityStudents: stats.priorityStudents || [],
-        sortedStudents,
-        onChangeQuarter: (value) => changeQuarter(value),
-        onGenerateBatchReports: () => generateBatchReports(),
-        onGenerateBatchReportsForSelected: () => generateBatchReportsForSelectedTests(),
-        onDeleteBulkSelected: () => deleteBulkTestsSelected(),
-        onDeleteAllReports: () => deleteAllReports(),
-        onToggleSelectAll: () => toggleSelectAllTests(),
-        onCheckboxChange: () => updateSelectAllTestsState(),
-        onShowSCTDetail: (id) => showSCTDetailFromOverview(id),
-        onGenerateReport: (number, type) => generateIndividualReport(number, type),
-        onShowHTPDetail: (id) => showHTPDetailFromOverview(id),
-        onShowProfessionalReport: (number) => showProfessionalReport(number),
-        onViewPersonalityReport: (id) => viewPersonalityTeacherReport(id),
-        onGeneratePersonalityReport: (id) => generatePersonalityTeacherReport(id),
-        onOpenRelationshipReport: (number) => openRelationshipTeacherReport(number),
-    })) {
+    if (mountTeacherTestsViewIfAvailable(contentArea, buildTestsOverviewMountOptions(stats))) {
         return;
     }
 
