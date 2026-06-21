@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 function Stat({ value, label }) {
   const textStyle = {
@@ -41,6 +41,14 @@ export function TeacherCounselingView({
   monthlyCount = 0,
   initialContentHtml = '',
 }) {
+  const contentRef = useRef(null);
+
+  useEffect(() => {
+    if (contentRef.current && initialContentHtml) {
+      contentRef.current.innerHTML = initialContentHtml;
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- initial HTML only; classic script owns DOM after mount
+
   return (
     <div className="counseling-main-container" style={{ minHeight: 'calc(100vh - 250px)' }}>
       <div className="counseling-header teacher-header-unified app-shell__teacher-header">
@@ -63,11 +71,7 @@ export function TeacherCounselingView({
         <TabButton view="records" icon="📝" label="상담 기록" />
       </div>
 
-      <div
-        className="counseling-content"
-        id="counseling-content"
-        dangerouslySetInnerHTML={{ __html: initialContentHtml }}
-      />
+      <div className="counseling-content" id="counseling-content" ref={contentRef} />
     </div>
   );
 }
