@@ -17,13 +17,13 @@ describe('summarizeStudentRecords', () => {
     const summary = summarizeStudentRecords({
       tests: {
         sct: [{ date: '2026-03-02' }, { date: '2026-03-05' }],
-        kfd: [{ createdAt: '2026-04-01T09:00:00.000Z' }],
+        personality: [{ createdAt: '2026-04-01T09:00:00.000Z' }],
       },
     });
     expect(summary.totalTests).toBe(3);
-    expect(summary.tests.map((t) => t.id)).toEqual(['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship', 'worry']);
+    expect(summary.tests.map((t) => t.id)).toEqual(['sct', 'htp', 'personality', 'relationship', 'worry']);
     expect(summary.tests.find((t) => t.id === 'sct')).toMatchObject({ count: 2, latestDate: '2026-03-05' });
-    expect(summary.tests.find((t) => t.id === 'kfd')).toMatchObject({ count: 1, latestDate: '2026-04-01T09:00:00.000Z' });
+    expect(summary.tests.find((t) => t.id === 'personality')).toMatchObject({ count: 1, latestDate: '2026-04-01T09:00:00.000Z' });
   });
 
   it('감정 학습 완료 단계 중 최고 단계를 계산한다', () => {

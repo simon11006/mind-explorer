@@ -1,8 +1,6 @@
 export const TEST_RESULT_COLLECTIONS = {
   sct: 'sct_tests',
   htp: 'htp_tests',
-  pitr: 'pitr_tests',
-  kfd: 'kfd_tests',
   personality: 'personalityResults',
   relationship: 'relationshipResults',
   worry: 'worryPosts',

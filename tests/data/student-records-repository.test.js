@@ -72,9 +72,7 @@ describe('student records repository', () => {
 
     expect(Object.keys(result).sort()).toEqual([
       'htp',
-      'kfd',
       'personality',
-      'pitr',
       'relationship',
       'sct',
       'worry',

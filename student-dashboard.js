@@ -915,7 +915,7 @@ async function fetchCurrentStudentTestRecords(user) {
     const numberStr = String(number);
     const studentId = `${school}_${grade}_${cls}_${number}`;
 
-    const [sct, htp, pitr, kfd, personality, relationship] = await Promise.all([
+    const [sct, htp, personality, relationship] = await Promise.all([
         queryRecordsAny('sct_tests', [
             [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
             [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
@@ -923,14 +923,6 @@ async function fetchCurrentStudentTestRecords(user) {
         queryRecordsAny('htp_tests', [
             [['studentInfo.school', school], ['studentInfo.grade', grade], ['studentInfo.class', cls], ['studentInfo.number', number]],
             [['studentInfo.school', school], ['studentInfo.grade', String(grade)], ['studentInfo.class', cls], ['studentInfo.number', numberStr]],
-        ]),
-        queryRecordsAny('pitr_tests', [
-            [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
-            [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
-        ]),
-        queryRecordsAny('kfd_tests', [
-            [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
-            [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
         ]),
         queryRecordsAny('personalityResults', [
             [['studentId', studentId]],
@@ -944,7 +936,7 @@ async function fetchCurrentStudentTestRecords(user) {
         ]),
     ]);
 
-    return { sct, htp, pitr, kfd, personality, relationship };
+    return { sct, htp, personality, relationship };
 }
 
 function recordsToSnapshotLike(records) {

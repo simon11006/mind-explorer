@@ -388,8 +388,6 @@ function gtRenderSemesterCompare() {
         tests: {
             sct: state.sctTests || [],
             htp: state.htpTests || [],
-            pitr: state.pitrTests || [],
-            kfd: state.kfdTests || [],
             personality: state.personalityTests || [],
         },
     });
@@ -404,8 +402,6 @@ const gtFetchersByTestId = {
     emotion:      (p) => gtFetchEmotions(p.school, p.startDate, p.endDate),
     sct:          (p) => gtFetchSCTTests(p.school, p.startDate, p.endDate),
     htp:          (p) => gtFetchHTPTests(p.school, p.startDate, p.endDate),
-    pitr:         (p) => gtFetchPitrTests(p.school, p.startDate, p.endDate),
-    kfd:          (p) => gtFetchKfdTests(p.school, p.startDate, p.endDate),
     worry:        (p) => gtFetchWorries(p.school, p.startDate, p.endDate),
     personality:  (p) => gtFetchPersonalityTests(p.school),
     relationship: (p) => gtFetchRelationships(p.school, p.startMonth, p.endMonth),
@@ -414,8 +410,6 @@ const gtStateKeyByTestId = {
     emotion: 'emotionData',
     sct: 'sctTests',
     htp: 'htpTests',
-    pitr: 'pitrTests',
-    kfd: 'kfdTests',
     worry: 'worryData',
     personality: 'personalityTests',
     relationship: 'relationshipData',
@@ -616,67 +610,6 @@ async function gtFetchHTPTests(school, startDate, endDate) {
     }
 }
 
-async function gtFetchPitrTests(school, startDate, endDate) {
-    try {
-        const fromRepo = await gtQueryTestResultsBySchool('pitr', school);
-        if (fromRepo) {
-            return fromRepo.filter(data => {
-                const raw = data.date || data.createdAt || '';
-                if (raw && raw.toDate) {
-                    const ds = gtToYMD(raw);
-                    return ds >= startDate && ds <= endDate;
-                }
-                return true;
-            });
-        }
-        const ref = window.collection(window.db, 'pitr_tests');
-        const q = window.query(ref, window.where('student.school', '==', school));
-        const snap = await window.getDocs(q);
-        // HTP/SCT와 동일 규칙(Timestamp 날짜만 실제 필터, 문자열/없음은 포함)
-        return gtMapSnapshot(snap).filter(data => {
-            const raw = data.date || data.createdAt || '';
-            if (raw && raw.toDate) {
-                const ds = gtToYMD(raw);
-                return ds >= startDate && ds <= endDate;
-            }
-            return true;
-        });
-    } catch (e) {
-        console.error('PITR 테스트 로드 오류:', e);
-        return [];
-    }
-}
-
-async function gtFetchKfdTests(school, startDate, endDate) {
-    try {
-        const fromRepo = await gtQueryTestResultsBySchool('kfd', school);
-        if (fromRepo) {
-            return fromRepo.filter(data => {
-                const raw = data.date || data.createdAt || '';
-                if (raw && raw.toDate) {
-                    const ds = gtToYMD(raw);
-                    return ds >= startDate && ds <= endDate;
-                }
-                return true;
-            });
-        }
-        const ref = window.collection(window.db, 'kfd_tests');
-        const q = window.query(ref, window.where('student.school', '==', school));
-        const snap = await window.getDocs(q);
-        return gtMapSnapshot(snap).filter(data => {
-            const raw = data.date || data.createdAt || '';
-            if (raw && raw.toDate) {
-                const ds = gtToYMD(raw);
-                return ds >= startDate && ds <= endDate;
-            }
-            return true;
-        });
-    } catch (e) {
-        console.error('KFD 테스트 로드 오류:', e);
-        return [];
-    }
-}
-
 async function gtFetchPersonalityTests(school) {
     try {
         let results;
@@ -856,8 +789,6 @@ function gtApplyTeacherClassScope() {
     state.emotionData      = (state.emotionData || []).filter(inClass);
     state.sctTests         = (state.sctTests || []).filter(inClass);
     state.htpTests         = (state.htpTests || []).filter(inClass);
-    state.pitrTests        = (state.pitrTests || []).filter(inClass);
-    state.kfdTests         = (state.kfdTests || []).filter(inClass);
     state.worryData        = (state.worryData || []).filter(inClass);
     state.personalityTests = (state.personalityTests || []).filter(inClass);
     state.relationshipData = (state.relationshipData || []).filter(inClass);

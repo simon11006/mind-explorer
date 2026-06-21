@@ -11,9 +11,6 @@ import { testCollections, getCollection } from './collections.js';
 import { mountModuleCards } from '../ui/module-cards.js';
 import { renderSemesterCompare } from '../ui/semester-compare.js';
 import { renderMeasurementView } from '../ui/measurement-view.js';
-import { initPitrView, renderPitrResultHTML, renderPitrResultsSection } from '../tests/pitr.js';
-import { initKfdView, renderKfdResultHTML, renderKfdResultsSection } from '../tests/kfd.js';
-import { renderStudentDrawingTests } from '../tests/teacher-drawing-loader.js';
 import {
   summarizeScores,
   compareStudentScores,
@@ -394,16 +391,6 @@ window.mountTeacherResourceShareView = mountTeacherResourceShareView;
 window.mountTeacherEmotionLevelControl = mountTeacherEmotionLevelControl;
 window.mountLegacyTestModuleShells = mountLegacyTestModuleShells;
 window.installAppRouterBridge = installAppRouterBridge;
-
-// 그림검사 진입점 + 교사 열람용 결과 렌더러 노출.
-window.initPitrView = initPitrView;
-window.renderPitrResultHTML = renderPitrResultHTML;
-window.renderPitrResultsSection = renderPitrResultsSection;
-window.initKfdView = initKfdView;
-window.renderKfdResultHTML = renderKfdResultHTML;
-window.renderKfdResultsSection = renderKfdResultsSection;
-// 교사 학생상세에서 PITR/KFD 기록 섹션 렌더(렌더 후 placeholder에 채움).
-window.renderStudentDrawingTests = renderStudentDrawingTests;
 
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
 

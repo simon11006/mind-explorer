@@ -53,20 +53,6 @@ export function studentRecordConditionSets(student = {}) {
         [['studentInfo.school', school], ['studentInfo.grade', String(grade)], ['studentInfo.class', cls], ['studentInfo.number', numberStr]],
       ],
     },
-    pitr: {
-      collection: 'pitr_tests',
-      conditionSets: [
-        [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
-        [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
-      ],
-    },
-    kfd: {
-      collection: 'kfd_tests',
-      conditionSets: [
-        [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
-        [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
-      ],
-    },
     personality: {
       collection: 'personalityResults',
       conditionSets: [

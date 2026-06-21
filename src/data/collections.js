@@ -45,24 +45,6 @@ export const testCollections = [
     getYM: (doc) => firestoreToYM(doc.date || doc.createdAt),
   },
   {
-    id: 'pitr',
-    ui: { icon: '🌧️', i18nKey: 'pitr', screenId: 'pitr-module', title: '빗속의 나', description: '비 오는 날의 나를 그려봐요' },
-    collection: 'pitr_tests',
-    // 저장 스키마(src/tests/pitr.js buildPitrPayload): student.school, date(YYYY-MM-DD)/createdAt(ISO)
-    getSchool: (doc) => doc.student && doc.student.school,
-    getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt),
-    getYM: (doc) => firestoreToYM(doc.date || doc.createdAt),
-  },
-  {
-    id: 'kfd',
-    ui: { icon: '🏡', i18nKey: 'kfd', screenId: 'kfd-module', title: '우리 가족', description: '가족이 함께 있는 모습을 그려봐요' },
-    collection: 'kfd_tests',
-    // 그림검사 공통 스키마(drawing-test.js): student.school, date/createdAt
-    getSchool: (doc) => doc.student && doc.student.school,
-    getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt),
-    getYM: (doc) => firestoreToYM(doc.date || doc.createdAt),
-  },
-  {
     id: 'worry',
     ui: { icon: '👀', i18nKey: 'worry', screenId: 'worry-module', title: '고민 망원경', description: '고민을 나누고 해결해요' },
     collection: 'worryPosts',

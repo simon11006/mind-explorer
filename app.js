@@ -3123,26 +3123,6 @@ function openModule(module) {
                         console.log('🔧 relationship 모듈 초기화 완료, 플래그 해제');
                     }, 500);
                     break;
-                case 'pitr':
-                    // 빗속의 그림(PITR) — 브리지(window.initPitrView)로 노출되는 격리 모듈
-                    console.log('빗속의 그림(PITR) 모듈 초기화 시도');
-                    if (typeof window.initPitrView === 'function') {
-                        window.initPitrView();
-                    } else {
-                        console.error('initPitrView를 찾을 수 없습니다(데이터 계층 미로딩)');
-                    }
-                    window.isModuleOpening = false;
-                    break;
-                case 'kfd':
-                    // 가족 동적화(KFD) — 브리지(window.initKfdView)로 노출되는 격리 모듈
-                    console.log('가족 동적화(KFD) 모듈 초기화 시도');
-                    if (typeof window.initKfdView === 'function') {
-                        window.initKfdView();
-                    } else {
-                        console.error('initKfdView를 찾을 수 없습니다(데이터 계층 미로딩)');
-                    }
-                    window.isModuleOpening = false;
-                    break;
                 case 'emotion-learning':
                     // 감정 학습하기 — 리액트 island(window.mountEmotionLearning)로 렌더되는 격리 모듈.
                     console.log('감정 학습하기 모듈 초기화 시도');
