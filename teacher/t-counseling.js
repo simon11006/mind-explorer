@@ -319,9 +319,10 @@ function renderMainUI() {
         newRequestsCount: getNewRequestsCount(),
         todayScheduleCount: getTodayScheduleCount(),
         monthlyCount: getMonthlyCount(),
-        initialContentHtml: renderRequestsView(),
         onSwitchView: (view) => switchCounselingView(view),
     })) {
+        // CounselingState.viewMode는 'requests'로 시작(상단 상태 정의 참고).
+        showRequestsView(document.getElementById('counseling-content'));
         return;
     }
 
@@ -379,8 +380,45 @@ function renderMainUI() {
 /**
  * 상담 요청함 뷰 렌더링 (2열 레이아웃)
  */
-function renderRequestsView() {
+// React 렌더(showRequestsView)와 문자열 렌더(renderRequestsView)가 공유하는 목록 계산.
+function getPendingCounselingRequestsSorted() {
     const pendingRequests = CounselingState.counselingRequests.filter(r => r.status === 'requested');
+    // 긴급도별로 정렬 (긴급 → 일반)
+    pendingRequests.sort((a, b) => {
+        const urgencyOrder = { 'urgent': 3, 'high': 2, 'normal': 1 };
+        return (urgencyOrder[b.urgency] || 1) - (urgencyOrder[a.urgency] || 1);
+    });
+    return pendingRequests;
+}
+
+// #counseling-content가 'requests' 탭일 때의 진입점. React 마운트를 우선 시도하고
+// 미사용 환경에서만 기존 문자열 렌더(renderRequestsView)로 폴백한다.
+function showRequestsView(contentArea) {
+    if (!contentArea) return;
+    if (typeof window.mountTeacherCounselingRequests === 'function') {
+        const requests = getPendingCounselingRequestsSorted().map(buildCounselingRequestViewModel);
+        window.mountTeacherCounselingRequests(contentArea, {
+            requests,
+            onRefresh: () => refreshRequests(),
+            onShowScheduleForm: () => handleShowScheduleForm(),
+            onDelete: (id) => deleteRequest(id),
+            onSchedule: (id) => scheduleRequest(id),
+        });
+        return;
+    }
+    contentArea.innerHTML = renderRequestsView();
+}
+
+// 'requests'가 아닌 다른 탭으로 전환하기 전에 반드시 호출 — React 루트를 정리해
+// 같은 DOM 노드를 raw innerHTML과 React가 번갈아 차지해 다음 렌더가 깨지는 일을 막는다.
+function hideRequestsView(contentArea) {
+    if (contentArea && typeof window.unmountTeacherCounselingRequests === 'function') {
+        window.unmountTeacherCounselingRequests(contentArea);
+    }
+}
+
+function renderRequestsView() {
+    const pendingRequests = getPendingCounselingRequestsSorted();
 
     if (pendingRequests.length === 0) {
         return `
@@ -391,12 +429,6 @@ function renderRequestsView() {
             </div>
         `;
     }
-
-    // 긴급도별로 정렬 (긴급 → 일반)
-    pendingRequests.sort((a, b) => {
-        const urgencyOrder = { 'urgent': 3, 'high': 2, 'normal': 1 };
-        return (urgencyOrder[b.urgency] || 1) - (urgencyOrder[a.urgency] || 1);
-    });
 
     return `
         <div class="requests-container">
@@ -501,7 +533,58 @@ function renderRequestCard(request) {
     `;
 }
 
+// 캐시된 학생 아바타를 {icon, background} 형태로(HTML 문자열 대신) 반환 — React용.
+function getStudentAvatarInfo(studentName, studentNumber) {
+    const cacheKey = `${studentName}_${studentNumber}`;
+    const cached = studentAvatarCache.get(cacheKey);
+    if (cached) return { icon: cached.icon, background: cached.background };
+    return { icon: getStudentAvatar(studentName), background: '#6c5ce7' };
+}
 
+// renderRequestCard와 동일한 계산을 React용 평범한 객체로 만든다(요청함 탭 React 전환).
+function buildCounselingRequestViewModel(request) {
+    const urgencyClass = request.urgency || 'normal';
+    const urgencyText = getUrgencyText(request.urgency);
+
+    let timeSource = request.createdAt || request.date;
+    if (timeSource && !timeSource.includes('T') && !timeSource.includes(' ')) {
+        timeSource = timeSource + 'T09:00:00.000Z';
+    }
+    const timeAgo = getTimeAgo(timeSource);
+    const actualDate = formatActualDate(timeSource);
+
+    let displayName = request.studentName;
+    if (window.StudentManagement && window.StudentManagement.students) {
+        const student = window.StudentManagement.students.find(s =>
+            s.school === request.school &&
+            String(s.grade) === String(request.grade) &&
+            String(s.class) === String(request.class) &&
+            s.number === request.studentNumber
+        );
+        if (student) {
+            displayName = student.name;
+        }
+    }
+
+    const avatar = getStudentAvatarInfo(displayName, request.studentNumber);
+
+    return {
+        id: request.id || request.date,
+        urgencyClass,
+        urgencyText,
+        timeAgo,
+        actualDate,
+        displayName,
+        studentNumber: request.studentNumber,
+        avatarIcon: avatar.icon,
+        avatarBg: avatar.background,
+        topic: request.topic,
+        emotion: request.emotion || null,
+        emotionIcon: request.emotion ? getEmotionIcon(request.emotion) : null,
+        intensity: request.intensity || null,
+        reason: request.reason || null,
+    };
+}
 
 /**
  * 월간 캘린더 뷰 렌더링
@@ -1198,16 +1281,18 @@ function switchCounselingView(viewName) {
 
     switch(viewName) {
         case 'requests':
-            contentArea.innerHTML = renderRequestsView();
+            showRequestsView(contentArea);
             break;
         case 'schedule':
+            hideRequestsView(contentArea);
             contentArea.innerHTML = renderScheduleView();
             break;
         case 'records':
+            hideRequestsView(contentArea);
             contentArea.innerHTML = renderRecordsView();
             break;
         default:
-            contentArea.innerHTML = renderRequestsView();
+            showRequestsView(contentArea);
     }
 }
 
@@ -2065,12 +2150,14 @@ function updateCurrentView() {
 
     switch(CounselingState.viewMode) {
         case 'requests':
-            contentArea.innerHTML = renderRequestsView();
+            showRequestsView(contentArea);
             break;
         case 'schedule':
+            hideRequestsView(contentArea);
             contentArea.innerHTML = renderScheduleView();
             break;
         case 'records':
+            hideRequestsView(contentArea);
             contentArea.innerHTML = renderRecordsView();
             break;
     }
