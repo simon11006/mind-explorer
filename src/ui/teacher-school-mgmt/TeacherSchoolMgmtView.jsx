@@ -1,10 +1,74 @@
 import React from 'react';
 
+function SchoolCard({ school, teachers, students, grades, classes, onDelete }) {
+  return (
+    <div className="school-card">
+      <div className="school-card-header">
+        <h4>{school}</h4>
+        <div className="school-actions">
+          <span className="status-badge active">운영중</span>
+          <button
+            className="btn btn-danger btn-sm"
+            type="button"
+            onClick={() => onDelete(school)}
+            title="학교 전체 삭제"
+          >
+            <i className="bx bx-trash" />
+          </button>
+        </div>
+      </div>
+
+      <div className="school-stats">
+        <div className="stat-item">
+          <div className="stat-icon">👨‍🏫</div>
+          <div className="stat-content">
+            <span className="stat-value">{teachers}</span>
+            <span className="stat-label">교사</span>
+          </div>
+        </div>
+        <div className="stat-item">
+          <div className="stat-icon">👥</div>
+          <div className="stat-content">
+            <span className="stat-value">{students}</span>
+            <span className="stat-label">학생</span>
+          </div>
+        </div>
+        <div className="stat-item">
+          <div className="stat-icon">📚</div>
+          <div className="stat-content">
+            <span className="stat-value">{classes}</span>
+            <span className="stat-label">학급</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="school-grades">
+        <span className="grades-label">학년:</span>
+        <div className="grades-list">
+          {grades.length > 0
+            ? grades.map(g => <span key={g} className="grade-badge">{g}학년</span>)
+            : <span className="no-data">등록된 학년 없음</span>
+          }
+        </div>
+      </div>
+
+      <div className="school-summary">
+        <p className="summary-text">
+          <i className="bx bx-info-circle" />
+          총 {students}명의 학생이 {classes}개 학급에서 학습 중
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function TeacherSchoolMgmtView({
   accessDenied = false,
+  schoolCards = [],
   onOpenTeacherTransfer = () => window.openTeacherTransferModal?.(),
   onOpenStudentTransfer = () => window.openStudentTransferModal?.(),
   onOpenSchoolRename = () => window.openSchoolRenameModal?.(),
+  onDeleteSchool = (school) => window.deleteSchoolData?.(school),
 }) {
   if (accessDenied) {
     return (
@@ -36,7 +100,27 @@ export function TeacherSchoolMgmtView({
             <h3>📊 학교별 현황</h3>
             <span className="section-description">각 학교의 교사, 학생, 학급 현황을 한눈에 확인하세요</span>
           </div>
-          <div className="schools-grid" id="schools-grid" />
+          <div className="schools-grid" id="schools-grid">
+            {schoolCards.length > 0
+              ? schoolCards.map(card => (
+                  <SchoolCard
+                    key={card.school}
+                    school={card.school}
+                    teachers={card.teachers}
+                    students={card.students}
+                    grades={card.grades}
+                    classes={card.classes}
+                    onDelete={onDeleteSchool}
+                  />
+                ))
+              : (
+                <div className="loading-container">
+                  <div className="loading-spinner" />
+                  <p>학교 정보를 불러오는 중...</p>
+                </div>
+              )
+            }
+          </div>
         </div>
 
         <div className="individual-management-section">

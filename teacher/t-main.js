@@ -1380,15 +1380,28 @@ async function renderSchoolManagementTab() {
         // 학교/학급 정보 로드
         const schools = await getSchoolList();
 
+        // 학교별 통계를 병렬로 가져온 뒤 React에 한 번에 전달
+        const schoolCards = await Promise.all(
+            schools.map(async school => {
+                const stats = await getSchoolStats(school);
+                return { school, ...stats };
+            })
+        );
+
         // 학교/학급 관리 탭 React 렌더
         if (typeof window.mountTeacherSchoolMgmtView === 'function') {
-            window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: false, onOpenTeacherTransfer: openTeacherTransferModal, onOpenStudentTransfer: openStudentTransferModal, onOpenSchoolRename: openSchoolRenameModal });
+            window.mountTeacherSchoolMgmtView(contentArea, {
+                accessDenied: false,
+                schoolCards,
+                onOpenTeacherTransfer: openTeacherTransferModal,
+                onOpenStudentTransfer: openStudentTransferModal,
+                onOpenSchoolRename: openSchoolRenameModal,
+                onDeleteSchool: deleteSchoolData,
+            });
         } else {
             contentArea.innerHTML = '<div class="school-management-container" style="min-height:calc(100vh - 250px)"><div class="schools-grid" id="schools-grid"></div></div>';
+            await renderSchoolCards(schools);
         }
-
-        // 학교별 정보 카드 렌더링
-        await renderSchoolCards(schools);
 
     } catch (error) {
         console.error('학교 관리 탭 렌더링 오류:', error);
