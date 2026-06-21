@@ -10759,3 +10759,5 @@ function showStudentSelectors(studentNumber, studentName, topic) {
 
 window.showStudentSelectors = showStudentSelectors;
 window.invalidateAICache = invalidateAICache;
+// ESM 전환으로 사라진 암묵적 전역 누출 대체: relationship-module.js가 bare 식별자로 호출함(동작 동일).
+window.setupRelationshipEventListeners = setupRelationshipEventListeners;

@@ -5,20 +5,17 @@ import { TeacherCounselingView } from './TeacherCounselingView.jsx';
 import { RequestsView } from './RequestsView.jsx';
 import { RecordsView } from './RecordsView.jsx';
 import { ScheduleView } from './ScheduleView.jsx';
+import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
 
-const roots = new WeakMap();
-
+// #tab-content는 today/tests/students/counseling/resource-share 탭이 전부 공유하는 노드라
+// createRoot를 노드당 한 번만 호출하는 공유 레지스트리를 쓴다(dom-root-registry.js 주석 참고).
 export function mountTeacherCounselingView(container, opts = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) {
     console.warn('mountTeacherCounselingView: container not found:', container);
     return null;
   }
-  let root = roots.get(el);
-  if (!root) {
-    root = createRoot(el);
-    roots.set(el, root);
-  }
+  const root = getOrCreateSharedRoot(el);
   flushSync(() => {
     root.render(React.createElement(TeacherCounselingView, opts));
   });

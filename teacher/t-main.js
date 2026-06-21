@@ -8378,6 +8378,8 @@ async function renderRelationshipsTab() {
 window.renderRelationshipsTab = renderRelationshipsTab;
 // ESM 전환으로 사라진 암묵적 전역 누출 대체: app.js가 bare 식별자로 호출함(동작 동일).
 window.setupTabEvents = setupTabEvents;
+// teacher/t-today.js가 bare 식별자 getChartDefaultOptions로 차트 그릴 때 참조함(동작 동일).
+window.getChartDefaultOptions = getChartDefaultOptions;
 
 
 

@@ -7,9 +7,10 @@ import React from 'react';
  * htp-questions-container, htp-complete 내부, htp-result)은 기존처럼 빈 채로 둔다.
  *
  * 주의(동작 보존): 원본 마크업의 <input id="file-upload" multiple="false">는 HTML 불리언
- * 속성 특성상 "false" 문자열도 존재만으로 true로 동작한다(원래도 다중 선택이 허용되던
- * 상태). JSX에서 문자열 "false"를 그대로 두면 JS truthy 규칙상 동일하게 동작 유지된다
- * (multiple={false}로 "고치면" 실제 동작이 바뀌므로 절대 쓰지 않음).
+ * 속성 특성상 "false" 문자열도 존재만으로 true로 동작했다(원래도 다중 선택이 허용되던
+ * 상태). React에 문자열 "false"를 그대로 넘기면 결과는 동일(true)하지만 콘솔 경고가 나서,
+ * 실제 동작과 일치하는 진짜 불리언 multiple(=true)로 명시함(multiple={false}는 동작이
+ * 바뀌므로 절대 쓰지 않음 — 반드시 true/생략 없는 multiple로 유지).
  */
 export function HtpModuleShell() {
   return (
@@ -99,7 +100,7 @@ export function HtpModuleShell() {
               id="file-upload"
               className="hidden"
               accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp"
-              multiple="false"
+              multiple
             />
             <button id="file-select-btn" className="btn" type="button" data-i18n="htp.drawing.upload.selectFile">📁 파일
               선택</button>

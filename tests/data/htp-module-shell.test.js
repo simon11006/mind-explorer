@@ -30,8 +30,8 @@ describe('HtpModuleShell', () => {
 
   it('preserves the original multiple-selection-allowed quirk on file-upload', () => {
     // 원본 정적 마크업은 multiple="false"였지만 HTML 불리언 속성 특성상 "존재=true"라
-    // 실제로는 항상 다중 선택이 허용됐다. JSX의 문자열 "false"도 truthy라 React가
-    // multiple=""(속성 존재)로 렌더해 동일하게 다중 선택 허용 상태를 유지한다.
+    // 실제로는 항상 다중 선택이 허용됐다. 진짜 동작과 일치하는 multiple(true)로 명시해
+    // 동일하게 다중 선택 허용 상태를 유지하면서 React의 boolean-attribute 콘솔 경고도 제거.
     const html = renderToStaticMarkup(React.createElement(HtpModuleShell));
     expect(html).toMatch(/id="file-upload"[^>]*multiple=""/);
   });
