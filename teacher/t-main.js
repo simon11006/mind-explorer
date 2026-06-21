@@ -8376,6 +8376,8 @@ async function renderRelationshipsTab() {
 // 전역 함수로 노출
 // window.changeRelationshipMonth = changeRelationshipMonth; // 제거됨
 window.renderRelationshipsTab = renderRelationshipsTab;
+// ESM 전환으로 사라진 암묵적 전역 누출 대체: app.js가 bare 식별자로 호출함(동작 동일).
+window.setupTabEvents = setupTabEvents;
 
 
 
