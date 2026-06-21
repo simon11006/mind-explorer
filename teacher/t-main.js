@@ -1310,7 +1310,7 @@ async function renderTeacherManagementTab() {
             return;
         }
 
-        // 교사 관리 컨테이너 생성
+        // 교사 관리 컨테이너 생성 (t-teacher-management.js가 #t-management에 렌더)
         contentArea.innerHTML = `
             <div id="t-management">
                 <div class="loading-container">
@@ -1356,83 +1356,29 @@ async function renderSchoolManagementTab() {
         
         // 관리자가 아닌 경우 접근 제한
         if (!TeacherDashboard.isAdminMode) {
-            contentArea.innerHTML = `
-                <div class="access-denied" style="min-height: calc(100vh - 250px);">
-                    <i class='bx bx-lock'></i>
-                    <h3>접근 권한이 없습니다</h3>
-                    <p>학교/학급 관리 기능은 관리자만 사용할 수 있습니다.</p>
-                </div>
-            `;
+            if (typeof window.mountTeacherSchoolMgmtView === 'function') {
+                window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: true });
+            } else {
+                contentArea.innerHTML = `
+                    <div class="access-denied" style="min-height: calc(100vh - 250px);">
+                        <i class='bx bx-lock'></i>
+                        <h3>접근 권한이 없습니다</h3>
+                        <p>학교/학급 관리 기능은 관리자만 사용할 수 있습니다.</p>
+                    </div>
+                `;
+            }
             return;
         }
 
         // 학교/학급 정보 로드
         const schools = await getSchoolList();
-        
-        contentArea.innerHTML = `
-            <div class="school-management-container" style="min-height: calc(100vh - 250px);">
-                <!-- 📋 통일된 헤더 디자인 적용 -->
-                <div class="analysis-header teacher-header-unified app-shell__teacher-header">
-                    <div class="header-content">
-                        <div class="title-section">
-                            <h2 class="page-title">
-                                <i class='bx bx-building'></i> 학교/학급 관리
-                            </h2>
-                            <p class="page-subtitle">교사와 학생의 소속 정보를 일괄 관리하고 학교별 현황을 확인해보세요</p>
-                        </div>
-                        <div class="header-actions">
-                            <!-- 필요시 추후 액션 버튼 추가 -->
-                        </div>
-                    </div>
-                </div>
 
-                <!-- 📏 다른 탭과 동일한 여백 적용 -->
-                <div class="tab-main-content">
-
-                <!-- 학교 목록 및 통계 -->
-                <div class="school-overview-section">
-                    <div class="section-header">
-                        <h3>📊 학교별 현황</h3>
-                        <span class="section-description">각 학교의 교사, 학생, 학급 현황을 한눈에 확인하세요</span>
-                    </div>
-                    
-                    <div class="schools-grid" id="schools-grid">
-                        <!-- 학교별 정보 카드가 여기에 생성됩니다 -->
-                    </div>
-                </div>
-
-                <!-- 개별 관리 도구 -->
-                <div class="individual-management-section">
-                    <div class="section-header">
-                        <h3>⚙️ 개별 관리 도구</h3>
-                    </div>
-                    
-                    <div class="management-tools-grid">
-                        <div class="tool-card">
-                            <div class="tool-icon">👨‍🏫</div>
-                            <h4>교사 소속 변경</h4>
-                            <p>개별 교사의 소속 학교/학년/반을 변경합니다</p>
-                            <button class="btn btn-secondary" onclick="openTeacherTransferModal()">교사 이전</button>
-                        </div>
-                        
-                        <div class="tool-card">
-                            <div class="tool-icon">👥</div>
-                            <h4>학생 소속 변경</h4>
-                            <p>개별 학생의 소속 학교/학년/반을 변경합니다</p>
-                            <button class="btn btn-secondary" onclick="openStudentTransferModal()">학생 이전</button>
-                        </div>
-                        
-                        <div class="tool-card">
-                            <div class="tool-icon">🏫</div>
-                            <h4>학교명 변경</h4>
-                            <p>학교명을 변경하고 관련 데이터를 일괄 업데이트합니다</p>
-                            <button class="btn btn-secondary" onclick="openSchoolRenameModal()">학교명 변경</button>
-                        </div>
-                    </div>
-                </div>
-                </div> <!-- tab-main-content 닫기 -->
-            </div>
-        `;
+        // 학교/학급 관리 탭 React 렌더
+        if (typeof window.mountTeacherSchoolMgmtView === 'function') {
+            window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: false });
+        } else {
+            contentArea.innerHTML = '<div class="school-management-container" style="min-height:calc(100vh - 250px)"><div class="schools-grid" id="schools-grid"></div></div>';
+        }
 
         // 학교별 정보 카드 렌더링
         await renderSchoolCards(schools);
