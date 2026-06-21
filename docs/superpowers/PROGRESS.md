@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **교사 상담관리 '상담 요청함' 탭 React 전환 (2026-06-21):** `#counseling-content`가 "React가 셸을 한 번만 그리고
+  그 다음은 classic JS가 raw innerHTML로 영원히 소유"하는 핸드오프 구조였음. 요청함 탭만 독립 React 루트
+  (`mountTeacherCounselingRequests`/`unmountTeacherCounselingRequests`)로 전환, 다른 탭(일정/기록)으로 나갈 때
+  반드시 unmount 후 raw innerHTML로 넘기도록 해 같은 DOM 노드를 둘이 번갈아 쓰며 깨지는 일을 방지. 일정/기록
+  탭은 자체 필터 드롭다운 등 DOM 상태가 있어 이번 범위에서 보류(다음 후보).
+  검증: check-syntax + vitest 354/354 + build + 프리뷰 콘솔 에러 0. (commit `d7c86c9`)
+  ⚠️ 교사 로그인 라이브 스모크(요청함 카드/삭제/일정잡기/탭 전환)는 보류 — 운영 계정 필요.
+
 - **교사 검사결과(overview) 탭 점검 + 백그라운드 새로고침 버그 수정 (2026-06-21):** 조사 결과 메인 표/위험알림 목록은
   이전 세션에서 이미 `TeacherTestsView.jsx`(StudentStatusTable/RiskList)로 완전히 React-owned였음(props 정상 전달
   확인). 대신 `renderTestsTab()`의 `loadExistingReportsToLocalState().then()` 백그라운드 콜백이 `.student-status-table
