@@ -2060,9 +2060,6 @@ function handleEmotionRecordComplete() {
         }
     }, 500); // 500ms 후 실행하여 데이터베이스 저장 완료 후 새로고침
     
-    // 중복 업데이트 방지 플래그 설정
-    window.emotionDisplayHandled = true;
-
     // 깜빡임 방지를 위한 직접 화면 전환
     console.log("🔄 감정나침반 완료 - 대시보드로 직접 전환");
     
@@ -2094,16 +2091,8 @@ function handleEmotionRecordComplete() {
         window.isScreenTransitioning = false;
         
         try {
-            // 중복 호출 차단
-            window.emotionDisplayHandled = true;
-            
             // 감정 정보 표시 업데이트
             updateStudentDashboardEmotionDisplay(emotionInfo);
-
-            // 플래그 리셋 (일정 시간 후 다른 업데이트 허용)
-            setTimeout(() => {
-                window.emotionDisplayHandled = false;
-            }, 1000);
 
             console.log("🔄 감정나침반 완료 - 대시보드 감정 표시 업데이트 완료");
         } catch (err) {

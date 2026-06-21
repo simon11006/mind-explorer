@@ -8053,58 +8053,6 @@ window.updateAllCounselingRecordNames = updateAllCounselingRecordNames;
 window.openOrphanedDataDeleteModal = openOrphanedDataDeleteModal;
 window.executeOrphanedDataDeletion = executeOrphanedDataDeletion;
 
-// 🔍 교사 대시보드 진단 도구
-window.diagnoseTeacherDashboard = function() {
-    console.log('🔍 교사 대시보드 진단 시작');
-    
-    const results = {
-        firebase: {
-            db: !!window.db,
-            collection: !!window.collection,
-            getDocs: !!window.getDocs,
-            query: !!window.query,
-            where: !!window.where
-        },
-        teacherDashboard: {
-            initialized: !!window.TeacherDashboard,
-            teacherInfo: !!TeacherDashboard?.teacherInfo,
-            currentTab: TeacherDashboard?.currentTab,
-            isAdminMode: TeacherDashboard?.isAdminMode,
-            filters: TeacherDashboard?.filters
-        },
-        functions: {
-            renderTodayTab: typeof renderTodayTab === 'function',
-            renderAnalysisTab: typeof renderAnalysisTab === 'function',
-            renderCounselingTab: typeof renderCounselingTab === 'function',
-            getStudentsByClass: typeof getStudentsByClass === 'function',
-            getTodayEmotions: typeof getTodayEmotions === 'function'
-        },
-        appState: {
-            currentUser: !!window.AppState?.currentUser,
-            isTeacher: window.AppState?.isTeacher,
-            userType: window.AppState?.currentUser?.userType
-        }
-    };
-    
-    console.log('📊 진단 결과:', results);
-    
-    // 문제 감지
-    const issues = [];
-    
-    if (!results.firebase.db) issues.push('Firebase 데이터베이스가 초기화되지 않음');
-    if (!results.teacherDashboard.teacherInfo) issues.push('교사 정보가 로드되지 않음');
-    if (!results.functions.renderTodayTab) issues.push('renderTodayTab 함수가 정의되지 않음');
-    if (!results.functions.renderAnalysisTab) issues.push('renderAnalysisTab 함수가 정의되지 않음');
-    if (!results.functions.renderCounselingTab) issues.push('renderCounselingTab 함수가 정의되지 않음');
-    
-    if (issues.length > 0) {
-        console.error('❌ 발견된 문제들:', issues);
-        return { status: 'error', issues, results };
-    } else {
-        console.log('✅ 모든 진단 항목이 정상입니다');
-        return { status: 'ok', results };
-    }
-};
 
 
 

@@ -4071,8 +4071,6 @@ function regenerateAIPredictions() {
  * 학생 상세 보기
  */
 function viewStudentDetail(studentNumber) {
-    // 학생 관리 탭으로 이동하면서 해당 학생 선택
-    window.selectedStudentNumber = studentNumber;
     loadTab('students');
 }
 
@@ -4080,8 +4078,6 @@ function viewStudentDetail(studentNumber) {
  * 상담 권유
  */
 function recommendCounseling(studentNumber) {
-    // 상담 관리 탭으로 이동
-    window.selectedStudentForCounseling = studentNumber;
     loadTab('counseling');
 }
 
