@@ -1,5 +1,15 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 10: 교사 관리 탭 React 셸 + 학교 카드 React 전환 (2026-06-21):**
+  `TeacherManagementView.jsx` 신규 생성 — 마지막으로 React 셸이 없던 교사 관리 탭에 적용.
+  `accessDenied` prop으로 비관리자 접근 제한 화면 처리. `#t-management` DOM ID 보존.
+  `t-teacher-management.js`의 `initTeacherManagement()`가 `#t-management` innerHTML을 채우는 기존 흐름 유지.
+  별도로 `TeacherSchoolMgmtView`의 `#schools-grid` innerHTML 렌더러를 `SchoolCard` React 컴포넌트로 교체:
+  - `renderSchoolCards()` 대신 t-main.js에서 `Promise.all(schools.map(getSchoolStats))` 후 `schoolCards` props 전달
+  - `onDeleteSchool` callback prop 추가 → `deleteSchoolData` 실제 함수 참조 전달
+  검증: check-syntax OK(118파일), vitest 372/372. 커밋: `95872ed`(관리 셸), `fea00f8`(학교 카드).
+  **다음:** 교사 관리 탭 내부 정적 구조(헤더/통계카드/테이블/모달) React 전환, 또는 Phase 9/11 계속.
+
 - **Phase 10 보완: 교사 신규 탭 4종 콜백 prop 패턴 적용 (2026-06-21):**
   이전 세션에서 생성된 교사 탭 셸 4개가 Phase 10 패턴 없이 인라인 `window.*` 직접 호출로 만들어진 것을 발견.
   모든 인라인 `onClick={() => window.xxx?.()}` → named prop + default fallback `() => window.xxx?.()` 패턴으로 전환.
