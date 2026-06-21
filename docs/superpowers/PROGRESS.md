@@ -1,5 +1,27 @@
 # 진행 로그 (PROGRESS)
 
+- **검사 모듈 6종 — 정적 화면(셸) React 전환 완료 (2026-06-21):** index.html에 정적으로 박혀있던
+  PITR/KFD 외 검사 모듈 6종의 `<div id="X-module">` 내부 마크업을 PersonalityModuleShell/SctModuleShell/
+  WorryModuleShell/HtpModuleShell/RelationshipModuleShell 5개 신규 컴포넌트로 옮김(StudentProfileShell과
+  동일 패턴: id/class/data-i18n 전부 동일 유지, classic *.js의 getElementById/classList 토글은 무변경,
+  동적 영역은 빈 채로 두어 기존 렌더가 그대로 채움). 각 컴포넌트마다 `renderToStaticMarkup` 기반 DOM 계약
+  테스트 추가(총 18개). index.html은 각각 `<div id="X-module" ... data-react-owned="X-module"></div>`로
+  축소, `src/ui/X-module/mount.js`가 모듈 로드 시 자동 마운트. 매 모듈 check-syntax+vitest+build+프리뷰
+  콘솔확인 후 개별 커밋(`6a554e8`, `fc566af`, `40ebc81`, `aa4b2a7`, `bbae83a`).
+  - **감정모듈(emotion-module)은 이미 완료된 상태였음을 확인** — 이전 세션이 `src/ui/emotion-flow/`
+    (EmotionFlowShell + 8개 하위 화면 컴포넌트)로 이미 전환해뒀고, `emotion-module.js`의
+    `initEmotionModule()`이 모듈을 열 때 `mountEmotionFlowShellIfAvailable()`로 마운트한다.
+    **다른 5개와 설계가 다름**: 이건 "페이지 로드 시 즉시 마운트"가 아니라 "모듈 열 때 마운트 + 마운트
+    실패 시 index.html의 정적 마크업을 폴백으로 명시적 보존"하는 더 보수적인 설계(가장 핵심적인 학생
+    플로우라 안전망을 의도적으로 남긴 것으로 보임) — 그대로 유지, 손대지 않음.
+  - **⚠️ 중요 — 다음 세션이 오해하지 않도록:** 이번 작업은 "정적 마크업 → React가 그리는 셸"로
+    껍데기만 옮긴 것이다. 각 검사 모듈의 실제 동작(문항 진행 상태, 답변 저장, AI 호출, Firestore 저장,
+    결과 화면 동적 렌더)은 **여전히 classic `*.js` 파일이 전부 소유**한다. 진짜 "검사 모듈 React 전환"
+    (Phase 11: state/로직까지 React-owned)은 따로 큰 작업으로 남아있음 — 이번 건 그 전 단계(껍데기
+    교체)일 뿐이라는 점을 분명히 한다.
+  - 검증(누적): check-syntax OK, vitest 372/372(테스트 셸 5개 × 평균 3~4개 = +18), build OK,
+    매 모듈 프리뷰에서 핵심 id 존재 확인, 콘솔 에러 0.
+
 - **교사 상담관리 '상담 요청함' 탭 React 전환 (2026-06-21):** `#counseling-content`가 "React가 셸을 한 번만 그리고
   그 다음은 classic JS가 raw innerHTML로 영원히 소유"하는 핸드오프 구조였음. 요청함 탭만 독립 React 루트
   (`mountTeacherCounselingRequests`/`unmountTeacherCounselingRequests`)로 전환, 다른 탭(일정/기록)으로 나갈 때
