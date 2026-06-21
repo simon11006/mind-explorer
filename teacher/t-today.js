@@ -4093,42 +4093,6 @@ async function deleteChatSession(sessionId, studentName) {
 }
 
 /**
- * AI 상담 학생 카드 로드
- */
-function loadAIChatStudentCards(aiChatSessions) {
-    const container = document.getElementById('ai-chat-students-container');
-    const countElement = document.getElementById('ai-chat-count');
-    
-    if (!container || !countElement) {
-        console.warn('AI 상담 컨테이너를 찾을 수 없음');
-        return;
-    }
-
-    // 카운트 업데이트
-    countElement.textContent = aiChatSessions.length;
-
-    if (aiChatSessions.length === 0) {
-        container.innerHTML = `
-            <div class="empty-ai-chat-message">
-                <p>🤖 오늘 AI 마음돌봄이와 대화한 학생이 없습니다.</p>
-                <p style="font-size: 0.9em; margin-top: 8px;">학생들이 감정을 기록한 후 "다른 도움이 필요해요"를 선택하면 AI 상담을 이용할 수 있습니다.</p>
-            </div>
-        `;
-        return;
-    }
-
-    // 모든 세션을 시간순으로 정렬 (최신순)
-    const sortedSessions = aiChatSessions.sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
-
-    // 각 세션마다 개별 카드 생성
-    const cards = sortedSessions.map(session => {
-        return createAIChatStudentCard(session);
-    });
-
-    container.innerHTML = cards.join('');
-}
-
-/**
  * 오늘의 AI 채팅 세션 가져오기
  */
 async function getTodayAIChatSessions(school, grade, classNum, targetDate) {
@@ -4222,7 +4186,6 @@ window.showAIChatSessionModal = showAIChatSessionModal;
 window.switchSessionTab = switchSessionTab;
 window.showEmergencyInfo = showEmergencyInfo;
 window.deleteChatSession = deleteChatSession;
-window.loadAIChatStudentCards = loadAIChatStudentCards;
 window.getTodayAIChatSessions = getTodayAIChatSessions;
 window.parseStudentId = parseStudentId;
 window.getChatSummary = getChatSummary;
@@ -4293,83 +4256,6 @@ async function getTodayScheduledCounseling(school, grade, classNum, targetDate) 
         console.error('예정된 상담 조회 중 오류:', error);
         return [];
     }
-}
-
-/**
- * 예정된 상담 카드 로드
- */
-function loadScheduledCounselingCards(scheduledSessions) {
-    const container = document.getElementById('scheduled-counseling-container');
-    const countElement = document.getElementById('scheduled-counseling-count');
-    
-    if (!container || !countElement) {
-        console.warn('예정된 상담 컨테이너를 찾을 수 없음');
-        return;
-    }
-
-    // 카운트 업데이트
-    countElement.textContent = scheduledSessions.length;
-
-    if (scheduledSessions.length === 0) {
-        container.innerHTML = `
-            <div class="empty-scheduled-message">
-                <p>📅 오늘 예정된 상담이 없습니다.</p>
-                <p style="font-size: 0.9em; margin-top: 4px; color: #666;">상담 신청을 승인하면 예정된 상담으로 표시됩니다.</p>
-            </div>
-        `;
-        return;
-    }
-
-    // 시간순으로 정렬 (빠른 시간순)
-    const sortedSessions = scheduledSessions.sort((a, b) => {
-        const timeA = a.time || '00:00';
-        const timeB = b.time || '00:00';
-        return timeA.localeCompare(timeB);
-    });
-
-    // 각 예정된 상담마다 개별 카드 생성
-    const cards = sortedSessions.map(session => {
-        return createScheduledCounselingCard(session);
-    });
-
-    container.innerHTML = cards.join('');
-}
-
-/**
- * 예정된 상담 카드 생성 - 상담 신청 카드와 동일한 구조
- */
-function createScheduledCounselingCard(session) {
-    const time = session.time || '시간 미정';
-    const studentName = session.studentName || '학생명 없음';
-    const studentNumber = session.studentNumber || '';
-    const topic = session.topic || '상담 주제 없음';
-    const location = session.location || '상담실';
-    
-    return `
-        <div class="counseling-request-card-compact scheduled-card" onclick="viewScheduledCounseling('${session.id}')">
-            <div class="compact-student-info">
-                <div class="compact-avatar">
-                    <i class='bx bx-user'></i>
-                </div>
-                <div class="compact-details">
-                    <div class="compact-name">${studentName} ${studentNumber ? `(${studentNumber}번)` : ''}</div>
-                </div>
-            </div>
-            <div class="scheduled-plain-text">
-                <span class="plain-text">${time}</span>
-                <span class="plain-text">${location}</span>
-                <span class="plain-text">${topic}</span>
-            </div>
-            <div class="compact-actions">
-                <button class="btn-compact btn-start" onclick="event.stopPropagation(); startCounseling('${session.id}')">
-                    <i class='bx bx-play'></i> 상담 시작
-                </button>
-                <button class="btn-compact btn-reschedule" onclick="event.stopPropagation(); rescheduleCounseling('${session.id}')">
-                    <i class='bx bx-calendar-edit'></i> 일정 변경
-                </button>
-            </div>
-        </div>
-    `;
 }
 
 /**
@@ -4532,8 +4418,6 @@ async function submitRescheduleForm(event, sessionId) {
 
 // 예정된 상담 관련 함수들을 전역으로 내보내기
 window.getTodayScheduledCounseling = getTodayScheduledCounseling;
-window.loadScheduledCounselingCards = loadScheduledCounselingCards;
-window.createScheduledCounselingCard = createScheduledCounselingCard;
 window.viewScheduledCounseling = viewScheduledCounseling;
 window.startCounseling = startCounseling;
 window.rescheduleCounseling = rescheduleCounseling;
