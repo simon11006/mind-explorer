@@ -3167,6 +3167,7 @@ function openModule(module) {
                                 window.mountEmotionLearning('emotion-learning-mount', {
                                     grade: u.grade, level: level, completedLevel: completedLevel,
                                     student: { school: u.school, grade: u.grade, class: u.class, number: u.number, name: u.name },
+                                    onSaveProgress: (data) => window.saveEmotionLearningProgress?.(data),
                                 });
                             } else {
                                 console.error('mountEmotionLearning를 찾을 수 없습니다(데이터 계층 미로딩)');

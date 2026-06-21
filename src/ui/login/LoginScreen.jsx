@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 
-export function LoginScreen() {
+export function LoginScreen({
+  onShowFindId = () => window.showFindIdModal?.(),
+  onShowFindPassword = () => window.showFindPasswordModal?.(),
+} = {}) {
   const [activeTab, setActiveTab] = useState('student-login');
 
   function switchTab(tabId) {
@@ -157,9 +160,9 @@ export function LoginScreen() {
                     <button type="button" id="register-teacher-btn" className="login-secondary-btn" data-action="show-teacher-register">회원가입</button>
                   </div>
                   <div className="find-account-links">
-                    <button type="button" className="find-link-btn" onClick={() => window.showFindIdModal?.()}>아이디 찾기</button>
+                    <button type="button" className="find-link-btn" onClick={onShowFindId}>아이디 찾기</button>
                     <span className="separator">|</span>
-                    <button type="button" className="find-link-btn" onClick={() => window.showFindPasswordModal?.()}>비밀번호 찾기</button>
+                    <button type="button" className="find-link-btn" onClick={onShowFindPassword}>비밀번호 찾기</button>
                   </div>
                 </form>
               </div>

@@ -5,7 +5,7 @@ import { EmotionFlowShell } from './EmotionFlowShell.jsx';
 
 const roots = new WeakMap();
 
-export function mountEmotionFlowShell(container) {
+export function mountEmotionFlowShell(container, opts = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) {
     console.warn('mountEmotionFlowShell: container not found:', container);
@@ -17,7 +17,7 @@ export function mountEmotionFlowShell(container) {
     roots.set(el, root);
   }
   flushSync(() => {
-    root.render(React.createElement(EmotionFlowShell));
+    root.render(React.createElement(EmotionFlowShell, opts));
   });
   return root;
 }

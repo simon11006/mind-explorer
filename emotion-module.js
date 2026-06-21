@@ -170,7 +170,10 @@ function mountEmotionFlowShellIfAvailable() {
         return false;
     }
     try {
-        window.mountEmotionFlowShell(emotionModule);
+        window.mountEmotionFlowShell(emotionModule, {
+            onMealBack: () => showEmotionContent('counseling-options'),
+            onChangeMealDate: (delta) => changeMealDate(delta),
+        });
         return true;
     } catch (error) {
         console.warn('React emotion flow shell mount failed; keeping static markup.', error);

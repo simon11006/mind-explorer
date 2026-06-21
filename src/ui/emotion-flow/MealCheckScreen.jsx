@@ -1,10 +1,13 @@
 import React from 'react';
 
-export function MealCheckScreen() {
+export function MealCheckScreen({
+  onBack = () => window.showEmotionContent?.('counseling-options'),
+  onChangeMealDate = (delta) => window.changeMealDate?.(delta),
+} = {}) {
   return (
     <div id="meal-check-screen" className="module-content hidden">
       <div className="meal-header">
-        <button className="back-btn" type="button" onClick={() => window.showEmotionContent?.('counseling-options')}>
+        <button className="back-btn" type="button" onClick={onBack}>
           <i className="bx bx-arrow-back" />
           <span>돌아가기</span>
         </button>
@@ -18,11 +21,11 @@ export function MealCheckScreen() {
       </div>
 
       <div className="meal-date-nav" id="meal-date-nav" style={{ display: 'none' }}>
-        <button className="meal-date-btn" type="button" onClick={() => window.changeMealDate?.(-1)}>
+        <button className="meal-date-btn" type="button" onClick={() => onChangeMealDate(-1)}>
           <i className="bx bx-chevron-left" />
         </button>
         <span id="meal-date-label" />
-        <button className="meal-date-btn" type="button" onClick={() => window.changeMealDate?.(1)}>
+        <button className="meal-date-btn" type="button" onClick={() => onChangeMealDate(1)}>
           <i className="bx bx-chevron-right" />
         </button>
       </div>

@@ -37,7 +37,13 @@ function EmotionCard({ emotion }) {
   );
 }
 
-export function EmotionLearning({ grade, level, student, completedLevel }) {
+export function EmotionLearning({
+  grade,
+  level,
+  student,
+  completedLevel,
+  onSaveProgress = (data) => (typeof window !== 'undefined' && typeof window.saveEmotionLearningProgress === 'function' && window.saveEmotionLearningProgress(data)),
+}) {
   const currentLevel = Number.isFinite(level) ? level : getDefaultLevel(grade);
   const newOnes = nextLevelEmotions(currentLevel);
   const isReview = newOnes.length === 0;
@@ -54,13 +60,11 @@ export function EmotionLearning({ grade, level, student, completedLevel }) {
   useEffect(() => {
     if (view !== 'result' || !resultPassed || saved || !student) return;
     setSaved(true);
-    if (typeof window.saveEmotionLearningProgress === 'function') {
-      window.saveEmotionLearningProgress({
-        school: student.school, grade: student.grade, class: student.class,
-        number: student.number, name: student.name,
-        level: currentLevel, quizTotal: quiz.length, quizCorrect: resultCorrect,
-      });
-    }
+    onSaveProgress?.({
+      school: student.school, grade: student.grade, class: student.class,
+      number: student.number, name: student.name,
+      level: currentLevel, quizTotal: quiz.length, quizCorrect: resultCorrect,
+    });
   }, [currentLevel, quiz.length, resultCorrect, resultPassed, saved, student, view]);
 
   function startQuiz() {

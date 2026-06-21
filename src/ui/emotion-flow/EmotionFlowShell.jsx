@@ -8,7 +8,10 @@ import { MealCheckScreen } from './MealCheckScreen.jsx';
 import { AiChatModal } from './AiChatModal.jsx';
 import { EmotionModuleFooter } from './EmotionModuleFooter.jsx';
 
-export function EmotionFlowShell() {
+export function EmotionFlowShell({
+  onMealBack,
+  onChangeMealDate,
+} = {}) {
   return (
     <>
       <EmotionSelectionScreen />
@@ -16,7 +19,7 @@ export function EmotionFlowShell() {
       <EmotionReasonScreen />
       <EmotionRecommendationScreen />
       <CounselingOptionsScreen />
-      <MealCheckScreen />
+      <MealCheckScreen onBack={onMealBack} onChangeMealDate={onChangeMealDate} />
       <AiChatModal />
       <EmotionModuleFooter />
     </>
