@@ -1,5 +1,17 @@
 # 진행 로그 (PROGRESS)
 
+- **PITR/KFD 검사 전면 제거 (2026-06-21, 사용자 결정):** 사용자가 "PITR/KFD는 일단 삭제, 나중에 React로 재구현"
+  결정. classic 구현 파일 5개(pitr.js/kfd.js/drawing-test.js/drawing-canvas.js/teacher-drawing-loader.js) 삭제,
+  레지스트리(src/data/collections.js)에서 항목 제거 → 학생 대시보드 카드 8→6개로 자동 축소, index.html 모듈
+  화면/CSS 링크 제거, app.js 초기화 분기 제거, 학기비교·성장추이·학생기록요약에서 관련 코드 제거, i18n 키 제거.
+  cascade-delete 매핑(t-main/t-overview/t-students-main/t-teacher-management)은 UI 노출이 없고 기존 데이터
+  정리에 유용해 의도적으로 보존. Firestore의 기존 pitr_tests/kfd_tests 데이터는 삭제하지 않음(되돌릴 수 있게).
+  검증: check-syntax OK, check-react-migration OK, vitest 354/354(테스트 6개 삭제로 389→354), build OK,
+  프리뷰 콘솔 에러 0. (commit `55f0c0c`)
+  - **재구현 시 참고:** 설계 문서는 `docs/superpowers/specs/2026-06-13-pitr-test-design.md`에 남아있음.
+    나중에 React로 다시 만들 때는 새 검사 등록 패턴(`src/data/collections.js`에 항목 추가 → 카드 자동 생성)을
+    그대로 따르되, 화면 자체는 classic `createDrawingTest` 팩토리 대신 React 컴포넌트로 처음부터 새로 작성.
+
 - **다른 로그인에서 작업 재개 후 점검 + Phase 4/10 진행 (2026-06-21):** 새 세션에서 git/테스트/문법검사 베이스라인부터
   재확인(389/389 vitest, classic script 0개, build OK). 점검 중 실제 운영 버그 발견·수정:
   - **버그 수정:** `teacher/t-main.js`의 `setupTabEvents`가 ESM 전환(이전 세션)으로 `window` 암묵노출이 사라졌는데
