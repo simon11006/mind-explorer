@@ -208,11 +208,13 @@ async function renderStudentsTab() {
             onToggleSortOrder: () => toggleSortOrder(),
             onShowStatusHelp: () => showStatusHelpModal(),
         })) {
+            StudentManagement.reactOwned = true;
             displayStudentListOptimized().then(() => {
                 updateStudentStatsBackground();
             });
             return;
         }
+        StudentManagement.reactOwned = false;
 
         const stats = {
             active: '<span style="font-size: 0.9rem; color: #999;">로딩중</span>',
@@ -356,15 +358,128 @@ async function renderStudentsTab() {
 /**
  * 최적화된 학생 목록 표시 - 배치 로딩
  */
-async function displayStudentListOptimized() {
-    const tbody = document.getElementById('student-table-body');
-    if (!tbody) return;
+// 행 1개의 표시용 데이터를 미리 계산한다(React/문자열 렌더 양쪽이 공유하는 입력).
+// loading=true면 표시값 없이 행 골격만(로딩 표시는 각 렌더러가 직접 그림).
+function computeStudentRowData(student, emotionData, testStatus, rowIndex) {
+    let status = 'inactive';
+    if (emotionData.recent) {
+        const recentDate = new Date(emotionData.lastDate);
+        const daysDiff = (new Date() - recentDate) / (1000 * 60 * 60 * 24);
+        if (daysDiff <= 7) {
+            status = emotionData.recent.intensity < 3 ? 'attention' : 'active';
+        }
+    }
+    return { student, emotionData, testStatus, status, rowIndex };
+}
 
+const STUDENT_STATUS_CLASS = { active: 'status-active', attention: 'status-attention', inactive: 'status-inactive' };
+const STUDENT_STATUS_TEXT = { active: '양호', attention: '주의', inactive: '미참여' };
+
+// teacher/t-students-main.js의 createStudentRow와 동일한 계산을 React용 평범한 객체로 만든다.
+function buildStudentRowViewModel(student, emotionData, testStatus, status, rowIndex, { loading = false } = {}) {
+    const base = {
+        id: student.id,
+        number: student.number,
+        name: student.name,
+        genderLabel: student.gender || '-',
+        genderClass: student.gender === '남' ? 'male' : student.gender === '여' ? 'female' : 'unknown',
+        rowIndex,
+        loading,
+    };
+    if (loading) {
+        return { ...base, emotion: null, lastDateLabel: null, totalCount: null, tests: null, status: null, statusText: null, statusClass: null, statusTooltip: null };
+    }
+    const buildTest = (info, withReportLink) => {
+        if (!info || !info.date) return null;
+        return {
+            dateLabel: formatTestDateShort(info.date),
+            reportId: withReportLink && info.id ? info.id : null,
+        };
+    };
+    return {
+        ...base,
+        emotion: emotionData.recent
+            ? { category: getEmotionCategory(emotionData.recent.emotion), icon: getEmotionIcon(emotionData.recent.emotion), label: emotionData.recent.emotion }
+            : null,
+        lastDateLabel: emotionData.lastDate ? formatDateRelative(emotionData.lastDate) : '기록 없음',
+        totalCount: emotionData.totalCount,
+        tests: {
+            sct: buildTest(testStatus.sct, true),
+            htp: buildTest(testStatus.htp, true),
+            personality: buildTest(testStatus.personality, true),
+            relationship: buildTest(testStatus.relationship, false),
+        },
+        status,
+        statusText: STUDENT_STATUS_TEXT[status],
+        statusClass: STUDENT_STATUS_CLASS[status],
+        statusTooltip: getStatusTooltip(status),
+    };
+}
+
+function studentTableMountOptions() {
+    return {
+        studentCount: StudentManagement.students.length,
+        onShowBulkUpload: () => showBulkUploadModal(),
+        onStudentSearch: (event) => handleStudentSearch(event),
+        onSortChange: () => handleSortChange(),
+        onToggleSortOrder: () => toggleSortOrder(),
+        onShowStatusHelp: () => showStatusHelpModal(),
+    };
+}
+
+async function displayStudentListOptimized() {
     // 정렬 적용
     sortStudents();
 
     const displayStudents = StudentManagement.filteredStudents;
-    
+
+    if (StudentManagement.reactOwned && typeof window.mountTeacherStudentsView === 'function') {
+        const contentArea = document.getElementById('tab-content');
+        if (!contentArea) return;
+
+        if (displayStudents.length === 0) {
+            window.mountTeacherStudentsView(contentArea, { ...studentTableMountOptions(), students: [] });
+            return; // 기존 동작과 동일: 빈 목록일 때는 hidePagination() 호출 없이 종료
+        }
+
+        // 먼저 기본 정보로 빠르게 표시
+        window.mountTeacherStudentsView(contentArea, {
+            ...studentTableMountOptions(),
+            students: displayStudents.map((student, index) => buildStudentRowViewModel(student, null, null, null, index, { loading: true })),
+        });
+
+        try {
+            const [allEmotionData, allTestData] = await Promise.all([
+                getBatchStudentEmotions(displayStudents),
+                getBatchStudentTests(displayStudents)
+            ]);
+
+            const rows = displayStudents.map((student, index) => {
+                const emotionData = allEmotionData[student.id] || { recent: null, lastDate: null, totalCount: 0 };
+                const testStatus = allTestData[student.id] || {
+                    sct: { date: null, status: 'no-test' },
+                    htp: { date: null, status: 'no-test' },
+                    personality: { date: null, status: 'no-test' },
+                    relationship: { date: null, status: 'no-test' }
+                };
+                const { status } = computeStudentRowData(student, emotionData, testStatus, index);
+                return buildStudentRowViewModel(student, emotionData, testStatus, status, index, { loading: false });
+            });
+
+            window.mountTeacherStudentsView(contentArea, { ...studentTableMountOptions(), students: rows });
+        } catch (error) {
+            console.error('학생 데이터 배치 로딩 오류:', error);
+            // 오류 발생 시 기본(로딩) 행 유지
+        }
+
+        hidePagination();
+        return;
+    }
+
+    // ---- React 셸 미사용 시 기존 문자열 렌더 경로(동작 보존) ----
+    const tbody = document.getElementById('student-table-body');
+    if (!tbody) return;
+
     if (displayStudents.length === 0) {
         tbody.innerHTML = `
             <tr class="students-empty-row">
@@ -400,17 +515,7 @@ async function displayStudentListOptimized() {
                 personality: { date: null, status: 'no-test' },
                 relationship: { date: null, status: 'no-test' }
             };
-            
-            // 상태 평가 (간소화된 버전)
-            let status = 'inactive';
-            if (emotionData.recent) {
-                const recentDate = new Date(emotionData.lastDate);
-                const daysDiff = (new Date() - recentDate) / (1000 * 60 * 60 * 24);
-                if (daysDiff <= 7) {
-                    status = emotionData.recent.intensity < 3 ? 'attention' : 'active';
-                }
-            }
-
+            const { status } = computeStudentRowData(student, emotionData, testStatus, index);
             return createStudentRow(student, emotionData, testStatus, status, index);
         });
 

@@ -42,9 +42,120 @@ function LoadingStat() {
   return <span style={{ fontSize: '0.9rem', color: '#999' }}>로딩중</span>;
 }
 
+function LoadingCell() {
+  return <span style={{ fontSize: '0.8rem', color: '#999' }}>로딩중...</span>;
+}
+
+function TestCell({ test }) {
+  if (!test) return <span className="test-no-data">미실시</span>;
+  if (!test.reportId) return <span className="test-date-short">{test.dateLabel}</span>;
+  return (
+    <span
+      className="test-date-short test-date-link"
+      role="button"
+      tabIndex={0}
+      title={test.title}
+      onClick={() => window.openTeacherTestReport?.(test.testType, test.reportId)}
+    >
+      {test.dateLabel}
+    </span>
+  );
+}
+
+function RelationshipCell({ test, studentNumber }) {
+  if (!test) return <span className="test-no-data">미실시</span>;
+  return (
+    <span
+      className="test-date-short test-date-link"
+      role="button"
+      tabIndex={0}
+      title="교우관계 교사용 보고서 열기"
+      onClick={() => window.openRelationshipTeacherReport?.(studentNumber)}
+    >
+      {test.dateLabel}
+    </span>
+  );
+}
+
+const TEST_TITLES = {
+  sct: 'SCT 교사용 보고서 바로 열기',
+  htp: 'HTP 교사용 보고서 바로 열기',
+  personality: '성격검사 교사용 보고서 바로 열기',
+};
+
+function StudentRow({ row }) {
+  return (
+    <tr className="student-row" data-student-id={row.id}>
+      <td className="text-center">{row.number}</td>
+      <td className="text-center student-name"><strong>{row.name}</strong></td>
+      <td className="text-center">
+        <span className={`gender-badge ${row.genderClass}`}>{row.genderLabel}</span>
+      </td>
+      <td className="text-center emotion-cell">
+        {row.loading ? <LoadingCell /> : row.emotion ? (
+          <span className={`emotion-badge emotion-${row.emotion.category}`}>
+            {row.emotion.icon} {row.emotion.label}
+          </span>
+        ) : <span className="no-data">-</span>}
+      </td>
+      <td className="text-center">{row.loading ? <LoadingCell /> : (row.lastDateLabel || '기록 없음')}</td>
+      <td className="text-center">{row.loading ? <LoadingCell /> : <span className="count-badge">{row.totalCount}회</span>}</td>
+      {['sct', 'htp', 'personality'].map((type) => (
+        <td className="text-center test-col" key={type}>
+          {row.loading ? <LoadingCell /> : (
+            <TestCell test={row.tests?.[type] ? { ...row.tests[type], testType: type, title: TEST_TITLES[type] } : null} />
+          )}
+        </td>
+      ))}
+      <td className="text-center test-col">
+        {row.loading ? <LoadingCell /> : <RelationshipCell test={row.tests?.relationship} studentNumber={row.number} />}
+      </td>
+      <td className="text-center">
+        {row.loading ? <LoadingCell /> : (
+          <span
+            className={`status-badge ${row.statusClass}`}
+            data-tooltip={row.statusTooltip}
+            style={{ cursor: 'help' }}
+            onMouseEnter={(e) => window.showTooltip?.(e.currentTarget)}
+            onMouseLeave={() => window.hideTooltip?.()}
+          >
+            {row.statusText}
+          </span>
+        )}
+      </td>
+      <td className="text-center actions">
+        <button className="btn-action btn-view" type="button" title="학생 상세정보 보기" onClick={() => window.showStudentDetailByIndex?.(row.rowIndex)}>
+          <i className="bx bx-user-detail" /><span>상세정보</span>
+        </button>
+        <button className="btn-action btn-edit" type="button" title="학생정보 수정" onClick={() => window.editStudent?.(row.id)}>
+          <i className="bx bx-edit" /><span>수정</span>
+        </button>
+        <button className="btn-action btn-delete" type="button" title="학생 삭제" onClick={() => window.deleteStudent?.(row.id)}>
+          <i className="bx bx-trash" /><span>삭제</span>
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+function EmptyStudentsRow() {
+  return (
+    <tr className="students-empty-row">
+      <td colSpan={12}>
+        <div className="students-empty-state">
+          <span className="students-empty-icon">👥</span>
+          <p className="students-empty-title">등록된 학생이 없습니다</p>
+          <p className="students-empty-sub">학생을 추가해보세요!</p>
+        </div>
+      </td>
+    </tr>
+  );
+}
+
 export function TeacherStudentsView({
   studentCount = 0,
   needsFilter = false,
+  students = [],
   onShowBulkUpload = () => window.showBulkUploadModal?.(),
   onStudentSearch = (event) => window.handleStudentSearch?.(event),
   onSortChange = () => window.handleSortChange?.(),
@@ -134,7 +245,9 @@ export function TeacherStudentsView({
               <th className="text-center">관리</th>
             </tr>
           </thead>
-          <tbody id="student-table-body" />
+          <tbody id="student-table-body">
+            {students.length > 0 ? students.map((row) => <StudentRow key={row.id} row={row} />) : <EmptyStudentsRow />}
+          </tbody>
         </table>
       </div>
 
