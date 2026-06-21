@@ -1,6 +1,11 @@
 import React from 'react';
 
-export function TeacherSchoolMgmtView({ accessDenied = false }) {
+export function TeacherSchoolMgmtView({
+  accessDenied = false,
+  onOpenTeacherTransfer = () => window.openTeacherTransferModal?.(),
+  onOpenStudentTransfer = () => window.openStudentTransferModal?.(),
+  onOpenSchoolRename = () => window.openSchoolRenameModal?.(),
+}) {
   if (accessDenied) {
     return (
       <div className="access-denied" style={{ minHeight: 'calc(100vh - 250px)' }}>
@@ -43,19 +48,19 @@ export function TeacherSchoolMgmtView({ accessDenied = false }) {
               <div className="tool-icon">👨‍🏫</div>
               <h4>교사 소속 변경</h4>
               <p>개별 교사의 소속 학교/학년/반을 변경합니다</p>
-              <button className="btn btn-secondary" type="button" onClick={() => window.openTeacherTransferModal?.()}>교사 이전</button>
+              <button className="btn btn-secondary" type="button" onClick={onOpenTeacherTransfer}>교사 이전</button>
             </div>
             <div className="tool-card">
               <div className="tool-icon">👥</div>
               <h4>학생 소속 변경</h4>
               <p>개별 학생의 소속 학교/학년/반을 변경합니다</p>
-              <button className="btn btn-secondary" type="button" onClick={() => window.openStudentTransferModal?.()}>학생 이전</button>
+              <button className="btn btn-secondary" type="button" onClick={onOpenStudentTransfer}>학생 이전</button>
             </div>
             <div className="tool-card">
               <div className="tool-icon">🏫</div>
               <h4>학교명 변경</h4>
               <p>학교명을 변경하고 관련 데이터를 일괄 업데이트합니다</p>
-              <button className="btn btn-secondary" type="button" onClick={() => window.openSchoolRenameModal?.()}>학교명 변경</button>
+              <button className="btn btn-secondary" type="button" onClick={onOpenSchoolRename}>학교명 변경</button>
             </div>
           </div>
         </div>

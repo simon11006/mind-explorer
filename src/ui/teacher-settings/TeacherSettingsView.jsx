@@ -2,7 +2,25 @@ import React from 'react';
 
 const LOADING_HTML = '<span style="font-size:0.9rem;color:#999">로딩중</span>';
 
-function AdminSettings({ systemApiKey = '' }) {
+function AdminSettings({
+  systemApiKey = '',
+  onRefreshStats = () => window.refreshSystemStats?.(),
+  onUpdateSystemApiKey = () => window.updateSystemApiKey?.(),
+  onTestApiKey = () => window.testApiKey?.(),
+  onOpenDataReconnection = () => window.openStudentDataReconnectionModal?.(),
+  onScanOrphaned = () => window.scanOrphanedData?.(),
+  onUpdateCounselingNames = () => window.updateAllCounselingRecordNames?.(),
+  onFixAllDataTypes = () => window.fixAllDataToStringConsistency?.(),
+  onFixDataType = () => window.fixDataTypeConsistency?.(),
+  onFixGradeToString = () => window.fixGradeToStringConsistency?.(),
+  onCheckDataType = () => window.checkDataTypeStatus?.(),
+  onUpdateAdminAccount = () => window.updateAdminAccount?.(),
+  onPreviewNotice = () => window.previewNoticePopup?.(),
+  onDeleteNotice = () => window.deleteNoticeSettings?.(),
+  onSaveNotice = () => window.saveNoticeSettings?.(),
+  onStopNotice = () => window.stopCurrentNotice?.(),
+  onLoadNoticeHistory = () => window.loadNoticeHistory?.(),
+}) {
   return (
     <>
       <div className="analysis-header teacher-header-unified app-shell__teacher-header">
@@ -45,7 +63,7 @@ function AdminSettings({ systemApiKey = '' }) {
                 </div>
               </div>
               <div className="card-actions">
-                <button className="btn btn-primary" type="button" onClick={() => window.refreshSystemStats?.()}>
+                <button className="btn btn-primary" type="button" onClick={onRefreshStats}>
                   <i className="bx bx-refresh" /> 새로고침
                 </button>
               </div>
@@ -68,10 +86,10 @@ function AdminSettings({ systemApiKey = '' }) {
                 <i className="bx bx-time" /> API 상태 확인 중...
               </div>
               <div className="card-actions">
-                <button className="btn btn-primary" type="button" onClick={() => window.updateSystemApiKey?.()}>
+                <button className="btn btn-primary" type="button" onClick={onUpdateSystemApiKey}>
                   <i className="bx bx-save" /> 저장
                 </button>
-                <button className="btn btn-secondary" type="button" onClick={() => window.testApiKey?.()}>
+                <button className="btn btn-secondary" type="button" onClick={onTestApiKey}>
                   <i className="bx bx-test-tube" /> 테스트
                 </button>
               </div>
@@ -93,10 +111,10 @@ function AdminSettings({ systemApiKey = '' }) {
                   다른 학생의 글이 잘못 연결되는 것을 방지합니다.
                 </div>
                 <div style={{ display: 'flex', gap: 10, marginBottom: 15 }}>
-                  <button className="btn btn-primary" type="button" onClick={() => window.openStudentDataReconnectionModal?.()} style={{ flex: 1 }}>
+                  <button className="btn btn-primary" type="button" onClick={onOpenDataReconnection} style={{ flex: 1 }}>
                     <i className="bx bx-link" /> 학생 데이터 재연결
                   </button>
-                  <button className="btn btn-secondary" type="button" onClick={() => window.scanOrphanedData?.()} style={{ flex: 1 }}>
+                  <button className="btn btn-secondary" type="button" onClick={onScanOrphaned} style={{ flex: 1 }}>
                     <i className="bx bx-search-alt" /> 연결 끊어진 데이터 찾기
                   </button>
                 </div>
@@ -106,7 +124,7 @@ function AdminSettings({ systemApiKey = '' }) {
                 <p className="form-hint">학생 이름이 변경된 경우, 기존 상담기록의 이름을 현재 학생 정보로 일괄 업데이트합니다.</p>
               </div>
               <div className="card-actions">
-                <button className="btn btn-primary" type="button" onClick={() => window.updateAllCounselingRecordNames?.()} style={{ marginBottom: 10, width: '100%' }}>
+                <button className="btn btn-primary" type="button" onClick={onUpdateCounselingNames} style={{ marginBottom: 10, width: '100%' }}>
                   <i className="bx bx-refresh" /> 상담기록 이름 일괄 업데이트
                 </button>
               </div>
@@ -115,18 +133,18 @@ function AdminSettings({ systemApiKey = '' }) {
                 <p className="form-hint">교사와 학생의 학년/반 데이터 타입 불일치를 수정합니다. (문자열 ↔ 숫자 타입 통일)</p>
               </div>
               <div className="card-actions">
-                <button className="btn btn-success" type="button" onClick={() => window.fixAllDataToStringConsistency?.()} style={{ marginBottom: 10, width: '100%' }}>
+                <button className="btn btn-success" type="button" onClick={onFixAllDataTypes} style={{ marginBottom: 10, width: '100%' }}>
                   <i className="bx bx-text" /> 🔥 전체 데이터 문자열 통일 (권장)
                 </button>
                 <div style={{ display: 'flex', gap: 10, marginBottom: 10 }}>
-                  <button className="btn btn-warning" type="button" onClick={() => window.fixDataTypeConsistency?.()}>
+                  <button className="btn btn-warning" type="button" onClick={onFixDataType}>
                     <i className="bx bx-wrench" /> 숫자 통일 (구버전)
                   </button>
-                  <button className="btn btn-secondary" type="button" onClick={() => window.fixGradeToStringConsistency?.()}>
+                  <button className="btn btn-secondary" type="button" onClick={onFixGradeToString}>
                     <i className="bx bx-check-circle" /> 학년만 문자열
                   </button>
                 </div>
-                <button className="btn btn-info" type="button" onClick={() => window.checkDataTypeStatus?.()} style={{ width: '100%' }}>
+                <button className="btn btn-info" type="button" onClick={onCheckDataType} style={{ width: '100%' }}>
                   <i className="bx bx-search" /> 현재 상태 확인
                 </button>
               </div>
@@ -160,7 +178,7 @@ function AdminSettings({ systemApiKey = '' }) {
                 </div>
               </div>
               <div className="card-actions">
-                <button className="btn btn-primary" type="button" onClick={() => window.updateAdminAccount?.()}>
+                <button className="btn btn-primary" type="button" onClick={onUpdateAdminAccount}>
                   <i className="bx bx-save" /> 저장
                 </button>
               </div>
@@ -215,13 +233,13 @@ function AdminSettings({ systemApiKey = '' }) {
                     <textarea id="notice-content" rows={6} placeholder="학생과 교사에게 전달할 내용을 입력하세요." style={{ width: '100%', padding: '12px 14px', border: '1.5px solid #dde1f0', borderRadius: 8, fontSize: '0.9rem', resize: 'vertical', fontFamily: "'Noto Sans KR',sans-serif", lineHeight: 1.7, boxSizing: 'border-box' }} />
                   </div>
                   <div className="card-actions" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                    <button className="btn btn-secondary" type="button" onClick={() => window.previewNoticePopup?.()} style={{ flex: 1, minWidth: 120 }}>
+                    <button className="btn btn-secondary" type="button" onClick={onPreviewNotice} style={{ flex: 1, minWidth: 120 }}>
                       <i className="bx bx-show" /> 미리보기
                     </button>
-                    <button className="btn btn-danger" type="button" onClick={() => window.deleteNoticeSettings?.()} style={{ flex: 1, minWidth: 120, background: '#dc3545', color: 'white', border: 'none' }}>
+                    <button className="btn btn-danger" type="button" onClick={onDeleteNotice} style={{ flex: 1, minWidth: 120, background: '#dc3545', color: 'white', border: 'none' }}>
                       <i className="bx bx-trash" /> 공지 삭제
                     </button>
-                    <button className="btn btn-primary" type="button" onClick={() => window.saveNoticeSettings?.()} style={{ flex: 2, minWidth: 160 }}>
+                    <button className="btn btn-primary" type="button" onClick={onSaveNotice} style={{ flex: 2, minWidth: 160 }}>
                       <i className="bx bx-save" /> 저장 및 적용
                     </button>
                   </div>
@@ -236,10 +254,10 @@ function AdminSettings({ systemApiKey = '' }) {
                       <span id="notice-history-count" style={{ background: '#667eea', color: 'white', fontSize: '0.72rem', fontWeight: 700, padding: '2px 8px', borderRadius: 20 }}>0</span>
                     </div>
                     <div style={{ display: 'flex', gap: 6 }}>
-                      <button type="button" onClick={() => window.stopCurrentNotice?.()} id="notice-stop-btn" style={{ background: 'none', border: '1.5px solid #ffcdd2', color: '#e53935', borderRadius: 8, padding: '5px 12px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Noto Sans KR',sans-serif" }}>
+                      <button type="button" onClick={onStopNotice} id="notice-stop-btn" style={{ background: 'none', border: '1.5px solid #ffcdd2', color: '#e53935', borderRadius: 8, padding: '5px 12px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Noto Sans KR',sans-serif" }}>
                         <i className="bx bx-stop-circle" /> 공지 중지
                       </button>
-                      <button type="button" onClick={() => window.loadNoticeHistory?.()} style={{ background: 'none', border: '1.5px solid #dde1f0', color: '#888', borderRadius: 8, padding: '5px 12px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Noto Sans KR',sans-serif" }}>
+                      <button type="button" onClick={onLoadNoticeHistory} style={{ background: 'none', border: '1.5px solid #dde1f0', color: '#888', borderRadius: 8, padding: '5px 12px', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 5, fontFamily: "'Noto Sans KR',sans-serif" }}>
                         <i className="bx bx-refresh" /> 새로고침
                       </button>
                     </div>
@@ -267,7 +285,17 @@ const SECURITY_QUESTIONS = [
   { value: 'place', label: '가장 기억에 남는 여행지는?' },
 ];
 
-function TeacherSettings({ isAdminMode = false, user = {} }) {
+function TeacherSettings({
+  isAdminMode = false,
+  user = {},
+  onDeleteAccount = () => window.deleteTeacherAccount?.(),
+  onUpdateBasicInfo = () => window.updateBasicInfo?.(),
+  onSaveClassSettings = () => window.saveClassSettings?.(),
+  onUpdateSecurity = () => window.updateSecuritySettings?.(),
+  onChangePassword = () => window.changePassword?.(),
+  onTestTeacherApiKey = () => window.testTeacherApiKey?.(),
+  onUpdateApiKey = () => window.updateApiKey?.(),
+}) {
   const readonly = !isAdminMode;
   return (
     <>
@@ -279,7 +307,7 @@ function TeacherSettings({ isAdminMode = false, user = {} }) {
           </div>
         </div>
         <div className="header-actions">
-          <button className="btn btn-danger" type="button" onClick={() => window.deleteTeacherAccount?.()} style={{ backgroundColor: '#dc3545' }}>
+          <button className="btn btn-danger" type="button" onClick={onDeleteAccount} style={{ backgroundColor: '#dc3545' }}>
             <i className="bx bx-trash" /> 계정 탈퇴
           </button>
         </div>
@@ -320,7 +348,7 @@ function TeacherSettings({ isAdminMode = false, user = {} }) {
                 </div>
               </div>
               <div className="card-actions">
-                <button className="btn btn-primary" type="button" onClick={() => window.updateBasicInfo?.()}>
+                <button className="btn btn-primary" type="button" onClick={onUpdateBasicInfo}>
                   <i className="bx bx-save" /> 저장
                 </button>
               </div>
@@ -340,7 +368,7 @@ function TeacherSettings({ isAdminMode = false, user = {} }) {
                 <small className="form-hint">학생이 감정 이유를 이 글자 수 이상 입력해야 다음으로 넘어갈 수 있습니다. (0 = 제한 없음)</small>
               </div>
               <div className="card-actions">
-                <button className="btn btn-primary" type="button" onClick={() => window.saveClassSettings?.()}>
+                <button className="btn btn-primary" type="button" onClick={onSaveClassSettings}>
                   <i className="bx bx-save" /> 저장
                 </button>
               </div>
@@ -368,7 +396,7 @@ function TeacherSettings({ isAdminMode = false, user = {} }) {
                 <input type="text" id="settings-security-answer" defaultValue={user.securityAnswer || ''} placeholder="보안질문의 답변을 입력하세요" />
               </div>
               <div className="card-actions">
-                <button className="btn btn-primary" type="button" onClick={() => window.updateSecuritySettings?.()}>
+                <button className="btn btn-primary" type="button" onClick={onUpdateSecurity}>
                   <i className="bx bx-shield-check" /> 저장
                 </button>
               </div>
@@ -397,7 +425,7 @@ function TeacherSettings({ isAdminMode = false, user = {} }) {
                 </div>
               </div>
               <div className="card-actions">
-                <button className="btn btn-primary" type="button" onClick={() => window.changePassword?.()}>
+                <button className="btn btn-primary" type="button" onClick={onChangePassword}>
                   <i className="bx bx-lock-alt" /> 변경
                 </button>
               </div>
@@ -431,10 +459,10 @@ function TeacherSettings({ isAdminMode = false, user = {} }) {
               </div>
               <div id="api-test-result" className="api-test-result" style={{ marginBottom: 15, display: 'none' }} />
               <div className="card-actions" style={{ display: 'flex', flexDirection: 'row', gap: 12, justifyContent: 'flex-end', alignItems: 'center' }}>
-                <button className="btn btn-secondary" type="button" onClick={() => window.testTeacherApiKey?.()} id="test-api-btn" style={{ marginRight: 0 }}>
+                <button className="btn btn-secondary" type="button" onClick={onTestTeacherApiKey} id="test-api-btn" style={{ marginRight: 0 }}>
                   <i className="bx bx-test-tube" /> 테스트
                 </button>
-                <button className="btn btn-primary" type="button" onClick={() => window.updateApiKey?.()} style={{ marginLeft: 0 }}>
+                <button className="btn btn-primary" type="button" onClick={onUpdateApiKey} style={{ marginLeft: 0 }}>
                   <i className="bx bx-key" /> 저장
                 </button>
               </div>
@@ -470,9 +498,70 @@ function TeacherSettings({ isAdminMode = false, user = {} }) {
   );
 }
 
-export function TeacherSettingsView({ isAdminMode = false, user = {}, systemApiKey = '' }) {
+export function TeacherSettingsView({
+  isAdminMode = false,
+  user = {},
+  systemApiKey = '',
+  // admin callbacks
+  onRefreshStats = () => window.refreshSystemStats?.(),
+  onUpdateSystemApiKey = () => window.updateSystemApiKey?.(),
+  onTestApiKey = () => window.testApiKey?.(),
+  onOpenDataReconnection = () => window.openStudentDataReconnectionModal?.(),
+  onScanOrphaned = () => window.scanOrphanedData?.(),
+  onUpdateCounselingNames = () => window.updateAllCounselingRecordNames?.(),
+  onFixAllDataTypes = () => window.fixAllDataToStringConsistency?.(),
+  onFixDataType = () => window.fixDataTypeConsistency?.(),
+  onFixGradeToString = () => window.fixGradeToStringConsistency?.(),
+  onCheckDataType = () => window.checkDataTypeStatus?.(),
+  onUpdateAdminAccount = () => window.updateAdminAccount?.(),
+  onPreviewNotice = () => window.previewNoticePopup?.(),
+  onDeleteNotice = () => window.deleteNoticeSettings?.(),
+  onSaveNotice = () => window.saveNoticeSettings?.(),
+  onStopNotice = () => window.stopCurrentNotice?.(),
+  onLoadNoticeHistory = () => window.loadNoticeHistory?.(),
+  // teacher callbacks
+  onDeleteAccount = () => window.deleteTeacherAccount?.(),
+  onUpdateBasicInfo = () => window.updateBasicInfo?.(),
+  onSaveClassSettings = () => window.saveClassSettings?.(),
+  onUpdateSecurity = () => window.updateSecuritySettings?.(),
+  onChangePassword = () => window.changePassword?.(),
+  onTestTeacherApiKey = () => window.testTeacherApiKey?.(),
+  onUpdateApiKey = () => window.updateApiKey?.(),
+}) {
   if (isAdminMode) {
-    return <AdminSettings systemApiKey={systemApiKey} />;
+    return (
+      <AdminSettings
+        systemApiKey={systemApiKey}
+        onRefreshStats={onRefreshStats}
+        onUpdateSystemApiKey={onUpdateSystemApiKey}
+        onTestApiKey={onTestApiKey}
+        onOpenDataReconnection={onOpenDataReconnection}
+        onScanOrphaned={onScanOrphaned}
+        onUpdateCounselingNames={onUpdateCounselingNames}
+        onFixAllDataTypes={onFixAllDataTypes}
+        onFixDataType={onFixDataType}
+        onFixGradeToString={onFixGradeToString}
+        onCheckDataType={onCheckDataType}
+        onUpdateAdminAccount={onUpdateAdminAccount}
+        onPreviewNotice={onPreviewNotice}
+        onDeleteNotice={onDeleteNotice}
+        onSaveNotice={onSaveNotice}
+        onStopNotice={onStopNotice}
+        onLoadNoticeHistory={onLoadNoticeHistory}
+      />
+    );
   }
-  return <TeacherSettings isAdminMode={isAdminMode} user={user} />;
+  return (
+    <TeacherSettings
+      isAdminMode={isAdminMode}
+      user={user}
+      onDeleteAccount={onDeleteAccount}
+      onUpdateBasicInfo={onUpdateBasicInfo}
+      onSaveClassSettings={onSaveClassSettings}
+      onUpdateSecurity={onUpdateSecurity}
+      onChangePassword={onChangePassword}
+      onTestTeacherApiKey={onTestTeacherApiKey}
+      onUpdateApiKey={onUpdateApiKey}
+    />
+  );
 }

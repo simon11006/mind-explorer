@@ -1,6 +1,13 @@
 import React from 'react';
 
-export function TeacherRelationshipsView({ needsFilter = false }) {
+export function TeacherRelationshipsView({
+  needsFilter = false,
+  onMonthChange = () => window.onRelationshipMonthChange?.(),
+  onGenerateAIAnalysis = () => window.generateAIComprehensiveAnalysis?.(true),
+  onGenerateGroups = () => window.generateGroupsWithAI?.(true),
+  onGenerateRoleGuide = () => window.generateAIRoleGuideWithOptions?.(),
+  onGenerateActivityGuide = () => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true),
+}) {
   if (needsFilter) {
     return (
       <div className="relationship-container" style={{ minHeight: 'calc(100vh - 250px)' }}>
@@ -40,7 +47,7 @@ export function TeacherRelationshipsView({ needsFilter = false }) {
           </div>
           <div className="month-selector">
             <label htmlFor="relationship-month-select">조회월 선택:</label>
-            <select id="relationship-month-select" onChange={() => window.onRelationshipMonthChange?.()}>
+            <select id="relationship-month-select" onChange={onMonthChange}>
             </select>
           </div>
         </div>
@@ -65,7 +72,7 @@ export function TeacherRelationshipsView({ needsFilter = false }) {
             <h3 className="section-title">
               <i className="bx bx-brain" /> AI 기반 종합 분석
             </h3>
-            <button className="btn btn-primary btn-sm" type="button" onClick={() => window.generateAIComprehensiveAnalysis?.(true)}>
+            <button className="btn btn-primary btn-sm" type="button" onClick={onGenerateAIAnalysis}>
               <i className="bx bx-refresh" /> 재생성
             </button>
           </div>
@@ -144,21 +151,21 @@ export function TeacherRelationshipsView({ needsFilter = false }) {
                 </h3>
                 <div className="group-controls">
                   <label htmlFor="group-size">모둠 인원:</label>
-                  <select id="group-size" onChange={() => window.generateGroupsWithAI?.(true)}>
+                  <select id="group-size" onChange={onGenerateGroups}>
                     <option value="3">3명</option>
                     <option value="4">4명</option>
                     <option value="5">5명</option>
                     <option value="6">6명</option>
                   </select>
                   <label>
-                    <input type="checkbox" id="consider-gender" defaultChecked onChange={() => window.generateGroupsWithAI?.(true)} />
+                    <input type="checkbox" id="consider-gender" defaultChecked onChange={onGenerateGroups} />
                     남녀 비율 고려
                   </label>
                   <label>
-                    <input type="checkbox" id="consider-group-learning-level" defaultChecked onChange={() => window.generateGroupsWithAI?.(true)} />
+                    <input type="checkbox" id="consider-group-learning-level" defaultChecked onChange={onGenerateGroups} />
                     학습 수준 고려
                   </label>
-                  <button className="btn btn-primary btn-sm" type="button" onClick={() => window.generateGroupsWithAI?.(true)}>
+                  <button className="btn btn-primary btn-sm" type="button" onClick={onGenerateGroups}>
                     <i className="bx bx-refresh" /> 생성
                   </button>
                 </div>
@@ -183,7 +190,7 @@ export function TeacherRelationshipsView({ needsFilter = false }) {
                     <input type="checkbox" id="consider-learning-level" defaultChecked style={{ margin: 0, cursor: 'pointer' }} />
                     <span>학습수준 고려</span>
                   </label>
-                  <button className="btn btn-primary btn-sm" type="button" onClick={() => window.generateAIRoleGuideWithOptions?.()}>
+                  <button className="btn btn-primary btn-sm" type="button" onClick={onGenerateRoleGuide}>
                     <i className="bx bx-refresh" /> 생성
                   </button>
                 </div>
@@ -199,7 +206,7 @@ export function TeacherRelationshipsView({ needsFilter = false }) {
                 <button
                   className="btn btn-primary btn-sm"
                   type="button"
-                  onClick={() => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true)}
+                  onClick={onGenerateActivityGuide}
                 >
                   <i className="bx bx-refresh" /> 생성
                 </button>

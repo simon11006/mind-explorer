@@ -1357,7 +1357,7 @@ async function renderSchoolManagementTab() {
         // 관리자가 아닌 경우 접근 제한
         if (!TeacherDashboard.isAdminMode) {
             if (typeof window.mountTeacherSchoolMgmtView === 'function') {
-                window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: true });
+                window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: true, onOpenTeacherTransfer: openTeacherTransferModal, onOpenStudentTransfer: openStudentTransferModal, onOpenSchoolRename: openSchoolRenameModal });
             } else {
                 contentArea.innerHTML = `
                     <div class="access-denied" style="min-height: calc(100vh - 250px);">
@@ -1375,7 +1375,7 @@ async function renderSchoolManagementTab() {
 
         // 학교/학급 관리 탭 React 렌더
         if (typeof window.mountTeacherSchoolMgmtView === 'function') {
-            window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: false });
+            window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: false, onOpenTeacherTransfer: openTeacherTransferModal, onOpenStudentTransfer: openStudentTransferModal, onOpenSchoolRename: openSchoolRenameModal });
         } else {
             contentArea.innerHTML = '<div class="school-management-container" style="min-height:calc(100vh - 250px)"><div class="schools-grid" id="schools-grid"></div></div>';
         }
@@ -1532,7 +1532,26 @@ async function renderSettingsTab() {
             // 관리자 설정 탭 React 렌더
             const systemApiKey = (window.AppState && window.AppState.apiKey) || '';
             if (typeof window.mountTeacherSettingsView === 'function') {
-                window.mountTeacherSettingsView(contentArea, { isAdminMode: true, systemApiKey: systemApiKey });
+                window.mountTeacherSettingsView(contentArea, {
+                    isAdminMode: true,
+                    systemApiKey: systemApiKey,
+                    onRefreshStats: refreshSystemStats,
+                    onUpdateSystemApiKey: updateSystemApiKey,
+                    onTestApiKey: testApiKey,
+                    onOpenDataReconnection: openStudentDataReconnectionModal,
+                    onScanOrphaned: scanOrphanedData,
+                    onUpdateCounselingNames: updateAllCounselingRecordNames,
+                    onFixAllDataTypes: fixAllDataToStringConsistency,
+                    onFixDataType: fixDataTypeConsistency,
+                    onFixGradeToString: fixGradeToStringConsistency,
+                    onCheckDataType: checkDataTypeStatus,
+                    onUpdateAdminAccount: updateAdminAccount,
+                    onPreviewNotice: previewNoticePopup,
+                    onDeleteNotice: deleteNoticeSettings,
+                    onSaveNotice: saveNoticeSettings,
+                    onStopNotice: () => window.stopCurrentNotice?.(),
+                    onLoadNoticeHistory: loadNoticeHistory,
+                });
             } else {
                 contentArea.innerHTML = '<div class="tab-main-content"></div>';
             }
@@ -1562,7 +1581,17 @@ async function renderSettingsTab() {
                 apiKey: currentUser.apiKey || ''
             };
             if (typeof window.mountTeacherSettingsView === 'function') {
-                window.mountTeacherSettingsView(contentArea, { isAdminMode: false, user: settingsUser });
+                window.mountTeacherSettingsView(contentArea, {
+                    isAdminMode: false,
+                    user: settingsUser,
+                    onDeleteAccount: deleteTeacherAccount,
+                    onUpdateBasicInfo: updateBasicInfo,
+                    onSaveClassSettings: saveClassSettings,
+                    onUpdateSecurity: updateSecuritySettings,
+                    onChangePassword: changePassword,
+                    onTestTeacherApiKey: testTeacherApiKey,
+                    onUpdateApiKey: updateApiKey,
+                });
             } else {
                 contentArea.innerHTML = '<div class="tab-main-content"></div>';
             }
@@ -7449,7 +7478,7 @@ async function renderRelationshipsTab() {
         const cls    = isAdminMode ? (filters.class  || teacherInfo.class  || '') : (teacherInfo.class  || '');
         const needsFilter = isAdminMode && (!school || !grade || !cls);
         if (typeof window.mountTeacherRelationshipsView === 'function') {
-            window.mountTeacherRelationshipsView(contentArea, { needsFilter });
+            window.mountTeacherRelationshipsView(contentArea, { needsFilter, onMonthChange: window.onRelationshipMonthChange, onGenerateAIAnalysis: () => window.generateAIComprehensiveAnalysis?.(true), onGenerateGroups: () => window.generateGroupsWithAI?.(true), onGenerateRoleGuide: window.generateAIRoleGuideWithOptions, onGenerateActivityGuide: () => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true) });
         } else {
             contentArea.innerHTML = '<div class="relationship-container" style="min-height:calc(100vh - 250px)"></div>';
         }

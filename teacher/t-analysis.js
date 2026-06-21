@@ -113,7 +113,7 @@ async function renderAnalysisTab() {
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
             // 감정분석 탭 React 렌더 (needsFilter: 관리자 필터 미선택)
             if (typeof window.mountTeacherAnalysisView === 'function') {
-                window.mountTeacherAnalysisView(contentArea, { needsFilter: true });
+                window.mountTeacherAnalysisView(contentArea, { needsFilter: true, onPrevMonth: () => changeEmotionMonth(-1), onNextMonth: () => changeEmotionMonth(1), onShowPatternTab: showPatternTab, onShowCriteria: showCriteria, onRegenerateAI: regenerateAIPredictions, onDownloadScreenshot: downloadAnalysisScreenshot });
             } else {
                 contentArea.innerHTML = '<div class="analysis-container" style="min-height:calc(100vh - 250px)"></div>';
             }
@@ -129,7 +129,7 @@ async function renderAnalysisTab() {
 
         // 감정분석 탭 React 렌더
         if (typeof window.mountTeacherAnalysisView === 'function') {
-            window.mountTeacherAnalysisView(contentArea, { needsFilter: false });
+            window.mountTeacherAnalysisView(contentArea, { needsFilter: false, onPrevMonth: () => changeEmotionMonth(-1), onNextMonth: () => changeEmotionMonth(1), onShowPatternTab: showPatternTab, onShowCriteria: showCriteria, onRegenerateAI: regenerateAIPredictions, onDownloadScreenshot: downloadAnalysisScreenshot });
         } else {
             contentArea.innerHTML = createAnalysisHTML();
         }

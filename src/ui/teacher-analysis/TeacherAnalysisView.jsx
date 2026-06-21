@@ -1,6 +1,14 @@
 import React from 'react';
 
-export function TeacherAnalysisView({ needsFilter = false }) {
+export function TeacherAnalysisView({
+  needsFilter = false,
+  onPrevMonth = () => window.changeEmotionMonth?.(-1),
+  onNextMonth = () => window.changeEmotionMonth?.(1),
+  onShowPatternTab = (tab) => window.showPatternTab?.(tab),
+  onShowCriteria = (tab) => window.showCriteria?.(tab),
+  onRegenerateAI = () => window.regenerateAIPredictions?.(),
+  onDownloadScreenshot = () => window.downloadAnalysisScreenshot?.(),
+}) {
   if (needsFilter) {
     return (
       <div className="analysis-container" style={{ minHeight: 'calc(100vh - 250px)' }}>
@@ -41,7 +49,7 @@ export function TeacherAnalysisView({ needsFilter = false }) {
           </div>
         </div>
         <div className="header-actions">
-          <button className="btn btn-primary btn-sm download-btn" type="button" onClick={() => window.downloadAnalysisScreenshot?.()} title="결과 다운로드">
+          <button className="btn btn-primary btn-sm download-btn" type="button" onClick={onDownloadScreenshot} title="결과 다운로드">
             <i className="bx bx-download" /> 결과 다운로드
           </button>
         </div>
@@ -80,9 +88,9 @@ export function TeacherAnalysisView({ needsFilter = false }) {
             <div className="emotion-chart-header">
               <h4 className="chart-title">🎭 월별 감정분포 현황</h4>
               <div className="month-navigator">
-                <button id="prev-emotion-month" className="nav-btn" type="button" onClick={() => window.changeEmotionMonth?.(-1)}>◀</button>
+                <button id="prev-emotion-month" className="nav-btn" type="button" onClick={onPrevMonth}>◀</button>
                 <span id="current-emotion-month" className="current-month">6월</span>
-                <button id="next-emotion-month" className="nav-btn" type="button" onClick={() => window.changeEmotionMonth?.(1)}>▶</button>
+                <button id="next-emotion-month" className="nav-btn" type="button" onClick={onNextMonth}>▶</button>
               </div>
             </div>
             <div className="chart-canvas-container">
@@ -110,12 +118,12 @@ export function TeacherAnalysisView({ needsFilter = false }) {
               className={`profile-tab-btn${i === 0 ? ' active' : ''}`}
               data-tab={tab}
               type="button"
-              onClick={() => window.showPatternTab?.(tab)}
+              onClick={() => onShowPatternTab(tab)}
             >
               {label}{' '}
               <span
                 className="criteria-btn"
-                onClick={e => { e.stopPropagation(); window.showCriteria?.(tab); }}
+                onClick={e => { e.stopPropagation(); onShowCriteria(tab); }}
                 title="분류 기준 보기"
               >❓</span>
             </button>
@@ -140,7 +148,7 @@ export function TeacherAnalysisView({ needsFilter = false }) {
           <h3 className="section-title">
             <i className="bx bx-palette" style={{ color: '#4CAF50' }} /> 맞춤형 활동 제안
           </h3>
-          <button className="btn btn-refresh" type="button" onClick={() => window.regenerateAIPredictions?.()}>
+          <button className="btn btn-refresh" type="button" onClick={onRegenerateAI}>
             <i className="bx bx-refresh" /> 새로고침
           </button>
         </div>
