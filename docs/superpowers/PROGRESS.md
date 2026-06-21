@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 9: StudentProfileShell 완료 (2026-06-21):**
+  `src/ui/student-profile/StudentProfileShell.jsx` 생성 — index.html의 `#student-profile` 정적 HTML(~300줄)을 JSX로 변환.
+  모든 DOM ID 보존: `profile-student-info`, `student-records-mount`, `emotion-history`, `test-history`, `badges-collection`, `settings`, `sct-history`, `htp-history`, `personality-history`, `relationship-history`, `badges-list`, `change-password-btn`, `profile-back-btn`, `user-school`, `user-grade-class`, `user-name-display`, `emotion-count`, `sct-count`, `htp-count`, `friendship-count` 등.
+  `mount.js` auto-mount(flushSync). `src/data/index.js`에 import + window 노출.
+  index.html `#student-profile` → 빈 `data-react-owned` div. DOM 계약 테스트 4개 추가.
+  검증: `check-syntax.mjs` OK, `vitest run` 389/389 통과, `npm run build` OK. 커밋: `50c1fed`, `ae334cb`.
+  **남은 Phase 9:** 감정기록/검사기록/배지/설정 탭 콘텐츠 데이터 로딩 React 전환(Phase 11 수준 대규모 작업), emotion compass DOM→React 상태 전환.
+
 - **React SPA Phase 10: React 컴포넌트 window.* callback prop 변환 완료 (2026-06-21):**
   모든 React 컴포넌트의 직접 `window.*` 호출(onClick 핸들러 포함)을 callback prop 패턴으로 변환.
   패턴: 컴포넌트에 `onXxx = () => window.xxx?.()` 기본값 prop 추가 → 하위 컴포넌트로 thread → 클래식 스크립트 mount 호출 시 실제 로컬 함수 참조 전달.
