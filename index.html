@@ -922,15 +922,8 @@
         <!-- 가족 동적화(KFD) 모듈 화면 — 내용은 src/tests/kfd.js가 렌더 -->
         <div id="kfd-module" class="module-screen hidden"></div>
 
-        <!-- 감정 학습하기 모듈 화면 — 내용은 리액트 island(window.mountEmotionLearning)가 #emotion-learning-mount에 렌더 -->
-        <div id="emotion-learning-module" class="module-screen hidden">
-            <div style="max-width: 980px; margin: 0 auto; padding: 1rem;">
-                <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
-                    <button class="btn btn-secondary" data-action="go-student-dashboard">돌아가기</button>
-                </div>
-                <div id="emotion-learning-mount"></div>
-            </div>
-        </div>
+        <!-- 감정 학습하기 모듈 화면 — React-owned shell(EmotionLearningShell) + island(mountEmotionLearning) -->
+        <div id="emotion-learning-module" class="module-screen hidden" data-react-owned="emotion-learning-module"></div>
 
         <!-- 학생 프로필/기록 화면 -->
         <div id="student-profile" class="screen hidden" data-react-owned="student-profile"></div>

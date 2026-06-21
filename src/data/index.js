@@ -30,7 +30,7 @@ import {
   emotionCategoryOf,
   emotionNamesByCategory,
 } from './emotion-catalog.js';
-import { mountEmotionLearning } from '../ui/emotion-learning/mount.js';
+import { mountEmotionLearning, mountEmotionLearningShell } from '../ui/emotion-learning/mount.js';
 import { mountStudentRecords } from '../ui/student-records/mount.js';
 import { mountEmotionDiary } from '../ui/emotion-diary/mount.js';
 import { mountGrowthTrend } from '../ui/growth-trend/mount.js';
@@ -385,6 +385,7 @@ window.mountEmotionGrid = mountEmotionGrid;
 window.mountEmotionFlowShell = mountEmotionFlowShell;
 window.mountStudentDashboardShell = mountStudentDashboardShell;
 window.mountStudentProfileShell = mountStudentProfileShell;
+window.mountEmotionLearningShell = mountEmotionLearningShell;
 window.mountTeacherStudentsView = mountTeacherStudentsView;
 window.mountTeacherTodayView = mountTeacherTodayView;
 window.mountTeacherTestsView = mountTeacherTestsView;
