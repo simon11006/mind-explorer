@@ -68,6 +68,7 @@ import {
   getMealDataByDate as getMealDataByDateService,
 } from '../services/meal-service.js';
 import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
+import { mountStudentProfileShell } from '../ui/student-profile/mount.js';
 import { mountTeacherStudentsView } from '../ui/teacher-students/mount.js';
 import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
 import { computeTeacherTodayStats } from '../ui/teacher-today/today-summary.js';
@@ -383,6 +384,7 @@ window.mountTeacherShell = mountTeacherShell;
 window.mountEmotionGrid = mountEmotionGrid;
 window.mountEmotionFlowShell = mountEmotionFlowShell;
 window.mountStudentDashboardShell = mountStudentDashboardShell;
+window.mountStudentProfileShell = mountStudentProfileShell;
 window.mountTeacherStudentsView = mountTeacherStudentsView;
 window.mountTeacherTodayView = mountTeacherTodayView;
 window.mountTeacherTestsView = mountTeacherTestsView;
