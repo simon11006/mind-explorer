@@ -1,5 +1,25 @@
 # 진행 로그 (PROGRESS)
 
+- **다른 로그인에서 작업 재개 후 점검 + Phase 4/10 진행 (2026-06-21):** 새 세션에서 git/테스트/문법검사 베이스라인부터
+  재확인(389/389 vitest, classic script 0개, build OK). 점검 중 실제 운영 버그 발견·수정:
+  - **버그 수정:** `teacher/t-main.js`의 `setupTabEvents`가 ESM 전환(이전 세션)으로 `window` 암묵노출이 사라졌는데
+    `app.js`가 bare 식별자로 호출 → **매 앱 초기화마다 `ReferenceError`** 발생 중이었음(라이브 프리뷰에서 확인).
+    `window.setupTabEvents = setupTabEvents;` 명시적 노출로 복구. (commit `f5d1350`)
+  - **Phase 4/10 진행:** 교사 "오늘 마음 날씨" 탭의 AI상담카드/예정상담카드(`#ai-chat-students-container`,
+    `#scheduled-counseling-container`)가 classic `loadAIChatStudentCards`/`loadScheduledCounselingCards`의
+    `innerHTML` 직접 조작으로 채워지던 것을 `TeacherTodayView.jsx`의 `AIChatStudentCard`/`ScheduledCounselingCard`
+    React 컴포넌트로 전환. 클릭 동작(`viewAIChatSession`/`startCounseling`/`rescheduleCounseling`/
+    `viewScheduledCounseling` 호출)·정렬·빈 상태 마크업 전부 동일하게 보존. (commit `a0a26f3`)
+  - **죽은 코드 정리:** 위 전환으로 호출부가 사라진 `loadAIChatStudentCards`/`loadScheduledCounselingCards`/
+    `createScheduledCounselingCard`를 grep으로 참조 0 확인 후 제거(`createAIChatStudentCard`는
+    `t-students-detail.js`가 여전히 사용 중이라 보존). (commit `8e93f58`)
+  - 검증: check-syntax + vitest(389/389) + build, 프리뷰 로그인 화면 콘솔 에러 0(setupTabEvents 수정 전/후 비교 확인).
+    ⚠️ 교사 로그인 실 화면(오늘탭 카드 렌더) 라이브 스모크는 보류 — 운영 계정 필요.
+  - **다음 작업 방향(스스로 판단):** `docs/superpowers/plans/2026-06-19-react-spa-completion-plan.md`의
+    "Immediate Next Work"를 따라 계속 진행. Phase 3 burndown은 완료 상태이므로 Phase 4/10(교사 화면 React화)을
+    탭 단위로 계속 좁혀가고, `t-main.js`의 학생/교사 CRUD+cascade delete 같은 고위험 항목은 라이브 검증 없이
+    단독 진행하지 않음(계획 문서의 경고 준수).
+
 - **React SPA Phase 9: StudentProfileShell 완료 (2026-06-21):**
   `src/ui/student-profile/StudentProfileShell.jsx` 생성 — index.html의 `#student-profile` 정적 HTML(~300줄)을 JSX로 변환.
   모든 DOM ID 보존: `profile-student-info`, `student-records-mount`, `emotion-history`, `test-history`, `badges-collection`, `settings`, `sct-history`, `htp-history`, `personality-history`, `relationship-history`, `badges-list`, `change-password-btn`, `profile-back-btn`, `user-school`, `user-grade-class`, `user-name-display`, `emotion-count`, `sct-count`, `htp-count`, `friendship-count` 등.
