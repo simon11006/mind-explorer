@@ -1,5 +1,12 @@
 # 진행 로그 (PROGRESS)
 
+- **React SPA Phase 13a-v1 + Phase 10 + Phase 8 확인 (2026-06-21):**
+  Phase 8 확인: `src/app/AppStateContext.jsx`에 `AppStateProvider` / `useAppState()` / `useCurrentUser()` 등 이미 구현 완료. TeacherShell·StudentDashboardShell 모두 `useWindowAppState()` 사용.
+  Phase 10: `TeacherCounselingView.jsx`의 `dangerouslySetInnerHTML={{ __html: initialContentHtml }}` → `useRef + useEffect`로 교체. React 컴포넌트 전체에서 `dangerouslySetInnerHTML` 0개 (fallback 포함 2개 → 0개). 커밋 `f5162df`.
+  Phase 13a-v1: `src/app/router.js`에 URL hash sync 추가. `MaumRouter.navigate(screenId)` 호출 시 `history.pushState('#'+screenId)` 동시 실행. `popstate` 리스너로 브라우저 뒤로가기/앞으로가기 → `showScreen()` 동기화. `react-router-dom@7` 설치(package.json). 커밋 `e8e2e74`.
+  Phase 13b (React 컴포넌트 내): `src/ui/` 전체에서 `window.MaumData` 사용 0개 확인 — 이미 완료.
+  **남은 주요 작업:** Phase 9 학생 탭 React 변환, Phase 10 교사 탭 React 변환, Phase 11 검사 모듈 React 변환, Phase 13a-v2 전체 React Router 연결.
+
 - **React SPA Phase 12: dead window.* export 10개 제거 완료 (2026-06-21):**
   `tools/scan-dead-window-fns.mjs` 스캐너 생성 (git ls-files 기반, `=(?!=)` 부정전방탐색으로 ===비교 오탐 방지).
   1차 배치 (커밋 `7ad2bd2`): personality-module.js — `window.savePersonalityReflection`, `window.retryPersonalityTest`, `window.handlePersonalityTestCompletion` 제거 / relationship-module.js — `window.retakeRelationshipTest` 제거 / lang/i18n.js — `window.translateAIAnalysis` (블록형 함수) 제거 / teacher/t-main.js — `window.testTeacherTab` (디버그 함수) 제거.

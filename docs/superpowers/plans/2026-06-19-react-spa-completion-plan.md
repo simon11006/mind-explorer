@@ -259,11 +259,20 @@ Goal: convert teacher-facing screens and report flows into React/ESM ownership w
   - Done: today/date emotion reads now prefer `window.MaumData.fetchClassEmotionRecordsByDate`.
   - Done: teacher-today support reads now prefer `window.MaumData` repositories for pending counseling requests, unanswered worry posts, AI chat sessions, and scheduled counseling.
   - Done: `calculateTodayStats` now prefers `window.MaumData.computeTeacherTodayStats` while preserving classic fallback and AI emergency augmentation.
-- [ ] Convert teacher today tab logic from classic DOM rendering to React-owned state/rendering.
-- [ ] Convert teacher students list/detail flows to React-owned screens.
-- [ ] Convert tests/overview tab logic to React-owned screens.
-- [ ] Convert counseling management logic to React-owned screens.
+- [~] Convert teacher today tab logic from classic DOM rendering to React-owned state/rendering.
+  - Done: `TeacherTodayView.jsx` (336 lines) is a full React component receiving data props (stats, alerts, counselingRequests, aiChatCount, hasEmotions). Classic t-today.js fetches Firestore data and mounts React with props.
+  - Remaining: date navigation state lives in classic script; chart rendering (ChartJS) still classic-controlled; dynamic content (#scheduled-counseling-container, #ai-chat-students-container) still filled via getElementById.
+- [~] Convert teacher students list/detail flows to React-owned screens.
+  - Done: `TeacherStudentsView.jsx` (136 lines) exists and is mounted by t-students-main.js.
+  - Remaining: student list/detail content still filled by classic script via #tab-content innerHTML.
+- [~] Convert tests/overview tab logic to React-owned screens.
+  - Done: `TeacherTestsView.jsx` (313 lines) — RiskList/StudentStatusRow React components, 0 dangerouslySetInnerHTML. Mounted by t-overview.js.
+  - Remaining: data fetching still in classic script; some counts/lists still filled via getElementById.
+- [~] Convert counseling management logic to React-owned screens.
+  - Done: `TeacherCounselingView.jsx` (77 lines) — dangerouslySetInnerHTML removed (`f5162df`). Content div (#counseling-content) managed by classic t-counseling.js.
+  - Remaining: requests/schedule/records views still classic DOM; full React conversion needed.
 - [ ] Convert resource share list/detail/forms to React-owned screens.
+  - Note: TeacherResourceShareView.jsx (82 lines) is a shell; content still classic DOM.
 - [ ] Convert growth trend and measurement subviews fully to React-owned screens.
 - [ ] Convert report generation screens after repository coverage exists.
 - [ ] Preserve print/PDF/report DOM contracts until visual smoke checks exist.
