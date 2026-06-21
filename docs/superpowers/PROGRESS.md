@@ -1,5 +1,12 @@
 # 진행 로그 (PROGRESS)
 
+- **교사 학생관리 표 본문 React 전환 (2026-06-21):** `teacher/t-students-main.js`의 `displayStudentListOptimized`가
+  `#student-table-body`에 직접 `innerHTML`을 넣던 것을 `window.mountTeacherStudentsView` 재호출(props로 행 데이터 전달)
+  방식으로 전환. `TeacherStudentsView.jsx`에 `StudentRow`/`EmptyStudentsRow` 컴포넌트 추가, 기존 마크업·클릭 동작(상세/수정/
+  삭제/검사보고서·교우관계보고서 바로가기/상태 툴팁) 그대로 보존. React 셸 미사용 시 폴백(문자열 렌더)도 그대로 유지.
+  검증: check-syntax + vitest 354/354 + build + 프리뷰 콘솔 에러 0. (commit `b2634cd`)
+  ⚠️ 교사 로그인 라이브 스모크(검색/정렬/버튼 클릭)는 보류 — 운영 계정 필요.
+
 - **PITR/KFD 검사 전면 제거 (2026-06-21, 사용자 결정):** 사용자가 "PITR/KFD는 일단 삭제, 나중에 React로 재구현"
   결정. classic 구현 파일 5개(pitr.js/kfd.js/drawing-test.js/drawing-canvas.js/teacher-drawing-loader.js) 삭제,
   레지스트리(src/data/collections.js)에서 항목 제거 → 학생 대시보드 카드 8→6개로 자동 축소, index.html 모듈
