@@ -26,13 +26,13 @@ function RiskBadge({ level }) {
   );
 }
 
-function StudentStatusRow({ student, status }) {
+function StudentStatusRow({ student, status, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport }) {
   if (!status) {
     return (
       <tr data-student-id={student.id} data-student-number={student.number}>
         <td className="checkbox-column">
           <label className="checkbox-container">
-            <input type="checkbox" className="test-checkbox" value={student.id} onChange={() => window.updateSelectAllTestsState?.()} />
+            <input type="checkbox" className="test-checkbox" value={student.id} onChange={onCheckboxChange} />
             <span className="checkmark" />
           </label>
         </td>
@@ -56,7 +56,7 @@ function StudentStatusRow({ student, status }) {
     <tr data-student-id={student.id} data-student-number={student.number}>
       <td className="checkbox-column">
         <label className="checkbox-container">
-          <input type="checkbox" className="test-checkbox" value={student.id} onChange={() => window.updateSelectAllTestsState?.()} />
+          <input type="checkbox" className="test-checkbox" value={student.id} onChange={onCheckboxChange} />
           <span className="checkmark" />
         </label>
       </td>
@@ -64,8 +64,8 @@ function StudentStatusRow({ student, status }) {
       <td>{student.name}</td>
       <td>
         {sct ? (sctReportGenerated
-          ? <button className="btn btn-xs btn-primary" type="button" onClick={() => window.showSCTDetailFromOverview?.(status.sctTest?.id)}>결과보기</button>
-          : <button className="btn btn-xs btn-info" type="button" onClick={() => window.generateIndividualReport?.(student.number, 'sct')} title="SCT 분석 생성"><i className="bx bx-brain" /> 생성</button>)
+          ? <button className="btn btn-xs btn-primary" type="button" onClick={() => onShowSCTDetail?.(status.sctTest?.id)}>결과보기</button>
+          : <button className="btn btn-xs btn-info" type="button" onClick={() => onGenerateReport?.(student.number, 'sct')} title="SCT 분석 생성"><i className="bx bx-brain" /> 생성</button>)
           : <span className="incomplete-status">미완료</span>}
       </td>
       <td>
@@ -73,8 +73,8 @@ function StudentStatusRow({ student, status }) {
       </td>
       <td>
         {htp ? (htpReportGenerated
-          ? <button className="btn btn-xs btn-secondary" type="button" onClick={() => window.showHTPDetailFromOverview?.(status.htpTest?.id)}>결과보기</button>
-          : <button className="btn btn-xs btn-warning" type="button" onClick={() => window.generateIndividualReport?.(student.number, 'htp')} title="HTP 분석 생성"><i className="bx bx-brain" /> 생성</button>)
+          ? <button className="btn btn-xs btn-secondary" type="button" onClick={() => onShowHTPDetail?.(status.htpTest?.id)}>결과보기</button>
+          : <button className="btn btn-xs btn-warning" type="button" onClick={() => onGenerateReport?.(student.number, 'htp')} title="HTP 분석 생성"><i className="bx bx-brain" /> 생성</button>)
           : <span className="incomplete-status">미완료</span>}
       </td>
       <td>
@@ -83,8 +83,8 @@ function StudentStatusRow({ student, status }) {
       <td>
         {(sct && htp && sctReportGenerated && htpReportGenerated)
           ? (comprehensiveReportGenerated
-            ? <button className="btn btn-xs btn-success" type="button" onClick={() => window.showProfessionalReport?.(student.number)}>결과보기</button>
-            : <button className="btn btn-xs btn-success" type="button" onClick={() => window.generateIndividualReport?.(student.number, 'comprehensive')} title="종합분석 생성"><i className="bx bx-analyze" /> 생성</button>)
+            ? <button className="btn btn-xs btn-success" type="button" onClick={() => onShowProfessionalReport?.(student.number)}>결과보기</button>
+            : <button className="btn btn-xs btn-success" type="button" onClick={() => onGenerateReport?.(student.number, 'comprehensive')} title="종합분석 생성"><i className="bx bx-analyze" /> 생성</button>)
           : (sct && htp)
             ? <span className="status-pending">개별분석 대기중</span>
             : <span className="not-available">-</span>}
@@ -97,25 +97,25 @@ function StudentStatusRow({ student, status }) {
       <td className="personality-separator">
         {personalityCompleted
           ? (personalityTeacherReportGenerated
-            ? <button className="btn btn-xs btn-info" type="button" onClick={() => window.viewPersonalityTeacherReport?.(status.personalityTest?.id)} title="교사용 전문보고서 보기">📋 결과보기</button>
-            : <button className="btn btn-xs btn-success" type="button" onClick={() => window.generatePersonalityTeacherReport?.(status.personalityTest?.id)} title="교사용 전문보고서 생성">📋 생성</button>)
+            ? <button className="btn btn-xs btn-info" type="button" onClick={() => onViewPersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 보기">📋 결과보기</button>
+            : <button className="btn btn-xs btn-success" type="button" onClick={() => onGeneratePersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 생성">📋 생성</button>)
           : <span className="incomplete-status">미완료</span>}
       </td>
       <td>
-        <button className="btn btn-xs btn-success" type="button" onClick={() => window.openRelationshipTeacherReport?.(student.number)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">🤝 보고서</button>
+        <button className="btn btn-xs btn-success" type="button" onClick={() => onOpenRelationshipReport?.(student.number)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">🤝 보고서</button>
       </td>
     </tr>
   );
 }
 
-function StudentStatusTable({ sortedStudents, studentTestStatus }) {
+function StudentStatusTable({ sortedStudents, studentTestStatus, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport }) {
   if (!sortedStudents?.length) {
     return <tr><td colSpan={11}>데이터를 불러오는 중...</td></tr>;
   }
   return (
     <>
       {sortedStudents.map((student) => (
-        <StudentStatusRow key={student.id || student.number} student={student} status={studentTestStatus?.[student.number]} />
+        <StudentStatusRow key={student.id || student.number} student={student} status={studentTestStatus?.[student.number]} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} />
       ))}
     </>
   );
@@ -156,7 +156,7 @@ function RiskList({ students = [] }) {
   );
 }
 
-function Header({ currentQuarter = 1 }) {
+function Header({ currentQuarter = 1, onChangeQuarter }) {
   return (
     <div className="analysis-header teacher-header-unified app-shell__teacher-header">
       <div className="header-content">
@@ -169,7 +169,7 @@ function Header({ currentQuarter = 1 }) {
       </div>
       <div className="quarter-selector" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <label htmlFor="quarter-select" style={{ margin: 0, whiteSpace: 'nowrap' }}>조회기간 선택 :</label>
-        <select id="quarter-select" defaultValue={String(currentQuarter)} onChange={(event) => window.changeQuarter?.(event.target.value)}>
+        <select id="quarter-select" defaultValue={String(currentQuarter)} onChange={(event) => onChangeQuarter?.(event.target.value)}>
           <option value="all">전체 보기</option>
           <option value="1">1분기 (3-5월)</option>
           <option value="2">2분기 (6-8월)</option>
@@ -232,12 +232,26 @@ export function TeacherTestsView({
   riskListHtml = '',
   sortedStudents = null,
   tableRowsHtml = '',
+  onChangeQuarter = (value) => window.changeQuarter?.(value),
+  onGenerateBatchReports = () => window.generateBatchReports?.(),
+  onGenerateBatchReportsForSelected = () => window.generateBatchReportsForSelectedTests?.(),
+  onDeleteBulkSelected = () => window.deleteBulkTestsSelected?.(),
+  onDeleteAllReports = () => window.deleteAllReports?.(),
+  onToggleSelectAll = () => window.toggleSelectAllTests?.(),
+  onCheckboxChange = () => window.updateSelectAllTestsState?.(),
+  onShowSCTDetail = (id) => window.showSCTDetailFromOverview?.(id),
+  onGenerateReport = (number, type) => window.generateIndividualReport?.(number, type),
+  onShowHTPDetail = (id) => window.showHTPDetailFromOverview?.(id),
+  onShowProfessionalReport = (number) => window.showProfessionalReport?.(number),
+  onViewPersonalityReport = (id) => window.viewPersonalityTeacherReport?.(id),
+  onGeneratePersonalityReport = (id) => window.generatePersonalityTeacherReport?.(id),
+  onOpenRelationshipReport = (number) => window.openRelationshipTeacherReport?.(number),
 }) {
   if (needsFilter) return <FilterRequired />;
 
   return (
     <div className="tests-overview" style={{ minHeight: 'calc(100vh - 250px)' }}>
-      <Header currentQuarter={currentQuarter} />
+      <Header currentQuarter={currentQuarter} onChangeQuarter={onChangeQuarter} />
 
       <div className="test-summary-cards">
         <SummaryCard type="total" icon="bx-group" title="전체 학생" value={stats.totalStudents || 0} subtext="명" />
@@ -262,20 +276,20 @@ export function TeacherTestsView({
           <i className="bx bx-list-ul" /> 학급 검사 현황 (AI 분석 기반)
           <div className="section-title-buttons">
             <div className="normal-test-actions" id="normal-test-actions">
-              <button className="btn btn-success" type="button" onClick={() => window.generateBatchReports?.()} id="batch-report-btn">
+              <button className="btn btn-success" type="button" onClick={onGenerateBatchReports} id="batch-report-btn">
                 <i className="bx bx-brain" /> 일괄 보고서 생성하기
               </button>
             </div>
             <div className="bulk-actions" id="bulk-test-actions" style={{ display: 'none' }}>
               <span className="selected-count" id="selected-test-count">0명 선택됨</span>
-              <button className="btn btn-success" type="button" onClick={() => window.generateBatchReportsForSelectedTests?.()}>
+              <button className="btn btn-success" type="button" onClick={onGenerateBatchReportsForSelected}>
                 <i className="bx bx-file-text" /> 선택 학생 보고서 생성
               </button>
-              <button className="btn btn-danger" type="button" onClick={() => window.deleteBulkTestsSelected?.()}>
+              <button className="btn btn-danger" type="button" onClick={onDeleteBulkSelected}>
                 <i className="bx bx-trash" /> 선택 학생 결과 삭제
               </button>
             </div>
-            <button className="btn btn-danger" type="button" onClick={() => window.deleteAllReports?.()} id="delete-all-btn">
+            <button className="btn btn-danger" type="button" onClick={onDeleteAllReports} id="delete-all-btn">
               <i className="bx bx-trash" /> {quarterName} 보고서 삭제하기
             </button>
           </div>
@@ -286,7 +300,7 @@ export function TeacherTestsView({
               <tr>
                 <th className="checkbox-column">
                   <label className="checkbox-container">
-                    <input type="checkbox" id="select-all-tests" onChange={() => window.toggleSelectAllTests?.()} />
+                    <input type="checkbox" id="select-all-tests" onChange={onToggleSelectAll} />
                     <span className="checkmark" />
                   </label>
                 </th>
@@ -303,7 +317,7 @@ export function TeacherTestsView({
               </tr>
             </thead>
             {sortedStudents !== null
-              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} /></tbody>
+              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} /></tbody>
               : <tbody dangerouslySetInnerHTML={{ __html: tableRowsHtml }} />}
           </table>
         </div>

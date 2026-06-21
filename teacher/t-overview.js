@@ -1459,6 +1459,20 @@ async function showTestsOverview() {
         quarterName,
         priorityStudents: stats.priorityStudents || [],
         sortedStudents,
+        onChangeQuarter: (value) => changeQuarter(value),
+        onGenerateBatchReports: () => generateBatchReports(),
+        onGenerateBatchReportsForSelected: () => generateBatchReportsForSelectedTests(),
+        onDeleteBulkSelected: () => deleteBulkTestsSelected(),
+        onDeleteAllReports: () => deleteAllReports(),
+        onToggleSelectAll: () => toggleSelectAllTests(),
+        onCheckboxChange: () => updateSelectAllTestsState(),
+        onShowSCTDetail: (id) => showSCTDetailFromOverview(id),
+        onGenerateReport: (number, type) => generateIndividualReport(number, type),
+        onShowHTPDetail: (id) => showHTPDetailFromOverview(id),
+        onShowProfessionalReport: (number) => showProfessionalReport(number),
+        onViewPersonalityReport: (id) => viewPersonalityTeacherReport(id),
+        onGeneratePersonalityReport: (id) => generatePersonalityTeacherReport(id),
+        onOpenRelationshipReport: (number) => openRelationshipTeacherReport(number),
     })) {
         return;
     }
