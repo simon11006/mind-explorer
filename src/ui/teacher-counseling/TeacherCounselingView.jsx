@@ -20,13 +20,13 @@ function Stat({ value, label }) {
   );
 }
 
-function TabButton({ view, icon, label, active = false, badge }) {
+function TabButton({ view, icon, label, active = false, badge, onSwitchView }) {
   return (
     <button
       className={`tab-btn${active ? ' active' : ''}`}
       data-view={view}
       type="button"
-      onClick={() => window.switchCounselingView?.(view)}
+      onClick={() => onSwitchView?.(view)}
     >
       <i className="icon">{icon}</i>
       <span>{label}</span>
@@ -40,6 +40,7 @@ export function TeacherCounselingView({
   todayScheduleCount = 0,
   monthlyCount = 0,
   initialContentHtml = '',
+  onSwitchView = (view) => window.switchCounselingView?.(view),
 }) {
   const contentRef = useRef(null);
 
@@ -66,9 +67,9 @@ export function TeacherCounselingView({
       </div>
 
       <div className="counseling-tabs">
-        <TabButton view="requests" icon="📬" label="상담 요청함" active badge={newRequestsCount || null} />
-        <TabButton view="schedule" icon="📅" label="월간 일정" />
-        <TabButton view="records" icon="📝" label="상담 기록" />
+        <TabButton view="requests" icon="📬" label="상담 요청함" active badge={newRequestsCount || null} onSwitchView={onSwitchView} />
+        <TabButton view="schedule" icon="📅" label="월간 일정" onSwitchView={onSwitchView} />
+        <TabButton view="records" icon="📝" label="상담 기록" onSwitchView={onSwitchView} />
       </div>
 
       <div className="counseling-content" id="counseling-content" ref={contentRef} />

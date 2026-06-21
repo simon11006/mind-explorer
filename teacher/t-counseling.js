@@ -319,7 +319,8 @@ function renderMainUI() {
         newRequestsCount: getNewRequestsCount(),
         todayScheduleCount: getTodayScheduleCount(),
         monthlyCount: getMonthlyCount(),
-        initialContentHtml: renderRequestsView()
+        initialContentHtml: renderRequestsView(),
+        onSwitchView: (view) => switchCounselingView(view),
     })) {
         return;
     }
