@@ -1,5 +1,16 @@
 # 진행 로그 (PROGRESS)
 
+- **상담관리 일정/기록 탭 React 전환 — 조사 후 보류 결정 (2026-06-21):** 요청함 탭과 같은 패턴을 적용하려고
+  `renderScheduleView`(월간 캘린더, ~150줄+그리드 렌더)와 `renderRecordsView`(월별 필터+카드 목록)를 조사.
+  캘린더의 월 위치(`CounselingState.currentYear/currentMonth`)와 기록 탭의 월 위치
+  (`recordsCurrentYear/recordsCurrentMonth`)는 상태 객체에 저장돼 있어 재생성이 안전하지만,
+  **기록 필터 선택값(`filterRecordsByType`/`filterRecords`의 filterType)은 상태에 저장되지 않고
+  함수 매개변수로만 전달됨** — 그대로 재마운트 패턴을 적용하면 무관한 갱신(새 요청 도착 등) 때마다
+  사용자가 고른 필터가 조용히 초기화되는 회귀가 생길 수 있음을 발견. 캘린더 자체도 날짜 클릭·상담 진행
+  연동 등 상호작용이 많아 실 로그인 없이 동작을 검증하기 어려움.
+  **결정: 이번 세션에서는 진행하지 않음.** 필터 선택값을 `CounselingState`에 먼저 저장하도록 만드는 작업을
+  선행 과제로 분리하고, 캘린더는 별도 세션에서 실 로그인 라이브 검증을 받으며 진행하는 것을 권장.
+
 - **교사 수업아이디어 공유터 게시글 목록 React 전환 (2026-06-21):** `#resource-content`(list/write/view/edit
   4화면 공유)의 목록 화면만 독립 React 루트로 전환(`mountTeacherResourcePostList`/`unmountTeacherResourcePostList`).
   write/view/edit 진입 함수에 unmount 선행 호출 추가해 같은 DOM 노드를 React/raw innerHTML이 번갈아 가져도
