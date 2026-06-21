@@ -18,16 +18,9 @@ const EMOTION_ICONS = {
   ai_emergency: '🤖🚨',
 };
 
-function AlertCard({ alert }) {
+function AlertCard({ alert, onAlertAction }) {
   const levelClass = { high: 'alert-high', medium: 'alert-medium', low: 'alert-low' }[alert.level] || '';
   const icon = EMOTION_ICONS[alert.type] || '📝';
-
-  function handleAction() {
-    if (alert.action === 'counseling') window.scheduleCounseling?.(alert.studentNumber);
-    else if (alert.action === 'schedule') window.viewCounselingRequest?.(alert.studentNumber);
-    else if (alert.action === 'reply') window.goToWorryBoard?.();
-  }
-
   const actionLabel = { counseling: '상담 예약', schedule: '요청 확인', reply: '답변하기' }[alert.action];
 
   return (
@@ -48,7 +41,7 @@ function AlertCard({ alert }) {
       </div>
       <div className="alert-right">
         {actionLabel && (
-          <button className="btn btn-primary btn-sm" type="button" onClick={handleAction}>
+          <button className="btn btn-primary btn-sm" type="button" onClick={() => onAlertAction?.(alert.action, alert.studentNumber)}>
             {actionLabel}
           </button>
         )}
@@ -57,11 +50,9 @@ function AlertCard({ alert }) {
   );
 }
 
-function CounselingRequestCard({ request }) {
+function CounselingRequestCard({ request, getStudentEmoji, onScheduleFromToday }) {
   const urgencyClass = { urgent: 'urgent', high: 'high', normal: 'normal' }[request.urgency] || 'normal';
-  const emoji = typeof window !== 'undefined' && typeof window.getStudentEmoji === 'function'
-    ? window.getStudentEmoji(request.studentNumber)
-    : '👤';
+  const emoji = getStudentEmoji ? getStudentEmoji(request.studentNumber) : '👤';
 
   return (
     <div className={`counseling-request-card-compact ${urgencyClass}`}>
@@ -76,7 +67,7 @@ function CounselingRequestCard({ request }) {
         <button
           className="btn-compact btn-schedule"
           type="button"
-          onClick={() => window.scheduleFromToday?.(request.id)}
+          onClick={() => onScheduleFromToday?.(request.id)}
         >
           일정잡기
         </button>
@@ -94,7 +85,7 @@ function StudentNotParticipated({ student }) {
   );
 }
 
-function Header({ todayLabel, onPrevDate, onNextDate, onDateClick }) {
+function Header({ todayLabel, onPrevDate, onNextDate, onDateClick, onDownloadScreenshot }) {
   return (
     <div className="dashboard-header teacher-header-unified app-shell__teacher-header">
       <div className="header-content">
@@ -110,7 +101,7 @@ function Header({ todayLabel, onPrevDate, onNextDate, onDateClick }) {
           id="screenshot-download-btn-unique"
           className="btn btn-primary"
           type="button"
-          onClick={() => window.downloadTodayWeatherScreenshot?.()}
+          onClick={onDownloadScreenshot}
           title="오늘 마음 날씨 결과를 이미지로 다운로드"
           style={{
             background: 'rgba(255, 255, 255, 0.2)',
@@ -203,6 +194,15 @@ export function TeacherTodayView({
   onDateClick = () => window.showDatePicker?.(),
   aiChatSessions = [],
   scheduledCounselings = [],
+  onAlertAction = (action, studentNumber) => {
+    if (action === 'counseling') window.scheduleCounseling?.(studentNumber);
+    else if (action === 'schedule') window.viewCounselingRequest?.(studentNumber);
+    else if (action === 'reply') window.goToWorryBoard?.();
+  },
+  getStudentEmoji = (number) => (typeof window !== 'undefined' && typeof window.getStudentEmoji === 'function' ? window.getStudentEmoji(number) : '👤'),
+  onScheduleFromToday = (id) => window.scheduleFromToday?.(id),
+  onDownloadScreenshot = () => window.downloadTodayWeatherScreenshot?.(),
+  onRefreshAI = () => window.refreshAIRecommendation?.(),
 }) {
   if (needsFilter) return <FilterRequired />;
 
@@ -212,7 +212,7 @@ export function TeacherTodayView({
   return (
     <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
       <AIChatAndScheduleLoader aiChatSessions={aiChatSessions} scheduledCounselings={scheduledCounselings} />
-      <Header todayLabel={todayLabel} onPrevDate={onPrevDate} onNextDate={onNextDate} onDateClick={onDateClick} />
+      <Header todayLabel={todayLabel} onPrevDate={onPrevDate} onNextDate={onNextDate} onDateClick={onDateClick} onDownloadScreenshot={onDownloadScreenshot} />
 
       <div className="today-summary-cards">
         <SummaryCard type="total" icon="bx-group" title="전체 학생" value={totalStudents} />
@@ -234,7 +234,7 @@ export function TeacherTodayView({
         </h3>
         <div className="alerts-container">
           {alerts.length > 0 ? (
-            alerts.map((alert, i) => <AlertCard key={alert.studentNumber ?? i} alert={alert} />)
+            alerts.map((alert, i) => <AlertCard key={alert.studentNumber ?? i} alert={alert} onAlertAction={onAlertAction} />)
           ) : (
             <div className="no-alerts">
               <p>😊 오늘은 특별한 알림이 없습니다!</p>
@@ -283,7 +283,7 @@ export function TeacherTodayView({
           <div className="counseling-requests-grid-compact">
             {counselingRequests.length > 0 ? (
               counselingRequests.map((req) => (
-                <CounselingRequestCard key={req.id} request={req} />
+                <CounselingRequestCard key={req.id} request={req} getStudentEmoji={getStudentEmoji} onScheduleFromToday={onScheduleFromToday} />
               ))
             ) : (
               <div className="empty-counseling-message">오늘 상담 신청한 학생이 없습니다.</div>
@@ -327,7 +327,7 @@ export function TeacherTodayView({
             <span className="ai-badge">AI</span>
           </h3>
           {hasEmotions ? (
-            <button className="btn btn-secondary btn-refresh" type="button" onClick={() => window.refreshAIRecommendation?.()}>
+            <button className="btn btn-secondary btn-refresh" type="button" onClick={onRefreshAI}>
               <i className="bx bx-refresh" /> 새로운 추천
             </button>
           ) : null}

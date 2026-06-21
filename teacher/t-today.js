@@ -259,6 +259,14 @@ async function renderTodayTab(dateOverride = null) {
             onDateClick: () => showDatePicker(),
             aiChatSessions,
             scheduledCounselings: scheduledCounseling,
+            onAlertAction: (action, studentNumber) => {
+                if (action === 'counseling') scheduleCounseling(studentNumber);
+                else if (action === 'schedule') viewCounselingRequest(studentNumber);
+                else if (action === 'reply') goToWorryBoard();
+            },
+            getStudentEmoji: (number) => getStudentEmoji(number),
+            onScheduleFromToday: (id) => scheduleFromToday(id),
+            onRefreshAI: () => refreshAIRecommendation(),
         })) {
             contentArea.innerHTML = `
             <div class="today-dashboard" style="min-height: calc(100vh - 250px);">
