@@ -1,5 +1,17 @@
 # 진행 로그 (PROGRESS)
 
+- **상담관리 '기록' 탭 React 전환 + 필터 유지 버그 수정 (2026-06-21):** 보류했던 일정/기록 탭 중 기록(records)
+  탭만 먼저 진행 — 캘린더(schedule)는 시각적 상호작용이 많아 라이브 검증 없이는 여전히 보류, 기록 탭은
+  요청함 탭과 동일한 독립 React 루트 패턴(`mountTeacherCounselingRecords`/`unmountTeacherCounselingRecords`)으로
+  전환 가능하다고 판단해 진행. 직전에 발견한 "필터 선택값이 상태에 저장되지 않아 무관한 갱신 때마다 조용히
+  초기화되는" 문제를 `CounselingState.recordsFilterType` 추가로 함께 수정(필터 계산 로직은 동일하게 유지,
+  결과는 같음 — 저장 위치만 추가). `switchCounselingView`/`updateCurrentView`가 requests/records 양쪽 다
+  올바르게 unmount 후 전환하도록 정리.
+  검증: check-syntax + vitest 372/372 + build + 프리뷰 콘솔 에러 0. (commit `1d540fb`)
+  ⚠️ 라이브 스모크(기록 카드/필터/월 이동/탭 전환 후 복귀)는 보류 — 운영 계정 필요.
+  **캘린더(schedule) 탭은 여전히 미전환** — 날짜 클릭·상담 진행 연동 등 상호작용이 많아 별도 세션에서
+  실 로그인 라이브 검증을 받으며 진행 권장.
+
 - **상담관리 일정/기록 탭 React 전환 — 조사 후 보류 결정 (2026-06-21):** 요청함 탭과 같은 패턴을 적용하려고
   `renderScheduleView`(월간 캘린더, ~150줄+그리드 렌더)와 `renderRecordsView`(월별 필터+카드 목록)를 조사.
   캘린더의 월 위치(`CounselingState.currentYear/currentMonth`)와 기록 탭의 월 위치
