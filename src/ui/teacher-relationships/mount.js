@@ -1,12 +1,12 @@
 import React from 'react';
 import { flushSync } from 'react-dom';
-import { getOrCreateRoot } from '../shared/dom-root-registry.js';
+import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
 import { TeacherRelationshipsView } from './TeacherRelationshipsView.jsx';
 
 export function mountTeacherRelationshipsView(container, opts = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) return null;
-  const root = getOrCreateRoot(el);
+  const root = getOrCreateSharedRoot(el);
   flushSync(() => root.render(React.createElement(TeacherRelationshipsView, opts)));
   return root;
 }
@@ -14,6 +14,6 @@ export function mountTeacherRelationshipsView(container, opts = {}) {
 export function unmountTeacherRelationshipsView(container) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) return;
-  const root = getOrCreateRoot(el);
+  const root = getOrCreateSharedRoot(el);
   flushSync(() => root.render(null));
 }
