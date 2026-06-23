@@ -1113,12 +1113,10 @@ async function showSctResults() {
             showSctAlert('검사 결과 저장 중 오류가 발생했습니다.\n결과를 확인할 수는 있지만 성찰일기 저장에 문제가 있을 수 있습니다.');
         }
 
-        // 결과 컨테이너 초기화 후 새로운 결과 표시
-        const resultContainer = document.getElementById('sct-result');
-        if (resultContainer) {
-            resultContainer.innerHTML = '';
-        }
-
+        // prepareStudentResults()가 React(mountSctResultView) 또는 문자열 렌더 양쪽 모두
+        // 전체 내용을 교체하므로 여기서 미리 innerHTML을 비우지 않는다 — #sct-result가 이미
+        // React 루트로 마운트된 상태에서 직접 비우면 React가 모르는 사이 DOM이 사라져
+        // 다음 렌더가 반영되지 않는 버그가 있었음(라이브 테스트로 발견, 5b10c05와 동일 패턴).
         prepareStudentResults(analysisResults, testDateDisplay, false); // 새로운 검사 완료이므로 저장 필요
         showSctScreen('sct-result');
     } catch (error) {
@@ -1254,213 +1252,277 @@ function prepareStudentResults(analysisResults, testDate = null, isExistingResul
         }
     });
 
-    let html = `
-    <div class="explorer-result" data-test-id="${SCTState.currentTestId || AppState.currentTestId || localStorage.getItem('currentSctTestId') || ''}">
-        <div class="sct-title-container">
-            <div class="sct-title-icon">📝</div>
-            <div class="sct-title-content">
-                <h2>${typeof window.t === 'function' ? window.t('sct.result.studentName', { name: studentName }) : `${studentName}님의 생각 탐험수첩`}</h2>
-                <p class="sct-title-date">${typeof window.t === 'function' ? window.t('sct.result.explorationDate', { date: dateString }) : `탐험일: ${dateString}`}</p>
-            </div>
-            <div class="sct-reanalyze-container" id="sct-reanalyze-container">
-                <button id="sct-reanalyze-btn" class="reanalyze-btn" title="결과를 다시 분석합니다">
-                    <i class="bx bx-refresh"></i>
-                    <span>재분석</span>
-                </button>
-            </div>
-        </div>
+    const testId = SCTState.currentTestId || AppState.currentTestId || localStorage.getItem('currentSctTestId') || '';
 
-        <div class="map-guide">
-            <p><strong>${typeof window.t === 'function' ? window.t('sct.result.mapGuideTitle') : '생각 지도 사용 방법'}:</strong> ${typeof window.t === 'function' ? window.t('sct.result.mapGuideText') : '이 지도는 여러분의 마음과 생활을 4개 영역으로 나누어 보여줍니다. 중앙의 나침반 주위에 있는 각 영역을 클릭해보세요!'}</p>
-            <div class="map-legend">
-                <span class="legend-item"><span class="legend-icon treasure">😊</span> ${typeof window.t === 'function' ? window.t('sct.result.legend.treasure') : '잘하고 있어요!'}</span>
-                <span class="legend-item"><span class="legend-icon explore">😐</span> ${typeof window.t === 'function' ? window.t('sct.result.legend.explore') : '괜찮아요'}</span>
-                <span class="legend-item"><span class="legend-icon adventure">😟</span> ${typeof window.t === 'function' ? window.t('sct.result.legend.adventure') : '조금 더 노력해요'}</span>
-                <span class="legend-item"><span class="legend-icon unknown">🤗</span> ${typeof window.t === 'function' ? window.t('sct.result.legend.unknown') : '도움이 필요해요'}</span>
-            </div>
-        </div>
+    const thoughtMapTitleRaw = typeof window.t === 'function'
+        ? window.t('sct.result.thoughtMapTitle', { name: studentName })
+        : `${studentName}의 생각 지도`;
+    const firstSpaceIdx = thoughtMapTitleRaw.indexOf(' ');
+    const compassLine1 = firstSpaceIdx === -1 ? thoughtMapTitleRaw : thoughtMapTitleRaw.slice(0, firstSpaceIdx);
+    const compassLine2 = firstSpaceIdx === -1 ? '' : thoughtMapTitleRaw.slice(firstSpaceIdx + 1);
 
-        <div class="explorer-summary">
-            <div class="explorer-icon">🧭</div>
-            <p>${analysisResults.summary || (typeof window.t === 'function' ? window.t('sct.result.explorationSummary') : '탐험을 통해 당신의 생각과 마음 속 여러 지역을 발견했어요!')}</p>
-        </div>
-
-        <div class="thought-map-container">
-            <div class="thought-map">
-                <div class="compass-center">
-                    <div class="compass-inner">
-                        <div class="compass-needle"></div>
-                        <div class="compass-center-text">${typeof window.t === 'function' ? window.t('sct.result.thoughtMapTitle', { name: studentName }).replace(' ', '<br>') : `${studentName}의<br>생각 지도`}</div>
-                    </div>
-                </div>
-    `;
-
-    Object.entries(categories).forEach(([key, region]) => {
+    const regions = Object.entries(categories).map(([key, region]) => {
         const status = regionStatus[key];
         let statusText = '';
         let statusIcon = '';
-        
-        switch(status) {
-            case '보물': 
+        switch (status) {
+            case '보물':
                 statusText = typeof window.t === 'function' ? window.t('sct.result.statusMessages.treasure') : '잘하고 있어요!';
                 statusIcon = '😊';
                 break;
-            case '모험': 
+            case '모험':
                 statusText = typeof window.t === 'function' ? window.t('sct.result.statusMessages.adventure') : '조금 더 노력해요';
                 statusIcon = '😟';
                 break;
-            case '탐험': 
+            case '탐험':
                 statusText = typeof window.t === 'function' ? window.t('sct.result.statusMessages.explore') : '괜찮아요';
                 statusIcon = '😐';
                 break;
-            case '미지': 
+            case '미지':
                 statusText = typeof window.t === 'function' ? window.t('sct.result.statusMessages.unknown') : '도움이 필요해요';
                 statusIcon = '🤗';
                 break;
         }
-
-        html += `
-            <div class="map-region" data-region="${key}">
-                <div class="region-card">
-                    <div class="region-icon-container">
-                        <div class="region-icon">${region.icon}</div>
-                    </div>
-                    <div class="region-name">${region.name}</div>
-                    <div class="region-status-display">
-                        <span class="status-icon">${statusIcon}</span>
-                        <span class="status-text">${statusText}</span>
-                    </div>
-                </div>
-            </div>
-        `;
+        return { key, icon: region.icon, name: region.name, statusIcon, statusText };
     });
 
-    html += `
-            </div>
-        </div>
-
-        <div class="explorer-journal">
-            <h3>${typeof window.t === 'function' ? window.t('sct.result.journalTitle') : '탐험 일지'}</h3>
-            <div class="journal-entries">
-    `;
-
-    Object.entries(categories).forEach(([key, region]) => {
+    const journalEntries = Object.entries(categories).map(([key, region]) => {
         const status = regionStatus[key];
-        const result = analysisResults.categoryResults && analysisResults.categoryResults[key] 
-            ? analysisResults.categoryResults[key] 
+        const result = analysisResults.categoryResults && analysisResults.categoryResults[key]
+            ? analysisResults.categoryResults[key]
             : (typeof window.t === 'function' ? window.t('sct.result.notExploredYet') : '아직 탐험하지 않은 지역입니다.');
+        return { key, icon: region.icon, name: region.name, description: region.description, content: result, isTreasure: status === '보물' };
+    });
+
+    const sctResultProps = {
+        testId,
+        studentName,
+        dateString,
+        titleText: typeof window.t === 'function' ? window.t('sct.result.studentName', { name: studentName }) : `${studentName}님의 생각 탐험수첩`,
+        dateLabelText: typeof window.t === 'function' ? window.t('sct.result.explorationDate', { date: dateString }) : `탐험일: ${dateString}`,
+        mapGuideLabel: typeof window.t === 'function' ? window.t('sct.result.mapGuideTitle') : '생각 지도 사용 방법',
+        mapGuideText: typeof window.t === 'function' ? window.t('sct.result.mapGuideText') : '이 지도는 여러분의 마음과 생활을 4개 영역으로 나누어 보여줍니다. 중앙의 나침반 주위에 있는 각 영역을 클릭해보세요!',
+        legend: {
+            treasure: typeof window.t === 'function' ? window.t('sct.result.legend.treasure') : '잘하고 있어요!',
+            explore: typeof window.t === 'function' ? window.t('sct.result.legend.explore') : '괜찮아요',
+            adventure: typeof window.t === 'function' ? window.t('sct.result.legend.adventure') : '조금 더 노력해요',
+            unknown: typeof window.t === 'function' ? window.t('sct.result.legend.unknown') : '도움이 필요해요',
+        },
+        summaryText: analysisResults.summary || (typeof window.t === 'function' ? window.t('sct.result.explorationSummary') : '탐험을 통해 당신의 생각과 마음 속 여러 지역을 발견했어요!'),
+        compassLine1,
+        compassLine2,
+        regions,
+        journalTitle: typeof window.t === 'function' ? window.t('sct.result.journalTitle') : '탐험 일지',
+        journalEntries,
+        strengthsTitle: typeof window.t === 'function' ? window.t('sct.result.strengthsTitle') : '탐험가의 능력',
+        strengths: analysisResults.strengths || [],
+        questsTitle: typeof window.t === 'function' ? window.t('sct.result.questsTitle') : '다음 탐험 미션',
+        suggestions: analysisResults.suggestions || [],
+        reflectionTitle: typeof window.t === 'function' ? window.t('sct.result.reflectionTitle') : '생각 탐험 소감 일기',
+        reflectionSubtitle: typeof window.t === 'function' ? window.t('sct.result.reflectionSubtitle') : '탐험을 마치고 느낀 점이나 새롭게 알게 된 점을 자유롭게 적어주세요',
+        reflectionQuestions: {
+            surprised: {
+                label: `💭 ${typeof window.t === 'function' ? window.t('sct.result.reflectionQuestions.surprised') : '탐험 결과 중 가장 놀라웠던 부분은?'}`,
+                placeholder: typeof window.t === 'function' ? window.t('sct.result.reflectionPlaceholders.surprised') : '예: 내가 친구들과 놀 때 리더 역할을 한다는 게 신기했어요',
+            },
+            discovery: {
+                label: `🎯 ${typeof window.t === 'function' ? window.t('sct.result.reflectionQuestions.discovery') : '새롭게 알게 된 나의 모습이 있나요?'}`,
+                placeholder: typeof window.t === 'function' ? window.t('sct.result.reflectionPlaceholders.discovery') : '예: 나는 혼자 있는 시간도 좋아한다는 걸 알았어요',
+            },
+            strengths: {
+                label: `🌟 ${typeof window.t === 'function' ? window.t('sct.result.reflectionQuestions.strengths') : '앞으로 더 키우고 싶은 나의 모습은?'}`,
+                placeholder: typeof window.t === 'function' ? window.t('sct.result.reflectionPlaceholders.strengths') : '예: 친구들을 도와주는 마음을 더 키우고 싶어요',
+            },
+        },
+        saveReflectionLabel: typeof window.t === 'function' ? window.t('sct.result.saveReflection') : '성찰일기 저장하기',
+        disclaimerHeader: typeof window.t === 'function' ? window.t('sct.result.disclaimer.header', '💡 이 결과는 AI가 도와준 참고자료예요!') : '💡 이 결과는 AI가 도와준 참고자료예요!',
+        disclaimerItems: [
+            typeof window.t === 'function' ? window.t('sct.result.disclaimer.content.0', '이 검사 결과는 여러분을 더 잘 이해하기 위한 참고자료입니다') : '이 검사 결과는 여러분을 더 잘 이해하기 위한 참고자료입니다',
+            typeof window.t === 'function' ? window.t('sct.result.disclaimer.content.1', '정확한 상담이 필요하다면 선생님이나 전문 상담선생님과 이야기해보세요') : '정확한 상담이 필요하다면 선생님이나 전문 상담선생님과 이야기해보세요',
+            typeof window.t === 'function' ? window.t('sct.result.disclaimer.content.2', '궁금한 점이 있으면 언제든 담임 선생님께 물어보세요') : '궁금한 점이 있으면 언제든 담임 선생님께 물어보세요',
+        ],
+        footerText: typeof window.t === 'function' ? window.t('sct.result.explorerFooter') : '탐험 결과는 자동으로 탐험대장(선생님)에게 전달됩니다!',
+    };
+
+    if (typeof window.mountSctResultView === 'function') {
+        window.mountSctResultView(resultContainer, sctResultProps);
+    } else {
+        // React 마운트 함수가 로드되지 않은 경우의 기존 문자열 렌더 폴백
+        let html = `
+        <div class="explorer-result" data-test-id="${testId}">
+            <div class="sct-title-container">
+                <div class="sct-title-icon">📝</div>
+                <div class="sct-title-content">
+                    <h2>${sctResultProps.titleText}</h2>
+                    <p class="sct-title-date">${sctResultProps.dateLabelText}</p>
+                </div>
+                <div class="sct-reanalyze-container" id="sct-reanalyze-container">
+                    <button id="sct-reanalyze-btn" class="reanalyze-btn" title="결과를 다시 분석합니다">
+                        <i class="bx bx-refresh"></i>
+                        <span>재분석</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="map-guide">
+                <p><strong>${sctResultProps.mapGuideLabel}:</strong> ${sctResultProps.mapGuideText}</p>
+                <div class="map-legend">
+                    <span class="legend-item"><span class="legend-icon treasure">😊</span> ${sctResultProps.legend.treasure}</span>
+                    <span class="legend-item"><span class="legend-icon explore">😐</span> ${sctResultProps.legend.explore}</span>
+                    <span class="legend-item"><span class="legend-icon adventure">😟</span> ${sctResultProps.legend.adventure}</span>
+                    <span class="legend-item"><span class="legend-icon unknown">🤗</span> ${sctResultProps.legend.unknown}</span>
+                </div>
+            </div>
+
+            <div class="explorer-summary">
+                <div class="explorer-icon">🧭</div>
+                <p>${sctResultProps.summaryText}</p>
+            </div>
+
+            <div class="thought-map-container">
+                <div class="thought-map">
+                    <div class="compass-center">
+                        <div class="compass-inner">
+                            <div class="compass-needle"></div>
+                            <div class="compass-center-text">${compassLine1}<br>${compassLine2}</div>
+                        </div>
+                    </div>
+        `;
+
+        regions.forEach((region) => {
+            html += `
+                <div class="map-region" data-region="${region.key}">
+                    <div class="region-card">
+                        <div class="region-icon-container">
+                            <div class="region-icon">${region.icon}</div>
+                        </div>
+                        <div class="region-name">${region.name}</div>
+                        <div class="region-status-display">
+                            <span class="status-icon">${region.statusIcon}</span>
+                            <span class="status-text">${region.statusText}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
 
         html += `
-            <div class="journal-entry ${status === '보물' ? 'journal-treasure' : ''}" id="journal-${key}">
-                <div class="entry-header">
-                    <span class="entry-icon">${region.icon}</span>
-                    <h4>${region.name}</h4>
-                </div>
-                <div class="entry-description">
-                    <p>${region.description}</p>
-                </div>
-                <div class="entry-content">
-                    <p>${result}</p>
                 </div>
             </div>
+
+            <div class="explorer-journal">
+                <h3>${sctResultProps.journalTitle}</h3>
+                <div class="journal-entries">
         `;
-    });
 
-    html += `
-            </div>
-        </div>
+        journalEntries.forEach((entry) => {
+            html += `
+                <div class="journal-entry ${entry.isTreasure ? 'journal-treasure' : ''}" id="journal-${entry.key}">
+                    <div class="entry-header">
+                        <span class="entry-icon">${entry.icon}</span>
+                        <h4>${entry.name}</h4>
+                    </div>
+                    <div class="entry-description">
+                        <p>${entry.description}</p>
+                    </div>
+                    <div class="entry-content">
+                        <p>${entry.content}</p>
+                    </div>
+                </div>
+            `;
+        });
 
-        <div class="explorer-strengths">
-            <h3>${typeof window.t === 'function' ? window.t('sct.result.strengthsTitle') : '탐험가의 능력'}</h3>
-            <ul class="strengths-list">
-    `;
-
-    (analysisResults.strengths || []).forEach(strength => {
-        html += `<li><span class="strength-icon">⭐</span><span class="strength-text">${strength}</span></li>`;
-    });
-
-    html += `
-            </ul>
-        </div>
-
-        <div class="explorer-quests">
-            <h3>${typeof window.t === 'function' ? window.t('sct.result.questsTitle') : '다음 탐험 미션'}</h3>
-            <ul class="quests-list">
-    `;
-
-    (analysisResults.suggestions || []).forEach((suggestion, index) => {
         html += `
-            <li>
-                <div class="quest-number">${index + 1}</div>
-                <div class="quest-content">${suggestion}</div>
-            </li>
+                </div>
+            </div>
+
+            <div class="explorer-strengths">
+                <h3>${sctResultProps.strengthsTitle}</h3>
+                <ul class="strengths-list">
         `;
-    });
 
-    html += `
-            </ul>
-        </div>
+        sctResultProps.strengths.forEach(strength => {
+            html += `<li><span class="strength-icon">⭐</span><span class="strength-text">${strength}</span></li>`;
+        });
 
-        <!-- 🆕 성찰일기 작성 섹션 -->
-        <div class="reflection-section" id="sct-reflection-section">
-            <div class="reflection-header">
-                <h3>📝 ${typeof window.t === 'function' ? window.t('sct.result.reflectionTitle') : '생각 탐험 소감 일기'}</h3>
-                <p class="reflection-subtitle">${typeof window.t === 'function' ? window.t('sct.result.reflectionSubtitle') : '탐험을 마치고 느낀 점이나 새롭게 알게 된 점을 자유롭게 적어주세요'}</p>
-            </div>
-            <div class="reflection-questions">
-                <div class="reflection-question-group">
-                    <label class="reflection-question">💭 ${typeof window.t === 'function' ? window.t('sct.result.reflectionQuestions.surprised') : '탐험 결과 중 가장 놀라웠던 부분은?'}</label>
-                    <textarea id="sct-reflection-surprised" 
-                              class="reflection-textarea" 
-                              placeholder="${typeof window.t === 'function' ? window.t('sct.result.reflectionPlaceholders.surprised') : '예: 내가 친구들과 놀 때 리더 역할을 한다는 게 신기했어요'}" 
-                              rows="3"></textarea>
-                </div>
-                <div class="reflection-question-group">
-                    <label class="reflection-question">🎯 ${typeof window.t === 'function' ? window.t('sct.result.reflectionQuestions.discovery') : '새롭게 알게 된 나의 모습이 있나요?'}</label>
-                    <textarea id="sct-reflection-discovery" 
-                              class="reflection-textarea" 
-                              placeholder="${typeof window.t === 'function' ? window.t('sct.result.reflectionPlaceholders.discovery') : '예: 나는 혼자 있는 시간도 좋아한다는 걸 알았어요'}" 
-                              rows="3"></textarea>
-                </div>
-                <div class="reflection-question-group">
-                    <label class="reflection-question">🌟 ${typeof window.t === 'function' ? window.t('sct.result.reflectionQuestions.strengths') : '앞으로 더 키우고 싶은 나의 모습은?'}</label>
-                    <textarea id="sct-reflection-strengths" 
-                              class="reflection-textarea" 
-                              placeholder="${typeof window.t === 'function' ? window.t('sct.result.reflectionPlaceholders.strengths') : '예: 친구들을 도와주는 마음을 더 키우고 싶어요'}" 
-                              rows="3"></textarea>
-                </div>
-            </div>
-            <div class="reflection-actions">
-                <button id="save-sct-reflection" class="btn btn-primary">💾 ${typeof window.t === 'function' ? window.t('sct.result.saveReflection') : '성찰일기 저장하기'}</button>
-            </div>
-        </div>
-
-        <!-- 검사 결과 안내 문구 -->
-        <div class="test-disclaimer" style="background: #f8f9fa; padding: 20px; border-radius: 15px; border: 1px solid #dee2e6; margin: 30px 0;">
-            <div class="disclaimer-header">
-                <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                    <h4 style="margin: 0; color: #495057; font-size: 1rem; font-weight: 600;">${typeof window.t === 'function' ? window.t('sct.result.disclaimer.header', '💡 이 결과는 AI가 도와준 참고자료예요!') : '💡 이 결과는 AI가 도와준 참고자료예요!'}</h4>
-                </div>
-            </div>
-            <div class="disclaimer-content">
-                <ul style="margin: 0; padding-left: 20px; color: #6c757d; font-size: 0.9rem; line-height: 1.8;">
-                    <li>${typeof window.t === 'function' ? window.t('sct.result.disclaimer.content.0', '이 검사 결과는 여러분을 더 잘 이해하기 위한 참고자료입니다') : '이 검사 결과는 여러분을 더 잘 이해하기 위한 참고자료입니다'}</li>
-                    <li>${typeof window.t === 'function' ? window.t('sct.result.disclaimer.content.1', '정확한 상담이 필요하다면 선생님이나 전문 상담선생님과 이야기해보세요') : '정확한 상담이 필요하다면 선생님이나 전문 상담선생님과 이야기해보세요'}</li>
-                    <li>${typeof window.t === 'function' ? window.t('sct.result.disclaimer.content.2', '궁금한 점이 있으면 언제든 담임 선생님께 물어보세요') : '궁금한 점이 있으면 언제든 담임 선생님께 물어보세요'}</li>
+        html += `
                 </ul>
             </div>
-        </div>
 
-        <div class="explorer-footer">
-            <p>${typeof window.t === 'function' ? window.t('sct.result.explorerFooter') : '탐험 결과는 자동으로 탐험대장(선생님)에게 전달됩니다!'}</p>
-        </div>
-    </div>
-    `;
+            <div class="explorer-quests">
+                <h3>${sctResultProps.questsTitle}</h3>
+                <ul class="quests-list">
+        `;
 
-    console.log('생성된 HTML 길이:', html.length);
-    console.log('HTML 시작 부분:', html.substring(0, 200));
-    
-    resultContainer.innerHTML = html;
+        sctResultProps.suggestions.forEach((suggestion, index) => {
+            html += `
+                <li>
+                    <div class="quest-number">${index + 1}</div>
+                    <div class="quest-content">${suggestion}</div>
+                </li>
+            `;
+        });
+
+        html += `
+                </ul>
+            </div>
+
+            <!-- 🆕 성찰일기 작성 섹션 -->
+            <div class="reflection-section" id="sct-reflection-section">
+                <div class="reflection-header">
+                    <h3>📝 ${sctResultProps.reflectionTitle}</h3>
+                    <p class="reflection-subtitle">${sctResultProps.reflectionSubtitle}</p>
+                </div>
+                <div class="reflection-questions">
+                    <div class="reflection-question-group">
+                        <label class="reflection-question">${sctResultProps.reflectionQuestions.surprised.label}</label>
+                        <textarea id="sct-reflection-surprised"
+                                  class="reflection-textarea"
+                                  placeholder="${sctResultProps.reflectionQuestions.surprised.placeholder}"
+                                  rows="3"></textarea>
+                    </div>
+                    <div class="reflection-question-group">
+                        <label class="reflection-question">${sctResultProps.reflectionQuestions.discovery.label}</label>
+                        <textarea id="sct-reflection-discovery"
+                                  class="reflection-textarea"
+                                  placeholder="${sctResultProps.reflectionQuestions.discovery.placeholder}"
+                                  rows="3"></textarea>
+                    </div>
+                    <div class="reflection-question-group">
+                        <label class="reflection-question">${sctResultProps.reflectionQuestions.strengths.label}</label>
+                        <textarea id="sct-reflection-strengths"
+                                  class="reflection-textarea"
+                                  placeholder="${sctResultProps.reflectionQuestions.strengths.placeholder}"
+                                  rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="reflection-actions">
+                    <button id="save-sct-reflection" class="btn btn-primary">💾 ${sctResultProps.saveReflectionLabel}</button>
+                </div>
+            </div>
+
+            <!-- 검사 결과 안내 문구 -->
+            <div class="test-disclaimer" style="background: #f8f9fa; padding: 20px; border-radius: 15px; border: 1px solid #dee2e6; margin: 30px 0;">
+                <div class="disclaimer-header">
+                    <div style="display: flex; align-items: center; margin-bottom: 15px;">
+                        <h4 style="margin: 0; color: #495057; font-size: 1rem; font-weight: 600;">${sctResultProps.disclaimerHeader}</h4>
+                    </div>
+                </div>
+                <div class="disclaimer-content">
+                    <ul style="margin: 0; padding-left: 20px; color: #6c757d; font-size: 0.9rem; line-height: 1.8;">
+                        ${sctResultProps.disclaimerItems.map(item => `<li>${item}</li>`).join('')}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="explorer-footer">
+                <p>${sctResultProps.footerText}</p>
+            </div>
+        </div>
+        `;
+
+        resultContainer.innerHTML = html;
+    }
     
     console.log('HTML 삽입 후 resultContainer 내용 길이:', resultContainer.innerHTML.length);
     console.log('resultContainer 자식 요소 개수:', resultContainer.children.length);
@@ -3619,9 +3681,11 @@ function displaySctResults(analysisResults, testDate = null, isExistingResult = 
         return;
     }
 
-    // 기존 내용 완전히 초기화
-    resultContainer.innerHTML = '';
-    console.log('SCT 결과 컨테이너 초기화 완료');
+    // ⚠️ 여기서 미리 innerHTML을 비우지 않는다 — #sct-result가 이미 React 루트로
+    // 마운트된 상태(이전에 한 번이라도 결과를 본 적 있으면)에서 직접 비우면 React가
+    // 모르는 사이 DOM이 사라져 다음 prepareStudentResults() 렌더가 반영되지 않는
+    // 버그가 있었음(showSctResults()에서 라이브 테스트로 발견, 같은 패턴). 아래
+    // prepareStudentResults()가 React 마운트든 문자열 렌더든 전체 내용을 교체한다.
 
     SCTState.analysisResults = analysisResults;
     

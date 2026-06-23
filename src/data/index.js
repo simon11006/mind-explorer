@@ -72,6 +72,7 @@ import { mountTeacherLoadingSpinner } from '../ui/shared/mount-loading.js';
 import { deleteSharedRoot } from '../ui/shared/dom-root-registry.js';
 import { mountPersonalityModuleShell } from '../ui/personality-module/mount.js';
 import { mountSctModuleShell } from '../ui/sct-module/mount.js';
+import { mountSctResultView } from '../ui/sct-result/mount.js';
 import { mountWorryModuleShell } from '../ui/worry-module/mount.js';
 import { mountHtpModuleShell } from '../ui/htp-module/mount.js';
 import { mountRelationshipModuleShell } from '../ui/relationship-module/mount.js';
@@ -409,6 +410,7 @@ window.invalidateSharedRoot = function invalidateSharedRoot(container) {
 };
 window.mountPersonalityModuleShell = mountPersonalityModuleShell;
 window.mountSctModuleShell = mountSctModuleShell;
+window.mountSctResultView = mountSctResultView;
 window.mountWorryModuleShell = mountWorryModuleShell;
 window.mountHtpModuleShell = mountHtpModuleShell;
 window.mountRelationshipModuleShell = mountRelationshipModuleShell;
