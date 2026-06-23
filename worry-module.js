@@ -1196,25 +1196,25 @@ function displayPosts(posts, totalPosts, start, userData, colSpan, customBoardBo
         if (isRealAdmin || isRealTeacher) {
             // 관리자/교사: 작성자 컬럼 포함
             row.innerHTML = `
-                <td class="text-center post-number">${postNumber}</td>
-                <td class="text-center post-emotion">${emotionTagHtml}</td>
-                <td class="post-title">
+                <td class="text-center post-number" data-label="번호">${postNumber}</td>
+                <td class="text-center post-emotion" data-label="감정">${emotionTagHtml}</td>
+                <td class="post-title" data-label="제목">
                     <div class="title-container">
                         <span class="post-title-text" title="${post.title}">${post.title}</span>
                         ${solvedBadge}
                         <span class="comment-count">${commentCount > 0 ? `💬 ${commentCount}` : ''}</span>
                     </div>
                 </td>
-                <td class="text-center post-author">${authorDisplay}</td>
-                <td class="text-center post-date">${formattedDate}</td>
-                <td class="text-center post-reactions">${totalReactions > 0 ? `❤️ ${totalReactions}` : '-'}</td>
+                <td class="text-center post-author" data-label="작성자">${authorDisplay}</td>
+                <td class="text-center post-date" data-label="작성일">${formattedDate}</td>
+                <td class="text-center post-reactions" data-label="반응">${totalReactions > 0 ? `❤️ ${totalReactions}` : '-'}</td>
             `;
         } else {
             // 학생: 작성자 컬럼 없음
             row.innerHTML = `
-                <td class="text-center post-number">${postNumber}</td>
-                <td class="text-center post-emotion">${emotionTagHtml}</td>
-                <td class="post-title">
+                <td class="text-center post-number" data-label="번호">${postNumber}</td>
+                <td class="text-center post-emotion" data-label="감정">${emotionTagHtml}</td>
+                <td class="post-title" data-label="제목">
                     <div class="title-container">
                         <span class="post-title-text" title="${post.title}">${post.title}</span>
                         ${solvedBadge}
@@ -1222,8 +1222,8 @@ function displayPosts(posts, totalPosts, start, userData, colSpan, customBoardBo
                         <span class="comment-count">${commentCount > 0 ? `💬 ${commentCount}` : ''}</span>
                     </div>
                 </td>
-                <td class="text-center post-date">${formattedDate}</td>
-                <td class="text-center post-reactions">${totalReactions > 0 ? `❤️ ${totalReactions}` : '-'}</td>
+                <td class="text-center post-date" data-label="작성일">${formattedDate}</td>
+                <td class="text-center post-reactions" data-label="반응">${totalReactions > 0 ? `❤️ ${totalReactions}` : '-'}</td>
             `;
         }
 
