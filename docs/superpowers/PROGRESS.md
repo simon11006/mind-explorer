@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9: 학생 프로필 배지 컬렉션 탭 React 전환 (2026-06-23):**
+  ROADMAP §5-9 첫 항목. `student-dashboard.js`의 `loadBadgesCollection()`이 `#badges-list`에 만들던
+  innerHTML(진행도 바/탭/배지카드 그리드/빈 상태/에러)를 새 `src/ui/badges-collection/BadgesCollection.jsx`로
+  전환. **Firestore 조회·25종 배지 판정·i18n 텍스트 계산은 그대로 classic JS에 남기고, 계산된 결과
+  배열(earnedBadges/notEarnedBadges)만 props로 전달** — `GrowthTrend.jsx`와 동일한 "데이터는 classic,
+  렌더는 React" 패턴(Firestore 접근 로직을 React 파일에 새로 만들지 않음). 탭(획득/미획득) 전환은 DOM
+  classList 토글 대신 컴포넌트 내부 `useState`로 관리(결과는 동일). `window.mountBadgesCollection`이
+  없을 때를 위한 기존 문자열 렌더 폴백도 보존(`renderSchoolCards`/`mountTeacherSchoolMgmtView` 전환 때와
+  동일 컨벤션 확인 후 적용).
+  DOM 계약 테스트 5개 추가(`tests/data/badges-collection.test.js`: loading/error/empty/NEW마커 있음·없음).
+  검증: check-syntax OK(120파일), vitest 377/377, build OK, 프리뷰 로그인 화면 콘솔 에러 0. 커밋 `fe4ca0e`.
+  **남은 Phase 9:** test-history(검사기록, 중간 난이도) → emotion-history(감정기록, 차트+달력+통계,
+  가장 복잡) 순으로 권장.
+
+  **세션 시작 시 발견한 더 중요한 사실(먼저 처리함):** baseline 점검에서 **운영 빌드가 깨져 있었음**
+  (아래 항목 참고, 커밋 `74a09d9`로 즉시 수정) — 이번 세션은 그 수정부터 시작했다.
+
 - **Phase 5-7: 교사 관리 탭 내부 React 전환 + 운영 빌드 깨짐 버그 수정 (2026-06-23):**
   새 세션 시작 시 베이스라인 점검(`npm run build`)에서 **운영 빌드가 깨져 있는 심각한 버그**를 발견:
   Phase 10에서 만들어진 교사 탭 6개(`teacher-analysis`/`teacher-management`/`teacher-relationships`/

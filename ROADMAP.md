@@ -165,7 +165,10 @@
 - [x] **5-6. URL hash sync(Phase 13a-v1)** — `src/app/router.js`. 커밋 `e8e2e74`.
 - [x] **5-7. 교사 관리 탭 내부 React 전환** — `TeacherManagementView`에 헤더/통계/표/모달 3개 JSX 추가. `t-teacher-management.js`의 `createTeacherManagementHTML()` 제거. 커밋 `95d7f8d`.
 - [ ] **5-8. Phase 11: 검사 모듈 React 전환** — SCT→HTP→성격→교우→고민 순. 각각 독립 작업. 모듈 내 useState+useEffect로 데이터 로딩 이전.
-- [ ] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
+- [~] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
+  - [x] badges(배지) 탭 — `BadgesCollection.jsx`. 커밋 `fe4ca0e`.
+  - [ ] test-history(검사기록) 탭 — 다음 권장 순서.
+  - [ ] emotion-history(감정기록) 탭 — 차트+달력+통계 포함, 가장 복잡. 마지막에.
 - [ ] **5-10. Phase 13 브릿지 제거** — `window.MaumData`/`AppState`/`MaumRouter` 제거. 단일 ESM 진입점.
 
 **⚠️ 지금 기능 추가/디자인 수정도 언제든지 가능. 위 마이그레이션과 병행 진행 OK.**
