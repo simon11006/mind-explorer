@@ -168,7 +168,14 @@
 - [~] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
   - [x] badges(배지) 탭 — `BadgesCollection.jsx`. 커밋 `fe4ca0e`.
   - [x] test-history(검사기록) 탭 — 정적 골격(`TestHistorySkeleton.jsx`)만 전환, 4개 검사 카드 목록은 classic 유지. 커밋 `3f322b2`.
-  - [ ] emotion-history(감정기록) 탭 — 차트+달력+통계 포함, 가장 복잡. 마지막에.
+  - [~] emotion-history(감정기록) 탭 — **조사 후 의도적 보류(2026-06-23)**: `renderEmotionChart()`가
+    데이터 없을 때 `chartCanvas.parentElement.innerHTML`을 직접 placeholder 텍스트로 덮어써 캔버스
+    엘리먼트 자체를 파괴함. 이 서브트리를 React가 그리는 정적 skeleton으로 만들면, React의 vdom은
+    "캔버스 JSX가 안 바뀌었다"고 보고 다음 마운트에서 갱신을 스킵 → classic 코드가 한 번 캔버스를
+    지운 뒤(빈 달 데이터) 영원히 복구되지 않는 회귀 위험이 있음(달력/통계 섹션은 위험 없음, 차트
+    섹션만). 안전하게 하려면 React 루트를 매번 destroy+recreate하는 등 추가 설계가 필요 — 별도
+    세션에서 전용으로 다뤄야 함. **나머지(달력/AI분석/일기장)는 실 학생 계정으로 라이브 검증 완료,
+    버그 없음.**
 - [ ] **5-10. Phase 13 브릿지 제거** — `window.MaumData`/`AppState`/`MaumRouter` 제거. 단일 ESM 진입점.
 
 **⚠️ 지금 기능 추가/디자인 수정도 언제든지 가능. 위 마이그레이션과 병행 진행 OK.**
