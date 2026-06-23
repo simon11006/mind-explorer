@@ -164,7 +164,7 @@
 - [x] **5-5. 학생 셸들** — LoginScreen, StudentDashboardShell, StudentProfileShell, EmotionFlowShell, 검사 모듈 셸 6종.
 - [x] **5-6. URL hash sync(Phase 13a-v1)** — `src/app/router.js`. 커밋 `e8e2e74`.
 - [x] **5-7. 교사 관리 탭 내부 React 전환** — `TeacherManagementView`에 헤더/통계/표/모달 3개 JSX 추가. `t-teacher-management.js`의 `createTeacherManagementHTML()` 제거. 커밋 `95d7f8d`.
-- [~] **5-8. Phase 11: 검사 모듈 React 전환** — SCT→HTP→성격→교우→고민 순. 각각 독립 작업.
+- [x] **5-8. Phase 11: 검사 모듈 React 전환** — SCT→HTP→성격→교우→고민 순. 각각 독립 작업. **전체 완료(2026-06-24)**.
   - [x] **SCT 결과화면 완료(2026-06-23)** — `SctResultView.jsx`. 점수/상태 계산은 classic 유지,
     렌더만 React. 실 학생 계정으로 검사 2회 완주 + 라이브 검증. 전환 중 실제 운영 버그 2건
     발견·수정(#sct-result React 루트를 직접 innerHTML로 비우던 곳 2곳). 커밋 `652031b`.
@@ -175,19 +175,11 @@
     classic 유지, `#htp-result` 최종 결과 렌더만 React island로 전환. 무효 검사 직접 렌더 전 unmount 가드 추가.
   - [x] **교우관계지도 결과화면 1차 완료(2026-06-24)** — `RelationshipResultView.jsx`. 관계 분석/저장/재분석/친구추천/i18n
     후처리는 classic 유지, `#relationship-result` 최종 결과 렌더만 React island로 전환.
-  - [ ] 고민 — 아직. SCT와 동일 패턴(계산은 classic, 렌더만 React) 적용 가능한지
-    모듈별로 먼저 확인 필요(HTP는 그림 데이터가 섞여 있어 다를 수 있음).
-- [~] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
+  - [x] **고민망원경 완료(2026-06-24)** — `WorryGeneratedView.jsx`(`dangerouslySetInnerHTML`로 classic 생성 HTML 전달). 게시판 상태/저장/반응/댓글은 classic 유지. 커밋 `0164b4d`.
+- [x] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
   - [x] badges(배지) 탭 — `BadgesCollection.jsx`. 커밋 `fe4ca0e`.
-  - [x] test-history(검사기록) 탭 — 정적 골격(`TestHistorySkeleton.jsx`)만 전환, 4개 검사 카드 목록은 classic 유지. 커밋 `3f322b2`.
-  - [~] emotion-history(감정기록) 탭 — **조사 후 의도적 보류(2026-06-23)**: `renderEmotionChart()`가
-    데이터 없을 때 `chartCanvas.parentElement.innerHTML`을 직접 placeholder 텍스트로 덮어써 캔버스
-    엘리먼트 자체를 파괴함. 이 서브트리를 React가 그리는 정적 skeleton으로 만들면, React의 vdom은
-    "캔버스 JSX가 안 바뀌었다"고 보고 다음 마운트에서 갱신을 스킵 → classic 코드가 한 번 캔버스를
-    지운 뒤(빈 달 데이터) 영원히 복구되지 않는 회귀 위험이 있음(달력/통계 섹션은 위험 없음, 차트
-    섹션만). 안전하게 하려면 React 루트를 매번 destroy+recreate하는 등 추가 설계가 필요 — 별도
-    세션에서 전용으로 다뤄야 함. **나머지(달력/AI분석/일기장)는 실 학생 계정으로 라이브 검증 완료,
-    버그 없음.**
+  - [x] test-history(검사기록) 탭 — 정적 골격(`TestHistorySkeleton.jsx`) + 4개 카드 섹션(`TestHistorySectionView.jsx`). Firestore 조회/날짜포맷/버튼 콜백은 classic 유지. 커밋 `3f322b2`, `8bb0e4d`.
+  - [x] emotion-history(감정기록) 탭 — `EmotionHistoryView.jsx`로 loading/empty/error/ready 셸 전환. 빈 달 데이터 시 차트 캔버스를 React가 placeholder로 렌더하고 `renderEmotionChart()` 건너뜀. Chart.js 그리기/달력/통계/AI/일기는 classic 유지. 커밋 `aeedfce`.
 - [ ] **5-10. Phase 13 브릿지 제거** — `window.MaumData`/`AppState`/`MaumRouter` 제거. 단일 ESM 진입점.
 
 **⚠️ 지금 기능 추가/디자인 수정도 언제든지 가능. 위 마이그레이션과 병행 진행 OK.**

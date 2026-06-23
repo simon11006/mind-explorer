@@ -493,20 +493,19 @@ function setAppScreenState(screenId, options = {}) {
         AppState.currentModule = options.currentModule;
     }
 
-    if (window.MaumRouter && typeof window.MaumRouter.syncFromAppState === 'function') {
-        window.MaumRouter.syncFromAppState(AppState);
-    }
-
     notifyAppStateChange('screen-state');
     return true;
 }
 
 function navigateToScreen(screenId, options = {}) {
-    if (window.MaumRouter && typeof window.MaumRouter.navigate === 'function') {
-        return window.MaumRouter.navigate(screenId, options);
+    const result = showScreen(screenId);
+    if (screenId && !options.skipHashPush && window.history && window.location) {
+        const hash = '#' + screenId;
+        if (window.location.hash !== hash) {
+            window.history.pushState(null, '', hash);
+        }
     }
-
-    return showScreen(screenId);
+    return result;
 }
 
 // 앱 초기화 함수
