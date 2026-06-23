@@ -3348,9 +3348,12 @@ function getDefaultInsights(emotions) {
 function refreshTestHistory() {
     console.log("🔄 검사 기록 강제 새로고침 시작");
     const testHistoryContainer = document.getElementById('test-history');
-    if (testHistoryContainer) {
+    // React가 컨테이너를 소유 중이면 직접 비우지 않는다 — loadTestHistory()의
+    // mountTestHistorySkeleton 재호출이 React 재조정으로 기존 내용을 교체한다.
+    if (testHistoryContainer && typeof window.mountTestHistorySkeleton !== 'function') {
         testHistoryContainer.innerHTML = ''; // 기존 내용 완전 삭제
     }
+    window.forceReloadTestHistory = true;
     loadTestHistory(); // 새로 로드
 }
 
@@ -3471,12 +3474,39 @@ async function loadTestHistory() {
     // 강제 새로고침 플래그 초기화
     if (window.forceReloadTestHistory) {
         console.log('🔄 강제 새로고침 플래그 감지, 기존 내용 완전 삭제');
-        testHistoryContainer.innerHTML = '';
+        // React가 컨테이너를 소유 중이면 innerHTML을 직접 비우지 않는다 — 아래 mountTestHistorySkeleton
+        // 재호출이 React 재조정(reconciliation)으로 기존 내용을 교체한다. 직접 비우면 React가 모르는
+        // 사이 DOM이 사라져 다음 render()에서 NotFoundError가 날 수 있다.
+        if (typeof window.mountTestHistorySkeleton !== 'function') {
+            testHistoryContainer.innerHTML = '';
+        }
         window.forceReloadTestHistory = false;
     }
 
-    // 기존 2컬럼 + 성격돋보기 레이아웃 검사 기록 구조
-    testHistoryContainer.innerHTML = `
+    // 기존 2컬럼 + 성격돋보기 레이아웃 검사 기록 구조 (정적 골격은 TestHistorySkeleton React 컴포넌트가 렌더)
+    if (typeof window.mountTestHistorySkeleton === 'function') {
+        window.mountTestHistorySkeleton(testHistoryContainer, {
+            myTestRecordsLabel: window.t ? window.t('profile.testHistory.common.myTestRecords') : '나의 검사 기록',
+            itemsCountSuffix: window.t ? window.t('profile.testHistory.common.itemsCount') : '개',
+            sct: {
+                summaryTitle: window.t ? window.t('profile.testHistory.sct.summaryTitle') : '생각 탐험수첩',
+                loading: window.t ? window.t('profile.testHistory.sct.loading') : '생각 탐험수첩 검사 기록을 불러오는 중...',
+            },
+            htp: {
+                summaryTitle: window.t ? window.t('profile.testHistory.htp.summaryTitle') : '마음 그림여행',
+                loading: window.t ? window.t('profile.testHistory.htp.loading') : '마음 그림여행 검사 기록을 불러오는 중...',
+            },
+            personality: {
+                summaryTitle: window.t ? window.t('profile.testHistory.personality.summaryTitle') : '성격돋보기',
+                loading: window.t ? window.t('profile.testHistory.personality.loading') : '성격돋보기 검사 기록을 불러오는 중...',
+            },
+            relationship: {
+                summaryTitle: window.t ? window.t('profile.testHistory.relationship.summaryTitle') : '교우관계지도',
+                loading: window.t ? window.t('profile.testHistory.relationship.loading') : '교우관계지도 검사 기록을 불러오는 중...',
+            },
+        });
+    } else {
+        testHistoryContainer.innerHTML = `
         <div class="two-column-test-history-container">
             <div class="test-history-header">
                 <div class="test-history-title">
@@ -3517,7 +3547,7 @@ async function loadTestHistory() {
                     </div>
                 </div>
             </div>
-            
+
             <!-- 성격돋보기와 교우관계지도 섹션 (생각탐험수첩, 마음그림여행과 동일한 디자인) -->
             <div class="two-column-test-content">
                 <!-- 왼쪽 컬럼: 성격돋보기 검사 기록 -->
@@ -3535,7 +3565,8 @@ async function loadTestHistory() {
                 </div>
             </div>
         </div>
-    `;
+        `;
+    }
 
     // SCT, HTP, 성격돋보기, 교우관계지도 기록 컨테이너 요소 가져오기
     const sctHistoryNew = document.getElementById('sct-history');
