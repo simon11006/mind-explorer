@@ -3348,11 +3348,37 @@ function getDefaultInsights(emotions) {
 }
 
 // 🔧 검사 기록 강제 새로고침 함수
+const TEST_HISTORY_SECTION_IDS = ['sct-history', 'htp-history', 'personality-history', 'relationship-history'];
+
+function renderTestHistorySection(container, html) {
+    if (window.mountTestHistorySectionView) {
+        window.mountTestHistorySectionView(container, { html });
+        return;
+    }
+    container.innerHTML = html;
+}
+
+function unmountTestHistorySection(container) {
+    if (window.unmountTestHistorySectionView) {
+        window.unmountTestHistorySectionView(container);
+    }
+}
+
+function unmountTestHistorySections() {
+    TEST_HISTORY_SECTION_IDS.forEach(sectionId => {
+        const section = document.getElementById(sectionId);
+        if (section) {
+            unmountTestHistorySection(section);
+        }
+    });
+}
+
 function refreshTestHistory() {
     console.log("🔄 검사 기록 강제 새로고침 시작");
     const testHistoryContainer = document.getElementById('test-history');
     // React가 컨테이너를 소유 중이면 직접 비우지 않는다 — loadTestHistory()의
     // mountTestHistorySkeleton 재호출이 React 재조정으로 기존 내용을 교체한다.
+    unmountTestHistorySections();
     if (testHistoryContainer && typeof window.mountTestHistorySkeleton !== 'function') {
         testHistoryContainer.innerHTML = ''; // 기존 내용 완전 삭제
     }
@@ -3420,6 +3446,7 @@ async function loadTestHistory() {
     // 번역 시스템이 완전히 준비될 때까지 대기 (더 엄격한 검사)
     if (!window.I18n || !window.I18n.translations || !window.I18n.currentLanguage) {
         console.log('🌐 번역 시스템 기본 구조 로드 대기 중...');
+        unmountTestHistorySections();
         testHistoryContainer.innerHTML = `
             <div class="loading-container">
                 <div class="loading-spinner"></div>
@@ -3433,6 +3460,7 @@ async function loadTestHistory() {
     // 현재 언어의 번역 데이터가 완전히 로드되었는지 확인
     if (!window.I18n.translations[window.I18n.currentLanguage]) {
         console.log(`🌐 ${window.I18n.currentLanguage} 번역 데이터 로드 대기 중...`);
+        unmountTestHistorySections();
         testHistoryContainer.innerHTML = `
             <div class="loading-container">
                 <div class="loading-spinner"></div>
@@ -3447,6 +3475,7 @@ async function loadTestHistory() {
     const testTranslation = window.t('profile.testHistory.sct.testTitle');
     if (!testTranslation || testTranslation === 'profile.testHistory.sct.testTitle') {
         console.log('🌐 window.t 함수가 아직 준비되지 않음, 대기 중...');
+        unmountTestHistorySections();
         testHistoryContainer.innerHTML = `
             <div class="loading-container">
                 <div class="loading-spinner"></div>
@@ -3480,6 +3509,7 @@ async function loadTestHistory() {
         // React가 컨테이너를 소유 중이면 innerHTML을 직접 비우지 않는다 — 아래 mountTestHistorySkeleton
         // 재호출이 React 재조정(reconciliation)으로 기존 내용을 교체한다. 직접 비우면 React가 모르는
         // 사이 DOM이 사라져 다음 render()에서 NotFoundError가 날 수 있다.
+        unmountTestHistorySections();
         if (typeof window.mountTestHistorySkeleton !== 'function') {
             testHistoryContainer.innerHTML = '';
         }
@@ -3509,6 +3539,7 @@ async function loadTestHistory() {
             },
         });
     } else {
+        unmountTestHistorySections();
         testHistoryContainer.innerHTML = `
         <div class="two-column-test-history-container">
             <div class="test-history-header">
@@ -3692,7 +3723,7 @@ async function loadTestHistory() {
             }
 
             if (sctSnapshot.empty) {
-                sctHistoryNew.innerHTML = `
+                renderTestHistorySection(sctHistoryNew, `
                     <div class="column-test-section-header">
                         <h3 class="column-section-title sct-title">
                             <span class="section-icon">📝</span>
@@ -3704,7 +3735,7 @@ async function loadTestHistory() {
                         <div class="no-test-icon">📝</div>
                         <p>${window.t ? window.t('profile.testHistory.sct.noRecords') : '아직 완료한 생각 탐험수첩 검사가 없어요'}</p>
                     </div>
-                `;
+                `);
             } else {
                 let                 html = `
                     <div class="column-test-section-header">
@@ -3789,7 +3820,7 @@ async function loadTestHistory() {
                     </div>
                 `;
 
-                sctHistoryNew.innerHTML = html;
+                renderTestHistorySection(sctHistoryNew, html);
                 console.log("생각 탐험수첩 검사 기록 HTML 생성 완료");
 
                 const viewButtons = sctHistoryNew.querySelectorAll('.test-card-btn');
@@ -3912,7 +3943,7 @@ async function loadTestHistory() {
             }
 
             if (htpSnapshot.empty) {
-                htpHistoryNew.innerHTML = `
+                renderTestHistorySection(htpHistoryNew, `
                     <div class="column-test-section-header">
                         <h3 class="column-section-title htp-title">
                             <span class="section-icon">🎨</span>
@@ -3924,7 +3955,7 @@ async function loadTestHistory() {
                         <div class="no-test-icon">🎨</div>
                         <p>${window.t ? window.t('profile.testHistory.htp.noRecords') : '아직 완료한 마음 그림여행 검사가 없어요'}</p>
                     </div>
-                `;
+                `);
             } else {
                 let                 html = `
                     <div class="column-test-section-header">
@@ -4009,7 +4040,7 @@ async function loadTestHistory() {
                     </div>
                 `;
 
-                htpHistoryNew.innerHTML = html;
+                renderTestHistorySection(htpHistoryNew, html);
 
                 const viewButtons = htpHistoryNew.querySelectorAll('.test-card-btn');
                 viewButtons.forEach(btn => {
@@ -4177,7 +4208,7 @@ async function loadTestHistory() {
                 `;
                 }
 
-                personalityHistoryNew.innerHTML = html;
+                renderTestHistorySection(personalityHistoryNew, html);
                 console.log("성격돋보기 검사 기록 HTML 생성 완료");
 
                 // 결과 보기 버튼 이벤트 설정
@@ -4196,7 +4227,7 @@ async function loadTestHistory() {
             } catch (error) {
                 console.error('성격돋보기 검사 기록 로드 오류:', error);
                 if (personalityHistoryNew) {
-                    personalityHistoryNew.innerHTML = `
+                    renderTestHistorySection(personalityHistoryNew, `
                         <div class="column-test-section-header">
                             <h3 class="column-section-title personality-title">
                                 <span class="section-icon">🔍</span>
@@ -4208,7 +4239,7 @@ async function loadTestHistory() {
                             <p>성격돋보기 검사 기록을 불러오는 중 오류가 발생했습니다.</p>
                             <button class="btn" onclick="loadTestHistory()">다시 시도하기</button>
                         </div>
-                    `;
+                    `);
                 }
             }
         } else {
@@ -4218,7 +4249,7 @@ async function loadTestHistory() {
     } catch (error) {
         console.error('검사 기록 로드 오류:', error);
         if (sctHistoryNew) {
-            sctHistoryNew.innerHTML = `
+            renderTestHistorySection(sctHistoryNew, `
                 <div class="test-description">
                     <p>${window.t ? window.t('profile.testHistory.sct.resultDescription') : '문장을 완성하며 내 생각을 표현한 기록이에요.'}</p>
                 </div>
@@ -4226,10 +4257,10 @@ async function loadTestHistory() {
                     <p>생각 탐험수첩 검사 기록을 불러오는 중 오류가 발생했습니다.</p>
                     <button class="btn" onclick="loadTestHistory()">다시 시도하기</button>
                 </div>
-            `;
+            `);
         }
         if (htpHistoryNew) {
-            htpHistoryNew.innerHTML = `
+            renderTestHistorySection(htpHistoryNew, `
                 <div class="test-description">
                     <p>${window.t ? window.t('profile.testHistory.htp.resultDescription') : '집, 나무, 사람 그림을 통해 내 마음을 표현한 기록이에요.'}</p>
                 </div>
@@ -4237,7 +4268,7 @@ async function loadTestHistory() {
                     <p>마음 그림여행 검사 기록을 불러오는 중 오류가 발생했습니다.</p>
                     <button class="btn" onclick="loadTestHistory()">다시 시도하기</button>
                 </div>
-            `;
+            `);
         }
     } finally {
         // 로드 완료 처리 생략
@@ -4574,7 +4605,7 @@ async function loadRelationshipHistory() {
     // 번역 시스템이 완전히 준비될 때까지 대기 (더 엄격한 검사)
     if (!window.I18n || !window.I18n.translations || !window.I18n.currentLanguage) {
         console.log('🌐 교우관계지도 번역 시스템 기본 구조 로드 대기 중...');
-        relationshipHistory.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 번역 시스템을 로드하는 중...</p>';
+        renderTestHistorySection(relationshipHistory, '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 번역 시스템을 로드하는 중...</p>');
         setTimeout(() => loadRelationshipHistory(), 1000);
         return;
     }
@@ -4582,7 +4613,7 @@ async function loadRelationshipHistory() {
     // 현재 언어의 번역 데이터가 완전히 로드되었는지 확인
     if (!window.I18n.translations[window.I18n.currentLanguage]) {
         console.log(`🌐 교우관계지도 ${window.I18n.currentLanguage} 번역 데이터 로드 대기 중...`);
-        relationshipHistory.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 언어 데이터를 로드하는 중...</p>';
+        renderTestHistorySection(relationshipHistory, '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 언어 데이터를 로드하는 중...</p>');
         setTimeout(() => loadRelationshipHistory(), 1000);
         return;
     }
@@ -4591,14 +4622,14 @@ async function loadRelationshipHistory() {
     const testTranslation = window.t('profile.testHistory.relationship.testTitle');
     if (!testTranslation || testTranslation === 'profile.testHistory.relationship.testTitle') {
         console.log('🌐 교우관계지도 window.t 함수가 아직 준비되지 않음, 대기 중...');
-        relationshipHistory.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 번역 함수를 준비하는 중...</p>';
+        renderTestHistorySection(relationshipHistory, '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 번역 함수를 준비하는 중...</p>');
         setTimeout(() => loadRelationshipHistory(), 1000);
         return;
     }
 
     try {
 
-        relationshipHistory.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 교우관계지도 검사 기록을 불러오는 중...</p>';
+        renderTestHistorySection(relationshipHistory, '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 교우관계지도 검사 기록을 불러오는 중...</p>');
 
         // 학생 ID 생성 (relationship-module.js와 동일한 방식)
         const studentNumber = AppState.currentUser.studentNumber || AppState.currentUser.number;
@@ -4748,7 +4779,7 @@ async function loadRelationshipHistory() {
             </div>
         `;
 
-        relationshipHistory.innerHTML = html;
+        renderTestHistorySection(relationshipHistory, html);
 
         console.log('🔧 교우관계지도 HTML 설정 완료:', {
             htmlLength: html.length,
@@ -4805,12 +4836,12 @@ async function loadRelationshipHistory() {
             }
         } catch (error) {
             console.error('교우관계지도 검사 기록 로드 오류:', error);
-            relationshipHistory.innerHTML = `
+            renderTestHistorySection(relationshipHistory, `
                 <div class="error-simple">
                     <p>교우관계지도 검사 기록을 불러오는 중 오류가 발생했습니다.</p>
                     <button class="btn" onclick="loadRelationshipHistory()">다시 시도하기</button>
                 </div>
-            `;
+            `);
         }
     }
 }
@@ -5836,12 +5867,14 @@ function handleStudentLogout() {
                 
                 // 검사 기록 컨테이너 초기화
                 const testHistoryContainer = document.getElementById('test-history');
+                unmountTestHistorySections();
                 if (testHistoryContainer) {
                     testHistoryContainer.innerHTML = '';
                 }
                 
                 const relationshipHistoryContainer = document.getElementById('relationship-history');
                 if (relationshipHistoryContainer) {
+                    unmountTestHistorySection(relationshipHistoryContainer);
                     relationshipHistoryContainer.innerHTML = '';
                 }
                 

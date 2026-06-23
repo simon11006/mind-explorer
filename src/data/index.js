@@ -68,6 +68,7 @@ import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import { mountStudentProfileShell } from '../ui/student-profile/mount.js';
 import { mountBadgesCollection } from '../ui/badges-collection/mount.js';
 import { mountTestHistorySkeleton } from '../ui/test-history-skeleton/mount.js';
+import { mountTestHistorySectionView, unmountTestHistorySectionView } from '../ui/test-history-section/mount.js';
 import { mountTeacherLoadingSpinner } from '../ui/shared/mount-loading.js';
 import { deleteSharedRoot } from '../ui/shared/dom-root-registry.js';
 import { mountPersonalityModuleShell } from '../ui/personality-module/mount.js';
@@ -404,6 +405,8 @@ window.mountStudentDashboardShell = mountStudentDashboardShell;
 window.mountStudentProfileShell = mountStudentProfileShell;
 window.mountBadgesCollection = mountBadgesCollection;
 window.mountTestHistorySkeleton = mountTestHistorySkeleton;
+window.mountTestHistorySectionView = mountTestHistorySectionView;
+window.unmountTestHistorySectionView = unmountTestHistorySectionView;
 window.mountTeacherLoadingSpinner = mountTeacherLoadingSpinner;
 // classic 코드가 #tab-content(또는 다른 공유 React 루트 컨테이너)에 직접 innerHTML을 써서
 // 전체화면 보고서 등을 그릴 때, 그 다음 mountTeacherXxxView() 재호출이 안전하게 새 루트를

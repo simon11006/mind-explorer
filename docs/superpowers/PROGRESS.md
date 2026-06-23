@@ -1127,3 +1127,11 @@
 - Added selected-emotion, shell-island, and bootstrap contract helpers/tests.
 - Preserved remaining classic scripts intentionally; they still own teacher/report/test side effects.
 - Final verification baseline: `node tools/check-syntax.mjs`, `node tools/check-react-migration.mjs`, `npx.cmd vitest run`, `npm.cmd run build`.
+# Latest Progress (2026-06-24)
+
+- **Phase 9: test-history generated card sections React island conversion:** `#sct-history`, `#htp-history`,
+  `#personality-history`, and `#relationship-history` now render generated card/empty/error markup through
+  `TestHistorySectionView`. `student-dashboard.js` still owns Firestore reads, date formatting, ownership checks,
+  and result button callbacks. Added section unmount helpers before parent `#test-history` replacement/logout cleanup.
+- **Phase 11 status correction:** 고민망원경 write/detail screens were completed in commit `0164b4d` through
+  `WorryGeneratedView`; push remains withheld unless explicitly requested.

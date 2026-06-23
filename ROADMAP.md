@@ -211,3 +211,9 @@ git log --oneline -15  # 최근 커밋
 - `docs/superpowers/plans/2026-06-11-test-data-access-foundation.md` — 데이터 계층 계획(⏸️ 연기).
 - `docs/superpowers/specs/2026-06-11-layout-modularization-design.md` + 같은 폴더 plan — 레이아웃/앱셸 작업(⏸️ 정지).
 - `docs/superpowers/HEADER-AUDIT.md` — 헤더 CSS cascade 감사 메모.
+# Latest React SPA Progress (2026-06-24)
+
+- Phase 11 test modules: SCT, HTP, personality, relationship result screens completed as React islands.
+- Phase 11 worry board: write screen (`#worry-write`) and detail screen (`#worry-view`) completed as React islands via `WorryGeneratedView`.
+- Phase 9 test-history: static shell (`TestHistorySkeleton`) plus generated SCT/HTP/personality/relationship card sections completed as React islands via `TestHistorySectionView`; Firestore queries and result button callbacks remain classic.
+- Remaining high-risk SPA work: Phase 9 emotion-history full React ownership, then Phase 13 bridge removal.
