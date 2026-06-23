@@ -2188,7 +2188,11 @@ async function loadBadgesCollection() {
         return;
     }
 
-    badgesList.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 배지 정보를 불러오는 중...</p>';
+    if (typeof window.mountBadgesCollection === 'function') {
+        window.mountBadgesCollection(badgesList, { loading: true });
+    } else {
+        badgesList.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 배지 정보를 불러오는 중...</p>';
+    }
 
     try {
         // 배지 정보 가져오기
@@ -2280,92 +2284,118 @@ async function loadBadgesCollection() {
         const earnedCount = userBadges.length;
         const progressPercent = Math.round((earnedCount / totalBadges) * 100);
 
-        // HTML 생성
+        // 표시용 데이터 계산 (렌더는 BadgesCollection React 컴포넌트가 담당)
         const badgeTitle = window.t ? window.t('profile.badges.title') : '🏅 나의 배지 컬렉션';
         const earnedLabel = window.t ? window.t('profile.badges.earned') : '획득한 배지';
         const notEarnedLabel = window.t ? window.t('profile.badges.notEarned') : '다음 목표';
         const progressText = window.t ? window.t('profile.badges.progressText', { earnedCount, totalCount: totalBadges }) : `${earnedCount}개 획득 / ${totalBadges}개 전체`;
-        
-        let html = `
-            <!-- 진행도 표시 -->
-            <div class="badge-progress">
-                <h3>${badgeTitle}</h3>
-                <div class="progress-text">${progressText}</div>
-                <div class="progress-bar">
-                    <div class="progress-fill static-progress" style="width: ${progressPercent}%"></div>
-                </div>
-            </div>
+        const noBadgesTitle = window.t ? window.t('profile.badges.noBadges.title') : '아직 획득한 배지가 없어요!';
+        const noBadgesSubtitle = window.t ? window.t('profile.badges.noBadges.subtitle') : '감정을 기록하면 첫 번째 배지를 받을 수 있어요.';
+        const noBadgesButton = window.t ? window.t('profile.badges.noBadges.button') : '감정 기록하기';
+        const newBadgeLabel = window.t ? window.t('profile.badges.newBadge') : 'NEW!';
 
-            <!-- 탭 메뉴 -->
-            <div class="badge-tabs">
-                <div class="badge-tab active" data-tab="earned">${earnedLabel} (${earnedCount})</div>
-                <div class="badge-tab" data-tab="not-earned">${notEarnedLabel} (${totalBadges - earnedCount})</div>
-            </div>
-
-            <!-- 획득한 배지 탭 -->
-            <div class="badge-tab-content active" id="earned-badges">
-        `;
-
-        if (earnedCount === 0) {
-            const noBadgesTitle = window.t ? window.t('profile.badges.noBadges.title') : '아직 획득한 배지가 없어요!';
-            const noBadgesSubtitle = window.t ? window.t('profile.badges.noBadges.subtitle') : '감정을 기록하면 첫 번째 배지를 받을 수 있어요.';
-            const noBadgesButton = window.t ? window.t('profile.badges.noBadges.button') : '감정 기록하기';
-            
-            html += `
-                <div class="empty-badges">
-                    <div class="empty-badges-icon">🏅</div>
-                    <p>${noBadgesTitle}</p>
-                    <p>${noBadgesSubtitle}</p>
-                    <button class="btn" onclick="openModule('emotion')">${noBadgesButton}</button>
-                </div>
-            `;
-        } else {
-            html += '<div class="badges-grid">';
-            userBadges.forEach(badge => {
+        const earnedBadges = userBadges
+            .map(badge => {
                 const badgeDetails = getBadgeInfo(badge.type);
-                if (badgeDetails) {
-                    const formattedDate = formatDateSimple(badge.earned);
+                if (!badgeDetails) return null;
 
-                    // 오늘 날짜 확인
-                    const today = new Date();
-                    today.setHours(0, 0, 0, 0);
-                    const badgeDate = new Date(badge.earned);
-                    badgeDate.setHours(0, 0, 0, 0);
-                    const isToday = today.getTime() === badgeDate.getTime();
+                const formattedDate = formatDateSimple(badge.earned);
 
-                    const todayText = window.t ? window.t('profile.badges.today') : '오늘';
-                    const earnedText = window.t ? window.t('profile.badges.earnedDate', { date: isToday ? todayText : formattedDate }) : `획득: ${isToday ? todayText : formattedDate}`;
-                    const newBadgeText = window.t ? window.t('profile.badges.newBadge') : 'NEW!';
+                // 오늘 날짜 확인
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const badgeDate = new Date(badge.earned);
+                badgeDate.setHours(0, 0, 0, 0);
+                const isToday = today.getTime() === badgeDate.getTime();
 
-                    // 배지 카드 (wrapper 없이 직접 그리드 아이템으로)
+                const todayText = window.t ? window.t('profile.badges.today') : '오늘';
+                const earnedText = window.t ? window.t('profile.badges.earnedDate', { date: isToday ? todayText : formattedDate }) : `획득: ${isToday ? todayText : formattedDate}`;
+
+                return {
+                    type: badge.type,
+                    icon: badgeDetails.icon,
+                    name: badgeDetails.name,
+                    description: badgeDetails.description,
+                    earnedText,
+                    isToday,
+                };
+            })
+            .filter(Boolean);
+
+        const notEarnedBadges = allBadgeTypes
+            .filter(type => !earnedBadgeTypes.has(type))
+            .map(type => {
+                const info = getBadgeInfo(type);
+                return { type, icon: info.icon, name: info.name, description: info.description, hint: info.hint };
+            });
+
+        if (typeof window.mountBadgesCollection === 'function') {
+            window.mountBadgesCollection(badgesList, {
+                loading: false,
+                badgeTitle,
+                progressText,
+                progressPercent,
+                earnedLabel,
+                notEarnedLabel,
+                earnedCount,
+                totalCount: totalBadges,
+                earnedBadges,
+                notEarnedBadges,
+                noBadgesTitle,
+                noBadgesSubtitle,
+                noBadgesButton,
+                newBadgeLabel,
+            });
+        } else {
+            // React 마운트 함수가 로드되지 않은 경우의 기존 문자열 렌더 폴백
+            let html = `
+                <div class="badge-progress">
+                    <h3>${badgeTitle}</h3>
+                    <div class="progress-text">${progressText}</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill static-progress" style="width: ${progressPercent}%"></div>
+                    </div>
+                </div>
+                <div class="badge-tabs">
+                    <div class="badge-tab active" data-tab="earned">${earnedLabel} (${earnedCount})</div>
+                    <div class="badge-tab" data-tab="not-earned">${notEarnedLabel} (${totalBadges - earnedCount})</div>
+                </div>
+                <div class="badge-tab-content active" id="earned-badges">
+            `;
+
+            if (earnedCount === 0) {
+                html += `
+                    <div class="empty-badges">
+                        <div class="empty-badges-icon">🏅</div>
+                        <p>${noBadgesTitle}</p>
+                        <p>${noBadgesSubtitle}</p>
+                        <button class="btn" onclick="openModule('emotion')">${noBadgesButton}</button>
+                    </div>
+                `;
+            } else {
+                html += '<div class="badges-grid">';
+                earnedBadges.forEach(badge => {
                     html += `
                         <div class="badge-card earned" style="position: relative;">
-                            <div class="badge-icon">${badgeDetails.icon}</div>
+                            <div class="badge-icon">${badge.icon}</div>
                             <div class="badge-info">
-                                <div class="badge-name">${badgeDetails.name}</div>
-                                <div class="badge-description">${badgeDetails.description}</div>
-                                <div class="badge-date">${earnedText}</div>
+                                <div class="badge-name">${badge.name}</div>
+                                <div class="badge-description">${badge.description}</div>
+                                <div class="badge-date">${badge.earnedText}</div>
                             </div>
-                            ${isToday ? `<div class="new-badge-floating">${newBadgeText}</div>` : ''}
+                            ${badge.isToday ? `<div class="new-badge-floating">${newBadgeLabel}</div>` : ''}
                         </div>
                     `;
-                }
-            });
-            html += '</div>';
-        }
+                });
+                html += '</div>';
+            }
 
-        html += `
-            </div>
-
-            <!-- 미획득 배지 탭 -->
-            <div class="badge-tab-content" id="not-earned-badges">
-                <div class="badges-grid">
-        `;
-
-        // 미획득 배지 모두 표시
-        allBadgeTypes.forEach(type => {
-            if (!earnedBadgeTypes.has(type)) {
-                const info = getBadgeInfo(type);
+            html += `
+                </div>
+                <div class="badge-tab-content" id="not-earned-badges">
+                    <div class="badges-grid">
+            `;
+            notEarnedBadges.forEach(info => {
                 html += `
                     <div class="badge-card not-earned">
                         <div class="badge-icon">${info.icon}</div>
@@ -2376,48 +2406,44 @@ async function loadBadgesCollection() {
                         </div>
                     </div>
                 `;
-            }
-        });
-
-        html += `
-                </div>
-            </div>
-        `;
-
-        badgesList.innerHTML = html;
-
-        // 탭 전환 이벤트 추가
-        const tabButtons = badgesList.querySelectorAll('.badge-tab');
-        const tabContents = badgesList.querySelectorAll('.badge-tab-content');
-
-        tabButtons.forEach(tab => {
-            tab.addEventListener('click', function() {
-                // 모든 탭 비활성화
-                tabButtons.forEach(t => t.classList.remove('active'));
-                tabContents.forEach(c => c.classList.remove('active'));
-
-                // 클릭한 탭 활성화
-                this.classList.add('active');
-                const targetTab = this.dataset.tab;
-                const targetContent = document.getElementById(targetTab + '-badges');
-                if (targetContent) {
-                    targetContent.classList.add('active');
-                }
             });
-        });
+            html += `
+                    </div>
+                </div>
+            `;
+
+            badgesList.innerHTML = html;
+
+            const tabButtons = badgesList.querySelectorAll('.badge-tab');
+            const tabContents = badgesList.querySelectorAll('.badge-tab-content');
+            tabButtons.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabButtons.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    const targetTab = this.dataset.tab;
+                    const targetContent = document.getElementById(targetTab + '-badges');
+                    if (targetContent) targetContent.classList.add('active');
+                });
+            });
+        }
 
     } catch (error) {
         console.error('배지 컬렉션 로드 오류:', error);
         const errorMessage = window.t ? window.t('profile.badges.loading') : '배지 정보를 불러오는 중 오류가 발생했습니다.';
         const retryButton = window.t ? window.t('profile.badges.retryButton') : '다시 시도';
-        
-        badgesList.innerHTML = `
-            <div class="error-message">
-                <div class="error-icon">❌</div>
-                <p>${errorMessage}</p>
-                <button class="btn btn-secondary" onclick="loadBadgesCollection()">${retryButton}</button>
-            </div>
-        `;
+
+        if (typeof window.mountBadgesCollection === 'function') {
+            window.mountBadgesCollection(badgesList, { error: true, errorMessage, retryButtonLabel: retryButton });
+        } else {
+            badgesList.innerHTML = `
+                <div class="error-message">
+                    <div class="error-icon">❌</div>
+                    <p>${errorMessage}</p>
+                    <button class="btn btn-secondary" onclick="loadBadgesCollection()">${retryButton}</button>
+                </div>
+            `;
+        }
     }
 }
 

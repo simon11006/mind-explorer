@@ -66,6 +66,7 @@ import {
 } from '../services/meal-service.js';
 import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import { mountStudentProfileShell } from '../ui/student-profile/mount.js';
+import { mountBadgesCollection } from '../ui/badges-collection/mount.js';
 import { mountPersonalityModuleShell } from '../ui/personality-module/mount.js';
 import { mountSctModuleShell } from '../ui/sct-module/mount.js';
 import { mountWorryModuleShell } from '../ui/worry-module/mount.js';
@@ -393,6 +394,7 @@ window.mountEmotionGrid = mountEmotionGrid;
 window.mountEmotionFlowShell = mountEmotionFlowShell;
 window.mountStudentDashboardShell = mountStudentDashboardShell;
 window.mountStudentProfileShell = mountStudentProfileShell;
+window.mountBadgesCollection = mountBadgesCollection;
 window.mountPersonalityModuleShell = mountPersonalityModuleShell;
 window.mountSctModuleShell = mountSctModuleShell;
 window.mountWorryModuleShell = mountWorryModuleShell;
