@@ -986,6 +986,28 @@ async function loadStudentRecordOverview() {
 }
 window.loadStudentRecordOverview = loadStudentRecordOverview;
 
+function renderEmotionHistoryScreen(container, opts) {
+    if (window.mountEmotionHistoryView) {
+        window.mountEmotionHistoryView(container, opts);
+        return;
+    }
+
+    if (opts.mode === 'loading') {
+        container.innerHTML = `<p class="loading-text"><i class="bx bx-loader bx-spin"></i> ${opts.loadingText || ''}</p>`;
+        return;
+    }
+
+    if (opts.mode === 'empty' || opts.mode === 'error') {
+        container.innerHTML = opts.html || '';
+    }
+}
+
+function unmountEmotionHistoryScreen(container) {
+    if (window.unmountEmotionHistoryView) {
+        window.unmountEmotionHistoryView(container);
+    }
+}
+
 async function loadEmotionHistory() {
     // 간단한 이중 로딩 방지
     if (window.isLoadingEmotionHistory) {
@@ -1033,7 +1055,10 @@ async function loadEmotionHistory() {
         
         // 항상 로딩 메시지로 시작 (이전 사용자 데이터 표시 방지)
         const emotionLoadingText = window.t ? window.t('profile.emotionHistory.loadingText') : '감정 기록을 불러오는 중...';
-        emotionHistoryTab.innerHTML = `<p class="loading-text"><i class="bx bx-loader bx-spin"></i> ${emotionLoadingText}</p>`;
+        renderEmotionHistoryScreen(emotionHistoryTab, {
+            mode: 'loading',
+            loadingText: emotionLoadingText
+        });
         console.log('감정 기록 탭 UI 완전 초기화 완료');
         
         // smoothEmotionLoad 플래그 리셋
@@ -1163,48 +1188,37 @@ async function loadEmotionHistory() {
             console.log('🔄 감정 기록 결과 렌더링 시작');
             
             // 항상 새로운 내용으로 완전 교체
+            unmountEmotionHistoryScreen(emotionHistoryTab);
             emotionHistoryTab.innerHTML = '';
             
             if (allEmotions.length === 0) {
                 console.log('📭 감정 기록 없음 - 빈 상태 UI 렌더링');
                 // 감정 기록이 하나도 없는 경우 - 예쁜 컨테이너로 디자인
-                emotionHistoryTab.innerHTML = `
+                const emptyEmotionHistoryHtml = `
                     <div class="empty-emotions-main-container">
                         <div class="empty-emotions-card">
-                            <div class="empty-emotions-icon">
-                                <div class="icon-circle">
-                                    <i class='bx bx-heart' style="font-size: 2rem; color: white;"></i>
-                                </div>
-                            </div>
+                            <div class="empty-emotions-icon"><div class="icon-circle"><i class='bx bx-heart' style="font-size: 2rem; color: white;"></i></div></div>
                             <div class="empty-emotions-content">
-                                <h3>${window.t ? window.t('profile.emotionHistory.noRecords.title') : '감정 기록이 비어있어요'}</h3>
-                                <p class="empty-emotions-subtitle">${window.t ? window.t('profile.emotionHistory.noRecords.subtitle') : '아직 기록된 감정이 없어요!'}</p>
+                                <h3>${window.t ? window.t('profile.emotionHistory.noRecords.title') : 'No emotion records yet'}</h3>
+                                <p class="empty-emotions-subtitle">${window.t ? window.t('profile.emotionHistory.noRecords.subtitle') : 'There are no saved emotion records yet.'}</p>
                                 <p class="empty-emotions-description">
-                                    ${window.t ? window.t('profile.emotionHistory.noRecords.todayQuestion') || '오늘의 기분은 어떤가요?' : '오늘의 기분은 어떤가요?'}<br>
-                                    ${window.t ? window.t('profile.emotionHistory.noRecords.recordAdvice') || '첫 번째 감정을 기록해보세요!' : '첫 번째 감정을 기록해보세요!'}
+                                    ${window.t ? window.t('profile.emotionHistory.noRecords.todayQuestion') || 'How are you feeling today?' : 'How are you feeling today?'}<br>
+                                    ${window.t ? window.t('profile.emotionHistory.noRecords.recordAdvice') || 'Record your first emotion.' : 'Record your first emotion.'}
                                 </p>
                                 <div class="empty-emotions-features">
-                                    <div class="feature-item">
-                                        <span class="feature-icon">📊</span>
-                                        <span>${window.t ? window.t('profile.emotionHistory.statsTitle') : '감정 통계'}</span>
-                                    </div>
-                                    <div class="feature-item">
-                                        <span class="feature-icon">📅</span>
-                                        <span>${window.t ? window.t('profile.emotionHistory.features.calendar') : '감정 달력'}</span>
-                                    </div>
-                                    <div class="feature-item">
-                                        <span class="feature-icon">🌟</span>
-                                        <span>${window.t ? window.t('profile.emotionHistory.features.aiAnalysis') : 'AI 분석'}</span>
-                                    </div>
+                                    <div class="feature-item"><span class="feature-icon">Stats</span><span>${window.t ? window.t('profile.emotionHistory.statsTitle') : 'Emotion stats'}</span></div>
+                                    <div class="feature-item"><span class="feature-icon">Cal</span><span>${window.t ? window.t('profile.emotionHistory.features.calendar') : 'Emotion calendar'}</span></div>
+                                    <div class="feature-item"><span class="feature-icon">AI</span><span>${window.t ? window.t('profile.emotionHistory.features.aiAnalysis') : 'AI analysis'}</span></div>
                                 </div>
-                                <button class="btn empty-emotions-btn" onclick="openModule('emotion')">
-                                    <i class='bx bx-plus'></i>
-                                    ${window.t ? window.t('profile.emotionHistory.noRecords.button') : '첫 감정 기록하기'}
-                                </button>
+                                <button class="btn empty-emotions-btn" onclick="openModule('emotion')"><i class='bx bx-plus'></i> ${window.t ? window.t('profile.emotionHistory.noRecords.button') : 'Record first emotion'}</button>
                             </div>
                         </div>
                     </div>
                 `;
+                renderEmotionHistoryScreen(emotionHistoryTab, {
+                    mode: 'empty',
+                    html: emptyEmotionHistoryHtml
+                });
                 return;
             }
 
@@ -1220,80 +1234,45 @@ async function loadEmotionHistory() {
             }
 
             // 1. 감정 차트 섹션
-            const chartSection = document.createElement('div');
-            chartSection.className = 'emotion-section-container chart-section';
-            const flowChartTitle = window.t ? window.t('profile.emotionHistory.flowChart.title') : '내 감정의 흐름';
-            chartSection.innerHTML = `<h4 class="emotion-section-title flow">${flowChartTitle}</h4>`;
+            const flowChartTitle = window.t ? window.t('profile.emotionHistory.flowChart.title') : 'Emotion flow';
+            const calendarTitle = window.t ? window.t('profile.emotionHistory.calendar.title') : 'Emotion calendar';
+            const summaryTitle = window.t ? window.t('profile.emotionHistory.summary.title') : 'Emotion summary';
+            const aiAnalysisTitle = window.t ? window.t('profile.emotionHistory.aiAnalysisTitle') : 'AI emotion analysis';
+            const aiLoadingText = window.t ? window.t('profile.emotionHistory.aiAnalysisLoading') : 'AI is analyzing emotions...';
+            const chartEmptyMessage = window.t ? window.t('profile.emotionHistory.flowChart.emptyMessage') : 'No emotion records in the last month.';
 
-            const chartWrapper = document.createElement('div');
-            chartWrapper.className = 'chart-inner-wrapper';
-            chartWrapper.style.height = '300px';
-            chartWrapper.style.marginBottom = '20px';
-            chartSection.appendChild(chartWrapper);
+            renderEmotionHistoryScreen(emotionHistoryTab, {
+                mode: 'ready',
+                chartHasData: recentMonthEmotions.length > 0,
+                labels: {
+                    flowChartTitle,
+                    calendarTitle,
+                    summaryTitle,
+                    aiAnalysisTitle,
+                    aiLoadingText,
+                    chartEmptyMessage
+                }
+            });
 
-            const chartCanvas = document.createElement('canvas');
-            chartCanvas.id = 'emotion-chart';
-            chartWrapper.appendChild(chartCanvas);
+            if (recentMonthEmotions.length > 0) {
+                renderEmotionChart(recentMonthEmotions);
+            }
 
-            emotionHistoryTab.appendChild(chartSection);
+            const calendarContent = emotionHistoryTab.querySelector('.calendar-content');
+            const statsContent = emotionHistoryTab.querySelector('.stats-content');
+            const aiAnalysisSection = emotionHistoryTab.querySelector('.ai-analysis-section');
+            const diaryHost = emotionHistoryTab.querySelector('.emotion-diary-host') || emotionHistoryTab;
 
-            // 차트 그리기
-            renderEmotionChart(recentMonthEmotions);
-
-            // 2. 감정 캘린더 섹션
-            const calendarSection = document.createElement('div');
-            calendarSection.className = 'emotion-section-container calendar-section';
-            const calendarTitle = window.t ? window.t('profile.emotionHistory.calendar.title') : '나의 감정 캘린더';
-            calendarSection.innerHTML = `<h4 class="emotion-section-title calendar">${calendarTitle}</h4>`;
-
-            const calendarContent = document.createElement('div');
-            calendarContent.className = 'calendar-content';
-            calendarContent.style.width = '100%';
-            calendarSection.appendChild(calendarContent);
-
-            emotionHistoryTab.appendChild(calendarSection);
-
-            // 캘린더 렌더링
             try {
                 renderEmotionCalendarWithStickers(allEmotions, calendarContent);
             } catch (error) {
-                console.error("캘린더 렌더링 오류:", error);
-                calendarContent.innerHTML = '<p class="error-message">캘린더를 불러올 수 없습니다.</p>';
+                console.error('Calendar render error:', error);
+                calendarContent.innerHTML = '<p class="error-message">Could not load the calendar.</p>';
             }
 
-            // 3. 감정 통계 섹션
-            const statsSection = document.createElement('div');
-            statsSection.className = 'emotion-section-container stats-section';
-            const summaryTitle = window.t ? window.t('profile.emotionHistory.summary.title') : '나의 감정 모아보기';
-            statsSection.innerHTML = `<h4 class="emotion-section-title summary">${summaryTitle}</h4>`;
-            const statsContent = document.createElement('div');
-            statsContent.className = 'stats-content';
-            statsSection.appendChild(statsContent);
-
-            emotionHistoryTab.appendChild(statsSection);
-
-            // 감정 통계 렌더링
             renderEmotionStats(currentMonthEmotions.length > 0 ? currentMonthEmotions : recentMonthEmotions, statsContent);
 
-            // 4. AI 감정 분석 섹션
-            const aiAnalysisSection = document.createElement('div');
-            aiAnalysisSection.className = 'emotion-section-container ai-analysis-section';
-            const aiAnalysisTitle = window.t ? window.t('profile.emotionHistory.aiAnalysisTitle') : 'AI 감정 분석';
-            aiAnalysisSection.innerHTML = `<h4 class="emotion-section-title ai-analysis">${aiAnalysisTitle}</h4>`;
-
-            const loadingDiv = document.createElement('div');
-            loadingDiv.className = 'loading-insights';
-            const aiLoadingText = window.t ? window.t('profile.emotionHistory.aiAnalysisLoading') : 'AI가 감정을 분석하고 있어요...';
-            loadingDiv.innerHTML = `<p><i class="bx bx-loader bx-spin"></i> ${aiLoadingText}</p>`;
-            aiAnalysisSection.appendChild(loadingDiv);
-
-            emotionHistoryTab.appendChild(aiAnalysisSection);
-
-            // API 키 로그 출력
-    
-
-            // 비동기 처리 - AI 분석과 감정 일기장을 한 번만 추가
-            generateEmotionInsights(recentMonthEmotions)
+                        generateEmotionInsights(recentMonthEmotions)
                 .then(insightsHtml => {
                     // AI 분석 섹션에 내용 추가
                     aiAnalysisSection.innerHTML = `
@@ -1315,7 +1294,7 @@ async function loadEmotionHistory() {
                 })
                 .finally(() => {
                     // AI 분석 성공/실패 관계없이 감정 일기장은 한 번만 추가
-                    addEmotionDiary(recentMonthEmotions, emotionHistoryTab);
+                    addEmotionDiary(recentMonthEmotions, diaryHost);
                     
                     // 모든 처리 완료 후 로딩 플래그 해제
                     window.isLoadingEmotionHistory = false;
@@ -1330,14 +1309,18 @@ async function loadEmotionHistory() {
         window.isLoadingEmotionHistory = false;
         
         if (emotionHistoryTab) {
-            emotionHistoryTab.innerHTML = `
+            const emotionHistoryErrorHtml = `
                 <div class="error-message">
-                    <div class="error-icon">❌</div>
-                    <p>${window.t ? window.t('profile.emotionHistory.loadingError') : '감정 기록을 불러오는 중 오류가 발생했습니다.'}</p>
-                    <p>${window.t ? window.t('common.retryMessage') || '다시 시도해주세요.' : '다시 시도해주세요.'}</p>
-                    <button class="btn btn-secondary" onclick="loadEmotionHistory()">${window.t ? window.t('common.retry') : '다시 시도하기'}</button>
+                    <div class="error-icon">!</div>
+                    <p>${window.t ? window.t('profile.emotionHistory.loadingError') : 'Could not load emotion records.'}</p>
+                    <p>${window.t ? window.t('common.retryMessage') || 'Please try again.' : 'Please try again.'}</p>
+                    <button class="btn btn-secondary" onclick="loadEmotionHistory()">${window.t ? window.t('common.retry') : 'Retry'}</button>
                 </div>
             `;
+            renderEmotionHistoryScreen(emotionHistoryTab, {
+                mode: 'error',
+                html: emotionHistoryErrorHtml
+            });
         }
     }
 }
@@ -5752,7 +5735,10 @@ function onEmotionRecorded() {
         // 먼저 로딩 표시
         const emotionHistoryTab = document.getElementById('emotion-history');
         if (emotionHistoryTab) {
-            emotionHistoryTab.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 새로운 감정 기록을 불러오는 중...</p>';
+            renderEmotionHistoryScreen(emotionHistoryTab, {
+                mode: 'loading',
+                loadingText: 'Loading the new emotion record...'
+            });
         }
 
         // 3초 대기 후 새로고침 (Firestore 동기화 충분히 대기)

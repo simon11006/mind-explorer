@@ -1129,6 +1129,11 @@
 - Final verification baseline: `node tools/check-syntax.mjs`, `node tools/check-react-migration.mjs`, `npx.cmd vitest run`, `npm.cmd run build`.
 # Latest Progress (2026-06-24)
 
+- **Phase 9: emotion-history shell React island conversion:** `EmotionHistoryView` now owns the top-level
+  loading, empty, error, and ready section shell for `#emotion-history`. Classic code still owns Firestore reads,
+  Chart.js drawing, calendar/stat rendering, AI analysis, and diary card rendering. The known risky chart-empty
+  path is avoided by rendering the empty chart placeholder in React and skipping `renderEmotionChart()` when the
+  recent-month chart dataset is empty.
 - **Phase 9: test-history generated card sections React island conversion:** `#sct-history`, `#htp-history`,
   `#personality-history`, and `#relationship-history` now render generated card/empty/error markup through
   `TestHistorySectionView`. `student-dashboard.js` still owns Firestore reads, date formatting, ownership checks,

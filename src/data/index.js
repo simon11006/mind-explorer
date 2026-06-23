@@ -66,6 +66,7 @@ import {
 } from '../services/meal-service.js';
 import { mountStudentDashboardShell } from '../ui/student-shell/mount.js';
 import { mountStudentProfileShell } from '../ui/student-profile/mount.js';
+import { mountEmotionHistoryView, unmountEmotionHistoryView } from '../ui/emotion-history/mount.js';
 import { mountBadgesCollection } from '../ui/badges-collection/mount.js';
 import { mountTestHistorySkeleton } from '../ui/test-history-skeleton/mount.js';
 import { mountTestHistorySectionView, unmountTestHistorySectionView } from '../ui/test-history-section/mount.js';
@@ -403,6 +404,8 @@ window.mountEmotionGrid = mountEmotionGrid;
 window.mountEmotionFlowShell = mountEmotionFlowShell;
 window.mountStudentDashboardShell = mountStudentDashboardShell;
 window.mountStudentProfileShell = mountStudentProfileShell;
+window.mountEmotionHistoryView = mountEmotionHistoryView;
+window.unmountEmotionHistoryView = unmountEmotionHistoryView;
 window.mountBadgesCollection = mountBadgesCollection;
 window.mountTestHistorySkeleton = mountTestHistorySkeleton;
 window.mountTestHistorySectionView = mountTestHistorySectionView;
