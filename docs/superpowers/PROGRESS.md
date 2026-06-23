@@ -1135,6 +1135,7 @@
   `DOMContentLoaded`에 popstate 핸들러 추가, `navigateToScreen()` 단순화.
   `src/data/index.js`에서 브릿지 import/호출 완전 제거. `window.MaumRouter` 더 이상 존재하지 않음.
   검증: check-syntax OK(128파일), vitest 394/394, 프리뷰에서 hash push 동작 확인. 커밋 `42e3b31`.
+  **이어서:** `src/app/router.js`와 `tests/data/router.test.js` 삭제(더 이상 import 없음). 커밋 `ce8ac44`.
   **다음 Phase 13:** `window.AppState` 브릿지 제거(200+ 참조, 큰 작업) — 별도 세션에서 진행.
 
 - **Phase 9: emotion-history shell React island conversion:** `EmotionHistoryView` now owns the top-level
