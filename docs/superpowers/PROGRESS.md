@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 11: 교우관계지도 결과 화면 React island 전환 (2026-06-24):**
+  `#relationship-result`의 최종 결과 렌더를 React 소유 island로 전환. `relationship-module.js`의 관계 분석,
+  저장, 재분석, 친구 추천, i18n 후처리, 버튼 콜백 로직은 그대로 유지하고, 기존 `generateResultHTML()`이 만든
+  완성 마크업을 `RelationshipResultView`가 렌더하도록 `mountRelationshipResultView`/`unmountRelationshipResultView`를
+  추가했다. 최초 결과 표시, 비활성화된 옛 재분석 블록, 실제 `reanalyzeRelationshipTest()` 갱신 경로 모두
+  React 마운트를 우선 사용. 검증: `node tools/check-syntax.mjs` OK(124파일), 관련 vitest 5/5,
+  전체 vitest 388/388, `npm.cmd run build` OK. 아직 커밋/푸시는 하지 않음(사용자 요청).
+
 - **Phase 11: HTP 결과 화면 React island 전환 (2026-06-24):**
   `#htp-result`의 학생 결과 화면 렌더를 React 소유 island로 전환. `htp-module.js`의 그림 데이터, AI 분석,
   저장, 재분석, 회고 자동 저장, 교사용 후처리 로직은 그대로 유지하고, `displayStudentResults()`가 만든 완성

@@ -1356,6 +1356,20 @@ function displayPagination(currentPageNum, totalPagesNum, paginationId = 'pagina
 }
 
 // 글쓰기 모달 창 열기
+function renderWorryGeneratedScreen(container, html) {
+    if (window.mountWorryGeneratedView) {
+        window.mountWorryGeneratedView(container, { html });
+        return;
+    }
+    container.innerHTML = html;
+}
+
+function unmountWorryGeneratedScreen(container) {
+    if (window.unmountWorryGeneratedView) {
+        window.unmountWorryGeneratedView(container);
+    }
+}
+
 function openWriteModal() {
     if (!ensureUserInfo()) {
         return;
@@ -1371,7 +1385,7 @@ function openWriteModal() {
     }
     
     const writeDiv = document.getElementById('worry-write');
-    writeDiv.innerHTML = `
+    const writeHtml = `
         <div class="write-post-container">
             <h2><i class='bx bx-pencil'></i> 고민 나누기</h2>
             <p class="write-description">마음이 무거운 고민을 친구들과 나누어보세요. 혼자 끙끙 앓지 말고 함께 해결해요!</p>
@@ -1413,6 +1427,7 @@ function openWriteModal() {
             </form>
         </div>
     `;
+    renderWorryGeneratedScreen(writeDiv, writeHtml);
 
     // 감정 태그 선택 이벤트
     document.querySelectorAll('.emotion-select-btn').forEach(btn => {
@@ -1624,7 +1639,7 @@ async function viewPost(postId) {
         });
 
         const viewDiv = document.getElementById('worry-view');
-        viewDiv.innerHTML = `
+        const viewHtml = `
             <div class="post-view-container">
                 <div class="post-info-container">
                     <div class="post-title-area">
@@ -1670,6 +1685,7 @@ async function viewPost(postId) {
                 </div>
             </div>
         `;
+        renderWorryGeneratedScreen(viewDiv, viewHtml);
 
         // 게시글 조회 화면 표시
         viewDiv.classList.remove('hidden');
@@ -2746,6 +2762,9 @@ function hideAllWorryScreens() {
     screens.forEach(screenId => {
         const element = document.getElementById(screenId);
         if (element) {
+            if (screenId === 'worry-write' || screenId === 'worry-view') {
+                unmountWorryGeneratedScreen(element);
+            }
             element.classList.add('hidden');
         }
     });

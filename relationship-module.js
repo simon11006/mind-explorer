@@ -3354,6 +3354,20 @@ async function showRelationshipComplete() {
 /**
  * ID로 교우관계지도 결과 표시 (대시보드에서 호출)
  */
+function renderRelationshipResultScreen(resultContainer, html) {
+    if (window.mountRelationshipResultView) {
+        window.mountRelationshipResultView(resultContainer, { html });
+    } else {
+        resultContainer.innerHTML = html;
+    }
+}
+
+function unmountRelationshipResultScreen(resultContainer) {
+    if (window.unmountRelationshipResultView) {
+        window.unmountRelationshipResultView(resultContainer);
+    }
+}
+
 async function showRelationshipResultById(resultId) {
     try {
         showLoadingSpinner('결과를 불러오는 중...');
@@ -3609,7 +3623,7 @@ async function showRelationshipResult() {
             
             const resultHTML = generateResultHTML();
             console.log('🔍 생성된 결과 HTML 길이:', resultHTML.length);
-            resultContainer.innerHTML = resultHTML;
+            renderRelationshipResultScreen(resultContainer, resultHTML);
             
             // 🌐 동적으로 생성된 HTML에 번역 적용
             if (window.I18n && window.I18n.translateElement) {
@@ -3974,7 +3988,7 @@ function generateResultHTML() {
                             const resultContainer = document.getElementById('relationship-result');
                             if (resultContainer) {
                                 const newResultHTML = generateResultHTML();
-                                resultContainer.innerHTML = newResultHTML;
+                                renderRelationshipResultScreen(resultContainer, newResultHTML);
                                 
                                 // 🌐 재생성된 HTML에 번역 적용
                                 if (window.I18n && window.I18n.translateElement) {
@@ -5590,7 +5604,7 @@ async function reanalyzeRelationshipTest() {
                 const resultContainer = document.getElementById('relationship-result');
                 if (resultContainer) {
                     const newResultHTML = generateResultHTML();
-                    resultContainer.innerHTML = newResultHTML;
+                    renderRelationshipResultScreen(resultContainer, newResultHTML);
                     
                     // 🌐 재생성된 HTML에 번역 적용
                     if (typeof window.I18n?.applyTranslations === 'function') {
