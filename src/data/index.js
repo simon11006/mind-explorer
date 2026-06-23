@@ -96,7 +96,6 @@ import { mountTeacherAnalysisView, unmountTeacherAnalysisView } from '../ui/teac
 import { mountTeacherSchoolMgmtView, unmountTeacherSchoolMgmtView } from '../ui/teacher-school-mgmt/mount.js';
 import { mountTeacherManagementView, unmountTeacherManagementView } from '../ui/teacher-management/mount.js';
 import { mountLegacyTestModuleShells } from '../ui/legacy-test-modules/mount.js';
-import { installAppRouterBridge } from '../app/router.js';
 import { mountShellIslands } from '../app/shell-islands.js';
 import {
   classSettingsDocId,
@@ -460,12 +459,7 @@ window.unmountTeacherSchoolMgmtView = unmountTeacherSchoolMgmtView;
 window.mountTeacherManagementView = mountTeacherManagementView;
 window.unmountTeacherManagementView = unmountTeacherManagementView;
 window.mountLegacyTestModuleShells = mountLegacyTestModuleShells;
-window.installAppRouterBridge = installAppRouterBridge;
-
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
-
-const appRouter = installAppRouterBridge();
-console.log('[MaumData] app router bridge', appRouter ? 'installed' : 'static (fallback)');
 
 mountShellIslands({
   mountLegacyTestModuleShells,

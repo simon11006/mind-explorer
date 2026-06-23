@@ -497,23 +497,24 @@ function setAppScreenState(screenId, options = {}) {
     return true;
 }
 
-function navigateToScreen(screenId, options = {}) {
-    const result = showScreen(screenId);
-    if (screenId && !options.skipHashPush && window.history && window.location) {
-        const hash = '#' + screenId;
-        if (window.location.hash !== hash) {
-            window.history.pushState(null, '', hash);
-        }
-    }
-    return result;
+function navigateToScreen(screenId) {
+    return showScreen(screenId);
 }
 
 // 앱 초기화 함수
 document.addEventListener('DOMContentLoaded', function() {
     initApp();
-    
+
     // 🆕 데스크톱에서 창 크기 변화 시 화면 유지 보장
     setupDesktopStabilityHandlers();
+
+    // URL hash ↔ screen sync: browser back/forward
+    window.addEventListener('popstate', function() {
+        const screenId = (window.location.hash || '').replace(/^#/, '') || 'login-screen';
+        if (screenId !== AppState.currentScreen) {
+            showScreen(screenId);
+        }
+    });
 });
 
 // 앱 초기화 함수
@@ -3203,6 +3204,15 @@ function showScreen(screenId) {
     }
 
     setAppScreenState(screenId);
+
+    // URL hash sync (previously handled by MaumRouter bridge)
+    if (window.history && window.location) {
+        const hash = '#' + screenId;
+        if (window.location.hash !== hash) {
+            window.history.pushState(null, '', hash);
+        }
+    }
+
     console.log("화면 전환 완료:", screenId);
 
     // 🆕 태블릿 대시보드 최적화 클래스 관리
