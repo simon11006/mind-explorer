@@ -1213,6 +1213,9 @@ function parseHTPAnalysis(analysisText, basicRisk) {
  */
 async function showHTPDetail(testId) {
     const contentArea = document.getElementById('tab-content');
+    // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 로딩/에러 화면을
+    // 그리므로 캐시된 루트를 무효화한다(5b10c05 참고).
+    window.invalidateSharedRoot?.(contentArea);
 
     // 페이지 맨 위로 스크롤
     if (typeof window.scrollTo === 'function') {
@@ -1478,6 +1481,10 @@ async function showHTPDetail(testId) {
  */
 function renderNewHTPDetailReport(test, aiResult) {
     const contentArea = document.getElementById('tab-content');
+    // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 전체화면 보고서를
+    // 그리므로, 캐시된 루트를 무효화해 다음 탭 복귀 시 mountTeacherXxxView()가 안전하게
+    // 새 루트로 다시 그리게 한다(분석 탭 멈춤 버그와 동일 원인 — 5b10c05 참고).
+    window.invalidateSharedRoot?.(contentArea);
     const student = test.studentInfo;
 
     // 공통 함수 사용

@@ -4919,6 +4919,11 @@ window.printRelationshipReport = printRelationshipReport;
 // 생성/불러오기 중 표시(전체화면)
 function renderRelationshipReportLoading() {
     const c = document.getElementById('tab-content') || document.querySelector('.main-content') || document.body;
+    // #tab-content는 React 공유 루트다. 직접 innerHTML로 덮어쓰기 전에 캐시된 루트를
+    // 먼저 무효화해야 한다(unmount가 실제 DOM과 React의 기억이 일치할 때 호출되도록) —
+    // 그래야 다음 탭 복귀 시 mountTeacherXxxView()가 경고 없이 새 루트로 다시 그린다
+    // (라이브 테스트로 발견한 "분석 탭이 로딩에 멈추는" 버그와 동일 원인 — 5b10c05 참고).
+    window.invalidateSharedRoot?.(c);
     c.innerHTML = `
         <div style="text-align:center; padding:64px 20px;">
             <div style="width:44px;height:44px;margin:0 auto 16px;border:4px solid #e3e8ef;border-top-color:#11998e;border-radius:50%;animation:rtr-spin .9s linear infinite;"></div>
@@ -4931,6 +4936,9 @@ function renderRelationshipReportLoading() {
 // args: { studentInfo, report, facts, generatedAt, testDate(이미 문자열), saveFailed }
 function renderRelationshipReportScreen(args) {
     const contentArea = document.getElementById('tab-content') || document.querySelector('.main-content') || document.body;
+    // #tab-content는 React 공유 루트다. 직접 innerHTML로 덮어쓰기 전에 캐시된 루트를
+    // 먼저 무효화한다(5b10c05 참고).
+    window.invalidateSharedRoot?.(contentArea);
     const si = args.studentInfo || {};
     const f = args.facts || {};
     const report = args.report || {};

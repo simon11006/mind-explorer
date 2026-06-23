@@ -93,6 +93,9 @@ async function showStudentDetailFull(student) {
     window.currentDetailStudent = student;
     
     const contentArea = document.getElementById('tab-content');
+    // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 학생 상세화면을
+    // 그리므로 캐시된 루트를 무효화한다(5b10c05 참고).
+    window.invalidateSharedRoot?.(contentArea);
     StudentManagement.selectedStudent = student;
 
     // 🔒 교사 권한 검증: 현재 교사가 해당 학생의 상세 정보를 볼 권한이 있는지 확인

@@ -69,6 +69,7 @@ import { mountStudentProfileShell } from '../ui/student-profile/mount.js';
 import { mountBadgesCollection } from '../ui/badges-collection/mount.js';
 import { mountTestHistorySkeleton } from '../ui/test-history-skeleton/mount.js';
 import { mountTeacherLoadingSpinner } from '../ui/shared/mount-loading.js';
+import { deleteSharedRoot } from '../ui/shared/dom-root-registry.js';
 import { mountPersonalityModuleShell } from '../ui/personality-module/mount.js';
 import { mountSctModuleShell } from '../ui/sct-module/mount.js';
 import { mountWorryModuleShell } from '../ui/worry-module/mount.js';
@@ -399,6 +400,13 @@ window.mountStudentProfileShell = mountStudentProfileShell;
 window.mountBadgesCollection = mountBadgesCollection;
 window.mountTestHistorySkeleton = mountTestHistorySkeleton;
 window.mountTeacherLoadingSpinner = mountTeacherLoadingSpinner;
+// classic 코드가 #tab-content(또는 다른 공유 React 루트 컨테이너)에 직접 innerHTML을 써서
+// 전체화면 보고서 등을 그릴 때, 그 다음 mountTeacherXxxView() 재호출이 안전하게 새 루트를
+// 만들도록 캐시된 공유 루트를 지운다. 직접 innerHTML을 쓴 직후 반드시 호출해야 한다.
+window.invalidateSharedRoot = function invalidateSharedRoot(container) {
+    const el = typeof container === 'string' ? document.getElementById(container) : container;
+    if (el) deleteSharedRoot(el);
+};
 window.mountPersonalityModuleShell = mountPersonalityModuleShell;
 window.mountSctModuleShell = mountSctModuleShell;
 window.mountWorryModuleShell = mountWorryModuleShell;

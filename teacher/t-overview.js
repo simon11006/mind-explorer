@@ -1812,6 +1812,9 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
     console.log(`종합 전문 보고서 표시 시작: 학생 번호 ${studentNumber}${forceRegenerate ? ' (강제 재생성)' : ''}`);
 
     const contentArea = document.getElementById('tab-content');
+    // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 보고서를 그리므로
+    // 캐시된 루트를 무효화한다(5b10c05 참고).
+    window.invalidateSharedRoot?.(contentArea);
     window.OverviewModule.state.viewMode = 'comprehensive-report';
 
     scrollToTop();

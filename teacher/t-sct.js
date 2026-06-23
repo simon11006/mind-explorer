@@ -1049,6 +1049,9 @@ ${student.name} 학생의 SCT 문장완성검사 응답을 종합적으로 분�
 window.SCTModule.ui = {
     showSCTDetail: async function(testId, forceReload = false) {
         const contentArea = document.getElementById('tab-content');
+        // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 보고서를 그리므로
+        // 캐시된 루트를 무효화한다(5b10c05 참고).
+        window.invalidateSharedRoot?.(contentArea);
 
         window.SCTModule.utils.scrollToTop();
 

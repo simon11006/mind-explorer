@@ -128,6 +128,9 @@ async function renderCounselingTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
+            // #tab-content는 React 공유 루트다. 직접 innerHTML을 쓰므로 캐시된 루트를
+            // 무효화한다(5b10c05 참고).
+            window.invalidateSharedRoot?.(contentArea);
             contentArea.innerHTML = `
                 <div class="counseling-container" style="min-height: calc(100vh - 250px);">
                     <div class="analysis-header">

@@ -22,5 +22,13 @@ export function getOrCreateSharedRoot(el) {
 }
 
 export function deleteSharedRoot(el) {
+  const root = sharedRoots.get(el);
+  if (root) {
+    // unmount() 없이 캐시만 지우면, React가 노드에 직접 남겨둔 내부 마커는 그대로라
+    // 다음 createRoot(el) 호출 시 "container that has already been passed to
+    // createRoot() before" 경고가 뜬다(동작은 되지만 노이즈). unmount()로 React의
+    // 내부 표시까지 정리해야 경고 없이 다음 createRoot가 깨끗하게 시작한다.
+    root.unmount();
+  }
   sharedRoots.delete(el);
 }

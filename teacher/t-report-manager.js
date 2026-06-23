@@ -585,6 +585,7 @@ async function regenerateSCTAnalysisNew(testId) {
         
         // 🎨 간단한 재분석 진행 화면 표시
         const contentArea = document.getElementById('tab-content');
+        window.invalidateSharedRoot?.(contentArea); // #tab-content React 공유 루트 무효화(5b10c05 참고)
         contentArea.innerHTML = `
             <div class="simple-loading-overlay">
                 <div class="simple-loading-container">
@@ -838,6 +839,7 @@ async function regenerateHTPAnalysisNew(testId) {
         
         // 🎨 간단한 재분석 진행 화면 표시
         const contentArea = document.getElementById('tab-content');
+        window.invalidateSharedRoot?.(contentArea); // #tab-content React 공유 루트 무효화(5b10c05 참고)
         contentArea.innerHTML = `
             <div class="simple-loading-overlay">
                 <div class="simple-loading-container">
