@@ -470,13 +470,7 @@ async function loadActivityStats() {
 
     try {
         // 감정 기록 수 가져오기
-        const loadCurrentStudentEmotionSnapshot = async () => recordsToSnapshotLike(await fetchCurrentStudentEmotionRecords(
-            AppState.currentUser.school,
-            AppState.currentUser.grade,
-            AppState.currentUser.class,
-            AppState.currentUser.number
-        ));
-        const emotionsSnapshot = await getDocs(emotionsQuery);
+        const emotionsSnapshot = await loadCurrentStudentEmotionSnapshot();
         const emotionCount = emotionsSnapshot.size;
 
         // SCT 검사 수
@@ -589,29 +583,29 @@ async function loadActivityStats() {
         if (window.db) {
             try {
                 console.log('성격돋보기 조회 조건:', {
-                    school: currentUser.school,
-                    grade: currentUser.grade,
-                    class: currentUser.class,
-                    studentNumber: currentUser.studentNumber || currentUser.number
+                    school: AppState.currentUser.school,
+                    grade: AppState.currentUser.grade,
+                    class: AppState.currentUser.class,
+                    studentNumber: AppState.currentUser.studentNumber || AppState.currentUser.number
                 });
-                
+
                 // 성격돋보기는 여러 방식으로 저장될 수 있으므로 다양한 조건으로 시도
-                const studentId = `${currentUser.school}_${currentUser.grade}_${currentUser.class}_${currentUser.studentNumber || currentUser.number}`;
-                
+                const studentId = `${AppState.currentUser.school}_${AppState.currentUser.grade}_${AppState.currentUser.class}_${AppState.currentUser.studentNumber || AppState.currentUser.number}`;
+
                 // 방법 1: studentId로 조회
                 const personalityQuery1 = window.query(
                     window.collection(window.db, 'personalityResults'),
                     window.where('studentId', '==', studentId)
                 );
                 const personalitySnapshot1 = await window.getDocs(personalityQuery1);
-                
+
                 // 방법 2: 개별 필드로 조회
                 const personalityQuery2 = window.query(
                     window.collection(window.db, 'personalityResults'),
-                    window.where('school', '==', currentUser.school),
-                    window.where('grade', '==', currentUser.grade),
-                    window.where('class', '==', currentUser.class),
-                    window.where('studentNumber', '==', currentUser.studentNumber || currentUser.number)
+                    window.where('school', '==', AppState.currentUser.school),
+                    window.where('grade', '==', AppState.currentUser.grade),
+                    window.where('class', '==', AppState.currentUser.class),
+                    window.where('studentNumber', '==', AppState.currentUser.studentNumber || AppState.currentUser.number)
                 );
                 const personalitySnapshot2 = await window.getDocs(personalityQuery2);
                 
@@ -635,29 +629,29 @@ async function loadActivityStats() {
         if (window.db) {
             try {
                 console.log('교우관계지도 조회 조건:', {
-                    school: currentUser.school,
-                    grade: currentUser.grade,
-                    class: currentUser.class,
-                    studentNumber: currentUser.studentNumber || currentUser.number
+                    school: AppState.currentUser.school,
+                    grade: AppState.currentUser.grade,
+                    class: AppState.currentUser.class,
+                    studentNumber: AppState.currentUser.studentNumber || AppState.currentUser.number
                 });
-                
+
                 // 교우관계지도는 studentId 필드를 사용
-                const studentId = `${currentUser.school}_${currentUser.grade}_${currentUser.class}_${currentUser.studentNumber || currentUser.number}`;
-                
+                const studentId = `${AppState.currentUser.school}_${AppState.currentUser.grade}_${AppState.currentUser.class}_${AppState.currentUser.studentNumber || AppState.currentUser.number}`;
+
                 // 방법 1: studentId로 조회
                 const friendshipQuery1 = window.query(
                     window.collection(window.db, 'relationshipResults'),
                     window.where('studentId', '==', studentId)
                 );
                 const friendshipSnapshot1 = await window.getDocs(friendshipQuery1);
-                
+
                 // 방법 2: 개별 필드로 조회 (혹시 다른 방식으로 저장된 경우)
                 const friendshipQuery2 = window.query(
                     window.collection(window.db, 'relationshipResults'),
-                    window.where('school', '==', currentUser.school),
-                    window.where('grade', '==', currentUser.grade),
-                    window.where('class', '==', currentUser.class),
-                    window.where('studentNumber', '==', currentUser.studentNumber || currentUser.number)
+                    window.where('school', '==', AppState.currentUser.school),
+                    window.where('grade', '==', AppState.currentUser.grade),
+                    window.where('class', '==', AppState.currentUser.class),
+                    window.where('studentNumber', '==', AppState.currentUser.studentNumber || AppState.currentUser.number)
                 );
                 const friendshipSnapshot2 = await window.getDocs(friendshipQuery2);
                 
@@ -947,6 +941,15 @@ function recordsToSnapshotLike(records) {
             this.docs.forEach(callback);
         }
     };
+}
+
+async function loadCurrentStudentEmotionSnapshot() {
+    return recordsToSnapshotLike(await fetchCurrentStudentEmotionRecords(
+        AppState.currentUser.school,
+        AppState.currentUser.grade,
+        AppState.currentUser.class,
+        AppState.currentUser.number
+    ));
 }
 
 async function loadStudentRecordOverview() {
