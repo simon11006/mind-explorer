@@ -1285,18 +1285,26 @@ async function createEmotionButtons() {
         console.log("🔧 감정 버튼 생성 시작");
 
         // 기존 내용 완전히 초기화하고 로딩 상태 표시
-        emotionButtonsContainer.innerHTML = `
-            <div style="
-                grid-column: 1 / -1;
-                text-align: center;
-                padding: 20px;
-                color: #666;
-                font-size: 1rem;
-            ">
-                <div style="font-size: 1.5rem; margin-bottom: 10px;">🧭</div>
-                <div>${t ? t('emotion.ui.loading') : '감정 목록을 불러오는 중...'}</div>
-            </div>
-        `;
+        // ⚠️ React(mountEmotionGrid)가 이미 이 컨테이너를 소유 중이면 innerHTML을 직접 비우지 않는다 —
+        // createEmotionButtons()가 페이지 로드 시(initEmotionModule)와 모듈 열 때(initEmotionView)
+        // 두 번 호출되는데, 두 번째 호출에서 직접 innerHTML을 지우면 React가 모르는 사이 DOM이
+        // 사라져 그 다음 mountEmotionGrid()의 재조정이 반영되지 않고 로딩 placeholder에 멈추는
+        // 버그가 있었음(라이브 테스트로 발견). React가 있으면 비우지 않고 아래 mountEmotionGrid
+        // 재호출의 재조정에 맡긴다.
+        if (typeof window.mountEmotionGrid !== 'function') {
+            emotionButtonsContainer.innerHTML = `
+                <div style="
+                    grid-column: 1 / -1;
+                    text-align: center;
+                    padding: 20px;
+                    color: #666;
+                    font-size: 1rem;
+                ">
+                    <div style="font-size: 1.5rem; margin-bottom: 10px;">🧭</div>
+                    <div>${t ? t('emotion.ui.loading') : '감정 목록을 불러오는 중...'}</div>
+                </div>
+            `;
+        }
         emotionButtonsContainer.className = 'emotion-grid'; // 기본 클래스만 유지
 
         // 현재 학생의 학년 정보 가져오기 (즉시 사용 가능한 정보 우선 사용)
