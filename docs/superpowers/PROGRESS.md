@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 11: HTP 결과 화면 React island 전환 (2026-06-24):**
+  `#htp-result`의 학생 결과 화면 렌더를 React 소유 island로 전환. `htp-module.js`의 그림 데이터, AI 분석,
+  저장, 재분석, 회고 자동 저장, 교사용 후처리 로직은 그대로 유지하고, `displayStudentResults()`가 만든 완성
+  마크업을 `HtpResultView`가 렌더하도록 `mountHtpResultView`/`unmountHtpResultView`를 추가했다. 무효 검사
+  안내 화면은 classic 직접 렌더로 유지하되, 같은 컨테이너에 직접 `innerHTML`을 쓰기 전에는 HTP React 루트를
+  unmount해 React DOM 기억이 어긋나지 않도록 했다. 검증: `node tools/check-syntax.mjs` OK(123파일),
+  관련 vitest 6/6, 전체 vitest 387/387, `npm.cmd run build` OK.
+
 - **Phase 11: 성격돋보기 결과 화면 React island 전환 (2026-06-23):**
   SCT 결과 화면 다음 단계로 `#personality-result`의 최종 결과 렌더를 React 소유 island로 전환.
   `personality-module.js`의 Big Five 점수 계산, AI 분석, 저장, 회고 자동 저장 로직은 그대로 유지하고,

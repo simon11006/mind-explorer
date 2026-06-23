@@ -171,7 +171,9 @@
   - [x] **성격돋보기 결과화면 1차 완료(2026-06-23)** — `PersonalityResultView.jsx`. Big Five 계산/AI/저장/회고 자동저장은
     classic 유지, `#personality-result` 최종 결과 렌더만 React island로 전환. 완료 직후/저장 결과 보기/재분석 갱신
     경로 모두 마운트 우선, 로딩·에러 직접 렌더 전 unmount 가드 추가.
-  - [ ] HTP/교우/고민 — 아직. SCT와 동일 패턴(계산은 classic, 렌더만 React) 적용 가능한지
+  - [x] **HTP 결과화면 1차 완료(2026-06-24)** — `HtpResultView.jsx`. 그림 데이터/AI/저장/재분석/회고 자동저장은
+    classic 유지, `#htp-result` 최종 결과 렌더만 React island로 전환. 무효 검사 직접 렌더 전 unmount 가드 추가.
+  - [ ] 교우/고민 — 아직. SCT와 동일 패턴(계산은 classic, 렌더만 React) 적용 가능한지
     모듈별로 먼저 확인 필요(HTP는 그림 데이터가 섞여 있어 다를 수 있음).
 - [~] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
   - [x] badges(배지) 탭 — `BadgesCollection.jsx`. 커밋 `fe4ca0e`.

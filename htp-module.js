@@ -3380,6 +3380,20 @@ function displayAnswerValidationMessage(validationResult, type) {
  * 유효하지 않은 검사 데이터에 대한 메시지를 표시합니다
  * @param {Object} validationResult - 유효성 검증 결과
  */
+function renderHtpResultScreen(resultContainer, html) {
+    if (window.mountHtpResultView) {
+        window.mountHtpResultView(resultContainer, { html });
+    } else {
+        resultContainer.innerHTML = html;
+    }
+}
+
+function unmountHtpResultScreen(resultContainer) {
+    if (window.unmountHtpResultView) {
+        window.unmountHtpResultView(resultContainer);
+    }
+}
+
 function displayInvalidTestMessage(validationResult) {
     const resultContainer = document.getElementById('htp-result');
     if (!resultContainer) return;
@@ -3482,6 +3496,7 @@ function displayInvalidTestMessage(validationResult) {
         </div>
     `;
     
+    unmountHtpResultScreen(resultContainer);
     resultContainer.innerHTML = invalidTestHTML;
     
     // 분석 에러 화면에 번역 적용
@@ -4592,7 +4607,7 @@ async function displayStudentResults(analysisResult, studentName, studentInfo, t
         </div>
     `;
 
-    resultContent.innerHTML = html;
+    renderHtpResultScreen(resultContent, html);
     
     window.scrollTo({ top: 0, behavior: 'auto' });
     if (resultContent) {
