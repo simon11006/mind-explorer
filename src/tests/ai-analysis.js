@@ -71,7 +71,7 @@ export async function generateAnalysis(drawingDataUrl, responses, opts = {}) {
 
     let apiKey = '';
     try { apiKey = (window.getActiveApiKey && (await window.getActiveApiKey())) || ''; } catch { apiKey = ''; }
-    if (!apiKey || !apiKey.trim()) apiKey = (window.AppState && window.AppState.apiKey) || FALLBACK_KEY;
+    if (!apiKey || !apiKey.trim()) apiKey = FALLBACK_KEY;
     if (!apiKey) return null;
 
     const body = {

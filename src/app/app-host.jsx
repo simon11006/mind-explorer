@@ -5,17 +5,15 @@ const roots = new WeakMap();
 
 export function createAppHostSnapshot({
   appState = typeof window !== 'undefined' ? window.AppState : null,
-  router = typeof window !== 'undefined' ? window.MaumRouter : null,
 } = {}) {
-  const routeState = typeof router?.getState === 'function' ? router.getState() : {};
   const currentUser = appState?.currentUser || null;
   const userType =
     appState?.userType ||
     (appState?.isAdmin ? 'admin' : appState?.isTeacher ? 'teacher' : currentUser ? 'student' : null);
 
   return {
-    currentScreen: routeState.currentScreen || appState?.currentScreen || 'login-screen',
-    previousScreen: routeState.previousScreen || appState?.previousScreen || null,
+    currentScreen: appState?.currentScreen || 'login-screen',
+    previousScreen: appState?.previousScreen || null,
     currentModule: appState?.currentModule || null,
     userType,
     isAuthenticated: Boolean(currentUser),
@@ -31,17 +29,13 @@ export function installAppHostStateBridge({
   }
 
   const sync = () => {
-    const snapshot = createAppHostSnapshot({
-      appState: windowRef.AppState,
-      router: windowRef.MaumRouter,
-    });
+    const snapshot = createAppHostSnapshot({ appState: windowRef.AppState });
     if (typeof onChange === 'function') {
       onChange(snapshot);
     }
     return snapshot;
   };
 
-  windowRef.addEventListener('maum:route-after-change', sync);
   windowRef.addEventListener('maum:app-state-change', sync);
   windowRef.MaumReactAppHost = {
     getSnapshot: sync,
@@ -50,7 +44,6 @@ export function installAppHostStateBridge({
 
   return () => {
     if (typeof windowRef.removeEventListener === 'function') {
-      windowRef.removeEventListener('maum:route-after-change', sync);
       windowRef.removeEventListener('maum:app-state-change', sync);
     }
   };
@@ -59,9 +52,8 @@ export function installAppHostStateBridge({
 export function AppHost({
   windowRef = typeof window !== 'undefined' ? window : null,
   appState = windowRef?.AppState,
-  router = windowRef?.MaumRouter,
 } = {}) {
-  const [snapshot, setSnapshot] = useState(() => createAppHostSnapshot({ appState, router }));
+  const [snapshot, setSnapshot] = useState(() => createAppHostSnapshot({ appState }));
 
   useEffect(() => {
     if (!windowRef || typeof windowRef.addEventListener !== 'function') {
