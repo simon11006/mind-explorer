@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9: 검사기록(test-history) 탭 정적 골격 React 전환 (2026-06-23):**
+  배지 탭 다음 권장 순서. `loadTestHistory()`가 `#test-history`에 매번 새로 만들던 "두 컬럼 +
+  성격돋보기" 정적 골격(헤더/4종 요약카운트/4개 컬럼 placeholder)을 `TestHistorySkeleton.jsx`로 전환.
+  **SCT/HTP/성격/교우관계 각각의 실제 검사기록 카드 목록(Firestore 조회+렌더, ~700줄)은 손대지 않고
+  classic JS가 그대로 #sct-history 등 React가 그린 자식 컨테이너를 채움** — 전체 함수를 한 번에 React화하기엔
+  너무 크고 위험해서, badges 탭과 마찬가지로 "정적 골격만 React, 동적 내용은 classic" 경계로 안전하게 나눔.
+  전환 중 **실제 위험 포인트 발견·수정**: 강제 새로고침 경로 2곳(`refreshTestHistory()`,
+  `loadTestHistory()`의 `forceReloadTestHistory` 처리)이 React가 마운트한 컨테이너에 직접
+  `innerHTML=''`을 실행하고 있어서, 그 다음 React 재마운트 시 NotFoundError가 날 수 있는 구조였음 —
+  React 마운트 함수가 있을 때는 직접 비우지 않고 재마운트의 reconciliation에 맡기도록 수정(로그아웃
+  경로의 innerHTML=''는 즉시 location.reload()가 따라와서 위험 없음, 그대로 둠).
+  DOM 계약 테스트 3개 추가. 검증: check-syntax OK(119파일), vitest 380/380, build OK, 프리뷰 로그인
+  화면 콘솔 에러 0. 커밋 `3f322b2`.
+  **남은 Phase 9:** emotion-history(감정기록, 차트+달력+통계, 가장 복잡) — 마지막 항목.
+
 - **Phase 9: 학생 프로필 배지 컬렉션 탭 React 전환 (2026-06-23):**
   ROADMAP §5-9 첫 항목. `student-dashboard.js`의 `loadBadgesCollection()`이 `#badges-list`에 만들던
   innerHTML(진행도 바/탭/배지카드 그리드/빈 상태/에러)를 새 `src/ui/badges-collection/BadgesCollection.jsx`로

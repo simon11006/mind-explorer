@@ -167,7 +167,7 @@
 - [ ] **5-8. Phase 11: 검사 모듈 React 전환** — SCT→HTP→성격→교우→고민 순. 각각 독립 작업. 모듈 내 useState+useEffect로 데이터 로딩 이전.
 - [~] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
   - [x] badges(배지) 탭 — `BadgesCollection.jsx`. 커밋 `fe4ca0e`.
-  - [ ] test-history(검사기록) 탭 — 다음 권장 순서.
+  - [x] test-history(검사기록) 탭 — 정적 골격(`TestHistorySkeleton.jsx`)만 전환, 4개 검사 카드 목록은 classic 유지. 커밋 `3f322b2`.
   - [ ] emotion-history(감정기록) 탭 — 차트+달력+통계 포함, 가장 복잡. 마지막에.
 - [ ] **5-10. Phase 13 브릿지 제거** — `window.MaumData`/`AppState`/`MaumRouter` 제거. 단일 ESM 진입점.
 
