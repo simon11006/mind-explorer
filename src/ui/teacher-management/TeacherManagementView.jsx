@@ -27,7 +27,7 @@ export function TeacherManagementView({
   onCloseEditModal = () => window.closeEditTeacherModal?.(),
   onDeleteCurrentTeacher = () => window.deleteCurrentTeacher?.(),
   onChangePassword = () => window.changeTeacherPassword?.(),
-  onResetPassword = () => window.resetTeacherPassword?.(),
+  onResetPassword = () => window.resetSelectedTeacherPassword?.(),
   onCloseDeleteModal = () => window.closeDeleteModal?.(),
   onConfirmDeleteTeacher = () => window.confirmDeleteTeacher?.(),
 }) {
