@@ -1129,6 +1129,14 @@
 - Final verification baseline: `node tools/check-syntax.mjs`, `node tools/check-react-migration.mjs`, `npx.cmd vitest run`, `npm.cmd run build`.
 # Latest Progress (2026-06-24)
 
+- **Phase 13: MaumRouter 브릿지 완전 제거 (2026-06-24):**
+  `installAppRouterBridge`가 하던 역할(`window.showScreen` 래핑, hash push, popstate 처리)을
+  `app.js`가 직접 수행하도록 전환. `showScreen()`에 `history.pushState` 직접 추가,
+  `DOMContentLoaded`에 popstate 핸들러 추가, `navigateToScreen()` 단순화.
+  `src/data/index.js`에서 브릿지 import/호출 완전 제거. `window.MaumRouter` 더 이상 존재하지 않음.
+  검증: check-syntax OK(128파일), vitest 394/394, 프리뷰에서 hash push 동작 확인. 커밋 `42e3b31`.
+  **다음 Phase 13:** `window.AppState` 브릿지 제거(200+ 참조, 큰 작업) — 별도 세션에서 진행.
+
 - **Phase 9: emotion-history shell React island conversion:** `EmotionHistoryView` now owns the top-level
   loading, empty, error, and ready section shell for `#emotion-history`. Classic code still owns Firestore reads,
   Chart.js drawing, calendar/stat rendering, AI analysis, and diary card rendering. The known risky chart-empty
