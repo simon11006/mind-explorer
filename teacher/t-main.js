@@ -1133,20 +1133,28 @@ async function loadTab(tabName) {
     contentArea.style.minHeight = 'calc(100vh - 200px)';
     
     // 동적 로딩 UI 표시
-    contentArea.innerHTML = `
-        <div class="teacher-loading">
-            <div class="teacher-loading-spinner"></div>
-            <div class="teacher-loading-text">
-                ${loadingText}
-                <div class="teacher-loading-dots">
-                    <div class="dot"></div>
-                    <div class="dot"></div>
-                    <div class="dot"></div>
+    // ⚠️ #tab-content는 여러 교사 탭이 공유하는 React 루트(getOrCreateSharedRoot)다.
+    // 여기에 직접 innerHTML을 쓰면 React가 모르는 사이 DOM이 사라져 다음 탭의
+    // mountTeacherXxxView() 재조정이 반영되지 않고 이 스피너에 멈추는 버그가 있었다
+    // (라이브 테스트로 발견). React 마운트 함수가 있으면 같은 공유 루트로 그린다.
+    if (typeof window.mountTeacherLoadingSpinner === 'function') {
+        window.mountTeacherLoadingSpinner(contentArea, { text: loadingText, subtext: randomSubText });
+    } else {
+        contentArea.innerHTML = `
+            <div class="teacher-loading">
+                <div class="teacher-loading-spinner"></div>
+                <div class="teacher-loading-text">
+                    ${loadingText}
+                    <div class="teacher-loading-dots">
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                        <div class="dot"></div>
+                    </div>
                 </div>
+                <div class="teacher-loading-subtext">${randomSubText}</div>
             </div>
-            <div class="teacher-loading-subtext">${randomSubText}</div>
-        </div>
-    `;
+        `;
+    }
 
     // 탭 전환 효과 추가 (opacity 변경 대신 다른 방법 사용)
     contentArea.classList.add('loading');

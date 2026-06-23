@@ -1,20 +1,20 @@
 import React from 'react';
-import { createRoot } from 'react-dom/client';
+import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
 import { GrowthTrend } from './GrowthTrend.jsx';
 
-const roots = new WeakMap();
-
+// #tab-content는 today/students/tests/analysis 등 여러 교사 탭이 공유하는 노드라
+// createRoot를 노드당 한 번만 호출하는 공유 레지스트리를 써야 한다(dom-root-registry.js
+// 주석 참고). 이 모듈만 별도 WeakMap을 쓰면 같은 노드에 createRoot가 두 번 호출되어
+// "You are calling ReactDOMClient.createRoot() on a container that has already been
+// passed to createRoot() before" 경고와 함께 두 루트가 같은 DOM을 두고 충돌한다
+// (라이브 테스트로 발견).
 export function mountGrowthTrend(container, opts = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) {
     console.warn('mountGrowthTrend: container not found:', container);
     return null;
   }
-  let root = roots.get(el);
-  if (!root) {
-    root = createRoot(el);
-    roots.set(el, root);
-  }
+  const root = getOrCreateSharedRoot(el);
   root.render(React.createElement(GrowthTrend, opts));
   return root;
 }
