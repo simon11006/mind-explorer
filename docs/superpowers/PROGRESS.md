@@ -1,5 +1,37 @@
 # 진행 로그 (PROGRESS)
 
+- **라이브 클릭 점검으로 운영 버그 4건 추가 발견·수정 (2026-06-23, 같은 세션 계속):**
+  Phase 11(검사 모듈 React 전환)처럼 위험한 작업에 들어가기 전에, 실 계정으로 학생/교사 화면을
+  체계적으로 클릭하며 숨은 버그를 찾는 쪽을 먼저 선택. vitest/build로는 못 잡고 클릭 한 번이면
+  바로 드러나는 버그들이 실제로 더 있었음:
+  - **감정 나침반 그리드가 "불러오는 중"에 영원히 멈추던 버그(커밋 `4eddbb6`)** — 학생의 핵심
+    일상 기능. `createEmotionButtons()`가 페이지 로드 시와 모듈 열 때 두 번 호출되는데, 두 번째
+    호출이 React 소유 `#emotion-buttons`에 직접 innerHTML을 써서 React 재조정이 깨졌음.
+    React 마운트 함수가 있으면 직접 비우지 않도록 수정. 실 학생 계정으로 감정 선택→강도→이유
+    작성→저장→AI 메시지까지 전체 플로우 끝까지 라이브 검증.
+  - **고민망원경 + 수업아이디어 공유터 목록이 모바일에서 라벨 없이 표시되던 버그(커밋 `b1863ca`,
+    `45fd47e`)** — `.board-table` 반응형 카드뷰 CSS가 `data-label` 속성으로 라벨을 그리는데
+    동적 생성 `<td>`들에 그 속성이 없었음. 고민망원경은 classic 렌더(`worry-module.js`), 수업
+    아이디어는 실제로는 이미 React로 전환된 `ResourcePostListView.jsx`가 렌더 중이었음(처음에
+    classic 폴백 코드를 고쳤다가 라이브에 반영이 안 돼서 실제 렌더 경로를 다시 추적해 찾음) —
+    양쪽 모두 수정.
+  - **#tab-content 공유 React 루트 손상으로 교사 탭들이 로딩에서 멈추거나 콘솔에 createRoot
+    경고가 나던 버그(커밋 `5b10c05`)** — 가장 광범위한 발견. `teacher/t-main.js`의 `loadTab()`이
+    탭 전환마다 `#tab-content`(today/students/tests/counseling/resource-share/analysis/
+    management/relationships/school-mgmt/settings/worry-board가 전부 공유하는 React 루트)에
+    직접 innerHTML로 로딩 스피너를 그려서 React 모르게 DOM이 사라지는 문제(감정분석 탭에서 재현,
+    "처리하는 중"에 영원히 멈춤) — 같은 공유 루트로 그리는 `TeacherLoadingSpinner` 컴포넌트로
+    교체. 별도로 `growth-trend/mount.js`만 공유 레지스트리 대신 자기만의 WeakMap을 써서
+    "createRoot() on a container that has already been passed to createRoot()" 콘솔 에러가
+    났음(라이브로 발견) — 다른 모든 교사 탭과 동일하게 공유 레지스트리 사용하도록 수정.
+    실 교사 계정으로 오늘/학생관리/감정분석/검사결과/교우관계/고민망원경/상담관리/수업아이디어/
+    성장추이/설정/학생상세 전부 순서대로 전환해 콘솔 에러 0, 멈춤 없음 확인.
+  검증(전체): check-syntax OK(122파일), vitest 380/380, build OK.
+  **교훈:** `#tab-content`/`#emotion-buttons`처럼 여러 화면이 공유하는 React 루트에 classic
+  코드가 `innerHTML`을 직접 쓰는 패턴이 이 코드베이스에 반복적으로 나타난다 — 앞으로 새 탭/모듈을
+  추가하거나 React로 전환할 때, 공유 컨테이너에는 절대 직접 innerHTML을 쓰지 말고
+  `getOrCreateSharedRoot`를 통해서만 그려야 한다(`src/ui/shared/dom-root-registry.js` 주석 참고).
+
 - **실 로그인 라이브 검증 + 운영 버그 2건 추가 발견·수정 (2026-06-23):**
   사용자가 테스트 계정(교사 `teacher`/`1006`, 학생 한국초 4-1-1/`1234`)을 제공해 처음으로
   **실제 로그인 후 라이브 검증**을 진행. 교사 로그인(오늘탭 정상), 학생 로그인 모두 정상 동작 확인.
