@@ -1,5 +1,28 @@
 # 진행 로그 (PROGRESS)
 
+- **#tab-content 공유 루트 손상 패턴 — 전체 코드베이스 스캔 및 수정 (2026-06-23, 같은 세션 계속):**
+  바로 앞 항목(5b10c05)에서 발견한 "React 공유 루트에 직접 innerHTML 쓰기" 버그가 탭 전환 스피너
+  외에 더 있는지 `grep`으로 `#tab-content`를 직접 만지는 모든 함수를 전체 스캔. 이미 만들어져 있었지만
+  **한 번도 쓰이지 않던** `dom-root-registry.js`의 `deleteSharedRoot()`를 `window.invalidateSharedRoot`로
+  노출하고, 다음 "전체화면 보고서/상세" 뷰들이 직접 innerHTML을 쓰기 *직전*에 호출하도록 추가:
+  교우관계 보고서(`t-relationship.js`), HTP/SCT 결과 상세(`t-htp.js`/`t-sct.js`), 종합 보고서
+  (`t-overview.js`의 `showProfessionalReport`), 학생 상세정보(`t-students-detail.js`의
+  `showStudentDetailFull` — 라이브로 "1번 권율 학생" 화면 검증했던 그 화면), 재분석 진행 화면
+  (`t-report-manager.js` 2곳), 상담관리 관리자 필터 안내(`t-counseling.js`).
+  **추가로 발견:** `invalidateSharedRoot`가 캐시만 지우고 `root.unmount()`를 안 부르면, React 내부에
+  남은 마커 때문에 다음 `createRoot()` 호출 시 콘솔에 "container that has already been passed to
+  createRoot() before" 경고가 남는 것을 라이브로 확인 — `deleteSharedRoot()` 자체에 `root.unmount()`
+  선행 호출을 추가해 경고까지 완전히 제거(unmount는 항상 innerHTML 쓰기 *전*에 호출해야 안전 — 실제
+  DOM과 React의 기억이 아직 일치하는 시점이라야 함; 순서를 반대로 했다가 같은 라이브 테스트로 어긋남을
+  확인하고 고침).
+  실 교사 계정으로 "학생 상세보기→목록으로", "교우관계 보고서→탭 복귀" 라운드트립을 검증해 콘솔
+  에러/경고 0 확인. 검증: check-syntax OK(121파일), vitest 380/380, build OK. 커밋 `1a3d25a`.
+  **남은 후보(검토했으나 안전 확인됨, 손대지 않음):** `t-students-main.js`/`t-today.js`/
+  `t-counseling.js`(요청함/일정/기록)/`t-resource-share.js`의 나머지 `contentArea.innerHTML` 쓰기는
+  모두 이미 `mountTeacherXxxViewIfAvailable(...) → else` 가드 안의 폴백이거나, `#tab-content`가 아닌
+  자기 전용 하위 컨테이너(`#resource-content`/`#counseling-content`)에 별도 unmount 규율로 쓰고
+  있어 안전함.
+
 - **라이브 클릭 점검으로 운영 버그 4건 추가 발견·수정 (2026-06-23, 같은 세션 계속):**
   Phase 11(검사 모듈 React 전환)처럼 위험한 작업에 들어가기 전에, 실 계정으로 학생/교사 화면을
   체계적으로 클릭하며 숨은 버그를 찾는 쪽을 먼저 선택. vitest/build로는 못 잡고 클릭 한 번이면
