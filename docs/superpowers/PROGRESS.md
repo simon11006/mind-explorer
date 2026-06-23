@@ -1,5 +1,23 @@
 # 진행 로그 (PROGRESS)
 
+- **실 로그인 라이브 검증 + 운영 버그 2건 추가 발견·수정 (2026-06-23):**
+  사용자가 테스트 계정(교사 `teacher`/`1006`, 학생 한국초 4-1-1/`1234`)을 제공해 처음으로
+  **실제 로그인 후 라이브 검증**을 진행. 교사 로그인(오늘탭 정상), 학생 로그인 모두 정상 동작 확인.
+  - **버그 발견·수정 1 (커밋 `c84249d`):** "비밀번호 초기화" 버튼이 존재하지 않는 함수를 호출하던
+    버그(Phase 5-7에서 보존만 해두고 별도 백그라운드 작업으로 분리했던 것, `task_0de6c77f`가
+    실행되어 수정됨) — `resetTeacherPassword` → `resetSelectedTeacherPassword`로 수정.
+  - **버그 발견·수정 2 (커밋 `c885165`, 라이브 테스트로 발견):** 학생 "감정 기록" 탭을 열 때마다
+    `loadEmotionHistory()`가 호출하는 `loadCurrentStudentEmotionSnapshot()`이 전역에 없고
+    `loadActivityStats()` 내부 지역 const로만(그것도 잘못) 정의돼 있어 매번 `ReferenceError` →
+    실제로 라이브 콘솔에서 확인됨. 헬퍼를 모듈 최상위로 옮겨 양쪽이 공유하도록 수정. 같은 함수
+    안에서 `AppState.currentUser`가 아닌 정의되지 않은 bare `currentUser`를 참조하던 성격돋보기/
+    교우관계지도 카운트 블록도 함께 수정 — 이전엔 학생 설정 탭의 모든 기록 수가 항상 0으로
+    고정 표시되던 상태였음(라이브로 emotion-count가 115로 정확히 뜨는 것까지 확인).
+  - 감정기록 탭 전체(차트/달력/통계/AI분석/일기장), 검사기록 탭(Phase 9 TestHistorySkeleton),
+    배지 탭(Phase 9 BadgesCollection, 탭 전환 인터랙션 포함) 전부 실 데이터로 콘솔 에러 0 확인.
+  **교훈:** 라이브 로그인 없이는 발견할 수 없는 버그가 실제로 있었다(둘 다 vitest/build/check-syntax
+  로는 안 잡힘) — 가능할 때마다 실 계정으로 검증하는 것이 중요.
+
 - **Phase 9: 검사기록(test-history) 탭 정적 골격 React 전환 (2026-06-23):**
   배지 탭 다음 권장 순서. `loadTestHistory()`가 `#test-history`에 매번 새로 만들던 "두 컬럼 +
   성격돋보기" 정적 골격(헤더/4종 요약카운트/4개 컬럼 placeholder)을 `TestHistorySkeleton.jsx`로 전환.
