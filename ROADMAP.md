@@ -164,7 +164,12 @@
 - [x] **5-5. 학생 셸들** — LoginScreen, StudentDashboardShell, StudentProfileShell, EmotionFlowShell, 검사 모듈 셸 6종.
 - [x] **5-6. URL hash sync(Phase 13a-v1)** — `src/app/router.js`. 커밋 `e8e2e74`.
 - [x] **5-7. 교사 관리 탭 내부 React 전환** — `TeacherManagementView`에 헤더/통계/표/모달 3개 JSX 추가. `t-teacher-management.js`의 `createTeacherManagementHTML()` 제거. 커밋 `95d7f8d`.
-- [ ] **5-8. Phase 11: 검사 모듈 React 전환** — SCT→HTP→성격→교우→고민 순. 각각 독립 작업. 모듈 내 useState+useEffect로 데이터 로딩 이전.
+- [~] **5-8. Phase 11: 검사 모듈 React 전환** — SCT→HTP→성격→교우→고민 순. 각각 독립 작업.
+  - [x] **SCT 결과화면 완료(2026-06-23)** — `SctResultView.jsx`. 점수/상태 계산은 classic 유지,
+    렌더만 React. 실 학생 계정으로 검사 2회 완주 + 라이브 검증. 전환 중 실제 운영 버그 2건
+    발견·수정(#sct-result React 루트를 직접 innerHTML로 비우던 곳 2곳). 커밋 `652031b`.
+  - [ ] HTP/성격/교우/고민 — 아직. SCT와 동일 패턴(계산은 classic, 렌더만 React) 적용 가능한지
+    모듈별로 먼저 확인 필요(HTP는 그림 데이터가 섞여 있어 다를 수 있음).
 - [~] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
   - [x] badges(배지) 탭 — `BadgesCollection.jsx`. 커밋 `fe4ca0e`.
   - [x] test-history(검사기록) 탭 — 정적 골격(`TestHistorySkeleton.jsx`)만 전환, 4개 검사 카드 목록은 classic 유지. 커밋 `3f322b2`.
