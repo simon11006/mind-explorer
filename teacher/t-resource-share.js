@@ -532,33 +532,33 @@ function renderResourcePostList(posts) {
         
         listHTML += `
             <tr class="board-row" onclick="viewResourcePost('${post.id}')">
-                <td class="post-number">${postNumber}</td>
-                <td class="post-grade">
+                <td class="post-number" data-label="번호">${postNumber}</td>
+                <td class="post-grade" data-label="학년">
                     ${gradeDisplay}
                 </td>
-                <td class="post-category">
+                <td class="post-category" data-label="교과">
                     ${subjectDisplay}
                 </td>
-                <td class="post-module">
+                <td class="post-module" data-label="모듈">
                     ${createModuleTag(post.module)}
                 </td>
-                <td class="post-title">
+                <td class="post-title" data-label="제목">
                     <div class="title-content">
                         <span class="title-text">
                             ${post.title}${hasFiles ? ' <i class="bx bx-paperclip file-icon" title="첨부파일"></i>' : ''}
                         </span>
                     </div>
                 </td>
-                <td class="post-author">
+                <td class="post-author" data-label="작성자">
                     <div class="author-compact">
                         <div class="author-name">${post.authorName}</div>
                         <div class="author-school">${post.authorSchool}</div>
                     </div>
                 </td>
-                <td class="post-date">${formatDate(post.createdAt)}</td>
-                <td class="post-views">${post.views || 0}</td>
-                <td class="post-likes">${likeCount}</td>
-                <td class="post-comments">${commentCount}</td>
+                <td class="post-date" data-label="작성일">${formatDate(post.createdAt)}</td>
+                <td class="post-views" data-label="조회">${post.views || 0}</td>
+                <td class="post-likes" data-label="좋아요">${likeCount}</td>
+                <td class="post-comments" data-label="댓글">${commentCount}</td>
             </tr>
         `;
     });

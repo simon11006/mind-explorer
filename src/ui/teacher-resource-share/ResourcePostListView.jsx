@@ -8,31 +8,31 @@ function Tag({ tag }) {
 function PostRow({ post }) {
   return (
     <tr className="board-row" onClick={() => window.viewResourcePost?.(post.id)}>
-      <td className="post-number">{post.postNumber}</td>
-      <td className="post-grade">
+      <td className="post-number" data-label="번호">{post.postNumber}</td>
+      <td className="post-grade" data-label="학년">
         {post.grades.length ? post.grades.map((g, i) => <Tag key={i} tag={g} />) : <Tag tag={null} />}
       </td>
-      <td className="post-category">
+      <td className="post-category" data-label="교과">
         {post.subjects.length ? post.subjects.map((s, i) => <Tag key={i} tag={s} />) : <Tag tag={null} />}
       </td>
-      <td className="post-module"><Tag tag={post.moduleTag} /></td>
-      <td className="post-title">
+      <td className="post-module" data-label="모듈"><Tag tag={post.moduleTag} /></td>
+      <td className="post-title" data-label="제목">
         <div className="title-content">
           <span className="title-text">
             {post.title}{post.hasFiles ? <i className="bx bx-paperclip file-icon" title="첨부파일" /> : null}
           </span>
         </div>
       </td>
-      <td className="post-author">
+      <td className="post-author" data-label="작성자">
         <div className="author-compact">
           <div className="author-name">{post.authorName}</div>
           <div className="author-school">{post.authorSchool}</div>
         </div>
       </td>
-      <td className="post-date">{post.dateLabel}</td>
-      <td className="post-views">{post.views || 0}</td>
-      <td className="post-likes">{post.likeCount}</td>
-      <td className="post-comments">{post.commentCount}</td>
+      <td className="post-date" data-label="작성일">{post.dateLabel}</td>
+      <td className="post-views" data-label="조회">{post.views || 0}</td>
+      <td className="post-likes" data-label="좋아요">{post.likeCount}</td>
+      <td className="post-comments" data-label="댓글">{post.commentCount}</td>
     </tr>
   );
 }
