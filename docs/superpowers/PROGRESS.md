@@ -1,5 +1,25 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 5-7: 교사 관리 탭 내부 React 전환 + 운영 빌드 깨짐 버그 수정 (2026-06-23):**
+  새 세션 시작 시 베이스라인 점검(`npm run build`)에서 **운영 빌드가 깨져 있는 심각한 버그**를 발견:
+  Phase 10에서 만들어진 교사 탭 6개(`teacher-analysis`/`teacher-management`/`teacher-relationships`/
+  `teacher-school-mgmt`/`teacher-settings`/`teacher-worry-board`)의 `mount.js`가 모두 존재하지 않는
+  `getOrCreateRoot`를 import하고 있었음(`dom-root-registry.js`가 실제로 export하는 이름은
+  `getOrCreateSharedRoot`) — `npx vitest run`은 통과하지만(번들링 안 함) `npm run build`(rolldown)는
+  `MISSING_EXPORT`로 실패. **즉시 6개 파일 모두 import 이름 수정**하여 최우선 수정(커밋 `74a09d9`).
+  `docs/superpowers/HANDOFF.md`의 "새 탭 셸 만들기" 예시 코드도 같은 오타가 있어 향후 복붙 재발 방지로
+  같이 수정.
+  이후 ROADMAP §5-7 진행: `t-teacher-management.js`의 `createTeacherManagementHTML()`(템플릿 리터럴
+  ~320줄, 헤더/통계카드/교사표/모달3개)을 `TeacherManagementView.jsx`로 전환. 모든 DOM ID 보존.
+  정렬 컬럼 클릭이 `th.getAttribute('onclick')` 파싱에 의존하던 것을 `data-sort-key` 속성 읽기로
+  변경(결과 동일, 내부 구현만 교체). 전환 중 **기존 운영 버그 발견**: "비밀번호 초기화" 버튼이
+  존재하지 않는 함수(`resetTeacherPassword`, 실제는 `resetSelectedTeacherPassword`)를 호출 중이었음
+  — 동작 불변 규칙에 따라 리팩터 커밋에는 그대로 보존하고 별도 백그라운드 작업으로 분리(`task_0de6c77f`).
+  검증: check-syntax OK(118파일), vitest 372/372, build OK, 프리뷰 로그인 화면(학생/교사 탭) 콘솔 에러 0.
+  커밋: `95d7f8d`.
+  **다음:** ROADMAP §5-8(Phase 11: 검사 모듈 6종 React 전환, SCT부터) 또는 §5-9(Phase 9: 학생 프로필 탭
+  콘텐츠) 계속.
+
 - **Phase 10: 교사 관리 탭 React 셸 + 학교 카드 React 전환 (2026-06-21):**
   `TeacherManagementView.jsx` 신규 생성 — 마지막으로 React 셸이 없던 교사 관리 탭에 적용.
   `accessDenied` prop으로 비관리자 접근 제한 화면 처리. `#t-management` DOM ID 보존.

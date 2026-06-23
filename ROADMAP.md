@@ -150,6 +150,26 @@
     교사 학생상세 결과뷰(그림·문답·해석). 공용 팩토리(`drawing-test.js`)+AI모듈(`ai-questions.js`/`ai-analysis.js`).
     100테스트, 가짜 Gemini로 end-to-end 검증. **남음: 비교화면 후속 + 실 로그인 라이브 검증 + 임상 프롬프트 검토.**
 
+### 페이즈 5~7 — React SPA 마이그레이션 (2026-06-21 현재 상태)
+
+> 상세 진행 로그: `PROGRESS.md` / 핸드오프 가이드: `docs/superpowers/HANDOFF.md`
+
+- [x] **5-1. React 컴포넌트 저장소 계층(Phase 3 burndown)** — 전체 완료. `src/data/*-repository.js` 11개. 모든 Firestore READ가 prefer-repo 패턴. 커밋 `d1709db`~`ff0e6ec` 등.
+- [x] **5-2. 교사 탭 React 셸 12개** — 전체 완료(2026-06-21).
+  - TeacherTodayView, TeacherStudentsView, TeacherTestsView, TeacherCounselingView
+  - TeacherResourceShareView, GrowthTrend, TeacherSettingsView, TeacherAnalysisView
+  - TeacherRelationshipsView, TeacherSchoolMgmtView, TeacherWorryBoardView, TeacherManagementView
+- [x] **5-3. 콜백 prop 패턴(Phase 10)** — 전체 완료. 모든 교사 컴포넌트의 인라인 `window.*` 호출 → named prop. 실제 로컬 함수 참조 전달. 커밋 `6fe6ba6` 등.
+- [x] **5-4. 학교 카드 React 전환** — `TeacherSchoolMgmtView`의 `#schools-grid` innerHTML → `SchoolCard` 컴포넌트. 데이터 props 전달. 커밋 `fea00f8`.
+- [x] **5-5. 학생 셸들** — LoginScreen, StudentDashboardShell, StudentProfileShell, EmotionFlowShell, 검사 모듈 셸 6종.
+- [x] **5-6. URL hash sync(Phase 13a-v1)** — `src/app/router.js`. 커밋 `e8e2e74`.
+- [x] **5-7. 교사 관리 탭 내부 React 전환** — `TeacherManagementView`에 헤더/통계/표/모달 3개 JSX 추가. `t-teacher-management.js`의 `createTeacherManagementHTML()` 제거. 커밋 `95d7f8d`.
+- [ ] **5-8. Phase 11: 검사 모듈 React 전환** — SCT→HTP→성격→교우→고민 순. 각각 독립 작업. 모듈 내 useState+useEffect로 데이터 로딩 이전.
+- [ ] **5-9. Phase 9: 학생 프로필 탭 콘텐츠** — `student-dashboard.js`의 emotion-history/test-history/badges 탭 React 전환.
+- [ ] **5-10. Phase 13 브릿지 제거** — `window.MaumData`/`AppState`/`MaumRouter` 제거. 단일 ESM 진입점.
+
+**⚠️ 지금 기능 추가/디자인 수정도 언제든지 가능. 위 마이그레이션과 병행 진행 OK.**
+
 ## 6. 자주 쓰는 명령
 
 ```bash
