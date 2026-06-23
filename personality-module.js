@@ -486,6 +486,20 @@ function completePersonalityTest() {
     document.getElementById('personality-complete').classList.remove('hidden');
 }
 
+function renderPersonalityResultScreen(resultScreen, html) {
+    if (window.mountPersonalityResultView) {
+        window.mountPersonalityResultView(resultScreen, { html });
+    } else {
+        resultScreen.innerHTML = html;
+    }
+}
+
+function unmountPersonalityResultScreen(resultScreen) {
+    if (window.unmountPersonalityResultView) {
+        window.unmountPersonalityResultView(resultScreen);
+    }
+}
+
 /**
  * 결과 표시 - 모든 분석을 완료한 후 결과 화면 표시
  */
@@ -495,6 +509,7 @@ async function showPersonalityResult() {
     hideAllPersonalityScreens();
     const resultScreen = document.getElementById('personality-result');
     resultScreen.classList.remove('hidden');
+    unmountPersonalityResultScreen(resultScreen);
     
     // 먼저 로딩 화면 표시
     resultScreen.innerHTML = `
@@ -586,7 +601,7 @@ async function showPersonalityResult() {
             aiResults: aiResults 
         });
         
-        resultScreen.innerHTML = finalHtml;
+        renderPersonalityResultScreen(resultScreen, finalHtml);
         
         // 성찰일기 상호작용 설정
         setTimeout(() => {
@@ -603,6 +618,7 @@ async function showPersonalityResult() {
         
     } catch (error) {
         console.error('결과 분석 오류:', error);
+        unmountPersonalityResultScreen(resultScreen);
         resultScreen.innerHTML = `
             <div style="text-align: center; padding: 60px 20px;">
                 <div style="font-size: 2rem; margin-bottom: 20px;">😅</div>
@@ -985,7 +1001,7 @@ async function viewPersonalityResult(testId) {
                 }
             );
             
-            resultScreen.innerHTML = resultHTML;
+            renderPersonalityResultScreen(resultScreen, resultHTML);
             
             // HTP와 동일하게 성찰일기 자동 로드
             setTimeout(() => {
@@ -3442,7 +3458,7 @@ async function retakePersonalityTest() {
             
             const resultScreen = document.getElementById('personality-result');
             if (resultScreen) {
-                resultScreen.innerHTML = finalHtml;
+                renderPersonalityResultScreen(resultScreen, finalHtml);
             }
             
             // 성찰일기 상호작용 설정

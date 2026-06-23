@@ -1,5 +1,15 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 11: 성격돋보기 결과 화면 React island 전환 (2026-06-23):**
+  SCT 결과 화면 다음 단계로 `#personality-result`의 최종 결과 렌더를 React 소유 island로 전환.
+  `personality-module.js`의 Big Five 점수 계산, AI 분석, 저장, 회고 자동 저장 로직은 그대로 유지하고,
+  기존 `buildStudentBigFiveReportHTML()`이 만든 완성 마크업을 `PersonalityResultView`가 렌더하도록
+  `mountPersonalityResultView`/`unmountPersonalityResultView`를 추가했다. 로딩/에러 화면은 기존 진행률 DOM
+  업데이트와 직접 연결되어 있어 classic 렌더로 보존하되, React 루트가 이미 잡힌 뒤 직접 `innerHTML`을 쓰기 전에는
+  unmount를 선행해 공유 루트 손상을 막았다. 완료 직후 결과, 저장된 결과 보기, 재분석 결과 갱신 경로 모두 React
+  마운트를 우선 사용하고 폴백은 유지. 검증: `node tools/check-syntax.mjs` OK(122파일), 관련 vitest 5/5,
+  전체 vitest 386/386, `npm.cmd run build` OK.
+
 - **#tab-content 공유 루트 손상 패턴 — 전체 코드베이스 스캔 및 수정 (2026-06-23, 같은 세션 계속):**
   바로 앞 항목(5b10c05)에서 발견한 "React 공유 루트에 직접 innerHTML 쓰기" 버그가 탭 전환 스피너
   외에 더 있는지 `grep`으로 `#tab-content`를 직접 만지는 모든 함수를 전체 스캔. 이미 만들어져 있었지만
