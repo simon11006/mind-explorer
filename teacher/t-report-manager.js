@@ -9,34 +9,15 @@
 // 4. 명확한 생성/삭제/조회 API
 // =================================================================
 
+import { db, doc, setDoc, deleteDoc, getDoc } from '../src/app/firebase.js';
+import { saveReportCacheDoc, deleteReportCacheDoc } from '../src/data/report-cache-repository.js';
+
 /**
  * 🏗️ 교사용 결과보고서 관리자 클래스
  */
 class TeacherReportManager {
     constructor() {
-        this.firebaseDB = window.db;
         // 📋 교사용 결과보고서 관리자 초기화 완료
-    }
-
-    // report-cache-repository.js 경계 헬퍼 (window.MaumData 우선, 직접 호출 폴백)
-    _reportCacheDeps() {
-        return { db: window.db, doc, setDoc, deleteDoc };
-    }
-
-    async _saveReportCachePreferRepo(collection, docId, data) {
-        if (window.MaumData?.saveReportCacheDoc) {
-            return window.MaumData.saveReportCacheDoc(collection, docId, data, this._reportCacheDeps());
-        }
-        const docRef = doc(this.firebaseDB, collection, docId);
-        await setDoc(docRef, data);
-    }
-
-    async _deleteReportCachePreferRepo(collection, docId) {
-        if (window.MaumData?.deleteReportCacheDoc) {
-            return window.MaumData.deleteReportCacheDoc(collection, docId, this._reportCacheDeps());
-        }
-        const docRef = doc(this.firebaseDB, collection, docId);
-        await deleteDoc(docRef);
     }
 
     /**
@@ -68,7 +49,7 @@ class TeacherReportManager {
                 lastUpdated: new Date().toISOString()
             };
 
-            await this._saveReportCachePreferRepo('ai_analysis_results', docId, reportData);
+            await saveReportCacheDoc('ai_analysis_results', docId, reportData, { db, doc, setDoc });
 
             // ✅ 분석 보고서 저장 완료 (로그 제거)
             return true;
@@ -90,7 +71,7 @@ class TeacherReportManager {
                 console.log(`🔄 ${reportType.toUpperCase()} 분석 보고서 강제 리로드: ${docId}`);
             }
             
-            const docRef = doc(this.firebaseDB, "ai_analysis_results", docId);
+            const docRef = doc(db, "ai_analysis_results", docId);
             const docSnap = await getDoc(docRef);
             
             if (docSnap.exists()) {
@@ -123,7 +104,7 @@ class TeacherReportManager {
     async deleteAnalysisReport(testId, reportType, studentInfo) {
         try {
             const docId = this.generateUniqueDocId(studentInfo, testId, reportType);
-            await this._deleteReportCachePreferRepo('ai_analysis_results', docId);
+            await deleteReportCacheDoc('ai_analysis_results', docId, { db, doc, deleteDoc });
 
             // ✅ 분석 보고서 삭제 완료 (로그 제거)
             return true;
@@ -152,7 +133,7 @@ class TeacherReportManager {
                 lastUpdated: new Date().toISOString()
             };
 
-            await this._saveReportCachePreferRepo('comprehensive_reports', docId, reportData);
+            await saveReportCacheDoc('comprehensive_reports', docId, reportData, { db, doc, setDoc });
 
             console.log(`✅ 종합분석 보고서 저장 완료: ${studentInfo.name} (${docId})`);
             return true;
@@ -169,7 +150,7 @@ class TeacherReportManager {
     async loadComprehensiveReport(studentInfo) {
         try {
             const docId = this.generateUniqueDocId(studentInfo, null, 'comprehensive');
-            const docRef = doc(this.firebaseDB, "comprehensive_reports", docId);
+            const docRef = doc(db, "comprehensive_reports", docId);
             const docSnap = await getDoc(docRef);
             
             if (docSnap.exists()) {
@@ -193,7 +174,7 @@ class TeacherReportManager {
     async deleteComprehensiveReport(studentInfo) {
         try {
             const docId = this.generateUniqueDocId(studentInfo, null, 'comprehensive');
-            await this._deleteReportCachePreferRepo('comprehensive_reports', docId);
+            await deleteReportCacheDoc('comprehensive_reports', docId, { db, doc, deleteDoc });
 
             // ✅ 종합분석 보고서 삭제 완료 (로그 제거)
             return true;
