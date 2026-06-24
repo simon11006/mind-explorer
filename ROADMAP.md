@@ -153,6 +153,19 @@
 ### 페이즈 5~7 — React SPA 마이그레이션 (2026-06-21 현재 상태)
 
 > 상세 진행 로그: `PROGRESS.md` / 핸드오프 가이드: `docs/superpowers/HANDOFF.md`
+> **진짜 기준 문서(Phase 1~13 정의)**: `docs/superpowers/plans/2026-06-19-react-spa-completion-plan.md`.
+> 아래 5-1~5-10 체크리스트는 그 계획서의 Phase 번호와 다른 자체 번호라 혼동하기 쉽다.
+
+> ⚠️ **2026-06-24 정정**: 아래 [x] 항목들은 모두 사실이지만 "Phase 1~3·6·7·13d(부트스트랩/리포지토리/스크립트
+> 통합) + 화면 일부의 결과-표시 React island + 브리지 제거"만 가리킨다. **완료 계획서가 정의하는
+> "완전한 React 앱"의 핵심인 Phase 9(학생 화면 실제 로직)·10(교사 화면 실제 로직)·11(검사 모듈 본체)·
+> 12(레거시 파일 제거)·13a(진짜 라우터)·13c(진짜 상태 스토어)·13e(컴포넌트 테스트)는 거의 전부 미착수다.**
+> 실측(2026-06-24): vanilla `*.js` 총 112,417줄 vs `*.jsx` 7,178줄(전체의 약 6%). `sct-module.js`(3,862줄)·
+> `htp-module.js`(7,991줄)·`emotion-module.js`(5,046줄) 등은 여전히 `innerHTML`/`getElementById`/
+> `addEventListener`로 DOM을 직접 다루는 classic 코드다. **"리액트 앱으로 완전히 전환됐다"고 보면 안 된다.**
+> 다음 세션은 위 완료 계획서의 "Phase 9 → 10 → 11 → 12 → 13" 순서를 그대로 따른다(이미 그렇게 짜여 있음).
+> 운영 중인 학교 앱이라 계획서 자체가 "각 Phase는 교사 로그인 + 학생 플로우 라이브 스모크 없이는 완료
+> 처리하지 말 것"을 강제 게이트로 두고 있다 — 이 규칙을 건너뛰지 않는다.
 
 - [x] **5-1. React 컴포넌트 저장소 계층(Phase 3 burndown)** — 전체 완료. `src/data/*-repository.js` 11개. 모든 Firestore READ가 prefer-repo 패턴. 커밋 `d1709db`~`ff0e6ec` 등.
 - [x] **5-2. 교사 탭 React 셸 12개** — 전체 완료(2026-06-21).
@@ -198,6 +211,12 @@ git log --oneline -15  # 최근 커밋
 ## 7. 참고 문서 지도
 
 - `docs/superpowers/PROGRESS.md` — **세션 간 진행 로그(매번 갱신).**
+- `docs/superpowers/plans/2026-06-19-react-spa-completion-plan.md` — **React SPA "완전 전환"의 진짜 기준
+  문서.** Phase 1~13 정의, 각 Phase의 실제 완료 조건(라이브 스모크 게이트 포함), 2026-06-20 자체 정정
+  ("체크박스를 낙관적으로 읽지 말 것") 포함. §5 체크리스트보다 이 문서의 Phase 번호를 신뢰할 것.
+- `docs/superpowers/plans/2026-06-18-react-migration-plan.md` — 화면별 전환 추천 순서(10단계, 위 계획서보다 이전 버전).
+- `docs/superpowers/plans/2026-06-19-react-migration-finalization.md` — 감정나침반 셸 작업 노트, 위 완료
+  계획서를 "forward plan"으로 지정.
 - `docs/superpowers/SMOKE-CHECKLIST.md` — 기능 보존 수동 검증 목록.
 - `docs/superpowers/specs/2026-06-11-test-extensibility-and-cleanup-design.md` — 정리+확장 설계(통계 비교 요구 포함).
 - `docs/superpowers/plans/2026-06-11-test-data-access-foundation.md` — 데이터 계층 계획(⏸️ 연기).
