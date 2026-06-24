@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { testCollections } from '../../data/collections.js';
-import { useWindowAppState } from '../../app/AppStateContext.jsx';
+import { useAppState } from '../../app/AppStateContext.jsx';
 
 function ModuleCard({ collection }) {
   const { icon, i18nKey, title, description, screenId } = collection.ui;
@@ -50,8 +50,8 @@ function useKoreanDate() {
   return dateStr;
 }
 
-export function StudentDashboardShell({ windowRef = typeof window !== 'undefined' ? window : null }) {
-  const { currentUser } = useWindowAppState(windowRef);
+export function StudentDashboardShell() {
+  const { currentUser } = useAppState();
   const dateStr = useKoreanDate();
 
   const name = currentUser?.name || '학생';

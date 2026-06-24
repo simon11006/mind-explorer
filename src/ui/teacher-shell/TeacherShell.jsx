@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useWindowAppState } from '../../app/AppStateContext.jsx';
+import { useAppState } from '../../app/AppStateContext.jsx';
 
 function AdminControlPanel() {
   return (
@@ -58,10 +58,9 @@ export function TeacherShell({
   onHome,
   onTabClick,
   onLogout,
-  windowRef = typeof window !== 'undefined' ? window : null,
 }) {
   const [activeTab, setActiveTab] = useState(currentTab || 'today');
-  const { currentUser } = useWindowAppState(windowRef);
+  const { currentUser } = useAppState();
   const teacherLabel = useTeacherLabel(currentUser, isAdminMode);
 
   function selectTab(tabId) {
