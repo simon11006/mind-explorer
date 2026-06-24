@@ -4,6 +4,29 @@
  */
 
 import { AppState } from './app.js';
+import {
+    fetchEmotionRecordById, saveEmotionRecord, fetchStudentEmotionRecords,
+} from './src/data/emotions-repository.js';
+import {
+    updateCounselingRecordStatus, queryCounselingRecords,
+} from './src/data/counseling-records-repository.js';
+import { saveCounselingRequest } from './src/data/counseling-requests-repository.js';
+import { fetchStudentByClassIdentity, fetchStudentByNameNumber } from './src/data/students-repository.js';
+import { fetchTeacherMinReasonLength } from './src/data/teacher-settings-repository.js';
+import { getEmotionContent } from './src/data/emotion-content.js';
+import { emotionsForLevel } from './src/data/emotion-catalog.js';
+import { groupEmotionsByFamily, emotionGridDensityTier } from './src/data/emotion-grid.js';
+import { bindIntensityControls } from './src/ui/emotion-flow/intensity-dom.js';
+import { getIntensityViewState } from './src/ui/emotion-flow/intensity-state.js';
+import { bindReasonControls, applyReasonCounterState } from './src/ui/emotion-flow/reason-dom.js';
+import { bindRecommendationActions, bindCounselingActions } from './src/ui/emotion-flow/action-dom.js';
+import { renderSelectedEmotion } from './src/ui/emotion-flow/selected-dom.js';
+import { buildEmotionRecordPayload, buildEmotionInfo } from './src/ui/emotion-flow/emotion-record-state.js';
+import { showEmotionFlowScreen } from './src/ui/emotion-flow/screen-dom.js';
+import { callGeminiGenerateContent } from './src/services/gemini-service.js';
+import { updateAIChatSession, createAIChatSession } from './src/data/ai-chat-sessions-repository.js';
+import { fetchMealSchoolInfo as fetchMealSchoolInfoCache, saveMealSchoolInfo as saveMealSchoolInfoCache } from './src/data/meal-school-cache-repository.js';
+import { findMealSchoolInfo as findMealSchoolInfoService, getMealDataByDate as getMealDataByDateService } from './src/services/meal-service.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -381,19 +404,11 @@ async function checkTodayEmotionStatus() {
         console.log("오늘 감정 기록 확인 중:", emotionKey);
 
         // 먼저 오늘 감정 기록 확인
-        let emotionData = null;
-        if (window.MaumData && typeof window.MaumData.fetchEmotionRecordById === 'function') {
-            emotionData = await window.MaumData.fetchEmotionRecordById(emotionKey, {
-                db: window.db,
-                doc: window.doc,
-                getDoc: window.getDoc
-            });
-        } else {
-            const todayEmotionDoc = await window.getDoc(window.doc(window.db, "emotions", emotionKey));
-            if (todayEmotionDoc.exists()) {
-                emotionData = todayEmotionDoc.data();
-            }
-        }
+        const emotionData = await fetchEmotionRecordById(emotionKey, {
+            db: window.db,
+            doc: window.doc,
+            getDoc: window.getDoc
+        });
 
         if (emotionData) {
             EmotionState.todayEmotionStatus = {
@@ -850,19 +865,11 @@ function formatCounselingDate(dateString) {
 // 상담 상태 업데이트 함수
 async function updateCounselingStatus(counselingId, newStatus) {
     try {
-        if (window.MaumData && typeof window.MaumData.updateCounselingRecordStatus === 'function') {
-            await window.MaumData.updateCounselingRecordStatus(counselingId, newStatus, {
-                db: window.db,
-                doc: window.doc || doc,
-                updateDoc: window.updateDoc || updateDoc
-            });
-        } else {
-            const counselingRef = doc(window.db, "counselingRecords", counselingId);
-            await updateDoc(counselingRef, {
-                status: newStatus,
-                updatedAt: new Date().toISOString()
-            });
-        }
+        await updateCounselingRecordStatus(counselingId, newStatus, {
+            db: window.db,
+            doc: window.doc || doc,
+            updateDoc: window.updateDoc || updateDoc
+        });
         console.log(`상담 ${counselingId} 상태가 ${newStatus}로 업데이트됨`);
     } catch (error) {
         console.error("상담 상태 업데이트 오류:", error);
@@ -878,37 +885,19 @@ async function cleanupExpiredCounseling() {
         yesterday.setDate(yesterday.getDate() - 1);
         yesterday.setHours(23, 59, 59, 999);
 
-        let expiredRecords;
-        if (window.MaumData && typeof window.MaumData.queryCounselingRecords === 'function') {
-            expiredRecords = await window.MaumData.queryCounselingRecords([
-                ["studentNumber", "==", AppState.currentUser.number],
-                ["school", "==", AppState.currentUser.school],
-                ["grade", "==", AppState.currentUser.grade],
-                ["class", "==", AppState.currentUser.class],
-                ["status", "==", "scheduled"]
-            ], {
-                db: window.db,
-                collection: window.collection,
-                query: window.query,
-                where: window.where,
-                getDocs: window.getDocs
-            });
-        } else {
-            const expiredQuery = query(
-                collection(window.db, "counselingRecords"),
-                where("studentNumber", "==", AppState.currentUser.number),
-                where("school", "==", AppState.currentUser.school),
-                where("grade", "==", AppState.currentUser.grade),
-                where("class", "==", AppState.currentUser.class),
-                where("status", "==", "scheduled")
-            );
-
-            const querySnapshot = await getDocs(expiredQuery);
-            expiredRecords = [];
-            querySnapshot.forEach((docSnapshot) => {
-                expiredRecords.push({ id: docSnapshot.id, ...docSnapshot.data() });
-            });
-        }
+        const expiredRecords = await queryCounselingRecords([
+            ["studentNumber", "==", AppState.currentUser.number],
+            ["school", "==", AppState.currentUser.school],
+            ["grade", "==", AppState.currentUser.grade],
+            ["class", "==", AppState.currentUser.class],
+            ["status", "==", "scheduled"]
+        ], {
+            db: window.db,
+            collection: window.collection,
+            query: window.query,
+            where: window.where,
+            getDocs: window.getDocs
+        });
 
         const updatePromises = [];
 
@@ -1184,34 +1173,18 @@ async function loadPastEmotionData() {
         const endDateStr = formatDateFromDateObject(endDate);
 
         EmotionState.currentEmotionRecords = [];
-        let records = [];
-        if (window.MaumData && typeof window.MaumData.fetchStudentEmotionRecords === 'function') {
-            records = await window.MaumData.fetchStudentEmotionRecords({
-                school: currentUser.school,
-                grade: currentUser.grade,
-                class: currentUser.class,
-                number: currentUser.number
-            }, {
-                db: window.db,
-                collection: window.collection,
-                query: window.query,
-                where: window.where,
-                getDocs: window.getDocs
-            });
-        } else {
-            const emotionsRef = window.collection(window.db, "emotions");
-            // 날짜 조건을 제외하고 쿼리 작성
-            const q = window.query(
-                emotionsRef,
-                window.where("school", "==", currentUser.school),
-                window.where("grade", "==", currentUser.grade),
-                window.where("class", "==", currentUser.class),
-                window.where("studentNumber", "==", currentUser.number)
-            );
-
-            const querySnapshot = await window.getDocs(q);
-            querySnapshot.forEach(doc => records.push(doc.data()));
-        }
+        const records = await fetchStudentEmotionRecords({
+            school: currentUser.school,
+            grade: currentUser.grade,
+            class: currentUser.class,
+            number: currentUser.number
+        }, {
+            db: window.db,
+            collection: window.collection,
+            query: window.query,
+            where: window.where,
+            getDocs: window.getDocs
+        });
 
         // 클라이언트 측에서 날짜 필터링
         records.forEach(data => {
@@ -1377,11 +1350,10 @@ async function createEmotionButtons() {
     // 단계는 교사가 조절(classSettings). 기본값이 학년(3·4→9개, 5·6→12개)이라 미설정 학급은 기존과 동일.
     let gradeEmotions = null;
     let emotionLevel = null;
-    const _md = window.MaumData;
     try {
-        if (_md && typeof _md.emotionsForLevel === 'function' && typeof window.getClassEmotionLevel === 'function') {
+        if (typeof window.getClassEmotionLevel === 'function') {
             emotionLevel = await window.getClassEmotionLevel(currentUser.school, currentUser.grade, currentUser.class);
-            gradeEmotions = _md.emotionsForLevel(emotionLevel).slice();
+            gradeEmotions = emotionsForLevel(emotionLevel).slice();
             // 무드미터식 정렬: 에너지 높은 것부터(위), 같은 에너지면 불쾌→유쾌(왼→오). 위치가 안정적이라 찾기 쉬움.
             gradeEmotions.sort((a, b) => (b.energy - a.energy) || (a.valence - b.valence));
         }
@@ -1397,10 +1369,8 @@ async function createEmotionButtons() {
     EmotionState.gradeEmotions = gradeEmotions;
 
     if (typeof window.mountEmotionGrid === 'function') {
-        const reactCanUseFamilies = !!(_md && typeof _md.groupEmotionsByFamily === 'function'
-            && typeof _md.emotionGridDensityTier === 'function'
-            && gradeEmotions.every(e => e && e.family));
-        const reactTier = reactCanUseFamilies ? _md.emotionGridDensityTier(gradeEmotions.length) : null;
+        const reactCanUseFamilies = gradeEmotions.every(e => e && e.family);
+        const reactTier = reactCanUseFamilies ? emotionGridDensityTier(gradeEmotions.length) : null;
         emotionButtonsContainer.className = reactCanUseFamilies
             ? `emotion-grid emotion-family-panels tier-${reactTier}`
             : `emotion-grid grade-${studentGrade >= 5 ? '56' : '34'}`;
@@ -1462,14 +1432,12 @@ async function createEmotionButtons() {
 
     // 정상 경로: 감정 가족(기쁨/편안/슬픔/분노/걱정/그밖)으로 묶고 개수 대응 반응형. 데이터계층 미로딩이거나
     // family 누락 시 기존 flat + grade 클래스로 폴백(저위험·동작 보존).
-    const canUseZones = !!(_md && typeof _md.groupEmotionsByFamily === 'function'
-        && typeof _md.emotionGridDensityTier === 'function'
-        && gradeEmotions.every(e => e && e.family));
+    const canUseZones = gradeEmotions.every(e => e && e.family);
 
     if (canUseZones) {
-        const tier = _md.emotionGridDensityTier(gradeEmotions.length);
+        const tier = emotionGridDensityTier(gradeEmotions.length);
         emotionButtonsContainer.className = `emotion-grid emotion-family-panels tier-${tier}`;
-        _md.groupEmotionsByFamily(gradeEmotions).forEach(group => {
+        groupEmotionsByFamily(gradeEmotions).forEach(group => {
             const panel = document.createElement('div');
             panel.className = 'emotion-family-panel';
             panel.dataset.family = group.family;
@@ -1667,10 +1635,8 @@ function getEmotionDescription(emotionName) {
         };
         if (descriptions[emotionName]) return descriptions[emotionName];
         // 확장 감정(카탈로그)은 학습 콘텐츠의 뜻을 짧은 설명으로 사용
-        if (window.MaumData && typeof window.MaumData.getEmotionContent === 'function') {
-            const c = window.MaumData.getEmotionContent(emotionName);
-            if (c && c.meaning) return c.meaning;
-        }
+        const c = getEmotionContent(emotionName);
+        if (c && c.meaning) return c.meaning;
         return emotionName;
     }
     
@@ -1752,18 +1718,16 @@ function getTranslatedCommonReason(reason) {
 
 // 강도 선택 페이지 이벤트 리스너
 function setupIntensitySelectionListeners() {
-    if (window.MaumData && typeof window.MaumData.bindIntensityControls === 'function') {
-        const bound = window.MaumData.bindIntensityControls({
-            documentRef: document,
-            onChange: function(value) {
-                updateIntensityUI(value);
-                selectIntensity(value);
-            }
-        });
-        if (bound.sliderBound || bound.numberCount > 0) {
-            console.log('React bridge intensity listeners ready:', bound);
-            return;
+    const bound = bindIntensityControls({
+        documentRef: document,
+        onChange: function(value) {
+            updateIntensityUI(value);
+            selectIntensity(value);
         }
+    });
+    if (bound.sliderBound || bound.numberCount > 0) {
+        console.log('React bridge intensity listeners ready:', bound);
+        return;
     }
     console.log('🔧 강도 선택 이벤트 리스너 설정 시작');
     
@@ -1809,9 +1773,7 @@ function setupIntensitySelectionListeners() {
 
 // 강도 UI 업데이트
 function updateIntensityUI(value) {
-    const intensityViewState = window.MaumData && typeof window.MaumData.getIntensityViewState === 'function'
-        ? window.MaumData.getIntensityViewState(value, typeof t === 'function' ? t : null)
-        : null;
+    const intensityViewState = getIntensityViewState(value, typeof t === 'function' ? t : null);
     const normalizedIntensity = intensityViewState ? String(intensityViewState.value) : String(value);
     // 강도 숫자 버튼 업데이트
     const intensityNumbers = document.querySelectorAll('.intensity-number');
@@ -1876,9 +1838,7 @@ function updateIntensityUI(value) {
 function updateEmotionIconSize(value) {
     const emotionIcon = document.getElementById('selected-emotion-icon');
     if (emotionIcon && EmotionState.selectedEmotion) {
-        const viewState = window.MaumData && typeof window.MaumData.getIntensityViewState === 'function'
-            ? window.MaumData.getIntensityViewState(value)
-            : null;
+        const viewState = getIntensityViewState(value);
         const intensity = parseInt(value);
         // 아이콘 크기 조정 (1-5 강도에 따라 크기 변경)
         const iconSize = 2 + (intensity * 0.3); // 기본 2em에서 최대 3.5em까지 커짐
@@ -1889,21 +1849,19 @@ function updateEmotionIconSize(value) {
 
 // 이유 입력 페이지 이벤트 리스너
 function setupReasonInputListeners() {
-    if (window.MaumData && typeof window.MaumData.bindReasonControls === 'function') {
-        const bound = window.MaumData.bindReasonControls({
-            documentRef: document,
-            minLength: EmotionState.minReasonLength,
-            onSubmit: submitEmotion,
-            onCommonReason: selectCommonReason,
-            onInput: function(value) {
-                EmotionState.emotionReason = value;
-                EmotionState.isCustomReason = true;
-            }
-        });
-        if (bound.inputBound || bound.commonReasonsBound || bound.submitBound) {
-            console.log('React bridge reason listeners ready:', bound);
-            return;
+    const bound = bindReasonControls({
+        documentRef: document,
+        minLength: EmotionState.minReasonLength,
+        onSubmit: submitEmotion,
+        onCommonReason: selectCommonReason,
+        onInput: function(value) {
+            EmotionState.emotionReason = value;
+            EmotionState.isCustomReason = true;
         }
+    });
+    if (bound.inputBound || bound.commonReasonsBound || bound.submitBound) {
+        console.log('React bridge reason listeners ready:', bound);
+        return;
     }
     // 감정 제출 버튼
     const submitButton = document.getElementById('submit-emotion');
@@ -1958,18 +1916,16 @@ function selectCommonReason(reason) {
 
 // 추천 및 활동 페이지 이벤트 리스너 - 수정됨
 function setupRecommendationListeners() {
-    if (window.MaumData && typeof window.MaumData.bindRecommendationActions === 'function') {
-        const bound = window.MaumData.bindRecommendationActions({
-            documentRef: document,
-            onComplete: handleEmotionRecordComplete,
-            onNeedHelp: function() {
-                showEmotionContent('counseling-options');
-            }
-        });
-        if (bound.completeBound || bound.needHelpBound) {
-            console.log('React bridge recommendation listeners ready:', bound);
-            return;
+    const bound = bindRecommendationActions({
+        documentRef: document,
+        onComplete: handleEmotionRecordComplete,
+        onNeedHelp: function() {
+            showEmotionContent('counseling-options');
         }
+    });
+    if (bound.completeBound || bound.needHelpBound) {
+        console.log('React bridge recommendation listeners ready:', bound);
+        return;
     }
     // 기존 이벤트 리스너 제거 (중복 등록 방지)
     const tryRecommendationsBtn = document.getElementById('try-recommendations');
@@ -2235,26 +2191,24 @@ function addDashboardInfoBoxStyles() {
 
 // 상담 옵션 페이지 이벤트 리스너
 function setupCounselingOptionListeners() {
-    if (window.MaumData && typeof window.MaumData.bindCounselingActions === 'function') {
-        const bound = window.MaumData.bindCounselingActions({
-            documentRef: document,
-            onTeacher: function() {
-                updateCounselingTopicsUI();
-                const counselingTopics = document.getElementById('counseling-topics');
-                if (counselingTopics) {
-                    counselingTopics.classList.remove('hidden');
-                }
-            },
-            onAi: showAIChatModal,
-            onBoard: function() {
-                window.openModule('worry');
-            },
-            onMeal: openMealCheckScreen
-        });
-        if (bound.teacherBound || bound.aiBound || bound.boardBound || bound.mealBound) {
-            console.log('React bridge counseling listeners ready:', bound);
-            return;
-        }
+    const bound = bindCounselingActions({
+        documentRef: document,
+        onTeacher: function() {
+            updateCounselingTopicsUI();
+            const counselingTopics = document.getElementById('counseling-topics');
+            if (counselingTopics) {
+                counselingTopics.classList.remove('hidden');
+            }
+        },
+        onAi: showAIChatModal,
+        onBoard: function() {
+            window.openModule('worry');
+        },
+        onMeal: openMealCheckScreen
+    });
+    if (bound.teacherBound || bound.aiBound || bound.boardBound || bound.mealBound) {
+        console.log('React bridge counseling listeners ready:', bound);
+        return;
     }
     // 상담 옵션 버튼들
     const teacherCounselingBtn = document.getElementById('teacher-counseling');
@@ -2390,25 +2344,8 @@ async function refreshStudentInfoInEmotion(userData) {
             where: window.where,
             getDocs: window.getDocs
         };
-        let latestStudentData = null;
-        let studentsRef = null;
-
         // 기존 사용자 정보로 학생 문서 찾기
-        if (window.MaumData && typeof window.MaumData.fetchStudentByClassIdentity === 'function') {
-            latestStudentData = await window.MaumData.fetchStudentByClassIdentity(userData, studentDeps);
-        } else {
-            studentsRef = window.collection(window.db, "students");
-            const studentQuery = window.query(studentsRef,
-                window.where("school", "==", userData.school),
-                window.where("grade", "==", userData.grade),
-                window.where("class", "==", userData.class),
-                window.where("number", "==", userData.number)
-            );
-            const studentSnapshot = await window.getDocs(studentQuery);
-            if (!studentSnapshot.empty) {
-                latestStudentData = studentSnapshot.docs[0].data();
-            }
-        }
+        let latestStudentData = await fetchStudentByClassIdentity(userData, studentDeps);
         
         if (latestStudentData) {
             console.log('🔄 감정모듈: 기존 정보로 학생 찾음:', latestStudentData);
@@ -2451,21 +2388,8 @@ async function refreshStudentInfoInEmotion(userData) {
             // 기존 정보로 찾을 수 없는 경우, 이름과 번호로 다시 검색
             console.log('🔄 감정모듈: 기존 정보로 학생을 찾을 수 없음, 이름으로 재검색');
             
-            latestStudentData = null;
-            if (window.MaumData && typeof window.MaumData.fetchStudentByNameNumber === 'function') {
-                latestStudentData = await window.MaumData.fetchStudentByNameNumber(userData, studentDeps);
-            } else {
-                studentsRef = studentsRef || window.collection(window.db, "students");
-                const nameQuery = window.query(studentsRef,
-                    window.where("name", "==", userData.name),
-                    window.where("number", "==", userData.number)
-                );
-                const nameSnapshot = await window.getDocs(nameQuery);
-                if (!nameSnapshot.empty) {
-                    latestStudentData = nameSnapshot.docs[0].data();
-                }
-            }
-            
+            latestStudentData = await fetchStudentByNameNumber(userData, studentDeps);
+
             if (latestStudentData) {
                 console.log('🔄 감정모듈: 이름으로 학생 찾음 (학교/학급 변경됨):', latestStudentData);
                 
@@ -2881,37 +2805,17 @@ function forceTranslateIntensityScreen() {
 }
 
 function renderEmotionSelection(iconId, textId, emotion, options = {}) {
-    if (window.MaumData && typeof window.MaumData.renderSelectedEmotion === 'function') {
-        return window.MaumData.renderSelectedEmotion({
-            documentRef: document,
-            emotion,
-            iconId,
-            textId,
-            translateEmotion: getTranslatedEmotionName,
-            includeIntensity: options.includeIntensity,
-            intensity: options.intensity,
-            intensityLabel: options.intensityLabel || '강도',
-            initialIconSize: options.initialIconSize
-        });
-    }
-
-    const iconElement = document.getElementById(iconId);
-    const textElement = document.getElementById(textId);
-
-    if (iconElement) {
-        iconElement.textContent = emotion.icon;
-        if (options.initialIconSize) {
-            iconElement.style.fontSize = options.initialIconSize;
-        }
-    }
-    if (textElement) {
-        const translatedName = getTranslatedEmotionName(emotion.name);
-        textElement.textContent = options.includeIntensity
-            ? `${translatedName} (${options.intensityLabel || '강도'}: ${options.intensity || 3})`
-            : translatedName;
-    }
-
-    return Boolean(iconElement || textElement);
+    return renderSelectedEmotion({
+        documentRef: document,
+        emotion,
+        iconId,
+        textId,
+        translateEmotion: getTranslatedEmotionName,
+        includeIntensity: options.includeIntensity,
+        intensity: options.intensity,
+        intensityLabel: options.intensityLabel || '강도',
+        initialIconSize: options.initialIconSize
+    });
 }
 
 // 감정 표시 업데이트 (공통 함수)
@@ -2931,32 +2835,14 @@ async function loadTeacherMinReasonLength() {
         if (!currentUser || !currentUser.school || !currentUser.grade || !currentUser.class) return;
         if (!window.db || !window.collection || !window.query || !window.where || !window.getDocs) return;
 
-        if (window.MaumData && typeof window.MaumData.fetchTeacherMinReasonLength === 'function') {
-            const minReasonLength = await window.MaumData.fetchTeacherMinReasonLength(currentUser, {
-                db: window.db,
-                collection: window.collection,
-                query: window.query,
-                where: window.where,
-                getDocs: window.getDocs
-            });
-            EmotionState.minReasonLength = minReasonLength || 30;
-        } else {
-            const teachersRef = window.collection(window.db, 'teachers');
-            const q = window.query(teachersRef,
-                window.where('school', '==', currentUser.school),
-                window.where('grade', '==', String(currentUser.grade)),
-                window.where('class', '==', String(currentUser.class))
-            );
-            const snap = await window.getDocs(q);
-            if (!snap.empty) {
-                const teacherData = snap.docs[0].data();
-                if (typeof teacherData.minReasonLength === 'number' && teacherData.minReasonLength > 0) {
-                    EmotionState.minReasonLength = teacherData.minReasonLength;
-                } else {
-                    EmotionState.minReasonLength = 30;
-                }
-            }
-        }
+        const minReasonLength = await fetchTeacherMinReasonLength(currentUser, {
+            db: window.db,
+            collection: window.collection,
+            query: window.query,
+            where: window.where,
+            getDocs: window.getDocs
+        });
+        EmotionState.minReasonLength = minReasonLength || 30;
     } catch (e) {
         console.warn('담임 글자수 설정 불러오기 실패, 기본값 사용:', e);
         EmotionState.minReasonLength = 30;
@@ -2965,38 +2851,11 @@ async function loadTeacherMinReasonLength() {
 
 // 글자 수 카운터 UI 업데이트
 function updateReasonCharCounter(currentLength) {
-    if (window.MaumData && typeof window.MaumData.applyReasonCounterState === 'function') {
-        window.MaumData.applyReasonCounterState({
-            documentRef: document,
-            length: currentLength,
-            minLength: EmotionState.minReasonLength
-        });
-        return;
-    }
-
-    const min = EmotionState.minReasonLength;
-    let counterEl = document.getElementById('reason-char-counter');
-
-    // 카운터 요소가 없으면 textarea 아래에 생성
-    if (!counterEl) {
-        const reasonInput = document.getElementById('emotion-reason-input');
-        if (!reasonInput) return;
-        counterEl = document.createElement('div');
-        counterEl.id = 'reason-char-counter';
-        counterEl.style.cssText = 'font-size:0.82rem;margin-top:6px;text-align:right;transition:color 0.2s;';
-        reasonInput.parentNode.insertBefore(counterEl, reasonInput.nextSibling);
-    }
-
-    const submitBtn = document.getElementById('submit-emotion');
-    if (currentLength >= min) {
-        counterEl.style.color = '#22c55e';
-        counterEl.textContent = `${currentLength}자 ✓ (${min}자 이상)`;
-        if (submitBtn) submitBtn.disabled = false;
-    } else {
-        counterEl.style.color = '#f59e0b';
-        counterEl.textContent = `${currentLength} / ${min}자 이상 입력해주세요`;
-        if (submitBtn) submitBtn.disabled = true;
-    }
+    applyReasonCounterState({
+        documentRef: document,
+        length: currentLength,
+        minLength: EmotionState.minReasonLength
+    });
 }
 
 // 이유 입력 화면 준비 - 학년별 일관성 보장
@@ -3185,40 +3044,22 @@ async function submitEmotion() {
 
         // 감정 기록 저장 - 안전성 검사 추가
         try {
-            const emotionPayload = window.MaumData && typeof window.MaumData.buildEmotionRecordPayload === 'function'
-                ? window.MaumData.buildEmotionRecordPayload({
-                    user: currentUser,
-                    selectedEmotion: EmotionState.selectedEmotion,
-                    intensity: EmotionState.selectedIntensity,
-                    reason,
-                    date: today,
-                    dateTime: currentDateTime
-                })
-                : {
-                    school: currentUser.school,
-                    grade: currentUser.grade,
-                    class: currentUser.class,
-                    studentNumber: currentUser.number,
-                    studentName: currentUser.name,
-                    date: today,
-                    dateTime: currentDateTime,
-                    emotion: EmotionState.selectedEmotion.name,
-                    intensity: EmotionState.selectedIntensity,
-                    reason: reason,
-                    category: EmotionState.selectedEmotion.category
-                };
-            if (window.MaumData && typeof window.MaumData.saveEmotionRecord === 'function') {
-                await window.MaumData.saveEmotionRecord({
-                    id: emotionKey,
-                    payload: emotionPayload
-                }, {
-                    db: window.db,
-                    doc: window.doc,
-                    setDoc: window.setDoc
-                });
-            } else {
-                await window.setDoc(window.doc(window.db, "emotions", emotionKey), emotionPayload);
-            }
+            const emotionPayload = buildEmotionRecordPayload({
+                user: currentUser,
+                selectedEmotion: EmotionState.selectedEmotion,
+                intensity: EmotionState.selectedIntensity,
+                reason,
+                date: today,
+                dateTime: currentDateTime
+            });
+            await saveEmotionRecord({
+                id: emotionKey,
+                payload: emotionPayload
+            }, {
+                db: window.db,
+                doc: window.doc,
+                setDoc: window.setDoc
+            });
             console.log("감정 기록 저장 성공:", emotionKey);
         } catch (saveError) {
             console.error("감정 기록 저장 오류:", saveError);
@@ -3240,23 +3081,13 @@ async function submitEmotion() {
         );
 
         // 감정 정보 객체 생성 (추천 화면에서 사용할 수 있도록 전역 저장)
-        const emotionInfo = window.MaumData && typeof window.MaumData.buildEmotionInfo === 'function'
-            ? window.MaumData.buildEmotionInfo({
-                selectedEmotion: EmotionState.selectedEmotion,
-                intensity: EmotionState.selectedIntensity,
-                reason,
-                date: today,
-                timestamp: currentDateTime
-            })
-            : {
-                emotion: EmotionState.selectedEmotion.name,
-                icon: EmotionState.selectedEmotion.icon,
-                intensity: EmotionState.selectedIntensity,
-                reason: reason,
-                date: today,
-                timestamp: currentDateTime,
-                category: EmotionState.selectedEmotion.category
-            };
+        const emotionInfo = buildEmotionInfo({
+            selectedEmotion: EmotionState.selectedEmotion,
+            intensity: EmotionState.selectedIntensity,
+            reason,
+            date: today,
+            timestamp: currentDateTime
+        });
 
         // 전역 변수에 저장 (추천 화면에서 사용)
         EmotionState.lastEmotionInfo = emotionInfo;
@@ -3539,15 +3370,11 @@ async function requestTeacherCounseling() {
             timezone: Intl.DateTimeFormat().resolvedOptions().timeZone // 시간대 정보
         };
 
-        if (window.MaumData && typeof window.MaumData.saveCounselingRequest === 'function') {
-            await window.MaumData.saveCounselingRequest(requestId, requestPayload, {
-                db: window.db,
-                doc: window.doc,
-                setDoc: window.setDoc
-            });
-        } else {
-            await window.setDoc(window.doc(window.db, "counselingRequests", requestId), requestPayload);
-        }
+        await saveCounselingRequest(requestId, requestPayload, {
+            db: window.db,
+            doc: window.doc,
+            setDoc: window.setDoc
+        });
 
         // 다국어 지원 성공 메시지
         let successMessage = window.t ? window.t('emotion.aiChat.teacherRequest.success') : '담임선생님께 상담 요청이 전달되었습니다. 선생님께서 연락주실 때까지 기다려주세요.';
@@ -3624,10 +3451,8 @@ async function requestTeacherCounseling() {
 
 // 감정 모듈 내 컨텐츠 화면 전환 - 단순화된 버전
 function showEmotionContent(contentId) {
-    if (window.MaumData && typeof window.MaumData.showEmotionFlowScreen === 'function') {
-        if (window.MaumData.showEmotionFlowScreen({ documentRef: document, contentId })) {
-            return;
-        }
+    if (showEmotionFlowScreen({ documentRef: document, contentId })) {
+        return;
     }
     // 모든 화면 숨기기
     const contents = [
@@ -3673,10 +3498,6 @@ async function generateEmotionFeedback(emotion, intensity, reason) {
     }
 
     try {
-        // API 호출 시도
-        const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-        const requestUrl = `${API_URL}?key=${apiKey}`;
-
         // 현재 언어에 따른 프롬프트 생성
         const currentLanguage = window.I18n ? window.I18n.currentLanguage : 'ko';
         let prompt = '';
@@ -3748,37 +3569,13 @@ async function generateEmotionFeedback(emotion, intensity, reason) {
             }
         };
 
-        if (window.MaumData && typeof window.MaumData.callGeminiGenerateContent === 'function') {
-            const text = await window.MaumData.callGeminiGenerateContent({
-                apiKey,
-                prompt,
-                generationConfig: requestBody.generationConfig,
-                fetchImpl: fetch
-            });
-            return `<p class="feedback-message">${text}</p>`;
-        }
-
-        const response = await fetch(requestUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(requestBody)
+        const text = await callGeminiGenerateContent({
+            apiKey,
+            prompt,
+            generationConfig: requestBody.generationConfig,
+            fetchImpl: fetch
         });
-
-        if (!response.ok) {
-            const errorBody = await response.json().catch(() => ({}));
-            console.error('Gemini API 오류 상세:', JSON.stringify(errorBody));
-            throw new Error(`API 요청 실패: ${response.status}`);
-        }
-
-        const data = await response.json();
-        if (data.candidates && data.candidates.length > 0 && 
-            data.candidates[0].content && 
-            data.candidates[0].content.parts && 
-            data.candidates[0].content.parts.length > 0) {
-            return `<p class="feedback-message">${data.candidates[0].content.parts[0].text}</p>`;
-        } 
+        return `<p class="feedback-message">${text}</p>`;
     } catch (error) {
         console.error('감정 피드백 생성 오류:', error);
     }
@@ -4860,53 +4657,18 @@ ${conversationSummary}
     // Gemini API 직접 호출 (충돌 방지)
     const apiKey = await window.getActiveApiKey();
     
-    if (window.MaumData && typeof window.MaumData.callGeminiGenerateContent === 'function') {
-        return await window.MaumData.callGeminiGenerateContent({
-            apiKey,
-            prompt,
-            generationConfig: {
-                temperature: 0.7,
-                topK: 40,
-                topP: 0.95,
-                maxOutputTokens: 1024,
-                thinkingConfig: { thinkingBudget: 0 }
-            },
-            fetchImpl: fetch
-        });
-    }
-
-    const apiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
+    return await callGeminiGenerateContent({
+        apiKey,
+        prompt,
+        generationConfig: {
+            temperature: 0.7,
+            topK: 40,
+            topP: 0.95,
+            maxOutputTokens: 1024,
+            thinkingConfig: { thinkingBudget: 0 }
         },
-        body: JSON.stringify({
-            contents: [{
-                parts: [{
-                    text: prompt
-                }]
-            }],
-            generationConfig: {
-                temperature: 0.7,
-                topK: 40,
-                topP: 0.95,
-                maxOutputTokens: 1024,
-                thinkingConfig: { thinkingBudget: 0 }
-            }
-        })
+        fetchImpl: fetch
     });
-
-    if (!apiResponse.ok) {
-        throw new Error(`API 오류: ${apiResponse.status}`);
-    }
-
-    const data = await apiResponse.json();
-    
-    if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
-        throw new Error('API 응답 형식이 올바르지 않습니다.');
-    }
-
-    return data.candidates[0].content.parts[0].text;
 }
 
 // AI 채팅 세션 저장/업데이트
@@ -4925,25 +4687,19 @@ async function saveOrUpdateChatSession() {
                 messages: currentChatSession.messages,
                 lastUpdateTime: currentChatSession.lastUpdateTime
             };
-            if (window.MaumData && typeof window.MaumData.updateAIChatSession === 'function') {
-                await window.MaumData.updateAIChatSession(currentChatSession.firestoreId, updatePayload, {
-                    db: window.db,
-                    doc: window.doc,
-                    updateDoc: window.updateDoc
-                });
-            } else {
-                await window.updateDoc(window.doc(window.db, 'aiChatSessions', currentChatSession.firestoreId), updatePayload);
-            }
+            await updateAIChatSession(currentChatSession.firestoreId, updatePayload, {
+                db: window.db,
+                doc: window.doc,
+                updateDoc: window.updateDoc
+            });
             console.log('AI 채팅 세션 업데이트 완료');
         } else {
             // 새 세션 생성
-            const docRef = window.MaumData && typeof window.MaumData.createAIChatSession === 'function'
-                ? await window.MaumData.createAIChatSession(currentChatSession, {
-                    db: window.db,
-                    collection: window.collection,
-                    addDoc: window.addDoc
-                })
-                : await window.addDoc(window.collection(window.db, 'aiChatSessions'), currentChatSession);
+            const docRef = await createAIChatSession(currentChatSession, {
+                db: window.db,
+                collection: window.collection,
+                addDoc: window.addDoc
+            });
             currentChatSession.firestoreId = docRef.id;
             console.log('AI 채팅 세션 생성 완료:', docRef.id);
         }
@@ -5016,20 +4772,11 @@ async function openMealCheckScreen() {
     // Firebase에서 캐시된 NEIS 코드 조회
     if (user && user.school) {
         try {
-            if (window.MaumData && typeof window.MaumData.fetchMealSchoolInfoCache === 'function') {
-                cachedMealSchoolInfo = await window.MaumData.fetchMealSchoolInfoCache(user, {
-                    db: window.db,
-                    doc: window.doc,
-                    getDoc: window.getDoc
-                });
-            } else {
-                const cacheKey = `${user.school}_${user.grade}_${user.class}`.replace(/[^a-zA-Z0-9가-힣_]/g, '');
-                const cacheRef = window.doc(window.db, 'schoolSettings', cacheKey);
-                const cacheSnap = await window.getDoc(cacheRef);
-                if (cacheSnap.exists()) {
-                    cachedMealSchoolInfo = cacheSnap.data().neisInfo;
-                }
-            }
+            cachedMealSchoolInfo = await fetchMealSchoolInfoCache(user, {
+                db: window.db,
+                doc: window.doc,
+                getDoc: window.getDoc
+            });
             if (cachedMealSchoolInfo) {
                 console.log('✅ Firebase 캐시에서 학교 NEIS 정보 로드:', cachedMealSchoolInfo.SCHUL_NM);
                 await loadMealForDate(mealCurrentDate);
@@ -5069,17 +4816,11 @@ async function openMealCheckScreen() {
 async function saveMealSchoolInfoToFirebase(schoolInfo) {
     try {
         const user = AppState.currentUser;
-        if (window.MaumData && typeof window.MaumData.saveMealSchoolInfoCache === 'function') {
-            await window.MaumData.saveMealSchoolInfoCache(user, schoolInfo, {
-                db: window.db,
-                doc: window.doc,
-                setDoc: window.setDoc
-            });
-        } else {
-            const cacheKey = `${user.school}_${user.grade}_${user.class}`.replace(/[^a-zA-Z0-9가-힣_]/g, '');
-            const cacheRef = window.doc(window.db, 'schoolSettings', cacheKey);
-            await window.setDoc(cacheRef, { neisInfo: schoolInfo, savedAt: new Date().toISOString() });
-        }
+        await saveMealSchoolInfoCache(user, schoolInfo, {
+            db: window.db,
+            doc: window.doc,
+            setDoc: window.setDoc
+        });
         console.log('✅ 학교 NEIS 정보 Firebase 저장 완료');
     } catch (e) {
         console.warn('Firebase 저장 실패:', e);
@@ -5156,65 +4897,21 @@ window.selectMealSchool = async function(index) {
 
 // 학교 정보 검색 (NEIS API)
 async function findMealSchoolInfo(schoolName) {
-    if (window.MaumData && typeof window.MaumData.findMealSchoolInfoService === 'function') {
-        return await window.MaumData.findMealSchoolInfoService({
-            apiKey: NEIS_API_KEY,
-            schoolName,
-            fetchImpl: fetch
-        });
-    }
-
-    const url = `https://open.neis.go.kr/hub/schoolInfo?KEY=${NEIS_API_KEY}&Type=json&pIndex=1&pSize=20&SCHUL_NM=${encodeURIComponent(schoolName)}`;
-    const response = await fetch(url);
-    const data = await response.json();
-    if (data.RESULT && data.RESULT.CODE === 'INFO-200') return [];
-    if (!data.schoolInfo || !data.schoolInfo[1] || !data.schoolInfo[1].row) return [];
-    return data.schoolInfo[1].row;
+    return await findMealSchoolInfoService({
+        apiKey: NEIS_API_KEY,
+        schoolName,
+        fetchImpl: fetch
+    });
 }
 
 // 날짜별 급식 정보 조회
 async function getMealDataByDate(schoolInfo, date) {
-    if (window.MaumData && typeof window.MaumData.getMealDataByDateService === 'function') {
-        return await window.MaumData.getMealDataByDateService({
-            apiKey: NEIS_API_KEY,
-            schoolInfo,
-            date,
-            fetchImpl: fetch
-        });
-    }
-
-    const dateStr = date.getFullYear() +
-        String(date.getMonth() + 1).padStart(2, '0') +
-        String(date.getDate()).padStart(2, '0');
-
-    const mealCodes = [2, 1, 3];
-    const allMeals = [];
-
-    for (const mealCode of mealCodes) {
-        try {
-            const url = `https://open.neis.go.kr/hub/mealServiceDietInfo?KEY=${NEIS_API_KEY}&Type=json&pIndex=1&pSize=10&ATPT_OFCDC_SC_CODE=${schoolInfo.ATPT_OFCDC_SC_CODE}&SD_SCHUL_CODE=${schoolInfo.SD_SCHUL_CODE}&MLSV_YMD=${dateStr}&MMEAL_SC_CODE=${mealCode}`;
-            const res = await fetch(url);
-            const data = await res.json();
-            if (data.RESULT && data.RESULT.CODE === 'INFO-200') continue;
-            if (data.mealServiceDietInfo && data.mealServiceDietInfo[1] && data.mealServiceDietInfo[1].row) {
-                const rows = data.mealServiceDietInfo[1].row;
-                rows.forEach(row => {
-                    const mealTypeMap = { '1': { type: 'breakfast', typeName: '조식', icon: '🌅' }, '2': { type: 'lunch', typeName: '중식', icon: '🍚' }, '3': { type: 'dinner', typeName: '석식', icon: '🌙' } };
-                    const mt = mealTypeMap[String(mealCode)] || { type: 'lunch', typeName: '중식', icon: '🍚' };
-                    const menu = (row.DDISH_NM || '').replace(/<br\/?>/gi, '\n').split('\n').map(s => s.trim()).filter(Boolean);
-                    allMeals.push({ ...mt, menu, calorie: row.CAL_INFO || '', nutrition: row.NTR_INFO || '' });
-                });
-            }
-        } catch (e) { /* 개별 코드 실패 무시 */ }
-    }
-
-    return {
-        schoolName: schoolInfo.SCHUL_NM,
-        meals: allMeals,
-        noData: allMeals.length === 0,
-        message: '오늘은 급식이 제공되지 않습니다.',
-        selectedDate: date
-    };
+    return await getMealDataByDateService({
+        apiKey: NEIS_API_KEY,
+        schoolInfo,
+        date,
+        fetchImpl: fetch
+    });
 }
 
 // 급식 결과 표시
