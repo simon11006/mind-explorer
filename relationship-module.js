@@ -11,6 +11,11 @@
  */
 
 import { AppState } from './app.js';
+import { queryStudents } from './src/data/students-repository.js';
+import {
+    createTestResult, fetchTestResult, queryTestResults, updateTestResult,
+    deleteTestResultsByConditions,
+} from './src/data/test-results-repository.js';
 
 const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
 
@@ -252,24 +257,11 @@ async function loadClassmates() {
         };
 
         console.log('🔍 Firebase 쿼리 실행 중...');
-        let students;
-        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
-            students = await window.MaumData.queryStudents([
-                ['school', '==', currentUser.school],
-                ['grade', '==', currentUser.grade],
-                ['class', '==', currentUser.class]
-            ], studentDeps);
-        } else {
-            const studentsQuery = window.query(
-                window.collection(window.db, 'students'),
-                window.where('school', '==', currentUser.school),
-                window.where('grade', '==', currentUser.grade),
-                window.where('class', '==', currentUser.class)
-            );
-            const snapshot = await window.getDocs(studentsQuery);
-            students = [];
-            snapshot.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
-        }
+        const students = await queryStudents([
+            ['school', '==', currentUser.school],
+            ['grade', '==', currentUser.grade],
+            ['class', '==', currentUser.class]
+        ], studentDeps);
         console.log(`🔍 Firebase에서 조회된 학생 수: ${students.length}명`);
 
         // 만약 학생이 조회되지 않으면 다른 방법으로 시도
@@ -277,14 +269,7 @@ async function loadClassmates() {
             console.log('🔍 학생이 조회되지 않음. 다른 방법으로 시도...');
 
             // 1. students 컬렉션 전체 조회해서 확인
-            const allStudents = window.MaumData && typeof window.MaumData.queryStudents === 'function'
-                ? await window.MaumData.queryStudents([], studentDeps)
-                : await (async () => {
-                    const snap = await window.getDocs(window.collection(window.db, 'students'));
-                    const out = [];
-                    snap.forEach(doc => out.push({ id: doc.id, ...doc.data() }));
-                    return out;
-                })();
+            const allStudents = await queryStudents([], studentDeps);
             console.log(`🔍 전체 학생 수: ${allStudents.length}명`);
 
             if (allStudents.length > 0) {
@@ -300,14 +285,7 @@ async function loadClassmates() {
 
             // 2. 다른 컬렉션 이름도 시도 (personalityResults에서 같은 반 학생 찾기)
             try {
-                const personalityDocs = window.MaumData && typeof window.MaumData.queryTestResults === 'function'
-                    ? await window.MaumData.queryTestResults('personality', [], studentDeps)
-                    : await (async () => {
-                        const snap = await window.getDocs(window.collection(window.db, 'personalityResults'));
-                        const out = [];
-                        snap.forEach(doc => out.push({ id: doc.id, ...doc.data() }));
-                        return out;
-                    })();
+                const personalityDocs = await queryTestResults('personality', [], studentDeps);
                 console.log(`🔍 personalityResults 컬렉션에서 학생 수: ${personalityDocs.length}명`);
 
                 const sameClassStudents = new Set();
@@ -452,28 +430,16 @@ async function checkRelationshipTestCompletion() {
         console.log('  - 학생 ID:', studentId);
         console.log('  - 현재 월:', currentMonth);
         
-        let matchingResults;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            matchingResults = await window.MaumData.queryTestResults('relationship', [
-                ['studentId', '==', studentId],
-                ['month', '==', currentMonth]
-            ], {
-                db: window.db,
-                collection: window.collection,
-                query: window.query,
-                where: window.where,
-                getDocs: window.getDocs
-            });
-        } else {
-            const testQuery = window.query(
-                window.collection(window.db, 'relationshipResults'),
-                window.where('studentId', '==', studentId),
-                window.where('month', '==', currentMonth)
-            );
-            const snapshot = await window.getDocs(testQuery);
-            matchingResults = [];
-            snapshot.forEach(doc => matchingResults.push({ id: doc.id, ...doc.data() }));
-        }
+        const matchingResults = await queryTestResults('relationship', [
+            ['studentId', '==', studentId],
+            ['month', '==', currentMonth]
+        ], {
+            db: window.db,
+            collection: window.collection,
+            query: window.query,
+            where: window.where,
+            getDocs: window.getDocs
+        });
         const hasCompleted = matchingResults.length > 0;
 
         console.log('  - 검사 완료 여부:', hasCompleted);
@@ -1373,13 +1339,11 @@ async function completeRelationshipTest() {
             personalityLinked: !!RelationshipModule.personalityResult
         };
         
-        const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
-            ? await window.MaumData.createTestResult('relationship', resultData, {
-                db: window.db,
-                collection: window.collection,
-                addDoc: window.addDoc
-            })
-            : await window.addDoc(window.collection(window.db, 'relationshipResults'), resultData);
+        const docRef = await createTestResult('relationship', resultData, {
+            db: window.db,
+            collection: window.collection,
+            addDoc: window.addDoc
+        });
         resultData.id = docRef.id;
         
         RelationshipModule.lastResult = resultData;
@@ -1420,16 +1384,11 @@ async function saveReanalysisResult(resultData) {
         console.log('🔄 업데이트할 데이터:', updateData);
         
         // Firestore에서 기존 문서 업데이트
-        if (window.MaumData && typeof window.MaumData.updateTestResult === 'function') {
-            await window.MaumData.updateTestResult('relationship', resultData.id, updateData, {
-                db: window.db,
-                doc: window.doc,
-                updateDoc: window.updateDoc
-            });
-        } else {
-            const docRef = window.doc(window.db, 'relationshipResults', resultData.id);
-            await window.updateDoc(docRef, updateData);
-        }
+        await updateTestResult('relationship', resultData.id, updateData, {
+            db: window.db,
+            doc: window.doc,
+            updateDoc: window.updateDoc
+        });
         
         console.log('✅ Firestore 업데이트 완료');
         
@@ -1459,15 +1418,11 @@ async function saveFriendRecommendationsToFirebase(resultId, friendRecommendatio
             friendRecommendationsGeneratedAt: new Date() // 친구추천 생성 시간 기록
         };
 
-        if (window.MaumData && typeof window.MaumData.updateTestResult === 'function') {
-            await window.MaumData.updateTestResult('relationship', resultId, updateData, {
-                db: window.db,
-                doc: window.doc,
-                updateDoc: window.updateDoc
-            });
-        } else {
-            await window.updateDoc(window.doc(window.db, 'relationshipResults', resultId), updateData);
-        }
+        await updateTestResult('relationship', resultId, updateData, {
+            db: window.db,
+            doc: window.doc,
+            updateDoc: window.updateDoc
+        });
 
         console.log('✅ 친구추천 파이어베이스 저장 완료');
         
@@ -2074,32 +2029,18 @@ async function getClassmatesRelationshipResults() {
         console.log('🔧 현재 학급 학생 번호들:', currentClassmateNumbers);
         
         // 같은 반 학생들의 교우관계지도 결과 조회
-        let relationshipDocs;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            relationshipDocs = await window.MaumData.queryTestResults('relationship', [
-                ['school', '==', currentUser.school],
-                ['grade', '==', currentUser.grade],
-                ['class', '==', currentUser.class]
-            ], {
-                db: window.db,
-                collection: window.collection,
-                query: window.query,
-                where: window.where,
-                orderBy: window.orderBy,
-                getDocs: window.getDocs
-            }, ['testDate', 'desc']);
-        } else {
-            const relationshipQuery = window.query(
-                window.collection(window.db, 'relationshipResults'),
-                window.where('school', '==', currentUser.school),
-                window.where('grade', '==', currentUser.grade),
-                window.where('class', '==', currentUser.class),
-                window.orderBy('testDate', 'desc')
-            );
-            const snapshot = await window.getDocs(relationshipQuery);
-            relationshipDocs = [];
-            snapshot.forEach((doc) => relationshipDocs.push({ id: doc.id, ...doc.data() }));
-        }
+        const relationshipDocs = await queryTestResults('relationship', [
+            ['school', '==', currentUser.school],
+            ['grade', '==', currentUser.grade],
+            ['class', '==', currentUser.class]
+        ], {
+            db: window.db,
+            collection: window.collection,
+            query: window.query,
+            where: window.where,
+            orderBy: window.orderBy,
+            getDocs: window.getDocs
+        }, ['testDate', 'desc']);
 
         const relationshipResults = [];
         const seenStudents = new Set();
@@ -2171,42 +2112,18 @@ async function getClassmatesPersonalityResults() {
 
         // 🔧 먼저 studentId 방식으로 조회
         console.log('🔧 성격돋보기 결과 조회 (studentId 방식)');
-        let docs1;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            docs1 = await window.MaumData.queryTestResults('personality', [
-                ['studentId', 'in', classmateIds.slice(0, 10)] // Firestore 제한
-            ], personalityDeps);
-        } else {
-            const personalityQuery1 = window.query(
-                window.collection(window.db, 'personalityResults'),
-                window.where('studentId', 'in', classmateIds.slice(0, 10))
-            );
-            const snapshot1 = await window.getDocs(personalityQuery1);
-            docs1 = [];
-            snapshot1.forEach(doc => docs1.push({ id: doc.id, ...doc.data() }));
-        }
+        const docs1 = await queryTestResults('personality', [
+            ['studentId', 'in', classmateIds.slice(0, 10)] // Firestore 제한
+        ], personalityDeps);
         console.log(`🔧 studentId 방식 조회 결과: ${docs1.length}개`);
 
         // 🔧 대안: 개별 필드로 조회 (같은 학급 전체)
         console.log('🔧 성격돋보기 결과 조회 (개별 필드 방식)');
-        let docs2;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            docs2 = await window.MaumData.queryTestResults('personality', [
-                ['school', '==', currentUser.school],
-                ['grade', '==', currentUser.grade],
-                ['class', '==', currentUser.class]
-            ], personalityDeps);
-        } else {
-            const personalityQuery2 = window.query(
-                window.collection(window.db, 'personalityResults'),
-                window.where('school', '==', currentUser.school),
-                window.where('grade', '==', currentUser.grade),
-                window.where('class', '==', currentUser.class)
-            );
-            const snapshot2 = await window.getDocs(personalityQuery2);
-            docs2 = [];
-            snapshot2.forEach(doc => docs2.push({ id: doc.id, ...doc.data() }));
-        }
+        const docs2 = await queryTestResults('personality', [
+            ['school', '==', currentUser.school],
+            ['grade', '==', currentUser.grade],
+            ['class', '==', currentUser.class]
+        ], personalityDeps);
         console.log(`🔧 개별 필드 방식 조회 결과: ${docs2.length}개`);
 
         // 더 많은 결과를 가진 쪽을 사용
@@ -2387,21 +2304,10 @@ async function checkClassPersonalityParticipation() {
                     ['grade', '==', currentUser.grade],
                     ['class', '==', currentUser.class]
                 ];
-                let students;
-                if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
-                    students = await window.MaumData.queryStudents(classConditions, {
-                        db: window.db, collection: window.collection, query: window.query,
-                        where: window.where, getDocs: window.getDocs
-                    });
-                } else {
-                    const studentsQuery = window.query(
-                        window.collection(window.db, 'students'),
-                        ...classConditions.map(([field, op, value]) => window.where(field, op, value))
-                    );
-                    const studentsSnapshot = await window.getDocs(studentsQuery);
-                    students = [];
-                    studentsSnapshot.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
-                }
+                const students = await queryStudents(classConditions, {
+                    db: window.db, collection: window.collection, query: window.query,
+                    where: window.where, getDocs: window.getDocs
+                });
                 totalStudents = students.length;
                 console.log(`🔧 실제 학급 학생 수 조회 결과: ${totalStudents}명`);
             } catch (error) {
@@ -2412,21 +2318,10 @@ async function checkClassPersonalityParticipation() {
                     ['grade', '==', currentUser.grade],
                     ['class', '==', currentUser.class]
                 ];
-                let personalityDocs;
-                if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-                    personalityDocs = await window.MaumData.queryTestResults('personality', fallbackConditions, {
-                        db: window.db, collection: window.collection, query: window.query,
-                        where: window.where, getDocs: window.getDocs
-                    });
-                } else {
-                    const personalityQuery = window.query(
-                        window.collection(window.db, 'personalityResults'),
-                        ...fallbackConditions.map(([field, op, value]) => window.where(field, op, value))
-                    );
-                    const personalitySnapshot = await window.getDocs(personalityQuery);
-                    personalityDocs = [];
-                    personalitySnapshot.forEach(doc => personalityDocs.push({ id: doc.id, ...doc.data() }));
-                }
+                const personalityDocs = await queryTestResults('personality', fallbackConditions, {
+                    db: window.db, collection: window.collection, query: window.query,
+                    where: window.where, getDocs: window.getDocs
+                });
                 const uniqueStudents = new Set();
                 personalityDocs.forEach(data => {
                     if (data.studentNumber) {
@@ -2453,21 +2348,10 @@ async function checkClassPersonalityParticipation() {
             ['grade', '==', currentUser.grade],
             ['class', '==', currentUser.class]
         ];
-        let classPersonalityDocs;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            classPersonalityDocs = await window.MaumData.queryTestResults('personality', classScopeConditions, {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs
-            });
-        } else {
-            const classQuery = window.query(
-                window.collection(window.db, 'personalityResults'),
-                ...classScopeConditions.map(([field, op, value]) => window.where(field, op, value))
-            );
-            const querySnapshot = await window.getDocs(classQuery);
-            classPersonalityDocs = [];
-            querySnapshot.forEach(doc => classPersonalityDocs.push({ id: doc.id, ...doc.data() }));
-        }
+        const classPersonalityDocs = await queryTestResults('personality', classScopeConditions, {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs
+        });
         const completedStudents = new Set(); // 중복 제거를 위한 Set
         let invalidDataCount = 0; // 잘못된 데이터 개수 추적
 
@@ -3008,21 +2892,10 @@ async function checkClassParticipationStatus() {
             ['grade', '==', currentUser.grade],
             ['class', '==', currentUser.class]
         ];
-        let totalStudentsDocs;
-        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
-            totalStudentsDocs = await window.MaumData.queryStudents(classScopeConditions, {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs
-            });
-        } else {
-            const totalStudentsQuery = window.query(
-                window.collection(window.db, 'students'),
-                ...classScopeConditions.map(([field, op, value]) => window.where(field, op, value))
-            );
-            const totalStudentsSnapshot = await window.getDocs(totalStudentsQuery);
-            totalStudentsDocs = [];
-            totalStudentsSnapshot.forEach(doc => totalStudentsDocs.push({ id: doc.id, ...doc.data() }));
-        }
+        const totalStudentsDocs = await queryStudents(classScopeConditions, {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs
+        });
         console.log('🔧 students 컬렉션에서 조회된 학생 수:', totalStudentsDocs.length);
 
         // 🔧 students 컬렉션의 실제 데이터 확인
@@ -3056,29 +2929,15 @@ async function checkClassParticipationStatus() {
         const totalStudents = totalStudentsFromClassmates;
         
         // 현재 월에 검사 완료한 학생 수 계산
-        let completedDocs;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            completedDocs = await window.MaumData.queryTestResults('relationship', [
-                ['school', '==', currentUser.school],
-                ['grade', '==', currentUser.grade],
-                ['class', '==', currentUser.class],
-                ['month', '==', currentMonth]
-            ], {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs
-            });
-        } else {
-            const completedQuery = window.query(
-                window.collection(window.db, 'relationshipResults'),
-                window.where('school', '==', currentUser.school),
-                window.where('grade', '==', currentUser.grade),
-                window.where('class', '==', currentUser.class),
-                window.where('month', '==', currentMonth)
-            );
-            const completedSnapshot = await window.getDocs(completedQuery);
-            completedDocs = [];
-            completedSnapshot.forEach(doc => completedDocs.push({ id: doc.id, ...doc.data() }));
-        }
+        const completedDocs = await queryTestResults('relationship', [
+            ['school', '==', currentUser.school],
+            ['grade', '==', currentUser.grade],
+            ['class', '==', currentUser.class],
+            ['month', '==', currentMonth]
+        ], {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs
+        });
         const completedCount = completedDocs.length;
 
         // 🔧 완료한 학생들의 상세 정보도 확인
@@ -3362,15 +3221,9 @@ async function showRelationshipResultById(resultId) {
         showLoadingSpinner('결과를 불러오는 중...');
         
         // Firebase에서 결과 데이터 가져오기
-        let resultData;
-        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
-            resultData = await window.MaumData.fetchTestResult('relationship', resultId, {
-                db: window.db, doc: window.doc, getDoc: window.getDoc
-            });
-        } else {
-            const resultDoc = await window.getDoc(window.doc(window.db, 'relationshipResults', resultId));
-            resultData = resultDoc.exists() ? resultDoc.data() : null;
-        }
+        const resultData = await fetchTestResult('relationship', resultId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
 
         if (!resultData) {
             hideLoadingSpinner();
@@ -4695,28 +4548,11 @@ async function deleteExistingRelationshipData() {
             ['studentId', '==', studentId],
             ['month', '==', currentMonth],
         ];
-        let deletedCount;
-        if (window.MaumData && typeof window.MaumData.deleteTestResultsByConditions === 'function') {
-            const res = await window.MaumData.deleteTestResultsByConditions('relationship', conditions, {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs, deleteDoc: window.deleteDoc,
-            });
-            deletedCount = res.deletedCount;
-        } else {
-            const testQuery = window.query(
-                window.collection(window.db, 'relationshipResults'),
-                window.where('studentId', '==', studentId),
-                window.where('month', '==', currentMonth)
-            );
-            const snapshot = await window.getDocs(testQuery);
-            const deletePromises = [];
-            snapshot.forEach(doc => {
-                deletePromises.push(window.deleteDoc(doc.ref));
-                console.log('🗑️ 삭제할 문서 ID:', doc.id);
-            });
-            await Promise.all(deletePromises);
-            deletedCount = deletePromises.length;
-        }
+        const res = await deleteTestResultsByConditions('relationship', conditions, {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs, deleteDoc: window.deleteDoc,
+        });
+        const deletedCount = res.deletedCount;
 
         if (deletedCount > 0) {
             console.log('✅ 기존 교우관계지도 데이터 삭제 완료');
