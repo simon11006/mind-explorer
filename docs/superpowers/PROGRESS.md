@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: 배지 자격 판정 + 감정 통계 집계 순수 함수 추출 (2026-06-24, 같은 세션 계속):**
+  - `renderEmotionStats()`의 감정/카테고리 카운트·최다빈도감정·정렬 로직을
+    `src/data/emotion-stats-summary.js`의 `computeEmotionStatsSummary()`로 추출(HTML/i18n은
+    그대로 classic에 유지). 단위 테스트 4개.
+  - `checkAllBadges()`의 "어떤 배지를 부여 대상으로 볼지" 목록 계산을
+    `src/data/badge-qualification.js`의 `computeQualifiedBadgeTypes()`로 추출.
+    `calculateConsecutiveDays(emotions)` 호출(부수효과로 5일/한달완성 배지를 직접 쓸 수 있음)은
+    원래와 같은 위치에 그대로 두고, 그 반환값만 순수 함수에 넘김 — 부수효과 순서 불변.
+    **발견(고치지 않고 보존)**: 기존 코드에 `emotionCounts['긍금해']`라는 오타가 있어(실제 감정명은
+    '궁금해') curiosity-finder 배지가 원래부터 절대 부여되지 않는 상태였음. "동작 절대 안 바뀐다"
+    규칙에 따라 오타를 그대로 옮기고, 테스트로 이 현재 동작(궁금해 20회 기록해도 배지 미부여)을
+    명시적으로 고정해둠 — 별도 작업으로 분리 필요(배지 부여 로직 자체가 바뀌는 일이라 검증 필요).
+  단위 테스트 8개 추가. 검증: `check-syntax` OK(132파일), `vitest` 445/445, `build` OK. 순수
+  리팩터라 라이브 스모크 생략.
+
 - **Phase 9/12: 감정 기록 통계 순수 함수 추출 (2026-06-24):**
   `student-dashboard.js`에 흩어져 있던 5개 함수(`formatDateForQuery`, `getWeekdaysCount`,
   `getIntensityLabel`, 그리고 `calculateConsecutiveDays` 안의 연속기록/한달완성 판정 로직)를
