@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12 첫 슬라이스: 배지 컬렉션 계산 로직을 순수 함수로 추출 (2026-06-24):**
+  `student-dashboard.js`의 `loadBadgesCollection()`이 갖고 있던 배지 정의(25종 아이콘/이름/설명/힌트)·
+  획득/미획득 분류·진행률·번역 텍스트 구성 로직(~120줄)을 `src/ui/badges-collection/badges-view-model.js`의
+  `computeBadgesViewModel()` 순수 함수로 추출. `loadBadgesCollection()`은 이제 Firestore 조회 후 이 함수를
+  호출하고 결과를 그대로 `mountBadgesCollection`/문자열 렌더 폴백에 넘긴다 — 동작 완전 동일.
+  부수 효과: `student-dashboard.js`에 참조 0이 된 `formatDateSimple()`(badges-view-model.js로 이전된 동명
+  함수와는 별개의 죽은 코드)을 grep으로 증명 후 제거.
+  단위 테스트 10개 추가(`tests/data/badges-view-model.test.js`: 빈 배지/오늘 획득/과거 획득/진행률/번역).
+  검증: `check-syntax` OK(128파일), `vitest` 409/409(10개 증가), `build` OK, 라이브 프리뷰에서 실 학생
+  계정(권율, 2026-06-17 획득 "첫 걸음 배지")으로 배지 탭 렌더 확인 — "1개 획득/25개 전체", NEW 마커 없음
+  (과거 날짜라 정확), 콘솔 에러 0.
+  **완료 계획서 관점**: Phase 12("classic 파일을 테스트된 서비스로 축소")의 작은 실증 사례이자, 향후
+  Phase 9에서 배지 탭을 진짜 React 훅으로 옮길 때 이 순수 함수를 그대로 재사용할 수 있는 토대.
+  emotion-history/test-history/settings 탭과 감정나침반 자체의 상태 소유권 이전은 각자 더 큰 별도
+  작업(차트/캘린더/Firestore 실시간 흐름 등)이라 이번 슬라이스에 포함하지 않음 — 다음 세션에서 같은
+  패턴(순수 함수 추출 → 단위 테스트 → 라이브 스모크)으로 하나씩 이어간다.
+
 - **라이브 스모크 통과 — Phase 13d 검증 게이트 충족 (2026-06-24):** 사용자가 제공한 실 계정으로
   `npm run dev` 프리뷰에서 교사(`teacher`/`1006`)·학생(한국초 4학년 1반 1번/`1234`) 양쪽 모두 로그인부터
   핵심 플로우까지 콘솔 에러 0으로 확인. 이번 window.MaumData 제거(13개 파일) 작업이 실 운영 데이터로도
