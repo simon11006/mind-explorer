@@ -10,6 +10,10 @@ import { fetchStudentEmotionRecords } from './src/data/emotions-repository.js';
 import { fetchStudentRecordTests } from './src/data/student-records-repository.js';
 import { computeBadgesViewModel } from './src/ui/badges-collection/badges-view-model.js';
 import { resolveTestTimestampDate, resolveTestDisplayDate } from './src/data/test-card-date.js';
+import {
+    formatDateForQuery, getWeekdaysCount, getIntensityLabel,
+    computeConsecutiveWeekdayStreak, hasCompletedAllWeekdaysThisMonth,
+} from './src/data/emotion-history-stats.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -1298,7 +1302,7 @@ function addEmotionDiary(emotions, parentContainer) {
             return {
                 date: emotion.date,
                 dateDisplay: isToday ? (window.t ? window.t('common.today') : '오늘') : formatDate(emotion.date),
-                intensityLabel: getIntensityLabel(intensity),
+                intensityLabel: getIntensityLabel(intensity, window.t),
                 icon: getEmotionIcon(emotion.emotion),
                 iconSize: `${1.5 + (intensity * 0.2)}rem`,
                 name: getTranslatedEmotion(emotion.emotion),
@@ -1357,7 +1361,7 @@ function addEmotionDiary(emotions, parentContainer) {
 
             // 감정 강도에 따른 이모티콘 크기 및 효과
             const sizeStyle = `font-size: ${1.5 + (intensity * 0.2)}rem;`;
-            const intensityLabel = getIntensityLabel(intensity);
+            const intensityLabel = getIntensityLabel(intensity, window.t);
 
             // 날짜가 오늘인지 확인
             const today = getCurrentDate();
@@ -1475,22 +1479,6 @@ document.addEventListener('emotionDataUpdated', function(event) {
 });
 
 // 감정 강도 라벨 가져오는 함수
-function getIntensityLabel(intensity) {
-    const intensityKeys = ['veryWeak', 'weak', 'normal', 'strong', 'veryStrong'];
-    const key = intensityKeys[intensity - 1] || 'normal';
-    
-    if (window.t) {
-        const translated = window.t(`profile.emotionHistory.diary.intensityLabels.${key}`);
-        if (translated && translated !== `profile.emotionHistory.diary.intensityLabels.${key}`) {
-            return translated;
-        }
-    }
-    
-    const fallbackLabels = ['매우 약함', '약함', '보통', '강함', '매우 강함'];
-    return fallbackLabels[intensity - 1] || '보통';
-}
-
-
 // 배지 획득 처리 함수 - 중복 체크 강화
 async function updateStudentBadges(badgeType) {
     if (!AppState.currentUser) return false;
@@ -1801,24 +1789,6 @@ function renderEmotionCalendarWithStickers(emotions, container) {
 }
 
 // 해당 월의 주말을 제외한 날짜 수 계산
-function getWeekdaysCount(year, month) {
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-    let weekdayCount = 0;
-
-    for (let day = 1; day <= daysInMonth; day++) {
-        const currentDate = new Date(year, month, day);
-        const dayOfWeek = currentDate.getDay();
-
-        // 주말(0: 일요일, 6: 토요일) 제외
-        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
-            weekdayCount++;
-        }
-    }
-
-    return weekdayCount;
-}
-
-
 // 감정 통계 렌더링 - 초등학생 친화적으로 개선 (효율적인 디자인)
 function renderEmotionStats(emotions, container) {
     if (emotions.length === 0) {
@@ -1996,107 +1966,16 @@ function renderEmotionStats(emotions, container) {
 
 // 연속 기록일 계산 (평일만 카운트, 주말 제외)
 function calculateConsecutiveDays(emotions) {
-    if (emotions.length === 0) return 0;
-
-    // 날짜순 정렬
-    const sortedEmotions = [...emotions].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    // 현재 날짜
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    // 가장 최근 기록 날짜 찾기 (주말 제외)
-    let latestEmotionDate = null;
-    let latestDay = -1;
-
-    // 우선 최근 평일 기록 찾기
-    for (const emotion of sortedEmotions) {
-        const emotionDate = new Date(emotion.date);
-        emotionDate.setHours(0, 0, 0, 0);
-        const emotionDay = emotionDate.getDay();
-
-        // 주말이 아닌 기록만 고려
-        if (emotionDay !== 0 && emotionDay !== 6) {
-            latestEmotionDate = emotionDate;
-            latestDay = emotionDay;
-            break;
-        }
-    }
-
-    // 평일 기록이 없는 경우
-    if (!latestEmotionDate) return 0;
-
-    // 최근 평일 기록이 너무 오래된 경우 (주말 감안하여 최대 5일까지 허용)
-    const timeDiff = today - latestEmotionDate;
-    const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
-
-    // 토, 일요일인 경우는 금요일까지 기록이 있으면 연속으로 인정
-    const todayDay = today.getDay();
-    let maxAllowedDiff = 1; // 기본값: 하루 차이까지 허용
-
-    // 오늘이 월요일이면, 금요일 기록까지 연속으로 인정 (주말 건너뛰기)
-    if (todayDay === 1 && latestDay === 5) { // 월요일이고 마지막 기록이 금요일
-        maxAllowedDiff = 3; // 금-토-일-월 = 3일 차이 허용
-    } else if (todayDay === 0 || todayDay === 6) { // 오늘이 주말이면
-        // 가장 최근 평일(금요일) 기록까지 인정
-        const lastWeekday = todayDay === 0 ? 2 : 1; // 일요일은 2일 전, 토요일은 1일 전이 금요일
-        maxAllowedDiff = lastWeekday;
-    }
-
-    if (daysDiff > maxAllowedDiff) return 0;
-
-    // 연속 평일 계산
-    let consecutiveDays = 1;
-    let checkDate = new Date(latestEmotionDate);
-
-    while (consecutiveDays < sortedEmotions.length) {
-        // 이전 평일 찾기
-        do {
-            checkDate.setDate(checkDate.getDate() - 1);
-        } while (checkDate.getDay() === 0 || checkDate.getDay() === 6); // 주말 건너뛰기
-
-        const checkDateStr = formatDateForQuery(checkDate);
-        const hasEmotion = sortedEmotions.some(emotion => emotion.date === checkDateStr);
-
-        if (hasEmotion) {
-            consecutiveDays++;
-        } else {
-            break;
-        }
-    }
+    const consecutiveDays = computeConsecutiveWeekdayStreak(emotions);
 
     // 배지 획득 조건 확인 및 처리 (5일 연속 기록)
     if (consecutiveDays >= 5) {
-        // 배지 업데이트 함수 호출
         updateStudentBadges('consecutive-5-days');
     }
 
     // 한 달 완성 배지 확인 (해당 월의 평일 기록 모두 완료)
-    const currentMonth = today.getMonth();
-    const currentYear = today.getFullYear();
-    const monthEmotions = emotions.filter(e => {
-        const date = new Date(e.date);
-        return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
-    });
-
-    if (monthEmotions.length > 0) {
-        // 이번 달의 평일 수 계산
-        const weekdayCount = getWeekdaysCount(currentYear, currentMonth);
-        const recordedWeekdays = new Set();
-
-        monthEmotions.forEach(e => {
-            const date = new Date(e.date);
-            const day = date.getDay();
-            if (day !== 0 && day !== 6) { // 주말 제외
-                recordedWeekdays.add(date.getDate());
-            }
-        });
-
-        // 이번 달의 모든 평일에 기록했는지 확인
-        if (recordedWeekdays.size === weekdayCount) {
-            // 한 달 완성 배지 업데이트
-            updateStudentBadges('monthly-completion');
-        }
+    if (hasCompletedAllWeekdaysThisMonth(emotions)) {
+        updateStudentBadges('monthly-completion');
     }
 
     return consecutiveDays;
@@ -2368,13 +2247,6 @@ function highlightEmotionInDiary(dateStr) {
     }
 }
 
-// 날짜 포맷 변환 함수 (쿼리용)
-function formatDateForQuery(date) {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
 
 // 감정 차트 렌더링 - 최근 한 달 데이터 사용
 function renderEmotionChart(emotions) {

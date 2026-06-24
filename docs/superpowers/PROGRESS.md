@@ -1,5 +1,21 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: 감정 기록 통계 순수 함수 추출 (2026-06-24):**
+  `student-dashboard.js`에 흩어져 있던 5개 함수(`formatDateForQuery`, `getWeekdaysCount`,
+  `getIntensityLabel`, 그리고 `calculateConsecutiveDays` 안의 연속기록/한달완성 판정 로직)를
+  `src/data/emotion-history-stats.js`로 추출:
+  - `formatDateForQuery`/`getWeekdaysCount`: 그대로 이동, 호출부 4곳을 import로 교체.
+  - `getIntensityLabel`: `window.t` 직접 참조 → `t` 매개변수로 주입받게 변경(테스트 가능하도록),
+    호출부 2곳에 `window.t` 전달.
+  - `calculateConsecutiveDays`의 ~100줄짜리 날짜 계산을 `computeConsecutiveWeekdayStreak`
+    (연속 평일 기록 수)와 `hasCompletedAllWeekdaysThisMonth`(이번 달 평일 전체 기록 여부) 두 순수
+    함수로 분리. **배지 부여 Firestore 쓰기(`updateStudentBadges` 호출)는 그대로 classic 함수에
+    남겨 순서·조건을 동일하게 유지** — 순수 계산과 부수효과를 분리했을 뿐 동작은 바꾸지 않음.
+  단위 테스트 14개 추가(`tests/data/emotion-history-stats.test.js`): 평일 수 계산, 강도 라벨
+  폴백/번역, 연속기록 케이스(오늘만/3일 연속/금→월 주말 건너뛰기/중간 누락 시 끊김), 한달완성
+  케이스(기록 없음/일부만/전체 평일 채움). 검증: `check-syntax` OK(130파일), `vitest` 433/433,
+  `build` OK. 순수 리팩터라 라이브 스모크 생략.
+
 - **속도 조정 합의 (2026-06-24):** 사용자 피드백("전환과정이 너무 느려") 반영 — 이후 순수 함수
   추출(동작 변경 없음)은 단위 테스트+`check-syntax`+`build`만으로 검증하고, 매번 라이브 브라우저
   스모크는 하지 않는다. 라이브 스모크는 상태 소유권 이전·Firestore 쓰기 경로 변경처럼 실제 동작이
