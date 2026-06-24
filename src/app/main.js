@@ -1,5 +1,53 @@
+// 1. Firebase must initialise first — classic scripts read window.db
+import './firebase-bootstrap.js';
+
+// 2. Shared utilities and language layer
+import '../../shared/legacy-utils.js';
+import '../../lang/translations.js';
+import '../../lang/i18n.js';
+import '../../lang/sct-questions.js';
+import '../../lang/module-integration.js';
+
+// 3. Core app (defines AppState, showScreen, login/logout)
+import '../../app.js';
+
+// 4. Student feature modules
+import '../../student-dashboard.js';
+import '../../emotion-module.js';
+import '../../sct-module.js';
+import '../../htp-module.js';
+import '../../worry-module.js';
+import '../../personality-module.js';
+import '../../relationship-module.js';
+
+// 5. Teacher feature modules
+import '../../teacher/t-main.js';
+import '../../teacher/t-today.js';
+import '../../teacher/t-screenshot-module.js';
+import '../../teacher/t-students-main.js';
+import '../../teacher/t-students-detail.js';
+import '../../teacher/t-teacher-management.js';
+import '../../teacher/t-analysis.js';
+import '../../teacher/t-sct.js';
+import '../../teacher/t-htp.js';
+import '../../teacher/t-report-manager.js';
+import '../../teacher/t-overview.js';
+import '../../teacher/t-counseling.js';
+import '../../teacher/t-resource-share.js';
+import '../../relationship-report.js';
+import '../../teacher/t-relationship.js';
+import '../../teacher/t-growth-trend.js';
+
+// 6. Cross-cutting class/level utilities
+import '../../class-emotion-level.js';
+import '../../emotion-learning-progress.js';
+
+// 7. React shell (app host, login, data bridge, init fallback)
 import '../shell/app-shell.js';
 import '../ui/login/mount.js';
 import '../data/index.js';
 import './app-host.jsx';
 import './legacy-init-fallback.js';
+
+// 8. Legacy global helpers (modal, gemini API, action delegation) — must be last
+import './legacy-globals.js';

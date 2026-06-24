@@ -1,6 +1,9 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-import { getAnalytics } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-analytics.js';
-import { getAuth } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+import {
+  initializeApp as _initApp,
+  getApps,
+} from 'firebase/app';
+import { getAnalytics } from 'firebase/analytics';
+import { getAuth } from 'firebase/auth';
 import {
   collection,
   query,
@@ -20,14 +23,14 @@ import {
   startAfter,
   endBefore,
   getFirestore,
-} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+} from 'firebase/firestore';
 import {
   getStorage,
   ref,
   uploadBytes,
   getDownloadURL,
   deleteObject,
-} from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
+} from 'firebase/storage';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyAJhjkDfhGrktd87kWkIXLv6lsTbbvtIsQ',
@@ -94,7 +97,8 @@ export function bootstrapFirebase({ windowRef = window } = {}) {
   installConsoleNoiseFilter(windowRef);
 
   try {
-    const app = initializeApp(firebaseConfig);
+    // Reuse an existing Firebase app if already initialized (e.g. from src/app/firebase.js)
+    const app = getApps().length ? getApps()[0] : _initApp(firebaseConfig);
     let analytics = null;
 
     if (windowRef.location.hostname !== 'localhost' && windowRef.location.hostname !== '127.0.0.1') {
