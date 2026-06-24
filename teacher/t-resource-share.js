@@ -1,13 +1,16 @@
 /**
  * 마음탐험대 - 교사 수업 아이디어 공유터 탭
  * 파일: teacher/t-resource-share.js
- * 
+ *
  * 주요 기능:
  * - 교사 간 교수학습 자료 공유 게시판
  * - 학년별, 교과별, 모듈별 분류
  * - 파일 첨부, 댓글, 좋아요 기능
  * - 게시글 수정/삭제 기능
  */
+
+import { db, collection, query, where, orderBy, getDocs } from '../src/app/firebase.js';
+import { queryResourcePosts } from '../src/data/resource-share-repository.js';
 
 // 수업 아이디어 공유터 전역 상태 관리
 window.ResourceShareState = {
@@ -227,30 +230,7 @@ async function loadResourcePosts() {
  */
 async function getResourcePosts() {
     try {
-        // Firebase가 초기화될 때까지 대기
-        let retryCount = 0;
-        while (!window.db && retryCount < 10) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            retryCount++;
-        }
-
-        if (!window.db) {
-            throw new Error('Firebase 데이터베이스가 초기화되지 않았습니다');
-        }
-
-        let rawPosts;
-        if (window.MaumData && typeof window.MaumData.queryResourcePosts === 'function') {
-            rawPosts = await window.MaumData.queryResourcePosts([], {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, orderBy: window.orderBy, getDocs: window.getDocs,
-            }, ['createdAt', 'desc']);
-        } else {
-            const resourceCollection = window.collection(window.db, 'resourceShare');
-            const q = window.query(resourceCollection, window.orderBy('createdAt', 'desc'));
-            const querySnapshot = await window.getDocs(q);
-            rawPosts = [];
-            querySnapshot.forEach((doc) => rawPosts.push({ id: doc.id, ...doc.data() }));
-        }
+        const rawPosts = await queryResourcePosts([], { db, collection, query, where, orderBy, getDocs }, ['createdAt', 'desc']);
 
         const posts = rawPosts.map((data) => ({
             ...data,

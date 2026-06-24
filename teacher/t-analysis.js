@@ -10,6 +10,8 @@
  */
 
 import { AppState } from '../app.js';
+import { db } from '../src/app/firebase.js';
+import { createCounselingRecord } from '../src/data/counseling-records-repository.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -34,21 +36,6 @@ const showAlert = (...args) => typeof window.showAlert === 'function' ? window.s
 const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
 const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
 
-// 상담 기록 리포지토리 경계.
-function counselingRepoDepsAnalysis() {
-    return {
-        db: window.db,
-        collection: window.collection,
-        addDoc: window.addDoc,
-    };
-}
-
-async function createCounselingRecordPreferRepoAnalysis(payload) {
-    if (window.MaumData?.createCounselingRecord) {
-        return window.MaumData.createCounselingRecord(payload, counselingRepoDepsAnalysis());
-    }
-    return addDoc(collection(window.db, 'counselingRecords'), payload);
-}
 
 // 감정 분석 전용 상태 관리
 window.AnalysisModule = window.AnalysisModule || {};
@@ -3821,7 +3808,7 @@ async function submitScheduleFromAnalysis(event, preselectedNumber, preselectedN
         };
 
         // 상담관리 탭과 동일한 컬렉션에 저장
-        await createCounselingRecordPreferRepoAnalysis(counselingRecord);
+        await createCounselingRecord(counselingRecord, { db, collection, addDoc });
 
         showAlert('상담 일정이 등록되었습니다!');
         hideModal();

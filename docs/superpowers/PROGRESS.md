@@ -1,5 +1,15 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13d 후속: shared/legacy-utils.js·t-analysis.js·t-resource-share.js window.MaumData 제거 (2026-06-24):**
+  - `shared/legacy-utils.js`: `getEmotionCategory` 내 prefer-repo 분기(`window.MaumData.emotionCategoryOf` + 8감정 하드코딩 폴백) 제거.
+    `emotionCategoryOf`를 `../src/data/emotion-catalog.js`에서 직접 import.
+  - `teacher/t-analysis.js`: `counselingRepoDepsAnalysis`·`createCounselingRecordPreferRepoAnalysis` 제거.
+    `db`를 `../src/app/firebase.js`에서, `createCounselingRecord`를 counseling-records-repository에서 직접 import.
+    기존 `const collection`·`const addDoc` 프록시 상수를 deps로 재활용.
+  - `teacher/t-resource-share.js`: `queryResourcePosts` prefer-repo 분기 + 폴백 직접 Firestore 코드 제거.
+    `queryResourcePosts`를 resource-share-repository에서 직접 import. 이미 사용 불가였던 window.db 초기화 대기 루프도 제거.
+  검증: `node tools/check-syntax.mjs` OK(128파일), `npx vitest run` 399/399, `npm run build` OK.
+
 - **Phase 13d 후속: class-emotion-level.js·emotion-learning-progress.js window.MaumData 제거 (2026-06-24):**
   Phase 13d에서 두 파일이 ES 모듈(main.js 진입점을 통해 번들)로 전환되어
   PROGRESS.md에 "Phase 13d 이후에 처리"로 기록해두었던 항목. window.MaumData/window.db/window.doc/

@@ -1,3 +1,5 @@
+import { emotionCategoryOf } from '../src/data/emotion-catalog.js';
+
 /*
  * 공용 레거시 유틸 (클래식 <script>, index.html에서 "맨 처음" 로드).
  *
@@ -151,20 +153,7 @@ function getEmotionColor(emotion) {
 
 // getEmotionCategory — 승자 출처: teacher/t-students-main.js
 function getEmotionCategory(emotion) {
-    // 카탈로그 단일 출처에 위임(확장·신규 감정도 정확히 분류).
-    if (window.MaumData && typeof window.MaumData.emotionCategoryOf === 'function') {
-        return window.MaumData.emotionCategoryOf(emotion);
-    }
-    // 폴백(데이터계층 미로딩): 기존 12개 하드코딩
-    const positiveEmotions = ['행복해', '편안해', '기대돼', '뿌듯해'];
-    const negativeEmotions = ['슬퍼', '화가 나', '걱정돼', '외로워'];
-    if (positiveEmotions.includes(emotion)) {
-        return 'positive';
-    } else if (negativeEmotions.includes(emotion)) {
-        return 'negative';
-    } else {
-        return 'neutral';
-    }
+    return emotionCategoryOf(emotion);
 }
 
 // getStudentEmoji — 승자 출처: teacher/t-counseling.js
