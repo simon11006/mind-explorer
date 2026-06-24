@@ -11,6 +11,11 @@
  */
 
 import { AppState } from './app.js';
+import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from './src/data/test-results-repository.js';
+import {
+    createPersonalityTeacherReport, deletePersonalityTeacherReportsByResultId,
+    fetchPersonalityTeacherReportByResultId,
+} from './src/data/personality-teacher-reports-repository.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -25,8 +30,6 @@ const showLoading = (...args) => typeof window.showLoading === 'function' ? wind
 const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
 
 // personalityTeacherReports Firestore 접근 경계.
-// window.MaumData(src/data/personality-teacher-reports-repository.js)가 있으면 우선 쓰고,
-// 없으면 기존 직접 호출로 폴백한다. 동작은 동일하다.
 function personalityTeacherReportDeps() {
     return {
         db: window.db,
@@ -40,23 +43,11 @@ function personalityTeacherReportDeps() {
 }
 
 async function createPersonalityTeacherReportPreferRepo(reportData) {
-    if (window.MaumData && typeof window.MaumData.createPersonalityTeacherReport === 'function') {
-        return window.MaumData.createPersonalityTeacherReport(reportData, personalityTeacherReportDeps());
-    }
-    return addDoc(collection(window.db, "personalityTeacherReports"), reportData);
+    return createPersonalityTeacherReport(reportData, personalityTeacherReportDeps());
 }
 
 async function deletePersonalityTeacherReportsPreferRepo(resultId) {
-    if (window.MaumData && typeof window.MaumData.deletePersonalityTeacherReportsByResultId === 'function') {
-        return window.MaumData.deletePersonalityTeacherReportsByResultId(resultId, personalityTeacherReportDeps());
-    }
-    const reportsRef = collection(window.db, "personalityTeacherReports");
-    const q = query(reportsRef, where("personalityResultId", "==", resultId));
-    const querySnapshot = await getDocs(q);
-    if (!querySnapshot.empty) {
-        await Promise.all(querySnapshot.docs.map((d) => deleteDoc(d.ref)));
-    }
-    return { deletedCount: querySnapshot.size };
+    return deletePersonalityTeacherReportsByResultId(resultId, personalityTeacherReportDeps());
 }
 
 // 성격돋보기 모듈 전역 상태
@@ -851,16 +842,9 @@ async function viewPersonalityResult(testId) {
             return;
         }
         
-        let testData;
-        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
-            testData = await window.MaumData.fetchTestResult('personality', testId, {
-                db: window.db, doc: window.doc, getDoc: window.getDoc
-            });
-        } else {
-            const docRef = window.doc(window.db, 'personalityResults', testId);
-            const docSnap = await window.getDoc(docRef);
-            testData = docSnap.exists() ? docSnap.data() : null;
-        }
+        const testData = await fetchTestResult('personality', testId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
 
         if (!testData) {
             console.error('성격돋보기 결과를 찾을 수 없습니다:', testId);
@@ -2818,24 +2802,13 @@ async function savePersonalityResult(scores, analysis, aiResults = null, isReana
                         ['class', '==', personalityResult.class],
                         ['studentNumber', '==', personalityResult.studentNumber]
                     ];
-                    let matchingDocs;
-                    if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-                        matchingDocs = await window.MaumData.queryTestResults('personality', matchConditions, {
-                            db: window.db,
-                            collection: window.collection,
-                            query: window.query,
-                            where: window.where,
-                            getDocs: window.getDocs
-                        });
-                    } else {
-                        const personalityRef = window.collection(window.db, 'personalityResults');
-                        const q = window.query(
-                            personalityRef,
-                            ...matchConditions.map(([field, op, value]) => window.where(field, op, value))
-                        );
-                        const querySnapshot = await window.getDocs(q);
-                        matchingDocs = querySnapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-                    }
+                    const matchingDocs = await queryTestResults('personality', matchConditions, {
+                        db: window.db,
+                        collection: window.collection,
+                        query: window.query,
+                        where: window.where,
+                        getDocs: window.getDocs
+                    });
 
                     if (matchingDocs.length > 0) {
                         // 가장 최근 문서 찾기 (timestamp 기준)
@@ -2852,65 +2825,45 @@ async function savePersonalityResult(scores, analysis, aiResults = null, isReana
                         
                         if (latestDoc) {
                             // 기존 문서 업데이트
-                            if (window.MaumData && typeof window.MaumData.updateTestResult === 'function') {
-                                await window.MaumData.updateTestResult('personality', latestDoc.id, personalityResult, {
-                                    db: window.db,
-                                    doc: window.doc,
-                                    updateDoc: window.updateDoc
-                                });
-                            } else {
-                                const docRef = window.doc(window.db, 'personalityResults', latestDoc.id);
-                                await window.updateDoc(docRef, personalityResult);
-                            }
+                            await updateTestResult('personality', latestDoc.id, personalityResult, {
+                                db: window.db,
+                                doc: window.doc,
+                                updateDoc: window.updateDoc
+                            });
                             console.log('🔄 성격돋보기 재분석 결과 Firestore 업데이트 완료:', latestDoc.id);
-                            
+
                             // 기존 문서 ID 유지
                             PersonalityModule.lastTestId = latestDoc.id;
                             PersonalityModule.lastResultId = latestDoc.id;
                         } else {
                             // 이상하게 문서가 없으면 새로 생성
-                const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
-                    ? await window.MaumData.createTestResult('personality', personalityResult, {
-                        db: window.db,
-                        collection: window.collection,
-                        addDoc: window.addDoc
-                    })
-                    : await window.addDoc(
-                        window.collection(window.db, 'personalityResults'),
-                        personalityResult
-                    );
+                const docRef = await createTestResult('personality', personalityResult, {
+                    db: window.db,
+                    collection: window.collection,
+                    addDoc: window.addDoc
+                });
                             console.log('🆕 성격돋보기 재분석 결과 신규 생성 (기존 문서 없음):', docRef.id);
                             PersonalityModule.lastTestId = docRef.id;
                             PersonalityModule.lastResultId = docRef.id;
                         }
                     } else {
                         // 기존 문서가 없으면 새로 생성
-                        const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
-                            ? await window.MaumData.createTestResult('personality', personalityResult, {
-                                db: window.db,
-                                collection: window.collection,
-                                addDoc: window.addDoc
-                            })
-                            : await window.addDoc(
-                                window.collection(window.db, 'personalityResults'),
-                                personalityResult
-                            );
+                        const docRef = await createTestResult('personality', personalityResult, {
+                            db: window.db,
+                            collection: window.collection,
+                            addDoc: window.addDoc
+                        });
                         console.log('🆕 성격돋보기 재분석 결과 신규 생성 (기존 쿼리 결과 없음):', docRef.id);
                         PersonalityModule.lastTestId = docRef.id;
                         PersonalityModule.lastResultId = docRef.id;
                     }
                 } else {
                     // 🆕 신규 검사: 새로운 문서 생성
-                    const docRef = window.MaumData && typeof window.MaumData.createTestResult === 'function'
-                        ? await window.MaumData.createTestResult('personality', personalityResult, {
-                            db: window.db,
-                            collection: window.collection,
-                            addDoc: window.addDoc
-                        })
-                        : await window.addDoc(
-                            window.collection(window.db, 'personalityResults'),
-                            personalityResult
-                        );
+                    const docRef = await createTestResult('personality', personalityResult, {
+                        db: window.db,
+                        collection: window.collection,
+                        addDoc: window.addDoc
+                    });
                     console.log('🆕 성격돋보기 신규 결과 Firestore 저장 완료:', docRef.id);
                 
                 // 성찰일지와 연결할 수 있도록 testId 저장
@@ -3072,16 +3025,9 @@ async function loadPersonalityReflection(testId) {
 
         // Firestore에서 해당 테스트의 성찰일기 로드 (로컬에 없을 때만)
         if (window.db && window.doc && window.getDoc) {
-            let personalityTestData;
-            if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
-                personalityTestData = await window.MaumData.fetchTestResult('personality', testId, {
-                    db: window.db, doc: window.doc, getDoc: window.getDoc
-                });
-            } else {
-                const testRef = window.doc(window.db, 'personalityResults', testId);
-                const testDoc = await window.getDoc(testRef);
-                personalityTestData = testDoc.exists() ? { id: testDoc.id, ...testDoc.data() } : null;
-            }
+            const personalityTestData = await fetchTestResult('personality', testId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
 
             if (personalityTestData && personalityTestData.reflection) {
                 const reflection = personalityTestData.reflection;
@@ -3229,13 +3175,9 @@ async function autoSavePersonalityReflection() {
                 reflection: reflectionContent,
                 reflectionUpdatedAt: new Date().toISOString()
             };
-            if (window.MaumData && typeof window.MaumData.updateTestResult === 'function') {
-                await window.MaumData.updateTestResult('personality', testId, reflectionUpdate, {
-                    db: window.db, doc: window.doc, updateDoc: window.updateDoc,
-                });
-            } else {
-                await window.updateDoc(window.doc(window.db, 'personalityResults', testId), reflectionUpdate);
-            }
+            await updateTestResult('personality', testId, reflectionUpdate, {
+                db: window.db, doc: window.doc, updateDoc: window.updateDoc,
+            });
         }
 
         // 로컬 스토리지에도 저장
@@ -3735,16 +3677,9 @@ async function generatePersonalityTeacherReport(testId) {
         }
 
         // 성격돋보기 결과 조회
-        let testData;
-        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
-            testData = await window.MaumData.fetchTestResult('personality', testId, {
-                db: window.db, doc: window.doc, getDoc: window.getDoc
-            });
-        } else {
-            const testRef = doc(window.db, "personalityResults", testId);
-            const testDoc = await getDoc(testRef);
-            testData = testDoc.exists() ? testDoc.data() : null;
-        }
+        const testData = await fetchTestResult('personality', testId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
 
         if (!testData) {
             alert('성격돋보기 결과를 찾을 수 없습니다.');
@@ -4076,16 +4011,8 @@ async function viewPersonalityTeacherReport(testId) {
     try {
         console.log('교사용 성격돋보기 보고서 조회 시작:', testId);
 
-        // 교사용 보고서 조회 (리포지토리 우선, 첫 매칭 또는 null)
-        let reportData;
-        if (window.MaumData && typeof window.MaumData.fetchPersonalityTeacherReportByResultId === 'function') {
-            reportData = await window.MaumData.fetchPersonalityTeacherReportByResultId(testId, personalityTeacherReportDeps());
-        } else {
-            const reportsRef = collection(window.db, "personalityTeacherReports");
-            const q = query(reportsRef, where("personalityResultId", "==", testId));
-            const querySnapshot = await getDocs(q);
-            reportData = querySnapshot.empty ? null : querySnapshot.docs[0].data();
-        }
+        // 교사용 보고서 조회 (첫 매칭 또는 null)
+        const reportData = await fetchPersonalityTeacherReportByResultId(testId, personalityTeacherReportDeps());
 
         if (!reportData) {
             alert('교사용 보고서를 찾을 수 없습니다.');
@@ -4109,16 +4036,9 @@ async function displayTeacherReport(reportData) {
     let testDate = 'Unknown';
     try {
         if (reportData.personalityResultId) {
-            let personalityData;
-            if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
-                personalityData = await window.MaumData.fetchTestResult('personality', reportData.personalityResultId, {
-                    db: window.db, doc: window.doc, getDoc: window.getDoc
-                });
-            } else {
-                const personalityResultRef = window.doc(window.db, "personalityResults", reportData.personalityResultId);
-                const personalityResultDoc = await window.getDoc(personalityResultRef);
-                personalityData = personalityResultDoc.exists() ? personalityResultDoc.data() : null;
-            }
+            const personalityData = await fetchTestResult('personality', reportData.personalityResultId, {
+                db: window.db, doc: window.doc, getDoc: window.getDoc
+            });
 
             if (personalityData) {
                 if (personalityData.timestamp) {
@@ -4618,16 +4538,9 @@ async function regeneratePersonalityTeacherReport(testId) {
         console.log('✅ 기존 교사용 보고서 삭제 완료');
 
         // 성격돋보기 결과 조회
-        let testData;
-        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
-            testData = await window.MaumData.fetchTestResult('personality', testId, {
-                db: window.db, doc: window.doc, getDoc: window.getDoc
-            });
-        } else {
-            const testRef = doc(window.db, "personalityResults", testId);
-            const testDoc = await getDoc(testRef);
-            testData = testDoc.exists() ? testDoc.data() : null;
-        }
+        const testData = await fetchTestResult('personality', testId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
 
         if (!testData) {
             alert('성격돋보기 결과를 찾을 수 없습니다.');
@@ -4747,16 +4660,9 @@ async function generatePersonalityTeacherReportForBatch(testId, studentInfo) {
         console.log('일괄처리용 성격돋보기 교사용 보고서 생성 시작:', testId);
         
         // 성격검사 결과 조회
-        let testData;
-        if (window.MaumData && typeof window.MaumData.fetchTestResult === 'function') {
-            testData = await window.MaumData.fetchTestResult('personality', testId, {
-                db: window.db, doc: window.doc, getDoc: window.getDoc
-            });
-        } else {
-            const resultRef = window.doc(window.db, "personalityResults", testId);
-            const resultDoc = await window.getDoc(resultRef);
-            testData = resultDoc.exists() ? resultDoc.data() : null;
-        }
+        const testData = await fetchTestResult('personality', testId, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc
+        });
 
         if (!testData) {
             throw new Error('성격검사 결과를 찾을 수 없습니다.');
