@@ -1,5 +1,17 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: 기본(폴백) 인사이트 생성 추출 (2026-06-24, 같은 세션 계속):**
+  AI 인사이트 생성 실패 시 쓰는 `getDefaultInsights()`(최근 7개 감정의 긍정/부정 카운트 비교 →
+  3가지 메시지 중 선택)를 `src/data/default-emotion-insights.js`로 이동, `getEmotionCategory`를
+  매개변수로 주입받게 변경. `student-dashboard.js`의 동명 함수는 이제 얇은 위임 래퍼.
+  단위 테스트 5개(긍정 우세/부정 우세/동률/빈 입력/"최근 7개만 본다" 경계 케이스). 검증:
+  `check-syntax` OK(137파일), `vitest` 480/480, `build` OK. 순수 리팩터라 라이브 스모크 생략.
+  **이번 세션 student-dashboard.js 정리 일단 마무리** — 9개 모듈, 단위테스트 80개 추가(399→480).
+  남은 함수들(`generateEmotionInsights`/`loadTestHistory`/`loadRelationshipHistory` 등)은 Firestore
+  비동기 흐름·AI 호출·재시도 캐스케이드가 계산과 강하게 얽혀 있어 더 큰 작업 — 다음은 다른 거대
+  classic 파일(personality-module.js/relationship-module.js/worry-module.js/htp-module.js/
+  sct-module.js)에서 비슷한 순수 로직을 찾는 쪽으로 넘어가는 게 좋다.
+
 - **Phase 9/12: AI 인사이트 마크다운→HTML 변환 추출 (2026-06-24, 같은 세션 계속):**
   `processMarkdownToHtml()`(볼드/이탤릭 변환, 한/영/태 키워드 문구 굵게 처리, 번호 목록·콜론 제목
   굵게 처리 — 정규식 5단계)를 통째로 `src/data/markdown-to-html.js`로 이동. 완전한 순수 함수라
