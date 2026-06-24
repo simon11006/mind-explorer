@@ -1,5 +1,18 @@
 # 진행 로그 (PROGRESS)
 
+- **배지 백필 검토(액션 없음) + Phase 9/12: 감정 달력 월 계산 추출 (2026-06-24, 같은 세션 계속):**
+  - **배지 백필 검토**: curiosity-finder 오타 수정(직전 항목) 후 사용자가 "배지 발급은 알아서
+    처리, 시스템 자체가 나중에 전면 개편될 예정"이라고 확인. `checkAllBadges()`가 `loadEmotionHistory()`
+    안에서 학생이 감정기록 탭을 열 때마다(5분 쓰로틀) 최근 6개월 데이터로 자동 재실행되는 것을 확인 —
+    즉 자격 있는 학생은 다음 감정기록 탭 방문 시 자동으로 배지를 받는다. **운영 DB에 직접 쓰는 백필
+    스크립트는 만들지 않음** — 기존 자동 재평가 메커니즘으로 충분하고, 불필요한 운영 DB 쓰기 위험을
+    피함(6개월보다 오래된 기록만으로 자격을 채운 예외 케이스는 곧 개편될 시스템이라 무시).
+  - `renderEmotionCalendarWithStickers()`의 월 정보 계산(시작 요일/그 달 총 일수)과 "일자→감정" 맵핑을
+    `src/data/emotion-calendar-month.js`(`computeMonthGrid`/`mapEmotionsByDate`)로 추출. 캘린더
+    HTML 생성·이벤트 바인딩은 그대로 classic에 유지.
+  단위 테스트 6개 추가(월의 시작 요일, 윤년/평년 2월 일수, 날짜별 매핑, 빈 입력, 중복 날짜 처리).
+  검증: `check-syntax` OK(134파일), `vitest` 459/459, `build` OK. 순수 리팩터라 라이브 스모크 생략.
+
 - **버그 수정(동작 변경): curiosity-finder 배지 오타 수정 (2026-06-24):**
   지난 순수-추출 작업(커밋 098f273)에서 발견하고 일부러 안 고쳤던 오타를 별도 작업으로 수정.
   `src/data/badge-qualification.js`의 `emotionCounts['긍금해']`(오타) → `emotionCounts['궁금해']`

@@ -17,6 +17,7 @@ import {
 import { computeEmotionStatsSummary } from './src/data/emotion-stats-summary.js';
 import { computeQualifiedBadgeTypes } from './src/data/badge-qualification.js';
 import { buildStudentCacheUserKey, buildStudentInsightsCacheKey } from './src/data/student-insights-cache-key.js';
+import { computeMonthGrid, mapEmotionsByDate } from './src/data/emotion-calendar-month.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -1581,27 +1582,10 @@ function renderEmotionCalendarWithStickers(emotions, container) {
         window.calendarState = { viewDate: viewDate };
     }
 
-    const currentYear = viewDate.getFullYear();
-    const currentMonth = viewDate.getMonth();
-
-    // 월의 첫날과 마지막날
-    const firstDay = new Date(currentYear, currentMonth, 1);
-    const lastDay = new Date(currentYear, currentMonth + 1, 0);
-
-    // 시작 요일 (0: 일요일)
-    const startingDay = firstDay.getDay();
-
-    // 월의 총 일수
-    const monthLength = lastDay.getDate();
+    const { currentYear, currentMonth, startingDay, monthLength } = computeMonthGrid(viewDate);
 
     // 일자별 감정 맵핑
-    const emotionByDate = {};
-    emotions.forEach(emotion => {
-        const date = new Date(emotion.date);
-        if (date.getMonth() === currentMonth && date.getFullYear() === currentYear) {
-            emotionByDate[date.getDate()] = emotion;
-        }
-    });
+    const emotionByDate = mapEmotionsByDate(emotions, currentYear, currentMonth);
 
     // 최근 감정 기록 통계 (스티커북 기능용)
     const last30Days = new Date();
