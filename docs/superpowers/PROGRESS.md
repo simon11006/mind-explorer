@@ -1,5 +1,24 @@
 # 진행 로그 (PROGRESS)
 
+- **라이브 스모크 통과 — Phase 13d 검증 게이트 충족 (2026-06-24):** 사용자가 제공한 실 계정으로
+  `npm run dev` 프리뷰에서 교사(`teacher`/`1006`)·학생(한국초 4학년 1반 1번/`1234`) 양쪽 모두 로그인부터
+  핵심 플로우까지 콘솔 에러 0으로 확인. 이번 window.MaumData 제거(13개 파일) 작업이 실 운영 데이터로도
+  깨지지 않았음을 증명.
+  - 교사: 오늘 마음 날씨(26명/SCT 1명), 학생 관리(권율 등 실데이터+SCT 06.23 점수), 검사 결과(SCT 1/26),
+    교우관계, 고민망원경(32건 실게시글), 상담 관리(빈 상태 정상), 성장 추이 분석(학기 비교 + 마음 지표 새 모델)
+    전부 탭 전환 확인.
+  - 학생: 대시보드 → 감정나침반 전체 플로우(감정 가족 그리드 선택 → 강도 슬라이더 → 이유 30자 카운터 →
+    저장 → 실제 Gemini AI 피드백 생성·렌더 → 완료 → 대시보드에 "오늘의 감정을 기록했어요" 반영)까지
+    실제 Firestore 쓰기 + 실제 Gemini API 호출 end-to-end 통과. emotion-module.js의
+    bindIntensityControls/getIntensityViewState/bindReasonControls/applyReasonCounterState/
+    fetchTeacherMinReasonLength/buildEmotionRecordPayload/saveEmotionRecord/buildEmotionInfo/
+    callGeminiGenerateContent/renderSelectedEmotion/emotionsForLevel/groupEmotionsByFamily 전부
+    라이브 검증됨.
+  - 테스트 중 발견: 사용자가 처음 알려준 교사 비밀번호("1234")가 실제로는 틀렸음(`1006`이 맞음) — 본인
+    비밀번호 착오였고 앱 버그는 아님. 틀린 비밀번호로 로그인 시 `showAlert()`(네이티브 `alert()`)가 페이지를
+    블로킹하는 것을 확인 — 헤드리스 프리뷰에서 다이얼로그를 닫을 수 없어 서버 재시작으로 복구.
+    실제 사용자(브라우저)에게는 문제 없음(네이티브 alert는 사용자가 직접 닫음); 기록만 남김.
+
 - **Phase 13d 완료: window.MaumData 데이터 계층 브리지 전체 제거 (2026-06-24):**
   지난 세션이 남긴 "남은 파일 목록"(아래 §) 13개 파일을 참조 수 오름차순으로 전부 처리.
   각 파일에서 `if (window.MaumData?.fn) { ... } else { 폴백 }` prefer-repo 분기를 제거하고
