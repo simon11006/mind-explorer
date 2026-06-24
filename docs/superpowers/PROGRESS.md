@@ -1,5 +1,11 @@
 # 진행 로그 (PROGRESS)
 
+- **vite.config.js 정리 — copy-classic-script-entries 플러그인 제거 (2026-06-24):**
+  Phase 13d에서 모든 로컬 JS가 `src/app/main.js` 단일 ESM 진입점으로 통합되어
+  `copy-classic-script-entries` 플러그인과 `copyRecursive`/`localScriptEntries`가 완전히 죽은 코드가 됨.
+  플러그인·헬퍼 전체 제거, 불필요한 `node:fs`/`node:path`/`node:url` import 제거.
+  검증: `node tools/check-syntax.mjs` OK(128파일), `npx vitest run` 399/399, `npm run build` OK.
+
 - **Phase 13e/9/8/13d: React 마이그레이션 대규모 진행 (2026-06-24 계속):**
   - Phase 8: `StudentDashboardShell`·`TeacherShell`·`StudentProfileShell` 마운트를 `AppStateProvider`로 래핑,
     `useWindowAppState(windowRef)` → `useAppState()` 전환. `useWindowAppState`는 정의만 남고 사용처 0.
