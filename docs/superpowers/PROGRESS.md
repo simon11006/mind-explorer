@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13d 후속: t-teacher-management.js·t-report-manager.js window.MaumData 제거 (2026-06-24):**
+  - `teacher/t-teacher-management.js`: `teacherMgmtRepoDeps`·`createTeacherPreferRepo`·`updateTeacherByIdPreferRepo` 제거.
+    `db`·`doc`·`collection`·`addDoc`·`updateDoc`을 `firebase.js`에서, `createTeacher`·`updateTeacherById`를
+    `teacher-settings-repository.js`에서 직접 import. 4개 호출부 업데이트.
+  - `teacher/t-report-manager.js`: `_reportCacheDeps`·`_saveReportCachePreferRepo`·`_deleteReportCachePreferRepo` 제거.
+    `db`·`doc`·`setDoc`·`deleteDoc`·`getDoc`을 `firebase.js`에서 import (기존 bare identifier 미정의 버그 수정 포함).
+    `saveReportCacheDoc`·`deleteReportCacheDoc`을 `report-cache-repository.js`에서 직접 import.
+    `this.firebaseDB = window.db` 제거, `doc(this.firebaseDB, ...)` → `doc(db, ...)` 2곳 수정. 4개 호출부 업데이트.
+  검증: `node tools/check-syntax.mjs` OK(128파일), `npx vitest run` 399/399, `npm run build` OK.
+  **다음 작업: window.MaumData 제거 남은 파일 목록 (참조 수 오름차순):**
+  `sct-module.js`(10) → `teacher/t-students-main.js`(11) → `htp-module.js`(14) → `teacher/t-overview.js`(17)
+  → `teacher/t-today.js`(21) → `teacher/t-counseling.js`(25) → `teacher/t-students-detail.js`(25)
+  → `teacher/t-growth-trend.js`(29) → `personality-module.js`(31) → `relationship-module.js`(34)
+  → `worry-module.js`(41) → `emotion-module.js`(59) → `teacher/t-main.js`(66)
+
 - **Phase 13d 후속: app.js·student-dashboard.js·t-sct.js window.MaumData 제거 (2026-06-24):**
   - `app.js`: `getEmotionDefaultLevel`·`bestCompletedLevel` prefer-repo 분기 → `src/data/emotion-catalog.js`·
     `emotion-learning-progress.js` 직접 import.
