@@ -11,6 +11,9 @@
  */
 
 import { AppState } from '../app.js';
+import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs } from '../src/data/report-cache-repository.js';
+import { queryTestResults } from '../src/data/test-results-repository.js';
+import { deletePersonalityTeacherReportsByStudentInfo, deletePersonalityTeacherReportsByResultId } from '../src/data/personality-teacher-reports-repository.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -511,8 +514,6 @@ async function callGeminiAPI(prompt, options = {}) {
 // =================================================================
 
 // 리포트 캐시(ai_analysis_results / comprehensive_reports) Firestore 접근 경계.
-// window.MaumData(src/data/report-cache-repository.js)가 있으면 그쪽을 우선 쓰고,
-// 없으면 기존 직접 Firestore 호출로 폴백한다. 동작은 동일하다.
 function reportCacheDeps() {
     return {
         db: window.db,
@@ -528,88 +529,31 @@ function reportCacheDeps() {
 }
 
 async function saveReportCacheDocPreferRepo(collectionName, docId, data) {
-    if (window.MaumData && typeof window.MaumData.saveReportCacheDoc === 'function') {
-        return window.MaumData.saveReportCacheDoc(collectionName, docId, data, reportCacheDeps());
-    }
-    await setDoc(doc(window.db, collectionName, docId), data, { merge: false });
-    return { id: docId };
+    return saveReportCacheDoc(collectionName, docId, data, reportCacheDeps());
 }
 
 async function fetchReportCacheDocPreferRepo(collectionName, docId) {
-    if (window.MaumData && typeof window.MaumData.fetchReportCacheDoc === 'function') {
-        return window.MaumData.fetchReportCacheDoc(collectionName, docId, reportCacheDeps());
-    }
-    const snap = await getDoc(doc(window.db, collectionName, docId));
-    return snap && snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    return fetchReportCacheDoc(collectionName, docId, reportCacheDeps());
 }
 
 async function deleteReportCacheDocPreferRepo(collectionName, docId) {
-    if (window.MaumData && typeof window.MaumData.deleteReportCacheDoc === 'function') {
-        return window.MaumData.deleteReportCacheDoc(collectionName, docId, reportCacheDeps());
-    }
-    await deleteDoc(doc(window.db, collectionName, docId));
-    return { id: docId };
+    return deleteReportCacheDoc(collectionName, docId, reportCacheDeps());
 }
 
 async function queryReportCacheDocsPreferRepo(collectionName, conditions) {
-    if (window.MaumData && typeof window.MaumData.queryReportCacheDocs === 'function') {
-        return window.MaumData.queryReportCacheDocs(collectionName, conditions, reportCacheDeps());
-    }
-    const ref = collection(window.db, collectionName);
-    const q = query(ref, ...conditions.map(([field, op, value]) => where(field, op, value)));
-    const snap = await getDocs(q);
-    const out = [];
-    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
-    return out;
+    return queryReportCacheDocs(collectionName, conditions, reportCacheDeps());
 }
 
 async function queryTestResultsPreferRepo(type, conditions) {
-    if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-        return window.MaumData.queryTestResults(type, conditions, reportCacheDeps());
-    }
-    const collectionMap = {
-        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
-        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
-    };
-    const ref = collection(window.db, collectionMap[type] || type);
-    const q = query(ref, ...conditions.map(([field, op, value]) => where(field, op, value)));
-    const snap = await getDocs(q);
-    const out = [];
-    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
-    return out;
+    return queryTestResults(type, conditions, reportCacheDeps());
 }
 
 async function queryTestResultsOrderedPreferRepo(type, conditions, orderByField) {
-    if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-        return window.MaumData.queryTestResults(type, conditions, reportCacheDeps(), orderByField);
-    }
-    const collectionMap = {
-        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
-        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
-    };
-    const ref = collection(window.db, collectionMap[type] || type);
-    const q = query(ref, ...conditions.map(([field, op, value]) => where(field, op, value)), orderBy(orderByField[0], orderByField[1] || 'asc'));
-    const snap = await getDocs(q);
-    const out = [];
-    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
-    return out;
+    return queryTestResults(type, conditions, reportCacheDeps(), orderByField);
 }
 
 async function deletePersonalityTeacherReportsByStudentInfoPreferRepo(student) {
-    if (window.MaumData && typeof window.MaumData.deletePersonalityTeacherReportsByStudentInfo === 'function') {
-        return window.MaumData.deletePersonalityTeacherReportsByStudentInfo(student, reportCacheDeps());
-    }
-    const q = query(
-        collection(window.db, 'personalityTeacherReports'),
-        where('studentInfo.school', '==', student.school),
-        where('studentInfo.grade', '==', student.grade),
-        where('studentInfo.class', '==', student.class),
-        where('studentInfo.number', '==', student.number),
-    );
-    const snap = await getDocs(q);
-    const docs = snap?.docs || [];
-    await Promise.all(docs.map(function(docSnap) { return deleteDoc(docSnap.ref); }));
-    return { deletedCount: docs.length };
+    return deletePersonalityTeacherReportsByStudentInfo(student, reportCacheDeps());
 }
 
 /**
@@ -5307,16 +5251,8 @@ async function generateBulkReportsForStudentsWithProgress(selectedStudents, prog
             if (personalityTest) {
                 // 기존 성격돋보기 교사용 보고서 삭제 후 재생성
                 try {
-                    if (window.MaumData?.deletePersonalityTeacherReportsByResultId) {
-                        await window.MaumData.deletePersonalityTeacherReportsByResultId(
-                            personalityTest.id, reportCacheDeps());
-                    } else {
-                        const reportsRef = window.collection(window.db, 'personalityTeacherReports');
-                        const reportQuery = window.query(reportsRef,
-                            window.where('personalityResultId', '==', personalityTest.id));
-                        const reportSnapshot = await window.getDocs(reportQuery);
-                        await Promise.all(reportSnapshot.docs.map(function(d) { return window.deleteDoc(d.ref); }));
-                    }
+                    await deletePersonalityTeacherReportsByResultId(
+                        personalityTest.id, reportCacheDeps());
                 } catch (error) {
                     console.warn(`학생 ${student.name} 성격돋보기 기존 보고서 삭제 실패:`, error);
                 }
