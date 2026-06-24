@@ -4,6 +4,8 @@
  */
 
 import { clearAuthenticatedUser, setAuthenticatedUser } from './src/app/app-state.js';
+import { getDefaultLevel } from './src/data/emotion-catalog.js';
+import { bestCompletedLevel } from './src/data/emotion-learning-progress.js';
 
 /**
  * ============================================================
@@ -3129,8 +3131,7 @@ function openModule(module) {
                     (async () => {
                         try {
                             const u = (window.AppState && window.AppState.currentUser) || {};
-                            let level = (window.MaumData && window.MaumData.getEmotionDefaultLevel)
-                                ? window.MaumData.getEmotionDefaultLevel(u.grade) : 1;
+                            let level = getDefaultLevel(u.grade);
                             if (typeof window.getClassEmotionLevel === 'function') {
                                 level = await window.getClassEmotionLevel(u.school, u.grade, u.class);
                             }
@@ -3138,8 +3139,7 @@ function openModule(module) {
                             try {
                                 if (typeof window.getStudentEmotionLearningProgress === 'function') {
                                     const recs = await window.getStudentEmotionLearningProgress(u.school, u.grade, u.class, u.number);
-                                    const best = window.MaumData && window.MaumData.bestCompletedLevel
-                                        ? window.MaumData.bestCompletedLevel(recs) : null;
+                                    const best = bestCompletedLevel(recs);
                                     completedLevel = best ? best.level : null;
                                 }
                             } catch (e) { console.warn('감정 학습 완료 단계 조회 실패:', e); }

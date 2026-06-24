@@ -4,26 +4,8 @@
  */
 
 import { AppState } from '../app.js';
-
-// ── Repository PreferRepo helpers ──────────────────────────────────────────
-function sctRepoCacheDeps() {
-    return { db: window.db, doc: window.doc, setDoc: window.setDoc, deleteDoc: window.deleteDoc };
-}
-async function saveSCTAnalysisCachePreferRepo(docId, data) {
-    if (window.MaumData?.saveReportCacheDoc) {
-        return window.MaumData.saveReportCacheDoc('ai_analysis_results', docId, data, sctRepoCacheDeps());
-    }
-    const ref = window.doc(window.db, 'ai_analysis_results', docId);
-    await window.setDoc(ref, data);
-}
-async function deleteSCTAnalysisCachePreferRepo(docId) {
-    if (window.MaumData?.deleteReportCacheDoc) {
-        return window.MaumData.deleteReportCacheDoc('ai_analysis_results', docId, sctRepoCacheDeps());
-    }
-    const ref = window.doc(window.db, 'ai_analysis_results', docId);
-    await window.deleteDoc(ref);
-}
-// ──────────────────────────────────────────────────────────────────────────
+import { db, doc, setDoc, deleteDoc } from '../src/app/firebase.js';
+import { saveReportCacheDoc, deleteReportCacheDoc } from '../src/data/report-cache-repository.js';
 
 // SCT 모듈 네임스페이스 초기화
 window.SCTModule = window.SCTModule || {};
@@ -301,14 +283,14 @@ window.SCTModule.api = {
                 docId = `${testId}_${testType}`;
             }
             
-            await saveSCTAnalysisCachePreferRepo(docId, {
+            await saveReportCacheDoc('ai_analysis_results', docId, {
                 testId: testId,
                 testType: testType,
                 analysisResult: analysisResult,
                 studentInfo: studentInfo,
                 createdAt: new Date().toISOString(),
                 version: 1
-            });
+            }, { db, doc, setDoc });
 
             console.log(`AI 분석 결과 저장 완료: ${docId}`);
             // 🔧 학교별 구분된 키로 캐시 저장
@@ -378,7 +360,7 @@ window.SCTModule.api = {
                 docId = `${testId}_${testType}`;
             }
             
-            await deleteSCTAnalysisCachePreferRepo(docId);
+            await deleteReportCacheDoc('ai_analysis_results', docId, { db, doc, deleteDoc });
             delete window.SCTModule.state.aiResults[docId];
 
             console.log(`AI 분석 결과 삭제 완료: ${docId}`);

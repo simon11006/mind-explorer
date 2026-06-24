@@ -1,5 +1,16 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13d 후속: app.js·student-dashboard.js·t-sct.js window.MaumData 제거 (2026-06-24):**
+  - `app.js`: `getEmotionDefaultLevel`·`bestCompletedLevel` prefer-repo 분기 → `src/data/emotion-catalog.js`·
+    `emotion-learning-progress.js` 직접 import.
+  - `student-dashboard.js`: `recentEmotionDiaryEntries` prefer-repo 분기 → `emotion-diary.js` 직접 import.
+    `fetchCurrentStudentEmotionRecords`·`fetchCurrentStudentTestRecords` prefer-repo + 직접 Firestore 폴백 제거 →
+    `emotions-repository.fetchStudentEmotionRecords`·`student-records-repository.fetchStudentRecordTests` 직접 import.
+    `firestoreReadDeps()`를 프록시 상수를 그대로 사용하도록 단순화.
+  - `teacher/t-sct.js`: `sctRepoCacheDeps`·`saveSCTAnalysisCachePreferRepo`·`deleteSCTAnalysisCachePreferRepo` 제거 →
+    `report-cache-repository.saveReportCacheDoc`·`deleteReportCacheDoc` 직접 import+호출.
+  검증: `node tools/check-syntax.mjs` OK(128파일), `npx vitest run` 399/399, `npm run build` OK.
+
 - **Phase 13d 후속: shared/legacy-utils.js·t-analysis.js·t-resource-share.js window.MaumData 제거 (2026-06-24):**
   - `shared/legacy-utils.js`: `getEmotionCategory` 내 prefer-repo 분기(`window.MaumData.emotionCategoryOf` + 8감정 하드코딩 폴백) 제거.
     `emotionCategoryOf`를 `../src/data/emotion-catalog.js`에서 직접 import.

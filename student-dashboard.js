@@ -4,6 +4,10 @@
  */
 
 import { AppState } from './app.js';
+import { recentEmotionDiaryEntries } from './src/data/emotion-diary.js';
+import { db } from './src/app/firebase.js';
+import { fetchStudentEmotionRecords } from './src/data/emotions-repository.js';
+import { fetchStudentRecordTests } from './src/data/student-records-repository.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -863,68 +867,15 @@ async function queryRecordsAny(collectionName, conditionSets) {
 }
 
 function firestoreReadDeps() {
-    return {
-        db: window.db,
-        collection: window.collection || collection,
-        query: window.query || query,
-        where: window.where || where,
-        getDocs: window.getDocs || getDocs
-    };
+    return { db, collection, query, where, getDocs };
 }
 
 async function fetchCurrentStudentEmotionRecords(school, grade, cls, number) {
-    const md = window.MaumData;
-    if (md && typeof md.fetchStudentEmotionRecords === 'function') {
-        return await md.fetchStudentEmotionRecords({
-            school: school,
-            grade: grade,
-            class: cls,
-            number: number
-        }, firestoreReadDeps());
-    }
-
-    const numberStr = String(number);
-    return queryRecordsAny('emotions', [
-        [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
-        [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
-    ]);
+    return fetchStudentEmotionRecords({ school, grade, class: cls, number }, firestoreReadDeps());
 }
 
 async function fetchCurrentStudentTestRecords(user) {
-    const md = window.MaumData;
-    if (md && typeof md.fetchStudentRecordTests === 'function') {
-        return await md.fetchStudentRecordTests(user, firestoreReadDeps());
-    }
-
-    const school = user.school;
-    const grade = user.grade;
-    const cls = user.class;
-    const number = user.studentNumber || user.number;
-    const numberStr = String(number);
-    const studentId = `${school}_${grade}_${cls}_${number}`;
-
-    const [sct, htp, personality, relationship] = await Promise.all([
-        queryRecordsAny('sct_tests', [
-            [['student.school', school], ['student.grade', grade], ['student.class', cls], ['student.number', number]],
-            [['student.school', school], ['student.grade', String(grade)], ['student.class', cls], ['student.number', numberStr]],
-        ]),
-        queryRecordsAny('htp_tests', [
-            [['studentInfo.school', school], ['studentInfo.grade', grade], ['studentInfo.class', cls], ['studentInfo.number', number]],
-            [['studentInfo.school', school], ['studentInfo.grade', String(grade)], ['studentInfo.class', cls], ['studentInfo.number', numberStr]],
-        ]),
-        queryRecordsAny('personalityResults', [
-            [['studentId', studentId]],
-            [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
-            [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
-        ]),
-        queryRecordsAny('relationshipResults', [
-            [['studentId', studentId]],
-            [['school', school], ['grade', grade], ['class', cls], ['studentNumber', number]],
-            [['school', school], ['grade', String(grade)], ['class', cls], ['studentNumber', numberStr]],
-        ]),
-    ]);
-
-    return { sct, htp, personality, relationship };
+    return fetchStudentRecordTests(user, firestoreReadDeps());
 }
 
 function recordsToSnapshotLike(records) {
@@ -1337,9 +1288,7 @@ function addEmotionDiary(emotions, parentContainer) {
         const diaryMount = document.createElement('div');
         diarySection.appendChild(diaryMount);
 
-        const recentEntries = window.MaumData && window.MaumData.recentEmotionDiaryEntries
-            ? window.MaumData.recentEmotionDiaryEntries(emotions, 30)
-            : [...emotions].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 30);
+        const recentEntries = recentEmotionDiaryEntries(emotions, 30);
         const today = getCurrentDate();
         const diaryItems = recentEntries.map(emotion => {
             const intensity = emotion.intensity;
