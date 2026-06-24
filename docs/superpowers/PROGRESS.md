@@ -1,5 +1,14 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13d 후속: class-emotion-level.js·emotion-learning-progress.js window.MaumData 제거 (2026-06-24):**
+  Phase 13d에서 두 파일이 ES 모듈(main.js 진입점을 통해 번들)로 전환되어
+  PROGRESS.md에 "Phase 13d 이후에 처리"로 기록해두었던 항목. window.MaumData/window.db/window.doc/
+  window.getDoc/window.setDoc/window.collection/window.query/window.where/window.getDocs 참조를 모두 제거하고
+  `src/data/class-settings-repository.js`·`emotion-learning-progress-repository.js`·
+  `src/app/firebase.js`·`src/data/emotion-catalog.js`·`src/data/collections.js`에서 직접 import.
+  IIFE 래퍼와 prefer-repo 분기 코드 제거(import로 대체). window.X = X 노출 유지(다른 클래식 파일이 호출함).
+  검증: `node tools/check-syntax.mjs` OK(128파일), `npx vitest run` 399/399, `npm run build` OK.
+
 - **vite.config.js 정리 — copy-classic-script-entries 플러그인 제거 (2026-06-24):**
   Phase 13d에서 모든 로컬 JS가 `src/app/main.js` 단일 ESM 진입점으로 통합되어
   `copy-classic-script-entries` 플러그인과 `copyRecursive`/`localScriptEntries`가 완전히 죽은 코드가 됨.
