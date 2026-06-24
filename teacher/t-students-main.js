@@ -10,9 +10,11 @@
  */
 
 import { AppState } from '../app.js';
+import { createStudent, updateStudentById, deleteStudentById } from '../src/data/students-repository.js';
+import { deleteEmotionsByConditions } from '../src/data/emotions-repository.js';
+import { deleteTestResultsByConditions } from '../src/data/test-results-repository.js';
 
 // 학생 생성 리포지토리 경계.
-// window.MaumData(src/data/students-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백.
 function studentMgmtRepoDeps() {
     return {
         db: window.db,
@@ -24,28 +26,16 @@ function studentMgmtRepoDeps() {
 }
 
 async function createStudentPreferRepo(payload) {
-    if (window.MaumData?.createStudent) {
-        return window.MaumData.createStudent(payload, studentMgmtRepoDeps());
-    }
-    return addDoc(collection(window.db, 'students'), payload);
+    return createStudent(payload, studentMgmtRepoDeps());
 }
 
 async function updateStudentByIdPreferRepo(docId, payload) {
-    if (window.MaumData?.updateStudentById) {
-        return window.MaumData.updateStudentById(docId, payload, studentMgmtRepoDeps());
-    }
-    const ref = doc(window.db, 'students', docId);
-    await updateDoc(ref, { ...payload, updatedAt: new Date() });
-    return null;
+    return updateStudentById(docId, payload, studentMgmtRepoDeps());
 }
 
 async function deleteStudentByIdPreferRepo(docId) {
-    if (window.MaumData?.deleteStudentById) {
-        const deps = { db: window.db, doc: window.doc, deleteDoc: window.deleteDoc };
-        return window.MaumData.deleteStudentById(docId, deps);
-    }
-    await deleteDoc(doc(window.db, 'students', docId));
-    return { id: docId };
+    const deps = { db: window.db, doc: window.doc, deleteDoc: window.deleteDoc };
+    return deleteStudentById(docId, deps);
 }
 
 // cascade 삭제용 deps (query + deleteDoc 필요)
@@ -61,31 +51,11 @@ function cascadeDeleteDeps() {
 }
 
 async function deleteEmotionsByConditionsPreferRepo(conditions) {
-    if (window.MaumData?.deleteEmotionsByConditions) {
-        return window.MaumData.deleteEmotionsByConditions(conditions, cascadeDeleteDeps());
-    }
-    const ref = collection(window.db, 'emotions');
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
-    return { deletedCount: snap.docs.length };
+    return deleteEmotionsByConditions(conditions, cascadeDeleteDeps());
 }
 
 async function deleteTestResultsByConditionsPreferRepo(type, conditions) {
-    if (window.MaumData?.deleteTestResultsByConditions) {
-        return window.MaumData.deleteTestResultsByConditions(type, conditions, cascadeDeleteDeps());
-    }
-    const collectionMap = {
-        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
-        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
-    };
-    const collectionName = collectionMap[type];
-    if (!collectionName) throw new Error(`Unknown type: ${type}`);
-    const ref = collection(window.db, collectionName);
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
-    return { deletedCount: snap.docs.length };
+    return deleteTestResultsByConditions(type, conditions, cascadeDeleteDeps());
 }
 
 // 학생 관리 상태
