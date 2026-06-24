@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **버그 수정(동작 변경): curiosity-finder 배지 오타 수정 (2026-06-24):**
+  지난 순수-추출 작업(커밋 098f273)에서 발견하고 일부러 안 고쳤던 오타를 별도 작업으로 수정.
+  `src/data/badge-qualification.js`의 `emotionCounts['긍금해']`(오타) → `emotionCounts['궁금해']`
+  (실제 카탈로그 감정명, `src/data/emotion-catalog.js` 확인). 이 코드가 작성된 이후 어떤 학생도
+  curiosity-finder 배지를 받은 적이 없었음 — 이제부터는 평일에 '궁금해' 8회 이상 기록하면 정상
+  부여된다. **이건 순수 리팩터가 아니라 의도적 동작 변경(버그 수정)이다.**
+  `tests/data/badge-qualification.test.js`의 "버그 보존" 테스트를 "8회 이상 부여/7회 이하 미부여"
+  정상 동작 테스트로 교체. 검증: `check-syntax` OK(134파일), `vitest` 453/453, `build` OK.
+  실 학생 계정(권율)으로 배지 탭 라이브 스모크 — 콘솔 에러 0, 기존 배지(1/25) 정상 표시(이 학생은
+  '궁금해' 8회 미달이라 이번 변경으로 화면이 바뀌지 않음, 예상된 결과).
+  **인간 판단이 필요한 미해결 질문(고치지 않음)**: 이미 평일 '궁금해' 8회 이상을 기록한 기존 학생이
+  있다면, 이 배지를 소급 부여해야 하는가? 그렇다면 `student_badges` 컬렉션에 대한 1회성 Firestore
+  백필 스크립트가 필요함. 지금 커밋은 **앞으로의 정상 동작만** 고쳤고, 과거 데이터 백필은 별도
+  결정·작업으로 남겨둠.
+
 - **Phase 9/12: 학생 인사이트 캐시 키 중복 제거 (2026-06-24, 같은 세션 계속):**
   `generateStudentInsightsCacheKey`/`clearStudentInsightsCache`/`getStudentInsightsCacheStats`
   세 곳에 동일하게 반복되던 `${school}_${grade}_${class}_${number}` userKey 조합과,

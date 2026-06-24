@@ -38,8 +38,13 @@ describe('computeQualifiedBadgeTypes', () => {
     expect(computeQualifiedBadgeTypes({ emotions, consecutiveDays: 0 })).toContain('happy-master');
   });
 
-  it('never awards curiosity-finder for the real emotion name 궁금해 (preserves the pre-existing 긍금해 typo bug)', () => {
-    const emotions = Array.from({ length: 20 }, () => ({ emotion: '궁금해' }));
+  it('awards curiosity-finder at 8+ occurrences of the real emotion name 궁금해', () => {
+    const emotions = Array.from({ length: 8 }, () => ({ emotion: '궁금해' }));
+    expect(computeQualifiedBadgeTypes({ emotions, consecutiveDays: 0 })).toContain('curiosity-finder');
+  });
+
+  it('does not award curiosity-finder below the 8-occurrence threshold', () => {
+    const emotions = Array.from({ length: 7 }, () => ({ emotion: '궁금해' }));
     expect(computeQualifiedBadgeTypes({ emotions, consecutiveDays: 0 })).not.toContain('curiosity-finder');
   });
 
