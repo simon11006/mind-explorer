@@ -1,9 +1,8 @@
 /*
- * 데이터 계층 런타임 브리지.
- * 테스트된 src/data/* ESM 함수를 클래식 스크립트가 쓸 수 있도록 window.MaumData에 노출한다.
- * (레거시 스크립트는 import 불가 → 전역 네임스페이스 하나로 공유.
- *  module 스크립트는 모든 클래식 defer 스크립트 이후 실행되지만,
- *  소비처는 사용자 상호작용 시점에 호출되므로 그때는 항상 준비돼 있다.)
+ * React island 마운트 함수 + 앱 셸 초기화 진입점.
+ * window.MaumData 데이터 계층 브리지는 모든 클래식 스크립트가 직접 import로 전환된 뒤
+ * 제거됨(2026-06-24, Phase 13d 후속). 여기 남은 window.mountX 노출은 클래식 스크립트가
+ * React island를 마운트하기 위해 호출하는 것으로 별개 용도다.
  */
 import { firestoreToYM, firestoreToYMD, academicSemesterKey } from './dates.js';
 import { mapSnapshot } from './repository.js';
@@ -232,162 +231,6 @@ import {
   saveMealSchoolInfo as saveMealSchoolInfoCache,
 } from './meal-school-cache-repository.js';
 
-window.MaumData = Object.assign(window.MaumData || {}, {
-  firestoreToYM,
-  firestoreToYMD,
-  academicSemesterKey,
-  mapSnapshot,
-  testCollections,
-  getCollection,
-  // 학기초/말 비교 통계 코어 (보고서용)
-  summarizeScores,
-  compareStudentScores,
-  compareClass,
-  riskDistribution,
-  riskDistributionShift,
-  // 학기초/말 비교 화면 렌더러 (성장추이 탭에서 사용)
-  renderSemesterCompare,
-  // 마음 지표(과제 B, 비병리화) 화면 렌더러 — ?measure=new 플래그 뒤에서만 사용
-  renderMeasurementView,
-  // 감정 어휘 카탈로그 + 단계 로직 (감정 나침반/감정 학습하기 공용 단일 출처)
-  EMOTION_CATALOG,
-  emotionMaxLevel: EMOTION_MAX_LEVEL,
-  emotionsForLevel,
-  nextLevelEmotions,
-  getEmotionDefaultLevel: getDefaultLevel,
-  // 긍정/부정/중립 분류 단일 출처(카탈로그 기반)
-  emotionCategoryOf,
-  emotionNamesByCategory,
-  // 학급 설정(감정 단계) 순수 헬퍼
-  classSettingsDocId,
-  resolveEmotionLevel,
-  normalizeHiddenModules,
-  visibleModuleIds,
-  fetchClassEmotionInfo,
-  fetchClassEmotionLevel,
-  fetchClassHiddenModules,
-  saveClassEmotionLevel,
-  saveClassHiddenModules,
-  saveEmotionLevelPrompted,
-  // 감정 학습 콘텐츠(뜻/예시) 조회
-  getEmotionContent,
-  // 감정 나침반 그리드 배치(감정 가족 + 밀도 티어)
-  groupEmotionsByFamily,
-  emotionGridDensityTier,
-  // 측정 모델(과제 B, 비병리화) — 순수 코어. 화면 미연결, 호출처 없으면 무영향.
-  emotionGranularity,
-  intensitySummary,
-  intensityTrend,
-  emotionDistribution,
-  supportSignals,
-  supportSignalDefaults: SUPPORT_SIGNAL_DEFAULTS,
-  // 감정 학습 확인 퀴즈 + 완료 기록(순수)
-  buildEmotionQuiz,
-  scoreQuiz,
-  isQuizPassed,
-  progressDocId,
-  buildProgressPayload,
-  summarizeClassProgress,
-  bestCompletedLevel,
-  saveEmotionLearningProgressRecord,
-  fetchStudentEmotionLearningProgress,
-  fetchClassEmotionLearningProgress,
-  summarizeStudentRecords,
-  studentRecordTests: STUDENT_RECORD_TESTS,
-  fetchStudentRecordTests,
-  createTestResult,
-  fetchTestResult,
-  getTestResultCollection,
-  queryTestResults,
-  updateTestResult,
-  deleteTestResult,
-  deleteTestResultsByConditions,
-  batchUpdateTestResultsByConditions,
-  reportCacheCollections: REPORT_CACHE_COLLECTIONS,
-  saveReportCacheDoc,
-  fetchReportCacheDoc,
-  deleteReportCacheDoc,
-  queryReportCacheDocs,
-  createPersonalityTeacherReport,
-  fetchPersonalityTeacherReportByResultId,
-  deletePersonalityTeacherReportsByResultId,
-  deletePersonalityTeacherReportsByStudentInfo,
-  saveSystemNotice,
-  updateSystemNotice,
-  deleteSystemNotice,
-  addNoticeHistory,
-  updateNoticeHistoryEntry,
-  deleteNoticeHistoryEntry,
-  createWorryPost,
-  deleteWorryPost,
-  updateWorryPost,
-  createAIChatSession,
-  updateAIChatSession,
-  saveCounselingRequest,
-  updateCounselingRequest,
-  deleteCounselingRequest,
-  queryCounselingRequests,
-  updateCounselingRecordStatus,
-  saveCounselingRecord,
-  createCounselingRecord,
-  updateCounselingRecord,
-  deleteCounselingRecord,
-  queryCounselingRecords,
-  batchUpdateCounselingRecordsByConditions,
-  fetchPendingCounselingRequests,
-  fetchScheduledCounselingForDate,
-  fetchTodayAIChatSessions,
-  fetchUnansweredWorryPosts,
-  fetchTeacherMinReasonLength,
-  queryTeachers,
-  updateTeacherByUserId,
-  updateTeacherById,
-  createTeacher,
-  deleteTeacherById,
-  batchUpdateTeachersByConditions,
-  fetchStudentByClassIdentity,
-  fetchStudentByNameNumber,
-  fetchStudentById,
-  queryStudents,
-  updateStudentById,
-  createStudent,
-  deleteStudentById,
-  batchUpdateStudentsByConditions,
-  queryResourcePosts,
-  recentEmotionDiaryEntries,
-  fetchClassEmotionRecordsByDate,
-  fetchEmotionRecordById,
-  saveEmotionRecord,
-  fetchStudentEmotionRecords,
-  queryEmotions,
-  deleteEmotionsByConditions,
-  batchUpdateEmotionsByConditions,
-  fetchMealSchoolInfoCache,
-  saveMealSchoolInfoCache,
-  computeTeacherTodayStats,
-  emotionIntensityLevels: INTENSITY_LEVELS,
-  getIntensityLabel,
-  getIntensityViewState,
-  normalizeIntensity,
-  bindIntensityControls,
-  getReasonCounterState,
-  buildEmotionInfo,
-  buildEmotionRecordPayload,
-  ensureReasonCounter,
-  applyReasonCounterState,
-  bindReasonControls,
-  emotionFlowScreenIds: EMOTION_FLOW_SCREEN_IDS,
-  showEmotionFlowScreen,
-  bindRecommendationActions,
-  bindCounselingActions,
-  renderSelectedEmotion,
-  buildGeminiRequestBody,
-  callGeminiGenerateContent,
-  extractGeminiText,
-  findMealSchoolInfoService,
-  getMealDataByDateService,
-});
-
 // 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).
 window.mountEmotionLearning = mountEmotionLearning;
 // 학생 "내 기록" 요약 리액트 island.
@@ -459,7 +302,6 @@ window.unmountTeacherSchoolMgmtView = unmountTeacherSchoolMgmtView;
 window.mountTeacherManagementView = mountTeacherManagementView;
 window.unmountTeacherManagementView = unmountTeacherManagementView;
 window.mountLegacyTestModuleShells = mountLegacyTestModuleShells;
-console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
 
 mountShellIslands({
   mountLegacyTestModuleShells,
