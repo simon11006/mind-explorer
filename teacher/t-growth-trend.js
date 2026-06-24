@@ -10,6 +10,17 @@
  * - AI 총평 생성
  */
 
+import { queryTeachers } from '../src/data/teacher-settings-repository.js';
+import { renderMeasurementView } from '../src/ui/measurement-view.js';
+import { renderSemesterCompare } from '../src/ui/semester-compare.js';
+import { testCollections } from '../src/data/collections.js';
+import { mapSnapshot } from '../src/data/repository.js';
+import { firestoreToYM, firestoreToYMD } from '../src/data/dates.js';
+import { queryEmotions } from '../src/data/emotions-repository.js';
+import { queryStudents } from '../src/data/students-repository.js';
+import { queryTestResults } from '../src/data/test-results-repository.js';
+import { emotionCategoryOf } from '../src/data/emotion-catalog.js';
+
 // ===== 모듈 상태 관리 =====
 window.GrowthTrendModule = window.GrowthTrendModule || {};
 window.GrowthTrendModule.state = {
@@ -235,18 +246,10 @@ async function gtGetSchoolList() {
             const s = TeacherDashboard.teacherInfo && TeacherDashboard.teacherInfo.school;
             return s ? [s] : [];
         }
-        let teachers;
-        if (window.MaumData && typeof window.MaumData.queryTeachers === 'function') {
-            teachers = await window.MaumData.queryTeachers([], {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs,
-            });
-        } else {
-            const teachersRef = window.collection(window.db, 'teachers');
-            const snapshot = await window.getDocs(teachersRef);
-            teachers = [];
-            snapshot.forEach(doc => teachers.push(doc.data()));
-        }
+        const teachers = await queryTeachers([], {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs,
+        });
         const schools = new Set();
         teachers.forEach(data => {
             if (data.school) schools.add(data.school);
@@ -362,11 +365,7 @@ function gtRenderMeasurement() {
         });
         return;
     }
-    if (!window.MaumData || typeof window.MaumData.renderMeasurementView !== 'function') {
-        container.innerHTML = '<div class="growth-trend-empty"><p>마음 지표 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.</p></div>';
-        return;
-    }
-    window.MaumData.renderMeasurementView(container, {
+    renderMeasurementView(container, {
         emotions: state.emotionData || [],
     });
 }
@@ -376,11 +375,7 @@ function gtRenderSemesterCompare() {
     const state = window.GrowthTrendModule.state;
     const container = document.getElementById('gt-sub-content');
     if (!container) return;
-    if (!window.MaumData || typeof window.MaumData.renderSemesterCompare !== 'function') {
-        container.innerHTML = '<div class="growth-trend-empty"><p>학기 비교 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.</p></div>';
-        return;
-    }
-    window.MaumData.renderSemesterCompare(container, {
+    renderSemesterCompare(container, {
         // 선택 기간을 전반(학기초)/후반(학기말)으로 자동 분할(코어 resolveWindows) — 단일 월이면 양 끝 비교로 폴백
         startMonth: state.startMonth,
         endMonth: state.endMonth,
@@ -396,7 +391,7 @@ function gtRenderSemesterCompare() {
 // =================================================================
 // 데이터 로딩 레이어
 // =================================================================
-// 검사 id → fetcher / state 필드 매핑 (검사 레지스트리 window.MaumData.testCollections 순회용).
+// 검사 id → fetcher / state 필드 매핑 (검사 레지스트리 testCollections 순회용).
 // 기존 gtFetch*를 그대로 호출하므로 동작 불변. 새 검사를 집계에 포함하려면 여기에 두 항목만 추가.
 const gtFetchersByTestId = {
     emotion:      (p) => gtFetchEmotions(p.school, p.startDate, p.endDate),
@@ -433,10 +428,8 @@ async function gtLoadAllData() {
     try {
         const params = { school, startDate, endDate, startMonth: state.startMonth, endMonth: state.endMonth };
 
-        // 검사 레지스트리 순회 (브리지 미로딩 시 매핑 키 순서로 폴백 — 같은 6종)
-        const registry = (window.MaumData && window.MaumData.testCollections)
-            || Object.keys(gtFetchersByTestId).map(id => ({ id }));
-        const tests = registry.filter(c => {
+        // 검사 레지스트리 순회 (같은 6종)
+        const tests = testCollections.filter(c => {
             if (gtFetchersByTestId[c.id]) return true;
             console.warn(`⚠️ 성장추이: '${c.id}' 검사의 fetcher가 없어 집계에서 제외됩니다`);
             return false;
@@ -468,49 +461,24 @@ async function gtLoadAllData() {
 
 // Firestore 날짜값 → 'YYYY-MM-DD'. 테스트된 데이터 계층 위임 + 미로딩 시 기존 로직 폴백(동작 보존).
 function gtToYMD(value) {
-    if (window.MaumData && typeof window.MaumData.firestoreToYMD === 'function') {
-        return window.MaumData.firestoreToYMD(value);
-    }
-    if (!value) return '';
-    if (typeof value === 'string') return value;
-    if (value.toDate) {
-        const d = value.toDate();
-        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    }
-    return '';
+    return firestoreToYMD(value);
 }
 
-// 스냅샷 → [{ id, ...data }] 매핑. 테스트된 데이터 계층 위임 + 미로딩 시 기존 로직 폴백(동작 보존).
+// 스냅샷 → [{ id, ...data }] 매핑.
 function gtMapSnapshot(snap) {
-    if (window.MaumData && typeof window.MaumData.mapSnapshot === 'function') {
-        return window.MaumData.mapSnapshot(snap);
-    }
-    const results = [];
-    snap.forEach(doc => results.push({ id: doc.id, ...doc.data() }));
-    return results;
+    return mapSnapshot(snap);
 }
 
 async function gtFetchEmotions(school, startDate, endDate) {
     try {
-        if (window.MaumData && typeof window.MaumData.queryEmotions === 'function') {
-            return await window.MaumData.queryEmotions([
-                ['school', '==', school],
-                ['date', '>=', startDate],
-                ['date', '<=', endDate],
-            ], {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, orderBy: window.orderBy, getDocs: window.getDocs,
-            }, ['date', 'asc']);
-        }
-        const ref = window.collection(window.db, 'emotions');
-        const q = window.query(ref,
-            window.where('school', '==', school),
-            window.where('date', '>=', startDate),
-            window.where('date', '<=', endDate),
-            window.orderBy('date', 'asc')
-        );
-        const snap = await window.getDocs(q);
-        return gtMapSnapshot(snap);
+        return await queryEmotions([
+            ['school', '==', school],
+            ['date', '>=', startDate],
+            ['date', '<=', endDate],
+        ], {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, orderBy: window.orderBy, getDocs: window.getDocs,
+        }, ['date', 'asc']);
     } catch (e) {
         console.error('감정 데이터 로드 오류:', e);
         return [];
@@ -519,16 +487,10 @@ async function gtFetchEmotions(school, startDate, endDate) {
 
 async function gtFetchStudents(school) {
     try {
-        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
-            return await window.MaumData.queryStudents([['school', '==', school]], {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs,
-            });
-        }
-        const ref = window.collection(window.db, 'students');
-        const q = window.query(ref, window.where('school', '==', school));
-        const snap = await window.getDocs(q);
-        return gtMapSnapshot(snap);
+        return await queryStudents([['school', '==', school]], {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs,
+        });
     } catch (e) {
         console.error('학생 데이터 로드 오류:', e);
         return [];
@@ -536,43 +498,28 @@ async function gtFetchStudents(school) {
 }
 
 async function gtQueryTestResultsBySchool(type, school) {
-    if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-        return window.MaumData.queryTestResults(type, [['student.school', '==', school]], {
-            db: window.db, collection: window.collection, query: window.query,
-            where: window.where, getDocs: window.getDocs,
-        });
-    }
-    return null;
+    return queryTestResults(type, [['student.school', '==', school]], {
+        db: window.db, collection: window.collection, query: window.query,
+        where: window.where, getDocs: window.getDocs,
+    });
+}
+
+// 날짜 필터: 주의(동작 보존) — 범위 밖 '문자열' 날짜도 포함시킨다(Timestamp 날짜만 실제로 필터됨).
+function gtFilterByDateRange(records, startDate, endDate) {
+    return records.filter(data => {
+        const raw = data.date || data.createdAt || '';
+        if (raw && raw.toDate) {
+            const ds = gtToYMD(raw);
+            return ds >= startDate && ds <= endDate;
+        }
+        return true;
+    });
 }
 
 async function gtFetchSCTTests(school, startDate, endDate) {
     try {
-        const fromRepo = await gtQueryTestResultsBySchool('sct', school);
-        if (fromRepo) {
-            return fromRepo.filter(data => {
-                const raw = data.date || data.createdAt || '';
-                if (raw && raw.toDate) {
-                    const ds = gtToYMD(raw);
-                    return ds >= startDate && ds <= endDate;
-                }
-                return true;
-            });
-        }
-        const ref = window.collection(window.db, 'sct_tests');
-        // sct_tests uses student.school and date field
-        const q = window.query(ref, window.where('student.school', '==', school));
-        const snap = await window.getDocs(q);
-        // 날짜 필터 클라이언트에서 처리.
-        // 주의(동작 보존): 기존 코드는 범위 밖 '문자열' 날짜도 else 분기로 포함시켰다
-        // (사실상 Timestamp 날짜만 필터됨). 그 의미를 그대로 유지한다.
-        return gtMapSnapshot(snap).filter(data => {
-            const raw = data.date || data.createdAt || '';
-            if (raw && raw.toDate) {
-                const ds = gtToYMD(raw);
-                return ds >= startDate && ds <= endDate;
-            }
-            return true; // 문자열/날짜 없음 → 기존대로 모두 포함
-        });
+        const results = await gtQueryTestResultsBySchool('sct', school);
+        return gtFilterByDateRange(results, startDate, endDate);
     } catch (e) {
         console.error('SCT 테스트 로드 오류:', e);
         return [];
@@ -581,29 +528,8 @@ async function gtFetchSCTTests(school, startDate, endDate) {
 
 async function gtFetchHTPTests(school, startDate, endDate) {
     try {
-        const fromRepo = await gtQueryTestResultsBySchool('htp', school);
-        if (fromRepo) {
-            return fromRepo.filter(data => {
-                const raw = data.date || data.createdAt || '';
-                if (raw && raw.toDate) {
-                    const ds = gtToYMD(raw);
-                    return ds >= startDate && ds <= endDate;
-                }
-                return true;
-            });
-        }
-        const ref = window.collection(window.db, 'htp_tests');
-        const q = window.query(ref, window.where('student.school', '==', school));
-        const snap = await window.getDocs(q);
-        // 주의(동작 보존): SCT와 동일 — 기존 코드는 Timestamp 날짜만 실제로 필터했다.
-        return gtMapSnapshot(snap).filter(data => {
-            const raw = data.date || data.createdAt || '';
-            if (raw && raw.toDate) {
-                const ds = gtToYMD(raw);
-                return ds >= startDate && ds <= endDate;
-            }
-            return true;
-        });
+        const results = await gtQueryTestResultsBySchool('htp', school);
+        return gtFilterByDateRange(results, startDate, endDate);
     } catch (e) {
         console.error('HTP 테스트 로드 오류:', e);
         return [];
@@ -612,17 +538,10 @@ async function gtFetchHTPTests(school, startDate, endDate) {
 
 async function gtFetchPersonalityTests(school) {
     try {
-        let results;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            results = await window.MaumData.queryTestResults('personality', [], {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs,
-            });
-        } else {
-            const ref = window.collection(window.db, 'personalityResults');
-            const snap = await window.getDocs(ref);
-            results = gtMapSnapshot(snap);
-        }
+        const results = await queryTestResults('personality', [], {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs,
+        });
         return results.filter(data =>
             data.school === school || (data.student && data.student.school === school)
         );
@@ -634,18 +553,10 @@ async function gtFetchPersonalityTests(school) {
 
 async function gtFetchRelationships(school, startMonth, endMonth) {
     try {
-        let results;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            results = await window.MaumData.queryTestResults('relationship', [['school', '==', school]], {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs,
-            });
-        } else {
-            const ref = window.collection(window.db, 'relationshipResults');
-            const q = window.query(ref, window.where('school', '==', school));
-            const snap = await window.getDocs(q);
-            results = gtMapSnapshot(snap);
-        }
+        const results = await queryTestResults('relationship', [['school', '==', school]], {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs,
+        });
         // month 필드 기반 필터 (YYYY-MM). month 없는 문서는 기존대로 포함.
         return results.filter(data =>
             !data.month || (data.month >= startMonth && data.month <= endMonth)
@@ -658,18 +569,10 @@ async function gtFetchRelationships(school, startMonth, endMonth) {
 
 async function gtFetchWorries(school, startDate, endDate) {
     try {
-        let results;
-        if (window.MaumData && typeof window.MaumData.queryTestResults === 'function') {
-            results = await window.MaumData.queryTestResults('worry', [['school', '==', school]], {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs,
-            });
-        } else {
-            const ref = window.collection(window.db, 'worryPosts');
-            const q = window.query(ref, window.where('school', '==', school));
-            const snap = await window.getDocs(q);
-            results = gtMapSnapshot(snap);
-        }
+        const results = await queryTestResults('worry', [['school', '==', school]], {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs,
+        });
         // createdAt(Timestamp→YMD / 문자열) → date 순으로 날짜를 정하고, 날짜 없으면 포함(기존 동작).
         return results.filter(data => {
             let dateStr = '';
@@ -728,17 +631,7 @@ function gtBuildResearchMonthOptions(months, selectedValue) {
 }
 
 function gtGetMonthFromDate(dateStr) {
-    // 테스트된 데이터 계층(window.MaumData) 위임. 미로딩 시 기존 로직으로 폴백(동작 보존).
-    if (window.MaumData && typeof window.MaumData.firestoreToYM === 'function') {
-        return window.MaumData.firestoreToYM(dateStr);
-    }
-    if (!dateStr) return '';
-    if (typeof dateStr === 'string') return dateStr.substring(0, 7);
-    if (dateStr.toDate) {
-        const d = dateStr.toDate();
-        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2, '0')}`;
-    }
-    return '';
+    return firestoreToYM(dateStr);
 }
 
 function gtGetStudentKey(record) {
@@ -810,13 +703,7 @@ function gtFormatMonth(monthStr) {
 }
 
 function gtClassifyEmotion(emotion) {
-    // 카탈로그 단일 출처에 위임(확장·신규 감정도 정확히 분류). 미로딩 시 하드코딩 폴백.
-    if (window.MaumData && typeof window.MaumData.emotionCategoryOf === 'function') {
-        return window.MaumData.emotionCategoryOf(emotion);
-    }
-    if (GT_POSITIVE_EMOTIONS.includes(emotion)) return 'positive';
-    if (GT_NEGATIVE_EMOTIONS.includes(emotion)) return 'negative';
-    return 'neutral';
+    return emotionCategoryOf(emotion);
 }
 
 // =================================================================
