@@ -9,37 +9,30 @@
  * 4. 상담 후 관리 (follow-up)
  */
 
+import {
+    deleteCounselingRecord, updateCounselingRecord, saveCounselingRecord,
+    createCounselingRecord, queryCounselingRecords,
+} from '../src/data/counseling-records-repository.js';
+import { deleteCounselingRequest, updateCounselingRequest, queryCounselingRequests } from '../src/data/counseling-requests-repository.js';
+import { queryStudents } from '../src/data/students-repository.js';
+
 // 상담 record/request Firestore 쓰기 경계.
-// window.MaumData(src/data/counseling-*-repository.js)가 있으면 그쪽을 우선 쓰고,
-// 없으면 기존 직접 Firestore 호출(폴백 ref)을 사용한다. 동작은 동일하다.
-async function deleteCounselingRecordPreferRepo(recordId, fallbackRef) {
-    if (window.MaumData && typeof window.MaumData.deleteCounselingRecord === 'function') {
-        return window.MaumData.deleteCounselingRecord(recordId, {
-            db: window.db, doc: window.doc, deleteDoc: window.deleteDoc,
-        });
-    }
-    await window.deleteDoc(fallbackRef);
-    return { id: recordId };
+async function deleteCounselingRecordPreferRepo(recordId) {
+    return deleteCounselingRecord(recordId, {
+        db: window.db, doc: window.doc, deleteDoc: window.deleteDoc,
+    });
 }
 
-async function updateCounselingRecordPreferRepo(recordId, payload, fallbackRef) {
-    if (window.MaumData && typeof window.MaumData.updateCounselingRecord === 'function') {
-        return window.MaumData.updateCounselingRecord(recordId, payload, {
-            db: window.db, doc: window.doc, updateDoc: window.updateDoc,
-        });
-    }
-    await window.updateDoc(fallbackRef, payload);
-    return { id: recordId, ...payload };
+async function updateCounselingRecordPreferRepo(recordId, payload) {
+    return updateCounselingRecord(recordId, payload, {
+        db: window.db, doc: window.doc, updateDoc: window.updateDoc,
+    });
 }
 
-async function saveCounselingRecordPreferRepo(recordId, payload, fallbackRef) {
-    if (window.MaumData && typeof window.MaumData.saveCounselingRecord === 'function') {
-        return window.MaumData.saveCounselingRecord(recordId, payload, {
-            db: window.db, doc: window.doc, setDoc: window.setDoc,
-        });
-    }
-    await window.setDoc(fallbackRef, payload);
-    return { id: recordId, ...payload };
+async function saveCounselingRecordPreferRepo(recordId, payload) {
+    return saveCounselingRecord(recordId, payload, {
+        db: window.db, doc: window.doc, setDoc: window.setDoc,
+    });
 }
 
 /**
@@ -1035,13 +1028,9 @@ async function submitCounselingConduct(event, scheduleId) {
             completedAt: new Date().toISOString(),
             updatedBy: TeacherDashboard.teacherInfo?.name || 'Unknown'
         };
-        if (window.MaumData && typeof window.MaumData.updateCounselingRecord === 'function') {
-            await window.MaumData.updateCounselingRecord(scheduleId, scheduleUpdate, {
-                db: window.db, doc: window.doc, updateDoc: window.updateDoc,
-            });
-        } else {
-            await window.updateDoc(scheduleDoc, scheduleUpdate);
-        }
+        await updateCounselingRecord(scheduleId, scheduleUpdate, {
+            db: window.db, doc: window.doc, updateDoc: window.updateDoc,
+        });
 
         showAlert('상담이 완료되었습니다!');
         hideModal();
@@ -1447,13 +1436,9 @@ async function deleteRequest(requestId) {
     try {
         // Firebase에서 삭제
         if (request.id) {
-            if (window.MaumData && typeof window.MaumData.deleteCounselingRequest === 'function') {
-                await window.MaumData.deleteCounselingRequest(request.id, {
-                    db: window.db, doc: window.doc, deleteDoc: window.deleteDoc,
-                });
-            } else {
-                await window.deleteDoc(window.doc(window.db, "counselingRequests", request.id));
-            }
+            await deleteCounselingRequest(request.id, {
+                db: window.db, doc: window.doc, deleteDoc: window.deleteDoc,
+            });
         }
 
         hideLoading();
@@ -1738,13 +1723,9 @@ async function submitNewSchedule(event) {
         };
 
         // Firebase에 저장 (doc ID 명시적으로 설정)
-        if (window.MaumData && typeof window.MaumData.saveCounselingRecord === 'function') {
-            await window.MaumData.saveCounselingRecord(uniqueId, counselingRecord, {
-                db: window.db, doc: window.doc, setDoc: window.setDoc,
-            });
-        } else {
-            await window.setDoc(window.doc(window.db, "counselingRecords", uniqueId), counselingRecord);
-        }
+        await saveCounselingRecord(uniqueId, counselingRecord, {
+            db: window.db, doc: window.doc, setDoc: window.setDoc,
+        });
 
         showAlert('상담 일정이 등록되었습니다!');
         hideModal();
@@ -1825,13 +1806,9 @@ async function submitCounselingForm(event, requestId, isImmediate) {
         }
 
         // Firebase에 저장 (고유 ID 사용)
-        if (window.MaumData && typeof window.MaumData.saveCounselingRecord === 'function') {
-            await window.MaumData.saveCounselingRecord(uniqueId, counselingRecord, {
-                db: window.db, doc: window.doc, setDoc: window.setDoc,
-            });
-        } else {
-            await window.setDoc(window.doc(window.db, "counselingRecords", uniqueId), counselingRecord);
-        }
+        await saveCounselingRecord(uniqueId, counselingRecord, {
+            db: window.db, doc: window.doc, setDoc: window.setDoc,
+        });
 
         // 상담 요청 상태 업데이트
         if (request.id) {
@@ -1842,13 +1819,9 @@ async function submitCounselingForm(event, requestId, isImmediate) {
                 assignedTeacher: teacherInfo.name,
                 updatedAt: new Date().toISOString()
             };
-            if (window.MaumData && typeof window.MaumData.updateCounselingRequest === 'function') {
-                await window.MaumData.updateCounselingRequest(request.id, requestUpdate, {
-                    db: window.db, doc: window.doc, updateDoc: window.updateDoc,
-                });
-            } else {
-                await window.updateDoc(window.doc(window.db, "counselingRequests", request.id), requestUpdate);
-            }
+            await updateCounselingRequest(request.id, requestUpdate, {
+                db: window.db, doc: window.doc, updateDoc: window.updateDoc,
+            });
         }
 
         showAlert(isImmediate ? '상담이 완료되었습니다!' : '상담 일정이 등록되었습니다!');
@@ -1939,31 +1912,10 @@ async function getCounselingRequests(school, grade, classNum) {
         if (grade) conditions.push(['grade', '==', grade]);
         if (classNum) conditions.push(['class', '==', classNum]);
 
-        if (window.MaumData && typeof window.MaumData.queryCounselingRequests === 'function') {
-            return await window.MaumData.queryCounselingRequests(conditions, {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, orderBy: window.orderBy, getDocs: window.getDocs,
-            }, ['date', 'desc']);
-        }
-
-        const requestsRef = window.collection(window.db, "counselingRequests");
-        let q = requestsRef;
-        if (school) q = window.query(q, window.where("school", "==", school));
-        if (grade) q = window.query(q, window.where("grade", "==", grade));
-        if (classNum) q = window.query(q, window.where("class", "==", classNum));
-        q = window.query(q, window.orderBy("date", "desc"));
-
-        const snapshot = await window.getDocs(q);
-        const requests = [];
-
-        snapshot.forEach(doc => {
-            requests.push({
-                id: doc.id,
-                ...doc.data()
-            });
-        });
-
-        return requests;
+        return await queryCounselingRequests(conditions, {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, orderBy: window.orderBy, getDocs: window.getDocs,
+        }, ['date', 'desc']);
     } catch (error) {
         console.error('상담 요청 조회 오류:', error);
         return [];
@@ -1981,26 +1933,10 @@ async function getCounselingRecords(school, grade, classNum) {
             ['class', '==', classNum],
         ];
 
-        let rawRecords;
-        if (window.MaumData && typeof window.MaumData.queryCounselingRecords === 'function') {
-            rawRecords = await window.MaumData.queryCounselingRecords(conditions, {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs,
-            });
-        } else {
-            const recordsRef = window.collection(window.db, "counselingRecords");
-            const q = window.query(
-                recordsRef,
-                window.where("school", "==", school),
-                window.where("grade", "==", grade),
-                window.where("class", "==", classNum)
-            );
-            const snapshot = await window.getDocs(q);
-            rawRecords = [];
-            snapshot.forEach(doc => {
-                rawRecords.push({ id: doc.id, ...doc.data() });
-            });
-        }
+        const rawRecords = await queryCounselingRecords(conditions, {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs,
+        });
 
         const records = [];
         const seenIds = new Set(); // 중복 제거를 위한 Set
@@ -2108,23 +2044,10 @@ async function updateStudentAvatarCache() {
             ['class', '==', teacherInfo.class],
         ];
 
-        let students;
-        if (window.MaumData && typeof window.MaumData.queryStudents === 'function') {
-            students = await window.MaumData.queryStudents(conditions, {
-                db: window.db, collection: window.collection, query: window.query,
-                where: window.where, getDocs: window.getDocs,
-            });
-        } else {
-            const studentsRef = window.collection(window.db, "students");
-            const q = window.query(studentsRef,
-                window.where("school", "==", teacherInfo.school),
-                window.where("grade", "==", teacherInfo.grade),
-                window.where("class", "==", teacherInfo.class)
-            );
-            const snapshot = await window.getDocs(q);
-            students = [];
-            snapshot.forEach(doc => students.push({ id: doc.id, ...doc.data() }));
-        }
+        const students = await queryStudents(conditions, {
+            db: window.db, collection: window.collection, query: window.query,
+            where: window.where, getDocs: window.getDocs,
+        });
 
         students.forEach(studentData => {
             const cacheKey = `${studentData.name}_${studentData.number}`;
@@ -3428,13 +3351,9 @@ async function submitScheduleForStudent(event, preselectedNumber, preselectedNam
             createdDate: getCurrentDate()
         };
 
-        if (window.MaumData && typeof window.MaumData.createCounselingRecord === 'function') {
-            await window.MaumData.createCounselingRecord(counselingRecord, {
-                db: window.db, collection: window.collection, addDoc: window.addDoc,
-            });
-        } else {
-            await window.addDoc(window.collection(window.db, "counselingRecords"), counselingRecord);
-        }
+        await createCounselingRecord(counselingRecord, {
+            db: window.db, collection: window.collection, addDoc: window.addDoc,
+        });
 
         showAlert('상담 일정이 등록되었습니다!');
         hideModal();
