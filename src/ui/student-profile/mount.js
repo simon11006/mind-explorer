@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
+import { AppStateProvider } from '../../app/AppStateContext.jsx';
 import { StudentProfileShell } from './StudentProfileShell.jsx';
 
 const roots = new WeakMap();
@@ -17,7 +18,11 @@ export function mountStudentProfileShell(container = 'student-profile') {
     roots.set(el, root);
   }
   flushSync(() => {
-    root.render(React.createElement(StudentProfileShell));
+    root.render(
+      React.createElement(AppStateProvider, null,
+        React.createElement(StudentProfileShell)
+      )
+    );
   });
   return root;
 }

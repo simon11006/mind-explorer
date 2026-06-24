@@ -5482,36 +5482,14 @@ function loadUserInfo() {
         console.error('사용자 정보가 없습니다.');
         return;
     }
-    
-    // 사용자 정보 표시
-    const userSchoolElement = document.getElementById('user-school');
-    const userGradeClassElement = document.getElementById('user-grade-class');
-    const userNameDisplayElement = document.getElementById('user-name-display');
-    
-    if (userSchoolElement) {
-        userSchoolElement.textContent = AppState.currentUser.school;
-    }
-    
-    if (userGradeClassElement) {
-        userGradeClassElement.textContent = `${AppState.currentUser.grade}학년 ${AppState.currentUser.class}반`;
-    }
-    
-    if (userNameDisplayElement) {
-        userNameDisplayElement.textContent = AppState.currentUser.name;
-    }
-    
+    // user-school, user-grade-class, user-name-display are now owned by
+    // StudentProfileShell (React) which reads from AppStateProvider — no DOM writes needed.
+
     // 활동 통계도 함께 로드
     loadActivityStats();
-    
+
     // 키보드 이벤트 설정
     setupNameEditKeyEvents();
-    
-    console.log('사용자 정보 로드 완료:', {
-        school: AppState.currentUser.school,
-        grade: AppState.currentUser.grade,
-        class: AppState.currentUser.class,
-        name: AppState.currentUser.name
-    });
 }
 
 // 전역 함수로 등록

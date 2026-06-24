@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAppState } from '../../app/AppStateContext.jsx';
 
 const COLORS = [
   { value: 'mint', title: '민트색', i18n: 'profile.settings.theme.colors.mint', defaultActive: true },
@@ -30,6 +31,15 @@ const AVATARS = [
 ];
 
 export function StudentProfileShell() {
+  const { currentUser } = useAppState();
+
+  const grade = currentUser?.grade || '';
+  const cls = currentUser?.class || '';
+  const number = currentUser?.number || '';
+  const school = currentUser?.school || '';
+  const name = currentUser?.name || '';
+  const studentInfoText = grade ? `${grade}학년 ${cls}반 ${number}번 학생` : '';
+
   return (
     <div className="profile-container app-shell__profile-container">
       <div className="profile-header app-shell__profile-header">
@@ -37,7 +47,7 @@ export function StudentProfileShell() {
           <h2 data-i18n="profile.title">나의 마음탐험 기록</h2>
           <div className="profile-student-container app-shell__profile-student-container">
             <p id="profile-student-info" className="profile-student-detail app-shell__profile-student-detail">
-              3학년 1반 1번 학생
+              {studentInfoText}
             </p>
             <button id="student-profile-logout-btn" className="logout-btn">
               <i className="bx bx-log-out" /> <span data-i18n="dashboard.logout">로그아웃</span>
@@ -193,11 +203,11 @@ export function StudentProfileShell() {
             </div>
             <div className="settings-options">
               <div className="user-info">
-                <p><strong data-i18n="profile.settings.userInfo.school">학교:</strong> <span id="user-school">탐험초등학교</span></p>
-                <p><strong data-i18n="profile.settings.userInfo.gradeClass">학년/반:</strong> <span id="user-grade-class">3학년 2반</span></p>
+                <p><strong data-i18n="profile.settings.userInfo.school">학교:</strong> <span id="user-school">{school}</span></p>
+                <p><strong data-i18n="profile.settings.userInfo.gradeClass">학년/반:</strong> <span id="user-grade-class">{grade ? `${grade}학년 ${cls}반` : ''}</span></p>
                 <p>
                   <strong data-i18n="profile.settings.userInfo.name">이름:</strong>
-                  <span id="user-name-display">학생</span>
+                  <span id="user-name-display">{name}</span>
                   <input type="text" id="user-name-input" className="name-edit-input hidden" placeholder="이름을 입력하세요" maxLength={10} />
                   <button id="edit-name-btn" className="edit-btn" data-action="edit-user-name" data-i18n="profile.settings.userInfo.editButton">수정</button>
                   <button id="save-name-btn" className="save-btn hidden" data-action="save-user-name" data-i18n="profile.settings.userInfo.saveButton">저장</button>
