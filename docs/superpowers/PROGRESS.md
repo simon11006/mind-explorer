@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: 감정 차트 데이터 변환 추출 (2026-06-24, 같은 세션 계속):**
+  `renderEmotionChart()`의 Chart.js 호출 전 데이터 가공(날짜순 정렬, M/D 날짜 라벨 포맷,
+  감정→점수 변환(긍정 +강도/부정 -강도/중립 0), 감정→아이콘 매핑)을
+  `src/data/emotion-chart-data.js`(`prepareEmotionChartData`)로 추출. Chart.js 인스턴스 생성·
+  옵션·툴팁 콜백은 그대로 classic에 유지(이미 그 안에서 추출된 `emotionIcons` 배열을 그대로 참조).
+  단위 테스트 6개 추가(빈 입력/정렬/날짜포맷/점수산정/강도 기본값/아이콘 매핑). 검증: `check-syntax`
+  OK(135파일), `vitest` 465/465, `build` OK. 순수 리팩터라 라이브 스모크 생략.
+
 - **배지 백필 검토(액션 없음) + Phase 9/12: 감정 달력 월 계산 추출 (2026-06-24, 같은 세션 계속):**
   - **배지 백필 검토**: curiosity-finder 오타 수정(직전 항목) 후 사용자가 "배지 발급은 알아서
     처리, 시스템 자체가 나중에 전면 개편될 예정"이라고 확인. `checkAllBadges()`가 `loadEmotionHistory()`

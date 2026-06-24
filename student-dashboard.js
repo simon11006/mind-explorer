@@ -18,6 +18,7 @@ import { computeEmotionStatsSummary } from './src/data/emotion-stats-summary.js'
 import { computeQualifiedBadgeTypes } from './src/data/badge-qualification.js';
 import { buildStudentCacheUserKey, buildStudentInsightsCacheKey } from './src/data/student-insights-cache-key.js';
 import { computeMonthGrid, mapEmotionsByDate } from './src/data/emotion-calendar-month.js';
+import { prepareEmotionChartData } from './src/data/emotion-chart-data.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -2181,35 +2182,14 @@ function renderEmotionChart(emotions) {
     if (!chartContainer) return;
 
     // 최근 한 달 데이터 사용 (이미 함수 호출 전에 필터링되어 있음)
-    const recentEmotions = [...emotions].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const { recentEmotions, formattedDates, emotionScores, emotionIcons } = prepareEmotionChartData(
+        emotions, { getCategory: getEmotionCategory, getIcon: getEmotionIcon }
+    );
 
     if (recentEmotions.length === 0) {
         chartContainer.innerHTML = '<div class="placeholder-message"><p>최근 1개월간의 감정 기록이 없습니다.</p></div>';
         return;
     }
-
-    // 데이터 변환 (날짜 표시 개선)
-    const formattedDates = recentEmotions.map(e => {
-        const date = new Date(e.date);
-        return `${date.getMonth() + 1}/${date.getDate()}`;
-    });
-
-    // 감정 점수 계산
-    const emotionScores = recentEmotions.map(e => {
-        const score = parseInt(e.intensity) || 3;
-        const cat = getEmotionCategory(e.emotion);
-        if (cat === 'positive') {
-            return score;
-        } else if (cat === 'negative') {
-            return -score;
-        } else {
-            // 중립 감정은 정확히 0으로 처리
-            return 0;
-        }
-    });
-
-    // 감정 아이콘 추가
-    const emotionIcons = recentEmotions.map(e => getEmotionIcon(e.emotion));
 
     // 실제 이미지와 일치하는 색상 사용
     const positiveLineColor = '#4DB6AC'; // 청록색 (선)
