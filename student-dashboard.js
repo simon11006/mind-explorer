@@ -9,6 +9,7 @@ import { db } from './src/app/firebase.js';
 import { fetchStudentEmotionRecords } from './src/data/emotions-repository.js';
 import { fetchStudentRecordTests } from './src/data/student-records-repository.js';
 import { computeBadgesViewModel } from './src/ui/badges-collection/badges-view-model.js';
+import { resolveTestTimestampDate, resolveTestDisplayDate } from './src/data/test-card-date.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -3554,47 +3555,9 @@ async function loadTestHistory() {
                 sctSnapshot.docs.forEach((doc, index) => {
                     const test = doc.data();
 
-                    let testDate;
-                    try {
-                        if (test.timestamp && typeof test.timestamp.toDate === 'function') {
-                            testDate = test.timestamp.toDate();
-                        } else if (test.timestamp instanceof Date) {
-                            testDate = test.timestamp;
-                        } else if (typeof test.timestamp === 'string') {
-                            testDate = new Date(test.timestamp);
-                        } else if (typeof test.timestamp === 'number') {
-                            testDate = new Date(test.timestamp);
-                        } else {
-                            testDate = new Date();
-                        }
-                    } catch (error) {
-                        console.error('SCT 타임스탬프 변환 오류:', error);
-                        testDate = new Date();
-                    }
-
+                    const testDate = resolveTestTimestampDate(test.timestamp);
                     const isCurrentTest = AppState.currentTestId === doc.id;
-
-                    // 🔧 실제 SCT 검사 날짜를 다국어 형식으로 표시
-                    let dateDisplay;
-                    try {
-                        // 실제 검사 날짜를 다국어 형식으로 변환
-                        if (test.date) {
-                            // date 필드가 있으면 우선 사용
-                            const examDate = new Date(test.date);
-                            if (!isNaN(examDate.getTime())) {
-                                dateDisplay = formatTestDate(examDate);
-                            } else {
-                                dateDisplay = formatTestDate(testDate);
-                            }
-                        } else {
-                            // date 필드가 없으면 timestamp 사용
-                            dateDisplay = formatTestDate(testDate);
-                        }
-                        console.log('SCT 검사 날짜 표시:', dateDisplay, '(원본:', test.date || 'timestamp 사용', ')');
-                    } catch (error) {
-                        console.error('SCT 날짜 변환 오류:', error);
-                        dateDisplay = formatTestDate(testDate);
-                    }
+                    const dateDisplay = resolveTestDisplayDate({ date: test.date, fallbackDate: testDate }, formatTestDate);
 
                     const isNew = index === 0 ? `<div class="new-badge" style="padding: 3px 4px !important; min-width: 40px !important; width: auto !important; display: inline-block !important; white-space: nowrap !important; max-width: fit-content !important; text-align: center !important;">NEW!</div>` : '';
 
@@ -3774,47 +3737,9 @@ async function loadTestHistory() {
                 htpSnapshot.docs.forEach((doc, index) => {
                     const test = doc.data();
 
-                    let testDate;
-                    try {
-                        if (test.timestamp && typeof test.timestamp.toDate === 'function') {
-                            testDate = test.timestamp.toDate();
-                        } else if (test.timestamp instanceof Date) {
-                            testDate = test.timestamp;
-                        } else if (typeof test.timestamp === 'string') {
-                            testDate = new Date(test.timestamp);
-                        } else if (typeof test.timestamp === 'number') {
-                            testDate = new Date(test.timestamp);
-                        } else {
-                            testDate = new Date();
-                        }
-                    } catch (error) {
-                        console.error('HTP 타임스탬프 변환 오류:', error);
-                        testDate = new Date();
-                    }
-
+                    const testDate = resolveTestTimestampDate(test.timestamp);
                     const isCurrentTest = AppState.currentTestId === doc.id;
-
-                    // 🔧 실제 HTP 검사 날짜를 다국어 형식으로 표시
-                    let dateDisplay;
-                    try {
-                        // 실제 검사 날짜를 다국어 형식으로 변환
-                        if (test.date) {
-                            // date 필드가 있으면 우선 사용
-                            const examDate = new Date(test.date);
-                            if (!isNaN(examDate.getTime())) {
-                                dateDisplay = formatTestDate(examDate);
-                            } else {
-                                dateDisplay = formatTestDate(testDate);
-                            }
-                        } else {
-                            // date 필드가 없으면 timestamp 사용
-                            dateDisplay = formatTestDate(testDate);
-                        }
-                        console.log('HTP 검사 날짜 표시:', dateDisplay, '(원본:', test.date || 'timestamp 사용', ')');
-                    } catch (error) {
-                        console.error('HTP 날짜 변환 오류:', error);
-                        dateDisplay = formatTestDate(testDate);
-                    }
+                    const dateDisplay = resolveTestDisplayDate({ date: test.date, fallbackDate: testDate }, formatTestDate);
 
                     const isNew = index === 0 ? `<div class="new-badge" style="padding: 3px 4px !important; min-width: 40px !important; width: auto !important; display: inline-block !important; white-space: nowrap !important; max-width: fit-content !important; text-align: center !important;">NEW!</div>` : '';
 

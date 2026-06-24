@@ -1,5 +1,26 @@
 # 진행 로그 (PROGRESS)
 
+- **속도 조정 합의 (2026-06-24):** 사용자 피드백("전환과정이 너무 느려") 반영 — 이후 순수 함수
+  추출(동작 변경 없음)은 단위 테스트+`check-syntax`+`build`만으로 검증하고, 매번 라이브 브라우저
+  스모크는 하지 않는다. 라이브 스모크는 상태 소유권 이전·Firestore 쓰기 경로 변경처럼 실제 동작이
+  바뀔 수 있는 지점에만 한다. 검사기록/감정기록 탭 본체(재시도 쿼리 캐스케이드 포함)와 감정나침반
+  상태 관리는 작게 쪼개도 본질적으로 크고 위험한 작업이라는 점을 사용자에게 설명했고, "느리지만
+  안전하게 계속 진행"으로 합의함.
+
+- **Phase 9/12: 검사기록 카드의 날짜 계산 로직 중복 제거 (2026-06-24):**
+  `student-dashboard.js`의 `loadTestHistory()` 안에서 SCT·HTP 두 블록에 글자 하나 다르지 않게
+  복제돼 있던 타임스탬프 정규화(Firestore Timestamp/Date/문자열/숫자 → Date) + 표시용 날짜 선택
+  (test.date 우선, 무효 시 timestamp로 폴백) 로직을 `src/data/test-card-date.js`의
+  `resolveTestTimestampDate()`/`resolveTestDisplayDate()` 순수 함수로 추출. 두 블록 모두 동일하게
+  교체. 성격돋보기/교우관계지도 블록은 더 단순한 별도 로직(`new Date(result.timestamp)`)을 써서 데이터
+  형태가 달라 이번 통합 대상에서 제외(증명 없이 합치지 않음).
+  단위 테스트 10개 추가(`tests/data/test-card-date.test.js`: Timestamp/Date/문자열/숫자/예외 케이스
+  전부). 검증: `check-syntax` OK(129파일), `vitest` 419/419, `build` OK. 순수 리팩터라 라이브 스모크는
+  생략(위 속도 조정 합의에 따름).
+  **남은 위험 지대(의도적으로 보존)**: SCT/HTP/성격/교우관계 4종 블록 안의 필드 타입 불일치 대응
+  재시도 쿼리 캐스케이드(순서 의존적)는 완료 계획서가 이미 "건드리면 위험, 보존"으로 명시한 부분이라
+  이번에도 손대지 않음.
+
 - **Phase 9/12 첫 슬라이스: 배지 컬렉션 계산 로직을 순수 함수로 추출 (2026-06-24):**
   `student-dashboard.js`의 `loadBadgesCollection()`이 갖고 있던 배지 정의(25종 아이콘/이름/설명/힌트)·
   획득/미획득 분류·진행률·번역 텍스트 구성 로직(~120줄)을 `src/ui/badges-collection/badges-view-model.js`의
