@@ -3,6 +3,8 @@
  * 파일: teacher/t-sct.js
  */
 
+import { AppState } from '../app.js';
+
 // ── Repository PreferRepo helpers ──────────────────────────────────────────
 function sctRepoCacheDeps() {
     return { db: window.db, doc: window.doc, setDoc: window.setDoc, deleteDoc: window.deleteDoc };
@@ -223,7 +225,7 @@ window.SCTModule.api = {
                     if (currentUser.userType === 'teacher' && retryCount === 0) {
                         try {
                             console.log('🔄 교사 API 한도 초과 - 관리자 API로 fallback 시도 (t-sct)');
-                            const adminApiKey = window.AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+                            const adminApiKey = AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
                             const adminResponse = await fetch(`${API_URL}?key=${adminApiKey}`, {
                                 method: 'POST',
                                 headers: {
@@ -1063,7 +1065,7 @@ window.SCTModule.ui = {
                 test = { id: testSnap.id, ...testSnap.data() };
                 
                 // 🔒 교사 권한 검증: 현재 교사가 해당 학생의 검사 결과를 볼 권한이 있는지 확인
-                const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+                const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
                 if (currentTeacher && !window.TeacherDashboard?.isAdminMode) {
                     const testStudent = test.student;
                     if (testStudent.school !== currentTeacher.school ||

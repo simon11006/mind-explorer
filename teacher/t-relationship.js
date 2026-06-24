@@ -3,6 +3,8 @@
  * Firebase 데이터와 연동하여 실제 학생 정보를 표시하는 소시오그램
  */
 
+import { AppState } from '../app.js';
+
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
         return window.TeacherDashboard?.[prop];
@@ -4749,7 +4751,7 @@ async function viewStudentRelationshipDetail(studentNumber) {
         console.log(`🔍 ${studentNumber}번 학생의 교우관계 상세 기록 조회 시작`);
         
         // 현재 교사 정보 가져오기
-        const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+        const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
         if (!currentTeacher) {
             showToast('교사 정보를 가져올 수 없습니다.', 'error');
             return;
@@ -5057,7 +5059,7 @@ async function rtrFetchCachedReport(relId) {
 // 보기 = 저장된 보고서를 불러오기만 한다(생성 안 함). 없으면 '지금 생성' 확인.
 async function openRelationshipTeacherReport(studentNumber) {
     try {
-        const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+        const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
         if (!currentTeacher) { (window.showToast || alert)('교사 정보를 가져올 수 없습니다.'); return; }
         if (window.showToast) window.showToast('보고서 확인 중...', 'info');
         const found = await rtrFetchLatestRel(currentTeacher, studentNumber);
@@ -5081,7 +5083,7 @@ window.openRelationshipTeacherReport = openRelationshipTeacherReport;
 // 생성 = 명시적. AI로 생성 후 저장. silent면 화면 표시 없음(일괄용). 반환 {ok, saved, cached, error}.
 async function generateRelationshipReportFor(studentNumber, forceRegenerate = false, silent = false) {
     try {
-        const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+        const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
         if (!currentTeacher) { if (!silent) (window.showToast || alert)('교사 정보를 가져올 수 없습니다.'); return { ok: false }; }
         if (!window.RelationshipReport || typeof window.RelationshipReport.generateRelationshipReport !== 'function') {
             if (!silent) alert('보고서 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.');
@@ -5358,7 +5360,7 @@ async function showStudentRelationshipDetailModal(studentNumber, studentInfo, re
         }
     
     // 현재 교사 정보 가져오기
-    const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+    const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
     
     // 친구 선택 정보를 비동기적으로 로드
     try {
@@ -5684,7 +5686,7 @@ function closeStudentRelationshipDetailModal() {
  */
 async function confirmDeleteStudentRelationshipResult(studentNumber) {
     // 현재 교사 정보 가져오기
-    const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+    const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
     if (!currentTeacher) {
         showToast('교사 정보를 가져올 수 없습니다.', 'error');
         return;

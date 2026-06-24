@@ -3,14 +3,8 @@
  * 학생 대시보드, 프로필 및 기록 화면 관리
  */
 
-const AppState = new Proxy({}, {
-    get(_target, prop) { return window.AppState?.[prop]; },
-    set(_target, prop, value) {
-        if (!window.AppState) window.AppState = {};
-        window.AppState[prop] = value;
-        return true;
-    }
-});
+import { AppState } from './app.js';
+
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
 const where = (...args) => window.where(...args);
@@ -954,7 +948,7 @@ async function loadCurrentStudentEmotionSnapshot() {
 
 async function loadStudentRecordOverview() {
     const mount = document.getElementById('student-records-mount');
-    const u = (window.AppState && window.AppState.currentUser) || AppState.currentUser;
+    const u = (AppState && AppState.currentUser) || AppState.currentUser;
     if (!mount || !u || typeof window.mountStudentRecords !== 'function') return;
 
     window.mountStudentRecords(mount, { loading: true });
@@ -1066,16 +1060,12 @@ async function loadEmotionHistory() {
     }
 
     // API 키 확인 및 설정
-    if (!window.AppState) {
-        console.log("AppState가 없습니다. 생성합니다.");
-        window.AppState = { apiKey: 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg' };
-    } else if (!window.AppState.apiKey) {
+    if (!AppState.apiKey) {
         console.log("API 키가 설정되지 않았습니다. 기본값을 설정합니다.");
-        // 기본값 설정 (관리자가 변경하지 않은 경우)
-        window.AppState.apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+        AppState.apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
     }
 
-    console.log("현재 사용 중인 API 키:", window.AppState.apiKey ? "API 키 있음 (설정됨)" : "API 키 없음");
+    console.log("현재 사용 중인 API 키:", AppState.apiKey ? "API 키 있음 (설정됨)" : "API 키 없음");
 
     try {
         // 캐시 방지를 위해 강제로 서버에서 최신 데이터 가져오기
@@ -5035,14 +5025,13 @@ window.checkClassParticipationForMonth = checkClassParticipationForMonth;
 // 교우관계지도 결과 보기 (학생용)
 function viewRelationshipResultStudent(resultId) {
     // 학생 모드임을 명확히 설정
-    if (window.AppState && window.AppState.currentUser) {
-        window.AppState.currentUser.isTeacherViewingStudent = false;
+    if (AppState && AppState.currentUser) {
+        AppState.currentUser.isTeacherViewingStudent = false;
     }
     
     // 🔧 검사기록에서 보고 있다는 것을 표시하기 위해 AppState 설정 (SCT, HTP와 동일)
-    window.AppState = window.AppState || {};
-    window.AppState.currentTestId = resultId;
-    window.AppState.previousScreen = 'student-profile';
+    AppState.currentTestId = resultId;
+    AppState.previousScreen = 'student-profile';
     
     console.log('🎓 학생 대시보드에서 교우관계지도 결과 보기:', resultId);
     
@@ -5643,7 +5632,7 @@ function updateStudentDashboard() {
 // 기본(미설정)은 전체 표시. 교사/관리자에게는 적용하지 않는다.
 async function applyStudentModuleVisibility() {
     try {
-        const u = (window.AppState && window.AppState.currentUser) || {};
+        const u = (AppState && AppState.currentUser) || {};
         if (u.isTeacher || u.isAdmin) return;
         if (typeof window.getClassHiddenModules !== 'function') return;
         const hidden = await window.getClassHiddenModules(u.school, u.grade, u.class);
@@ -5878,9 +5867,9 @@ function handleStudentLogout() {
             }
             
             // AppState 초기화
-            if (window.AppState) {
-                window.AppState.currentUser = null;
-                window.AppState.userType = null;
+            if (AppState) {
+                AppState.currentUser = null;
+                AppState.userType = null;
             }
             
             // 다국어 시스템 상태 초기화

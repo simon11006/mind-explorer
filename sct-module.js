@@ -3,18 +3,7 @@
  * 문장 완성 검사(Sentence Completion Test) 구현
  */
 
-const AppState = new Proxy({}, {
-    get(_target, prop) {
-        return window.AppState?.[prop];
-    },
-    set(_target, prop, value) {
-        if (!window.AppState) {
-            window.AppState = {};
-        }
-        window.AppState[prop] = value;
-        return true;
-    }
-});
+import { AppState } from './app.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -33,7 +22,7 @@ const hideLoading = (...args) => typeof window.hideLoading === 'function' ? wind
 
 // 전역에서 AppState를 안전하게 참조하는 헬퍼 함수 추가
 function getSafeAppState() {
-    if (!window.AppState) {
+    if (!AppState) {
         console.warn('⚠️ AppState가 아직 초기화되지 않음');
         return {
             currentUser: null,
@@ -43,7 +32,7 @@ function getSafeAppState() {
             apiKey: 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg'
         };
     }
-    return window.AppState;
+    return AppState;
 }
 
 // 안전한 사용자 정보 가져오기
@@ -319,7 +308,7 @@ function initSctModule() {
     console.log('🔧 SCT 모듈 초기화 시작, 현재 상태:', SCTState.isInitialized);
     
     // AppState가 아직 로드되지 않은 경우 대기
-    if (!window.AppState) {
+    if (!AppState) {
         console.log('⏳ AppState 로드 대기 중... (SCT 모듈)');
         
         // 최대 10초까지 대기
@@ -329,7 +318,7 @@ function initSctModule() {
         const waitForAppState = () => {
             attempts++;
             
-            if (window.AppState) {
+            if (AppState) {
                 console.log('✅ AppState 로드 완료, SCT 모듈 초기화 재개');
                 proceedWithSctInit();
             } else if (attempts < maxAttempts) {
@@ -383,7 +372,7 @@ function setupSctEvents() {
     console.log('🔧 SCT 이벤트 설정 시작, DOM 상태:', document.readyState);
     
     // AppState가 없으면 경고만 표시하고 계속 진행
-    if (!window.AppState) {
+    if (!AppState) {
         console.warn('⚠️ SCT 이벤트 설정 시 AppState가 없음, 기본 동작으로 진행');
     }
     
@@ -531,7 +520,7 @@ function selectRandomQuestions() {
         '6': 28
     };
 
-    const grade = window.AppState?.currentUser?.grade || '3';
+    const grade = AppState?.currentUser?.grade || '3';
     const questionCount = questionCounts[grade] || 16;
 
     // 영역별로 균등하게 문항 선택
@@ -3169,7 +3158,7 @@ function determineCurrentSctSituation() {
     console.log('📝 SCT 상황 판단 시작');
     
     // AppState 존재 여부 확인
-    if (!window.AppState) {
+    if (!AppState) {
         console.warn('⚠️ AppState가 아직 로드되지 않음, 기본 테스트 모드로 설정');
         return { 
             type: 'test', 
@@ -3183,16 +3172,16 @@ function determineCurrentSctSituation() {
     // 1. 학생 검사기록 조회인지 먼저 확인 (우선순위 높음)
     const urlParams = new URLSearchParams(window.location.search);
     const testIdFromUrl = urlParams.get('testId');
-    const testIdFromAppState = window.AppState.currentTestId;
-    const isFromStudentProfile = window.AppState.previousScreen === 'student-profile';
-    const isStudentUser = window.AppState.currentUser?.userType === 'student';
+    const testIdFromAppState = AppState.currentTestId;
+    const isFromStudentProfile = AppState.previousScreen === 'student-profile';
+    const isStudentUser = AppState.currentUser?.userType === 'student';
     
     const hasTestId = (testIdFromUrl && testIdFromUrl.trim() !== '') || 
                       (testIdFromAppState && testIdFromAppState.trim() !== '');
     
     // 학생이 검사기록을 보는 경우를 우선 확인
     if ((hasTestId || isFromStudentProfile) && isStudentUser) {
-        console.log('📖 학생 검사기록 조회 - 검사기록 모드 (studentUser:', isStudentUser, ', previousScreen:', window.AppState?.previousScreen, ')');
+        console.log('📖 학생 검사기록 조회 - 검사기록 모드 (studentUser:', isStudentUser, ', previousScreen:', AppState?.previousScreen, ')');
         return {
             type: 'viewing_history',
             testId: testIdFromUrl || testIdFromAppState,
@@ -3428,7 +3417,7 @@ async function saveSctReflectionAuto() {
         }
         
         // 🔧 Firebase에서 현재 학생의 최신 SCT 검사 결과 testId 찾기 (강화된 백업 방법)
-        if (!testId && window.AppState?.currentUser) {
+        if (!testId && AppState?.currentUser) {
             try {
                 console.log('🔍 Firebase에서 최신 SCT 검사 결과 조회 시작');
                 const sctTestsRef = collection(window.db, "sct_tests");
@@ -3803,7 +3792,7 @@ try {
     } else {
         // DOM이 이미 로드된 경우 안전하게 초기화
         // Firebase 준비 완료 이벤트 대기
-        if (window.db && window.AppState) {
+        if (window.db && AppState) {
             // Firebase와 AppState가 모두 준비된 경우
             setTimeout(() => {
                 try {
@@ -3817,7 +3806,7 @@ try {
             console.log('⏳ SCT 모듈: Firebase 또는 AppState 준비 대기');
             
             const checkReadiness = () => {
-                if (window.db && window.AppState) {
+                if (window.db && AppState) {
                     console.log('✅ SCT 모듈: Firebase와 AppState 준비 완료');
                     setTimeout(() => {
                         try {

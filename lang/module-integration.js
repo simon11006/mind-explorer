@@ -3,6 +3,8 @@
  * 각 모듈들이 다국어 시스템과 원활하게 작동하도록 돕는 함수들
  */
 
+import { AppState } from '../app.js';
+
 // 모듈 번역 업데이트 함수
 window.updateModuleTranslations = function() {
     console.log('모든 모듈 번역 업데이트 시작');
@@ -52,9 +54,9 @@ function updateDashboardTranslations() {
     try {
         // 인사말 업데이트
         const greetingElement = document.getElementById('dashboard-greeting');
-        if (greetingElement && window.AppState && window.AppState.currentUser && window.AppState.currentUser.name) {
+        if (greetingElement && AppState.currentUser && AppState.currentUser.name) {
             if (typeof t === 'function') {
-                const greetingText = t('dashboard.greeting', { name: window.AppState.currentUser.name });
+                const greetingText = t('dashboard.greeting', { name: AppState.currentUser.name });
                 greetingElement.textContent = greetingText;
             }
         }

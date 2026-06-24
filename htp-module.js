@@ -3,18 +3,7 @@
  * 마음그림여행 모듈 - 파일 업로드 문제 해결 및 코드 정리 버전
  */
 
-const AppState = new Proxy({}, {
-    get(_target, prop) {
-        return window.AppState?.[prop];
-    },
-    set(_target, prop, value) {
-        if (!window.AppState) {
-            window.AppState = {};
-        }
-        window.AppState[prop] = value;
-        return true;
-    }
-});
+import { AppState } from './app.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -1095,7 +1084,7 @@ function setupDrawingScreen(type) {
             // 학생 이름 가져오기
             let studentName = '';
             try {
-                const currentUser = window.AppState?.currentUser;
+                const currentUser = AppState?.currentUser;
                 if (currentUser && currentUser.name) {
                     studentName = currentUser.name;
                 } else {
@@ -6879,7 +6868,7 @@ function handleTeacherReturn() {
     
     // 교사 보기 플래그 정리
     AppState.isTeacherViewing = false;
-    window.AppState.isTeacherViewing = false;
+    AppState.isTeacherViewing = false;
     
     // 🆕 교사용 모드 플래그 초기화
     window.isTeacherViewMode = false;
@@ -6926,7 +6915,7 @@ function determineCurrentHtpSituation() {
     
     // 교사 대시보드에서 학생 검사기록을 보는 경우 확인
     const isTeacherViewing = AppState.isTeacherViewing === true ||
-                           window.AppState?.isTeacherViewing === true;
+                           AppState?.isTeacherViewing === true;
     
     const isTeacherDashboardActive = AppState.currentScreen === 'teacher-dashboard';
     
@@ -7209,7 +7198,7 @@ async function saveHtpReflectionAuto() {
         }
         
         // 🔧 Firebase에서 현재 학생의 최신 HTP 검사 결과 testId 찾기 (강화된 백업 방법)
-        if (!testId && window.AppState?.currentUser) {
+        if (!testId && AppState?.currentUser) {
             try {
                 console.log('🔍 Firebase에서 최신 HTP 검사 결과 조회 시작');
                 const htpTestsRef = collection(window.db, "htp_tests");

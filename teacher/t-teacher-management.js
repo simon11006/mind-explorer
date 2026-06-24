@@ -1,6 +1,8 @@
 // teacher/t-teacher-management.js
 // 관리자 전용 교사 관리 기능
 
+import { AppState } from '../app.js';
+
 // 교사 생성/업데이트 리포지토리 경계.
 // window.MaumData(src/data/teacher-settings-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백.
 function teacherMgmtRepoDeps() {
@@ -671,9 +673,9 @@ async function saveTeacherEdit(event) {
                     
                     localStorage.setItem('currentUser', JSON.stringify(updatedUser));
                     
-                    // AppState도 업데이트 (만약 접근 가능하다면)
-                    if (window.AppState && window.AppState.currentUser) {
-                        window.AppState.currentUser = updatedUser;
+                    // AppState도 업데이트
+                    if (AppState.currentUser) {
+                        AppState.currentUser = updatedUser;
                     }
                     
                     console.log('✅ 로그인된 교사의 정보가 실시간으로 업데이트되었습니다');

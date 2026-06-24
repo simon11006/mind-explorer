@@ -452,7 +452,7 @@ window.printReportBySelector = function (reportSelector) {
 };
 
 // 전역 상태 관리 객체
-const AppState = {
+export const AppState = {
     currentUser: null,
     isTeacher: false,
     isAdmin: false,

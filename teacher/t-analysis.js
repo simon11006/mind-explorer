@@ -9,6 +9,8 @@
  * - 과거 데이터 네비게이션
  */
 
+import { AppState } from '../app.js';
+
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
         return window.TeacherDashboard?.[prop];
@@ -2500,7 +2502,7 @@ ${monthlyTrend.join(', ')}
                             if (currentUser.userType === 'teacher' && attempt === 1) {
                                 try {
                                     console.log('🔄 교사 API 한도 초과 - 관리자 API로 fallback 시도 (t-analysis)');
-                                    const adminApiKey = window.AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+                                    const adminApiKey = AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
                                     const adminResponse = await fetch(`${API_URL}?key=${adminApiKey}`, {
                                         method: 'POST',
                                         headers: {

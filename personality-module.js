@@ -1,7 +1,7 @@
 /**
  * 마음탐험대 - 성격돋보기(Big 5) 모듈
  * 파일: personality-module.js
- * 
+ *
  * 주요 기능:
  * - Big 5 성격 검사 (초등학생 버전)
  * - 44문항 성격 측정
@@ -9,6 +9,8 @@
  * - 성찰일기 작성
  * - 결과 보고서 생성
  */
+
+import { AppState } from './app.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -867,8 +869,8 @@ async function viewPersonalityResult(testId) {
         }
         
         // 🔧 보안 검사: 현재 사용자의 데이터인지 확인
-        if (window.AppState && window.AppState.currentUser) {
-            const currentUser = window.AppState.currentUser;
+        if (AppState.currentUser) {
+            const currentUser = AppState.currentUser;
             // 🔧 유연한 비교 로직 (타입 변환 포함)
             const normalizeValue = (val) => {
                 if (val === null || val === undefined) return '';
@@ -978,9 +980,7 @@ async function viewPersonalityResult(testId) {
                 personalityModule.style.display = 'block';
             }
             
-            if (window.AppState) {
-                window.AppState.currentScreen = 'personality-module';
-            }
+            AppState.currentScreen = 'personality-module';
         }
         
         // 결과 화면 표시
@@ -1065,7 +1065,7 @@ async function callGeminiWithRetry(prompt, options = {}, maxRetries = 3) {
                 if (currentUser.userType === 'teacher' && attempt === 1) {
                     try {
                         console.log('🔄 교사 API 한도 초과 - 관리자 API로 fallback 시도 (personality-module)');
-                        const adminApiKey = window.AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+                        const adminApiKey = AppState.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
                         
                         // 관리자 API로 직접 호출 시도
                         const adminOptions = { ...options, _forceApiKey: adminApiKey };
@@ -3597,9 +3597,7 @@ function immediateReturnToDashboardFromPersonality() {
         window.scrollTo(0, 0);
         
         // 상태 정리
-        if (window.AppState) {
-            window.AppState.currentScreen = 'student-dashboard';
-        }
+        AppState.currentScreen = 'student-dashboard';
     }, 100);
 }
 

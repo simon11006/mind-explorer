@@ -3,6 +3,8 @@
  * 학생용 인터페이스 다국어 지원
  */
 
+import { AppState } from '../app.js';
+
 // 다국어 시스템 전역 객체
 window.I18n = {
     currentLanguage: 'ko', // 기본 언어: 한국어 (항상)
@@ -537,7 +539,7 @@ async function requestAITranslation(text, targetLanguage) {
 
     try {
         // 담임교사의 API 키를 우선 사용, 없으면 기본 키 사용
-        let apiKey = window.AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg'; // 관리자 설정 기본 키 또는 대체 키
+        let apiKey = AppState.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg'; // 관리자 설정 기본 키 또는 대체 키
         
         try {
             if (typeof window.getActiveApiKey === 'function') {

@@ -1,5 +1,18 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13: window.AppState 브릿지 완전 제거 (2026-06-24):**
+  `app.js`에 `export const AppState`를 추가하고, `window.AppState` 참조를 가진 모든 모듈 파일에서
+  Proxy 패턴 제거 후 `import { AppState } from './app.js'`(또는 `'../app.js'`) 직접 import로 교체.
+  대상 파일: `emotion-module.js`, `sct-module.js`, `htp-module.js`, `relationship-module.js`,
+  `worry-module.js`, `personality-module.js`, `student-dashboard.js`, `teacher/t-main.js`,
+  `teacher/t-students-detail.js`, `teacher/t-analysis.js`, `teacher/t-htp.js`, `teacher/t-overview.js`,
+  `teacher/t-relationship.js`, `teacher/t-sct.js`, `teacher/t-students-main.js`,
+  `teacher/t-teacher-management.js`, `lang/i18n.js`, `lang/module-integration.js`.
+  `src/app/app-host.jsx` 및 `src/app/legacy-globals.js`는 window.AppState bridge 유지(앱셸 / API 키 해석용).
+  `window.AppState = AppState`는 app.js에 남겨 두어 구 소비자 호환성 유지.
+  검증: `node tools/check-syntax.mjs` OK(127파일), `npx vitest run` 386/386 통과.
+  ROADMAP 5-10 [x] 완료.
+
 - **Phase 11: 교우관계지도 결과 화면 React island 전환 (2026-06-24):**
   `#relationship-result`의 최종 결과 렌더를 React 소유 island로 전환. `relationship-module.js`의 관계 분석,
   저장, 재분석, 친구 추천, i18n 후처리, 버튼 콜백 로직은 그대로 유지하고, 기존 `generateResultHTML()`이 만든

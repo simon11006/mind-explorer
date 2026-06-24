@@ -1,6 +1,8 @@
 // worry-module.js - 고민망원경 모듈 (게시판 기능)
 // 권한 강화 버전 - 학생/교사는 본인 반만, 학생은 익명 표시, 관리자만 필터
 
+import { AppState } from './app.js';
+
 // worryPosts Firestore 쓰기 경계. window.MaumData(src/data/worry-posts-repository.js)가
 // 있으면 그쪽을 우선 쓰고, 없으면 기존 직접 호출(폴백 ref)을 사용한다. 동작은 동일하다.
 async function updateWorryPostPreferRepo(postId, payload, fallbackRef) {
@@ -98,13 +100,13 @@ function initWorryModule(_db, _auth, _user, _isTeacher) {
             userId: _user.id,
             isTeacher: _user.isTeacher
         });
-    } else if (window.AppState && window.AppState.currentUser) {
-        currentUser = window.AppState.currentUser;
+    } else if (AppState && AppState.currentUser) {
+        currentUser = AppState.currentUser;
         // 실제 사용자 정보의 isTeacher 값을 우선 적용
-        isTeacherGlobal = window.AppState.currentUser.isTeacher || false;
+        isTeacherGlobal = AppState.currentUser.isTeacher || false;
         console.log('🔧 AppState에서 사용자 정보 사용:', {
-            userId: window.AppState.currentUser.id,
-            isTeacher: window.AppState.currentUser.isTeacher
+            userId: AppState.currentUser.id,
+            isTeacher: AppState.currentUser.isTeacher
         });
     } else {
         try {
@@ -136,11 +138,11 @@ function initWorryModule(_db, _auth, _user, _isTeacher) {
     }
 
     // 글로벌 변수로 사용자 정보 동기화
-    if (window.AppState) {
-        if (!window.AppState.currentUser || window.AppState.currentUser.id !== currentUser?.id) {
-            window.AppState.currentUser = currentUser;
+    if (AppState) {
+        if (!AppState.currentUser || AppState.currentUser.id !== currentUser?.id) {
+            AppState.currentUser = currentUser;
         }
-        window.AppState.isTeacher = isTeacherGlobal;
+        AppState.isTeacher = isTeacherGlobal;
     }
 
     // 현재 사용자 정보를 글로벌 변수에 저장 (목록 새로고침용)
@@ -165,8 +167,8 @@ async function showWorryBoard(isAdmin, userData) {
     if (!userData) {
         if (currentUser) {
             userData = currentUser;
-        } else if (window.AppState && window.AppState.currentUser) {
-            userData = window.AppState.currentUser;
+        } else if (AppState && AppState.currentUser) {
+            userData = AppState.currentUser;
             currentUser = userData;
         } else {
             alert("로그인이 필요합니다. 로그인 화면으로 이동합니다.");
@@ -570,8 +572,8 @@ async function initWorryView() {
         let userData = null;
 
         // 🔧 수정: 사용자 정보 가져오기 순서 개선
-        if (window.AppState && window.AppState.currentUser) {
-            userData = window.AppState.currentUser;
+        if (AppState && AppState.currentUser) {
+            userData = AppState.currentUser;
             currentUser = userData;
             console.log('🔍 AppState에서 사용자 정보 가져옴:', userData);
         } else if (currentUser) {
@@ -649,11 +651,11 @@ async function initWorryView() {
                         currentUserData = refreshedUserData;
                         
                         // 전역 상태도 업데이트
-                        if (window.AppState) {
-                            window.AppState.currentUser = refreshedUserData;
-                            window.AppState.isTeacher = false;
-                            window.AppState.isAdmin = false;
-                            window.AppState.userType = 'student';
+                        if (AppState) {
+                            AppState.currentUser = refreshedUserData;
+                            AppState.isTeacher = false;
+                            AppState.isAdmin = false;
+                            AppState.userType = 'student';
                         }
                         
                         // 학생 모드로 고민게시판 초기화
@@ -677,11 +679,11 @@ async function initWorryView() {
         console.log('✅ 학생 권한 확인됨 - 고민게시판 초기화');
 
         // 🔧 추가: 전역 상태 확실하게 설정
-        if (window.AppState) {
-            window.AppState.currentUser = userData;
-            window.AppState.isTeacher = false;
-            window.AppState.isAdmin = false;
-            window.AppState.userType = 'student';
+        if (AppState) {
+            AppState.currentUser = userData;
+            AppState.isTeacher = false;
+            AppState.isAdmin = false;
+            AppState.userType = 'student';
         }
 
         // 학생 모드로 고민게시판 초기화
@@ -1236,9 +1238,9 @@ function displayPosts(posts, totalPosts, start, userData, colSpan, customBoardBo
  * 여러 소스에서 사용자 정보를 확인하여 가장 정확한 정보 반환
  */
 function getCurrentActiveUser() {
-    // 1순위: window.AppState.currentUser
-    if (window.AppState && window.AppState.currentUser && window.AppState.currentUser.id) {
-        return window.AppState.currentUser;
+    // 1순위: AppState.currentUser
+    if (AppState && AppState.currentUser && AppState.currentUser.id) {
+        return AppState.currentUser;
     }
     
     // 2순위: 모듈 전역 변수 currentUser
@@ -2622,7 +2624,7 @@ function goBackFromWorry() {
     window.isScreenTransitioning = true;
 
     // 이전 화면이 학생 프로필인 경우
-    if (window.AppState && window.AppState.previousScreen === 'student-profile') {
+    if (AppState && AppState.previousScreen === 'student-profile') {
         // 부드러운 화면 전환을 위해 즉시 화면만 변경
         const allScreens = document.querySelectorAll('.screen, .module-screen');
         allScreens.forEach(screen => {
@@ -2702,9 +2704,9 @@ function goBackFromWorry() {
  */
 function ensureUserInfo() {
     // 사용자 정보 동기화 - AppState를 우선적으로 사용
-    if (window.AppState && window.AppState.currentUser) {
-        currentUser = window.AppState.currentUser;
-        isTeacherGlobal = window.AppState.isTeacher || currentUser.isTeacher || false;
+    if (AppState && AppState.currentUser) {
+        currentUser = AppState.currentUser;
+        isTeacherGlobal = AppState.isTeacher || currentUser.isTeacher || false;
         
         console.log('ensureUserInfo - AppState에서 사용자 정보 확인:', {
             userId: currentUser.id,
@@ -2740,9 +2742,9 @@ function ensureUserInfo() {
     }
 
     // AppState에 사용자 정보 동기화
-    if (window.AppState && !window.AppState.currentUser) {
-        window.AppState.currentUser = currentUser;
-        window.AppState.isTeacher = isTeacherGlobal;
+    if (AppState && !AppState.currentUser) {
+        AppState.currentUser = currentUser;
+        AppState.isTeacher = isTeacherGlobal;
     }
 
     console.log('ensureUserInfo - 사용자 정보 확인 완료:', {
@@ -2898,8 +2900,8 @@ async function refreshUserInfo(userData) {
                 };
                 
                 // 전역 상태 업데이트
-                if (window.AppState) {
-                    window.AppState.currentUser = updatedUserData;
+                if (AppState) {
+                    AppState.currentUser = updatedUserData;
                 }
                 currentUser = updatedUserData;
                 
@@ -2951,8 +2953,8 @@ async function refreshUserInfo(userData) {
                 };
                 
                 // 전역 상태 업데이트
-                if (window.AppState) {
-                    window.AppState.currentUser = updatedUserData;
+                if (AppState) {
+                    AppState.currentUser = updatedUserData;
                 }
                 currentUser = updatedUserData;
                 

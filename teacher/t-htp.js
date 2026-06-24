@@ -9,6 +9,8 @@
  * - HTP 전용 기능들
  */
 
+import { AppState } from '../app.js';
+
 // Gemini API 설정 (HTP용) - 동적 설정 지원
 let HTP_GEMINI_API_KEY = window.HTP_GEMINI_API_KEY || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
 const HTP_GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
@@ -110,7 +112,7 @@ async function callHTPGeminiAPI(prompt, maxTokens = 4000, drawingImages = [], re
                 if (currentUser.userType === 'teacher' && retryCount === 0) {
                     try {
                         console.log('🔄 교사 API 한도 초과 - 관리자 API로 fallback 시도 (t-htp)');
-                        const adminApiKey = window.AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+                        const adminApiKey = AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
                         const adminResponse = await fetch(`${HTP_GEMINI_API_URL}?key=${adminApiKey}`, {
                             method: 'POST',
                             headers: {
@@ -1234,7 +1236,7 @@ async function showHTPDetail(testId) {
     }
 
     // 🔒 교사 권한 검증: 현재 교사가 해당 학생의 검사 결과를 볼 권한이 있는지 확인
-    const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+    const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
     if (currentTeacher && !window.TeacherDashboard?.isAdminMode) {
         const testStudent = test.studentInfo;
         if (testStudent.school !== currentTeacher.school ||

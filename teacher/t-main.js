@@ -10,14 +10,8 @@
  * - 공통 유틸리티 함수
  */
 
-const AppState = new Proxy({}, {
-    get(_target, prop) { return window.AppState?.[prop]; },
-    set(_target, prop, value) {
-        if (!window.AppState) window.AppState = {};
-        window.AppState[prop] = value;
-        return true;
-    }
-});
+import { AppState } from '../app.js';
+
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
 const where = (...args) => window.where(...args);
@@ -452,7 +446,7 @@ async function initializeTeacherDashboardMain() {
     console.log('🎯 initializeTeacherDashboardMain 함수 실행 시작');
     
     // 학생 모드에서는 교사 대시보드 초기화를 하지 않음
-    if (window.AppState?.currentUser?.userType === 'student' || window.isTeacherViewMode) {
+    if (AppState?.currentUser?.userType === 'student' || window.isTeacherViewMode) {
         console.log('학생 모드 또는 교사 뷰 모드 - 교사 대시보드 초기화 건너뜀');
         // 기본 교사 정보 설정 (오류 방지용)
         TeacherDashboard.teacherInfo = AppState.currentUser || {};
@@ -472,7 +466,7 @@ async function initializeTeacherDashboardMain() {
                 console.log('🔄 최신 교사 정보로 강제 업데이트:', latestTeacherInfo);
                 TeacherDashboard.teacherInfo = latestTeacherInfo;
                 AppState.currentUser = latestTeacherInfo;
-                window.AppState.currentUser = latestTeacherInfo;
+                AppState.currentUser = latestTeacherInfo;
                 
                 // 로컬스토리지도 최신 정보로 업데이트
                 localStorage.setItem('currentUser', JSON.stringify(latestTeacherInfo));
@@ -537,7 +531,7 @@ async function initializeTeacherDashboardMain() {
     // 🔄 교사 정보 변경 감지를 위한 주기적 체크 (30초마다)
     // 학생 모드나 HTP 결과 보기 모드에서는 실행하지 않음
     if (TeacherDashboard.teacherInfo && TeacherDashboard.teacherInfo.id && !TeacherDashboard.isAdminMode && 
-        !window.isTeacherViewMode && window.AppState?.currentUser?.userType !== 'student') {
+        !window.isTeacherViewMode && AppState?.currentUser?.userType !== 'student') {
         setInterval(async () => {
             try {
                 const latestInfo = await getLatestTeacherInfo(TeacherDashboard.teacherInfo.id);
@@ -555,7 +549,7 @@ async function initializeTeacherDashboardMain() {
                         
                         // 정보 업데이트
                         TeacherDashboard.teacherInfo = latestInfo;
-                        window.AppState.currentUser = latestInfo;
+                        AppState.currentUser = latestInfo;
                         localStorage.setItem('currentUser', JSON.stringify(latestInfo));
                         
                         // UI 새로고침
@@ -1553,12 +1547,12 @@ async function renderSettingsTab() {
     const contentArea = document.getElementById('tab-content');
     
     try {
-        const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
+        const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
         
                 // 관리자 모드와 교사 모드 구분
         if (TeacherDashboard.isAdminMode) {
             // 관리자 설정 탭 React 렌더
-            const systemApiKey = (window.AppState && window.AppState.apiKey) || '';
+            const systemApiKey = (AppState && AppState.apiKey) || '';
             if (typeof window.mountTeacherSettingsView === 'function') {
                 window.mountTeacherSettingsView(contentArea, {
                     isAdminMode: true,
@@ -1652,9 +1646,9 @@ function displayTeacherInfo() {
 
     // 교사 정보가 없으면 AppState에서 가져오기
     if (!teacherInfo || !teacherInfo.name) {
-        if (window.AppState && window.AppState.currentUser) {
-            TeacherDashboard.teacherInfo = window.AppState.currentUser;
-            teacherInfo = window.AppState.currentUser;
+        if (AppState && AppState.currentUser) {
+            TeacherDashboard.teacherInfo = AppState.currentUser;
+            teacherInfo = AppState.currentUser;
         }
     }
 
@@ -1703,10 +1697,10 @@ function displayTeacherInfo() {
 function handleTeacherLogout() {
     if (confirm('로그아웃 하시겠습니까?')) {
         // AppState 초기화
-        window.AppState.currentUser = null;
-        window.AppState.userType = null;
-        window.AppState.isTeacher = false;
-        window.AppState.isAdmin = false;
+        AppState.currentUser = null;
+        AppState.userType = null;
+        AppState.isTeacher = false;
+        AppState.isAdmin = false;
 
         // 관리자 모드 클래스 제거
         document.body.classList.remove('admin-mode');
@@ -2164,7 +2158,7 @@ async function getLatestTeacherInfo(teacherId) {
     }
 
     // 학생 모드이거나 admin 계정인 경우 교사 정보를 조회하지 않음
-    if (window.AppState?.currentUser?.userType === 'student' || 
+    if (AppState?.currentUser?.userType === 'student' || 
         window.isTeacherViewMode || 
         teacherId === 'admin') {
         console.log('🔍 학생 모드 또는 admin 계정 - 교사 정보 조회 건너뜀:', teacherId);
@@ -2395,7 +2389,7 @@ async function updateBasicInfo() {
         }
 
         // 현재 사용자 정보 가져오기
-        const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
+        const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
         const oldSchool = currentUser.school; // 기존 학교명 저장
         
         // 🔒 관리자가 아닌 경우 학교/학년/반 정보 변경 제한
@@ -2433,7 +2427,7 @@ async function updateBasicInfo() {
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
         TeacherDashboard.teacherInfo = currentUser;
-        window.AppState.currentUser = currentUser;
+        AppState.currentUser = currentUser;
 
         // 헤더 정보 업데이트
         displayTeacherInfo();
@@ -2457,13 +2451,13 @@ async function saveClassSettings() {
             return;
         }
 
-        const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
+        const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
         const ok = await validateAndUpdateTeacherPreferRepo(currentUser.id, [], { minReasonLength }, '교사 정보를 찾을 수 없습니다.');
         if (!ok) return;
 
         currentUser.minReasonLength = minReasonLength;
         TeacherDashboard.teacherInfo = currentUser;
-        window.AppState.currentUser = currentUser;
+        AppState.currentUser = currentUser;
 
         showNotification(`감정 이유 최소 글자 수가 ${minReasonLength}자로 저장되었습니다.`, 'success');
     } catch (error) {
@@ -2497,7 +2491,7 @@ async function changePassword() {
         }
 
         // 현재 사용자 정보 가져오기
-        const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
+        const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
 
         // 현재 비밀번호 검증 + 업데이트
         const ok = await validateAndUpdateTeacherPreferRepo(
@@ -2539,7 +2533,7 @@ async function updateSecuritySettings() {
             return;
         }
 
-        const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
+        const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
         const updateData = {
             securityQuestion: securityQuestion,
             securityAnswer: securityAnswer,
@@ -2551,7 +2545,7 @@ async function updateSecuritySettings() {
 
         Object.assign(currentUser, updateData);
         TeacherDashboard.teacherInfo = currentUser;
-        window.AppState.currentUser = currentUser;
+        AppState.currentUser = currentUser;
 
         showNotification('보안 설정이 성공적으로 업데이트되었습니다!', 'success');
 
@@ -2575,7 +2569,7 @@ async function updateApiKey() {
         }
 
         // 현재 사용자 정보 가져오기
-        const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
+        const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
 
         const updateData = {
             apiKey: apiKey || null,
@@ -2588,7 +2582,7 @@ async function updateApiKey() {
         // 로컬 상태 업데이트
         Object.assign(currentUser, updateData);
         TeacherDashboard.teacherInfo = currentUser;
-        window.AppState.currentUser = currentUser;
+        AppState.currentUser = currentUser;
 
         showNotification(apiKey ? 'API 키가 성공적으로 저장되었습니다!' : 'API 키가 제거되었습니다.', 'success');
 
@@ -2723,7 +2717,7 @@ async function saveNoticeSettings() {
                 endDate,
                 isActive,
                 savedAt: updatedAt,
-                savedBy: window.AppState?.currentUser?.name || '관리자'
+                savedBy: AppState?.currentUser?.name || '관리자'
             };
             if (window.MaumData && typeof window.MaumData.addNoticeHistory === 'function') {
                 await window.MaumData.addNoticeHistory(historyData, noticesRepoDeps());
@@ -3458,7 +3452,7 @@ async function loadSystemStatsData() {
  * API 상태 데이터만 확인 (UI 업데이트 없이) - 최적화된 버전
  */
 async function checkApiStatusData() {
-    const apiKey = window.AppState.apiKey;
+    const apiKey = AppState.apiKey;
 
     if (!apiKey) {
         return '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 키가 설정되지 않았습니다';
@@ -3569,7 +3563,7 @@ async function refreshSystemStats() {
  */
 async function checkApiStatus() {
     const apiStatus = document.getElementById('api-status');
-    const apiKey = window.AppState.apiKey;
+    const apiKey = AppState.apiKey;
 
     if (!apiKey) {
         apiStatus.innerHTML = '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 키가 설정되지 않았습니다';
@@ -3611,7 +3605,7 @@ async function updateSystemApiKey() {
         }
 
         // 전역 AppState 업데이트
-        window.AppState.apiKey = newApiKey;
+        AppState.apiKey = newApiKey;
         
         // 🆕 모든 모듈에 새로운 기본 API 키 즉시 전파
         if (typeof window.setGlobalApiKey === 'function') {
@@ -3862,7 +3856,7 @@ async function updateAdminAccount() {
             return;
         }
 
-        const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
+        const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
         console.log('현재 사용자 정보:', currentUser); // 디버깅용
 
         // 비밀번호 변경이 요청된 경우
@@ -3896,7 +3890,7 @@ async function updateAdminAccount() {
                 currentUser.name = name;
                 currentUser.password = newPassword;
                 TeacherDashboard.teacherInfo = currentUser;
-                window.AppState.currentUser = currentUser;
+                AppState.currentUser = currentUser;
                 localStorage.setItem('currentUser', JSON.stringify(currentUser));
 
                 console.log('관리자 비밀번호가 Firebase에 저장됨');
@@ -3924,7 +3918,7 @@ async function updateAdminAccount() {
                 // 로컬 상태도 업데이트
                 currentUser.password = newPassword;
                 TeacherDashboard.teacherInfo = currentUser;
-                window.AppState.currentUser = currentUser;
+                AppState.currentUser = currentUser;
             }
 
             // 입력 필드 초기화 (교사만)
@@ -3948,7 +3942,7 @@ async function updateAdminAccount() {
                     // 로컬 상태도 업데이트
                     currentUser.name = name;
                     TeacherDashboard.teacherInfo = currentUser;
-                    window.AppState.currentUser = currentUser;
+                    AppState.currentUser = currentUser;
                     localStorage.setItem('currentUser', JSON.stringify(currentUser));
                     
                     // 헤더 정보 업데이트
@@ -3970,7 +3964,7 @@ async function updateAdminAccount() {
         // 로컬 상태 업데이트
         currentUser.name = name;
         TeacherDashboard.teacherInfo = currentUser;
-        window.AppState.currentUser = currentUser;
+        AppState.currentUser = currentUser;
 
         // 헤더 정보 업데이트
         displayTeacherInfo();
@@ -4903,7 +4897,7 @@ async function deleteSchoolData(schoolName) {
  */
 async function deleteTeacherAccount() {
     try {
-        const currentUser = TeacherDashboard.teacherInfo || window.AppState.currentUser;
+        const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
         
         // 첫 번째 확인
         if (!confirm('⚠️ 계정을 탈퇴하시겠습니까?\n\n탈퇴 시 다음 데이터가 모두 삭제됩니다:\n- 교사 계정 정보\n- 등록한 모든 학생 정보\n- 학생들의 감정 기록, 검사 결과 등\n\n이 작업은 되돌릴 수 없습니다.')) {
@@ -5050,9 +5044,9 @@ async function deleteTeacherAccount() {
         }
 
         // 로그아웃 처리 및 로그인 화면으로 이동
-        window.AppState.currentUser = null;
-        window.AppState.isTeacher = false;
-        window.AppState.isAdmin = false;
+        AppState.currentUser = null;
+        AppState.isTeacher = false;
+        AppState.isAdmin = false;
         localStorage.removeItem('currentUser');
         
         // 로그인 화면으로 이동
@@ -7471,9 +7465,9 @@ async function loadAdminAccountInBackground() {
         }
         
         // 현재 사용자 정보도 업데이트
-        if (window.AppState.currentUser && window.AppState.currentUser.userType === 'admin') {
-            window.AppState.currentUser.name = adminInfo.name || '관리자';
-            TeacherDashboard.teacherInfo = window.AppState.currentUser;
+        if (AppState.currentUser && AppState.currentUser.userType === 'admin') {
+            AppState.currentUser.name = adminInfo.name || '관리자';
+            TeacherDashboard.teacherInfo = AppState.currentUser;
             
             // 헤더 정보도 업데이트
             displayTeacherInfo();

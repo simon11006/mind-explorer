@@ -10,6 +10,8 @@
  * - AI 결과 통합 관리
  */
 
+import { AppState } from '../app.js';
+
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
         return window.TeacherDashboard?.[prop];
@@ -438,7 +440,7 @@ async function callGeminiAPI(prompt, options = {}) {
                 const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
                 if (currentUser.userType === 'teacher') {
                     try {
-                        const adminApiKey = window.AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+                        const adminApiKey = AppState?.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
                         const adminResponse = await fetch(`${API_URL}?key=${adminApiKey}`, {
                             method: 'POST',
                             headers: {
@@ -1828,7 +1830,7 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
     }
 
     // 🔒 교사 권한 검증: 현재 교사가 해당 학생의 종합분석 결과를 볼 권한이 있는지 확인
-    const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+    const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
     if (currentTeacher && !window.TeacherDashboard?.isAdminMode) {
         if (student.school !== currentTeacher.school ||
             student.grade != currentTeacher.grade ||

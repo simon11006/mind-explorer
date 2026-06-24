@@ -3,14 +3,8 @@
  * 학생의 감정을 기록하고 분석하는 모듈
  */
 
-const AppState = new Proxy({}, {
-    get(_target, prop) { return window.AppState?.[prop]; },
-    set(_target, prop, value) {
-        if (!window.AppState) window.AppState = {};
-        window.AppState[prop] = value;
-        return true;
-    }
-});
+import { AppState } from './app.js';
+
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
 const where = (...args) => window.where(...args);
@@ -285,7 +279,7 @@ async function initEmotionModule() {
     addDashboardInfoBoxStyles();
 
     // window 객체를 통해 AppState에 대한 참조 설정 (모듈 간 통신 개선)
-    if (window.AppState) {
+    if (AppState) {
         console.log("감정나침반 모듈: AppState 참조 설정 성공");
     } else {
         console.warn("감정나침반 모듈: AppState 참조를 찾을 수 없음");
@@ -1311,8 +1305,8 @@ async function createEmotionButtons() {
         let currentUser = null;
         
         // 먼저 즉시 사용 가능한 정보 확인
-        if (window.AppState && window.AppState.currentUser) {
-            currentUser = window.AppState.currentUser;
+        if (AppState && AppState.currentUser) {
+            currentUser = AppState.currentUser;
         } else {
             // localStorage에서 정보 가져오기
             try {
@@ -2035,10 +2029,10 @@ function handleEmotionRecordComplete() {
     };
 
     // AppState 업데이트
-    if (window.AppState) {
-        window.AppState.previousScreen = window.AppState.currentScreen;
-        window.AppState.currentScreen = 'student-dashboard';
-        window.AppState.currentModule = null;
+    if (AppState) {
+        AppState.previousScreen = AppState.currentScreen;
+        AppState.currentScreen = 'student-dashboard';
+        AppState.currentModule = null;
     }
 
     // 감정 데이터 업데이트 이벤트 발송
@@ -2440,8 +2434,8 @@ async function refreshStudentInfoInEmotion(userData) {
                 };
                 
                 // 전역 상태 업데이트
-                if (window.AppState) {
-                    window.AppState.currentUser = updatedUserData;
+                if (AppState) {
+                    AppState.currentUser = updatedUserData;
                 }
                 
                 // 로컬스토리지 업데이트
@@ -2486,8 +2480,8 @@ async function refreshStudentInfoInEmotion(userData) {
                 };
                 
                 // 전역 상태 업데이트
-                if (window.AppState) {
-                    window.AppState.currentUser = updatedUserData;
+                if (AppState) {
+                    AppState.currentUser = updatedUserData;
                 }
                 
                 // 로컬스토리지 업데이트
@@ -2511,11 +2505,11 @@ async function refreshStudentInfoInEmotion(userData) {
 async function getCurrentUserInfo() {
     let userData = null;
     
-    // 먼저 window.AppState를 확인
-    if (window.AppState && window.AppState.currentUser) {
-        userData = window.AppState.currentUser;
+    // 먼저 AppState를 확인
+    if (AppState && AppState.currentUser) {
+        userData = AppState.currentUser;
     } else {
-        // window.AppState가 없거나 currentUser가 없는 경우 localStorage 확인
+        // AppState가 없거나 currentUser가 없는 경우 localStorage 확인
         try {
             const savedUserData = localStorage.getItem('currentUser');
             if (savedUserData) {
@@ -2933,7 +2927,7 @@ function selectIntensity(intensity) {
 // 담임 설정에서 감정 이유 최소 글자 수 불러오기
 async function loadTeacherMinReasonLength() {
     try {
-        const currentUser = window.AppState && window.AppState.currentUser;
+        const currentUser = AppState && AppState.currentUser;
         if (!currentUser || !currentUser.school || !currentUser.grade || !currentUser.class) return;
         if (!window.db || !window.collection || !window.query || !window.where || !window.getDocs) return;
 
@@ -3800,8 +3794,8 @@ async function generateActivities(emotion, intensity, reason) {
 
     // API 키가 있으면 맞춤형 활동 추천 시도
     let apiKey = "";
-    if (window.AppState && window.AppState.apiKey) {
-        apiKey = window.AppState.apiKey;
+    if (AppState && AppState.apiKey) {
+        apiKey = AppState.apiKey;
     } else {
         const currentUser = await getCurrentUserInfo();
         if (currentUser && currentUser.apiKey) {
@@ -4251,8 +4245,8 @@ function showWelcomeMessage() {
     let studentName = currentUser.name;
     
     // AppState에서도 확인
-    if (!studentName && window.AppState && window.AppState.currentUser) {
-        studentName = window.AppState.currentUser.name;
+    if (!studentName && AppState && AppState.currentUser) {
+        studentName = AppState.currentUser.name;
     }
     
     // 기본값 설정
@@ -4261,7 +4255,7 @@ function showWelcomeMessage() {
     }
     
     console.log('👤 현재 사용자:', currentUser);
-    console.log('🌐 AppState 사용자:', window.AppState?.currentUser);
+    console.log('🌐 AppState 사용자:', AppState?.currentUser);
     console.log('📝 최종 학생 이름:', studentName);
     
     let welcomeText;

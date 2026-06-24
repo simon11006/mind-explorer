@@ -9,6 +9,8 @@
  * - 페이지네이션 및 통계
  */
 
+import { AppState } from '../app.js';
+
 // 학생 생성 리포지토리 경계.
 // window.MaumData(src/data/students-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백.
 function studentMgmtRepoDeps() {
@@ -2354,7 +2356,7 @@ function setupIndividualRegistration() {
 
             try {
                 // 현재 선택된 학교/학년/반 정보 가져오기
-                const currentUser = TeacherDashboard.teacherInfo || window.AppState?.currentUser || {};
+                const currentUser = TeacherDashboard.teacherInfo || AppState?.currentUser || {};
                 
                 console.log('현재 사용자 정보:', currentUser);
                 

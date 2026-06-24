@@ -10,18 +10,7 @@
  * - 소통 레벨 및 배지 시스템
  */
 
-const AppState = new Proxy({}, {
-    get(_target, prop) {
-        return window.AppState?.[prop];
-    },
-    set(_target, prop, value) {
-        if (!window.AppState) {
-            window.AppState = {};
-        }
-        window.AppState[prop] = value;
-        return true;
-    }
-});
+import { AppState } from '../app.js';
 
 const StudentManagement = new Proxy({}, {
     get(_target, prop) {
@@ -99,7 +88,7 @@ async function showStudentDetailFull(student) {
     StudentManagement.selectedStudent = student;
 
     // 🔒 교사 권한 검증: 현재 교사가 해당 학생의 상세 정보를 볼 권한이 있는지 확인
-    const currentTeacher = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser;
+    const currentTeacher = window.TeacherDashboard?.teacherInfo || AppState?.currentUser;
     if (currentTeacher && !window.TeacherDashboard?.isAdminMode) {
         if (student.school !== currentTeacher.school ||
             student.grade != currentTeacher.grade ||
@@ -3442,7 +3431,7 @@ function generateParentReport(studentId) {
  */
 async function viewSCTResult(testId) {
     // 🆕 원래 사용자 정보 저장 (함수 시작에서 저장)
-    const originalUser = window.AppState?.currentUser;
+    const originalUser = AppState?.currentUser;
     
     try {
         // SCT 검사 결과 가져오기
@@ -3475,8 +3464,7 @@ async function viewSCTResult(testId) {
             window.isTeacherViewMode = true;
             
             // 🆕 학생 정보를 AppState에 임시로 설정 (제목 표시용)
-            window.AppState = window.AppState || {};
-            window.AppState.currentUser = {
+            AppState.currentUser = {
                 ...originalUser,
                 name: testData.student?.name || '학생',
                 school: testData.student?.school || originalUser?.school,
@@ -3578,7 +3566,7 @@ async function viewSCTResult(testId) {
                     newBackButton.addEventListener('click', function() {
                         // 🆕 원래 사용자 정보 복원
                         if (originalUser) {
-                            window.AppState.currentUser = originalUser;
+                            AppState.currentUser = originalUser;
                         }
                         
                         // 교사 대시보드의 학생관리 탭으로 돌아가기
@@ -3607,7 +3595,7 @@ async function viewSCTResult(testId) {
         
         // 🆕 에러 발생 시에도 원래 사용자 정보 복원
         if (originalUser) {
-            window.AppState.currentUser = originalUser;
+            AppState.currentUser = originalUser;
         }
     }
 }
@@ -3617,7 +3605,7 @@ async function viewSCTResult(testId) {
  */
 async function viewHTPResult(testId) {
     // 🆕 원래 사용자 정보 저장 (함수 시작에서 저장)
-    const originalUser = window.AppState?.currentUser;
+    const originalUser = AppState?.currentUser;
     
     try {
         // HTP 검사 결과 가져오기
@@ -3650,8 +3638,7 @@ async function viewHTPResult(testId) {
             window.isTeacherViewMode = true;
             
             // 🆕 학생 정보를 AppState에 임시로 설정 (제목 표시용)
-            window.AppState = window.AppState || {};
-            window.AppState.currentUser = {
+            AppState.currentUser = {
                 ...originalUser,
                 name: testData.studentInfo?.name || '학생',
                 school: testData.studentInfo?.school || originalUser?.school,
@@ -3744,7 +3731,7 @@ async function viewHTPResult(testId) {
                     newBackButton.addEventListener('click', function() {
                         // 🆕 원래 사용자 정보 복원
                         if (originalUser) {
-                            window.AppState.currentUser = originalUser;
+                            AppState.currentUser = originalUser;
                         }
                         
                         // 교사 대시보드의 학생관리 탭으로 돌아가기
@@ -3773,7 +3760,7 @@ async function viewHTPResult(testId) {
         
         // 🆕 에러 발생 시에도 원래 사용자 정보 복원
         if (originalUser) {
-            window.AppState.currentUser = originalUser;
+            AppState.currentUser = originalUser;
         }
     }
 }
@@ -3887,12 +3874,12 @@ async function viewRelationshipResultTeacher(testId) {
         
         // 원래 사용자 정보 저장 (교사)
         const originalUser = { 
-            ...window.AppState.currentUser,
+            ...AppState.currentUser,
             userType: 'teacher' // 교사임을 표시
         };
         
         // 임시로 학생 정보로 AppState 설정 (교사가 학생 결과를 보고 있음을 표시)
-        window.AppState.currentUser = {
+        AppState.currentUser = {
             name: currentStudent.name,
             studentNumber: currentStudent.number,
             number: currentStudent.number,
@@ -4071,10 +4058,9 @@ async function viewRelationshipResultTeacher(testId) {
                     // 교사 대시보드에서만 실행되도록 조건 추가
                     setTimeout(() => {
                         // 현재 화면이 교사 대시보드인지 확인
-                        const isTeacherDashboard = window.AppState && 
-                                                 window.AppState.currentScreen && 
-                                                 (window.AppState.currentScreen.includes('teacher') || 
-                                                  window.AppState.currentUser.isTeacherViewingStudent);
+                        const isTeacherDashboard = AppState.currentScreen &&
+                                                 (AppState.currentScreen.includes('teacher') ||
+                                                  AppState.currentUser?.isTeacherViewingStudent);
                         
                         if (isTeacherDashboard && originalUser && originalUser.userType === 'teacher') {
                             console.log('🎓 교사 대시보드에서 교사용 버튼 생성');
@@ -4086,7 +4072,7 @@ async function viewRelationshipResultTeacher(testId) {
                 } else {
                     alert('교우관계 결과 표시 함수를 찾을 수 없습니다.');
                     // 원래 사용자 정보 복원
-                    window.AppState.currentUser = originalUser;
+                    AppState.currentUser = originalUser;
                     if (window.RelationshipModule) {
                         window.RelationshipModule.lastResult = originalLastResult;
                     }
@@ -4109,11 +4095,11 @@ async function viewRelationshipResultTeacher(testId) {
  */
 function createRelationshipTeacherViewButton(originalUser) {
     // 현재 실행 컨텍스트 확인 - 학생 대시보드에서 실행되면 중단
-    const currentUser = window.AppState && window.AppState.currentUser;
+    const currentUser = AppState && AppState.currentUser;
     const isStudentContext = !originalUser || 
                             originalUser.userType !== 'teacher' ||
                             (currentUser && !currentUser.isTeacherViewingStudent && 
-                             !window.AppState.currentScreen.includes('teacher'));
+                             !AppState.currentScreen.includes('teacher'));
     
     if (isStudentContext) {
         console.log('🎓 학생 컨텍스트에서 호출됨 - 교사용 버튼 생성 중단');
@@ -4236,11 +4222,11 @@ function handleRelationshipTeacherReturn(originalUser) {
     
     // 원래 사용자 정보 복원
     if (originalUser) {
-        window.AppState.currentUser = originalUser;
+        AppState.currentUser = originalUser;
     }
     
     // SCT와 동일한 방식으로 처리
-    window.AppState.currentTestId = null;
+    AppState.currentTestId = null;
     navigateToScreen('teacher-dashboard');
     
     // 학생 관리 탭 활성화 (SCT와 동일)
@@ -4333,11 +4319,11 @@ function handlePersonalityTeacherReturn(originalUser) {
     
     // 원래 사용자 정보 복원
     if (originalUser) {
-        window.AppState.currentUser = originalUser;
+        AppState.currentUser = originalUser;
     }
     
     // SCT와 동일한 방식으로 처리
-    window.AppState.currentTestId = null;
+    AppState.currentTestId = null;
     navigateToScreen('teacher-dashboard');
     
     // 학생 관리 탭 활성화 (SCT와 동일)
@@ -5721,7 +5707,7 @@ async function viewPersonalityResultFromTeacher(testId) {
         console.log('교사에서 성격돋보기 결과 조회 시작:', testId);
 
         // 현재 사용자 정보 저장 (교사)
-        const originalUser = { ...window.AppState.currentUser };
+        const originalUser = { ...AppState.currentUser };
         
         // 성격돋보기 결과 조회
         let testData;
@@ -5747,7 +5733,7 @@ async function viewPersonalityResultFromTeacher(testId) {
         
         if (testData && testData.scores) {
             // 임시로 학생 정보로 변경
-            window.AppState.currentUser = {
+            AppState.currentUser = {
                 school: testData.school,
                 grade: testData.grade,
                 class: testData.class,

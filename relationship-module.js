@@ -10,18 +10,7 @@
  * - 월별 검사 관리 시스템
  */
 
-const AppState = new Proxy({}, {
-    get(_target, prop) {
-        return window.AppState?.[prop];
-    },
-    set(_target, prop, value) {
-        if (!window.AppState) {
-            window.AppState = {};
-        }
-        window.AppState[prop] = value;
-        return true;
-    }
-});
+import { AppState } from './app.js';
 
 const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
 
@@ -104,7 +93,7 @@ const RELATIONSHIP_QUESTIONS = [
 function initRelationshipModule() {
     
     // 현재 사용자 정보 설정
-    RelationshipModule.currentUser = window.AppState?.currentUser || JSON.parse(localStorage.getItem('currentUser') || '{}');
+    RelationshipModule.currentUser = AppState?.currentUser || JSON.parse(localStorage.getItem('currentUser') || '{}');
     RelationshipModule.testMonth = getCurrentMonth();
     
     
@@ -385,7 +374,7 @@ async function startRelationshipTest() {
     console.log('🔧 교우관계 검사 시작 함수 실행됨');
     
     // 🔧 현재 사용자 정보 재설정 (최신 정보 반영)
-    RelationshipModule.currentUser = window.AppState?.currentUser || JSON.parse(localStorage.getItem('currentUser') || '{}');
+    RelationshipModule.currentUser = AppState?.currentUser || JSON.parse(localStorage.getItem('currentUser') || '{}');
     console.log('🔧 현재 사용자 정보 재설정:', RelationshipModule.currentUser);
     
     // 🔧 교우관계 검사 시작 시 항상 최신 학급 친구 목록 로드 (전학생 변동사항 반영)
@@ -1256,7 +1245,7 @@ async function goBackToDashboard() {
         console.log('✅ 검사기록 보기 상황 - 검사기록 탭으로 이동');
         
         // 학생 프로필로 돌아가기
-        window.AppState.currentTestId = null;
+        AppState.currentTestId = null;
         showScreen('student-profile');
         
         // 검사기록 탭 활성화
@@ -1305,8 +1294,8 @@ async function goBackToDashboard() {
     }
     
     // 앱 상태 업데이트
-    if (window.AppState) {
-        window.AppState.currentScreen = 'student-dashboard';
+    if (AppState) {
+        AppState.currentScreen = 'student-dashboard';
     }
     
     console.log('🔧 학생 대시보드로 이동 완료');
@@ -3144,8 +3133,8 @@ async function showRelationshipComplete() {
     if (completeContainer) completeContainer.classList.remove('hidden');
     
     // AppState 업데이트 - 완료 화면임을 명시
-    if (window.AppState) {
-        window.AppState.currentScreen = 'relationship-module';
+    if (AppState) {
+        AppState.currentScreen = 'relationship-module';
         console.log('🔧 AppState.currentScreen을 relationship-module로 설정 (완료 화면)');
     }
     
@@ -3403,10 +3392,10 @@ async function showRelationshipResultById(resultId) {
             });
             
             // AppState에서 현재 사용자 정보 가져오기 시도
-            if (window.AppState && window.AppState.currentUser) {
+            if (AppState && AppState.currentUser) {
                 console.log('🔧 AppState에서 사용자 정보 사용');
                 RelationshipModule.currentUser = {
-                    ...window.AppState.currentUser,
+                    ...AppState.currentUser,
                     isTeacherViewingStudent: false // 학생이 직접 보는 경우임을 명시
                 };
             } else {
@@ -3576,8 +3565,8 @@ async function showRelationshipResult() {
             console.log('🔧 교우관계지도 모듈 강제 활성화 완료');
             
             // AppState 업데이트 - 결과 화면임을 명시
-            if (window.AppState) {
-                window.AppState.currentScreen = 'relationship-module';
+            if (AppState) {
+                AppState.currentScreen = 'relationship-module';
                 console.log('🔧 AppState.currentScreen을 relationship-module로 설정');
             }
         }
@@ -4045,8 +4034,8 @@ function generateResultHTML() {
                     personalityModule.style.display = 'block';
                     
                     // AppState 업데이트
-                    if (window.AppState) {
-                        window.AppState.currentScreen = 'personality-module';
+                    if (AppState) {
+                        AppState.currentScreen = 'personality-module';
                     }
                     
                     // 성격돋보기 모듈 초기화
@@ -4069,7 +4058,7 @@ function generateResultHTML() {
                 document.getElementById('relationship-module').classList.add('hidden');
                 document.getElementById('student-dashboard').classList.remove('hidden');
                 document.getElementById('student-dashboard').style.display = 'block';
-                window.AppState.currentScreen = 'student-dashboard';
+                AppState.currentScreen = 'student-dashboard';
             });
         }
         
@@ -5763,15 +5752,15 @@ async function handleRelationshipStudentHistoryReturn() {
     console.log('👨‍🎓 교우관계 학생 검사기록에서 돌아가기 처리');
     
     // AppState에서 이전 화면 정보 확인 (SCT, HTP와 동일한 방식)
-    const previousScreen = window.AppState?.previousScreen;
-    const currentTestId = window.AppState?.currentTestId;
+    const previousScreen = AppState?.previousScreen;
+    const currentTestId = AppState?.currentTestId;
     
     if (previousScreen === 'student-profile' && currentTestId) {
         console.log('✅ 검사기록 보기 상황 - 검사기록 탭으로 이동');
         
         // 학생 프로필로 돌아가기
-        window.AppState.currentTestId = null;
-        window.AppState.previousScreen = null;
+        AppState.currentTestId = null;
+        AppState.previousScreen = null;
         
         showScreen('student-profile');
         
@@ -5790,7 +5779,7 @@ async function handleRelationshipStudentHistoryReturn() {
         document.getElementById('relationship-module').classList.add('hidden');
         document.getElementById('student-dashboard').classList.remove('hidden');
         document.getElementById('student-dashboard').style.display = 'block';
-        window.AppState.currentScreen = 'student-dashboard';
+        AppState.currentScreen = 'student-dashboard';
     }
 }
 
