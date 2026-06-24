@@ -14,6 +14,7 @@ import {
     formatDateForQuery, getWeekdaysCount, getIntensityLabel,
     computeConsecutiveWeekdayStreak, hasCompletedAllWeekdaysThisMonth,
 } from './src/data/emotion-history-stats.js';
+import { computeEmotionStatsSummary } from './src/data/emotion-stats-summary.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -1825,33 +1826,9 @@ function renderEmotionStats(emotions, container) {
         neutral: '#2196F3'    // 파란색
     };
 
-    // 감정별 및 카테고리별 카운트 계산
-    const emotionCounts = {};
-    const categoryCounts = {
-        positive: 0,
-        negative: 0,
-        neutral: 0
-    };
-    const totalEmotions = emotions.length;
-
-    emotions.forEach(emotion => {
-        const emotionName = emotion.emotion;
-        emotionCounts[emotionName] = (emotionCounts[emotionName] || 0) + 1;
-
-        // 카테고리 카운트 증가 (카탈로그 단일 출처에 위임)
-        categoryCounts[getEmotionCategory(emotionName)]++;
-    });
-
-    // 가장 많은 감정 찾기
-    let mostFrequentEmotion = '';
-    let maxCount = 0;
-
-    Object.entries(emotionCounts).forEach(([emotion, count]) => {
-        if (count > maxCount) {
-            mostFrequentEmotion = emotion;
-            maxCount = count;
-        }
-    });
+    // 감정별 및 카테고리별 카운트 계산 (순수 함수, 카탈로그 단일 출처에 위임)
+    const { emotionCounts, categoryCounts, totalEmotions, mostFrequentEmotion, sortedEmotions } =
+        computeEmotionStatsSummary(emotions, getEmotionCategory);
 
     // 개선된 통계 HTML 생성 - 효율적인 디자인
     let statsHTML = `
@@ -1927,11 +1904,7 @@ function renderEmotionStats(emotions, container) {
                 <h3 style="margin-bottom: 15px; text-align: center; font-size: 1.2rem;">${window.t ? window.t('profile.emotionHistory.summary.emotionBreakdown') : '어떤 감정을 얼마나 느꼈나요?'}</h3>
     `;
 
-    // 감정별 통계 - 이미지와 유사한 디자인 적용
-    const sortedEmotions = Object.entries(emotionCounts)
-        .sort((a, b) => b[1] - a[1])
-        .filter(([_, count]) => count > 0);
-
+    // 감정별 통계 - 이미지와 유사한 디자인 적용 (sortedEmotions는 computeEmotionStatsSummary가 계산)
     sortedEmotions.forEach(([emotion, count]) => {
         const percentage = Math.round((count / totalEmotions) * 100);
         const icon = getEmotionIcon(emotion);
