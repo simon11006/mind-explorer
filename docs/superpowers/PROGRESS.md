@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13e/9/8/13d: React 마이그레이션 대규모 진행 (2026-06-24 계속):**
+  - Phase 8: `StudentDashboardShell`·`TeacherShell`·`StudentProfileShell` 마운트를 `AppStateProvider`로 래핑,
+    `useWindowAppState(windowRef)` → `useAppState()` 전환. `useWindowAppState`는 정의만 남고 사용처 0.
+  - Phase 13d: `index.html`의 script 태그 34개를 `src/app/main.js` 단일 ESM 엔트리 import로 통합.
+    index.html에는 `<script type="module" src="src/app/main.js">` 1개만 남음.
+    `firebase-bootstrap.js` CDN URL import → npm firebase 패키지 import로 교체.
+    `tools/check-react-migration.mjs`에 "module script 태그 1개 초과 시 실패" 규칙 추가.
+  - Phase 9(student-profile): `StudentProfileShell`이 `useAppState()`로 currentUser 정보(school/grade/class/name)를
+    React 상태에서 읽음. `student-dashboard.js`의 `loadUserInfo()`에서 #user-school·#user-grade-class·
+    #user-name-display DOM 직접 쓰기 제거(React 소유 전환).
+  - Phase 13e(tests): `StudentDashboardShell.test.jsx`(5개)·`StudentProfileShell.test.jsx`(8개) 추가.
+    총 테스트 386 → 399개. `vi.mock` 패턴으로 useAppState hook 주입.
+  검증: `node tools/check-syntax.mjs` OK(128파일), `npx vitest run` 399/399, `npm run build` OK,
+  브라우저 로그인 화면 로드 확인(콘솔 에러 0).
+
 - **Phase 13: window.AppState 브릿지 완전 제거 (2026-06-24):**
   `app.js`에 `export const AppState`를 추가하고, `window.AppState` 참조를 가진 모든 모듈 파일에서
   Proxy 패턴 제거 후 `import { AppState } from './app.js'`(또는 `'../app.js'`) 직접 import로 교체.
