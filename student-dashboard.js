@@ -16,6 +16,7 @@ import {
 } from './src/data/emotion-history-stats.js';
 import { computeEmotionStatsSummary } from './src/data/emotion-stats-summary.js';
 import { computeQualifiedBadgeTypes } from './src/data/badge-qualification.js';
+import { buildStudentCacheUserKey, buildStudentInsightsCacheKey } from './src/data/student-insights-cache-key.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -2748,31 +2749,11 @@ function processMarkdownToHtml(text) {
  */
 function generateStudentInsightsCacheKey(emotions) {
     if (!AppState.currentUser) return null;
-    
-    // 사용자 식별 정보
-    const userKey = `${AppState.currentUser.school}_${AppState.currentUser.grade}_${AppState.currentUser.class}_${AppState.currentUser.number}`;
-    
-    // 감정 데이터의 해시값 생성 (간단한 체크섬)
-    const emotionData = emotions.map(e => `${e.date}_${e.emotion}_${e.intensity}_${e.reason || ''}`).join('|');
-    const emotionHash = simpleStudentHash(emotionData);
-    
-    // 현재 언어
-    const currentLanguage = window.I18n ? window.I18n.currentLanguage : 'ko';
-    
-    return `student_emotion_insights_${userKey}_${currentLanguage}_${emotionHash}`;
-}
 
-/**
- * 간단한 해시 함수 (학생용)
- */
-function simpleStudentHash(str) {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = ((hash << 5) - hash) + char;
-        hash = hash & hash; // 32bit 정수로 변환
-    }
-    return Math.abs(hash).toString(36);
+    const userKey = buildStudentCacheUserKey(AppState.currentUser);
+    const currentLanguage = window.I18n ? window.I18n.currentLanguage : 'ko';
+
+    return buildStudentInsightsCacheKey({ userKey, currentLanguage, emotions });
 }
 
 /**
@@ -2848,7 +2829,7 @@ function getStudentSessionId() {
 function clearStudentInsightsCache() {
     if (!AppState.currentUser) return;
     
-    const userKey = `${AppState.currentUser.school}_${AppState.currentUser.grade}_${AppState.currentUser.class}_${AppState.currentUser.number}`;
+    const userKey = buildStudentCacheUserKey(AppState.currentUser);
     
     // localStorage에서 해당 사용자의 모든 인사이트 캐시 삭제
     const keysToRemove = [];
@@ -2873,7 +2854,7 @@ function clearStudentInsightsCache() {
 function getStudentInsightsCacheStats() {
     if (!AppState.currentUser) return null;
     
-    const userKey = `${AppState.currentUser.school}_${AppState.currentUser.grade}_${AppState.currentUser.class}_${AppState.currentUser.number}`;
+    const userKey = buildStudentCacheUserKey(AppState.currentUser);
     
     let totalCacheCount = 0;
     let userCacheCount = 0;

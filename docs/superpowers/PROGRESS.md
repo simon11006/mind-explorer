@@ -1,5 +1,19 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: 학생 인사이트 캐시 키 중복 제거 (2026-06-24, 같은 세션 계속):**
+  `generateStudentInsightsCacheKey`/`clearStudentInsightsCache`/`getStudentInsightsCacheStats`
+  세 곳에 동일하게 반복되던 `${school}_${grade}_${class}_${number}` userKey 조합과,
+  감정 데이터 체크섬 해시(`simpleStudentHash`) + 캐시 키 조립 로직을
+  `src/data/student-insights-cache-key.js`(`buildStudentCacheUserKey`/`simpleStudentHash`/
+  `buildStudentInsightsCacheKey`)로 추출. localStorage/sessionStorage 접근은 그대로 classic에 유지.
+  단위 테스트 8개 추가. 검증: `check-syntax` OK(133파일), `vitest` 452/452, `build` OK. 순수
+  리팩터라 라이브 스모크 생략.
+  **이번 세션 누적 요약(badges/test-card-date/emotion-history-stats/emotion-stats-summary/
+  badge-qualification/student-insights-cache-key, 6개 모듈, 단위테스트 54개 추가, 399→452)**:
+  `student-dashboard.js`에서 가장 안전하게 뗄 수 있는 순수 계산 로직은 대부분 정리됨. 남은 건
+  검사기록의 재시도 쿼리 캐스케이드, 차트(Chart.js)/캘린더 렌더, 감정나침반 자체의 상태 관리처럼
+  본질적으로 더 크고 위험한 작업 — 다음 세션은 거기부터 시작.
+
 - **Phase 9/12: 배지 자격 판정 + 감정 통계 집계 순수 함수 추출 (2026-06-24, 같은 세션 계속):**
   - `renderEmotionStats()`의 감정/카테고리 카운트·최다빈도감정·정렬 로직을
     `src/data/emotion-stats-summary.js`의 `computeEmotionStatsSummary()`로 추출(HTML/i18n은
