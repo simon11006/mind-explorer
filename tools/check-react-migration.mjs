@@ -12,12 +12,19 @@ function expect(condition, message) {
 }
 
 expect(
-  html.includes('<script type="module" src="src/app/firebase-bootstrap.js"></script>'),
-  'Firebase bootstrap must be loaded from src/app/firebase-bootstrap.js.'
+  !html.includes('<script type="module" src="src/app/firebase-bootstrap.js"></script>'),
+  'firebase-bootstrap.js must not appear as a standalone script tag; it is imported by src/app/main.js.'
 );
 expect(
   html.includes('<script type="module" src="src/app/main.js"></script>'),
   'App ESM bootstrap must be loaded from src/app/main.js.'
+);
+
+// Phase 13d: exactly one app entry script tag allowed
+const moduleAppScriptCount = (html.match(/<script\s[^>]*type="module"[^>]*src="[^"]*"[^>]*>/g) || []).length;
+expect(
+  moduleAppScriptCount === 1,
+  `index.html must have exactly one module app script tag after Phase 13d; found ${moduleAppScriptCount}.`
 );
 expect(
   !html.includes('import { initializeApp }'),
