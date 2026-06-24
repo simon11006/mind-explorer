@@ -11,6 +11,30 @@
  */
 
 import { AppState } from '../app.js';
+import {
+    updateTeacherByUserId, updateTeacherById, queryTeachers, batchUpdateTeachersByConditions,
+    deleteTeacherById,
+} from '../src/data/teacher-settings-repository.js';
+import {
+    updateStudentById, queryStudents, fetchStudentById, batchUpdateStudentsByConditions,
+    deleteStudentById,
+} from '../src/data/students-repository.js';
+import {
+    deleteEmotionsByConditions, queryEmotions, deleteEmotionById, batchUpdateEmotionsByConditions,
+} from '../src/data/emotions-repository.js';
+import {
+    deleteTestResultsByConditions, queryTestResults, deleteTestResult, batchUpdateTestResultsByConditions,
+} from '../src/data/test-results-repository.js';
+import { batchUpdateCounselingRecordsByConditions } from '../src/data/counseling-records-repository.js';
+import { deleteWorryPost, updateWorryPost } from '../src/data/worry-posts-repository.js';
+import {
+    saveSystemNotice, addNoticeHistory, deleteSystemNotice, updateSystemNotice,
+    deleteNoticeHistoryEntry, updateNoticeHistoryEntry,
+} from '../src/data/notices-repository.js';
+import { MAX_LEVEL as EMOTION_MAX_LEVEL, emotionsForLevel, nextLevelEmotions } from '../src/data/emotion-catalog.js';
+import { academicSemesterKey } from '../src/data/dates.js';
+import { summarizeClassProgress } from '../src/data/emotion-learning-progress.js';
+import { testCollections } from '../src/data/collections.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -26,8 +50,6 @@ const showLoading = (...args) => typeof window.showLoading === 'function' ? wind
 const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
 
 // 교사/학생 프로필 업데이트 경계.
-// window.MaumData(src/data/teacher-settings-repository.js, students-repository.js)가 있으면 우선 쓰고,
-// 없으면 직접 updateDoc 폴백.
 function teacherSettingsRepoDeps() {
     return {
         db: window.db,
@@ -40,54 +62,28 @@ function teacherSettingsRepoDeps() {
     };
 }
 
-async function updateTeacherByUserIdPreferRepo(userId, payload, fallbackRef) {
-    if (window.MaumData?.updateTeacherByUserId) {
-        return window.MaumData.updateTeacherByUserId(userId, payload, teacherSettingsRepoDeps());
-    }
-    await updateDoc(fallbackRef, { ...payload, updatedAt: new Date() });
-    return null;
+async function updateTeacherByUserIdPreferRepo(userId, payload) {
+    return updateTeacherByUserId(userId, payload, teacherSettingsRepoDeps());
 }
 
-// helper: prefer-repo 경로에서 교사 존재 검증 + 업데이트를 원자적으로 수행.
+// helper: 교사 존재 검증 + 업데이트를 원자적으로 수행.
 // extraConditions: [['field', 'op', 'value'], ...] — ID 조건 외의 추가 조건(예: 비밀번호 검증).
 // notFoundMessage: 빈 결과 시 사용자에게 보여줄 알림 메시지.
 // 반환: 성공 시 true, 실패(빈 결과 or 오류) 시 false.
 async function validateAndUpdateTeacherPreferRepo(userId, extraConditions, updateData, notFoundMessage) {
-    if (window.MaumData?.updateTeacherByUserId) {
-        const conditions = [['id', '==', userId], ...extraConditions];
-        const docs = window.MaumData.queryTeachers
-            ? await window.MaumData.queryTeachers(conditions, teacherSettingsRepoDeps())
-            : await queryTeachersPreferRepo(conditions);
-        if (!docs.length) { showNotification(notFoundMessage, 'error'); return false; }
-        await window.MaumData.updateTeacherByUserId(userId, { ...updateData, updatedAt: new Date() }, teacherSettingsRepoDeps());
-        return true;
-    }
-    // 직접 Firestore 폴백
-    const teachersRef = collection(window.db, 'teachers');
     const conditions = [['id', '==', userId], ...extraConditions];
-    const q = query(teachersRef, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snapshot = await getDocs(q);
-    if (snapshot.empty) { showNotification(notFoundMessage, 'error'); return false; }
-    await updateDoc(snapshot.docs[0].ref, { ...updateData, updatedAt: new Date() });
+    const docs = await queryTeachers(conditions, teacherSettingsRepoDeps());
+    if (!docs.length) { showNotification(notFoundMessage, 'error'); return false; }
+    await updateTeacherByUserId(userId, { ...updateData, updatedAt: new Date() }, teacherSettingsRepoDeps());
     return true;
 }
 
 async function updateTeacherByIdPreferRepo(docId, payload) {
-    if (window.MaumData?.updateTeacherById) {
-        return window.MaumData.updateTeacherById(docId, payload, teacherSettingsRepoDeps());
-    }
-    const ref = doc(window.db, 'teachers', docId);
-    await updateDoc(ref, { ...payload, updatedAt: new Date() });
-    return null;
+    return updateTeacherById(docId, payload, teacherSettingsRepoDeps());
 }
 
 async function updateStudentByIdPreferRepo(docId, payload) {
-    if (window.MaumData?.updateStudentById) {
-        return window.MaumData.updateStudentById(docId, payload, teacherSettingsRepoDeps());
-    }
-    const ref = doc(window.db, 'students', docId);
-    await updateDoc(ref, { ...payload, updatedAt: new Date() });
-    return null;
+    return updateStudentById(docId, payload, teacherSettingsRepoDeps());
 }
 
 // cascade 삭제/조회 공용 deps (query + deleteDoc 필요; orderBy는 정렬 조회에서만 사용)
@@ -104,33 +100,11 @@ function cascadeDeleteDeps() {
 }
 
 async function deleteEmotionsByConditionsPreferRepo(conditions) {
-    if (window.MaumData?.deleteEmotionsByConditions) {
-        return window.MaumData.deleteEmotionsByConditions(conditions, cascadeDeleteDeps());
-    }
-    // 직접 삭제 폴백
-    const ref = collection(window.db, 'emotions');
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
-    return { deletedCount: snap.docs.length };
+    return deleteEmotionsByConditions(conditions, cascadeDeleteDeps());
 }
 
 async function deleteTestResultsByConditionsPreferRepo(type, conditions) {
-    if (window.MaumData?.deleteTestResultsByConditions) {
-        return window.MaumData.deleteTestResultsByConditions(type, conditions, cascadeDeleteDeps());
-    }
-    // 직접 삭제 폴백: 컬렉션명은 TEST_RESULT_COLLECTIONS 에서 직접 매핑
-    const collectionMap = {
-        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
-        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
-    };
-    const collectionName = collectionMap[type];
-    if (!collectionName) throw new Error(`Unknown type: ${type}`);
-    const ref = collection(window.db, collectionName);
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
-    return { deletedCount: snap.docs.length };
+    return deleteTestResultsByConditions(type, conditions, cascadeDeleteDeps());
 }
 
 function batchUpdateDeps() {
@@ -145,163 +119,44 @@ function batchUpdateDeps() {
 }
 
 async function batchUpdateStudentsByConditionsPreferRepo(conditions, updateFn) {
-    if (window.MaumData?.batchUpdateStudentsByConditions) {
-        return window.MaumData.batchUpdateStudentsByConditions(conditions, updateFn, batchUpdateDeps());
-    }
-    const ref = collection(window.db, 'students');
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    let updatedCount = 0;
-    await Promise.all(snap.docs.map(async (d) => {
-        const update = updateFn({ id: d.id, ...d.data() });
-        if (!update) return;
-        await updateDoc(d.ref, update);
-        updatedCount++;
-    }));
-    return { updatedCount };
+    return batchUpdateStudentsByConditions(conditions, updateFn, batchUpdateDeps());
 }
 
 async function batchUpdateEmotionsByConditionsPreferRepo(conditions, updateFn) {
-    if (window.MaumData?.batchUpdateEmotionsByConditions) {
-        return window.MaumData.batchUpdateEmotionsByConditions(conditions, updateFn, batchUpdateDeps());
-    }
-    const ref = collection(window.db, 'emotions');
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    let updatedCount = 0;
-    await Promise.all(snap.docs.map(async (d) => {
-        const update = updateFn({ id: d.id, ...d.data() });
-        if (!update) return;
-        await updateDoc(d.ref, update);
-        updatedCount++;
-    }));
-    return { updatedCount };
+    return batchUpdateEmotionsByConditions(conditions, updateFn, batchUpdateDeps());
 }
 
 async function batchUpdateTestResultsByConditionsPreferRepo(type, conditions, updateFn) {
-    if (window.MaumData?.batchUpdateTestResultsByConditions) {
-        return window.MaumData.batchUpdateTestResultsByConditions(type, conditions, updateFn, batchUpdateDeps());
-    }
-    const collectionMap = {
-        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
-        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
-    };
-    const collectionName = collectionMap[type];
-    if (!collectionName) throw new Error(`Unknown type: ${type}`);
-    const ref = collection(window.db, collectionName);
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    let updatedCount = 0;
-    await Promise.all(snap.docs.map(async (d) => {
-        const update = updateFn({ id: d.id, ...d.data() });
-        if (!update) return;
-        await updateDoc(d.ref, update);
-        updatedCount++;
-    }));
-    return { updatedCount };
+    return batchUpdateTestResultsByConditions(type, conditions, updateFn, batchUpdateDeps());
 }
 
-// 교사 컬렉션은 로그인용 id 필드가 docId와 별개로 존재(id-collision 주의) — 합쳐진 객체의 .id로
-// ref를 만들지 않도록, 직접 폴백 분기에서는 docSnap.ref를 그대로 쓴다(repo 분기는 동일 보장).
 async function batchUpdateTeachersByConditionsPreferRepo(conditions, updateFn) {
-    if (window.MaumData?.batchUpdateTeachersByConditions) {
-        return window.MaumData.batchUpdateTeachersByConditions(conditions, updateFn, batchUpdateDeps());
-    }
-    const ref = collection(window.db, 'teachers');
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    let updatedCount = 0;
-    await Promise.all(snap.docs.map(async (d) => {
-        const update = updateFn({ id: d.id, ...d.data() });
-        if (!update) return;
-        await updateDoc(d.ref, update);
-        updatedCount++;
-    }));
-    return { updatedCount };
+    return batchUpdateTeachersByConditions(conditions, updateFn, batchUpdateDeps());
 }
 
 async function batchUpdateCounselingRecordsByConditionsPreferRepo(conditions, updateFn) {
-    if (window.MaumData?.batchUpdateCounselingRecordsByConditions) {
-        return window.MaumData.batchUpdateCounselingRecordsByConditions(conditions, updateFn, batchUpdateDeps());
-    }
-    const ref = collection(window.db, 'counselingRecords');
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    let updatedCount = 0;
-    await Promise.all(snap.docs.map(async (d) => {
-        const update = updateFn({ id: d.id, ...d.data() });
-        if (!update) return;
-        await updateDoc(d.ref, update);
-        updatedCount++;
-    }));
-    return { updatedCount };
+    return batchUpdateCounselingRecordsByConditions(conditions, updateFn, batchUpdateDeps());
 }
 
-// 읽기 전용 쿼리 helpers. window.MaumData가 있으면 우선 쓰고, 없으면 직접 쿼리로 폴백.
+// 읽기 전용 쿼리 helpers.
 async function queryStudentsPreferRepo(conditions = []) {
-    if (window.MaumData?.queryStudents) {
-        return window.MaumData.queryStudents(conditions, cascadeDeleteDeps());
-    }
-    const ref = collection(window.db, 'students');
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    const out = [];
-    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
-    return out;
+    return queryStudents(conditions, cascadeDeleteDeps());
 }
 
 async function fetchStudentByIdPreferRepo(docId) {
-    if (window.MaumData?.fetchStudentById) {
-        return window.MaumData.fetchStudentById(docId, { db: window.db, doc: window.doc, getDoc: window.getDoc });
-    }
-    const snap = await getDoc(doc(window.db, 'students', docId));
-    return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+    return fetchStudentById(docId, { db: window.db, doc: window.doc, getDoc: window.getDoc });
 }
 
 async function queryTeachersPreferRepo(conditions = []) {
-    if (window.MaumData?.queryTeachers) {
-        return window.MaumData.queryTeachers(conditions, cascadeDeleteDeps());
-    }
-    const ref = collection(window.db, 'teachers');
-    const q = query(ref, ...conditions.map(([f, op, v]) => where(f, op, v)));
-    const snap = await getDocs(q);
-    const out = [];
-    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
-    return out;
+    return queryTeachers(conditions, cascadeDeleteDeps());
 }
 
 async function queryEmotionsPreferRepo(conditions = [], orderByField) {
-    if (window.MaumData?.queryEmotions) {
-        return window.MaumData.queryEmotions(conditions, cascadeDeleteDeps(), orderByField);
-    }
-    const ref = collection(window.db, 'emotions');
-    const constraints = conditions.map(([f, op, v]) => where(f, op, v));
-    if (orderByField) constraints.push(orderBy(orderByField[0], orderByField[1] || 'asc'));
-    const q = query(ref, ...constraints);
-    const snap = await getDocs(q);
-    const out = [];
-    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
-    return out;
+    return queryEmotions(conditions, cascadeDeleteDeps(), orderByField);
 }
 
 async function queryTestResultsPreferRepo(type, conditions = [], orderByField) {
-    if (window.MaumData?.queryTestResults) {
-        return window.MaumData.queryTestResults(type, conditions, cascadeDeleteDeps(), orderByField);
-    }
-    const collectionMap = {
-        sct: 'sct_tests', htp: 'htp_tests', pitr: 'pitr_tests', kfd: 'kfd_tests',
-        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
-    };
-    const collectionName = collectionMap[type];
-    if (!collectionName) throw new Error(`Unknown type: ${type}`);
-    const ref = collection(window.db, collectionName);
-    const constraints = conditions.map(([f, op, v]) => where(f, op, v));
-    if (orderByField) constraints.push(orderBy(orderByField[0], orderByField[1] || 'asc'));
-    const q = query(ref, ...constraints);
-    const snap = await getDocs(q);
-    const out = [];
-    snap.forEach((d) => out.push({ id: d.id, ...d.data() }));
-    return out;
+    return queryTestResults(type, conditions, cascadeDeleteDeps(), orderByField);
 }
 
 // 단일 문서 삭제 helpers (admin 고아데이터 삭제 등)
@@ -309,54 +164,25 @@ function singleDeleteDeps() {
     return { db: window.db, doc: window.doc, deleteDoc: window.deleteDoc };
 }
 async function deleteEmotionByIdPreferRepo(id) {
-    if (window.MaumData?.deleteEmotionById) {
-        return window.MaumData.deleteEmotionById(id, singleDeleteDeps());
-    }
-    await deleteDoc(doc(window.db, 'emotions', id));
-    return { id };
+    return deleteEmotionById(id, singleDeleteDeps());
 }
 async function deleteTestResultByIdPreferRepo(type, id) {
-    if (window.MaumData?.deleteTestResult) {
-        return window.MaumData.deleteTestResult(type, id, singleDeleteDeps());
-    }
-    const collectionMap = {
-        sct: 'sct_tests', htp: 'htp_tests',
-        personality: 'personalityResults', relationship: 'relationshipResults', worry: 'worryPosts',
-    };
-    await deleteDoc(doc(window.db, collectionMap[type] || type, id));
-    return { id };
+    return deleteTestResult(type, id, singleDeleteDeps());
 }
 async function deleteWorryPostByIdPreferRepo(id) {
-    if (window.MaumData?.deleteWorryPost) {
-        return window.MaumData.deleteWorryPost(id, singleDeleteDeps());
-    }
-    await deleteDoc(doc(window.db, 'worryPosts', id));
-    return { id };
+    return deleteWorryPost(id, singleDeleteDeps());
 }
 async function updateWorryPostByIdPreferRepo(id, payload) {
-    if (window.MaumData?.updateWorryPost) {
-        return window.MaumData.updateWorryPost(id, payload, { db: window.db, doc: window.doc, updateDoc: window.updateDoc });
-    }
-    await updateDoc(doc(window.db, 'worryPosts', id), payload);
-    return { id, ...payload };
+    return updateWorryPost(id, payload, { db: window.db, doc: window.doc, updateDoc: window.updateDoc });
 }
 async function deleteStudentByIdPreferRepo(docId) {
-    if (window.MaumData?.deleteStudentById) {
-        return window.MaumData.deleteStudentById(docId, singleDeleteDeps());
-    }
-    await deleteDoc(doc(window.db, 'students', docId));
-    return { id: docId };
+    return deleteStudentById(docId, singleDeleteDeps());
 }
 async function deleteTeacherByIdPreferRepo(docId) {
-    if (window.MaumData?.deleteTeacherById) {
-        return window.MaumData.deleteTeacherById(docId, singleDeleteDeps());
-    }
-    await deleteDoc(doc(window.db, 'teachers', docId));
-    return { id: docId };
+    return deleteTeacherById(docId, singleDeleteDeps());
 }
 
 // 공지(system/notice, noticeHistory) Firestore 쓰기 경계.
-// window.MaumData(src/data/notices-repository.js)가 있으면 우선 쓰고, 없으면 직접 호출로 폴백한다.
 function noticesRepoDeps() {
     return {
         db: window.db,
@@ -2701,11 +2527,7 @@ async function saveNoticeSettings() {
         const updatedAt = new Date().toISOString();
         const noticeData = { title, content, target, startDate, endDate, isActive, updatedAt };
 
-        if (window.MaumData && typeof window.MaumData.saveSystemNotice === 'function') {
-            await window.MaumData.saveSystemNotice(noticeData, noticesRepoDeps());
-        } else {
-            await window.setDoc(window.doc(window.db, 'system', 'notice'), noticeData);
-        }
+        await saveSystemNotice(noticeData, noticesRepoDeps());
 
         // 발송 이력 기록 (noticeHistory 컬렉션에 추가)
         try {
@@ -2719,11 +2541,7 @@ async function saveNoticeSettings() {
                 savedAt: updatedAt,
                 savedBy: AppState?.currentUser?.name || '관리자'
             };
-            if (window.MaumData && typeof window.MaumData.addNoticeHistory === 'function') {
-                await window.MaumData.addNoticeHistory(historyData, noticesRepoDeps());
-            } else {
-                await window.addDoc(window.collection(window.db, 'noticeHistory'), historyData);
-            }
+            await addNoticeHistory(historyData, noticesRepoDeps());
         } catch (histErr) {
             console.warn('이력 저장 오류 (무시):', histErr);
         }
@@ -2753,11 +2571,7 @@ async function deleteNoticeSettings() {
             return;
         }
 
-        if (window.MaumData && typeof window.MaumData.deleteSystemNotice === 'function') {
-            await window.MaumData.deleteSystemNotice(noticesRepoDeps());
-        } else {
-            await window.deleteDoc(window.doc(window.db, 'system', 'notice'));
-        }
+        await deleteSystemNotice(noticesRepoDeps());
 
         // 폼 초기화
         ['notice-title', 'notice-content', 'notice-start-date', 'notice-end-date'].forEach(id => {
@@ -2964,11 +2778,7 @@ window.stopCurrentNotice = async function stopCurrentNotice() {
             showNotification('Firebase가 연결되지 않았습니다.', 'error');
             return;
         }
-        if (window.MaumData && typeof window.MaumData.updateSystemNotice === 'function') {
-            await window.MaumData.updateSystemNotice({ isActive: false }, noticesRepoDeps());
-        } else {
-            await window.updateDoc(window.doc(window.db, 'system', 'notice'), { isActive: false });
-        }
+        await updateSystemNotice({ isActive: false }, noticesRepoDeps());
 
         // 토글 UI 업데이트
         const toggle = document.getElementById('notice-active-toggle');
@@ -3031,11 +2841,7 @@ window.loadHistoryToForm = function loadHistoryToForm(docId) {
 async function deleteNoticeHistory(docId) {
     if (!confirm('이 발송 이력을 삭제하시겠습니까?')) return;
     try {
-        if (window.MaumData && typeof window.MaumData.deleteNoticeHistoryEntry === 'function') {
-            await window.MaumData.deleteNoticeHistoryEntry(docId, noticesRepoDeps());
-        } else {
-            await window.deleteDoc(window.doc(window.db, 'noticeHistory', docId));
-        }
+        await deleteNoticeHistoryEntry(docId, noticesRepoDeps());
         // 편집 중인 이력이 삭제된 경우 편집 모드 해제
         if (window._editingHistoryDocId === docId) cancelHistoryEdit();
         showNotification('발송 이력이 삭제되었습니다.', 'success');
@@ -3071,11 +2877,7 @@ window.updateNoticeHistory = async function updateNoticeHistory(docId) {
             content:   contentEl?.value?.trim() || '',
         };
 
-        if (window.MaumData && typeof window.MaumData.updateNoticeHistoryEntry === 'function') {
-            await window.MaumData.updateNoticeHistoryEntry(docId, updateData, noticesRepoDeps());
-        } else {
-            await window.updateDoc(window.doc(window.db, 'noticeHistory', docId), updateData);
-        }
+        await updateNoticeHistoryEntry(docId, updateData, noticesRepoDeps());
 
         showNotification('이력이 수정되었습니다.', 'success');
         cancelHistoryEdit();
@@ -3122,21 +2924,20 @@ async function renderEmotionLevelControl() {
     const box = document.getElementById('emotion-level-control');
     if (!box) return;
     const info = TeacherDashboard.teacherInfo || {};
-    const md = window.MaumData;
-    if (!md || typeof window.getClassEmotionLevel !== 'function') {
+    if (typeof window.getClassEmotionLevel !== 'function') {
         box.innerHTML = '<div class="form-hint">감정 단계 모듈을 불러오지 못했습니다. 새로고침 후 다시 시도해주세요.</div>';
         return;
     }
     try {
-        const max = md.emotionMaxLevel || 8;
+        const max = EMOTION_MAX_LEVEL || 8;
         const inf = (typeof window.getClassEmotionInfo === 'function')
             ? await window.getClassEmotionInfo(info.school, info.grade, info.class)
             : { level: await window.getClassEmotionLevel(info.school, info.grade, info.class), promptedSemester: null };
         const level = inf.level;
-        const emotions = md.emotionsForLevel(level);
-        const next = md.nextLevelEmotions(level);
+        const emotions = emotionsForLevel(level);
+        const next = nextLevelEmotions(level);
         // 학기 자동 추천(제안만): 새 학기 + 아직 이번 학기 제안 안 함 + 최고 단계 아님
-        const semKey = md.academicSemesterKey ? md.academicSemesterKey(new Date()) : '';
+        const semKey = academicSemesterKey(new Date());
         const showPrompt = level < max && !!semKey && inf.promptedSemester !== semKey;
         const renderReactEmotionLevelControl = (progressSummary) => {
             if (typeof window.mountTeacherEmotionLevelControl !== 'function') return false;
@@ -3154,10 +2955,10 @@ async function renderEmotionLevelControl() {
         };
 
         if (renderReactEmotionLevelControl(null)) {
-            if (typeof window.getClassEmotionLearningProgress === 'function' && md.summarizeClassProgress) {
+            if (typeof window.getClassEmotionLearningProgress === 'function') {
                 window.getClassEmotionLearningProgress(info.school, info.grade, info.class)
                     .then((docs) => {
-                        renderReactEmotionLevelControl(md.summarizeClassProgress(docs, level));
+                        renderReactEmotionLevelControl(summarizeClassProgress(docs, level));
                     })
                     .catch((e) => console.warn('학급 학습 완료 요약 조회 실패:', e));
             }
@@ -3191,10 +2992,10 @@ async function renderEmotionLevelControl() {
                 : '<div class="form-hint" style="margin-top:10px;">최고 단계예요. 모든 감정을 사용하고 있어요.</div>'}
         `;
         // 이번 단계 학습 완료 현황(감정 학습하기 퀴즈 통과자) — 비동기로 한 줄 덧붙임.
-        if (typeof window.getClassEmotionLearningProgress === 'function' && md.summarizeClassProgress) {
+        if (typeof window.getClassEmotionLearningProgress === 'function') {
             window.getClassEmotionLearningProgress(info.school, info.grade, info.class)
                 .then((docs) => {
-                    const sum = md.summarizeClassProgress(docs, level);
+                    const sum = summarizeClassProgress(docs, level);
                     const el = document.createElement('div');
                     el.className = 'form-hint';
                     el.style.marginTop = '10px';
@@ -3213,11 +3014,10 @@ window.renderEmotionLevelControl = renderEmotionLevelControl;
 
 async function adjustEmotionLevel(delta) {
     const info = TeacherDashboard.teacherInfo || {};
-    const md = window.MaumData;
-    if (!md || typeof window.getClassEmotionLevel !== 'function' || typeof window.setClassEmotionLevel !== 'function') return;
+    if (typeof window.getClassEmotionLevel !== 'function' || typeof window.setClassEmotionLevel !== 'function') return;
     const notify = window.showNotification || function () {};
     try {
-        const max = md.emotionMaxLevel || 8;
+        const max = EMOTION_MAX_LEVEL || 8;
         const cur = await window.getClassEmotionLevel(info.school, info.grade, info.class);
         let target = cur + delta;
         if (target < 1) target = 1;
@@ -3236,8 +3036,7 @@ window.adjustEmotionLevel = adjustEmotionLevel;
 // 학기 추천 배너: 한 단계 올리기(+이번 학기 제안 완료 표시)
 async function raiseEmotionLevelFromPrompt() {
     const info = TeacherDashboard.teacherInfo || {};
-    const md = window.MaumData;
-    const semKey = md && md.academicSemesterKey ? md.academicSemesterKey(new Date()) : '';
+    const semKey = academicSemesterKey(new Date());
     try {
         if (semKey && typeof window.markEmotionLevelPrompted === 'function') {
             await window.markEmotionLevelPrompted(info.school, info.grade, info.class, semKey);
@@ -3252,8 +3051,7 @@ window.raiseEmotionLevelFromPrompt = raiseEmotionLevelFromPrompt;
 // 학기 추천 배너: 이번 학기 그대로(제안 완료만 표시 → 같은 학기 재제안 안 함)
 async function dismissEmotionLevelPrompt() {
     const info = TeacherDashboard.teacherInfo || {};
-    const md = window.MaumData;
-    const semKey = md && md.academicSemesterKey ? md.academicSemesterKey(new Date()) : '';
+    const semKey = academicSemesterKey(new Date());
     try {
         if (semKey && typeof window.markEmotionLevelPrompted === 'function') {
             await window.markEmotionLevelPrompted(info.school, info.grade, info.class, semKey);
@@ -3268,10 +3066,7 @@ window.dismissEmotionLevelPrompt = dismissEmotionLevelPrompt;
 // ===== 학생 화면 구성 (모듈 노출 큐레이션) =====
 // 학생 대시보드에 보일 활동(모듈)을 학급별로 선택. 기본 전체 노출(하위호환).
 function getStudentModuleList() {
-    const md = window.MaumData;
-    const base = (md && Array.isArray(md.testCollections))
-        ? md.testCollections.map(c => ({ id: c.id, title: (c.ui && c.ui.title) || c.id }))
-        : [];
+    const base = testCollections.map(c => ({ id: c.id, title: (c.ui && c.ui.title) || c.id }));
     base.push({ id: 'emotion-learning', title: '감정 학습하기' });
     return base;
 }
