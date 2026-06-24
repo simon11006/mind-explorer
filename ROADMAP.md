@@ -180,7 +180,7 @@
   - [x] badges(배지) 탭 — `BadgesCollection.jsx`. 커밋 `fe4ca0e`.
   - [x] test-history(검사기록) 탭 — 정적 골격(`TestHistorySkeleton.jsx`) + 4개 카드 섹션(`TestHistorySectionView.jsx`). Firestore 조회/날짜포맷/버튼 콜백은 classic 유지. 커밋 `3f322b2`, `8bb0e4d`.
   - [x] emotion-history(감정기록) 탭 — `EmotionHistoryView.jsx`로 loading/empty/error/ready 셸 전환. 빈 달 데이터 시 차트 캔버스를 React가 placeholder로 렌더하고 `renderEmotionChart()` 건너뜀. Chart.js 그리기/달력/통계/AI/일기는 classic 유지. 커밋 `aeedfce`.
-- [x] **5-10. Phase 13 브릿지 제거** — `window.MaumRouter` 완전 제거(커밋 `335c801`). `window.AppState` 모든 모듈 파일에서 제거 — `export const AppState` 직접 import로 교체(lang/, teacher/, emotion-module, sct, htp, relationship, worry, student-dashboard, personality 전체). `src/app/` ESM 파일은 window.AppState 유지(bridge 역할). `window.MaumData`는 src/data/ 리포지토리 bridge로 유지.
+- [x] **5-10. Phase 13 브릿지 제거** — `window.MaumRouter` 완전 제거(커밋 `335c801`). `window.AppState` 모든 모듈 파일에서 제거 — `export const AppState` 직접 import로 교체(lang/, teacher/, emotion-module, sct, htp, relationship, worry, student-dashboard, personality 전체). `src/app/` ESM 파일은 window.AppState 유지(bridge 역할). `window.MaumData` 데이터 계층 브리지도 완전 제거(2026-06-24) — 모든 클래식 스크립트 13개 파일이 `src/data/*-repository.js` 등을 직접 `import`하도록 전환 후 `src/data/index.js`의 브리지 객체 자체를 삭제. 상세: PROGRESS.md.
 
 **⚠️ 지금 기능 추가/디자인 수정도 언제든지 가능. 위 마이그레이션과 병행 진행 OK.**
 

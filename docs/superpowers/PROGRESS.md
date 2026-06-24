@@ -1,5 +1,43 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13d 완료: window.MaumData 데이터 계층 브리지 전체 제거 (2026-06-24):**
+  지난 세션이 남긴 "남은 파일 목록"(아래 §) 13개 파일을 참조 수 오름차순으로 전부 처리.
+  각 파일에서 `if (window.MaumData?.fn) { ... } else { 폴백 }` prefer-repo 분기를 제거하고
+  `src/data/*-repository.js` / `src/ui/*` / `src/services/*` 함수를 ESM `import`로 직접 연결했다.
+  처리 순서·각 파일 commit:
+  - `sct-module.js`(`3a7a8cd`) — test-results-repository(queryTestResults/createTestResult/fetchTestResult).
+  - `teacher/t-students-main.js`(`d10d68a`) — students-repository/emotions-repository/test-results-repository.
+  - `htp-module.js`(`fc0c7eb`) — test-results-repository(동일 3종).
+  - `teacher/t-overview.js`(`36ff1b3`) — report-cache-repository/test-results-repository/personality-teacher-reports-repository.
+  - `teacher/t-today.js`(`4e0e576`) — counseling-records/-requests-repository, emotions-repository,
+    teacher-today-repository, src/ui/teacher-today/today-summary.js(computeTeacherTodayStats).
+  - `teacher/t-counseling.js`(`84afb57`) — counseling-records/-requests-repository, students-repository.
+  - `teacher/t-students-detail.js`(`e33a5cc`) — emotions/test-results/counseling-records/-requests-repository,
+    emotion-learning-progress.js(bestCompletedLevel).
+  - `teacher/t-growth-trend.js`(`6016ebd`) — teacher-settings-repository(queryTeachers), src/ui/measurement-view.js
+    +semester-compare.js(렌더러), collections.js(testCollections), repository.js(mapSnapshot), dates.js,
+    emotions/students/test-results-repository, emotion-catalog.js(emotionCategoryOf). `gtFetchSCTTests`/
+    `gtFetchHTPTests`의 이제 항상-true가 된 폴백 분기를 `gtFilterByDateRange` 공용 헬퍼로 정리.
+  - `personality-module.js`(`8c34425`) — test-results-repository, personality-teacher-reports-repository.
+  - `relationship-module.js`(`6a557b8`) — students-repository, test-results-repository.
+  - `worry-module.js`(`1d67cb7`) — worry-posts-repository, students-repository, test-results-repository.
+  - `emotion-module.js`(`ef3cf59`, 59참조→가장 큼) — emotions/counseling-records/-requests/students/
+    teacher-settings-repository, emotion-content.js, emotion-catalog.js, emotion-grid.js,
+    `src/ui/emotion-flow/*`(intensity/reason/action/selected/screen/emotion-record-state) 6개 모듈,
+    gemini-service.js, ai-chat-sessions-repository.js, meal-school-cache-repository.js, meal-service.js.
+    `if (...) { ...; return; } else { 폴백 }` 형태였던 곳들은 분기 제거 후 도달 불가능해진 폴백 코드를
+    같이 삭제(예: `updateReasonCharCounter`의 수동 DOM 카운터 코드, Gemini 직접 fetch 폴백 2곳).
+  - `teacher/t-main.js`(`ebd6ca7`, 66참조→최대) — teacher-settings/students/emotions/test-results/
+    counseling-records/worry-posts/notices-repository 전체 + emotion-catalog/dates/
+    emotion-learning-progress/collections.js(감정 단계 관리 섹션의 `const md = window.MaumData` 5곳).
+  - **최종**(`0e0e212`): 전체 리포 grep으로 `window.MaumData` 참조 0 확인 후
+    `src/data/index.js`의 `window.MaumData = Object.assign(...)` 브리지 객체(150줄)와 readiness
+    `console.log` 제거. 같은 파일의 `window.mountXxx` React island 노출/`mountShellIslands` 호출은
+    별개 용도라 그대로 보존.
+  검증(매 파일 커밋 전): `node tools/check-syntax.mjs` OK(128파일 유지), `npx vitest run` 399/399,
+  `npm run build` OK. 일부 파일은 새 `import` 추가로 클래식 스크립트 ESM 인식 카운트가 121→124로 증가.
+  **Phase 13d(window.MaumData de-bridge) 완전 종료.** 남은 항목은 ROADMAP 참고.
+
 - **Phase 13d 후속: t-teacher-management.js·t-report-manager.js window.MaumData 제거 (2026-06-24):**
   - `teacher/t-teacher-management.js`: `teacherMgmtRepoDeps`·`createTeacherPreferRepo`·`updateTeacherByIdPreferRepo` 제거.
     `db`·`doc`·`collection`·`addDoc`·`updateDoc`을 `firebase.js`에서, `createTeacher`·`updateTeacherById`를
