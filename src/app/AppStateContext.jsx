@@ -2,13 +2,11 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export function createWindowStateSnapshot(windowRef = window) {
   const appState = windowRef?.AppState;
-  const router = windowRef?.MaumRouter;
-  const routeState = typeof router?.getState === 'function' ? router.getState() : {};
   const currentUser = appState?.currentUser || null;
 
   return {
-    currentScreen: routeState.currentScreen || appState?.currentScreen || 'login-screen',
-    previousScreen: routeState.previousScreen || appState?.previousScreen || null,
+    currentScreen: appState?.currentScreen || 'login-screen',
+    previousScreen: appState?.previousScreen || null,
     currentModule: appState?.currentModule || null,
     userType: appState?.userType || null,
     isAuthenticated: Boolean(currentUser),
@@ -26,11 +24,9 @@ export function AppStateProvider({ children, windowRef = typeof window !== 'unde
 
     const sync = () => setState(createWindowStateSnapshot(windowRef));
     windowRef.addEventListener('maum:app-state-change', sync);
-    windowRef.addEventListener('maum:route-after-change', sync);
 
     return () => {
       windowRef.removeEventListener('maum:app-state-change', sync);
-      windowRef.removeEventListener('maum:route-after-change', sync);
     };
   }, [windowRef]);
 
@@ -74,11 +70,9 @@ export function useWindowAppState(windowRef = typeof window !== 'undefined' ? wi
 
     const sync = () => setState(createWindowStateSnapshot(windowRef));
     windowRef.addEventListener('maum:app-state-change', sync);
-    windowRef.addEventListener('maum:route-after-change', sync);
 
     return () => {
       windowRef.removeEventListener('maum:app-state-change', sync);
-      windowRef.removeEventListener('maum:route-after-change', sync);
     };
   }, [windowRef]);
 

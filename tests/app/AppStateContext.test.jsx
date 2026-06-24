@@ -30,12 +30,9 @@ describe('createWindowStateSnapshot', () => {
     expect(snap.currentScreen).toBe('student-dashboard');
   });
 
-  it('prefers router screen over AppState screen', () => {
+  it('reads currentScreen and previousScreen from AppState', () => {
     const windowRef = {
-      AppState: { currentScreen: 'student-dashboard', currentUser: null },
-      MaumRouter: {
-        getState: () => ({ currentScreen: 'emotion-module', previousScreen: 'student-dashboard' }),
-      },
+      AppState: { currentScreen: 'emotion-module', previousScreen: 'student-dashboard', currentUser: null },
     };
     const snap = createWindowStateSnapshot(windowRef);
     expect(snap.currentScreen).toBe('emotion-module');
