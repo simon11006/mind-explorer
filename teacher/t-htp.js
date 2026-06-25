@@ -10,6 +10,9 @@
  */
 
 import { AppState } from '../app.js';
+import {
+    calculateBasicHTPRisk as calculateBasicHTPRiskPure, cleanAIResponse as cleanAIResponsePure,
+} from '../src/data/htp-teacher-analysis.js';
 
 // Gemini API 설정 (HTP용) - 동적 설정 지원
 let HTP_GEMINI_API_KEY = window.HTP_GEMINI_API_KEY || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
@@ -543,73 +546,7 @@ function extractQuestionsAndAnswers(test) {
  * HTP 기본 위험도 계산 (적절한 점수 체계)
  */
 function calculateBasicHTPRisk(test) {
-    if (!test || !test.analysis) return { level: 'excellent', score: 7, details: '분석 데이터 없음' };
-
-    const analysisText = typeof test.analysis === 'string' ? test.analysis : JSON.stringify(test.analysis);
-    const lowerText = analysisText.toLowerCase();
-
-    let baseScore = 6; // 기본 점수
-    let scoreAdjustment = 0;
-    let detectedIndicators = [];
-
-    // 부정적 지표 (점수 감소)
-    const negativeIndicators = {
-        severe: { indicators: ['심각한 우울', '자해', '폭력적', '해리'], weight: -3 },
-        high: { indicators: ['우울', '불안', '위축', '공격적', '고립'], weight: -2 },
-        medium: { indicators: ['스트레스', '긴장', '예민', '소극적', '위축적'], weight: -1 },
-        mild: { indicators: ['조심스러운', '내성적', '수줍은'], weight: -0.5 }
-    };
-
-    // 긍정적 지표 (점수 증가)
-    const positiveIndicators = {
-        excellent: { indicators: ['창의적', '안정적', '균형잡힌', '건강한'], weight: 1.5 },
-        good: { indicators: ['적절한', '발달적', '정상적'], weight: 1 }
-    };
-
-    // 부정적 지표 점수 계산
-    Object.entries(negativeIndicators).forEach(([level, data]) => {
-        data.indicators.forEach(indicator => {
-            if (lowerText.includes(indicator)) {
-                scoreAdjustment += data.weight;
-                detectedIndicators.push({ indicator, level: 'negative' });
-            }
-        });
-    });
-
-    // 긍정적 지표 점수 계산
-    Object.entries(positiveIndicators).forEach(([level, data]) => {
-        data.indicators.forEach(indicator => {
-            if (lowerText.includes(indicator)) {
-                scoreAdjustment += data.weight;
-                detectedIndicators.push({ indicator, level: 'positive' });
-            }
-        });
-    });
-
-    // 추가 분석 요소
-    const drawingConcerns = ['비례 부족', '세부 생략', '압박감', '불안정'];
-    drawingConcerns.forEach(concern => {
-        if (lowerText.includes(concern)) scoreAdjustment -= 0.5;
-    });
-
-    const drawingStrengths = ['세밀한 표현', '창의적', '균형잡힌'];
-    drawingStrengths.forEach(strength => {
-        if (lowerText.includes(strength)) scoreAdjustment += 0.5;
-    });
-
-    // 최종 점수 계산 (공통 함수 사용)
-    const totalScore = Math.max(1, Math.min(10, Math.round(baseScore + scoreAdjustment)));
-    const riskLevel = typeof window.getRiskLevelFromScore === 'function' ? 
-        window.getRiskLevelFromScore(totalScore) : 'normal';
-
-    return {
-        level: riskLevel,
-        score: totalScore,
-        details: detectedIndicators.length > 0 ? 
-            `발견된 특성: ${detectedIndicators.map(i => i.indicator).join(', ')}` : 
-            '정상 발달 범위',
-        indicatorCount: detectedIndicators.length
-    };
+    return calculateBasicHTPRiskPure(test, window.getRiskLevelFromScore);
 }
 
 // =================================================================
@@ -620,35 +557,7 @@ function calculateBasicHTPRisk(test) {
  * AI 응답에서 프롬프트 관련 내용 제거
  */
 function cleanAIResponse(text) {
-    return text
-        // 계산 공식 관련 제거
-        .replace(/📊\s*\*\*계산\s*공식\*\*:[\s\S]*?(?=\n\n|\*\*|$)/gi, '')
-        .replace(/📋\s*\*\*점수\s*조정\s*규칙\*\*:[\s\S]*?(?=\n\n|\*\*|$)/gi, '')
-        .replace(/점수\s*기준\s*\(높을수록\s*좋음\):[\s\S]*?(?=\n\n|\*\*|$)/gi, '')
-        // 프롬프트 지시문 제거
-        .replace(/모든\s*섹션\s*제목.*?완성해서\s*작성해주세요\.?/gi, '')
-        .replace(/위\s*4개\s*영역의?\s*점수를\s*다음\s*공식에\s*따라[\s\S]*?반올림\)/gi, '')
-        // 기타 불필요한 프롬프트 잔재 제거
-        .replace(/\[계산된\s*최종\s*점수\s*1개\s*숫자만\]/gi, '')
-        .replace(/\[(.*?점.*?)\]/gi, '') // [X점] 형태 제거
-        // 과도한 학생 이름 반복만 줄이기 (종합 의견은 유지)
-        .replace(/(?!\*\*8\. 종합 의견\*\*[\s\S]*?)(\w+)\s*학생은\s+/g, function(match, name, offset, string) {
-            // 종합 의견 섹션이 아닌 곳에서만 변경
-            const beforeText = string.substring(0, offset);
-            const isInSummarySection = /\*\*8\.\s*종합\s*의견\*\*/.test(beforeText.split(/\*\*\d+\./).pop());
-            
-            if (isInSummarySection) {
-                return match; // 종합 의견에서는 원본 유지
-            }
-            
-            // 다른 섹션에서는 자연스러운 표현으로 변경
-            const alternatives = ['아이는 ', '이 학생은 ', '해당 아동은 ', ''];
-            return alternatives[Math.floor(Math.random() * alternatives.length)];
-        })
-        // 연속된 공백이나 줄바꿈 정리
-        .replace(/\n\s*\n\s*\n/g, '\n\n')
-        .replace(/[^\S\r\n]+/g, ' ')
-        .trim();
+    return cleanAIResponsePure(text);
 }
 
 /**

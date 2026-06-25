@@ -1,5 +1,26 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-htp.js HTP 위험도 채점/AI응답 정제 추출 (2026-06-26, 같은 세션 계속):**
+  `calculateBasicHTPRisk`(AI 분석 텍스트의 부정/긍정 키워드를 가중치로 점수화해 1~10점 산출 —
+  `window.getRiskLevelFromScore`는 지난 회차 추출한 `comprehensive-score.js`의 동일 함수라
+  매개변수로 주입), `cleanAIResponse`(AI 응답에서 프롬프트/계산공식 잔재 제거 + 학생 이름
+  반복을 자연스러운 표현으로 일부 치환 — 종합 의견 섹션은 원본 유지)를
+  `src/data/htp-teacher-analysis.js`로 이동. 같은 파일의 `parseHTPAnalysis`(약 550줄, AI
+  종합리포트 8개 섹션 정규식 파싱)는 분량과 복잡도 대비 이번 세션에서 옮기는 위험이 커서
+  보류.
+  단위 테스트 12개(분석데이터없음 폴백 2종, 부정/긍정 지표 점수 변화, 1~10 범위 클램프,
+  지표없음 기본문구, risk함수 미주입 시 normal 폴백, 주입함수 라우팅 확인, AI응답정제
+  계산공식제거/[X점]제거/3줄바꿈축약/종합의견보존/trim).
+  검증: `check-syntax` OK(159파일), `vitest` 834/834, `build` OK. 완전 순수 이동(전역 함수
+  주입 위치만 호출부로 옮김)이라 라이브 스모크 생략.
+  **이번 세션(2026-06-25~26) 정리**: personality/relationship/worry/htp/sct-module.js +
+  emotion-module.js + teacher/t-growth-trend.js + t-analysis.js + t-relationship.js +
+  t-overview.js + t-students-detail.js + t-htp.js에서 순수 함수 추출 — 신규 `src/data/*.js`
+  모듈 23개, 단위 테스트 512→834개(322개 추가). **다음**: t-counseling.js의 view-model
+  빌더(`buildCounselingRequestViewModel`/`buildCounselingRecordViewModel`)나
+  t-resource-share.js의 `buildResourcePostRowViewModel` 등도 비슷한 패턴일 수 있어 필요시
+  개별 확인. Phase 10(학생목록 탭 데이터소유권 이전)은 교사 계정 있는 세션에서 진행 권장.
+
 - **Phase 9/12: teacher/t-students-detail.js 학생 감정 분류 엔진 13종 추출 (2026-06-26):**
   학생 상세화면(t-students-detail.js)에서 teacher/t-analysis.js와 거의 동일한 "5단계 학생
   분류" 로직이 중복 구현돼 있던 것을 발견 — `classifyStudentForGrowthPoints`/
