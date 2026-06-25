@@ -1,6 +1,6 @@
 # 진행 로그 (PROGRESS)
 
-- **Phase 10: 오늘 마음 날씨 탭 React 데이터 소유권 이전 (2026-06-25):**
+- **[완료] Phase 10: 오늘 마음 날씨 탭 React 데이터 소유권 이전 (2026-06-25):**
   `renderTodayTab`(t-today.js)이 직접 7개 소스를 병렬 페치하던 구조를 React로 이전.
   - `src/ui/teacher-today/useTeacherTodayData.js` (신규 hook): queryStudents, fetchClassEmotionRecordsByDate(오늘+지난20평일), fetchPendingCounselingRequests, fetchUnansweredWorryPosts, fetchTodayAIChatSessions, fetchScheduledCounselingForDate 병렬 페치 → computeTeacherTodayStats + computeAlerts 계산 → selectedDate 기준 counselingRequests 필터링 반환.
   - `TeacherTodayView.jsx`: `TeacherTodayViewManaged` 추가 — useState(selectedDate), hook 호출, useEffect로 클래식 차트(drawTodayEmotionChart/drawWeekEmotionTrend)/AI추천(generateAIRecommendation)/스크린샷버튼 브리지.
@@ -8,7 +8,12 @@
   - `t-today.js`의 renderTodayTab: `{ teacherInfo }` 만 전달 후 즉시 return. 클래식 HTML 폴백은 React 미사용 환경에만 실행.
   - drawTodayEmotionChart/drawWeekEmotionTrend window 전역 노출 추가.
   검증: check-syntax OK(155파일), vitest 739/739, build OK.
-  **다음**: Phase 10 나머지 — 학생 목록/상세, 개요, 상담 탭.
+  나머지 교사 탭(학생/검사/상담)은 1차 분석 결과 배치 조회 폴백 전략·서브뷰 CRUD·차트 브릿지가 매우 복잡해 이번 세션 범위에서 제외 — 별도 세션에서 각 탭별로 진행.
+
+- **[완료] Phase 9/12: t-students-main.js 학생 행 뷰모델 헬퍼 7종 추출 (2026-06-25):**
+  `formatTestDateShort`(Firebase Timestamp/문자열/객체 날짜 → MM.DD 포맷), `calculateTestStatus`(검사일 → recent/warning/overdue), `formatDateRelative`(날짜 → 오늘/어제/N일 전/N주 전/미래 포함), `computeStudentStatus`(감정기록 → active/attention/inactive), `getStatusTooltip`(상태 → 한글 툴팁, 기존 console.log 제거), 상수 `STUDENT_STATUS_CLASS`/`STUDENT_STATUS_TEXT`, `buildStudentRowViewModel`(student+감정+검사+상태 → React용 행 객체, getEmotionCategory/getEmotionIcon을 deps로 주입)을 `src/data/student-row-view-model.js`로 이동. t-students-main.js 함수들은 1줄 위임 래퍼로 축소.
+  단위 테스트 34개(날짜 포맷 5종, 검사 상태 5종, 상대 날짜 9종, 학생 상태 4종, 툴팁/상수, 행 뷰모델 로딩스텁/완전행/감정없음/여학생).
+  검증: check-syntax OK(156파일), vitest 773/773, build OK. 완전 순수 이동이라 라이브 스모크 생략.
 
 - **Phase 9/12: teacher/t-relationship.js 사회관계망분석(SNA) 알고리즘 7종 추출 (2026-06-25, 같은 세션 계속):**
   최대 규모 교사 파일(t-relationship.js, 10,773줄)을 스캔하다가 소시오그램의 진짜 그래프

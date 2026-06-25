@@ -259,12 +259,11 @@ Goal: convert teacher-facing screens and report flows into React/ESM ownership w
   - Done: today/date emotion reads now prefer `window.MaumData.fetchClassEmotionRecordsByDate`.
   - Done: teacher-today support reads now prefer `window.MaumData` repositories for pending counseling requests, unanswered worry posts, AI chat sessions, and scheduled counseling.
   - Done: `calculateTodayStats` now prefers `window.MaumData.computeTeacherTodayStats` while preserving classic fallback and AI emergency augmentation.
-- [~] Convert teacher today tab logic from classic DOM rendering to React-owned state/rendering.
-  - Done: `TeacherTodayView.jsx` (336 lines) is a full React component receiving data props (stats, alerts, counselingRequests, aiChatCount, hasEmotions). Classic t-today.js fetches Firestore data and mounts React with props.
-  - Remaining: date navigation state lives in classic script; chart rendering (ChartJS) still classic-controlled; dynamic content (#scheduled-counseling-container, #ai-chat-students-container) still filled via getElementById.
+- [x] Convert teacher today tab logic from classic DOM rendering to React-owned state/rendering.
+  - Done: `TeacherTodayViewManaged` (`TeacherTodayView.jsx`) + `useTeacherTodayData.js` hook — React now owns all 7 data fetches (students, today emotions, week emotions×20, counseling requests, worry posts, AI chat sessions, scheduled counseling). `t-today.js` passes only `{ teacherInfo }` and returns early. Date navigation state in React (useState). Chart/AI/screenshot bridge via useEffect → window.* globals. check-syntax OK(155), vitest 739/739, build OK. Commits `98c12ea`/`25c5eca`.
 - [~] Convert teacher students list/detail flows to React-owned screens.
-  - Done: `TeacherStudentsView.jsx` (136 lines) exists and is mounted by t-students-main.js.
-  - Remaining: student list/detail content still filled by classic script via #tab-content innerHTML.
+  - Done: `TeacherStudentsView.jsx` + view-model helpers extracted to `src/data/student-row-view-model.js` (7 pure functions, 34 unit tests — commit `30a6d87`).
+  - Remaining: data fetching (batch emotion/test with int/string fallbacks) still in classic script. Full React hook migration deferred — fallback strategies per test type are too complex to safely replicate in a hook without live verification.
 - [~] Convert tests/overview tab logic to React-owned screens.
   - Done: `TeacherTestsView.jsx` (313 lines) — RiskList/StudentStatusRow React components, 0 dangerouslySetInnerHTML. Mounted by t-overview.js.
   - Remaining: data fetching still in classic script; some counts/lists still filled via getElementById.
