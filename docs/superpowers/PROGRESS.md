@@ -1,5 +1,30 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: relationship-module.js 남은 추출 후보 3종 완료 (2026-06-25, 같은 세션 계속):**
+  지난 회차에서 "전역 상태 직접 참조/변형이 깊다"며 보류했던 `generateDefaultAnalysis`,
+  `validateAndEnhanceAnalysis`, `replaceOOOWithRealNames`를 마무리. 전부 window.* 존재여부
+  방어 체크는 호출부에 그대로 남기고, 순수 결정 로직만 분리:
+  - `src/data/relationship-analysis-fallback.js`: `buildDefaultAnalysisResult(styleKey, style)`
+    (style 데이터로 기본 분석 결과 객체 구성), `getMissingRequiredFields`,
+    `normalizeRelationshipStyleKey`(AI가 잘못/구버전 스타일 키를 반환한 경우 10종 중 하나로
+    매핑/정규화). `generateDefaultAnalysis`/`validateAndEnhanceAnalysis`는 이제 `window.
+    analyzeRelationshipStyle`/`window.getRelationshipStyleData` 존재 체크(원본 그대로)만 하고
+    결과 구성은 pure 함수에 위임하는 얇은 래퍼.
+  - `src/data/relationship-name-replace.js`: `getNameByNumber`, `replaceOOOInText`(AI 추천
+    문구의 "OOO" placeholder를 문맥상 1개/2개/3개 이상 등장 패턴별로 현재학생/대상친구 이름으로
+    교체하는 정규식 로직), `replaceOOOWithRealNames`. `RelationshipModule.currentUser/
+    classmates` 전역 읽기는 매개변수로 주입. 항상 `false`였던 `existing` 배열 처리 죽은
+    분기도 동작 그대로 보존(제거하지 않음).
+  단위 테스트 19개(기본분석 결과 구성/필드폴백, 필수필드 누락 검출, 스타일 키 정규화 3분기,
+  학번→이름 조회, OOO 교체 1/2/3+개 패턴 + 빈입력 + existing 죽은 분기 보존 확인).
+  검증: `check-syntax` OK(147파일), `vitest` 627/627, `build` OK. window.* 방어 체크 위치는
+  그대로라 동작 변화 없음 — 라이브 스모크 생략.
+  **relationship-module.js 정리 완전히 마무리.** 같은 패턴(async 함수에서 결정 로직만 분리,
+  Firestore/DOM은 그대로 둠)으로 htp-module.js/sct-module.js/worry-module.js의 남은 코드도
+  검토 가능하지만, 1차로 확인한 나머지는 Canvas/AI 응답 파싱/Firestore 흐름과 더 강하게
+  얽혀 있어 추가 추출 시 검증 비용이 급격히 늘어남. 다음 세션은 ROADMAP.md §5의 진짜 기준
+  문서(완료 계획서) Phase 9-13(화면별 실제 React 전환)을 단계적으로 진행하는 쪽이 더 가치있다.
+
 - **Phase 9/12: sct-module.js 분석 헬퍼 5종 추출 (2026-06-25, 같은 세션 계속):**
   htp-module.js를 마무리하고 마지막 거대 classic 파일(sct-module.js)로 이동. `shuffleArray`
   (Fisher-Yates), `isValidSctAnswers`(답변 15개 미만 또는 무의미한 답변 50%↑면 무효 —

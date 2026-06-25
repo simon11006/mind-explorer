@@ -23,6 +23,11 @@ import {
     generateDefaultBig5Scores, extractStudentNumberFromId, getParticipationText as getParticipationTextPure,
     getCurrentMonth, createStudentId, validateAllAnswers as validateAllAnswersPure,
 } from './src/data/relationship-helpers.js';
+import {
+    buildDefaultAnalysisResult, getMissingRequiredFields, normalizeRelationshipStyleKey,
+    DEFAULT_STRENGTHS, DEFAULT_MISSIONS,
+} from './src/data/relationship-analysis-fallback.js';
+import { replaceOOOWithRealNames as replaceOOOWithRealNamesPure } from './src/data/relationship-name-replace.js';
 
 const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
 
@@ -1720,100 +1725,43 @@ ${JSON.stringify(choices, null, 2)}
  * 기본 분석 결과 생성 (AI 실패 시)
  */
 function generateDefaultAnalysis() {
-    console.log('🔧 기본 분석 함수 시작');
     const choices = RelationshipModule.answers;
-    console.log('🔧 분석할 선택 데이터:', choices);
-    
-    // 10가지 스타일 시스템을 사용하여 분석 (AI 실패 시 대체)
-    console.log('🔧 analyzeRelationshipStyle 함수 존재 여부:', !!window.analyzeRelationshipStyle);
-    
-    const styleKey = window.analyzeRelationshipStyle ? 
-        window.analyzeRelationshipStyle(choices) : 
+
+    const styleKey = window.analyzeRelationshipStyle ?
+        window.analyzeRelationshipStyle(choices) :
         'balanced_harmonizer'; // 기본값
-    
-    console.log('🔧 기본 분석에서 선택된 스타일:', styleKey);
-    
-    console.log('🔧 getRelationshipStyleData 함수 존재 여부:', !!window.getRelationshipStyleData);
-    
-    const style = window.getRelationshipStyleData ? 
-        window.getRelationshipStyleData(styleKey) : 
+
+    const style = window.getRelationshipStyleData ?
+        window.getRelationshipStyleData(styleKey) :
         window.RELATIONSHIP_STYLES['balanced_harmonizer'];
-    
-    console.log('🔧 스타일 데이터:', style);
-    
-    const result = {
-        relationshipStyle: styleKey,
-        character: style.name,
-        description: style.description,
-        strengths: style.abilities || ["친구와의 관계를 소중히 여기는 마음", "따뜻한 배려심", "성장하려는 의지"],
-        missions: style.practiceMethods || ["친구에게 먼저 인사하기", "친구의 이야기 잘 들어주기", "함께 놀 수 있는 활동 제안하기"],
-        growthTip: style.growthMethods ? style.growthMethods[0] : "친구들과의 관계를 소중히 여기고 더욱 따뜻한 마음으로 대해보세요!",
-        specialMessage: "당신은 정말 멋진 친구예요! 계속해서 좋은 관계를 만들어가세요!"
-    };
-    
-    console.log('🔧 기본 분석 최종 결과:', result);
-    return result;
+
+    return buildDefaultAnalysisResult(styleKey, style);
 }
 
 /**
  * 분석 결과 검증 및 보완
  */
 function validateAndEnhanceAnalysis(analysisResult) {
-    // 필수 필드 확인
-    const requiredFields = ['relationshipStyle', 'character', 'description', 'strengths', 'missions', 'growthTip'];
-    const missingFields = requiredFields.filter(field => !analysisResult[field]);
-    
+    const missingFields = getMissingRequiredFields(analysisResult);
+
     if (missingFields.length > 0) {
-        console.warn('분석 결과 필수 필드 누락:', missingFields);
         return generateDefaultAnalysis();
     }
-    
-    // 10가지 스타일 시스템에서 관계 스타일 유효성 검사
-    const validStyles = ['bridge_builder', 'reliable_supporter', 'creative_leader', 'warm_friend', 
-                        'growing_sprout', 'cheerful_companion', 'quiet_sage', 'active_explorer', 
-                        'caring_angel', 'balanced_harmonizer'];
-    
-    // AI가 잘못된 스타일을 선택한 경우 매핑
-    const styleMapping = {
-        'leader': 'creative_leader',
-        'connector': 'bridge_builder',
-        'deepFriend': 'warm_friend',
-        'helper': 'caring_angel',
-        'creative': 'creative_leader',
-        'thoughtful': 'quiet_sage',
-        'supporter': 'reliable_supporter',
-        'harmonizer': 'balanced_harmonizer',
-        'explorer': 'active_explorer',
-        'companion': 'cheerful_companion'
-    };
-    
-    if (!validStyles.includes(analysisResult.relationshipStyle)) {
-        console.warn('유효하지 않은 관계 스타일:', analysisResult.relationshipStyle);
-        
-        // 매핑 테이블에서 찾기
-        const mappedStyle = styleMapping[analysisResult.relationshipStyle];
-        if (mappedStyle) {
-            console.log('스타일 매핑:', analysisResult.relationshipStyle, '→', mappedStyle);
-            analysisResult.relationshipStyle = mappedStyle;
-        } else {
-            console.log('매핑되지 않은 스타일, 기본값 사용:', analysisResult.relationshipStyle);
-            analysisResult.relationshipStyle = 'balanced_harmonizer';
-        }
-    }
-    
-    // 배열 필드 검증
+
+    analysisResult.relationshipStyle = normalizeRelationshipStyleKey(analysisResult.relationshipStyle);
+
     if (!Array.isArray(analysisResult.strengths)) {
-        const style = window.getRelationshipStyleData ? 
+        const style = window.getRelationshipStyleData ?
             window.getRelationshipStyleData(analysisResult.relationshipStyle) : null;
-        analysisResult.strengths = style?.abilities || ["친구와의 관계를 소중히 여기는 마음", "따뜻한 배려심", "성장하려는 의지"];
+        analysisResult.strengths = style?.abilities || DEFAULT_STRENGTHS;
     }
-    
+
     if (!Array.isArray(analysisResult.missions)) {
-        const style = window.getRelationshipStyleData ? 
+        const style = window.getRelationshipStyleData ?
             window.getRelationshipStyleData(analysisResult.relationshipStyle) : null;
-        analysisResult.missions = style?.practiceMethods || ["친구에게 먼저 인사하기", "친구의 이야기 잘 들어주기", "함께 놀 수 있는 활동 제안하기"];
+        analysisResult.missions = style?.practiceMethods || DEFAULT_MISSIONS;
     }
-    
+
     return analysisResult;
 }
 
@@ -1918,109 +1866,8 @@ async function generatePersonalityBasedRecommendations() {
  * OOO를 실제 학생 이름으로 교체
  */
 function replaceOOOWithRealNames(recommendations) {
-    if (!recommendations) return recommendations;
-    
-    const currentUser = RelationshipModule.currentUser;
-    const currentUserName = currentUser?.name || '학생';
-    
-    // 학번으로 이름을 찾는 함수
-    function getNameByNumber(studentNumber) {
-        const classmate = RelationshipModule.classmates.find(c => c.studentNumber == studentNumber);
-        return classmate?.name || `${studentNumber}번`;
-    }
-    
-    // 텍스트에서 OOO를 실제 이름으로 교체하는 함수
-    function replaceOOOInText(text, targetStudentNumber) {
-        if (!text || typeof text !== 'string') return text;
-        
-        const targetName = getNameByNumber(targetStudentNumber);
-        let result = text;
-        
-        // 1. 명확한 패턴들 먼저 처리
-        // "OOO(8번 학생 이름)" 같은 패턴
-        const numberPattern = /OOO\((\d+)번[^)]*\)/g;
-        result = result.replace(numberPattern, (match, number) => {
-            return getNameByNumber(parseInt(number));
-        });
-        
-        // "OOO(학생 이름)" -> 현재 학생 이름
-        result = result.replace(/OOO\([^)]*학생[^)]*이름[^)]*\)/g, currentUserName);
-        result = result.replace(/OOO\([^)]*학생[^)]*\)/g, currentUserName);
-        
-        // 2. 문맥을 고려한 OOO 교체
-        // 두 명의 학생이 언급되는 경우를 처리
-        const sentences = result.split(/[.!?]\s*/);
-        
-        sentences.forEach((sentence, index) => {
-            if (sentence.includes('OOO')) {
-                // 현재 학생과 대상 학생을 구분하여 교체
-                let updatedSentence = sentence;
-                
-                // 첫 번째 OOO는 보통 현재 학생
-                // 두 번째 OOO는 보통 대상 친구
-                const oooCount = (sentence.match(/OOO/g) || []).length;
-                
-                if (oooCount === 1) {
-                    // OOO가 하나만 있는 경우 - 문맥에 따라 판단
-                    if (sentence.includes('에게') || sentence.includes('한테') || sentence.includes('와') || sentence.includes('과')) {
-                        // 대상을 지칭하는 경우가 많음
-                        updatedSentence = updatedSentence.replace(/OOO/, targetName);
-                    } else {
-                        // 주어를 지칭하는 경우가 많음  
-                        updatedSentence = updatedSentence.replace(/OOO/, currentUserName);
-                    }
-                } else if (oooCount === 2) {
-                    // OOO가 두 개인 경우 - 첫 번째는 현재 학생, 두 번째는 대상 친구
-                    updatedSentence = updatedSentence.replace(/OOO/, currentUserName);
-                    updatedSentence = updatedSentence.replace(/OOO/, targetName);
-                } else if (oooCount > 2) {
-                    // 3개 이상인 경우 - 교대로 교체
-                    let currentReplace = true; // true: 현재 학생, false: 대상 친구
-                    updatedSentence = updatedSentence.replace(/OOO/g, () => {
-                        const name = currentReplace ? currentUserName : targetName;
-                        currentReplace = !currentReplace;
-                        return name;
-                    });
-                }
-                
-                sentences[index] = updatedSentence;
-            }
-        });
-        
-        result = sentences.join('. ');
-        
-        // 3. 남은 OOO가 있다면 대상 친구 이름으로 교체
-        result = result.replace(/OOO/g, targetName);
-        
-        return result;
-    }
-    
-    // existing 배열 처리 (제거됨)
-    if (false && recommendations.existing && Array.isArray(recommendations.existing)) {
-        recommendations.existing.forEach(item => {
-            if (item.reason) {
-                item.reason = replaceOOOInText(item.reason, item.studentNumber);
-            }
-            if (item.activities && Array.isArray(item.activities)) {
-                item.activities = item.activities.map(activity => replaceOOOInText(activity, item.studentNumber));
-            }
-        });
-    }
-    
-    // new 배열 처리
-    if (recommendations.new && Array.isArray(recommendations.new)) {
-        recommendations.new.forEach(item => {
-            if (item.reason) {
-                item.reason = replaceOOOInText(item.reason, item.studentNumber);
-            }
-            if (item.approachTips && Array.isArray(item.approachTips)) {
-                item.approachTips = item.approachTips.map(tip => replaceOOOInText(tip, item.studentNumber));
-            }
-        });
-    }
-    
-    console.log('🔧 OOO 교체 완료된 추천 결과:', recommendations);
-    return recommendations;
+    const currentUserName = RelationshipModule.currentUser?.name || '학생';
+    return replaceOOOWithRealNamesPure(recommendations, RelationshipModule.classmates, currentUserName);
 }
 
 /**
