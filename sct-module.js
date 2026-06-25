@@ -9,6 +9,7 @@ import {
     shuffleArray, isValidSctAnswers as isValidSctAnswersPure, categorizeSctResponses as categorizeSctResponsesPure,
     createFallbackAnalysis, generateBasicAnalysis,
 } from './src/data/sct-analysis-helpers.js';
+import { resolveSctExamDateString } from './src/data/sct-result-date.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -1101,33 +1102,7 @@ function prepareStudentResults(analysisResults, testDate = null, isExistingResul
 
     const studentName = getSafeUserInfo().name;
 
-    let dateString;
-    if (testDate) {
-        // 🔧 날짜 형식이 ISO인지 YYYY-MM-DD 형식인지 확인
-        let examDate;
-        if (testDate.includes('T') || testDate.includes('Z')) {
-            // ISO 형식인 경우
-            examDate = new Date(testDate);
-        } else if (testDate.includes('-') && testDate.length === 10) {
-            // YYYY-MM-DD 형식인 경우
-            examDate = new Date(testDate + 'T00:00:00');
-        } else {
-            // 기타 형식은 그대로 파싱 시도
-            examDate = new Date(testDate);
-        }
-        
-        // 유효한 날짜인지 확인
-        if (isNaN(examDate.getTime())) {
-            console.warn('유효하지 않은 날짜 형식:', testDate);
-            const today = new Date();
-            dateString = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
-        } else {
-            dateString = `${examDate.getFullYear()}년 ${examDate.getMonth() + 1}월 ${examDate.getDate()}일`;
-        }
-    } else {
-        const today = new Date();
-        dateString = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
-    }
+    const dateString = resolveSctExamDateString(testDate);
 
     const categories = {
         'family': { 

@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: htp-module.js/sct-module.js 추가 헬퍼 2종 추출 (2026-06-25, 같은 세션 계속):**
+  추가 스캔에서 발견한 두 가지를 마무리.
+  - `analyzeDrawingComplexity`(htp-module.js, 그림 base64 길이로 "너무 단순한 그림" 판정) —
+    grep으로 0참조 확인된 죽은 코드. 함수 안에서 만들던 `tempCanvas`/`tempCtx`/`img`는 이후
+    한 번도 읽지 않는 완전히 비활성 코드라(생성 자체가 부수효과 0) 이동 시 제외 — 브라우저
+    동작에 영향 없음. `src/data/htp-result-helpers.js`에 추가.
+  - `resolveSctExamDateString`(sct-module.js, `prepareStudentResults()` 안에 인라인으로 있던
+    검사일 문구 계산 — ISO/YYYY-MM-DD 형식 모두 허용, 유효하지 않으면 현재 시각으로 대체)를
+    `src/data/sct-result-date.js`로 분리. `console.warn` 진단 로그만 제거.
+  - htp/sct-module.js의 그림 검증 모달(`displayDrawingValidationMessage`)은 코드 전체가
+    `/* ... */` 블록 주석으로 비활성화돼 있어("창의적 표현 존중" 사유) 손대지 않음.
+    `displayAnswerValidationMessage`/`checkAllAnswersStatus` 등은 DOM 모달/스크롤 위치
+    계산이 핵심이라 추출 가치가 낮아 보류.
+  단위 테스트 8개(그림복잡도 단순/충분/오류폴백 3종, 검사일 ISO/YYYY-MM-DD/유효하지않음/
+  누락/Z표기 5종). 검증: `check-syntax` OK(149파일), `vitest` 635/635, `build` OK. 라이브
+  스모크 생략(완전 순수 이동).
+
 - **Phase 9/12: relationship-module.js 남은 추출 후보 3종 완료 (2026-06-25, 같은 세션 계속):**
   지난 회차에서 "전역 상태 직접 참조/변형이 깊다"며 보류했던 `generateDefaultAnalysis`,
   `validateAndEnhanceAnalysis`, `replaceOOOWithRealNames`를 마무리. 전부 window.* 존재여부

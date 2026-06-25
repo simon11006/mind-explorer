@@ -2,6 +2,27 @@
 // htp-module.js가 갖고 있던 로직을 그대로 옮긴 것이다. window.t/window.I18n.t를 직접 읽던
 // 부분은 t를 매개변수로 주입받게 변경(없으면 기본값 그대로 사용 — 기존 동작과 동일).
 
+// 그림(base64) 데이터 길이로 "너무 단순한 그림인지" 판정. 호출부 없음(죽은 코드)이었지만
+// 동작-불변 원칙에 따라 삭제하지 않고 그대로 이동+테스트로 고정.
+export function analyzeDrawingComplexity(imageData) {
+  try {
+    const base64Data = imageData.split(',')[1];
+    const dataLength = base64Data.length;
+
+    let isTooSimple = false;
+    let reason = '';
+
+    if (dataLength < 2000) {
+      isTooSimple = true;
+      reason = '그린 내용이 너무 적음';
+    }
+
+    return { isTooSimple, reason, dataLength };
+  } catch (error) {
+    return { isTooSimple: false, reason: '분석 오류', dataLength: 0 };
+  }
+}
+
 function safeTranslate(t, key, fallback) {
   if (t) {
     const translated = t(key);

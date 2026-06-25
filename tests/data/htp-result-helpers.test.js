@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getExplorerInstructions, calculateSimilarity, isInvalidAnswer,
   getPositiveFindings, getChallengingFindings, getRecommendations,
-  getComprehensiveAnalysis, getCaptainMessage,
+  getComprehensiveAnalysis, getCaptainMessage, analyzeDrawingComplexity,
 } from '../../src/data/htp-result-helpers.js';
 
 describe('getExplorerInstructions', () => {
@@ -156,5 +156,26 @@ describe('getCaptainMessage', () => {
   it('falls back to the hardcoded default letter with the student name when missing', () => {
     const message = getCaptainMessage(null, '민수');
     expect(message).toContain('민수님의 특별한 마음을 발견');
+  });
+});
+
+describe('analyzeDrawingComplexity', () => {
+  it('flags a drawing as too simple when the base64 payload is under 2000 chars', () => {
+    const imageData = `data:image/png;base64,${'a'.repeat(100)}`;
+    const result = analyzeDrawingComplexity(imageData);
+    expect(result.isTooSimple).toBe(true);
+    expect(result.reason).toContain('너무 적음');
+  });
+
+  it('does not flag a drawing with a long enough base64 payload', () => {
+    const imageData = `data:image/png;base64,${'a'.repeat(3000)}`;
+    const result = analyzeDrawingComplexity(imageData);
+    expect(result.isTooSimple).toBe(false);
+    expect(result.dataLength).toBe(3000);
+  });
+
+  it('returns the "분석 오류" fallback shape when given malformed input', () => {
+    const result = analyzeDrawingComplexity(null);
+    expect(result).toEqual({ isTooSimple: false, reason: '분석 오류', dataLength: 0 });
   });
 });

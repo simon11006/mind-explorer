@@ -9,7 +9,7 @@ import {
     getExplorerInstructions as getExplorerInstructionsPure, calculateSimilarity, isInvalidAnswer,
     getPositiveFindings as getPositiveFindingsPure, getChallengingFindings as getChallengingFindingsPure,
     getRecommendations as getRecommendationsPure, getComprehensiveAnalysis as getComprehensiveAnalysisPure,
-    getCaptainMessage as getCaptainMessagePure,
+    getCaptainMessage as getCaptainMessagePure, analyzeDrawingComplexity,
 } from './src/data/htp-result-helpers.js';
 
 const collection = (...args) => window.collection(...args);
@@ -2372,42 +2372,7 @@ function customizeHtpCompleteScreen() {
  * @param {string} imageData - Base64 이미지 데이터
  * @returns {Object} - 복잡도 분석 결과
  */
-function analyzeDrawingComplexity(imageData) {
-    try {
-        // Canvas를 생성하여 이미지 분석
-        const tempCanvas = document.createElement('canvas');
-        const tempCtx = tempCanvas.getContext('2d');
-        const img = new Image();
-        
-        // 동기적으로 처리하기 위해 임시로 간단한 분석
-        // 실제로는 이미지 데이터의 크기나 복잡도를 체크
-        const base64Data = imageData.split(',')[1];
-        const dataLength = base64Data.length;
-        
-        // Base64 데이터가 너무 작으면 단순한 그림으로 판정
-        let isTooSimple = false;
-        let reason = '';
-        
-        if (dataLength < 2000) {
-            isTooSimple = true;
-            reason = '그린 내용이 너무 적음';
-        }
-        
-        return {
-            isTooSimple: isTooSimple,
-            reason: reason,
-            dataLength: dataLength
-        };
-        
-    } catch (error) {
-        console.error('그림 복잡도 분석 오류:', error);
-        return {
-            isTooSimple: false, // 오류 시 분석을 진행하도록 함
-            reason: '분석 오류',
-            dataLength: 0
-        };
-    }
-}
+// analyzeDrawingComplexity는 src/data/htp-result-helpers.js에서 가져온다(위 import 참고)
 
 /**
  * 답변이 무의미한 내용인지 확인합니다
