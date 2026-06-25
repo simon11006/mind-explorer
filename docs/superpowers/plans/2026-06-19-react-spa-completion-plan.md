@@ -379,7 +379,18 @@ Goal: make student-facing screens React-owned.
 - [~] Convert login/student dashboard/profile shell to React-owned routes.
   - Done: login screen and student dashboard shell are React-owned containers.
   - Remaining: student profile shell and app-level route rendering.
-- [ ] Convert emotion history, test history, badges, and settings tabs.
+- [~] Convert emotion history, test history, badges, and settings tabs.
+  - Done: emotion-history/test-history/badges have React-owned loading/empty/error/ready
+    *shells* (`EmotionHistoryView`, `TestHistorySkeleton`+`TestHistorySectionView`,
+    `BadgesCollection`). Firestore reads, Chart.js drawing, calendar/stat rendering, AI
+    analysis, and diary cards are still classic — this is shell ownership, not full
+    Phase 9 (data) ownership. Settings tab not started.
+  - 2026-06-25/26 prep: pulled the pure calculation logic these screens (and the wider
+    student-facing classic files) depend on into ~20 tested `src/data/*.js` modules
+    (personality/relationship/worry/htp/sct-module.js, emotion-module.js — see PROGRESS.md).
+    This doesn't convert any screen to React ownership by itself, but it's the kind of
+    "wrap existing tested repositories" prep 13b calls for, so the next hook-based
+    conversion (e.g. `useEmotionHistoryData`) doesn't have to extract+test the logic again.
 - [ ] Convert emotion compass behavior from DOM-owned to React-owned state.
 - [ ] Convert student test result viewers behind React components.
 
@@ -387,10 +398,25 @@ Goal: make student-facing screens React-owned.
 
 Goal: make teacher/admin screens React-owned.
 
-- [ ] Convert teacher today tab from shell-only to React state/rendering.
+- [x] Convert teacher today tab from shell-only to React state/rendering. (2026-06-25,
+  `useTeacherTodayData` hook — see PROGRESS.md "Phase 10: 오늘 마음 날씨 탭 React 데이터
+  소유권 이전". First screen with *real* data-ownership in React, not just a shell.)
 - [ ] Convert students list/detail.
+  - 2026-06-25 evaluated and deferred: `getBatchStudentEmotions`/`getBatchStudentTests`
+    (t-students-main.js) query 4 test collections with inconsistent field shapes and
+    multiple fallback strategies — moving this without a teacher login to live-verify
+    against is too risky. Do this in a session with credentials, following the
+    `useTeacherTodayData` pattern.
+  - 2026-06-25/26 prep: extracted+tested the pure row/stats helpers
+    (`src/data/student-row-view-model.js`) and several teacher-side analysis engines
+    (`analysis-engine.js`, `comprehensive-score.js`, `student-emotion-classification.js`,
+    `htp-teacher-analysis.js`) that this conversion (and t-students-detail/t-overview/t-htp)
+    will need — see PROGRESS.md 2026-06-25/26 entries.
 - [ ] Convert tests/overview/report manager.
 - [ ] Convert counseling, resource share, growth trend, and settings/admin flows.
+  - 2026-06-25/26 prep: extracted+tested the pure stats/view-model logic for growth-trend
+    (`growth-trend-stats.js`), counseling (`counseling-view-model.js`), and resource-share
+    (`resource-post-view-model.js`); the screens themselves are still shell-only.
 - [ ] Preserve print/report DOM contracts until browser smoke checks exist.
 
 ## Phase 11: Test Module React Ownership

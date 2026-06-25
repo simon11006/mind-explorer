@@ -166,6 +166,15 @@
 > 다음 세션은 위 완료 계획서의 "Phase 9 → 10 → 11 → 12 → 13" 순서를 그대로 따른다(이미 그렇게 짜여 있음).
 > 운영 중인 학교 앱이라 계획서 자체가 "각 Phase는 교사 로그인 + 학생 플로우 라이브 스모크 없이는 완료
 > 처리하지 말 것"을 강제 게이트로 두고 있다 — 이 규칙을 건너뛰지 않는다.
+>
+> **2026-06-26 갱신**: Phase 10 첫 항목("교사 오늘 탭")은 `useTeacherTodayData` 훅으로 실제
+> React 데이터소유권 전환 완료(교사 로그인 라이브 스모크는 아직 별도 — 다음 세션에서 확인).
+> 나머지 Phase 9/10/11/12/13a/13c/13e는 여전히 대부분 미착수. 2026-06-25/26에 진행한 것은
+> "화면 전환"이 아니라 **사전 정리**: 5개 검사 모듈 + emotion-module.js + 9개 교사 파일에서
+> 순수 계산/뷰모델 로직을 `src/data/*.js` 26개 모듈로 추출+테스트(512→893개 테스트). 이건
+> 13b가 요구하는 "테스트된 리포지토리를 훅으로 감싸기" 전 단계 — 화면을 React로 옮길 때
+> 다시 추출+테스트하지 않아도 되게 미리 해둔 것. 상세: `docs/superpowers/PROGRESS.md`,
+> 완료계획서 Phase 9/10 섹션.
 
 - [x] **5-1. React 컴포넌트 저장소 계층(Phase 3 burndown)** — 전체 완료. `src/data/*-repository.js` 11개. 모든 Firestore READ가 prefer-repo 패턴. 커밋 `d1709db`~`ff0e6ec` 등.
 - [x] **5-2. 교사 탭 React 셸 12개** — 전체 완료(2026-06-21).
@@ -231,3 +240,21 @@ git log --oneline -15  # 최근 커밋
 - Phase 11 worry board: write screen (`#worry-write`) and detail screen (`#worry-view`) completed as React islands via `WorryGeneratedView`.
 - Phase 9 test-history: static shell (`TestHistorySkeleton`) plus generated SCT/HTP/personality/relationship card sections completed as React islands via `TestHistorySectionView`; Firestore queries and result button callbacks remain classic.
 - Remaining high-risk SPA work: Phase 9 emotion-history full React ownership, then Phase 13 bridge removal.
+
+# Latest Progress (2026-06-25~26)
+
+- **Phase 10 first real data-ownership conversion**: 교사 "오늘 마음 날씨" 탭이
+  `useTeacherTodayData` 훅으로 데이터 페치+계산을 React가 직접 소유(셸만 아니라 진짜 Phase 10).
+  나머지 교사 탭(학생목록/검사/상담/자료공유/성장추이/설정)은 아직 셸만 React.
+- **Phase 9/10 사전 정리(prep)**: personality/relationship/worry/htp/sct-module.js,
+  emotion-module.js, teacher/t-growth-trend·t-analysis·t-relationship·t-overview·
+  t-students-detail·t-htp·t-counseling·t-resource-share·t-teacher-management.js에서 순수
+  계산/뷰모델 로직을 `src/data/*.js` 모듈 26개로 추출(테스트 381개 추가, 512→893). Firestore
+  호출/DOM 렌더는 그대로 classic에 남김 — Phase 9/10의 "screen을 React가 소유"로는 아직 안 침,
+  다음 단계 훅(`useXxxData`) 전환 시 재사용할 수 있게 미리 테스트해둔 것.
+- Phase 10 학생목록 탭(`t-students-main.js`)은 검토 후 **보류**: `getBatchStudentEmotions`/
+  `getBatchStudentTests`가 검사 컬렉션 4종을 필드 구조가 제각각인 다중 폴백 전략으로 조회해서,
+  교사 로그인으로 라이브 검증 못 하는 세션에서 옮기는 위험이 큼. 교사 계정 있는 세션에서
+  `useTeacherTodayData` 패턴 그대로 진행 권장.
+- 상세: `docs/superpowers/PROGRESS.md` 2026-06-25/26 항목들, 완료계획서
+  `docs/superpowers/plans/2026-06-19-react-spa-completion-plan.md`의 Phase 9/10 체크박스.
