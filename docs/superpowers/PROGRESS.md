@@ -1,5 +1,34 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-students-detail.js 학생 감정 분류 엔진 13종 추출 (2026-06-26):**
+  학생 상세화면(t-students-detail.js)에서 teacher/t-analysis.js와 거의 동일한 "5단계 학생
+  분류" 로직이 중복 구현돼 있던 것을 발견 — `classifyStudentForGrowthPoints`/
+  `calculateVarianceForClassification`은 지난 회차에 추출한 `src/data/analysis-engine.js`의
+  `classifyStudent`/`calculateVariance`와 **완전히 동일한 알고리즘**이라, 새로 만들지 않고
+  그 모듈을 직접 import해서 재사용(중복 제거 + 기존 테스트 자산 재활용). 나머지는
+  `src/data/student-emotion-classification.js`로 신규 추출:
+  - `analyzeStudentEmotions`(최근30일 기본통계), `calculateEmotionVariance`(긍정=+강도/
+    부정=-강도/중립=(강도-3)*0.5로 점수화한 표준편차), `calculateEmotionStability`(분산 기준
+    1~5단계 안정성), `checkConsecutiveNegativeEmotions`(연속 부정감정 일수),
+    `analyzeEmotionAlerts`(30일 기준 위험신호+5단계 분류, 교사 대시보드와 동일 기준),
+    `createStudentProfileForClassification`(analysis-engine.js의 classifyStudent가 요구하는
+    프로파일 형태로 변환), `analyzeGrowthPoints`(5단계 분류 → "성장 포인트" 문구),
+    `getMonthlyEmotions`/`getPreviousMonthEmotions`, `calculateCommunicationLevel`(고민게시판
+    활동점수 → 6단계 "소통 레벨"+배지, 완전히 별개 기능이지만 같은 파일에 있어 함께 이동).
+  - `formatRelativeDate`도 지난 회차 `student-row-view-model.js`의 `formatDateRelative`와
+    거의 동일해 그대로 위임(빈 입력 시 폴백 문구만 다름 — `formatRelativeDate(d){ if(!d) return
+    '기록 없음'; return formatDateRelative(d); }`).
+  단위 테스트 24개(월별/지난달 필터+연도경계, 기본통계 정상/빈데이터, 감정분산 빈입력/단일/
+  일관/혼합, 안정성 4단계, 연속부정감정 정상/0, 경고분석 무데이터/위험군/개선형, 프로파일생성+
+  classifyStudent 재사용 검증, 성장포인트 무데이터/위험형, 소통레벨 최저/최고/배지).
+  검증: `check-syntax` OK(158파일), `vitest` 822/822(이 모듈 24개 포함), `build` OK. 전역
+  함수 주입 위치만 호출부로 옮긴 순수 리팩터(계산 결과 동일)라 라이브 스모크 생략.
+  **부수 수정**: `tests/data/student-row-view-model.test.js`에서 날짜를 `toISOString()`(UTC
+  변환)으로 만들던 기존 테스트 고정값이 KST 등 UTC+오프셋 시간대에서 자정 근처 실행 시
+  실제 날짜와 하루 어긋나는 잠재 버그를 발견(이번 변경과 무관하게 이미 존재 — 날짜가
+  2026-06-26으로 넘어가며 실제로 발생). 로컬 날짜 구성요소로 직접 포맷하도록 수정해 해결
+  (프로덕션 코드 변경 없음, 테스트 픽스처만 수정).
+
 - **Phase 9/12: teacher/t-overview.js 종합점수 산출 엔진 12종 추출 (2026-06-25, 새 세션):**
   Phase 10(교사 학생목록 탭)을 다음 타겟으로 검토하다가, `displayStudentListOptimized`가 의존하는
   `getBatchStudentEmotions`/`getBatchStudentTests`가 4개 검사 컬렉션(sct_tests/htp_tests/

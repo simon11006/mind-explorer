@@ -180,9 +180,11 @@ const makeStudent = (overrides = {}) => ({
 });
 
 // 실제 현재 날짜 기준으로 동적 생성 (테스트 실행 시점에 무관하게 통과)
+// toISOString()은 UTC로 변환하므로 KST 등 UTC+오프셋 시간대에서 자정 근처에 실행되면
+// 로컬 달력 날짜와 하루 어긋날 수 있다 — 로컬 날짜 구성요소로 직접 포맷한다.
 const today = new Date();
 const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1);
-const toDateStr = (d) => d.toISOString().split('T')[0];
+const toDateStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const makeEmotionData = (overrides = {}) => ({
   recent: { emotion: '행복해', intensity: 4 },

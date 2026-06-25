@@ -16,6 +16,18 @@ import { deleteTestResult, fetchTestResult, queryTestResults } from '../src/data
 import { bestCompletedLevel } from '../src/data/emotion-learning-progress.js';
 import { queryCounselingRecords } from '../src/data/counseling-records-repository.js';
 import { queryCounselingRequests } from '../src/data/counseling-requests-repository.js';
+import { classifyStudent, calculateVariance } from '../src/data/analysis-engine.js';
+import { formatDateRelative } from '../src/data/student-row-view-model.js';
+import {
+    getMonthlyEmotions as getMonthlyEmotionsPure, getPreviousMonthEmotions as getPreviousMonthEmotionsPure,
+    analyzeStudentEmotions as analyzeStudentEmotionsPure, calculateEmotionVariance as calculateEmotionVariancePure,
+    calculateEmotionStability as calculateEmotionStabilityPure,
+    checkConsecutiveNegativeEmotions as checkConsecutiveNegativeEmotionsPure,
+    analyzeEmotionAlerts as analyzeEmotionAlertsPure,
+    createStudentProfileForClassification as createStudentProfileForClassificationPure,
+    analyzeGrowthPoints as analyzeGrowthPointsPure,
+    calculateCommunicationLevel as calculateCommunicationLevelPure,
+} from '../src/data/student-emotion-classification.js';
 
 const StudentManagement = new Proxy({}, {
     get(_target, prop) {
@@ -1961,62 +1973,7 @@ async function analyzeWorryBoardActivity(student) {
  * 소통 레벨 계산
  */
 function calculateCommunicationLevel(activity) {
-    // 점수 계산 (글 작성 10점, 댓글 작성 5점, 도움됨 20점, 반응받기 2점, 해결 15점)
-    const score = (activity.myPostsCount * 10) + 
-                  (activity.myCommentsCount * 5) + 
-                  (activity.helpfulCommentsCount * 20) + 
-                  (activity.receivedReactionsCount * 2) + 
-                  (activity.solvedPostsCount * 15);
-
-    let level = 1;
-    let levelName = '새싹 소통러';
-    let levelIcon = '🌱';
-    let nextLevelScore = 50;
-
-    if (score >= 300) {
-        level = 6;
-        levelName = '소통 마스터';
-        levelIcon = '👑';
-        nextLevelScore = null;
-    } else if (score >= 200) {
-        level = 5;
-        levelName = '소통 전문가';
-        levelIcon = '⭐';
-        nextLevelScore = 300;
-    } else if (score >= 120) {
-        level = 4;
-        levelName = '소통 고수';
-        levelIcon = '🎯';
-        nextLevelScore = 200;
-    } else if (score >= 70) {
-        level = 3;
-        levelName = '소통 달인';
-        levelIcon = '🚀';
-        nextLevelScore = 120;
-    } else if (score >= 30) {
-        level = 2;
-        levelName = '소통 도전자';
-        levelIcon = '🔥';
-        nextLevelScore = 70;
-    }
-
-    // 배지 계산
-    const badges = [];
-    if (activity.myPostsCount >= 10) badges.push({ name: '고민 나눔이', icon: '📝', desc: '10개 이상의 고민 공유' });
-    if (activity.helpfulCommentsCount >= 5) badges.push({ name: '도움 천사', icon: '😇', desc: '5개 이상의 도움되는 댓글' });
-    if (activity.myCommentsCount >= 20) badges.push({ name: '소통왕', icon: '💬', desc: '20개 이상의 댓글 작성' });
-    if (activity.solvedPostsCount >= 5) badges.push({ name: '문제 해결사', icon: '🎯', desc: '5개 이상의 고민 해결' });
-    if (activity.receivedReactionsCount >= 50) badges.push({ name: '인기왕', icon: '❤️', desc: '50개 이상의 반응 받기' });
-
-    return {
-        level,
-        levelName,
-        levelIcon,
-        score,
-        nextLevelScore,
-        progress: nextLevelScore ? Math.min(100, (score / nextLevelScore) * 100) : 100,
-        badges
-    };
+    return calculateCommunicationLevelPure(activity);
 }
 
 /**
@@ -2522,449 +2479,77 @@ async function getStudentTestResults(student) {
  * 학생 감정 데이터 분석 함수
  */
 function analyzeStudentEmotions(emotions) {
-    // 최근 1개월(30일) 데이터만 필터링
-    const oneMonthAgo = new Date();
-    oneMonthAgo.setDate(oneMonthAgo.getDate() - 30);
-
-    const recentEmotions = emotions.filter(emotion => {
-        const emotionDate = new Date(emotion.date);
-        return emotionDate >= oneMonthAgo;
-    });
-
-    console.log(`전체 감정 기록: ${emotions.length}개, 최근 1개월: ${recentEmotions.length}개`);
-
-    // 데이터가 없으면 빈 분석 반환
-    if (recentEmotions.length === 0) {
-        return {
-            totalRecords: 0,
-            recordDays: 0,
-            positiveRatio: 0,
-            averageIntensity: 0,
-            topEmotions: []
-        };
-    }
-
-    // 기본 통계 (최근 1개월 기준)
-    const totalRecords = recentEmotions.length;
-    const recordDays = new Set(recentEmotions.map(e => e.date)).size;
-
-    // 감정별 카운트 - 최신 감정 목록 적용
-    const emotionCounts = {};
-
-    let positiveCount = 0;
-    let totalIntensity = 0;
-
-    recentEmotions.forEach(emotion => {
-        emotionCounts[emotion.emotion] = (emotionCounts[emotion.emotion] || 0) + 1;
-        // 카탈로그 단일 출처에 위임
-        if (getEmotionCategory(emotion.emotion) === 'positive') {
-            positiveCount++;
-        }
-        totalIntensity += emotion.intensity || 3;
-    });
-
-    const positiveRatio = Math.round((positiveCount / totalRecords) * 100);
-    const averageIntensity = Math.round((totalIntensity / totalRecords) * 10) / 10;
-
-    // 상위 감정 3개
-    const topEmotions = Object.entries(emotionCounts)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 3)
-        .map(([name, count]) => ({ name, count }));
-
-    return {
-        totalRecords,
-        recordDays,
-        positiveRatio,
-        averageIntensity,
-        topEmotions
-    };
+    return analyzeStudentEmotionsPure(emotions, getEmotionCategory);
 }
 
 /**
  * 이번 달 감정 가져오기
  */
 function getMonthlyEmotions(emotions) {
-    const currentDate = new Date();
-    const currentMonth = currentDate.getMonth() + 1;
-    const currentYear = currentDate.getFullYear();
-    const currentMonthString = `${currentYear}-${String(currentMonth).padStart(2, '0')}`;
-    
-    return emotions.filter(emotion => {
-        const emotionDate = new Date(emotion.date);
-        const emotionMonthString = `${emotionDate.getFullYear()}-${String(emotionDate.getMonth() + 1).padStart(2, '0')}`;
-        return emotionMonthString === currentMonthString;
-    });
+    return getMonthlyEmotionsPure(emotions);
 }
 
 /**
  * 지난 달 감정 가져오기
  */
 function getPreviousMonthEmotions(emotions) {
-    const currentDate = new Date();
-    const previousMonth = currentDate.getMonth() === 0 ? 12 : currentDate.getMonth();
-    const previousYear = currentDate.getMonth() === 0 ? currentDate.getFullYear() - 1 : currentDate.getFullYear();
-    const previousMonthString = `${previousYear}-${String(previousMonth).padStart(2, '0')}`;
-
-    return emotions.filter(emotion => {
-        const emotionDate = new Date(emotion.date);
-        const emotionMonthString = `${emotionDate.getFullYear()}-${String(emotionDate.getMonth() + 1).padStart(2, '0')}`;
-        return emotionMonthString === previousMonthString;
-    });
+    return getPreviousMonthEmotionsPure(emotions);
 }
 
 /**
  * 감정 안정성 계산 (월별) - 수정된 버전
  */
 function calculateEmotionStability(emotions) {
-    // 현재 월 감정만 사용
-    const monthlyEmotions = getMonthlyEmotions(emotions);
-    
-    if (monthlyEmotions.length === 0) {
-        return { level: '분석 대기중', stars: 0 };
-    }
-    
-    if (monthlyEmotions.length < 3) {
-        return { level: '데이터 부족', stars: 1 };
-    }
-
-    const emotionVariance = calculateEmotionVariance(monthlyEmotions);
-
-    // 적절한 기준으로 다시 조정 (차트 변동성 고려)
-    if (isNaN(emotionVariance) || emotionVariance < 1.0) {
-        return { level: '매우 안정적', stars: 5 };
-    } else if (emotionVariance < 1.8) {
-        return { level: '안정적', stars: 4 };
-    } else if (emotionVariance < 2.8) {
-        return { level: '보통', stars: 3 };
-    } else if (emotionVariance < 3.8) {
-        return { level: '다소 불안정', stars: 2 };
-    } else {
-        return { level: '불안정', stars: 1 };
-    }
+    return calculateEmotionStabilityPure(emotions, getEmotionCategory);
 }
 
 /**
  * 감정 분산 계산 - 수정된 버전 (중립 감정 포함)
  */
 function calculateEmotionVariance(emotions) {
-    if (!emotions || emotions.length === 0) {
-        return 0;
-    }
-
-    // 카탈로그 단일 출처에 위임
-    const emotionScores = emotions.map(e => {
-        const intensity = parseInt(e.intensity) || 3;
-        const cat = getEmotionCategory(e.emotion);
-        if (cat === 'positive') {
-            return intensity; // 긍정 감정: 1-5
-        } else if (cat === 'negative') {
-            return -intensity; // 부정 감정: -1 ~ -5
-        } else {
-            // 중립 감정: 강도에 따라 -1 ~ 1 범위로 조정
-            return (intensity - 3) * 0.5; // 강도 1,2 -> 음수, 3 -> 0, 4,5 -> 양수
-        }
-    });
-
-    // NaN 방지를 위한 안전한 계산
-    if (emotionScores.length === 0) {
-        return 0;
-    }
-
-    const mean = emotionScores.reduce((sum, score) => sum + score, 0) / emotionScores.length;
-    
-    if (emotionScores.length === 1) {
-        return 0; // 데이터가 1개면 분산은 0
-    }
-
-    const variance = emotionScores.reduce((sum, score) => sum + Math.pow(score - mean, 2), 0) / emotionScores.length;
-    const standardDeviation = Math.sqrt(variance);
-
-    // NaN 체크
-    return isNaN(standardDeviation) ? 0 : standardDeviation;
+    return calculateEmotionVariancePure(emotions, getEmotionCategory);
 }
 
 /**
  * 감정 주의 신호 분석 (30일 기준 - 교사용 대시보드와 일관성) - 수정된 버전
  */
 function analyzeEmotionAlerts(emotions) {
-    // 최근 30일 감정만 사용
-    const monthlyEmotions = getMonthlyEmotions(emotions);
-    
-    if (monthlyEmotions.length === 0) {
-        return {
-            count: 0,
-            summary: '데이터 없음',
-            classification: 'normal',
-            riskCount: 0,
-            positiveCount: 0,
-            negativeCount: 0,
-            participationRate: 0
-        };
-    }
-
-    // 카탈로그 단일 출처에 위임
-
-    // 위험 신호 계산 (교사용 대시보드 기준: 부정감정 + 강도5)
-    const riskSignals = monthlyEmotions.filter(e =>
-        getEmotionCategory(e.emotion) === 'negative' && (e.intensity || 3) === 5
-    );
-    const riskCount = riskSignals.length;
-    
-    // 연속적인 부정 감정 패턴 확인
-    const consecutiveNegative = checkConsecutiveNegativeEmotions(monthlyEmotions.sort((a, b) => new Date(a.date) - new Date(b.date)));
-
-    // 긍정/부정/중립 감정 수 계산
-    const positiveCount = monthlyEmotions.filter(e => getEmotionCategory(e.emotion) === 'positive').length;
-    const negativeCount = monthlyEmotions.filter(e => getEmotionCategory(e.emotion) === 'negative').length;
-    const neutralCount = monthlyEmotions.filter(e => getEmotionCategory(e.emotion) === 'neutral').length;
-
-    // 참여율 계산 (30일 기준)
-    const today = new Date();
-    const thirtyDaysAgo = new Date(today);
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
-    // 첫 기록일 찾기
-    const firstRecordDate = monthlyEmotions.length > 0 ? 
-        new Date(Math.min(...monthlyEmotions.map(e => new Date(e.date)))) : today;
-    
-    // 참여 기간 계산 (최대 30일)
-    const participationStartDate = firstRecordDate > thirtyDaysAgo ? firstRecordDate : thirtyDaysAgo;
-    const participationDays = Math.ceil((today - participationStartDate) / (1000 * 60 * 60 * 24)) + 1;
-    const recordDays = new Set(monthlyEmotions.map(e => e.date)).size;
-    const participationRate = participationDays > 0 ? Math.round((recordDays / Math.min(participationDays, 30)) * 100) : 0;
-
-    // 분류 결정 (개선된 기준 - 차트 변동성 반영)
-    let classification = 'normal';
-    let summary = '';
-
-    // 위험군 (위험 신호 5건 이상 또는 연속 부정 감정 3일 이상 또는 부정 비율 70% 이상)
-    if (riskCount >= 5 || consecutiveNegative >= 3 || (negativeCount > positiveCount * 2 && monthlyEmotions.length >= 5)) {
-        classification = 'at-risk';
-        summary = `위험군 (위험신호 ${riskCount}건${consecutiveNegative >= 3 ? `, 연속부정 ${consecutiveNegative}일` : ''})`;
-    }
-    // 관심 필요 (참여율 50% 미만 또는 부정 감정이 많음)
-    else if (participationRate < 50 || (negativeCount > positiveCount && monthlyEmotions.length >= 5)) {
-        classification = 'attention';
-        summary = participationRate < 50 ? `관심형 (참여율 ${participationRate}%)` : `관심형 (부정감정 우세)`;
-    }
-    // 개선 중 (긍정 감정이 부정 감정보다 많고 위험 신호 2건 이하)
-    else if (positiveCount > negativeCount && riskCount <= 2) {
-        classification = 'improving';
-        summary = '개선형 (긍정적 변화)';
-    }
-    // 안정적 상태 (긍정 비율 60% 이상이고 위험 신호 1건 이하)
-    else if (positiveCount >= monthlyEmotions.length * 0.6 && riskCount <= 1) {
-        classification = 'stable';
-        summary = '안정적 상태';
-    }
-    // 일반 상태
-    else {
-        classification = 'normal';
-        summary = '일반적 상태';
-    }
-
-    return {
-        count: riskCount,
-        summary: summary,
-        classification: classification,
-        riskCount: riskCount,
-        positiveCount: positiveCount,
-        negativeCount: negativeCount,
-        participationRate: participationRate
-    };
+    return analyzeEmotionAlertsPure(emotions, getEmotionCategory);
 }
 
 /**
  * 연속 부정감정 확인 - 업데이트된 버전
  */
 function checkConsecutiveNegativeEmotions(emotions) {
-    let maxConsecutive = 0;
-    let currentConsecutive = 0;
-
-    emotions.forEach(emotion => {
-        if (getEmotionCategory(emotion.emotion) === 'negative') {
-            currentConsecutive++;
-            maxConsecutive = Math.max(maxConsecutive, currentConsecutive);
-        } else {
-            currentConsecutive = 0;
-        }
-    });
-
-    return maxConsecutive;
+    return checkConsecutiveNegativeEmotionsPure(emotions, getEmotionCategory);
 }
 
 /**
  * 성장 포인트 분석 - 감정 분석 탭과 동일한 5가지 분류 기준 적용
  */
 function analyzeGrowthPoints(emotions) {
-    // 최근 30일 감정만 사용
-    const monthlyEmotions = getMonthlyEmotions(emotions);
-    
-    if (monthlyEmotions.length === 0) {
-        return { main: '데이터 없음', detail: '감정 기록이 없습니다' };
-    }
-    
-    // 감정 분석 탭과 동일한 학생 분류 로직 적용
-    const studentProfile = createStudentProfileForClassification(emotions, monthlyEmotions);
-    const classification = classifyStudentForGrowthPoints(studentProfile);
-    
-    // 추가 통계 정보 (카탈로그 단일 출처에 위임)
-    const riskCount = monthlyEmotions.filter(e =>
-        getEmotionCategory(e.emotion) === 'negative' && (e.intensity || 3) === 5
-    ).length;
-    
-    // 분류별 결과 반환 (감정 분석 탭과 동일)
-    switch (classification) {
-        case 'at-risk':
-            return { 
-                main: '🔴 위험형', 
-                detail: `위험신호 ${riskCount}건 - 즉시 상담 필요` 
-            };
-        case 'attention':
-            return { 
-                main: '🟡 관심형', 
-                detail: studentProfile.statistics.participationRate < 50 ? 
-                    `참여율 ${studentProfile.statistics.participationRate}% - 지속적 관찰 필요` : 
-                    '부정 트렌드 - 지속적 관찰 필요'
-            };
-        case 'improving':
-            return { 
-                main: '📈 개선형', 
-                detail: '긍정적 변화 - 격려와 지원 지속' 
-            };
-        case 'stable':
-            return { 
-                main: '🟢 안정형', 
-                detail: `일관성 ${Math.round(studentProfile.trends.consistency)}점 - 모범적 감정 관리` 
-            };
-        case 'normal':
-        default:
-            return { 
-                main: '⚪ 일반형', 
-                detail: '평균적 감정 상태 - 현 상태 유지' 
-            };
-    }
+    return analyzeGrowthPointsPure(emotions, getEmotionCategory, classifyStudentForGrowthPoints, calculateVarianceForClassification);
 }
 
 /**
  * 학생 분류를 위한 프로파일 생성 (감정 분석 탭과 동일한 로직)
  */
 function createStudentProfileForClassification(allEmotions, recentEmotions) {
-    // 카탈로그 단일 출처에 위임
-    const today = new Date();
-    const thirtyDaysAgo = new Date(today);
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
-    // 통계 계산
-    const statistics = {
-        totalRecords: allEmotions.length,
-        recentPositiveCount: recentEmotions.filter(e => getEmotionCategory(e.emotion) === 'positive').length,
-        recentNegativeCount: recentEmotions.filter(e => getEmotionCategory(e.emotion) === 'negative').length,
-        recentNeutralCount: recentEmotions.filter(e => getEmotionCategory(e.emotion) === 'neutral').length,
-        riskCount: recentEmotions.filter(e =>
-            getEmotionCategory(e.emotion) === 'negative' && (e.intensity || 3) === 5
-        ).length,
-        participationRate: 0
-    };
-    
-    // 참여율 계산 (처음 기록일 vs 30일 중 더 최근 날짜 기준)
-    if (recentEmotions.length > 0) {
-        const firstRecordDate = recentEmotions.length > 0 ? 
-            new Date(Math.min(...recentEmotions.map(e => new Date(e.date)))) : today;
-        const participationStartDate = firstRecordDate > thirtyDaysAgo ? firstRecordDate : thirtyDaysAgo;
-        const participationDays = Math.ceil((today - participationStartDate) / (1000 * 60 * 60 * 24)) + 1;
-        const recordDays = new Set(recentEmotions.map(e => e.date)).size;
-        statistics.participationRate = participationDays > 0 ? 
-            Math.round((recordDays / Math.min(participationDays, 30)) * 100) : 0;
-    }
-    
-    // 트렌드 계산 (부정률 변화 추이)
-    const trends = { recentTrend: 0, consistency: 0 };
-    
-    if (recentEmotions.length >= 6) {
-        const halfPoint = Math.floor(recentEmotions.length / 2);
-        const earlier = recentEmotions.slice(0, halfPoint);
-        const later = recentEmotions.slice(halfPoint);
-
-        const earlierNegative = earlier.filter(r => getEmotionCategory(r.emotion) === 'negative').length;
-        const laterNegative = later.filter(r => getEmotionCategory(r.emotion) === 'negative').length;
-
-        const earlierNegativeRate = earlier.length > 0 ? earlierNegative / earlier.length : 0;
-        const laterNegativeRate = later.length > 0 ? laterNegative / later.length : 0;
-
-        // 부정률이 20%p 이상 증가하면 하락 트렌드
-        if (laterNegativeRate > earlierNegativeRate + 0.2) trends.recentTrend = -1;
-        // 부정률이 20%p 이상 감소하면 상승 트렌드
-        else if (laterNegativeRate < earlierNegativeRate - 0.2) trends.recentTrend = 1;
-        else trends.recentTrend = 0;
-    }
-    
-    // 일관성 점수 계산 (감정 강도 + 감정 종류 변화 고려)
-    if (recentEmotions.length >= 5) {
-        const intensities = recentEmotions.map(r => parseInt(r.intensity) || 3);
-        const emotionScores = recentEmotions.map(r => {
-            const cat = getEmotionCategory(r.emotion);
-            if (cat === 'positive') return 1;
-            if (cat === 'negative') return -1;
-            return 0; // 중립
-        });
-
-        const intensityVariance = calculateVarianceForClassification(intensities);
-        const emotionVariance = calculateVarianceForClassification(emotionScores);
-
-        // 두 분산을 고려한 종합 일관성 점수 (0-100)
-        const combinedVariance = (intensityVariance * 0.4) + (emotionVariance * 0.6);
-        trends.consistency = Math.max(0, Math.min(100, 100 - (combinedVariance * 25)));
-    }
-    
-    return { statistics, trends, recentRecords: recentEmotions };
+    return createStudentProfileForClassificationPure(allEmotions, recentEmotions, getEmotionCategory, calculateVarianceForClassification);
 }
 
 /**
- * 학생 분류 (감정 분석 탭과 동일한 기준)
+ * 학생 분류 (감정 분석 탭과 동일한 기준 — src/data/analysis-engine.js의 classifyStudent와 동일)
  */
 function classifyStudentForGrowthPoints(profile) {
-    const stats = profile.statistics;
-    const trends = profile.trends;
-    const recentRecords = profile.recentRecords || [];
-
-    // 위험군 (최근 30일 위험 신호 5건 이상 또는 최근 30일 지속적 부정 감정)
-    if (stats.riskCount >= 5 || 
-        (stats.recentNegativeCount > stats.recentPositiveCount && recentRecords.length >= 5)) {
-        return 'at-risk';
-    }
-
-    // 관심 필요 (최근 30일 참여율 낮음 또는 부정 트렌드)
-    if (stats.participationRate < 50 || trends.recentTrend === -1) {
-        return 'attention';
-    }
-
-    // 개선 중 (최근 30일 긍정적 트렌드)
-    if (trends.recentTrend === 1 && stats.recentPositiveCount > stats.recentNegativeCount) {
-        return 'improving';
-    }
-
-    // 안정적 (강화된 기준: 일관성 + 긍정률 + 참여율)
-    if (trends.consistency >= 80 && 
-        stats.recentPositiveCount >= stats.recentNegativeCount * 1.5 &&
-        stats.participationRate >= 80) {
-        return 'stable';
-    }
-
-    return 'normal';
+    return classifyStudent(profile);
 }
 
 /**
- * 분산 계산 함수 (분류용)
+ * 분산 계산 함수 (분류용 — src/data/analysis-engine.js의 calculateVariance와 동일)
  */
 function calculateVarianceForClassification(values) {
-    if (values.length === 0) return 0;
-    
-    const mean = values.reduce((sum, val) => sum + val, 0) / values.length;
-    const variance = values.reduce((sum, val) => sum + Math.pow(val - mean, 2), 0) / values.length;
-    
-    return Math.sqrt(variance);
+    return calculateVariance(values);
 }
 
 /**
@@ -3319,41 +2904,7 @@ async function ensureCounselingDataLoaded() {
  */
 function formatRelativeDate(dateString) {
     if (!dateString) return '기록 없음';
-    
-    // 한국 시간대(KST) 기준으로 안전한 날짜 파싱
-    let date;
-    if (dateString.includes('T')) {
-        // ISO 형식인 경우 그대로 파싱
-        date = new Date(dateString);
-    } else {
-        // YYYY-MM-DD 형식인 경우 한국 시간으로 명시적 파싱
-        const [year, month, day] = dateString.split('-').map(Number);
-        date = new Date(year, month - 1, day); // 로컬 시간으로 생성
-    }
-    
-    // 현재 날짜도 로컬 시간 기준으로 계산
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const compareDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-    
-    const diffDays = Math.floor((today - compareDate) / (1000 * 60 * 60 * 24));
-    
-    console.log(`날짜 비교: ${dateString} -> 차이: ${diffDays}일`); // 디버깅용
-
-    // 미래 날짜인 경우 (음수) 처리
-    if (diffDays < 0) {
-        const futureDays = Math.abs(diffDays);
-        if (futureDays === 1) return '내일';
-        if (futureDays < 7) return `${futureDays}일 후`;
-        if (futureDays < 30) return `${Math.floor(futureDays / 7)}주 후`;
-        return `${Math.floor(futureDays / 30)}개월 후`;
-    }
-
-    if (diffDays === 0) return '오늘';
-    if (diffDays === 1) return '어제';
-    if (diffDays < 7) return `${diffDays}일 전`;
-    if (diffDays < 30) return `${Math.floor(diffDays / 7)}주 전`;
-    return `${Math.floor(diffDays / 30)}개월 전`;
+    return formatDateRelative(dateString);
 }
 
 /**
