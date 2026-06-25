@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   cleanMarkdownSymbols, getTopTraits, computeBig5Scores, computeAnswerPatternAnalysis,
   getPersonalityDescription, getDetailedPersonalityDescription,
+  getImprovedPersonalityDescription, generateImprovedTraitDescriptionsFallback,
+  generatePersonalityAnalysisFallback,
 } from '../../src/data/personality-scoring.js';
 
 describe('cleanMarkdownSymbols', () => {
@@ -104,5 +106,42 @@ describe('getDetailedPersonalityDescription', () => {
 
   it('returns the generic fallback for an unknown trait', () => {
     expect(getDetailedPersonalityDescription('unknown', 3)).toBe('독특하고 특별한 성격적 특성을 가지고 있습니다.');
+  });
+});
+
+describe('getImprovedPersonalityDescription', () => {
+  it('returns the high-band description for a high openness score', () => {
+    expect(getImprovedPersonalityDescription('openness', 4.5)).toContain('매우 창의적이고 혁신적인 성격');
+  });
+
+  it('reverse-scores neuroticism (low score -> high-stability "very_high" band)', () => {
+    // neuroticism 4.5 -> stability = 5-4.5 = 0.5 -> very_low stability band
+    // neuroticism 0.5 -> stability = 5-0.5 = 4.5 -> very_high stability band
+    const high = getImprovedPersonalityDescription('neuroticism', 4.5);
+    const low = getImprovedPersonalityDescription('neuroticism', 0.5);
+    expect(high).toContain('매우 민감하고 감정 기복이 큰');
+    expect(low).toContain('매우 안정적이고 평온한');
+  });
+});
+
+describe('generateImprovedTraitDescriptionsFallback', () => {
+  it('returns a description for all five Big Five traits, defaulting missing scores to 3', () => {
+    const result = generateImprovedTraitDescriptionsFallback({ extraversion: 4.5 });
+    expect(Object.keys(result).sort()).toEqual(
+      ['agreeableness', 'conscientiousness', 'extraversion', 'neuroticism', 'openness'].sort(),
+    );
+    expect(result.extraversion).toContain('매우 활발하고 에너지가 넘치며');
+  });
+});
+
+describe('generatePersonalityAnalysisFallback', () => {
+  it('names the single top trait when there is a clear leader', () => {
+    const scores = { extraversion: 5, agreeableness: 1, conscientiousness: 1, neuroticism: 1, openness: 1 };
+    expect(generatePersonalityAnalysisFallback(scores)).toContain('활발한 성격 면에서 두드러진 특징');
+  });
+
+  it('always returns the closing growth sentence', () => {
+    const scores = { extraversion: 3, agreeableness: 3, conscientiousness: 3, neuroticism: 3, openness: 3 };
+    expect(generatePersonalityAnalysisFallback(scores)).toContain('지속적인 성장이 기대된다');
   });
 });
