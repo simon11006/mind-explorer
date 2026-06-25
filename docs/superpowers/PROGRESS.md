@@ -1,5 +1,26 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-resource-share.js 뷰모델 빌더/헬퍼 5종 추출 (2026-06-26, 같은 세션 계속):**
+  앞선 view-model 빌더 패턴(학생목록/상담)과 동일하게, 수업 아이디어 공유터 게시글 카드의
+  계산을 React용 객체로 만드는 `buildResourcePostRowViewModel`과 태그 lookup 3종
+  (`gradeTagInfo`/`subjectTagInfo`/`moduleTagInfo`), 정렬 로직(`sortPostsByType`, 원래
+  `sortResourcePosts`의 switch문에서 상태변경·렌더호출을 분리한 순수 부분)을
+  `src/data/resource-post-view-model.js`로 이동. 전역 `formatDate`(shared/legacy-utils.js)
+  호출은 매개변수로 주입.
+  단위 테스트 19개(학년태그 null/정상, 과목태그 null/정상/미지폴백, 모듈태그 null/HTP·SCT
+  접두제거/미지폴백, 게시글뷰모델 학년배열/단일학년+학년접미/공통특수처리/좋아요·댓글·파일
+  카운트/기본값/날짜포맷주입, 정렬 최신순/인기순/조회순/원본불변/미지타입원순서유지).
+  검증: `check-syntax` OK(161파일), `vitest` 873/873, `build` OK. 완전 순수 이동(정렬은
+  상태변경·렌더호출과 분리)이라 라이브 스모크 생략.
+  **이번 세션(2026-06-25~26) 최종 누적**: personality/relationship/worry/htp/sct-module.js +
+  emotion-module.js + teacher/t-growth-trend·t-analysis·t-relationship·t-overview·
+  t-students-detail·t-htp·t-counseling·t-resource-share.js에서 순수 함수 추출 — 신규
+  `src/data/*.js` 모듈 25개, 단위 테스트 512→873개(361개 추가). 남은 교사 파일
+  (t-teacher-management/t-main/t-students-main의 나머지/t-report-manager 등)은 1차 스캔
+  결과 대부분 Firestore CRUD/모달/탭전환 위주라 추가 추출 가치가 낮을 가능성이 높음 —
+  필요시 개별 확인. **Phase 10(학생목록 탭 데이터소유권 이전)은 여전히 교사 계정 있는
+  세션에서 진행 권장**(이유: PROGRESS 상단 t-overview.js 항목 참고).
+
 - **Phase 9/12: teacher/t-counseling.js 뷰모델 빌더/헬퍼 10종 추출 (2026-06-26, 같은 세션 계속):**
   상담 관리 탭에서 `student-row-view-model.js`(t-students-main.js)와 같은 "뷰모델 빌더" 패턴을
   발견 — 요청카드/기록카드 렌더링에 쓰이던 계산을 React용 평범한 객체로 만드는
