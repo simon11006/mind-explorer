@@ -1,0 +1,172 @@
+// teacher/t-counseling.js(상담 관리 탭)의 순수 헬퍼 + React용 뷰모델 빌더. 그대로 옮긴
+// 것이다. `window.StudentManagement.students`/캐시된 아바타 조회/전역 `formatDateKorean`
+// 등 외부 의존성은 매개변수로 주입받는다.
+
+export function getConsultationStatus(consultationDate, isCompleted, now = new Date()) {
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const consultDate = new Date(consultationDate);
+  consultDate.setHours(0, 0, 0, 0);
+
+  if (isCompleted) {
+    return 'completed';
+  } else if (consultDate < today) {
+    return 'pending';
+  } else {
+    return 'scheduled';
+  }
+}
+
+export function getUrgencyText(urgency) {
+  const texts = { urgent: '긴급', high: '중요', normal: '일반' };
+  return texts[urgency] || '일반';
+}
+
+export function getResultText(result) {
+  const texts = {
+    resolved: '문제 해결됨',
+    improved: '개선됨',
+    ongoing: '지속 관찰 필요',
+    'follow-up': '추가 상담 필요',
+  };
+  return texts[result] || result;
+}
+
+export function getTopicIcon(topic) {
+  const topicIcons = {
+    감정문제: '😊',
+    친구관계: '👫',
+    학업어려움: '📚',
+    가족문제: '👪',
+    진로상담: '🚀',
+    기타: '✨',
+  };
+  return topicIcons[topic] || '💬';
+}
+
+export function getResultIcon(result) {
+  const icons = { resolved: '✅', improved: '📈', ongoing: '👀', 'follow-up': '🔄' };
+  return icons[result] || '📝';
+}
+
+export function formatActualDate(dateString) {
+  if (!dateString) return '시간 정보 없음';
+
+  const date = new Date(dateString);
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+
+  const period = hours >= 12 ? '오후' : '오전';
+  const displayHours = hours > 12 ? hours - 12 : (hours === 0 ? 12 : hours);
+
+  return `${year}.${month}.${day} ${period} ${displayHours}:${minutes.toString().padStart(2, '0')} 신청`;
+}
+
+export function getTimeAgo(dateString, now = new Date()) {
+  if (!dateString) return '시간 정보 없음';
+
+  const date = new Date(dateString);
+  const diffMs = now - date;
+
+  const diffMinutes = Math.floor(diffMs / (1000 * 60));
+  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays > 0) return `${diffDays}일 전`;
+  if (diffHours > 0) return `${diffHours}시간 전`;
+  if (diffMinutes > 0) return `${diffMinutes}분 전`;
+  return '방금 전';
+}
+
+export function applyRecordsTypeFilter(records, filterType) {
+  switch (filterType) {
+    case 'follow-up': return records.filter((record) => record.followUpNeeded);
+    case 'resolved': return records.filter((record) => record.result === 'resolved');
+    case 'improved': return records.filter((record) => record.result === 'improved');
+    case 'ongoing': return records.filter((record) => record.result === 'ongoing');
+    case 'all':
+    default: return records;
+  }
+}
+
+// request/record의 school/grade/class/studentNumber로 학생 명단에서 실제 이름을 찾는다
+// (없으면 기록에 저장된 이름 그대로). 두 뷰모델 빌더가 공유하는 로직.
+function resolveStudentDisplayName(entity, students) {
+  let displayName = entity.studentName;
+  if (students) {
+    const student = students.find((s) => s.school === entity.school
+      && String(s.grade) === String(entity.grade)
+      && String(s.class) === String(entity.class)
+      && s.number === entity.studentNumber);
+    if (student) {
+      displayName = student.name;
+    }
+  }
+  return displayName;
+}
+
+// renderRequestCard와 동일한 계산을 React용 평범한 객체로. deps: { students, getAvatarInfo,
+// getEmotionIcon, now }.
+export function buildCounselingRequestViewModel(request, deps = {}) {
+  const { students, getAvatarInfo, getEmotionIcon, now } = deps;
+
+  const urgencyClass = request.urgency || 'normal';
+  const urgencyText = getUrgencyText(request.urgency);
+
+  let timeSource = request.createdAt || request.date;
+  if (timeSource && !timeSource.includes('T') && !timeSource.includes(' ')) {
+    timeSource = timeSource + 'T09:00:00.000Z';
+  }
+  const timeAgo = getTimeAgo(timeSource, now);
+  const actualDate = formatActualDate(timeSource);
+
+  const displayName = resolveStudentDisplayName(request, students);
+  const avatar = getAvatarInfo(displayName, request.studentNumber);
+
+  return {
+    id: request.id || request.date,
+    urgencyClass,
+    urgencyText,
+    timeAgo,
+    actualDate,
+    displayName,
+    studentNumber: request.studentNumber,
+    avatarIcon: avatar.icon,
+    avatarBg: avatar.background,
+    topic: request.topic,
+    emotion: request.emotion || null,
+    emotionIcon: request.emotion ? getEmotionIcon(request.emotion) : null,
+    intensity: request.intensity || null,
+    reason: request.reason || null,
+  };
+}
+
+// renderRecordCard와 동일한 계산을 React용 평범한 객체로. deps: { students, getAvatarInfo,
+// formatDateKorean }.
+export function buildCounselingRecordViewModel(record, deps = {}) {
+  const { students, getAvatarInfo, formatDateKorean } = deps;
+
+  const displayName = resolveStudentDisplayName(record, students);
+  const avatar = getAvatarInfo(displayName, record.studentNumber);
+
+  return {
+    id: record.id,
+    statusClass: record.followUpNeeded ? 'follow-up' : 'completed',
+    studentNumber: record.studentNumber,
+    displayName,
+    avatarIcon: avatar.icon,
+    avatarBg: avatar.background,
+    dateLabel: formatDateKorean(record.date),
+    time: record.time,
+    topic: record.topic,
+    topicIcon: getTopicIcon(record.topic),
+    result: record.result || null,
+    resultIcon: record.result ? getResultIcon(record.result) : null,
+    resultText: record.result ? getResultText(record.result) : null,
+    summary: record.summary,
+    followUpNeeded: record.followUpNeeded,
+  };
+}

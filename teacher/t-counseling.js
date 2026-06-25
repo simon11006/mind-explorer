@@ -15,6 +15,14 @@ import {
 } from '../src/data/counseling-records-repository.js';
 import { deleteCounselingRequest, updateCounselingRequest, queryCounselingRequests } from '../src/data/counseling-requests-repository.js';
 import { queryStudents } from '../src/data/students-repository.js';
+import {
+    getConsultationStatus as getConsultationStatusPure, getUrgencyText as getUrgencyTextPure,
+    getResultText as getResultTextPure, getTopicIcon as getTopicIconPure, getResultIcon as getResultIconPure,
+    formatActualDate as formatActualDatePure, getTimeAgo as getTimeAgoPure,
+    applyRecordsTypeFilter as applyRecordsTypeFilterPure,
+    buildCounselingRequestViewModel as buildCounselingRequestViewModelPure,
+    buildCounselingRecordViewModel as buildCounselingRecordViewModelPure,
+} from '../src/data/counseling-view-model.js';
 
 // 상담 record/request Firestore 쓰기 경계.
 async function deleteCounselingRecordPreferRepo(recordId) {
@@ -39,18 +47,7 @@ async function saveCounselingRecordPreferRepo(recordId, payload) {
  * 상담 상태를 동적으로 결정하는 함수
  */
 function getConsultationStatus(consultationDate, isCompleted) {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const consultDate = new Date(consultationDate);
-    consultDate.setHours(0, 0, 0, 0);
-    
-    if (isCompleted) {
-        return 'completed'; // 완료된 상담
-    } else if (consultDate < today) {
-        return 'pending'; // 미완료 상담 (날짜 지남)
-    } else {
-        return 'scheduled'; // 예정된 상담 (미래 날짜)
-    }
+    return getConsultationStatusPure(consultationDate, isCompleted);
 }
 
 // 상담 관리 상태
@@ -540,47 +537,11 @@ function getStudentAvatarInfo(studentName, studentNumber) {
 
 // renderRequestCard와 동일한 계산을 React용 평범한 객체로 만든다(요청함 탭 React 전환).
 function buildCounselingRequestViewModel(request) {
-    const urgencyClass = request.urgency || 'normal';
-    const urgencyText = getUrgencyText(request.urgency);
-
-    let timeSource = request.createdAt || request.date;
-    if (timeSource && !timeSource.includes('T') && !timeSource.includes(' ')) {
-        timeSource = timeSource + 'T09:00:00.000Z';
-    }
-    const timeAgo = getTimeAgo(timeSource);
-    const actualDate = formatActualDate(timeSource);
-
-    let displayName = request.studentName;
-    if (window.StudentManagement && window.StudentManagement.students) {
-        const student = window.StudentManagement.students.find(s =>
-            s.school === request.school &&
-            String(s.grade) === String(request.grade) &&
-            String(s.class) === String(request.class) &&
-            s.number === request.studentNumber
-        );
-        if (student) {
-            displayName = student.name;
-        }
-    }
-
-    const avatar = getStudentAvatarInfo(displayName, request.studentNumber);
-
-    return {
-        id: request.id || request.date,
-        urgencyClass,
-        urgencyText,
-        timeAgo,
-        actualDate,
-        displayName,
-        studentNumber: request.studentNumber,
-        avatarIcon: avatar.icon,
-        avatarBg: avatar.background,
-        topic: request.topic,
-        emotion: request.emotion || null,
-        emotionIcon: request.emotion ? getEmotionIcon(request.emotion) : null,
-        intensity: request.intensity || null,
-        reason: request.reason || null,
-    };
+    return buildCounselingRequestViewModelPure(request, {
+        students: window.StudentManagement?.students,
+        getAvatarInfo: getStudentAvatarInfo,
+        getEmotionIcon,
+    });
 }
 
 // #counseling-content가 'schedule' 탭일 때의 진입점. React 마운트를 우선 시도하고
@@ -1074,13 +1035,7 @@ async function submitCounselingConduct(event, scheduleId) {
  * 상담 결과 텍스트 변환
  */
 function getResultText(result) {
-    const texts = {
-        resolved: '문제 해결됨',
-        improved: '개선됨',
-        ongoing: '지속 관찰 필요',
-        'follow-up': '추가 상담 필요'
-    };
-    return texts[result] || result;
+    return getResultTextPure(result);
 }
 
 /**
@@ -1102,15 +1057,7 @@ function getConditionText(condition) {
  */
 // 상담주제에 맞는 아이콘(기존 renderRecordCard 내부 nested 함수를 그대로 추출 — 동작 동일).
 function getTopicIcon(topic) {
-    const topicIcons = {
-        "감정문제": "😊",
-        "친구관계": "👫",
-        "학업어려움": "📚",
-        "가족문제": "👪",
-        "진로상담": "🚀",
-        "기타": "✨"
-    };
-    return topicIcons[topic] || "💬";
+    return getTopicIconPure(topic);
 }
 
 function getMonthlyCompletedRecords(year, month) {
@@ -1123,49 +1070,16 @@ function getMonthlyCompletedRecords(year, month) {
 
 // filterRecordsByType의 switch와 동일한 규칙(records 탭 전용 — filterRecords의 this-week/this-month와는 다름).
 function applyRecordsTypeFilter(records, filterType) {
-    switch (filterType) {
-        case 'follow-up': return records.filter(record => record.followUpNeeded);
-        case 'resolved': return records.filter(record => record.result === 'resolved');
-        case 'improved': return records.filter(record => record.result === 'improved');
-        case 'ongoing': return records.filter(record => record.result === 'ongoing');
-        case 'all':
-        default: return records;
-    }
+    return applyRecordsTypeFilterPure(records, filterType);
 }
 
 // renderRecordCard와 동일한 계산을 React용 평범한 객체로 만든다.
 function buildCounselingRecordViewModel(record) {
-    let displayName = record.studentName;
-    if (window.StudentManagement && window.StudentManagement.students) {
-        const student = window.StudentManagement.students.find(s =>
-            s.school === record.school &&
-            String(s.grade) === String(record.grade) &&
-            String(s.class) === String(record.class) &&
-            s.number === record.studentNumber
-        );
-        if (student) {
-            displayName = student.name;
-        }
-    }
-    const avatar = getStudentAvatarInfo(displayName, record.studentNumber);
-
-    return {
-        id: record.id,
-        statusClass: record.followUpNeeded ? 'follow-up' : 'completed',
-        studentNumber: record.studentNumber,
-        displayName,
-        avatarIcon: avatar.icon,
-        avatarBg: avatar.background,
-        dateLabel: formatDateKorean(record.date),
-        time: record.time,
-        topic: record.topic,
-        topicIcon: getTopicIcon(record.topic),
-        result: record.result || null,
-        resultIcon: record.result ? getResultIcon(record.result) : null,
-        resultText: record.result ? getResultText(record.result) : null,
-        summary: record.summary,
-        followUpNeeded: record.followUpNeeded,
-    };
+    return buildCounselingRecordViewModelPure(record, {
+        students: window.StudentManagement?.students,
+        getAvatarInfo: getStudentAvatarInfo,
+        formatDateKorean,
+    });
 }
 
 // #counseling-content가 'records' 탭일 때의 진입점. React 마운트를 우선 시도하고
@@ -1995,12 +1909,7 @@ function getMonthlyCount() {
 }
 
 function getUrgencyText(urgency) {
-    const texts = {
-        urgent: '긴급',
-        high: '중요',
-        normal: '일반'
-    };
-    return texts[urgency] || '일반';
+    return getUrgencyTextPure(urgency);
 }
 
 
@@ -2632,34 +2541,14 @@ function filterRecords(filterType) {
  * 실제 신청 날짜 포맷 (누락된 함수)
  */
 function formatActualDate(dateString) {
-    if (!dateString) return '시간 정보 없음';
-
-    const date = new Date(dateString);
-    const year = date.getFullYear();
-    const month = date.getMonth() + 1;
-    const day = date.getDate();
-    const hours = date.getHours();
-    const minutes = date.getMinutes();
-
-    const period = hours >= 12 ? '오후' : '오전';
-    const displayHours = hours > 12 ? hours - 12 : (hours === 0 ? 12 : hours);
-
-    return `${year}.${month}.${day} ${period} ${displayHours}:${minutes.toString().padStart(2, '0')} 신청`;
+    return formatActualDatePure(dateString);
 }
-
-
 
 /**
  * 상담 결과 아이콘 반환
  */
 function getResultIcon(result) {
-    const icons = {
-        resolved: '✅',
-        improved: '📈',
-        ongoing: '👀',
-        'follow-up': '🔄'
-    };
-    return icons[result] || '📝';
+    return getResultIconPure(result);
 }
 
 
@@ -3213,20 +3102,7 @@ async function deleteScheduledRecord(recordId) {
  * 시간차 계산 (개선된 버전)
  */
 function getTimeAgo(dateString) {
-    if (!dateString) return '시간 정보 없음';
-
-    const date = new Date(dateString);
-    const now = new Date();
-    const diffMs = now - date;
-
-    const diffMinutes = Math.floor(diffMs / (1000 * 60));
-    const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-    if (diffDays > 0) return `${diffDays}일 전`;
-    if (diffHours > 0) return `${diffHours}시간 전`;
-    if (diffMinutes > 0) return `${diffMinutes}분 전`;
-    return '방금 전';
+    return getTimeAgoPure(dateString);
 }
 
 

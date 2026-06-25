@@ -1,5 +1,27 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-counseling.js 뷰모델 빌더/헬퍼 10종 추출 (2026-06-26, 같은 세션 계속):**
+  상담 관리 탭에서 `student-row-view-model.js`(t-students-main.js)와 같은 "뷰모델 빌더" 패턴을
+  발견 — 요청카드/기록카드 렌더링에 쓰이던 계산을 React용 평범한 객체로 만드는
+  `buildCounselingRequestViewModel`/`buildCounselingRecordViewModel`과 그 보조 함수들을
+  `src/data/counseling-view-model.js`로 이동:
+  - `getConsultationStatus`(완료/날짜지남/예정 3단계), `getUrgencyText`/`getResultText`/
+    `getTopicIcon`/`getResultIcon`(단순 lookup), `formatActualDate`(오전/오후 12시간제 포맷),
+    `getTimeAgo`(분/시간/일 단위 상대시간), `applyRecordsTypeFilter`(상담기록 필터 4종).
+  - `buildCounselingRequestViewModel`/`buildCounselingRecordViewModel`은
+    `window.StudentManagement.students`(다른 모듈의 전역 상태) 조회로 실제 학생 이름을 찾는
+    로직이 두 곳에 중복돼 있던 것을 공유 헬퍼(`resolveStudentDisplayName`)로 통합. 아바타
+    조회/이모지조회/날짜포맷 등 외부 함수 의존성은 `deps` 객체로 주입.
+  단위 테스트 20개(상담상태 3분기, lookup 헬퍼 4종 정상/폴백, 날짜포맷 오전/오후/정오/자정,
+  상대시간 일/시간/분/방금, 기록필터 4종+all/미지타입, 요청뷰모델 이름해결/폴백/감정아이콘
+  유무/시간기본값보정, 기록뷰모델 정상/팔로우업/결과없음).
+  검증: `check-syntax` OK(160파일), `vitest` 854/854, `build` OK. 외부 의존성 주입 위치만
+  호출부로 옮긴 순수 리팩터(계산 결과 동일)라 라이브 스모크 생략.
+  **다음**: t-resource-share.js의 `buildResourcePostRowViewModel`도 비슷한 패턴일 가능성 있음
+  — 필요시 개별 확인. 이번 세션의 순수 함수 추출은 점차 소규모 view-model 빌더 위주로
+  수렴하고 있어, 남은 교사 파일(t-resource-share/t-teacher-management/t-main 등)은 개별
+  가치 판단 후 선택적으로 진행 권장.
+
 - **Phase 9/12: teacher/t-htp.js HTP 위험도 채점/AI응답 정제 추출 (2026-06-26, 같은 세션 계속):**
   `calculateBasicHTPRisk`(AI 분석 텍스트의 부정/긍정 키워드를 가중치로 점수화해 1~10점 산출 —
   `window.getRiskLevelFromScore`는 지난 회차 추출한 `comprehensive-score.js`의 동일 함수라
