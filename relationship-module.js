@@ -19,6 +19,10 @@ import {
 import {
     RELATIONSHIP_STYLES, analyzeRelationshipStyle as analyzeRelationshipStylePure, getRelationshipStyleData,
 } from './src/data/relationship-style-analysis.js';
+import {
+    generateDefaultBig5Scores, extractStudentNumberFromId, getParticipationText as getParticipationTextPure,
+    getCurrentMonth, createStudentId, validateAllAnswers as validateAllAnswersPure,
+} from './src/data/relationship-helpers.js';
 
 const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
 
@@ -2246,42 +2250,6 @@ async function getClassmatesPersonalityResults() {
 /**
  * personalityType 기반으로 기본 Big5 점수 생성
  */
-function generateDefaultBig5Scores(personalityType) {
-    // 기본 점수 (중간값)
-    const defaultScores = {
-        openness: 50,
-        conscientiousness: 50,
-        extraversion: 50,
-        agreeableness: 50,
-        neuroticism: 50
-    };
-    
-    // personalityType에 따른 조정 (간단한 매핑)
-    if (typeof personalityType === 'string') {
-        const type = personalityType.toLowerCase();
-        
-        if (type.includes('외향') || type.includes('활발')) {
-            defaultScores.extraversion = 70;
-        } else if (type.includes('내향') || type.includes('조용')) {
-            defaultScores.extraversion = 30;
-        }
-        
-        if (type.includes('성실') || type.includes('꼼꼼')) {
-            defaultScores.conscientiousness = 70;
-        }
-        
-        if (type.includes('개방') || type.includes('창의')) {
-            defaultScores.openness = 70;
-        }
-        
-        if (type.includes('친화') || type.includes('협력')) {
-            defaultScores.agreeableness = 70;
-        }
-    }
-    
-    console.log(`🔧 ${personalityType} → 기본 점수 생성:`, defaultScores);
-    return defaultScores;
-}
 
 /**
  * 학급 성격돋보기 참여율 확인 (전체 학생 대상)
@@ -2868,10 +2836,6 @@ ${JSON.stringify(relationshipMap, null, 2)}
 /**
  * 학생 ID에서 학번 추출
  */
-function extractStudentNumberFromId(studentId) {
-    const parts = studentId.split('_');
-    return parts.length >= 4 ? parseInt(parts[3]) : null;
-}
 
 /**
  * 학급 전체 참여 현황 확인
@@ -3933,19 +3897,7 @@ function generateResultHTML() {
  */
 function getParticipationText(completedCount, totalStudents, participationRate) {
     const currentLanguage = window.I18n?.currentLanguage || 'ko';
-    
-    // 🔧 안전장치: undefined 값들 처리
-    const safeCompletedCount = completedCount || 0;
-    const safeTotalStudents = totalStudents || '?';
-    const safeParticipationRate = participationRate || 0;
-    
-    if (currentLanguage === 'en') {
-        return `Currently ${safeCompletedCount} out of ${safeTotalStudents} students (${safeParticipationRate.toFixed(1)}%) have completed the Personality Explorer.`;
-    } else if (currentLanguage === 'th') {
-        return `ปัจจุบันนักเรียนในชั้นของเรา ${safeCompletedCount} คนจาก ${safeTotalStudents} คน (${safeParticipationRate.toFixed(1)}%) ได้ทำเครื่องมือสำรวจบุคลิกภาพเสร็จแล้ว`;
-    } else {
-        return `현재 우리 반 ${safeCompletedCount}명/${safeTotalStudents}명 (${safeParticipationRate.toFixed(1)}%)이 성격돋보기를 완료했어요.`;
-    }
+    return getParticipationTextPure(completedCount, totalStudents, participationRate, currentLanguage);
 }
 
 /**
@@ -4586,53 +4538,8 @@ async function deleteExistingRelationshipData() {
 
 /**
  * 유틸리티 함수들
+ * getCurrentMonth/createStudentId는 src/data/relationship-helpers.js에서 가져온다(위 import 참고)
  */
-
-/**
- * 현재 월 반환 (YYYY-MM 형식)
- */
-function getCurrentMonth() {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-}
-
-/**
- * 학생 ID 생성
- */
-function createStudentId(userInfo) {
-    if (!userInfo) {
-        console.error('🔧 createStudentId - userInfo가 null/undefined');
-        return null;
-    }
-    
-    // number 또는 studentNumber 필드 사용 (호환성 고려)
-    const studentNumber = userInfo.studentNumber || userInfo.number;
-    // class 또는 className 필드 사용 (호환성 고려), 기본값은 1반
-    const classNumber = userInfo.class || userInfo.className || '1';
-    
-    console.log('🔧 createStudentId 디버깅:');
-    console.log('  - userInfo:', userInfo);
-    console.log('  - userInfo.studentNumber:', userInfo.studentNumber);
-    console.log('  - userInfo.number:', userInfo.number);
-    console.log('  - studentNumber:', studentNumber);
-    console.log('  - userInfo.class:', userInfo.class);
-    console.log('  - classNumber:', classNumber);
-    
-    // 필수 필드 검증
-    if (!userInfo.school || !userInfo.grade || !studentNumber) {
-        console.error('🔧 createStudentId - 필수 필드 누락:', {
-            school: userInfo.school,
-            grade: userInfo.grade,
-            studentNumber: studentNumber
-        });
-        return null;
-    }
-    
-    const result = `${userInfo.school}_${userInfo.grade}_${classNumber}_${studentNumber}`;
-    console.log('  - 생성된 ID:', result);
-    
-    return result;
-}
 
 /**
  * 로딩 스피너 표시
@@ -4821,66 +4728,7 @@ function testRelationshipStyleAnalysis() {
  * @returns {Array} 미완료 필수 문항 배열
  */
 function validateAllAnswers() {
-    const incompleteQuestions = [];
-    
-    RELATIONSHIP_QUESTIONS.forEach(question => {
-        // 선택적(optional) 문항은 건너뜀
-        if (question.optional) {
-            return;
-        }
-        
-        const answers = RelationshipModule.answers[question.id] || [];
-        
-        // 필수 문항인데 답변이 없는 경우
-        if (answers.length === 0) {
-            incompleteQuestions.push({
-                id: question.id,
-                title: question.title,
-                type: question.type
-            });
-            return;
-        }
-        
-        // 친구 선택 문항의 경우 추가 검증
-        if (question.type === 'friend-selection') {
-            const hasNoneSelected = answers.includes('none');
-            const hasFriendSelected = answers.some(answer => answer !== 'none');
-            
-            // "없음"도 선택하지 않고 친구도 선택하지 않은 경우
-            if (!hasNoneSelected && !hasFriendSelected) {
-                incompleteQuestions.push({
-                    id: question.id,
-                    title: question.title,
-                    type: question.type
-                });
-            } else if (question.id === 'avoid' && hasFriendSelected) {
-                // "함께 하기 어려운 친구"는 모든 선택된 친구에 대해 이유가 있어야 함
-                const selectedFriendIds = answers.filter(id => id !== 'none');
-                const allReasonsProvided = selectedFriendIds.every(id => {
-                    const reason = RelationshipModule.answers.avoidReasons[id];
-                    return reason && reason.trim().length > 0;
-                });
-                
-                if (!allReasonsProvided) {
-                    incompleteQuestions.push({
-                        id: question.id,
-                        title: question.title,
-                        type: question.type,
-                        message: '모든 친구에 대한 이유를 입력해주세요.'
-                    });
-                }
-            }
-        }
-    });
-    
-    console.log('🔍 전체 답변 유효성 검사 결과:', {
-        totalQuestions: RELATIONSHIP_QUESTIONS.length,
-        requiredQuestions: RELATIONSHIP_QUESTIONS.filter(q => !q.optional).length,
-        incompleteQuestions: incompleteQuestions.length,
-        incompleteList: incompleteQuestions.map(q => q.title)
-    });
-    
-    return incompleteQuestions;
+    return validateAllAnswersPure(RELATIONSHIP_QUESTIONS, RelationshipModule.answers);
 }
 
 /**

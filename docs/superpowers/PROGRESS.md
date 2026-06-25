@@ -1,5 +1,21 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: relationship-module.js 작은 순수 헬퍼 6종 추출 (2026-06-25, 같은 세션 계속):**
+  `generateDefaultBig5Scores`(personalityType 문자열의 키워드로 기본 Big5 점수 보정),
+  `extractStudentNumberFromId`, `getParticipationText`(다국어 참여 현황 문구 — `window.I18n`
+  읽기를 매개변수로 주입받게 변경), `getCurrentMonth`, `createStudentId`, `validateAllAnswers`
+  (`RELATIONSHIP_QUESTIONS`/`RelationshipModule.answers` 전역 읽기를 매개변수로 주입받게 변경)
+  를 `src/data/relationship-helpers.js`로 이동(진행 상태 console.log/console.error만 제거).
+  단위 테스트 20개: Big5 점수 키워드 매칭 4종, 학번 추출 정상/짧은ID, 참여 문구 한/영/태 +
+  안전장치 기본값, 현재 월 포맷, 학생ID 생성 정상/누락필드/번호필드 호환성, 답변 검증
+  optional 스킵/누락 문항/친구선택 미답변/회피이유 누락/정상 통과.
+  검증: `check-syntax` OK(143파일), `vitest` 557/557, `build` OK. 순수 리팩터(전역 읽기 위치만
+  호출부로 옮김)라 라이브 스모크 생략.
+  **relationship-module.js 정리 일단 마무리** — 남은 후보(`replaceOOOWithRealNames`,
+  `generateDefaultAnalysis`, `validateAndEnhanceAnalysis`)는 RelationshipModule 전역 상태를
+  직접 참조/변형하는 정도가 더 깊어 추가 검토가 필요. **다음**: worry-module.js/htp-module.js/
+  sct-module.js로 이동.
+
 - **Phase 9/12: relationship-module.js 관계 스타일 분석 추출 (2026-06-25, 같은 세션 계속):**
   personality-module.js를 마무리하고 다음 거대 classic 파일로 이동. "10가지 관계 스타일" 분석
   시스템 — `RELATIONSHIP_STYLES`(스타일별 이름/이모지/능력/활동/실천법/성장법 등 거대 정적
