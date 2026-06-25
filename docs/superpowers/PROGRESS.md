@@ -1,5 +1,23 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: personality-module.js 채점/설명문 순수 함수 추출 (2026-06-24, 같은 세션 계속):**
+  처음으로 student-dashboard.js 밖의 거대 classic 파일(`personality-module.js`, 4,700줄)에서 같은
+  정리를 시작. `src/data/personality-scoring.js`로 6개 함수 이동:
+  - `cleanMarkdownSymbols`/`getTopTraits` — 원래도 완전 순수였으나 테스트 0개였던 것, 그대로 이동.
+  - `computeBig5Scores`(구 `calculateBig5Scores`) — 전역 `PersonalityModule.questions/answers`
+    직접 읽던 것을 매개변수로 주입받게 변경. 원래 함수는 이제 얇은 위임 래퍼.
+  - `computeAnswerPatternAnalysis`(구 `analyzeAnswerPatterns`) — 동일한 이유로 매개변수화.
+    "답변 데이터 없음" 빈 가드는 호출부에 그대로 남김(부수효과 없는 단순 조건이라 위치 무관).
+  - `getPersonalityDescription`/`getDetailedPersonalityDescription` — Big 5 5개 영역 × 5단계
+    점수대의 학생용 설명문(짧은/긴 버전). 완전 순수, 외부 의존성 0, 그대로 이동.
+  단위 테스트 14개 추가(마크다운 제거 7종, top-traits 정렬, Big5 역채점/기본값/미응답 스킵,
+  패턴분석 극단값·중간값·최다/최소 일관 영역, 설명문 5단계 경계값 + 알수없는 trait 폴백).
+  검증: `check-syntax` OK(138파일), `vitest` 494/494, `build` OK. 순수 리팩터(전역 읽기 위치만
+  옮김, 계산 결과는 동일)라 라이브 스모크 생략.
+  **다음**: 같은 파일에 더 있는 후보(`getImprovedPersonalityDescription`,
+  `parsePersonalityRecommendation`, `formatActivityContent`, `formatRecommendationCards`,
+  `parseAIAnalysis`) 또는 다른 거대 classic 파일(relationship/worry/htp/sct-module.js)로 계속.
+
 - **Phase 9/12: 기본(폴백) 인사이트 생성 추출 (2026-06-24, 같은 세션 계속):**
   AI 인사이트 생성 실패 시 쓰는 `getDefaultInsights()`(최근 7개 감정의 긍정/부정 카운트 비교 →
   3가지 메시지 중 선택)를 `src/data/default-emotion-insights.js`로 이동, `getEmotionCategory`를
