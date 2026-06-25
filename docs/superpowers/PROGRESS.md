@@ -1,5 +1,23 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: htp-module.js 결과화면 텍스트 헬퍼 8종 추출 (2026-06-25, 같은 세션 계속):**
+  worry-module.js를 마무리하고 다음 거대 classic 파일(htp-module.js, 7,991줄)로 이동.
+  `getExplorerInstructions`(집/나무/사람 탐험 안내문, window.t/I18n.t 우선순위 + try/catch
+  보호), `calculateSimilarity`/`isInvalidAnswer`(grep으로 0참조 확인된 죽은 코드였지만 ROADMAP
+  원칙상 삭제 대신 그대로 이동+테스트로 고정), `getPositiveFindings`/`getChallengingFindings`/
+  `getRecommendations`/`getComprehensiveAnalysis`/`getCaptainMessage`(AI 분석 결과 화면의
+  긍정/도전 요인, 추천활동, 종합분석, 대장 격려편지 — 각각 AI 응답 우선 → 폴백 텍스트 구조)를
+  `src/data/htp-result-helpers.js`로 이동. `getExplorerInstructions`만 원본에 try/catch
+  보호가 있고 나머지 5개는 없었던 미묘한 차이를 그대로 보존(`safeTranslateGuarded` vs
+  `safeTranslate` 분리). 호출부는 기존과 동일한 `window.t`/`window.I18n.t` 우선순위 로직을
+  유지한 채 결과만 pure 함수에 위임하는 얇은 래퍼로 교체.
+  단위 테스트 28개(안내문 4종 + t주입 + t예외, 유사도 동일/완전다름/대소문자/부분일치,
+  무의미답변 7종 케이스, 5개 결과텍스트 함수 각각 AI값/폴백/t기본값 분기).
+  검증: `check-syntax` OK(145파일), `vitest` 592/592, `build` OK. 완전 순수 이동이라 라이브
+  스모크 생략.
+  **다음**: sct-module.js로 이동(htp-module.js는 나머지가 Canvas/Firestore/AI 호출 위주라
+  추가 순수 추출 후보가 거의 없음).
+
 - **Phase 9/12: worry-module.js 작은 순수 헬퍼 2종 추출 (2026-06-25, 같은 세션 계속):**
   relationship-module.js를 마무리하고 다음 거대 classic 파일로 이동. worry-module.js는 거의
   전체가 Firestore CRUD/DOM 렌더링이라 순수 추출 후보가 적었음 — `getEmotionTagById`(태그
