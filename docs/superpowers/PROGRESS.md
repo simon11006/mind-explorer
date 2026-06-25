@@ -1,5 +1,35 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-analysis.js 학생 위험도 분석 엔진 13종 추출 (2026-06-25, 같은 세션 계속):**
+  t-growth-trend.js와 비슷한 패턴으로 t-analysis.js(감정 분석 트렌드 탭, 4,283줄)도 스캔 —
+  학생 위험군/관심필요/개선중/안정/일반 5단계 분류와 종합 건강도 점수(0-100, 5단계 가중합산)
+  를 산출하는 핵심 엔진을 발견. 이 점수가 교사 대시보드에서 "위험 학생"을 식별하는 데 직접
+  쓰이는 만큼 정확성 검증 가치가 매우 높다고 판단해 우선 처리. `src/data/analysis-engine.js`
+  로 13개 함수 이동:
+  - `analyzeLongTermTrends`(가장 큰 함수 — 전체 감정기록을 월별/주별/요일별로 집계하고
+    위험신호 추이·긍정률 트렌드까지 계산), `generateStudentProfiles`(학생별 전체/최근30일
+    기록을 집계해 평균강도·주요감정·참여율·트렌드·일관성 점수까지 산출하는 두 번째로 큰 함수),
+    `classifyStudent`(5단계 분류 규칙).
+  - 종합 건강도 5단계: `calculateSafetyScore`(안전성 30점), `calculateParticipationScore`
+    (참여도 25점), `calculatePositivityScore`(긍정도 25점), `calculateDiversityScore`(다양성
+    10점), `calculateConsistencyScoreWeekdays`(꾸준함 10점, 주말 제외) + 이를 합산하는
+    `calculateOverallHealth`.
+  - 작은 순수 헬퍼: `getWeekKey`, `calculateMonthPositivityRate`, `calculateVariance`,
+    `countWeekdays`.
+  `window.AnalysisModule.state`(students/minDate) 읽기와 전역 함수 `getEmotionCategory`
+  (shared/legacy-utils.js) 직접 호출을 매개변수로 주입(`classifyEmotion`/`studentCount`/
+  `minDate`/`now`). t-analysis.js의 `gt` 없는 원래 함수명은 그대로 유지한 채 전부 1줄
+  위임 래퍼로 축소.
+  단위 테스트 31개(주키 포맷, 월긍정률 정상/빈데이터, 분산 동일값/일반, 평일카운트,
+  안전성/참여도/긍정도/다양성/꾸준함 점수 각 경계값, 종합건강도 무학생/무기록/정상범위,
+  장기트렌드 기본집계/위험신호감지/긍정률계산/빈입력, 학생분류 5단계 전부, 학생프로파일
+  초기화/집계/소속외학생무시/위험신호플래그).
+  검증: `check-syntax` OK(153파일), `vitest` 726/726, `build` OK. 전역 상태 읽기 위치만
+  호출부로 옮긴 순수 리팩터(계산 결과 동일)라 라이브 스모크 생략.
+  **참고**: `getWeekNumber`(t-analysis.js, `generatePeriodOptions`에서만 쓰이는 UI 헬퍼)는
+  `getWeekKey`와 계산식이 거의 같지만 반환 형식이 달라 별도 함수로 남겨두고 이번엔 건드리지
+  않음 — 필요시 향후 통합 검토.
+
 - **Phase 9/12: teacher/t-growth-trend.js 연구통계 17종 추출 (2026-06-25, 같은 세션 계속):**
   학생 5종 classic 모듈을 마무리한 뒤 교사용 거대 classic 파일들을 스캔하다가, 성장추이
   분석 탭(연구용 사전-사후 비교 통계)에서 지금까지 테스트가 전혀 없던 진짜 통계 계산 코드를
