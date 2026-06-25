@@ -1,5 +1,15 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 10: 오늘 마음 날씨 탭 React 데이터 소유권 이전 (2026-06-25):**
+  `renderTodayTab`(t-today.js)이 직접 7개 소스를 병렬 페치하던 구조를 React로 이전.
+  - `src/ui/teacher-today/useTeacherTodayData.js` (신규 hook): queryStudents, fetchClassEmotionRecordsByDate(오늘+지난20평일), fetchPendingCounselingRequests, fetchUnansweredWorryPosts, fetchTodayAIChatSessions, fetchScheduledCounselingForDate 병렬 페치 → computeTeacherTodayStats + computeAlerts 계산 → selectedDate 기준 counselingRequests 필터링 반환.
+  - `TeacherTodayView.jsx`: `TeacherTodayViewManaged` 추가 — useState(selectedDate), hook 호출, useEffect로 클래식 차트(drawTodayEmotionChart/drawWeekEmotionTrend)/AI추천(generateAIRecommendation)/스크린샷버튼 브리지.
+  - `mount.js`: opts.teacherInfo 유무에 따라 TeacherTodayViewManaged vs TeacherTodayView 디스패치.
+  - `t-today.js`의 renderTodayTab: `{ teacherInfo }` 만 전달 후 즉시 return. 클래식 HTML 폴백은 React 미사용 환경에만 실행.
+  - drawTodayEmotionChart/drawWeekEmotionTrend window 전역 노출 추가.
+  검증: check-syntax OK(155파일), vitest 739/739, build OK.
+  **다음**: Phase 10 나머지 — 학생 목록/상세, 개요, 상담 탭.
+
 - **Phase 9/12: teacher/t-relationship.js 사회관계망분석(SNA) 알고리즘 7종 추출 (2026-06-25, 같은 세션 계속):**
   최대 규모 교사 파일(t-relationship.js, 10,773줄)을 스캔하다가 소시오그램의 진짜 그래프
   알고리즘 구현을 발견 — 연결중심성/매개중심성(Brandes 알고리즘)/근접중심성(Floyd-Warshall)/
