@@ -4,6 +4,10 @@
 import { AppState } from '../app.js';
 import { db, doc, collection, addDoc, updateDoc } from '../src/app/firebase.js';
 import { createTeacher, updateTeacherById } from '../src/data/teacher-settings-repository.js';
+import {
+    getLoginStatus as getLoginStatusPure, formatLastLogin as formatLastLoginPure,
+    getLoginTooltip as getLoginTooltipPure,
+} from '../src/data/teacher-login-status.js';
 
 // 교사 관리 관련 변수
 let teachersData = [];
@@ -1042,60 +1046,17 @@ function getSecurityQuestionText(questionKey) {
 
 // 최근 로그인 상태 판단
 function getLoginStatus(lastLogin) {
-    if (!lastLogin) return 'never';
-    
-    const now = new Date();
-    const loginDate = lastLogin.toDate ? lastLogin.toDate() : new Date(lastLogin);
-    const daysDiff = Math.floor((now - loginDate) / (1000 * 60 * 60 * 24));
-    
-    if (daysDiff === 0) return 'today';
-    if (daysDiff <= 7) return 'recent';
-    if (daysDiff <= 30) return 'month';
-    return 'old';
+    return getLoginStatusPure(lastLogin);
 }
 
 // 최근 로그인 시간 포맷
 function formatLastLogin(lastLogin) {
-    if (!lastLogin) return '로그인 기록 없음';
-    
-    const now = new Date();
-    const loginDate = lastLogin.toDate ? lastLogin.toDate() : new Date(lastLogin);
-    const daysDiff = Math.floor((now - loginDate) / (1000 * 60 * 60 * 24));
-    
-    if (daysDiff === 0) {
-        const hoursDiff = Math.floor((now - loginDate) / (1000 * 60 * 60));
-        if (hoursDiff === 0) {
-            const minutesDiff = Math.floor((now - loginDate) / (1000 * 60));
-            return minutesDiff <= 1 ? '방금 전' : `${minutesDiff}분 전`;
-        }
-        return `${hoursDiff}시간 전`;
-    } else if (daysDiff === 1) {
-        return '어제';
-    } else if (daysDiff <= 7) {
-        return `${daysDiff}일 전`;
-    } else if (daysDiff <= 30) {
-        const weeksDiff = Math.floor(daysDiff / 7);
-        return `${weeksDiff}주 전`;
-    } else if (daysDiff <= 365) {
-        const monthsDiff = Math.floor(daysDiff / 30);
-        return `${monthsDiff}개월 전`;
-    } else {
-        return window.formatDate(lastLogin);
-    }
+    return formatLastLoginPure(lastLogin, window.formatDate);
 }
 
 // 로그인 툴팁 메시지
 function getLoginTooltip(lastLogin) {
-    if (!lastLogin) return '아직 한 번도 로그인하지 않은 계정입니다.';
-    
-    const loginDate = lastLogin.toDate ? lastLogin.toDate() : new Date(lastLogin);
-    const formatted = window.formatDate(lastLogin);
-    const daysDiff = Math.floor((new Date() - loginDate) / (1000 * 60 * 60 * 24));
-    
-    if (daysDiff === 0) return `오늘 로그인: ${formatted}`;
-    if (daysDiff <= 7) return `최근 활동: ${formatted}`;
-    if (daysDiff <= 30) return `이번 달 로그인: ${formatted}`;
-    return `마지막 로그인: ${formatted}`;
+    return getLoginTooltipPure(lastLogin, window.formatDate);
 }
 
 

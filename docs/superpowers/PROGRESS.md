@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-teacher-management.js 로그인 상태 헬퍼 3종 추출 (2026-06-26, 같은 세션 계속):**
+  시스템 관리(교사 목록) 탭의 `getLoginStatus`(never/today/recent/month/old 5단계),
+  `formatLastLogin`(분/시간/일/주/개월 단위 상대시간, 1년 초과 시 절대 날짜로 폴백),
+  `getLoginTooltip`(상태별 툴팁 문구)을 `src/data/teacher-login-status.js`로 이동. 전역
+  `window.formatDate` 호출은 매개변수로 주입, `now`도 주입 가능(기본값 현재 시각).
+  같은 파일의 `filterTeachers`/`sortTeacherTable`은 DOM 직접 조회·모듈 상태 변경이 로직과
+  강하게 얽혀 있어 이번 추출 범위에서는 제외.
+  단위 테스트 20개(로그인상태 5단계 + Timestamp형 객체 지원, 최근로그인포맷 분/시간/어제/일/주/
+  개월/1년초과위임 + 빈입력, 툴팁 4단계 + 빈입력).
+  검증: `check-syntax` OK(162파일), `vitest` 893/893, `build` OK. 완전 순수 이동(전역 함수
+  주입 위치만 호출부로 옮김)이라 라이브 스모크 생략.
+  **이번 세션(2026-06-25~26) 최종 누적**: 신규 `src/data/*.js` 모듈 26개, 단위 테스트
+  512→893개(381개 추가). 이 카테고리(순수 함수/뷰모델 추출)의 자연스러운 마무리 지점 —
+  남은 교사 파일은 Firestore CRUD/모달/탭전환 위주로 추가 추출 가치가 낮음. **다음 단계**는
+  Phase 10(화면별 실제 데이터소유권 React 전환, 교사 계정 있는 세션에서 진행 권장)이나
+  Phase 13(라우터/상태스토어/레거시 브릿지 제거) 같은 더 큰 구조적 작업.
+
 - **Phase 9/12: teacher/t-resource-share.js 뷰모델 빌더/헬퍼 5종 추출 (2026-06-26, 같은 세션 계속):**
   앞선 view-model 빌더 패턴(학생목록/상담)과 동일하게, 수업 아이디어 공유터 게시글 카드의
   계산을 React용 객체로 만드는 `buildResourcePostRowViewModel`과 태그 lookup 3종
