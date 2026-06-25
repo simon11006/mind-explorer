@@ -1,5 +1,32 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: emotion-module.js 순수 헬퍼 9종 추출 (2026-06-25, 같은 세션 계속):**
+  지난 회차 마무리 직후 ROADMAP에 언급된 또 다른 거대 classic 파일(emotion-module.js, 5,046줄,
+  이번 세션에서 아직 손대지 않았던 파일)을 스캔. 두 모듈로 분리:
+  - `src/data/emotion-module-helpers.js`: `formatDateFromDateObject`/`formatDateTimeFromDateObject`
+    (날짜 포맷), `formatCounselingDate`(상담일 오늘/내일/일반 날짜 — 한/영/태, `window.I18n.
+    currentLanguage` 직접 읽기를 매개변수로 주입), `getEmotionsForGrade`(학년 필터링,
+    module-level `emotions` 카탈로그를 매개변수로 주입), `detectInappropriateContent`(AI 챗봇
+    욕설/폭력성 콘텐츠 감지 — 안전 관련 로직이라 테스트로 고정해두는 가치가 큼),
+    `analyzeConversationPattern`(대화 주제/감정 키워드 추출 + 한/영/태 요약문),
+    `extractAllergyNumbers`/`getAllergyName`(급식 메뉴의 알레르기 표시 번호 추출 — DOM 렌더링은
+    호출부에 남기고 파싱 로직만 분리).
+  - `src/data/emotion-default-content.js`: `getDefaultActivities`/`getDefaultFeedback`(AI
+    피드백/활동 추천 생성 실패 시 폴백 — 감정별/강도별 분기 + `Math.random()` 메시지 선택,
+    module-level `emotions` 카탈로그를 매개변수로 주입).
+  단위 테스트 31개(날짜 포맷 2종, 상담일 한/영/태/일반날짜 4종, 학년필터 정상/빈결과,
+  부적절콘텐츠 한글/영문 욕설/폭력 감지/정상 4종, 대화패턴 빈입력/한글키워드/영문/태국어
+  4종, 알레르기번호 패턴1/패턴2/빈입력/이름조회 4종, 기본활동 5종 분기, 기본피드백 6종 분기).
+  검증: `check-syntax` OK(150파일), `vitest` 666/666, `build` OK. window.I18n/모듈 카탈로그
+  읽기 위치만 호출부로 옮긴 순수 리팩터라 라이브 스모크 생략.
+  **참고**: 도중 `sed`로 `getDefaultActivities`/`getDefaultFeedback` 본문을 지우다가 경계선을
+  1줄 잘못 잡아 닫는 중괄호가 하나 누락된 적이 있었음 — `check-syntax` 실행 전 직접 코드를
+  읽고 발견·수정(닫는 중괄호 위치 확인 후 재작성). 매번 `check-syntax`로 검증하는 습관이
+  실제로 버그를 잡아낸 사례.
+  **다음**: emotion-module.js에 남은 `getEmotionDescription`/`getTranslatedEmotionName`/
+  `getTranslatedCommonReason`은 `window.I18n`/`t`/`window.translateEmotion`/`getEmotionContent`
+  등 4중 의존성이 얽혀 있어 추출 난이도가 높음 — 가치 대비 검증 비용을 다시 따져볼 필요.
+
 - **Phase 9/12: htp-module.js/sct-module.js 추가 헬퍼 2종 추출 (2026-06-25, 같은 세션 계속):**
   추가 스캔에서 발견한 두 가지를 마무리.
   - `analyzeDrawingComplexity`(htp-module.js, 그림 base64 길이로 "너무 단순한 그림" 판정) —

@@ -27,6 +27,14 @@ import { callGeminiGenerateContent } from './src/services/gemini-service.js';
 import { updateAIChatSession, createAIChatSession } from './src/data/ai-chat-sessions-repository.js';
 import { fetchMealSchoolInfo as fetchMealSchoolInfoCache, saveMealSchoolInfo as saveMealSchoolInfoCache } from './src/data/meal-school-cache-repository.js';
 import { findMealSchoolInfo as findMealSchoolInfoService, getMealDataByDate as getMealDataByDateService } from './src/services/meal-service.js';
+import {
+    formatDateFromDateObject, formatDateTimeFromDateObject, formatCounselingDate as formatCounselingDatePure,
+    getEmotionsForGrade as getEmotionsForGradePure, detectInappropriateContent, analyzeConversationPattern,
+    extractAllergyNumbers, getAllergyName,
+} from './src/data/emotion-module-helpers.js';
+import {
+    getDefaultActivities as getDefaultActivitiesPure, getDefaultFeedback as getDefaultFeedbackPure,
+} from './src/data/emotion-default-content.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -817,47 +825,8 @@ async function getScheduledCounselingForStudent() {
 
 // 상담 날짜 포맷팅
 function formatCounselingDate(dateString) {
-    const date = new Date(dateString);
-    const today = new Date();
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    
-    today.setHours(0, 0, 0, 0);
-    tomorrow.setHours(0, 0, 0, 0);
-    date.setHours(0, 0, 0, 0);
-    
-    if (date.getTime() === today.getTime()) {
-        // "오늘" 번역
-        if (window.I18n && window.I18n.currentLanguage === 'en') {
-            return "Today";
-        } else if (window.I18n && window.I18n.currentLanguage === 'th') {
-            return "วันนี้";
-        } else {
-            return "오늘";
-        }
-    } else if (date.getTime() === tomorrow.getTime()) {
-        // "내일" 번역
-        if (window.I18n && window.I18n.currentLanguage === 'en') {
-            return "Tomorrow";
-        } else if (window.I18n && window.I18n.currentLanguage === 'th') {
-            return "พรุ่งนี้";
-        } else {
-            return "내일";
-        }
-    } else {
-        // 날짜 형식 번역
-        if (window.I18n && window.I18n.currentLanguage === 'en') {
-            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", 
-                              "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-            return `${monthNames[date.getMonth()]} ${date.getDate()}`;
-        } else if (window.I18n && window.I18n.currentLanguage === 'th') {
-            const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
-                              "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-            return `${date.getDate()} ${thaiMonths[date.getMonth()]}`;
-        } else {
-            return `${date.getMonth() + 1}월 ${date.getDate()}일`;
-        }
-    }
+    const currentLanguage = window.I18n ? window.I18n.currentLanguage : undefined;
+    return formatCounselingDatePure(dateString, currentLanguage);
 }
 
 // 상담 세부사항 표시 함수 제거됨 - 모달창 불필요
@@ -1204,40 +1173,11 @@ async function loadPastEmotionData() {
     }
 }
 
-// 개선된 날짜 관련 함수들 - 동일한 Date 객체 사용
-function formatDateFromDateObject(dateObj) {
-    const year = dateObj.getFullYear();
-    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const day = String(dateObj.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-}
-
-function formatDateTimeFromDateObject(dateObj) {
-    // 한국 시간대(KST) 기준으로 ISO 문자열 생성
-    // UTC 오프셋을 고려하여 로컬 시간 기준 ISO 형식 생성
-    const year = dateObj.getFullYear();
-    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-    const day = String(dateObj.getDate()).padStart(2, '0');
-    const hours = String(dateObj.getHours()).padStart(2, '0');
-    const minutes = String(dateObj.getMinutes()).padStart(2, '0');
-    const seconds = String(dateObj.getSeconds()).padStart(2, '0');
-    
-    // 로컬 시간 기준 ISO 형식 문자열 (한국 시간대 명시)
-    return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}+09:00`;
-}
-
-
-
+// 개선된 날짜 관련 함수들 - 동일한 Date 객체 사용 (src/data/emotion-module-helpers.js, 위 import 참고)
 
 // 현재 학생의 학년에 맞는 감정 목록 가져오기
 function getEmotionsForGrade(grade) {
-    console.log('🔍 getEmotionsForGrade 호출 - 입력 학년:', grade, '타입:', typeof grade);
-    console.log('🔍 전체 감정 목록:', emotions.map(e => `${e.name}(${e.grades.join(',')})`));
-    
-    const filteredEmotions = emotions.filter(emotion => emotion.grades.includes(grade));
-    console.log('🔍 필터링된 감정:', filteredEmotions.map(e => e.name));
-    
-    return filteredEmotions;
+    return getEmotionsForGradePure(grade, emotions);
 }
 
 // 감정 버튼 생성 - 학년별 그리드 형태로 (3-4학년: 3×3, 5-6학년: 4×3)
@@ -3617,222 +3557,12 @@ async function generateActivities(emotion, intensity, reason) {
 
 // 감정에 따른 기본 활동 가져오기 - 새로운 감정들 포함
 function getDefaultActivities(emotionName) {
-    const emotionObj = emotions.find(e => e.name === emotionName);
-    const category = emotionObj ? emotionObj.category : 'neutral';
-
-    const commonActivities = [
-        {
-            id: 'breathing',
-            icon: '🧘',
-            title: '호흡 운동',
-            description: '천천히 숨을 들이마시고 내쉬는 연습을 해봐요.'
-        },
-        {
-            id: 'gratitude',
-            icon: '🙏',
-            title: '감사 일기',
-            description: '오늘 감사한 일 3가지를 생각해보세요.'
-        }
-    ];
-
-    // 특정 감정별 맞춤 활동
-    if (emotionName === '뿌듯해') {
-        return [
-            {
-                id: 'celebration',
-                icon: '🎉',
-                title: '성취 축하하기',
-                description: '해낸 일을 되돌아보며 자신을 축하해주세요.'
-            },
-            {
-                id: 'sharing',
-                icon: '🗣️',
-                title: '성공 나누기',
-                description: '친구나 가족에게 뿌듯한 일을 자랑해보세요.'
-            },
-            ...commonActivities
-        ];
-    } else if (emotionName === '고민돼') {
-        return [
-            {
-                id: 'pros-cons',
-                icon: '⚖️',
-                title: '장단점 정리하기',
-                description: '고민되는 일의 좋은 점과 어려운 점을 정리해보세요.'
-            },
-            {
-                id: 'advice',
-                icon: '🤝',
-                title: '조언 구하기',
-                description: '믿을 만한 사람에게 조언을 구해보세요.'
-            },
-            ...commonActivities
-        ];
-    } else if (emotionName === '외로워') {
-        return [
-            {
-                id: 'connection',
-                icon: '💌',
-                title: '소통하기',
-                description: '친구나 가족에게 안부를 물어보세요.'
-            },
-            {
-                id: 'self-care',
-                icon: '🤗',
-                title: '자기 돌보기',
-                description: '혼자만의 즐거운 시간을 만들어보세요.'
-            },
-            {
-                id: 'sharing',
-                icon: '✍️',
-                title: '마음 나누기',
-                description: '외로운 마음을 고민 망원경에 적어보세요.'
-            }
-        ];
-    } else if (category === 'positive') {
-        return [
-            {
-                id: 'sharing',
-                icon: '🗣️',
-                title: '감정 나누기',
-                description: '친구나 가족에게 오늘의 행복한 일을 이야기해보세요.'
-            },
-            {
-                id: 'drawing',
-                icon: '🎨',
-                title: '그림으로 표현하기',
-                description: '좋은 감정을 그림으로 표현해보세요.'
-            },
-            ...commonActivities
-        ];
-    } else if (category === 'negative') {
-        return [
-            {
-                id: 'breathing',
-                icon: '🧘',
-                title: '호흡 운동',
-                description: '천천히 숨을 들이마시고 내쉬는 연습을 해봐요.'
-            },
-            {
-                id: 'drawing',
-                icon: '🎨',
-                title: '감정 그리기',
-                description: '지금의 감정을 그림으로 표현해보세요.'
-            },
-            {
-                id: 'sharing',
-                icon: '✍️',
-                title: '고민 나누기',
-                description: '고민을 글로 적어 친구들과 나눠보세요.'
-            }
-        ];
-    } else {
-        return [
-            {
-                id: 'breathing',
-                icon: '🧘',
-                title: '호흡 운동',
-                description: '천천히 숨을 들이마시고 내쉬는 연습을 해봐요.'
-            },
-            {
-                id: 'gratitude',
-                icon: '🙏',
-                title: '감사 일기',
-                description: '오늘 감사한 일 3가지를 생각해보세요.'
-            },
-            {
-                id: 'drawing',
-                icon: '🎨',
-                title: '감정 그리기',
-                description: '지금의 감정을 그림으로 표현해보세요.'
-            }
-        ];
-    }
+    return getDefaultActivitiesPure(emotionName, emotions);
 }
 
 // 기본 피드백 생성 - 새로운 감정들 포함
 function getDefaultFeedback(emotion, intensity) {
-    const intensityNum = parseInt(intensity);
-    const emotionObj = emotions.find(e => e.name === emotion);
-    const category = emotionObj ? emotionObj.category : 'neutral';
-
-    // 특정 감정별 맞춤 피드백
-    if (emotion === '뿌듯해') {
-        const proudFeedbacks = [
-            "와! 정말 멋진 일을 해내셨네요! 자신을 자랑스러워할 만해요. 😎",
-            "해낸 일에 대해 뿌듯해하는 마음이 정말 좋네요! 이런 성취감을 더 많이 느껴보세요. 🌟",
-            "스스로를 축하해주세요! 노력한 결과를 인정받는 기분이 어떤가요? 🎉"
-        ];
-        return `<p class="feedback-message">${proudFeedbacks[Math.floor(Math.random() * proudFeedbacks.length)]}</p>`;
-    } else if (emotion === '고민돼') {
-        const worriedFeedbacks = [
-            "고민이 있다는 건 신중하게 생각하고 있다는 뜻이에요. 천천히 결정해도 괜찮아요. 🤷‍♀️",
-            "어려운 선택일 때는 믿을 만한 사람과 상의해보는 것도 좋은 방법이에요. ⚖️",
-            "고민되는 마음을 이해해요. 각각의 선택에 대해 차근차근 생각해보세요. 🤔"
-        ];
-        return `<p class="feedback-message">${worriedFeedbacks[Math.floor(Math.random() * worriedFeedbacks.length)]}</p>`;
-    } else if (emotion === '외로워') {
-        let lonelyFeedbacks = [];
-        
-        if (intensityNum <= 2) {
-            lonelyFeedbacks = [
-                "가끔 혼자인 것 같은 기분이 들어도 괜찮아요. 당신을 아끼는 사람들이 있어요. 😔",
-                "외로운 마음이 들 때는 좋아하는 활동을 하거나 가까운 사람에게 연락해보세요. 💌"
-            ];
-        } else if (intensityNum === 3) {
-            lonelyFeedbacks = [
-                "외로운 마음이 많이 드는군요. 친구나 가족과 시간을 보내보는 건 어떨까요? 🤗",
-                "혼자가 아니에요. 주변에 당신을 생각하는 사람들이 있답니다. 💕"
-            ];
-        } else {
-            lonelyFeedbacks = [
-                "많이 외로우시겠네요. 선생님이나 부모님께 이런 마음을 이야기해보세요. 🌈",
-                "외로운 감정이 클 때는 도움을 요청하는 것이 중요해요. 혼자가 아니에요. 🤝"
-            ];
-        }
-        
-        return `<p class="feedback-message">${lonelyFeedbacks[Math.floor(Math.random() * lonelyFeedbacks.length)]}</p>`;
-    } else if (category === 'positive') {
-        const positiveFeedbacks = [
-            "좋은 감정을 느껴서 기쁘네요! 이 기분을 더 오래 간직해보세요. 😊",
-            "오늘 기분이 좋아서 다행이에요! 무슨 일이 있었는지 친구들과도 나눠보세요. 🌟",
-            "긍정적인 마음이 하루를 더 밝게 만들어요. 오늘도 행복한 하루 보내세요! ✨"
-        ];
-        return `<p class="feedback-message">${positiveFeedbacks[Math.floor(Math.random() * positiveFeedbacks.length)]}</p>`;
-    } else if (category === 'negative') {
-        let negativeFeedbacks = [];
-
-        if (intensityNum <= 2) {
-            negativeFeedbacks = [
-                "기분이 조금 안 좋아도 괜찮아요. 마음이 편안해지는 활동을 해보는 건 어떨까요? 💙",
-                "가벼운 산책이나 좋아하는 음악을 들으면 기분이 나아질 수 있어요. 🎵",
-                "심호흡을 몇 번 하고 좋아하는 간식을 먹으면 기분이 나아질 수 있어요. 🍪"
-            ];
-        } else if (intensityNum === 3) {
-            negativeFeedbacks = [
-                "그런 감정이 들어 많이 힘들었겠네요. 친한 친구와 이야기를 나눠보세요. 🤗",
-                "감정을 글로 써보거나 그림으로 표현해보면 마음이 가벼워질 수 있어요. 📝",
-                "잠시 좋아하는 활동에 집중해보면 기분 전환에 도움이 될 거예요. 🎮"
-            ];
-        } else {
-            negativeFeedbacks = [
-                "많이 힘들었겠네요. 지금은 신뢰할 수 있는 어른에게 이야기해보는 것이 도움이 될 수 있어요. 💕",
-                "강한 감정이 들 때는 도움을 청하는 것도 좋은 방법이에요. 혼자가 아니에요. 🌈",
-                "힘든 감정도 자연스러운 거예요. 선생님이나 부모님께 이야기해보세요. 🌟"
-            ];
-        }
-
-        return `<p class="feedback-message">${negativeFeedbacks[Math.floor(Math.random() * negativeFeedbacks.length)]}</p>`;
-    } else {
-        // 중립 감정
-        const neutralFeedbacks = [
-            "감정을 알아차리는 것은 정말 중요해요! 이런 감정을 어떻게 느끼는지 더 탐색해보세요. 🧭",
-            "새로운 감정을 경험하는 것도 성장의 일부예요. 이 감정이 어떻게 변하는지 관찰해보세요. 🌱",
-            "감정을 기록해주셔서 감사합니다. 자신의 감정에 귀 기울이는 건 아주 좋은 습관이에요! 🌟"
-        ];
-
-        return `<p class="feedback-message">${neutralFeedbacks[Math.floor(Math.random() * neutralFeedbacks.length)]}</p>`;
-    }
+    return getDefaultFeedbackPure(emotion, intensity, emotions);
 }
 
 
@@ -4243,122 +3973,6 @@ function addTypingIndicator() {
     return typingDiv;
 }
 
-// 부적절한 내용 감지 함수
-function detectInappropriateContent(message) {
-    const content = message.toLowerCase();
-    
-    // 한국어 욕설 및 부적절한 표현
-    const koreanBadWords = [
-        '시발', '씨발', '개새끼', '병신', '바보', '멍청이', '죽어', '꺼져', 
-        '닥쳐', '엿먹어', '좆', '씹', '개놈', '년', '지랄', '미친'
-    ];
-    
-    // 영어 욕설 및 부적절한 표현
-    const englishBadWords = [
-        'fuck', 'shit', 'damn', 'bitch', 'asshole', 'stupid', 'idiot', 
-        'die', 'kill', 'hate', 'shut up'
-    ];
-    
-    // 태국어 욕설 및 부적절한 표현
-    const thaiBadWords = [
-        'ไอ้', 'เหี้ย', 'สัส', 'ควาย', 'บ้า', 'โง่', 'ตาย', 'หุบปาก'
-    ];
-    
-    const allBadWords = [...koreanBadWords, ...englishBadWords, ...thaiBadWords];
-    
-    // 폭력적이거나 자해 관련 표현
-    const violentWords = [
-        '때리', '죽이', '자살', '칼', '총', 'suicide', 'kill myself', 'hurt', 
-        'ฆ่า', 'ตาย', 'ทำร้าย'
-    ];
-    
-    let detected = false;
-    let type = '';
-    
-    // 욕설 감지
-    for (const word of allBadWords) {
-        if (content.includes(word)) {
-            detected = true;
-            type = 'profanity';
-            break;
-        }
-    }
-    
-    // 폭력적 내용 감지
-    if (!detected) {
-        for (const word of violentWords) {
-            if (content.includes(word)) {
-                detected = true;
-                type = 'violence';
-                break;
-            }
-        }
-    }
-    
-    return {
-        detected: detected,
-        type: type,
-        message: message
-    };
-}
-
-// 대화 패턴 분석 함수
-function analyzeConversationPattern(messages, language) {
-    if (!messages || messages.length === 0) return '';
-    
-    const userMessages = messages.filter(msg => msg.role === 'user');
-    const aiMessages = messages.filter(msg => msg.role === 'ai');
-    
-    // 주요 키워드 추출
-    const topics = [];
-    const emotions = [];
-    const questions = [];
-    
-    userMessages.forEach(msg => {
-        const content = msg.content.toLowerCase();
-        
-        // 감정 관련 키워드
-        if (content.includes('슬프') || content.includes('sad') || content.includes('เศร้า')) emotions.push('슬픔');
-        if (content.includes('화나') || content.includes('angry') || content.includes('โกรธ')) emotions.push('화남');
-        if (content.includes('기쁘') || content.includes('happy') || content.includes('ดีใจ')) emotions.push('기쁨');
-        if (content.includes('무서') || content.includes('scared') || content.includes('กลัว')) emotions.push('두려움');
-        
-        // 주제 키워드
-        if (content.includes('친구') || content.includes('friend') || content.includes('เพื่อน')) topics.push('친구관계');
-        if (content.includes('학교') || content.includes('school') || content.includes('โรงเรียน')) topics.push('학교생활');
-        if (content.includes('가족') || content.includes('family') || content.includes('ครอบครัว')) topics.push('가족');
-        if (content.includes('공부') || content.includes('study') || content.includes('เรียน')) topics.push('학습');
-    });
-    
-    // AI가 반복한 질문 패턴 감지
-    aiMessages.forEach(msg => {
-        if (msg.content.includes('?') || msg.content.includes('어때') || msg.content.includes('어떤')) {
-            questions.push(msg.content);
-        }
-    });
-    
-    // 분석 결과 생성
-    let summary = '';
-    
-    if (language === 'en') {
-        summary = `- Main topics discussed: ${topics.length > 0 ? topics.join(', ') : 'General conversation'}
-- Emotions mentioned: ${emotions.length > 0 ? emotions.join(', ') : 'None specific'}
-- Conversation depth: ${messages.length > 6 ? 'Deep conversation' : 'Initial stage'}
-- Student engagement: ${userMessages.length > aiMessages.length ? 'High' : 'Moderate'}`;
-    } else if (language === 'th') {
-        summary = `- หัวข้อหลักที่พูดคุย: ${topics.length > 0 ? topics.join(', ') : 'การสนทนาทั่วไป'}
-- อารมณ์ที่กล่าวถึง: ${emotions.length > 0 ? emotions.join(', ') : 'ไม่มีเฉพาะเจาะจง'}
-- ความลึกของการสนทนา: ${messages.length > 6 ? 'การสนทนาลึก' : 'ระยะเริ่มต้น'}
-- การมีส่วนร่วมของนักเรียน: ${userMessages.length > aiMessages.length ? 'สูง' : 'ปานกลาง'}`;
-    } else {
-        summary = `- 주요 대화 주제: ${topics.length > 0 ? topics.join(', ') : '일반적인 대화'}
-- 언급된 감정: ${emotions.length > 0 ? emotions.join(', ') : '특별한 감정 없음'}
-- 대화 깊이: ${messages.length > 6 ? '깊은 대화 단계' : '초기 대화 단계'}
-- 학생 참여도: ${userMessages.length > aiMessages.length ? '높음' : '보통'}`;
-    }
-    
-    return summary;
-}
 
 // AI 응답 생성
 async function generateAIResponse(userMessage) {
@@ -4964,39 +4578,17 @@ function displayMealResults(data, selectedDate) {
 
 // 알레르기 정보 생성
 function generateAllergyInfo(meals) {
-    const allergyMap = {
-        '1': '난류', '2': '우유', '3': '메밀', '4': '땅콩', '5': '대두',
-        '6': '밀', '7': '고등어', '8': '게', '9': '새우', '10': '돼지고기',
-        '11': '복숭아', '12': '토마토', '13': '아황산류', '14': '호두',
-        '15': '닭고기', '16': '쇠고기', '17': '오징어', '18': '조개류', '19': '잣'
-    };
-    const used = new Set();
-    meals.forEach(meal => {
-        (meal.menu || []).forEach(item => {
-            const matches = item.match(/\(([\d.]+)\)/g) || [];
-            matches.forEach(m => {
-                m.replace(/[()]/g, '').split('.').forEach(n => {
-                    const num = n.trim();
-                    if (num && allergyMap[num]) used.add(num);
-                });
-            });
-            // 기존 패턴 (숫자. 형태)
-            (item.match(/\b(\d{1,2})\./g) || []).forEach(m => {
-                const num = m.replace('.', '');
-                if (allergyMap[num]) used.add(num);
-            });
-        });
-    });
+    const used = extractAllergyNumbers(meals);
 
     const card = document.getElementById('allergy-info-card');
     const grid = document.getElementById('allergy-grid');
     if (!card || !grid) return;
 
-    if (used.size > 0) {
+    if (used.length > 0) {
         grid.innerHTML = '';
-        Array.from(used).sort((a, b) => parseInt(a) - parseInt(b)).forEach(num => {
+        used.forEach(num => {
             const span = document.createElement('span');
-            span.textContent = `${num}.${allergyMap[num]}`;
+            span.textContent = `${num}.${getAllergyName(num)}`;
             grid.appendChild(span);
         });
         card.style.display = 'block';
