@@ -1,5 +1,19 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: personality-module.js 교사용 AI 종합분석 파서 추출 (2026-06-25, 같은 세션 계속):**
+  `parseAIAnalysis()`(AI가 생성한 교사용 성격돋보기 종합분석 텍스트에서 4개 섹션 —
+  전체적인 성격특성/교실에서 예상되는 모습/성장가능성과 지원방향/가정연계 지원방안 — 을
+  정규식으로 추출, 각 섹션은 마크다운 굵게 표시 또는 평문 둘 다 허용하는 패턴을 시도)를
+  `src/data/personality-teacher-report-parser.js`로 통째로 이동(진행 상태 `console.log`만
+  제거, `console.error` catch는 그대로 유지). 가정연계 지원방안은 번호목록(이유/실행방법 포함)
+  파싱이 0건이면 줄 단위 폴백으로 전환하는 내부 헬퍼 `parseFamilySupportItems`도 함께 이동.
+  단위 테스트 6개(마크다운 굵게 4섹션 추출, 평문 폴백 추출, 가정연계 줄 단위 폴백, 매칭 실패 시
+  기본 안내문구로 전체 채움, 가정연계 5개 캡, null 입력 시 try/catch로 빈 초기값 유지 — 이건
+  원본도 동일했던 동작이라 그대로 고정). 검증: `check-syntax` OK(140파일), `vitest` 518/518,
+  `build` OK. 완전 순수 이동이라 라이브 스모크 생략.
+  **다음**: personality-module.js에 남은 추출 후보를 마지막으로 한 번 더 스캔한 뒤, 다른 거대
+  classic 파일(relationship-module.js/worry-module.js/htp-module.js/sct-module.js)로 이동.
+
 - **Phase 9/12: personality-module.js 채점/설명문 순수 함수 추출 (2026-06-24, 같은 세션 계속):**
   처음으로 student-dashboard.js 밖의 거대 classic 파일(`personality-module.js`, 4,700줄)에서 같은
   정리를 시작. `src/data/personality-scoring.js`로 6개 함수 이동:
