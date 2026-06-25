@@ -166,11 +166,16 @@ async function renderTodayTab(dateOverride = null) {
 
         console.log('🔍 적용된 필터:', { school, grade, classNum, date: today });
 
-        // 데이터 로드 최적화 - 병렬 처리로 성능 향상
-        console.log('📊 데이터 로드 시작...');
-        
+        // React 컴포넌트가 있으면 teacherInfo만 전달하고 데이터 페칭은 React에 위임
+        if (mountTeacherTodayViewIfAvailable(contentArea, {
+            teacherInfo: { school, grade, class: classNum },
+        })) {
+            return;
+        }
 
-        
+        // React 미사용 환경을 위한 클래식 HTML 폴백 경로
+        console.log('📊 데이터 로드 시작...');
+
         const [students, todayEmotions, weekEmotions, counselingRequests, worryPosts, aiChatSessions, scheduledCounseling] = await Promise.all([
             getStudentsByClass(school, grade, classNum),
             getTodayEmotions(school, grade, classNum, today),
@@ -191,43 +196,37 @@ async function renderTodayTab(dateOverride = null) {
             scheduledCounseling: scheduledCounseling.length
         });
 
-        // 통계 계산
         const stats = await calculateTodayStats(students, todayEmotions);
         const alerts = await generateAlerts(students, todayEmotions, counselingRequests, worryPosts);
 
-        // 오늘 상담 신청 학생 목록 필터링
-        const todayString = today; // YYYY-MM-DD 형식
-        
         const todayCounselingRequests = counselingRequests.filter(request => {
-            const getDateString = (request) => {
-                if (request.requestDate) return request.requestDate.split('T')[0];
-                if (request.date) {
-                    if (typeof request.date === 'string') return request.date.split('T')[0];
-                    if (request.date.toDate) return request.date.toDate().toISOString().split('T')[0];
+            const getDateString = (req) => {
+                if (req.requestDate) return req.requestDate.split('T')[0];
+                if (req.date) {
+                    if (typeof req.date === 'string') return req.date.split('T')[0];
+                    if (req.date.toDate) return req.date.toDate().toISOString().split('T')[0];
                 }
-                if (request.createdAt) {
-                    if (typeof request.createdAt === 'string') return request.createdAt.split('T')[0];
-                    if (request.createdAt.toDate) return request.createdAt.toDate().toISOString().split('T')[0];
+                if (req.createdAt) {
+                    if (typeof req.createdAt === 'string') return req.createdAt.split('T')[0];
+                    if (req.createdAt.toDate) return req.createdAt.toDate().toISOString().split('T')[0];
                 }
                 return '';
             };
-            
-            return getDateString(request) === todayString;
+            return getDateString(request) === today;
         });
 
-        // 전역 변수 저장 (AI 추천용)
         window.currentStats = stats;
         window.currentEmotions = todayEmotions;
 
-        const alertCardsHtml = alerts.length > 0 ? 
+        const alertCardsHtml = alerts.length > 0 ?
             alerts.map(alert => createAlertCard(alert)).join('') :
             `<div class="no-alerts">
                 <p>😊 오늘은 특별한 알림이 없습니다!</p>
                 <p class="alert-note">부정 감정(슬퍼, 화가 나, 걱정돼, 외로워)을 강도 5로 기록한 학생이 있으면 알림이 표시됩니다.</p>
             </div>`;
-        const notParticipatedHtml = stats.totalStudents === 0 ? 
+        const notParticipatedHtml = stats.totalStudents === 0 ?
             '<p class="empty-message">📝 등록된 학생이 없습니다.</p>' :
-            stats.notParticipated.length > 0 ? 
+            stats.notParticipated.length > 0 ?
                 stats.notParticipated.map(student => `
                     <div class="student-item-compact">
                         <span class="student-number">${student.number}번</span>
@@ -235,32 +234,11 @@ async function renderTodayTab(dateOverride = null) {
                     </div>
                 `).join('') :
                 '<p class="empty-message">모든 학생이 참여했습니다! 🎉</p>';
-        const counselingCardsHtml = todayCounselingRequests.length > 0 ? 
+        const counselingCardsHtml = todayCounselingRequests.length > 0 ?
             todayCounselingRequests.map(request => createCounselingRequestCard(request)).join('') :
             '<div class="empty-counseling-message">오늘 상담 신청한 학생이 없습니다.</div>';
 
-        // HTML 생성
-        if (!mountTeacherTodayViewIfAvailable(contentArea, {
-            todayLabel: formatDateKoreanWithDay(today),
-            stats,
-            alerts,
-            counselingRequests: todayCounselingRequests,
-            aiChatCount: aiChatSessions.length,
-            hasEmotions: todayEmotions.length > 0,
-            onPrevDate: () => navigateDate('prev'),
-            onNextDate: () => navigateDate('next'),
-            onDateClick: () => showDatePicker(),
-            aiChatSessions,
-            scheduledCounselings: scheduledCounseling,
-            onAlertAction: (action, studentNumber) => {
-                if (action === 'counseling') scheduleCounseling(studentNumber);
-                else if (action === 'schedule') viewCounselingRequest(studentNumber);
-                else if (action === 'reply') goToWorryBoard();
-            },
-            getStudentEmoji: (number) => getStudentEmoji(number),
-            onScheduleFromToday: (id) => scheduleFromToday(id),
-            onRefreshAI: () => refreshAIRecommendation(),
-        })) {
+        {
             contentArea.innerHTML = `
             <div class="today-dashboard" style="min-height: calc(100vh - 250px);">
                 <div class="dashboard-header teacher-header-unified app-shell__teacher-header">
@@ -3360,6 +3338,8 @@ window.submitScheduleFormWithStudent = submitScheduleFormWithStudent;
 window.sendReminderToAll = sendReminderToAll;
 window.getStudentEmoji = getStudentEmoji;
 window.getEmotionIcon = getEmotionIcon;
+window.drawTodayEmotionChart = drawTodayEmotionChart;
+window.drawWeekEmotionTrend = drawWeekEmotionTrend;
 
 /**
  * AI 상담 학생 카드 생성

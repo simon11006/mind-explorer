@@ -1,6 +1,6 @@
 import React from 'react';
 import { flushSync } from 'react-dom';
-import { TeacherTodayView } from './TeacherTodayView.jsx';
+import { TeacherTodayView, TeacherTodayViewManaged } from './TeacherTodayView.jsx';
 import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
 
 // #tab-content는 today/tests/students/counseling/resource-share 탭이 전부 공유하는 노드라
@@ -12,8 +12,9 @@ export function mountTeacherTodayView(container, opts = {}) {
     return null;
   }
   const root = getOrCreateSharedRoot(el);
+  const Component = opts.teacherInfo ? TeacherTodayViewManaged : TeacherTodayView;
   flushSync(() => {
-    root.render(React.createElement(TeacherTodayView, opts));
+    root.render(React.createElement(Component, opts));
   });
   return root;
 }

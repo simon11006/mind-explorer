@@ -1,4 +1,17 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useTeacherTodayData } from './useTeacherTodayData.js';
+
+function getTodayKST() {
+  const now = new Date();
+  const koreaTime = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  return koreaTime.toISOString().split('T')[0];
+}
+
+function formatDateKoreanWithDay(dateStr) {
+  const date = new Date(dateStr + 'T00:00:00');
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${days[date.getDay()]})`;
+}
 
 function parseStudentIdSafe(studentId) {
   if (typeof window !== 'undefined' && typeof window.parseStudentId === 'function') {
@@ -469,5 +482,74 @@ export function TeacherTodayView({
         )}
       </div>
     </div>
+  );
+}
+
+export function TeacherTodayViewManaged({ teacherInfo }) {
+  const [selectedDate, setSelectedDate] = useState(getTodayKST);
+  const hookData = useTeacherTodayData(teacherInfo, selectedDate);
+
+  useEffect(() => {
+    if (hookData.loading) return;
+    window.currentStats = hookData.stats;
+    window.currentEmotions = hookData.todayEmotions;
+    const t1 = setTimeout(() => {
+      window.drawTodayEmotionChart?.(hookData.stats?.emotionGroups);
+      window.drawWeekEmotionTrend?.(hookData.weekEmotions);
+    }, 50);
+    const t2 = hookData.todayEmotions.length > 0
+      ? setTimeout(() => window.generateAIRecommendation?.(), 200)
+      : null;
+    window.setupScreenshotButtonNow?.();
+    return () => { clearTimeout(t1); if (t2) clearTimeout(t2); };
+  }, [hookData.loading, hookData.stats, hookData.todayEmotions, hookData.weekEmotions]);
+
+  if (hookData.loading) {
+    return (
+      <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', color: '#666' }}>
+          <div className="loading-spinner" />
+          <p style={{ marginTop: 12 }}>데이터를 불러오는 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (hookData.error) {
+    return (
+      <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', color: '#d32f2f' }}>
+          <p>{hookData.error}</p>
+          <button className="btn btn-secondary" type="button" onClick={hookData.refetch}>다시 시도</button>
+        </div>
+      </div>
+    );
+  }
+
+  const onPrevDate = () => setSelectedDate(prev => {
+    const d = new Date(prev + 'T00:00:00');
+    d.setDate(d.getDate() - 1);
+    return d.toISOString().split('T')[0];
+  });
+  const onNextDate = () => setSelectedDate(prev => {
+    const d = new Date(prev + 'T00:00:00');
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split('T')[0];
+  });
+
+  return (
+    <TeacherTodayView
+      todayLabel={formatDateKoreanWithDay(selectedDate)}
+      stats={hookData.stats}
+      alerts={hookData.alerts}
+      counselingRequests={hookData.counselingRequests}
+      aiChatCount={hookData.aiChatSessions.length}
+      hasEmotions={hookData.todayEmotions.length > 0}
+      aiChatSessions={hookData.aiChatSessions}
+      scheduledCounselings={hookData.scheduledCounseling}
+      onPrevDate={onPrevDate}
+      onNextDate={onNextDate}
+      onDateClick={() => {}}
+    />
   );
 }
