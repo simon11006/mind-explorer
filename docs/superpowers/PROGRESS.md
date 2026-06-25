@@ -1,5 +1,21 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: sct-module.js 분석 헬퍼 5종 추출 (2026-06-25, 같은 세션 계속):**
+  htp-module.js를 마무리하고 마지막 거대 classic 파일(sct-module.js)로 이동. `shuffleArray`
+  (Fisher-Yates), `isValidSctAnswers`(답변 15개 미만 또는 무의미한 답변 50%↑면 무효 —
+  SCTState.answers 전역 읽기를 매개변수로 주입), `categorizeSctResponses`(가족/사회/학교/자기
+  4개 카테고리로 응답 분류 — SCTState.selectedQuestions/answers 주입), `createFallbackAnalysis`
+  (AI 텍스트에서 긍정/우려 키워드 카운트로 분위기 판정), `generateBasicAnalysis`(API 키 없을 때
+  카테고리별 응답 개수로 기본 분석 생성)를 `src/data/sct-analysis-helpers.js`로 이동.
+  단위 테스트 16개(셔플 원소보존/원본불변/빈배열, 답변유효성 누락분석결과/답변부족/정상/
+  무의미답변과다, 카테고리분류 정상/공백답변스킵, 폴백분석 긍정/우려/중립 3분기 + 구조검증,
+  기본분석 무응답/카테고리별good-needs_attention 분기 + 설명문구).
+  검증: `check-syntax` OK(146파일), `vitest` 608/608, `build` OK. 완전 순수 이동이라 라이브
+  스모크 생략.
+  **5개 거대 classic 파일(personality/relationship/worry/htp/sct-module.js) 순수 함수 추출
+  1차 완료.** 남은 후보는 모두 DOM 렌더링/Firestore 비동기/AI 호출과 강하게 얽혀 있어 추가
+  추출은 더 큰 리팩터(상태 주입 범위 확대)가 필요 — 다음 작업 시 사용자와 범위를 다시 논의.
+
 - **Phase 9/12: htp-module.js 결과화면 텍스트 헬퍼 8종 추출 (2026-06-25, 같은 세션 계속):**
   worry-module.js를 마무리하고 다음 거대 classic 파일(htp-module.js, 7,991줄)로 이동.
   `getExplorerInstructions`(집/나무/사람 탐험 안내문, window.t/I18n.t 우선순위 + try/catch
