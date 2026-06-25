@@ -22,6 +22,10 @@ import {
     getImprovedPersonalityDescription, generateImprovedTraitDescriptionsFallback,
     generatePersonalityAnalysisFallback,
 } from './src/data/personality-scoring.js';
+import {
+    getFallbackRecommendations, parsePersonalityRecommendation, formatActivityContent,
+    formatRecommendationCards as formatRecommendationCardsPure,
+} from './src/data/personality-recommendations.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -1698,31 +1702,6 @@ Writing Rules:
     }
 }
 
-/**
- * 추천 활동 fallback 텍스트 (다국어 지원)
- */
-function getFallbackRecommendations(currentLanguage) {
-    if (currentLanguage === 'en') {
-        return `
-🎨 Arts and Crafts: Express your thoughts through drawing or crafting activities.
-🏃 Physical Play: Try sports or dance activities with friends.
-📚 Fun Learning Methods: Read books on topics you're interested in and discuss them with friends.
-`;
-    } else if (currentLanguage === 'th') {
-        return `
-🎨 งานศิลปะและงานฝีมือ: แสดงความคิดของคุณผ่านกิจกรรมการวาดรูปหรือการทำงานฝีมือ
-🏃 การเล่นทางกาย: ลองกิจกรรมกีฬาหรือการเต้นรำกับเพื่อนๆ
-📚 วิธีการเรียนรู้ที่สนุก: อ่านหนังสือในหัวข้อที่คุณสนใจและพูดคุยกับเพื่อนๆ
-`;
-    } else {
-        // 한국어 (기본값)
-        return `
-🎨 만들기와 그리기: 그림 그리기나 만들기를 통해 자신의 생각을 표현하는 활동이 좋아요.
-🏃 몸을 움직이는 놀이: 친구들과 함께하는 운동이나 댄스 활동을 추천해요.
-📚 재미있는 공부법: 관심 있는 주제의 책을 읽고 친구들과 토론하는 방법을 시도해보세요.
-`;
-    }
-}
 
 /**
  * AI 기반 친구 관계 조언 생성 (개별 답변 패턴 포함)
@@ -1863,156 +1842,11 @@ ${answerPatterns}
     }
 }
 
-
-
-/**
- * 간단한 AI 응답 파싱 (자연스러운 텍스트)
- */
-function parsePersonalityRecommendation(text) {
-    const activities = [];
-    const sections = text.split('[제목');
-
-    for (let i = 1; i < Math.min(sections.length, 4); i++) {
-        const section = sections[i];
-        const titleMatch = section.match(/^(\d+)\]\s*(.+)/);
-        const descMatch = section.match(/\[설명\d+\]\s*([^[]+)/);
-
-        if (titleMatch && descMatch) {
-            let title = titleMatch[2].trim();
-            let description = descMatch[1].trim();
-            
-            // 줄바꿈을 <br>로 변환하고 깔끔하게 정리
-            description = description
-                .replace(/[^\S\r\n]+/g, ' ')
-                .trim();
-            
-            activities.push({
-                title: title,
-                description: description
-            });
-        }
-    }
-
-    return activities.length > 0 ? activities : [];
-}
-
-
-
-/**
- * 활동 내용을 학생이 읽기 쉬운 구조화된 형태로 포맷팅
- */
-function formatActivityContent(description) {
-    if (!description) return '<p class="activity-summary">재미있는 활동을 통해 성장해보세요!</p>';
-    
-    // 긴 텍스트를 문장 단위로 나누기
-    const sentences = description.split(/[.!?]/).filter(s => s.trim().length > 10);
-    
-    if (sentences.length <= 1) {
-        // 짧은 내용은 그대로 표시
-        return `<p class="activity-summary">${description}</p>`;
-    }
-    
-    // 첫 번째 문장은 요약으로, 나머지는 포인트로
-    const summary = sentences[0].trim() + '.';
-    const points = sentences.slice(1, 4).map(s => s.trim()).filter(s => s.length > 5);
-    
-    let html = `<p class="activity-summary">${summary}</p>`;
-    
-    if (points.length > 0) {
-        html += '<div class="activity-points">';
-        points.forEach((point, index) => {
-            const emoji = ['✨', '🎯', '💡'][index] || '📌';
-            html += `<div class="activity-point">
-                <span class="point-icon">${emoji}</span>
-                <span class="point-text">${point}${point.endsWith('.') ? '' : '.'}</span>
-            </div>`;
-        });
-        html += '</div>';
-    }
-    
-    return html;
-}
-
-/**
- * 추천 활동을 3열 카드 형태로 포맷팅 (교사 대시보드 스타일 적용)
- */
 function formatRecommendationCards(text) {
-    if (!text) return '';
-    
-    // 다국어 지원 카테고리
-    const getCategories = () => {
-        if (window.t) {
-            return [
-                { icon: '🎨', category: window.t('personality.recommendations.categories.creative'), theme: 'creative' },
-                { icon: '🏃', category: window.t('personality.recommendations.categories.physical'), theme: 'emotion' },
-                { icon: '📚', category: window.t('personality.recommendations.categories.learning'), theme: 'communication' }
-            ];
-        }
-        return [
-            { icon: '🎨', category: '예술\n활동', theme: 'creative' },
-            { icon: '🏃', category: '신체\n활동', theme: 'emotion' },
-            { icon: '📚', category: '재미있는\n공부법', theme: 'communication' }
-        ];
-    };
-    
-    const categories = getCategories();
-    
-    // 교사 대시보드와 동일한 파싱 방식 사용
-    const activities = parsePersonalityRecommendation(text);
-    
-    // 파싱된 활동이 3개 미만인 경우 기본 활동으로 채움 (다국어 지원)
-    const getDefaultTitles = () => {
-        if (window.t) {
-            return [
-                window.t('personality.recommendations.defaultTitles.creative'),
-                window.t('personality.recommendations.defaultTitles.physical'),
-                window.t('personality.recommendations.defaultTitles.learning')
-            ];
-        }
-        return ['나만의 창의 만들기', '재미있는 몸놀이', '맞춤형 학습법'];
-    };
-    
-    const getDefaultDescriptions = () => {
-        if (window.t) {
-            return [
-                window.t('personality.recommendations.defaultDescriptions.creative'),
-                window.t('personality.recommendations.defaultDescriptions.physical'),
-                window.t('personality.recommendations.defaultDescriptions.learning')
-            ];
-        }
-        return [
-            '색칠하기, 만들기, 그리기 등 창의적인 활동을 통해 상상력을 키워보세요.',
-            '춤추기, 게임하기, 운동하기 등 몸을 움직이는 재미있는 놀이를 해보세요.',
-            '퀴즈, 독서, 실험 등 재미있는 방법으로 새로운 것을 배워보세요.'
-        ];
-    };
-    
-    const defaultTitles = getDefaultTitles();
-    const defaultDescriptions = getDefaultDescriptions();
-    
-    while (activities.length < 3) {
-        const index = activities.length;
-        activities.push({
-            title: defaultTitles[index],
-            description: defaultDescriptions[index]
-        });
-    }
-    
-    // 각 활동에 카테고리 정보 추가하여 카드 HTML 생성
-    return activities.slice(0, 3).map((activity, index) => `
-        <div class="personality-activity-card theme-${categories[index].theme}">
-            <div class="personality-card-header no-border-header" style="border: none !important; padding: 12px 18px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; flex-wrap: nowrap !important; box-shadow: none !important; min-height: 40px;">
-                <h4 class="activity-title-with-icon" style="margin: 0 !important; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, 'Noto Sans KR', sans-serif !important; color: #2c3e50 !important; letter-spacing: -0.3px !important; font-size: 1.1rem !important; line-height: 1.3 !important; font-weight: 600 !important; flex: 1 !important; display: flex !important; align-items: center !important;"><span style="font-size: 1.4rem; margin-right: 8px;">${categories[index].icon}</span>${activity.title}</h4>
-                <span class="activity-category">${categories[index].category}</span>
-            </div>
-            <div class="card-body">
-                <div class="activity-content">
-                    ${formatActivityContent(activity.description)}
-                </div>
-            </div>
-        </div>
-    `).join('');
+    return formatRecommendationCardsPure(text, window.t);
 }
+
+
 
 
 
