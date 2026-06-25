@@ -5,6 +5,9 @@ import { AppState } from './app.js';
 import { createWorryPost, updateWorryPost, deleteWorryPost } from './src/data/worry-posts-repository.js';
 import { queryStudents } from './src/data/students-repository.js';
 import { fetchTestResult, queryTestResults } from './src/data/test-results-repository.js';
+import {
+    getEmotionTagById as getEmotionTagByIdPure, formatDateFriendly as formatDateFriendlyPure,
+} from './src/data/worry-helpers.js';
 
 // worryPosts Firestore 쓰기 경계.
 async function updateWorryPostPreferRepo(postId, payload) {
@@ -1225,24 +1228,7 @@ function getCurrentActiveUser() {
 
 // 감정 태그 ID로 태그 정보 가져오기 (기존 태그 호환성 포함)
 function getEmotionTagById(tagId) {
-    // 현재 감정 태그에서 찾기
-    let tag = emotionTags.find(t => t.id === tagId);
-    
-    // 기존 감정 태그 호환성 처리
-    if (!tag) {
-        const legacyTags = {
-            'happy': { id: 'happy', name: '기쁨', icon: '😊', color: '#FFD700' },
-            'excited': { id: 'excited', name: '설렘', icon: '😃', color: '#00CED1' },
-            'annoyed': { id: 'annoyed', name: '짜증', icon: '😤', color: '#8B0000' },
-            'embarrassed': { id: 'embarrassed', name: '당황', icon: '😳', color: '#FF69B4' },
-            'stressed': { id: 'stressed', name: '스트레스', icon: '😩', color: '#B22222' },
-            'confused': { id: 'confused', name: '혼란', icon: '😕', color: '#CD853F' }
-        };
-        tag = legacyTags[tagId];
-    }
-    
-    // 그래도 없으면 기본값 반환 (걱정)
-    return tag || emotionTags[0];
+    return getEmotionTagByIdPure(tagId, emotionTags);
 }
 
 // 페이지네이션 표시 함수
@@ -2660,25 +2646,7 @@ function hideAllWorryScreens() {
 
 // 사용자 친화적인 날짜 포맷 (오늘, 어제, 또는 날짜)
 function formatDateFriendly(dateString) {
-    if (!dateString) return '';
-
-    const date = new Date(dateString);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-
-    if (date.getTime() === today.getTime()) {
-        return '오늘';
-    } else if (date.getTime() === yesterday.getTime()) {
-        return '어제';
-    } else {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    }
+    return formatDateFriendlyPure(dateString);
 }
 
 // 전역 함수 내보내기 (최종)

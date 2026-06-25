@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: worry-module.js 작은 순수 헬퍼 2종 추출 (2026-06-25, 같은 세션 계속):**
+  relationship-module.js를 마무리하고 다음 거대 classic 파일로 이동. worry-module.js는 거의
+  전체가 Firestore CRUD/DOM 렌더링이라 순수 추출 후보가 적었음 — `getEmotionTagById`(태그
+  배열에서 찾고, 없으면 레거시 호환 매핑, 그래도 없으면 첫 항목 폴백)와 `formatDateFriendly`
+  (오늘/어제/YYYY-MM-DD 포맷, 기준 시각을 매개변수로 주입 가능)를
+  `src/data/worry-helpers.js`로 이동. `emotionTags` 배열은 worry-module.js 여러 곳에서 화면
+  렌더링에 쓰여서 그대로 두고 매개변수로 주입.
+  단위 테스트 7개(태그 정상/레거시폴백/완전폴백, 날짜 빈입력/오늘/어제/일반포맷 2종).
+  검증: `check-syntax` OK(144파일), `vitest` 564/564, `build` OK. 완전 순수 이동이라 라이브
+  스모크 생략.
+  **참고**: `formatDateFriendly`의 `date.getTime() === today.getTime()` 비교는 dateString이
+  정확히 자정(00:00:00)이 아니면 "오늘"/"어제"에 매칭되지 않는 기존 동작 그대로 보존(버그처럼
+  보이지만 동작 변경 금지 원칙에 따라 그대로 둠 — 별도 승인 없이는 수정하지 않음).
+  **다음**: htp-module.js/sct-module.js로 이동.
+
 - **Phase 9/12: relationship-module.js 작은 순수 헬퍼 6종 추출 (2026-06-25, 같은 세션 계속):**
   `generateDefaultBig5Scores`(personalityType 문자열의 키워드로 기본 Big5 점수 보정),
   `extractStudentNumberFromId`, `getParticipationText`(다국어 참여 현황 문구 — `window.I18n`
