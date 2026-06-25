@@ -1,5 +1,29 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-relationship.js 사회관계망분석(SNA) 알고리즘 7종 추출 (2026-06-25, 같은 세션 계속):**
+  최대 규모 교사 파일(t-relationship.js, 10,773줄)을 스캔하다가 소시오그램의 진짜 그래프
+  알고리즘 구현을 발견 — 연결중심성/매개중심성(Brandes 알고리즘)/근접중심성(Floyd-Warshall)/
+  고유벡터중심성(Power Iteration) 4개 중심성 지표와, 그 값들로 학생을 bridge/popular/broker/
+  connector/isolated/regular 6종 구조적 역할로 분류하는 로직. 전역 의존성이 전혀 없는 완전한
+  순수 그래프 계산이라 그대로 옮기기만 하면 되었음(진행 상태 console.log만 제거).
+  `src/data/social-network-analysis.js`로 이동: `percentile`(백분위수 보간),
+  `calculateDegreeCentrality`, `calculateBetweennessCentrality`, `calculateClosenessCentrality`,
+  `calculateEigenvectorCentrality`, `analyzeStructuralRoles`, 이들을 조합하는
+  `calculateSocialNetworkMetrics`.
+  단위 테스트 13개(백분위 경계값/보간, 스타그래프에서 중심노드의 연결중심성/매개중심성/
+  근접중심성/고유벡터중심성이 가장 높음을 확인, 완전연결 삼각형에서 매개중심성 전부 0,
+  대칭 삼각형에서 고유벡터중심성 동일, 구조적역할 popular/bridge·isolated 분류, 전체
+  메트릭계산 정상/존재하지않는 노드ID 무시).
+  검증: `check-syntax` OK(154파일), `vitest` 739/739, `build` OK. 완전 순수 이동이라 라이브
+  스모크 생략. 그래프 알고리즘은 미묘한 구현 버그가 나기 쉬운 영역이라(예: Brandes
+  알고리즘의 역방향 의존성 누적, 정규화 분모) 테스트로 고정해두는 가치가 특히 큼.
+  **이번 세션 누적**: personality/relationship/worry/htp/sct-module.js + emotion-module.js +
+  teacher/t-growth-trend.js + teacher/t-analysis.js + teacher/t-relationship.js에서 순수 함수
+  추출 — 신규 테스트 파일 20개, 단위 테스트 512→739개(227개 추가), 신규 `src/data/*.js`
+  모듈 20개. **다음**: 나머지 교사 파일(t-overview/t-students-detail/t-counseling/
+  t-resource-share/t-today/t-main/t-students-main 등)은 1차 스캔 결과 대부분 Firestore
+  조회+테이블/모달 렌더링 위주로 추출 가치가 낮아 보이나, 필요시 개별 재확인 가능.
+
 - **Phase 9/12: teacher/t-analysis.js 학생 위험도 분석 엔진 13종 추출 (2026-06-25, 같은 세션 계속):**
   t-growth-trend.js와 비슷한 패턴으로 t-analysis.js(감정 분석 트렌드 탭, 4,283줄)도 스캔 —
   학생 위험군/관심필요/개선중/안정/일반 5단계 분류와 종합 건강도 점수(0-100, 5단계 가중합산)

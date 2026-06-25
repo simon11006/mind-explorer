@@ -4,6 +4,14 @@
  */
 
 import { AppState } from '../app.js';
+import {
+    percentile as percentilePure, calculateDegreeCentrality as calculateDegreeCentralityPure,
+    calculateBetweennessCentrality as calculateBetweennessCentralityPure,
+    calculateClosenessCentrality as calculateClosenessCentralityPure,
+    calculateEigenvectorCentrality as calculateEigenvectorCentralityPure,
+    analyzeStructuralRoles as analyzeStructuralRolesPure,
+    calculateSocialNetworkMetrics as calculateSocialNetworkMetricsPure,
+} from '../src/data/social-network-analysis.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -3755,313 +3763,31 @@ async function saveCurrentRankings(rankings) {
  * 사회관계망 분석 (Social Network Analysis) 메트릭 계산
  */
 function calculateSocialNetworkMetrics(nodes, links) {
-    console.log('🔬 사회관계망 분석 시작...');
-    
-    const nodeCount = nodes.length;
-    const nodeIds = nodes.map(n => n.id);
-    const nodeIndexMap = new Map();
-    nodeIds.forEach((id, index) => nodeIndexMap.set(id, index));
-    
-    // 인접 행렬 생성
-    const adjacencyMatrix = Array(nodeCount).fill(null).map(() => Array(nodeCount).fill(0));
-    const adjacencyList = new Map();
-    
-    nodeIds.forEach(id => adjacencyList.set(id, new Set()));
-    
-    links.forEach(link => {
-        const sourceIndex = nodeIndexMap.get(link.source);
-        const targetIndex = nodeIndexMap.get(link.target);
-        
-        if (sourceIndex !== undefined && targetIndex !== undefined) {
-            adjacencyMatrix[sourceIndex][targetIndex] = 1;
-            adjacencyMatrix[targetIndex][sourceIndex] = 1; // 양방향
-            
-            adjacencyList.get(link.source).add(link.target);
-            adjacencyList.get(link.target).add(link.source);
-        }
-    });
-    
-    console.log('📊 인접 행렬 생성 완료');
-    
-    // 1. 연결중심성 (Degree Centrality) 계산
-    const degreeCentrality = calculateDegreeCentrality(nodeIds, adjacencyList);
-    
-    // 2. 매개중심성 (Betweenness Centrality) 계산
-    const betweennessCentrality = calculateBetweennessCentrality(nodeIds, adjacencyList);
-    
-    // 3. 근접중심성 (Closeness Centrality) 계산
-    const closenessCentrality = calculateClosenessCentrality(nodeIds, adjacencyMatrix);
-    
-    // 4. 고유벡터 중심성 (Eigenvector Centrality) 계산
-    const eigenvectorCentrality = calculateEigenvectorCentrality(nodeIds, adjacencyMatrix);
-    
-    // 5. 구조적 역할 분석
-    const structuralRoles = analyzeStructuralRoles(nodeIds, degreeCentrality, betweennessCentrality, closenessCentrality, eigenvectorCentrality);
-    
-    return {
-        degreeCentrality,
-        betweennessCentrality,
-        closenessCentrality,
-        eigenvectorCentrality,
-        structuralRoles
-    };
+    return calculateSocialNetworkMetricsPure(nodes, links);
 }
 
-/**
- * 연결중심성 (Degree Centrality) 계산
- */
 function calculateDegreeCentrality(nodeIds, adjacencyList) {
-    const centrality = {};
-    const maxDegree = nodeIds.length - 1;
-    
-    nodeIds.forEach(nodeId => {
-        const degree = adjacencyList.get(nodeId).size;
-        centrality[nodeId] = degree / maxDegree; // 정규화
-    });
-    
-    console.log('📈 연결중심성 계산 완료');
-    return centrality;
+    return calculateDegreeCentralityPure(nodeIds, adjacencyList);
 }
 
-/**
- * 매개중심성 (Betweenness Centrality) 계산 - Brandes 알고리즘
- */
 function calculateBetweennessCentrality(nodeIds, adjacencyList) {
-    const centrality = {};
-    nodeIds.forEach(id => centrality[id] = 0);
-    
-    nodeIds.forEach(source => {
-        // BFS를 사용한 최단 경로 탐색
-        const stack = [];
-        const predecessors = new Map();
-        const sigma = new Map();
-        const distance = new Map();
-        const delta = new Map();
-        
-        nodeIds.forEach(id => {
-            predecessors.set(id, []);
-            sigma.set(id, 0);
-            distance.set(id, -1);
-            delta.set(id, 0);
-        });
-        
-        sigma.set(source, 1);
-        distance.set(source, 0);
-        
-        const queue = [source];
-        
-        while (queue.length > 0) {
-            const v = queue.shift();
-            stack.push(v);
-            
-            adjacencyList.get(v).forEach(w => {
-                // 처음 발견된 노드
-                if (distance.get(w) < 0) {
-                    queue.push(w);
-                    distance.set(w, distance.get(v) + 1);
-                }
-                
-                // 최단 경로상의 노드
-                if (distance.get(w) === distance.get(v) + 1) {
-                    sigma.set(w, sigma.get(w) + sigma.get(v));
-                    predecessors.get(w).push(v);
-                }
-            });
-        }
-        
-        // 역방향으로 의존성 계산
-        while (stack.length > 0) {
-            const w = stack.pop();
-            predecessors.get(w).forEach(v => {
-                delta.set(v, delta.get(v) + (sigma.get(v) / sigma.get(w)) * (1 + delta.get(w)));
-            });
-            
-            if (w !== source) {
-                centrality[w] += delta.get(w);
-            }
-        }
-    });
-    
-    // 정규화
-    const normalizationFactor = ((nodeIds.length - 1) * (nodeIds.length - 2)) / 2;
-    nodeIds.forEach(id => {
-        centrality[id] = centrality[id] / normalizationFactor;
-    });
-    
-    console.log('🌉 매개중심성 계산 완료');
-    return centrality;
+    return calculateBetweennessCentralityPure(nodeIds, adjacencyList);
 }
 
-/**
- * 근접중심성 (Closeness Centrality) 계산
- */
 function calculateClosenessCentrality(nodeIds, adjacencyMatrix) {
-    const centrality = {};
-    const n = nodeIds.length;
-    
-    // Floyd-Warshall 알고리즘으로 모든 쌍 최단 거리 계산
-    const distances = Array(n).fill(null).map(() => Array(n).fill(Infinity));
-    
-    // 초기화
-    for (let i = 0; i < n; i++) {
-        distances[i][i] = 0;
-        for (let j = 0; j < n; j++) {
-            if (adjacencyMatrix[i][j] === 1) {
-                distances[i][j] = 1;
-            }
-        }
-    }
-    
-    // Floyd-Warshall
-    for (let k = 0; k < n; k++) {
-        for (let i = 0; i < n; i++) {
-            for (let j = 0; j < n; j++) {
-                if (distances[i][k] + distances[k][j] < distances[i][j]) {
-                    distances[i][j] = distances[i][k] + distances[k][j];
-                }
-            }
-        }
-    }
-    
-    // 근접중심성 계산
-    nodeIds.forEach((nodeId, i) => {
-        let totalDistance = 0;
-        let reachableNodes = 0;
-        
-        for (let j = 0; j < n; j++) {
-            if (i !== j && distances[i][j] !== Infinity) {
-                totalDistance += distances[i][j];
-                reachableNodes++;
-            }
-        }
-        
-        centrality[nodeId] = reachableNodes > 0 ? reachableNodes / totalDistance : 0;
-    });
-    
-    console.log('📍 근접중심성 계산 완료');
-    return centrality;
+    return calculateClosenessCentralityPure(nodeIds, adjacencyMatrix);
 }
 
-/**
- * 고유벡터 중심성 (Eigenvector Centrality) 계산 - Power Iteration
- */
 function calculateEigenvectorCentrality(nodeIds, adjacencyMatrix) {
-    const n = nodeIds.length;
-    const centrality = {};
-    
-    // 초기 벡터 (모든 값을 1로 설정)
-    let vector = Array(n).fill(1);
-    const maxIterations = 100;
-    const tolerance = 1e-6;
-    
-    for (let iter = 0; iter < maxIterations; iter++) {
-        const newVector = Array(n).fill(0);
-        
-        // 행렬-벡터 곱셈
-        for (let i = 0; i < n; i++) {
-            for (let j = 0; j < n; j++) {
-                newVector[i] += adjacencyMatrix[i][j] * vector[j];
-            }
-        }
-        
-        // 정규화
-        const norm = Math.sqrt(newVector.reduce((sum, val) => sum + val * val, 0));
-        if (norm > 0) {
-            for (let i = 0; i < n; i++) {
-                newVector[i] /= norm;
-            }
-        }
-        
-        // 수렴 확인
-        let converged = true;
-        for (let i = 0; i < n; i++) {
-            if (Math.abs(newVector[i] - vector[i]) > tolerance) {
-                converged = false;
-                break;
-            }
-        }
-        
-        vector = newVector;
-        
-        if (converged) {
-            console.log(`🔄 고유벡터 중심성 수렴 완료 (${iter + 1}회 반복)`);
-            break;
-        }
-    }
-    
-    // 결과 저장
-    nodeIds.forEach((nodeId, i) => {
-        centrality[nodeId] = vector[i];
-    });
-    
-    console.log('⚡ 고유벡터 중심성 계산 완료');
-    return centrality;
+    return calculateEigenvectorCentralityPure(nodeIds, adjacencyMatrix);
 }
 
-/**
- * 구조적 역할 분석
- */
 function analyzeStructuralRoles(nodeIds, degree, betweenness, closeness, eigenvector) {
-    const roles = {};
-    
-    // 각 지표의 임계값 계산 (상위 25%)
-    const degreeValues = Object.values(degree);
-    const betweennessValues = Object.values(betweenness);
-    const closenessValues = Object.values(closeness);
-    const eigenvectorValues = Object.values(eigenvector);
-    
-    const degreeThreshold = percentile(degreeValues, 75);
-    const betweennessThreshold = percentile(betweennessValues, 75);
-    const closenessThreshold = percentile(closenessValues, 75);
-    const eigenvectorThreshold = percentile(eigenvectorValues, 75);
-    
-    console.log('🎯 SNA 임계값:', {
-        degree: degreeThreshold.toFixed(3),
-        betweenness: betweennessThreshold.toFixed(3),
-        closeness: closenessThreshold.toFixed(3),
-        eigenvector: eigenvectorThreshold.toFixed(3)
-    });
-    
-    nodeIds.forEach(nodeId => {
-        const isDegreeHigh = degree[nodeId] >= degreeThreshold;
-        const isBetweennessHigh = betweenness[nodeId] >= betweennessThreshold;
-        const isClosenessHigh = closeness[nodeId] >= closenessThreshold;
-        const isEigenvectorHigh = eigenvector[nodeId] >= eigenvectorThreshold;
-        
-        // 구조적 역할 분류
-        if (isBetweennessHigh && isDegreeHigh) {
-            roles[nodeId] = 'bridge'; // 브릿지: 높은 매개중심성 + 높은 연결중심성
-        } else if (isEigenvectorHigh && isDegreeHigh) {
-            roles[nodeId] = 'popular'; // 인기학생: 높은 고유벡터중심성 + 높은 연결중심성
-        } else if (isBetweennessHigh) {
-            roles[nodeId] = 'broker'; // 중개자: 높은 매개중심성
-        } else if (isClosenessHigh) {
-            roles[nodeId] = 'connector'; // 연결자: 높은 근접중심성
-        } else if (degree[nodeId] < percentile(degreeValues, 25)) {
-            roles[nodeId] = 'isolated'; // 고립: 낮은 연결중심성
-        } else {
-            roles[nodeId] = 'regular'; // 일반
-        }
-        
-        console.log(`🎭 ${nodeId}번 학생: ${roles[nodeId]} (degree: ${degree[nodeId].toFixed(3)}, betweenness: ${betweenness[nodeId].toFixed(3)}, closeness: ${closeness[nodeId].toFixed(3)}, eigenvector: ${eigenvector[nodeId].toFixed(3)})`);
-    });
-    
-    console.log('🎭 구조적 역할 분석 완료');
-    return roles;
+    return analyzeStructuralRolesPure(nodeIds, degree, betweenness, closeness, eigenvector);
 }
 
-/**
- * 백분위수 계산 헬퍼 함수
- */
 function percentile(arr, p) {
-    const sorted = [...arr].sort((a, b) => a - b);
-    const index = (p / 100) * (sorted.length - 1);
-    const lower = Math.floor(index);
-    const upper = Math.ceil(index);
-    const weight = index % 1;
-    
-    if (upper >= sorted.length) return sorted[sorted.length - 1];
-    return sorted[lower] * (1 - weight) + sorted[upper] * weight;
+    return percentilePure(arr, p);
 }
 
 // 전역 변수: 선택된 학생 ID 저장
