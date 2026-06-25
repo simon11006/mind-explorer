@@ -14,6 +14,16 @@ import { AppState } from '../app.js';
 import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs } from '../src/data/report-cache-repository.js';
 import { queryTestResults } from '../src/data/test-results-repository.js';
 import { deletePersonalityTeacherReportsByStudentInfo, deletePersonalityTeacherReportsByResultId } from '../src/data/personality-teacher-reports-repository.js';
+import {
+    QUARTER_INFO, RISK_LEVELS, DEVELOPMENTAL_STANDARDS, getCurrentQuarter as getCurrentQuarterPure,
+    filterDataByQuarter as filterDataByQuarterPure, getRiskLevelText as getRiskLevelTextPure,
+    getRiskLevelFromScore as getRiskLevelFromScorePure, getScoreLevel as getScoreLevelPure,
+    getRiskLevelColor as getRiskLevelColorPure, getRiskLevelDescription as getRiskLevelDescriptionPure,
+    getScoreColor as getScoreColorPure, calculateComprehensiveScore as calculateComprehensiveScorePure,
+    generateScoreExplanation as generateScoreExplanationPure,
+    calculateComprehensiveScoreFromDomains as calculateComprehensiveScoreFromDomainsPure,
+    extractDomainScores as extractDomainScoresPure,
+} from '../src/data/comprehensive-score.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -96,58 +106,10 @@ function buildTestsOverviewMountOptions(stats) {
     };
 }
 
-// 분기 정보
-const QuarterInfo = {
-    1: { name: '1분기 (3-5월)', months: [3, 4, 5] },
-    2: { name: '2분기 (6-8월)', months: [6, 7, 8] },
-    3: { name: '3분기 (9-11월)', months: [9, 10, 11] },
-    4: { name: '4분기 (12-2월)', months: [12, 1, 2] }
-};
-
-// 5단계 위험도 체계 (높은 점수가 우수)
-const RiskLevels = {
-    excellent: { name: '매우 건강함', range: [9, 10], color: '#00BCD4', description: '모든 영역에서 건강한 적응' },
-    good: { name: '건강함', range: [7, 8], color: '#8BC34A', description: '대부분 영역에서 적절한 적응' },
-    normal: { name: '성장중', range: [5, 6], color: '#F9A825', description: '자연스러운 발달 과정' },
-    attention: { name: '관심 필요', range: [3, 4], color: '#F57C00', description: '세심한 관심과 지원이 필요' },
-    danger: { name: '집중 지원', range: [1, 2], color: '#F44336', description: '전문적인 집중 지원 필요' }
-};
-
-// 초등학생 발달 단계별 기준
-const DevelopmentalStandards = {
-    3: {
-        vocabulary: '기초적 어휘, 구체적 표현 위주',
-        cognitive: '구체적 사고, 단순 인과관계 이해',
-        emotional: '기본 감정 표현, 감정 조절 발달 중',
-        social: '가족 중심, 또래 관계 시작',
-        drawing: '도식적 표현, 기본 형태',
-        riskThreshold: { excellent: 9, good: 7, normal: 5, attention: 3, danger: 1 }
-    },
-    4: {
-        vocabulary: '어휘 확장, 감정 표현 다양화',
-        cognitive: '논리적 사고 발달, 규칙 이해',
-        emotional: '복합 감정 인식, 공감 능력 발달',
-        social: '친구 관계 중요, 집단 의식 형성',
-        drawing: '세부 표현 증가, 비례 감각 발달',
-        riskThreshold: { excellent: 9, good: 7, normal: 5, attention: 3, danger: 1 }
-    },
-    5: {
-        vocabulary: '추상적 개념 이해, 비유 표현',
-        cognitive: '분석적 사고, 다양한 관점 고려',
-        emotional: '감정 조절 능력 향상, 내성적 성찰',
-        social: '또래 집단 소속감, 경쟁 의식',
-        drawing: '입체감 표현, 개성 있는 스타일',
-        riskThreshold: { excellent: 9, good: 7, normal: 5, attention: 3, danger: 1 }
-    },
-    6: {
-        vocabulary: '성숙한 어휘, 심리적 표현 가능',
-        cognitive: '추상적 사고, 미래 계획',
-        emotional: '복잡한 감정 처리, 자아 정체성 형성',
-        social: '성인과의 관계, 사회적 역할 인식',
-        drawing: '사실적 표현 시도, 창의적 구성',
-        riskThreshold: { excellent: 9, good: 7, normal: 5, attention: 3, danger: 1 }
-    }
-};
+// 분기 정보/위험도 체계/발달단계 기준은 src/data/comprehensive-score.js에서 가져온다(위 import 참고)
+const QuarterInfo = QUARTER_INFO;
+const RiskLevels = RISK_LEVELS;
+const DevelopmentalStandards = DEVELOPMENTAL_STANDARDS;
 
 // =================================================================
 // 공통 유틸리티 함수들
@@ -157,24 +119,14 @@ const DevelopmentalStandards = {
  * 현재 분기 계산
  */
 function getCurrentQuarter() {
-    const month = new Date().getMonth() + 1;
-    if (month >= 3 && month <= 5) return 1;
-    if (month >= 6 && month <= 8) return 2;
-    if (month >= 9 && month <= 11) return 3;
-    return 4;
+    return getCurrentQuarterPure();
 }
 
 /**
  * 분기별 데이터 필터링
  */
 function filterDataByQuarter(data, quarter) {
-    if (quarter === 'all') return data;
-    const quarterMonths = QuarterInfo[quarter].months;
-    return data.filter(item => {
-        const itemDate = new Date(item.date || item.completedAt);
-        const itemMonth = itemDate.getMonth() + 1;
-        return quarterMonths.includes(itemMonth);
-    });
+    return filterDataByQuarterPure(data, quarter);
 }
 
 /**
@@ -191,28 +143,23 @@ function scrollToTop() {
  * 5단계 위험도 함수들
  */
 function getRiskLevelText(level) {
-    return RiskLevels[level]?.name || '알 수 없음';
+    return getRiskLevelTextPure(level);
 }
 
 function getRiskLevelFromScore(score) {
-    for (const [level, info] of Object.entries(RiskLevels)) {
-        if (score >= info.range[0] && score <= info.range[1]) {
-            return level;
-        }
-    }
-    return 'normal';
+    return getRiskLevelFromScorePure(score);
 }
 
 function getScoreLevel(score) {
-    return getRiskLevelFromScore(score);
+    return getScoreLevelPure(score);
 }
 
 function getRiskLevelColor(level) {
-    return RiskLevels[level]?.color || '#FFC107';
+    return getRiskLevelColorPure(level);
 }
 
 function getRiskLevelDescription(level) {
-    return RiskLevels[level]?.description || '';
+    return getRiskLevelDescriptionPure(level);
 }
 
 /**
@@ -220,140 +167,14 @@ function getRiskLevelDescription(level) {
  * HTP와 SCT 검사를 종합하여 아동의 전반적 적응 수준을 평가
  */
 function calculateComprehensiveScore(student, sctAnalysis, htpAnalysis) {
-
-    const grade = parseInt(student.grade);
-    const standards = DevelopmentalStandards[grade] || DevelopmentalStandards[4]; // 기본값 4학년
-
-    // 기본 점수들
-    const sctScore = sctAnalysis?.totalScore || 5;
-    const htpScore = htpAnalysis?.totalScore || 5;
-
-
-    // 1단계: 기본 평균 계산
-    let baseScore = (sctScore + htpScore) / 2;
-
-    // 2단계: 검사 간 일관성 평가 (가중치 적용)
-    const scoreDifference = Math.abs(sctScore - htpScore);
-    let consistencyWeight = 1.0;
-
-    if (scoreDifference <= 1) {
-        consistencyWeight = 1.1; // 일관성 높음 - 점수 상향
-        console.log(`✅ 검사 일관성 높음 (차이: ${scoreDifference}점) - 가중치 1.1`);
-    } else if (scoreDifference >= 4) {
-        consistencyWeight = 0.9; // 일관성 낮음 - 점수 하향
-        console.log(`⚠️ 검사 일관성 낮음 (차이: ${scoreDifference}점) - 가중치 0.9`);
-    } else {
-        console.log(`📊 검사 일관성 보통 (차이: ${scoreDifference}점) - 가중치 1.0`);
-    }
-
-    // 3단계: 발달 단계별 가중치 적용
-    let developmentalWeight = 1.0;
-
-    // 저학년(3-4학년)은 HTP 중시, 고학년(5-6학년)은 SCT 중시
-    if (grade <= 4) {
-        // 저학년: HTP 비중 60%, SCT 비중 40%
-        baseScore = (htpScore * 0.6) + (sctScore * 0.4);
-        console.log(`🎨 저학년 (${grade}학년): HTP 중심 평가 (HTP 60%, SCT 40%)`);
-    } else {
-        // 고학년: SCT 비중 60%, HTP 비중 40%
-        baseScore = (sctScore * 0.6) + (htpScore * 0.4);
-        console.log(`📝 고학년 (${grade}학년): SCT 중심 평가 (SCT 60%, HTP 40%)`);
-    }
-
-    // 4단계: 심리적 위험 신호 탐지 (안전장치)
-    const sctRiskLevel = sctAnalysis?.riskLevel || 'normal';
-    const htpRiskLevel = htpAnalysis?.riskLevel || 'normal';
-
-    // 어느 한 검사라도 위험 신호가 있으면 최대 점수 제한
-    if (sctRiskLevel === 'danger' || htpRiskLevel === 'danger') {
-        baseScore = Math.min(baseScore, 3); // 위험 신호 시 최대 3점
-        console.log(`🚨 위험 신호 감지 - 점수 상한 3점으로 제한`);
-    } else if (sctRiskLevel === 'attention' || htpRiskLevel === 'attention') {
-        baseScore = Math.min(baseScore, 5); // 주의 신호 시 최대 5점
-        console.log(`⚠️ 주의 신호 감지 - 점수 상한 5점으로 제한`);
-    }
-
-    // 5단계: 일관성 가중치 적용
-    let finalScore = baseScore * consistencyWeight;
-
-    // 6단계: 최종 점수 범위 조정 (1-10점)
-    finalScore = Math.max(1, Math.min(10, Math.round(finalScore)));
-
-    console.log(`🎯 최종 종합 점수: ${finalScore}점 (기본: ${baseScore.toFixed(1)}점 × 일관성: ${consistencyWeight})`);
-
-    // 점수 계산 과정 설명 생성
-    const scoreExplanation = generateScoreExplanation(
-        grade, sctScore, htpScore, scoreDifference, 
-        sctRiskLevel, htpRiskLevel, consistencyWeight, finalScore
-    );
-
-    return {
-        score: finalScore,
-        explanation: scoreExplanation,
-        breakdown: {
-            sctScore: sctScore,
-            htpScore: htpScore,
-            baseScore: Math.round(baseScore * 10) / 10,
-            consistencyWeight: consistencyWeight,
-            finalScore: finalScore,
-            grade: grade,
-            evaluationMethod: grade <= 4 ? 'HTP 중심 평가' : 'SCT 중심 평가'
-        }
-    };
+    return calculateComprehensiveScorePure(student, sctAnalysis, htpAnalysis);
 }
 
 /**
  * 🎯 점수 계산 과정 설명 생성
  */
 function generateScoreExplanation(grade, sctScore, htpScore, scoreDifference, sctRisk, htpRisk, consistencyWeight, finalScore) {
-    let explanation = `📊 **아동심리상담가 관점의 종합 평가**\n\n`;
-
-    // 1. 개별 검사 결과
-    explanation += `**🔍 개별 검사 결과:**\n`;
-    explanation += `• SCT(문장완성검사): ${sctScore}점 (${getRiskLevelText(sctRisk)})\n`;
-    explanation += `• HTP(그림검사): ${htpScore}점 (${getRiskLevelText(htpRisk)})\n\n`;
-
-    // 2. 발달 단계별 평가 방식
-    explanation += `**📚 ${grade}학년 발달 특성 반영:**\n`;
-    if (grade <= 4) {
-        explanation += `• 저학년 특성: 언어 표현보다 그림 표현이 더 자연스러운 시기\n`;
-        explanation += `• 평가 비중: HTP 60% + SCT 40%\n`;
-    } else {
-        explanation += `• 고학년 특성: 언어 표현 능력이 발달하여 내면 표현이 풍부한 시기\n`;
-        explanation += `• 평가 비중: SCT 60% + HTP 40%\n`;
-    }
-    explanation += `\n`;
-
-    // 3. 일관성 평가
-    explanation += `**🔗 검사 간 일관성:**\n`;
-    if (scoreDifference <= 1) {
-        explanation += `• 두 검사 결과가 매우 일관됨 (차이: ${scoreDifference}점)\n`;
-        explanation += `• 평가 신뢰도가 높아 점수에 긍정적 가산점 적용\n`;
-    } else if (scoreDifference >= 4) {
-        explanation += `• 두 검사 결과에 큰 차이 있음 (차이: ${scoreDifference}점)\n`;
-        explanation += `• 상황별 적응 차이 또는 검사 당일 컨디션 고려 필요\n`;
-    } else {
-        explanation += `• 두 검사 결과가 전반적으로 일치함 (차이: ${scoreDifference}점)\n`;
-    }
-    explanation += `\n`;
-
-    // 4. 위험 신호 점검
-    if (sctRisk === 'danger' || htpRisk === 'danger') {
-        explanation += `**🚨 중요 알림:**\n`;
-        explanation += `• 심리적 위험 신호가 감지되어 전문적 관심이 필요합니다\n`;
-        explanation += `• 담임교사와 학부모, 전문 상담사의 협력적 지원이 권장됩니다\n\n`;
-    } else if (sctRisk === 'attention' || htpRisk === 'attention') {
-        explanation += `**⚠️ 주의사항:**\n`;
-        explanation += `• 일부 영역에서 관심과 지원이 필요한 상태입니다\n`;
-        explanation += `• 지속적인 관찰과 적절한 개입이 도움이 될 것입니다\n\n`;
-    }
-
-    // 5. 최종 해석
-    const riskLevel = getRiskLevelFromScore(finalScore);
-    explanation += `**🎯 최종 종합 점수: ${finalScore}점 (${getRiskLevelText(riskLevel)})**\n`;
-    explanation += `${getRiskLevelDescription(riskLevel)}`;
-
-    return explanation;
+    return generateScoreExplanationPure(grade, sctScore, htpScore, scoreDifference, sctRisk, htpRisk, consistencyWeight, finalScore);
 }
 
 /**
@@ -5760,158 +5581,21 @@ async function deleteIndividualReports(studentNumber) {
  * 📊 점수에 따른 색상 반환 함수
  */
 function getScoreColor(score) {
-    if (score >= 9) return '#8BC34A';      // 매우 건강함 (녹색)
-    if (score >= 7) return '#AED581';      // 건강함 (연한 녹색)
-    if (score >= 5) return '#FFC107';      // 성장중 (노란색)
-    if (score >= 3) return '#FF9800';      // 관심 필요 (주황색)
-    return '#F44336';                      // 집중 지원 (빨간색)
+    return getScoreColorPure(score);
 }
 
 /**
  * 📊 영역별 점수를 기반으로 종합점수 계산
  */
 function calculateComprehensiveScoreFromDomains(domainScores, grade) {
-    console.log('📊 영역별 점수 기반 종합점수 계산 시작:', domainScores);
-    
-    // 기본값 처리
-    const cognitive = domainScores?.cognitive?.score || 5;
-    const emotional = domainScores?.emotional?.score || 5;
-    const social = domainScores?.social?.score || 5;
-    const selfConcept = domainScores?.selfConcept?.score || 5;
-    
-    console.log(`📊 영역별 점수: 인지적 ${cognitive}, 정서적 ${emotional}, 사회적 ${social}, 자아개념 ${selfConcept}`);
-    
-    // 1단계: 4개 영역 평균 계산
-    let baseScore = (cognitive + emotional + social + selfConcept) / 4;
-    
-    // 2단계: 학년별 가중치 적용 (기존 로직과 유사하게)
-    const parsedGrade = parseInt(grade);
-    if (parsedGrade <= 4) {
-        // 저학년: 정서적 30%, 사회적 30%, 인지적 20%, 자아개념 20%
-        baseScore = (emotional * 0.3) + (social * 0.3) + (cognitive * 0.2) + (selfConcept * 0.2);
-        console.log(`🎨 저학년 (${parsedGrade}학년): 정서적·사회적 중심 평가`);
-    } else {
-        // 고학년: 인지적 30%, 자아개념 30%, 정서적 20%, 사회적 20%
-        baseScore = (cognitive * 0.3) + (selfConcept * 0.3) + (emotional * 0.2) + (social * 0.2);
-        console.log(`📝 고학년 (${parsedGrade}학년): 인지적·자아개념 중심 평가`);
-    }
-    
-    // 3단계: 일관성 검사
-    const scores = [cognitive, emotional, social, selfConcept];
-    const maxScore = Math.max(...scores);
-    const minScore = Math.min(...scores);
-    const scoreDifference = maxScore - minScore;
-    
-    let consistencyWeight = 1.0;
-    if (scoreDifference <= 1) {
-        consistencyWeight = 1.1; // 일관성 높음
-        console.log(`✅ 영역 간 일관성 높음 (차이: ${scoreDifference}점) - 가중치 1.1`);
-    } else if (scoreDifference >= 4) {
-        consistencyWeight = 0.9; // 일관성 낮음
-        console.log(`⚠️ 영역 간 일관성 낮음 (차이: ${scoreDifference}점) - 가중치 0.9`);
-    }
-    
-    // 4단계: 위험 신호 검사
-    const lowScoreCount = scores.filter(score => score <= 3).length;
-    if (lowScoreCount >= 2) {
-        baseScore = Math.min(baseScore, 4); // 2개 이상 영역에서 위험 신호 시 최대 4점
-        console.log(`🚨 ${lowScoreCount}개 영역에서 위험 신호 - 점수 상한 4점으로 제한`);
-    } else if (lowScoreCount >= 1) {
-        baseScore = Math.min(baseScore, 6); // 1개 영역에서 위험 신호 시 최대 6점
-        console.log(`⚠️ ${lowScoreCount}개 영역에서 위험 신호 - 점수 상한 6점으로 제한`);
-    }
-    
-    // 5단계: 최종 점수 계산
-    let finalScore = baseScore * consistencyWeight;
-    finalScore = Math.max(1, Math.min(10, Math.round(finalScore)));
-    
-    console.log(`🎯 최종 종합 점수: ${finalScore}점 (기본: ${baseScore.toFixed(1)}점 × 일관성: ${consistencyWeight})`);
-    
-    // 점수 계산 설명 생성
-    const explanation = `영역별 점수를 바탕으로 계산: 인지적 ${cognitive}점, 정서적 ${emotional}점, 사회적 ${social}점, 자아개념 ${selfConcept}점. ${parsedGrade <= 4 ? '저학년 특성을 고려한' : '고학년 특성을 고려한'} 가중치 적용 후 최종 ${finalScore}점.`;
-    
-    return {
-        score: finalScore,
-        explanation: explanation,
-        breakdown: {
-            cognitive: cognitive,
-            emotional: emotional,
-            social: social,
-            selfConcept: selfConcept,
-            baseScore: Math.round(baseScore * 10) / 10,
-            consistencyWeight: consistencyWeight,
-            finalScore: finalScore,
-            grade: parsedGrade,
-            evaluationMethod: parsedGrade <= 4 ? '정서적·사회적 중심 평가' : '인지적·자아개념 중심 평가'
-        }
-    };
+    return calculateComprehensiveScoreFromDomainsPure(domainScores, grade);
 }
 
 /**
  * 📊 영역별 점수 추출 함수
  */
 function extractDomainScores(comprehensiveReport) {
-    console.log('📊 영역별 점수 추출 시작...');
-    
-    const defaultScores = {
-        cognitive: { score: 5, content: '인지적 특성을 분석하고 있습니다.' },
-        emotional: { score: 5, content: '정서적 특성을 분석하고 있습니다.' },
-        social: { score: 5, content: '사회적 특성을 분석하고 있습니다.' },
-        selfConcept: { score: 5, content: '자아개념을 분석하고 있습니다.' }
-    };
-    
-    try {
-        // 학생프로필 섹션 추출
-        const profileMatch = comprehensiveReport.match(/===학생프로필===([\s\S]*?)(?====|$)/i);
-        if (!profileMatch) {
-            console.warn('학생프로필 섹션을 찾을 수 없음');
-            return defaultScores;
-        }
-        
-        const profileContent = profileMatch[1];
-        
-        // 각 영역별 점수와 내용 추출
-        const domains = [
-            { key: 'cognitive', pattern: /\*\*\[인지적특성\]\*\*[\s\S]*?점수:\s*(\d+)[\s\S]*?(?=\*\*\[|$)/i },
-            { key: 'emotional', pattern: /\*\*\[정서적특성\]\*\*[\s\S]*?점수:\s*(\d+)[\s\S]*?(?=\*\*\[|$)/i },
-            { key: 'social', pattern: /\*\*\[사회적특성\]\*\*[\s\S]*?점수:\s*(\d+)[\s\S]*?(?=\*\*\[|$)/i },
-            { key: 'selfConcept', pattern: /\*\*\[자아개념\]\*\*[\s\S]*?점수:\s*(\d+)[\s\S]*?(?=\*\*\[|$)/i }
-        ];
-        
-        const extractedScores = { ...defaultScores };
-        
-        domains.forEach(domain => {
-            const match = profileContent.match(domain.pattern);
-            if (match) {
-                const score = parseInt(match[1]);
-                const content = match[0]
-                    .replace(/\*\*\[.*?\]\*\*/, '')
-                    .replace(/점수:\s*\d+/g, '')
-                    .replace(/^\s*점수.*?\d+.*?\n?/gm, '')
-                    .replace(/\n\s*\n/g, '\n')
-                    .trim();
-                
-                if (score >= 1 && score <= 10) {
-                    extractedScores[domain.key] = {
-                        score: score,
-                        content: content || defaultScores[domain.key].content
-                    };
-                    console.log(`✅ ${domain.key} 점수 추출: ${score}점`);
-                } else {
-                    console.warn(`⚠️ ${domain.key} 점수 범위 초과: ${score}`);
-                }
-            } else {
-                console.warn(`⚠️ ${domain.key} 영역 점수를 찾을 수 없음`);
-            }
-        });
-        
-        console.log('📊 영역별 점수 추출 완료:', extractedScores);
-        return extractedScores;
-        
-    } catch (error) {
-        console.error('영역별 점수 추출 오류:', error);
-        return defaultScores;
-    }
+    return extractDomainScoresPure(comprehensiveReport);
 }
 
 // 전역에서 접근 가능하도록 함수 노출

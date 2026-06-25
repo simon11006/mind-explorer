@@ -1,5 +1,37 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-overview.js 종합점수 산출 엔진 12종 추출 (2026-06-25, 새 세션):**
+  Phase 10(교사 학생목록 탭)을 다음 타겟으로 검토하다가, `displayStudentListOptimized`가 의존하는
+  `getBatchStudentEmotions`/`getBatchStudentTests`가 4개 검사 컬렉션(sct_tests/htp_tests/
+  personalityResults/relationshipResults)을 필드 구조가 제각각인 다중 폴백 전략으로 조회하는
+  매우 복잡하고 위험한 코드라(숫자/문자열 재시도, 필드명 3~4종 시도, 학생 매칭 전략 분기 등)
+  이번 세션에는 교사 라이브 스모크 자격증명이 없어 안전하게 옮길 수 없다고 판단, **이 작업은
+  보류**하고 대신 같은 파일(t-overview.js, 검사결과 탭)에서 발견한 "아동심리상담가 관점 종합
+  점수" 계산 엔진을 추출. SCT+HTP 검사를 학년별 가중치(저학년 HTP60%/SCT40%, 고학년
+  반대)·검사간 일관성 가중치·위험신호 안전캡(danger→3점 상한, attention→5점 상한)으로
+  종합해 1~10점을 산출하는, 교사가 학생 위험도를 직접 판단하는 데 쓰는 핵심 로직 — 지금까지
+  테스트가 전혀 없었음. `src/data/comprehensive-score.js`로 이동:
+  - `calculateComprehensiveScore`(SCT/HTP 종합 1~10점 + 설명문), `generateScoreExplanation`,
+    `calculateComprehensiveScoreFromDomains`(AI 리포트의 영역별 점수 4종으로 같은 알고리즘
+    재계산), `extractDomainScores`(AI 리포트 텍스트에서 정규식으로 영역별 점수 추출).
+  - 5단계 위험도 체계: `getRiskLevelText`/`getRiskLevelFromScore`/`getScoreLevel`/
+    `getRiskLevelColor`/`getRiskLevelDescription`/`getScoreColor`.
+  - `getCurrentQuarter`/`filterDataByQuarter`(분기별 데이터 필터링).
+  `QuarterInfo`/`RiskLevels`/`DevelopmentalStandards` 상수는 t-overview.js 여러 곳에서 직접
+  참조돼 그대로 두고(`const QuarterInfo = QUARTER_INFO;` 등으로 import에 별칭), 함수 본문만
+  1줄 위임 래퍼로 축소.
+  단위 테스트 25개(분기 매핑 5종, 분기필터 all/date/completedAt폴백, 위험도 5단계 경계값,
+  텍스트/색상/설명 정상+미지값폴백, 종합점수 저학년/고학년 가중치, danger/attention 캡,
+  결측치 기본값, 설명문 알림문구 3종, 영역별종합점수 저/고학년 가중치+캡, 영역점수추출
+  정상/섹션없음폴백/범위초과무시/null입력).
+  검증: `check-syntax` OK(157파일), `vitest` 798/798, `build` OK. 전역 상수 참조 위치만
+  유지한 순수 리팩터(계산 결과 동일)라 라이브 스모크 생략.
+  **Phase 10 학생목록 탭 데이터소유권 이전은 여전히 미착수** — `getBatchStudentEmotions`/
+  `getBatchStudentTests`의 복잡도와 라이브 검증 불가 때문에 다음에 교사 계정이 있는 세션에서
+  진행 권장. `useTeacherTodayData`(오늘 탭)와 같은 패턴(`useTeacherStudentsData` 훅)으로
+  설계는 가능하나, 4개 검사 컬렉션의 실제 Firestore 데이터 형태를 라이브로 확인하며 옮겨야
+  안전함.
+
 - **[완료] Phase 10: 오늘 마음 날씨 탭 React 데이터 소유권 이전 (2026-06-25):**
   `renderTodayTab`(t-today.js)이 직접 7개 소스를 병렬 페치하던 구조를 React로 이전.
   - `src/ui/teacher-today/useTeacherTodayData.js` (신규 hook): queryStudents, fetchClassEmotionRecordsByDate(오늘+지난20평일), fetchPendingCounselingRequests, fetchUnansweredWorryPosts, fetchTodayAIChatSessions, fetchScheduledCounselingForDate 병렬 페치 → computeTeacherTodayStats + computeAlerts 계산 → selectedDate 기준 counselingRequests 필터링 반환.
