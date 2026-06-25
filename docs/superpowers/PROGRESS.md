@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: personality-module.js 도메인/레벨 정보 + 7단계 상세 데이터 추출 (2026-06-25, 같은 세션 계속):**
+  `getDomainInfo`(Big5 5개 도메인 이름/아이콘), `getLevelText`(7단계 레벨 한글 텍스트,
+  `window.t` 직접 읽던 것을 매개변수로 주입받게 변경), `get7LevelCategoryForReport`(점수→7단계
+  경계값 분류), `get7LevelDetailedInfo`(도메인×7단계 조합별 긴 설명문+특성 5개 — 거대한 정적
+  데이터 테이블)을 하나의 `src/data/personality-domain-info.js`로 이동. `get7LevelDetailedInfo`
+  내부에 중복 정의돼 있던 `getLevelText` 클로저는 모듈의 공유 `getLevelText`로 통합(완전히
+  동일한 로직의 복붙이었음 — 동작 변화 없음).
+  단위 테스트 11개: 도메인 5종 + 미지 도메인 폴백, 레벨 텍스트 7종 + 미지 레벨 폴백 + t 주입
+  + t가 레벨 키엔 null이고 average 키만 번역하는 경우, 점수 경계값 7단계 전부, 도메인×레벨
+  35개 조합 전부 levelText/description/characteristics(5개) 형태 검증, 미지 도메인은
+  extraversion 데이터로 폴백, 미지 레벨은 placeholder로 폴백, t 주입 시 levelText 라우팅.
+  검증: `check-syntax` OK(141파일), `vitest` 529/529, `build` OK. 완전 순수 이동(레벨 텍스트의
+  `window.t` 읽기 위치만 호출부로 옮김, 계산 결과는 동일)이라 라이브 스모크 생략.
+  **personality-module.js 정리 마무리** — 남은 함수들은 DOM 렌더링/Firestore 비동기/AI 호출이
+  강하게 얽혀 있어 순수 추출 후보가 더 없음. **다음**: 다른 거대 classic 파일
+  (relationship-module.js/worry-module.js/htp-module.js/sct-module.js)로 이동.
+
 - **Phase 9/12: personality-module.js 교사용 AI 종합분석 파서 추출 (2026-06-25, 같은 세션 계속):**
   `parseAIAnalysis()`(AI가 생성한 교사용 성격돋보기 종합분석 텍스트에서 4개 섹션 —
   전체적인 성격특성/교실에서 예상되는 모습/성장가능성과 지원방향/가정연계 지원방안 — 을
