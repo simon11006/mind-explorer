@@ -1,5 +1,7 @@
 # 검사 데이터 접근 계층 — 기초 (Data-Access Foundation) Implementation Plan
 
+> **✅ 전체 완료**
+
 > ✅ **완료 (2026-06-12):** 페이즈 1 청소 완료 후 본 계획의 Task 1~4를 모두 실행했다.
 > `src/data/{dates,repository,index}.js` + 테스트 13개 통과, `window.MaumData` 브리지 가동,
 > `gtGetMonthFromDate` 위임(폴백 보존). 다음: gtFetch* 컬렉션별 이전(아래 "다음 계획" 참조).
@@ -41,7 +43,7 @@
 - Create: `src/data/dates.js`
 - Test: `tests/data/dates.test.js`
 
-- [ ] **Step 1: 실패하는 테스트 작성**
+- [x] **Step 1: 실패하는 테스트 작성**
 
 `tests/data/dates.test.js`:
 ```js
@@ -89,12 +91,12 @@ describe('firestoreToYMD (인라인 YMD 포맷 고정)', () => {
 });
 ```
 
-- [ ] **Step 2: 테스트 실패 확인**
+- [x] **Step 2: 테스트 실패 확인**
 
 Run: `npx vitest run tests/data/dates.test.js`
 Expected: FAIL — `Cannot find module '../../src/data/dates.js'` (또는 export 없음).
 
-- [ ] **Step 3: 모듈 구현 (기존 동작 그대로)**
+- [x] **Step 3: 모듈 구현 (기존 동작 그대로)**
 
 `src/data/dates.js`:
 ```js
@@ -130,17 +132,17 @@ export function firestoreToYMD(value) {
 }
 ```
 
-- [ ] **Step 4: 테스트 통과 확인**
+- [x] **Step 4: 테스트 통과 확인**
 
 Run: `npx vitest run tests/data/dates.test.js`
 Expected: PASS (2 describe, 모든 assertion 통과).
 
-- [ ] **Step 5: 전체 테스트 회귀 확인**
+- [x] **Step 5: 전체 테스트 회귀 확인**
 
 Run: `npx vitest run`
 Expected: PASS (기존 risk-level 테스트 + 신규 dates 테스트 모두 통과).
 
-- [ ] **Step 6: 커밋**
+- [x] **Step 6: 커밋**
 
 ```bash
 git add src/data/dates.js tests/data/dates.test.js
@@ -157,7 +159,7 @@ git commit -m "feat(data): add tested firestore date-normalization primitives"
 
 > 레거시 클래식 스크립트는 ES import가 불가하므로, `type="module"` 브리지가 테스트된 함수를 전역에 노출한다. 모듈 스크립트는 모든 클래식 `defer` 스크립트 **이후** 실행되지만, 소비처(gtFetch/gtGetMonthFromDate)는 교사 상호작용 시점에 호출되므로 그때는 항상 준비돼 있다.
 
-- [ ] **Step 1: 브리지 모듈 작성**
+- [x] **Step 1: 브리지 모듈 작성**
 
 `src/data/index.js`:
 ```js
@@ -176,7 +178,7 @@ window.MaumData = Object.assign(window.MaumData || {}, {
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
 ```
 
-- [ ] **Step 2: index.html에 브리지 로드 추가**
+- [x] **Step 2: index.html에 브리지 로드 추가**
 
 `index.html`의 1661번 줄:
 ```html
@@ -187,7 +189,7 @@ console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData))
         <script type="module" src="src/data/index.js"></script>
 ```
 
-- [ ] **Step 3: dev 서버에서 브리지 노출 확인**
+- [x] **Step 3: dev 서버에서 브리지 노출 확인**
 
 Run: `npm run dev` (이미 떠 있으면 생략)
 브라우저에서 앱을 연 뒤 콘솔에 다음을 입력:
@@ -200,12 +202,12 @@ Expected: `['function', 'function']`, 그리고 콘솔에 `[MaumData] data layer
 > `preview_eval`로 `(() => ({ ym: window.MaumData.firestoreToYM('2026-03-15'), ymd: window.MaumData.firestoreToYMD('2026-03-15') }))()`
 > Expected: `{ ym: '2026-03', ymd: '2026-03-15' }`.
 
-- [ ] **Step 4: 빌드 회귀 확인**
+- [x] **Step 4: 빌드 회귀 확인**
 
 Run: `npm run build`
 Expected: 정상 빌드(에러 없음). `dist/` 생성.
 
-- [ ] **Step 5: 커밋**
+- [x] **Step 5: 커밋**
 
 ```bash
 git add src/data/index.js index.html
@@ -221,7 +223,7 @@ git commit -m "feat(data): expose data layer to legacy scripts via window.MaumDa
 
 > 동작 100% 보존. 브리지가 있으면 위임, 없으면(만일의 로드 실패) 기존 인라인 로직으로 폴백하여 **절대 깨지지 않게** 한다. 이로써 "테스트된 단일 소스를 런타임이 공유"하는 패턴을 end-to-end로 증명한다.
 
-- [ ] **Step 1: 현재 함수 확인**
+- [x] **Step 1: 현재 함수 확인**
 
 `teacher/t-growth-trend.js`의 현재 코드(493-501):
 ```js
@@ -236,7 +238,7 @@ function gtGetMonthFromDate(dateStr) {
 }
 ```
 
-- [ ] **Step 2: 위임 + 폴백으로 교체**
+- [x] **Step 2: 위임 + 폴백으로 교체**
 
 위 9줄을 다음으로 교체:
 ```js
@@ -255,7 +257,7 @@ function gtGetMonthFromDate(dateStr) {
 }
 ```
 
-- [ ] **Step 3: 스모크 — 성장 추이 탭 동작 확인**
+- [x] **Step 3: 스모크 — 성장 추이 탭 동작 확인**
 
 `npm run dev` 상태에서:
 1. 교사 계정으로 로그인 → 교사 대시보드 → "성장 추이 분석" 탭 진입.
@@ -267,12 +269,12 @@ Expected: 기존과 동일한 월별 집계. (브리지 위임이 동일 결과�
 > `window.gtGetMonthFromDate ? null : 'n/a'` 대신, 함수가 파일 스코프이므로 직접 호출은 어렵다.
 > 이 경우 Task 1의 단위 테스트가 `firestoreToYM`의 동등성을 이미 보장하므로, 스모크는 "탭이 열리고 오류 없음"으로 갈음하고 PROGRESS에 자격증명 한계를 기록한다.
 
-- [ ] **Step 4: 전체 테스트 회귀**
+- [x] **Step 4: 전체 테스트 회귀**
 
 Run: `npx vitest run`
 Expected: PASS (기존 그대로 — 이 변경은 런타임 위임이라 단위 테스트엔 영향 없음).
 
-- [ ] **Step 5: 커밋**
+- [x] **Step 5: 커밋**
 
 ```bash
 git add teacher/t-growth-trend.js
@@ -290,7 +292,7 @@ git commit -m "refactor(growth-trend): delegate gtGetMonthFromDate to data layer
 
 > `gtFetch*`가 공통으로 하는 `snap.forEach(doc => results.push({ id: doc.id, ...doc.data() }))`를 순수·주입 가능 함수로 추출한다. Firestore 자체는 주입(가짜 snapshot)으로 테스트한다. 실제 `gtFetch*` 이전(migration)은 본 계획 이후 별도 계획에서 한 컬렉션씩 진행한다(여기서는 seam과 테스트만 마련).
 
-- [ ] **Step 1: 실패하는 테스트 작성**
+- [x] **Step 1: 실패하는 테스트 작성**
 
 `tests/data/repository.test.js`:
 ```js
@@ -329,12 +331,12 @@ describe('mapSnapshot (gtFetch 공통 매핑 고정)', () => {
 });
 ```
 
-- [ ] **Step 2: 테스트 실패 확인**
+- [x] **Step 2: 테스트 실패 확인**
 
 Run: `npx vitest run tests/data/repository.test.js`
 Expected: FAIL — 모듈/‌export 없음.
 
-- [ ] **Step 3: 리포지토리 구현 (기존 매핑과 동일)**
+- [x] **Step 3: 리포지토리 구현 (기존 매핑과 동일)**
 
 `src/data/repository.js`:
 ```js
@@ -352,12 +354,12 @@ export function mapSnapshot(snapshot) {
 }
 ```
 
-- [ ] **Step 4: 테스트 통과 확인**
+- [x] **Step 4: 테스트 통과 확인**
 
 Run: `npx vitest run tests/data/repository.test.js`
 Expected: PASS.
 
-- [ ] **Step 5: 브리지에 노출 추가**
+- [x] **Step 5: 브리지에 노출 추가**
 
 `src/data/index.js`를 다음으로 수정(‌import 줄과 assign에 `mapSnapshot` 추가):
 ```js
@@ -373,14 +375,14 @@ window.MaumData = Object.assign(window.MaumData || {}, {
 console.log('[MaumData] data layer bridge ready:', Object.keys(window.MaumData));
 ```
 
-- [ ] **Step 6: 전체 테스트 + 빌드 회귀**
+- [x] **Step 6: 전체 테스트 + 빌드 회귀**
 
 Run: `npx vitest run`
 Expected: PASS (risk-level + dates + repository).
 Run: `npm run build`
 Expected: 정상 빌드.
 
-- [ ] **Step 7: 커밋**
+- [x] **Step 7: 커밋**
 
 ```bash
 git add src/data/repository.js tests/data/repository.test.js src/data/index.js

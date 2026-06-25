@@ -22,7 +22,7 @@
 - Modify: `src/data/emotion-catalog.js`
 - Test: `tests/data/emotion-catalog.test.js` (기존 + 추가)
 
-- [ ] **Step 1: 불변식 테스트 추가** — `tests/data/emotion-catalog.test.js` 끝에:
+- [x] **Step 1: 불변식 테스트 추가** — `tests/data/emotion-catalog.test.js` 끝에:
 
 ```js
 import { EMOTION_CATALOG, emotionsForLevel, MAX_LEVEL } from '../../src/data/emotion-catalog.js';
@@ -71,9 +71,9 @@ describe('가족 재설계 불변식', () => {
 });
 ```
 
-- [ ] **Step 2: 실패 확인** — `npx vitest run tests/data/emotion-catalog.test.js` → FAIL(34개 아님/family 없음).
+- [x] **Step 2: 실패 확인** — `npx vitest run tests/data/emotion-catalog.test.js` → FAIL(34개 아님/family 없음).
 
-- [ ] **Step 3: 카탈로그 교체** — `src/data/emotion-catalog.js`의 `EMOTION_CATALOG` 배열을 아래로 전체 교체(각 항목에 `family` 추가, unlockLevel 재배치, 신규 7개 추가). 기존 12개 name/icon/color/category/coreOf/valence/energy **그대로**, unlockLevel만 일부 변경:
+- [x] **Step 3: 카탈로그 교체** — `src/data/emotion-catalog.js`의 `EMOTION_CATALOG` 배열을 아래로 전체 교체(각 항목에 `family` 추가, unlockLevel 재배치, 신규 7개 추가). 기존 12개 name/icon/color/category/coreOf/valence/energy **그대로**, unlockLevel만 일부 변경:
 
 ```js
 export const EMOTION_CATALOG = [
@@ -122,9 +122,9 @@ export const EMOTION_CATALOG = [
 ];
 ```
 
-- [ ] **Step 4: 통과 확인** — `npx vitest run tests/data/emotion-catalog.test.js` → PASS.
+- [x] **Step 4: 통과 확인** — `npx vitest run tests/data/emotion-catalog.test.js` → PASS.
 
-- [ ] **Step 5: 커밋** — `git add src/data/emotion-catalog.js tests/data/emotion-catalog.test.js && git commit -m "feat(emotion-catalog): emotion families + 7 new emotions + rebalanced levels (34)"`
+- [x] **Step 5: 커밋** — `git add src/data/emotion-catalog.js tests/data/emotion-catalog.test.js && git commit -m "feat(emotion-catalog): emotion families + 7 new emotions + rebalanced levels (34)"`
 
 ---
 
@@ -132,9 +132,9 @@ export const EMOTION_CATALOG = [
 
 **Files:** Modify `src/data/emotion-content.js`
 
-- [ ] **Step 1: 커버리지 테스트 실패 확인** — `npx vitest run tests/data/emotion-content.test.js` → FAIL(신규 7개 콘텐츠 누락; 기존 커버 테스트가 잡음).
+- [x] **Step 1: 커버리지 테스트 실패 확인** — `npx vitest run tests/data/emotion-content.test.js` → FAIL(신규 7개 콘텐츠 누락; 기존 커버 테스트가 잡음).
 
-- [ ] **Step 2: 콘텐츠 추가** — `EMOTION_CONTENT` 객체 끝(`'쓸쓸해'` 항목 다음)에:
+- [x] **Step 2: 콘텐츠 추가** — `EMOTION_CONTENT` 객체 끝(`'쓸쓸해'` 항목 다음)에:
 
 ```js
   // 신규 7개 (가족 보강)
@@ -147,9 +147,9 @@ export const EMOTION_CATALOG = [
   '당황스러워': { meaning: '갑작스러워 어쩔 줄 모르겠어요.', examples: ['갑자기 질문을 받았을 때', '예상 못한 일이 생겼을 때'] },
 ```
 
-- [ ] **Step 3: 통과 확인** — `npx vitest run tests/data/emotion-content.test.js` → PASS.
+- [x] **Step 3: 통과 확인** — `npx vitest run tests/data/emotion-content.test.js` → PASS.
 
-- [ ] **Step 4: 커밋** — `git add src/data/emotion-content.js && git commit -m "feat(emotion-content): learning content for 7 new emotions"`
+- [x] **Step 4: 커밋** — `git add src/data/emotion-content.js && git commit -m "feat(emotion-content): learning content for 7 new emotions"`
 
 ---
 
@@ -157,7 +157,7 @@ export const EMOTION_CATALOG = [
 
 **Files:** Modify `src/data/emotion-grid.js`, `tests/data/emotion-grid.test.js`
 
-- [ ] **Step 1: 테스트 교체** — `tests/data/emotion-grid.test.js`의 `groupEmotionsByZone` describe 블록을 아래로 교체(densityTier 테스트는 유지):
+- [x] **Step 1: 테스트 교체** — `tests/data/emotion-grid.test.js`의 `groupEmotionsByZone` describe 블록을 아래로 교체(densityTier 테스트는 유지):
 
 ```js
 import { groupEmotionsByFamily, emotionGridDensityTier } from '../../src/data/emotion-grid.js';
@@ -191,9 +191,9 @@ describe('groupEmotionsByFamily', () => {
 });
 ```
 
-- [ ] **Step 2: 실패 확인** — `npx vitest run tests/data/emotion-grid.test.js` → FAIL(groupEmotionsByFamily 없음).
+- [x] **Step 2: 실패 확인** — `npx vitest run tests/data/emotion-grid.test.js` → FAIL(groupEmotionsByFamily 없음).
 
-- [ ] **Step 3: 구현 교체** — `src/data/emotion-grid.js`의 `ZONE_*`/`groupEmotionsByZone`를 아래로 교체(`emotionGridDensityTier` 유지):
+- [x] **Step 3: 구현 교체** — `src/data/emotion-grid.js`의 `ZONE_*`/`groupEmotionsByZone`를 아래로 교체(`emotionGridDensityTier` 유지):
 
 ```js
 const FAMILY_ORDER = ['joy', 'calm', 'sad', 'anger', 'worry', 'neutral'];
@@ -223,9 +223,9 @@ export function groupEmotionsByFamily(emotions) {
 }
 ```
 
-- [ ] **Step 4: 통과 확인** — `npx vitest run tests/data/emotion-grid.test.js` → PASS.
+- [x] **Step 4: 통과 확인** — `npx vitest run tests/data/emotion-grid.test.js` → PASS.
 
-- [ ] **Step 5: 커밋** — `git add src/data/emotion-grid.js tests/data/emotion-grid.test.js && git commit -m "feat(emotion-grid): group by emotion family (replaces 3-zone)"`
+- [x] **Step 5: 커밋** — `git add src/data/emotion-grid.js tests/data/emotion-grid.test.js && git commit -m "feat(emotion-grid): group by emotion family (replaces 3-zone)"`
 
 ---
 
@@ -233,13 +233,13 @@ export function groupEmotionsByFamily(emotions) {
 
 **Files:** Modify `src/data/index.js`
 
-- [ ] **Step 1: import/노출 교체** — `groupEmotionsByZone`→`groupEmotionsByFamily`로 변경:
+- [x] **Step 1: import/노출 교체** — `groupEmotionsByZone`→`groupEmotionsByFamily`로 변경:
   - import 줄: `import { groupEmotionsByFamily, emotionGridDensityTier } from './emotion-grid.js';`
   - `window.MaumData` 객체의 `groupEmotionsByZone,` → `groupEmotionsByFamily,` (emotionGridDensityTier 유지).
 
-- [ ] **Step 2: 검증** — `npm run build` (PASS) + `npx vitest run` (전체 PASS).
+- [x] **Step 2: 검증** — `npm run build` (PASS) + `npx vitest run` (전체 PASS).
 
-- [ ] **Step 3: 커밋** — `git add src/data/index.js && git commit -m "feat(bridge): expose groupEmotionsByFamily"`
+- [x] **Step 3: 커밋** — `git add src/data/index.js && git commit -m "feat(bridge): expose groupEmotionsByFamily"`
 
 ---
 
@@ -247,7 +247,7 @@ export function groupEmotionsByFamily(emotions) {
 
 **Files:** Modify `emotion-module.js` (canUseZones 블록, ~1320–1345), `css/09-emotion-module.css`
 
-- [ ] **Step 1: 렌더 분기 교체** — `emotion-module.js`에서 `_md.groupEmotionsByZone`/`zone-tier`/`emotion-zone-label` 사용부를 family로:
+- [x] **Step 1: 렌더 분기 교체** — `emotion-module.js`에서 `_md.groupEmotionsByZone`/`zone-tier`/`emotion-zone-label` 사용부를 family로:
 
 ```js
     const canUseZones = !!(_md && typeof _md.groupEmotionsByFamily === 'function'
@@ -273,11 +273,11 @@ export function groupEmotionsByFamily(emotions) {
 
 > CSS 클래스명(`emotion-zones`/`emotion-zone-label`/`zone-tier-*`)은 그대로 재사용(반응형 그리드 규칙 유지). 라벨 내용만 가족명.
 
-- [ ] **Step 2: 검증** — `node tools/check-syntax.mjs` (PASS) + `npx vitest run` (PASS).
+- [x] **Step 2: 검증** — `node tools/check-syntax.mjs` (PASS) + `npx vitest run` (PASS).
 
-- [ ] **Step 3: 프리뷰 확인** — `preview_start` 후 브리지로 단계 1·4·8 그리드를 임시 컨테이너에 렌더(이전 검증과 동일 방식), 태블릿 세로/가로에서 6가족 라벨·잘림 0·콘솔 0 스크린샷.
+- [x] **Step 3: 프리뷰 확인** — `preview_start` 후 브리지로 단계 1·4·8 그리드를 임시 컨테이너에 렌더(이전 검증과 동일 방식), 태블릿 세로/가로에서 6가족 라벨·잘림 0·콘솔 0 스크린샷.
 
-- [ ] **Step 4: 커밋** — `git add emotion-module.js css/09-emotion-module.css && git commit -m "feat(emotion-compass): render mood grid grouped by emotion family"`
+- [x] **Step 4: 커밋** — `git add emotion-module.js css/09-emotion-module.css && git commit -m "feat(emotion-compass): render mood grid grouped by emotion family"`
 
 ---
 
@@ -288,7 +288,7 @@ export function groupEmotionsByFamily(emotions) {
 
 **Files:** Modify `src/data/emotion-grid.js`(+tint), `tests/data/emotion-grid.test.js`, `src/data/index.js`(이미 노출), `emotion-module.js`(렌더), `css/09-emotion-module.css`
 
-- [ ] **Step 1: 그룹 객체에 tint 추가(TDD)** — `tests/data/emotion-grid.test.js`의 family 테스트에 추가:
+- [x] **Step 1: 그룹 객체에 tint 추가(TDD)** — `tests/data/emotion-grid.test.js`의 family 테스트에 추가:
 
 ```js
 it('각 가족 그룹은 옅은 틀 색(tint)을 가진다', () => {
@@ -299,7 +299,7 @@ it('각 가족 그룹은 옅은 틀 색(tint)을 가진다', () => {
 });
 ```
 
-- [ ] **Step 2: 구현** — `src/data/emotion-grid.js`에 FAMILY_TINTS 추가, 그룹 객체에 tint 포함:
+- [x] **Step 2: 구현** — `src/data/emotion-grid.js`에 FAMILY_TINTS 추가, 그룹 객체에 tint 포함:
 
 ```js
 const FAMILY_TINTS = {
@@ -310,9 +310,9 @@ const FAMILY_TINTS = {
 //   out.push({ family: f, label: FAMILY_LABELS[f], tint: FAMILY_TINTS[f], emotions: sorted });
 ```
 
-- [ ] **Step 3: 테스트 통과** — `npx vitest run tests/data/emotion-grid.test.js` → PASS.
+- [x] **Step 3: 테스트 통과** — `npx vitest run tests/data/emotion-grid.test.js` → PASS.
 
-- [ ] **Step 4: 렌더 교체** — `emotion-module.js`의 `canUseZones` 블록을 패널 렌더로:
+- [x] **Step 4: 렌더 교체** — `emotion-module.js`의 `canUseZones` 블록을 패널 렌더로:
 
 ```js
     if (canUseZones) {
@@ -341,7 +341,7 @@ const FAMILY_TINTS = {
 
 > ⚠️ 이전 `emotion-zones`/`emotion-zone-label`/`zone-tier-*` CSS는 더 이상 안 쓰임(panel CSS로 대체). 남겨도 무해하나 정리 가능.
 
-- [ ] **Step 5: CSS 추가** — `css/09-emotion-module.css`에(기존 emotion-zones 블록 아래 또는 대체):
+- [x] **Step 5: CSS 추가** — `css/09-emotion-module.css`에(기존 emotion-zones 블록 아래 또는 대체):
 
 ```css
 #emotion-buttons.emotion-family-panels {
@@ -369,12 +369,12 @@ const FAMILY_TINTS = {
 .emotion-family-panel .emotion-button .emotion-desc { display: none !important; }
 ```
 
-- [ ] **Step 6: 검증** — `node tools/check-syntax.mjs` + `npx vitest run`(전체) + `npm run build`.
+- [x] **Step 6: 검증** — `node tools/check-syntax.mjs` + `npx vitest run`(전체) + `npm run build`.
 
 - [ ] **Step 7: 프리뷰 검증** — `preview_start` 후 브리지로 단계 1·4·8을 임시 `#emotion-buttons` 컨테이너에 패널 렌더,
   태블릿 세로(768×1024)·가로(1024×768)에서 **2열 패널·옅은 틀·잘림 0·콘솔 0** 스크린샷. (좁은 폭에서 1열 전환도 확인)
 
-- [ ] **Step 8: 커밋** — `git add src/data/emotion-grid.js tests/data/emotion-grid.test.js emotion-module.js css/09-emotion-module.css && git commit -m "feat(emotion-compass): 2x3 family panels with soft family-tinted frames"`
+- [x] **Step 8: 커밋** — `git add src/data/emotion-grid.js tests/data/emotion-grid.test.js emotion-module.js css/09-emotion-module.css && git commit -m "feat(emotion-compass): 2x3 family panels with soft family-tinted frames"`
 
 ---
 
@@ -386,7 +386,7 @@ const FAMILY_TINTS = {
 
 **Files:** Modify `src/data/emotion-catalog.js`, `src/data/index.js`, `shared/legacy-utils.js`, Test `tests/data/emotion-catalog.test.js`
 
-- [ ] **Step 1: 테스트 추가** — emotion-catalog.test.js에:
+- [x] **Step 1: 테스트 추가** — emotion-catalog.test.js에:
 
 ```js
 import { emotionCategoryOf, emotionNamesByCategory } from '../../src/data/emotion-catalog.js';
@@ -407,9 +407,9 @@ describe('emotionCategoryOf / emotionNamesByCategory', () => {
 });
 ```
 
-- [ ] **Step 2: 실패 확인** — `npx vitest run tests/data/emotion-catalog.test.js` → FAIL.
+- [x] **Step 2: 실패 확인** — `npx vitest run tests/data/emotion-catalog.test.js` → FAIL.
 
-- [ ] **Step 3: 구현** — `src/data/emotion-catalog.js` 끝에 추가:
+- [x] **Step 3: 구현** — `src/data/emotion-catalog.js` 끝에 추가:
 
 ```js
 const _catByName = new Map(EMOTION_CATALOG.map((e) => [e.name, e.category]));
@@ -425,9 +425,9 @@ export function emotionNamesByCategory(category) {
 }
 ```
 
-- [ ] **Step 4: 브리지 노출** — `src/data/index.js`의 import에 `emotionCategoryOf, emotionNamesByCategory` 추가하고 `window.MaumData`에 노출.
+- [x] **Step 4: 브리지 노출** — `src/data/index.js`의 import에 `emotionCategoryOf, emotionNamesByCategory` 추가하고 `window.MaumData`에 노출.
 
-- [ ] **Step 5: legacy 위임** — `shared/legacy-utils.js` `getEmotionCategory` 본문을 카탈로그 위임으로(폴백 보존):
+- [x] **Step 5: legacy 위임** — `shared/legacy-utils.js` `getEmotionCategory` 본문을 카탈로그 위임으로(폴백 보존):
 
 ```js
 function getEmotionCategory(emotion) {
@@ -443,9 +443,9 @@ function getEmotionCategory(emotion) {
 }
 ```
 
-- [ ] **Step 6: 검증** — `node tools/check-syntax.mjs` + `npx vitest run`.
+- [x] **Step 6: 검증** — `node tools/check-syntax.mjs` + `npx vitest run`.
 
-- [ ] **Step 7: 커밋** — `git add src/data/emotion-catalog.js src/data/index.js shared/legacy-utils.js tests/data/emotion-catalog.test.js && git commit -m "feat(emotion-catalog): catalog-driven emotion category (single source) + legacy delegate"`
+- [x] **Step 7: 커밋** — `git add src/data/emotion-catalog.js src/data/index.js shared/legacy-utils.js tests/data/emotion-catalog.test.js && git commit -m "feat(emotion-catalog): catalog-driven emotion category (single source) + legacy delegate"`
 
 ---
 
@@ -462,18 +462,18 @@ function getEmotionCategory(emotion) {
 
 **권장 단순화:** 대부분 파일은 이미 전역 `getEmotionCategory`(legacy-utils, Task6에서 위임)를 쓸 수 있다. 그러니 각 파일의 **로컬 배열 정의를 지우고** 분류가 필요한 곳을 `getEmotionCategory(name) === 'positive'` 식으로 바꾸면 단일출처가 된다.
 
-- [ ] **Step 1: 파일별 정확 사용처 확인** — `grep -nE "행복해'?,? ?'?편안해|POSITIVE_EMOTIONS|positiveEmotions\\b" <각 파일>` 로 *로직*과 *라벨*을 구분.
-- [ ] **Step 2: 파일 1개 교체** (growth-trend부터) → `node tools/check-syntax.mjs` + `npx vitest run` → 커밋. **파일 단위로 반복**(한 파일당 한 커밋, 매번 검증).
+- [x] **Step 1: 파일별 정확 사용처 확인** — `grep -nE "행복해'?,? ?'?편안해|POSITIVE_EMOTIONS|positiveEmotions\\b" <각 파일>` 로 *로직*과 *라벨*을 구분.
+- [x] **Step 2: 파일 1개 교체** (growth-trend부터) → `node tools/check-syntax.mjs` + `npx vitest run` → 커밋. **파일 단위로 반복**(한 파일당 한 커밋, 매번 검증).
 - [ ] **Step 3: 프리뷰 스모크** — 교사 성장추이/오늘마음날씨/학생관리가 깨지지 않는지(콘솔 0) 확인.
 
 ---
 
 ### Task 8: 최종 검증 + 문서
 
-- [ ] **Step 1: 전체 검증** — `node tools/check-syntax.mjs` + `npx vitest run` + `npm run build` + 프리뷰(감정 나침반 가족 그리드 단계 1·4·8, 콘솔 0).
-- [ ] **Step 2: 더미 데이터로 분류 교정 영향 확인** — 확장 감정(예 짜증나) 포함 시 위험도/긍정률이 이제 반영되는지 브리지 eval로 확인(전후 비교 메모).
-- [ ] **Step 3: PROGRESS.md 갱신** — 감정 가족 그리드 + 34개 + 분류 단일출처 완료, 측정모델 재설계(B)는 후속으로 기록.
-- [ ] **Step 4: 커밋** — `git add docs/superpowers/PROGRESS.md && git commit -m "docs(progress): emotion-family grouping + 34 emotions + single-source classification"`
+- [x] **Step 1: 전체 검증** — `node tools/check-syntax.mjs` + `npx vitest run` + `npm run build` + 프리뷰(감정 나침반 가족 그리드 단계 1·4·8, 콘솔 0).
+- [x] **Step 2: 더미 데이터로 분류 교정 영향 확인** — 확장 감정(예 짜증나) 포함 시 위험도/긍정률이 이제 반영되는지 브리지 eval로 확인(전후 비교 메모).
+- [x] **Step 3: PROGRESS.md 갱신** — 감정 가족 그리드 + 34개 + 분류 단일출처 완료, 측정모델 재설계(B)는 후속으로 기록.
+- [x] **Step 4: 커밋** — `git add docs/superpowers/PROGRESS.md && git commit -m "docs(progress): emotion-family grouping + 34 emotions + single-source classification"`
 
 ---
 
