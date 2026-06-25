@@ -1,5 +1,23 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: relationship-module.js 관계 스타일 분석 추출 (2026-06-25, 같은 세션 계속):**
+  personality-module.js를 마무리하고 다음 거대 classic 파일로 이동. "10가지 관계 스타일" 분석
+  시스템 — `RELATIONSHIP_STYLES`(스타일별 이름/이모지/능력/활동/실천법/성장법 등 거대 정적
+  데이터), `analyzeRelationshipStyle()`(6개 질문 응답 패턴을 점수화해 10종 중 하나를 결정하는
+  순수 채점 알고리즘), `getRelationshipStyleData()` — 를 `src/data/relationship-style-analysis.js`
+  로 이동(진행 상태 console.log만 제거). `RELATIONSHIP_QUESTIONS`는 relationship-module.js
+  안에서 화면 렌더링용으로도 여러 곳에 쓰여서 그대로 두고, `analyzeRelationshipStyle`은
+  questions를 매개변수로 주입받도록 변경(호출부는 `analyzeRelationshipStyle(choices)` 얇은
+  위임 래퍼 유지, 내부적으로 `RELATIONSHIP_QUESTIONS`를 넘겨줌).
+  단위 테스트 8개(빈/null 입력 폴백, 목록에 없는 질문ID 무시, 다양한 친구를 폭넓게 선택 →
+  bridge_builder, 소수 친구를 일관되게 선택 → warm_friend, 결과가 항상 10종 중 하나, 미지
+  스타일 키 폴백, 알려진 스타일 키 매칭). 검증: `check-syntax` OK(142파일), `vitest` 537/537,
+  `build` OK. 완전 순수 이동이라 라이브 스모크 생략.
+  **다음**: relationship-module.js에 남은 추출 후보(`generateDefaultAnalysis`,
+  `validateAndEnhanceAnalysis`, `extractStudentNumberFromId`, `getParticipationText`,
+  `createStudentId`, `getCurrentMonth` 등) 또는 worry-module.js/htp-module.js/sct-module.js로
+  계속.
+
 - **Phase 9/12: personality-module.js 도메인/레벨 정보 + 7단계 상세 데이터 추출 (2026-06-25, 같은 세션 계속):**
   `getDomainInfo`(Big5 5개 도메인 이름/아이콘), `getLevelText`(7단계 레벨 한글 텍스트,
   `window.t` 직접 읽던 것을 매개변수로 주입받게 변경), `get7LevelCategoryForReport`(점수→7단계
