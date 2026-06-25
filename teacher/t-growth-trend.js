@@ -20,6 +20,11 @@ import { queryEmotions } from '../src/data/emotions-repository.js';
 import { queryStudents } from '../src/data/students-repository.js';
 import { queryTestResults } from '../src/data/test-results-repository.js';
 import { emotionCategoryOf } from '../src/data/emotion-catalog.js';
+import {
+    getMonthList, getResearchPeriods, formatMonth, getStudentKey, getStudentName, getStudentGrade, getStudentClass,
+    calcMonthlyRiskDistribution, calcStudentLevelStats, calcDescriptiveStats, calcPrePostComparison, wilcoxonTest,
+    normalCDF, calcParticipationRate, calcCorrelationMatrix, spearmanCorr, calcRCI,
+} from '../src/data/growth-trend-stats.js';
 
 // ===== 모듈 상태 관리 =====
 window.GrowthTrendModule = window.GrowthTrendModule || {};
@@ -597,31 +602,13 @@ async function gtFetchWorries(school, startDate, endDate) {
 
 function gtGetMonthList() {
     const state = window.GrowthTrendModule.state;
-    const months = [];
-    const [sy, sm] = state.startMonth.split('-').map(Number);
-    const [ey, em] = state.endMonth.split('-').map(Number);
-    let y = sy, m = sm;
-    while (y < ey || (y === ey && m <= em)) {
-        months.push(`${y}-${String(m).padStart(2, '0')}`);
-        m++;
-        if (m > 12) { m = 1; y++; }
-    }
-    return months;
+    return getMonthList(state.startMonth, state.endMonth);
 }
 
 function gtGetResearchPeriods() {
-    var state = window.GrowthTrendModule.state;
-    var months = gtGetMonthList();
-    if (months.length === 0) return { preMonths: [], postMonths: [] };
-    var first = months[0];
-    var last = months[months.length - 1];
-    var preStart = state.researchPreStart || first;
-    var preEnd = state.researchPreEnd || first;
-    var postStart = state.researchPostStart || last;
-    var postEnd = state.researchPostEnd || last;
-    var preMonths = months.filter(function(m) { return m >= preStart && m <= preEnd; });
-    var postMonths = months.filter(function(m) { return m >= postStart && m <= postEnd; });
-    return { preMonths: preMonths, postMonths: postMonths };
+    const state = window.GrowthTrendModule.state;
+    const months = gtGetMonthList();
+    return getResearchPeriods(months, state);
 }
 
 function gtBuildResearchMonthOptions(months, selectedValue) {
@@ -635,34 +622,19 @@ function gtGetMonthFromDate(dateStr) {
 }
 
 function gtGetStudentKey(record) {
-    // 학생 고유 키 생성
-    if (record.studentId) return record.studentId;
-    if (record.student) {
-        return `${record.student.grade}-${record.student.class}-${record.student.number}`;
-    }
-    const g = record.grade || '';
-    const c = record.class || '';
-    const n = record.number || record.studentNumber || '';
-    return `${g}-${c}-${n}`;
+    return getStudentKey(record);
 }
 
 function gtGetStudentName(record) {
-    if (record.studentName) return record.studentName;
-    if (record.student && record.student.name) return record.student.name;
-    if (record.name) return record.name;
-    return '이름 없음';
+    return getStudentName(record);
 }
 
 function gtGetStudentGrade(record) {
-    if (record.grade) return parseInt(record.grade);
-    if (record.student && record.student.grade) return parseInt(record.student.grade);
-    return 0;
+    return getStudentGrade(record);
 }
 
 function gtGetStudentClass(record) {
-    if (record.class) return parseInt(record.class);
-    if (record.student && record.student.class) return parseInt(record.student.class);
-    return 0;
+    return getStudentClass(record);
 }
 
 // 교사 모드 전용: 로드된 모든 데이터셋을 교사 본인 학급(학년+반)으로 필터링.
@@ -698,8 +670,7 @@ function gtDestroyAllCharts() {
 }
 
 function gtFormatMonth(monthStr) {
-    const [y, m] = monthStr.split('-');
-    return `${y}년 ${parseInt(m)}월`;
+    return formatMonth(monthStr);
 }
 
 function gtClassifyEmotion(emotion) {
@@ -877,41 +848,7 @@ window.gtSetRiskDistMode = gtSetRiskDistMode;
 
 function gtCalcMonthlyRiskDistribution(months) {
     const state = window.GrowthTrendModule.state;
-    const result = { excellent: [], good: [], normal: [], attention: [], danger: [] };
-
-    months.forEach(month => {
-        // 해당 월의 감정 데이터로 학생별 긍정률 계산 후 위험도 추정
-        const monthEmotions = state.emotionData.filter(e => gtGetMonthFromDate(e.date) === month);
-        const studentMap = {};
-        monthEmotions.forEach(e => {
-            const key = gtGetStudentKey(e);
-            if (!studentMap[key]) studentMap[key] = { positive: 0, negative: 0, total: 0 };
-            studentMap[key].total++;
-            if (gtClassifyEmotion(e.emotion) === 'positive') studentMap[key].positive++;
-            if (gtClassifyEmotion(e.emotion) === 'negative') studentMap[key].negative++;
-        });
-
-        let counts = { excellent: 0, good: 0, normal: 0, attention: 0, danger: 0 };
-        Object.values(studentMap).forEach(s => {
-            if (s.total === 0) return;
-            const posRate = s.positive / s.total;
-            const negRate = s.negative / s.total;
-            // 긍정률 기반 위험도 추정
-            if (posRate >= 0.7) counts.excellent++;
-            else if (posRate >= 0.5) counts.good++;
-            else if (posRate >= 0.3) counts.normal++;
-            else if (negRate >= 0.5) counts.danger++;
-            else counts.attention++;
-        });
-
-        result.excellent.push(counts.excellent);
-        result.good.push(counts.good);
-        result.normal.push(counts.normal);
-        result.attention.push(counts.attention);
-        result.danger.push(counts.danger);
-    });
-
-    return result;
+    return calcMonthlyRiskDistribution(months, state.emotionData, gtClassifyEmotion, gtGetMonthFromDate);
 }
 
 function gtDrawEmotionRatioChart(months) {
@@ -2070,119 +2007,20 @@ function gtCalcStudentLevelStats() {
     const months = gtGetMonthList();
     if (months.length < 2) return [];
 
-    const { preMonths, postMonths } = gtGetResearchPeriods();
+    const periods = gtGetResearchPeriods();
 
-    // 학생별 감정 데이터 그룹핑
-    const studentMap = {};
-    state.emotionData.forEach(e => {
-        const key = gtGetStudentKey(e);
-        if (!studentMap[key]) {
-            studentMap[key] = {
-                key, name: gtGetStudentName(e),
-                grade: gtGetStudentGrade(e), classNum: gtGetStudentClass(e),
-                pre: [], post: []
-            };
-        }
-        const month = gtGetMonthFromDate(e.date);
-        if (preMonths.includes(month)) studentMap[key].pre.push(e);
-        else if (postMonths.includes(month)) studentMap[key].post.push(e);
-    });
-
-    // 고민 데이터 매핑
-    const worryMap = {};
-    state.worryData.forEach(w => {
-        const key = gtGetStudentKey(w);
-        if (!worryMap[key]) worryMap[key] = { pre: 0, post: 0 };
-        let d = w.createdAt;
-        if (d && d.toDate) d = d.toDate();
-        if (d instanceof Date) {
-            const m = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-            if (preMonths.includes(m)) worryMap[key].pre++;
-            else if (postMonths.includes(m)) worryMap[key].post++;
-        }
-    });
-
-    // 교우관계 데이터 매핑
-    const relMap = {};
-    state.relationshipData.forEach(r => {
-        const key = gtGetStudentKey(r);
-        if (!relMap[key]) relMap[key] = { pre: 0, post: 0 };
-        const m = r.month || '';
-        if (preMonths.includes(m)) relMap[key].pre++;
-        else if (postMonths.includes(m)) relMap[key].post++;
-    });
-
-    const results = [];
-    Object.values(studentMap).forEach(s => {
-        if (s.pre.length < 2 && s.post.length < 2) return; // 최소 기록 필요
-
-        const calcMetrics = (records) => {
-            if (records.length === 0) return { posRate: null, intensity: null, diversity: null, count: 0 };
-            const pos = records.filter(e => gtClassifyEmotion(e.emotion) === 'positive').length;
-            const intensities = records.map(e => Number(e.intensity) || 3).filter(v => v > 0);
-            const types = new Set(records.map(e => e.emotion)).size;
-            return {
-                posRate: (pos / records.length) * 100,
-                intensity: intensities.length > 0 ? intensities.reduce((a,b)=>a+b,0) / intensities.length : null,
-                diversity: types,
-                count: records.length
-            };
-        };
-
-        const pre = calcMetrics(s.pre);
-        const post = calcMetrics(s.post);
-        const worry = worryMap[s.key] || { pre: 0, post: 0 };
-        const rel = relMap[s.key] || { pre: 0, post: 0 };
-
-        results.push({
-            key: s.key, name: s.name, grade: s.grade, classNum: s.classNum,
-            pre: { ...pre, worry: worry.pre, peerSelection: rel.pre },
-            post: { ...post, worry: worry.post, peerSelection: rel.post }
-        });
-    });
-
-    return results;
+    return calcStudentLevelStats(
+        { emotionData: state.emotionData, worryData: state.worryData, relationshipData: state.relationshipData },
+        periods,
+        gtClassifyEmotion,
+        gtGetMonthFromDate,
+    );
 }
 
 // ===== 기술통계 산출 =====
 function gtCalcDescriptiveStats(studentStats) {
     const { preMonths, postMonths } = gtGetResearchPeriods();
-
-    const variables = [
-        { key: 'posRate', label: '긍정 감정 비율(%)' },
-        { key: 'intensity', label: '감정 강도(1-5)' },
-        { key: 'diversity', label: '감정 다양성(종류 수)' },
-        { key: 'count', label: '감정 기록 빈도(건)' },
-        { key: 'worry', label: '고민 작성 빈도(건)' },
-        { key: 'peerSelection', label: '교우 선택 횟수(건)' }
-    ];
-
-    const calc = (arr) => {
-        const valid = arr.filter(v => v !== null && v !== undefined);
-        if (valid.length === 0) return { m: '-', sd: '-', mdn: '-', values: [] };
-        const n = valid.length;
-        const mean = valid.reduce((a,b)=>a+b,0) / n;
-        const variance = valid.reduce((a,b)=>a+(b-mean)**2,0) / (n > 1 ? n-1 : 1);
-        const sd = Math.sqrt(variance);
-        const sorted = [...valid].sort((a,b)=>a-b);
-        const median = n%2===0 ? (sorted[n/2-1]+sorted[n/2])/2 : sorted[Math.floor(n/2)];
-        return { m: mean.toFixed(3), sd: sd.toFixed(3), mdn: median.toFixed(3), values: valid };
-    };
-
-    const rows = variables.map(v => {
-        const preVals = studentStats.map(s => s.pre[v.key]);
-        const postVals = studentStats.map(s => s.post[v.key]);
-        return {
-            label: v.label, key: v.key,
-            pre: calc(preVals), post: calc(postVals)
-        };
-    });
-
-    return {
-        rows,
-        prePeriod: preMonths.length > 0 ? `${gtFormatMonth(preMonths[0])} ~ ${gtFormatMonth(preMonths[preMonths.length-1])}` : '-',
-        postPeriod: postMonths.length > 0 ? `${gtFormatMonth(postMonths[0])} ~ ${gtFormatMonth(postMonths[postMonths.length-1])}` : '-'
-    };
+    return calcDescriptiveStats(studentStats, preMonths, postMonths);
 }
 
 function gtRenderDescriptiveRows(desc) {
@@ -2197,94 +2035,16 @@ function gtRenderDescriptiveRows(desc) {
 
 // ===== 사전-사후 비교 (Wilcoxon + Cohen's d) =====
 function gtCalcPrePostComparison(studentStats) {
-    const variables = [
-        { key: 'posRate', label: '긍정 감정 비율(%)' },
-        { key: 'intensity', label: '감정 강도' },
-        { key: 'diversity', label: '감정 다양성' },
-        { key: 'count', label: '감정 기록 빈도' },
-        { key: 'worry', label: '고민 작성 빈도' }
-    ];
-
-    return variables.map(v => {
-        const pairs = studentStats
-            .filter(s => s.pre[v.key] !== null && s.post[v.key] !== null)
-            .map(s => ({ pre: s.pre[v.key], post: s.post[v.key] }));
-
-        if (pairs.length < 3) return { label: v.label, key: v.key, n: pairs.length, insufficient: true };
-
-        const diffs = pairs.map(p => p.post - p.pre);
-        const preMean = pairs.reduce((a,p)=>a+p.pre,0) / pairs.length;
-        const postMean = pairs.reduce((a,p)=>a+p.post,0) / pairs.length;
-        const preSD = Math.sqrt(pairs.reduce((a,p)=>a+(p.pre-preMean)**2,0) / (pairs.length-1));
-        const postSD = Math.sqrt(pairs.reduce((a,p)=>a+(p.post-postMean)**2,0) / (pairs.length-1));
-        const diffMean = diffs.reduce((a,b)=>a+b,0) / diffs.length;
-
-        // Cohen's d (pooled SD)
-        const pooledSD = Math.sqrt((preSD**2 + postSD**2) / 2);
-        const cohenD = pooledSD > 0 ? diffMean / pooledSD : 0;
-
-        // Wilcoxon signed-rank test (simplified)
-        const wilcoxon = gtWilcoxonTest(diffs);
-
-        let effectLabel = '무시할 수준';
-        const absD = Math.abs(cohenD);
-        if (absD >= 0.8) effectLabel = '큰 효과';
-        else if (absD >= 0.5) effectLabel = '중간 효과';
-        else if (absD >= 0.2) effectLabel = '작은 효과';
-
-        return {
-            label: v.label, key: v.key, n: pairs.length,
-            preMean, preSD, postMean, postSD, diffMean,
-            W: wilcoxon.W, p: wilcoxon.p,
-            significant: wilcoxon.p < 0.05,
-            cohenD, effectLabel, insufficient: false
-        };
-    });
+    return calcPrePostComparison(studentStats);
 }
 
 // Wilcoxon 부호순위 검정 (간략 구현)
 function gtWilcoxonTest(diffs) {
-    const nonZero = diffs.filter(d => d !== 0);
-    const n = nonZero.length;
-    if (n < 3) return { W: 0, p: 1.0 };
-
-    const ranked = nonZero
-        .map(d => ({ val: d, abs: Math.abs(d) }))
-        .sort((a,b) => a.abs - b.abs)
-        .map((d, i) => ({ ...d, rank: i + 1 }));
-
-    // 동순위 보정
-    let i = 0;
-    while (i < ranked.length) {
-        let j = i;
-        while (j < ranked.length && ranked[j].abs === ranked[i].abs) j++;
-        if (j > i + 1) {
-            const avgRank = (ranked[i].rank + ranked[j-1].rank) / 2;
-            for (let k = i; k < j; k++) ranked[k].rank = avgRank;
-        }
-        i = j;
-    }
-
-    const wPlus = ranked.filter(d => d.val > 0).reduce((a,d)=>a+d.rank, 0);
-    const wMinus = ranked.filter(d => d.val < 0).reduce((a,d)=>a+d.rank, 0);
-    const W = Math.min(wPlus, wMinus);
-
-    // 정규 근사 (n >= 10) 또는 소표본 참조
-    const meanW = n * (n + 1) / 4;
-    const sdW = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24);
-    const z = sdW > 0 ? (W - meanW) / sdW : 0;
-    // 양측 p-value (정규 근사)
-    const p = 2 * (1 - gtNormalCDF(Math.abs(z)));
-
-    return { W, p: Math.max(0.001, Math.min(1, p)), z };
+    return wilcoxonTest(diffs);
 }
 
 function gtNormalCDF(x) {
-    const t = 1 / (1 + 0.2316419 * Math.abs(x));
-    const d = 0.3989422804014327;
-    const p = d * Math.exp(-x * x / 2) *
-        (0.3193815*t - 0.3565638*t*t + 1.781478*t*t*t - 1.8212560*t*t*t*t + 1.3302744*t*t*t*t*t);
-    return x > 0 ? 1 - p : p;
+    return normalCDF(x);
 }
 
 function gtRenderPrePostRows(prepost) {
@@ -2314,64 +2074,16 @@ function gtRenderPrePostRows(prepost) {
 function gtCalcParticipationRate() {
     const state = window.GrowthTrendModule.state;
     const months = gtGetMonthList();
-    const totalStudents = state.studentData.length || 1;
-
-    return months.map(month => {
-        const active = new Set();
-        state.emotionData.filter(e => gtGetMonthFromDate(e.date) === month).forEach(e => active.add(gtGetStudentKey(e)));
-        return {
-            month, activeCount: active.size,
-            totalStudents,
-            rate: Math.round(active.size / totalStudents * 100)
-        };
-    });
+    return calcParticipationRate(months, state.studentData, state.emotionData, gtGetMonthFromDate);
 }
 
 // ===== 상관분석 (Spearman) =====
 function gtCalcCorrelationMatrix(studentStats) {
-    const labels = ['긍정비율변화', '강도변화', '다양성변화', '기록빈도변화', '고민빈도변화'];
-    const keys = [
-        s => (s.post.posRate||0) - (s.pre.posRate||0),
-        s => (s.post.intensity||0) - (s.pre.intensity||0),
-        s => (s.post.diversity||0) - (s.pre.diversity||0),
-        s => (s.post.count||0) - (s.pre.count||0),
-        s => (s.post.worry||0) - (s.pre.worry||0)
-    ];
-
-    const data = keys.map(fn => studentStats.map(fn));
-    const n = data[0].length;
-    const matrix = [];
-
-    for (let i = 0; i < data.length; i++) {
-        matrix[i] = [];
-        for (let j = 0; j < data.length; j++) {
-            if (i === j) { matrix[i][j] = 1.0; continue; }
-            matrix[i][j] = gtSpearmanCorr(data[i], data[j]);
-        }
-    }
-
-    return { labels, matrix };
+    return calcCorrelationMatrix(studentStats);
 }
 
 function gtSpearmanCorr(x, y) {
-    const n = x.length;
-    if (n < 3) return 0;
-    const rank = arr => {
-        const sorted = arr.map((v,i)=>({v,i})).sort((a,b)=>a.v-b.v);
-        const ranks = new Array(n);
-        let i = 0;
-        while (i < n) {
-            let j = i;
-            while (j < n && sorted[j].v === sorted[i].v) j++;
-            const avg = (i + j + 1) / 2;
-            for (let k = i; k < j; k++) ranks[sorted[k].i] = avg;
-            i = j;
-        }
-        return ranks;
-    };
-    const rx = rank(x), ry = rank(y);
-    const d2 = rx.reduce((sum, r, i) => sum + (r - ry[i])**2, 0);
-    return 1 - (6 * d2) / (n * (n*n - 1));
+    return spearmanCorr(x, y);
 }
 
 function gtRenderCorrRows(corr) {
@@ -2390,31 +2102,7 @@ function gtRenderCorrRows(corr) {
 
 // ===== RCI (Reliable Change Index) =====
 function gtCalcRCI(studentStats) {
-    // 긍정 감정 비율 기준 RCI
-    const pairs = studentStats.filter(s => s.pre.posRate !== null && s.post.posRate !== null);
-    if (pairs.length < 3) return { improved: 0, stable: 0, worsened: 0, details: [], sdPre: 0, se: 0 };
-
-    const preVals = pairs.map(s => s.pre.posRate);
-    const preMean = preVals.reduce((a,b)=>a+b,0) / preVals.length;
-    const preSD = Math.sqrt(preVals.reduce((a,b)=>a+(b-preMean)**2,0) / (preVals.length-1));
-
-    // 검사-재검사 신뢰도 추정 (내적 일관성 대안: r=0.80 가정)
-    const rxx = 0.80;
-    const SEmeas = preSD * Math.sqrt(1 - rxx);
-    const Sdiff = Math.sqrt(2 * SEmeas**2);
-
-    let improved = 0, stable = 0, worsened = 0;
-    const details = pairs.map(s => {
-        const change = s.post.posRate - s.pre.posRate;
-        const rci = Sdiff > 0 ? change / Sdiff : 0;
-        let category = 'stable';
-        if (rci >= 1.96) { category = 'improved'; improved++; }
-        else if (rci <= -1.96) { category = 'worsened'; worsened++; }
-        else { stable++; }
-        return { ...s, change, rci, category };
-    });
-
-    return { improved, stable, worsened, details, sdPre: preSD, se: SEmeas };
+    return calcRCI(studentStats);
 }
 
 // ===== 차트: 사전-사후 비교 =====

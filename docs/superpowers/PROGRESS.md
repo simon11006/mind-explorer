@@ -1,5 +1,31 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9/12: teacher/t-growth-trend.js 연구통계 17종 추출 (2026-06-25, 같은 세션 계속):**
+  학생 5종 classic 모듈을 마무리한 뒤 교사용 거대 classic 파일들을 스캔하다가, 성장추이
+  분석 탭(연구용 사전-사후 비교 통계)에서 지금까지 테스트가 전혀 없던 진짜 통계 계산 코드를
+  발견 — 교사가 실제 행동연구 보고서에 쓰는 수치이므로 가치가 매우 높다고 판단해 우선
+  처리. `src/data/growth-trend-stats.js`로 17개 함수 이동(`gt` 접두사 로컬 함수는 전부 1줄
+  위임 래퍼로 축소):
+  - 순수 통계(의존성 없음): `wilcoxonTest`(Wilcoxon 부호순위 검정, 동순위 보정 포함),
+    `normalCDF`(표준정규분포 누적분포함수 근사), `calcPrePostComparison`(Cohen's d + Wilcoxon
+    p값 + 효과크기 라벨), `spearmanCorr`/`calcCorrelationMatrix`(5개 변화량 변수 간 스피어만
+    상관행렬), `calcRCI`(Reliable Change Index, 신뢰도 r=0.80 가정).
+  - 작은 순수 헬퍼: `formatMonth`, `getStudentKey`/`getStudentName`/`getStudentGrade`/
+    `getStudentClass`(여러 데이터 소스 호환 필드 추출).
+  - 전역 상태 주입형: `getMonthList`/`getResearchPeriods`(`window.GrowthTrendModule.state`
+    읽기를 매개변수로), `calcMonthlyRiskDistribution`(월별 학생 위험도 5단계 분류),
+    `calcStudentLevelStats`(감정/고민/교우관계 데이터를 학생별 사전·사후로 그룹핑 — 가장 복잡한
+    함수), `calcDescriptiveStats`(평균/표준편차/중앙값), `calcParticipationRate`(월별 참여율).
+  단위 테스트 29개(월목록 생성/연도경계, 연구기간 기본값/커스텀, 월포맷, 학생필드 추출 4종,
+  위험도분류 정상/빈데이터, 학생통계 정상/고민·교우관계 매핑, 기술통계 정상/빈값폴백, Wilcoxon
+  소표본/유의성, normalCDF 대칭성, 사전사후비교 데이터부족/Cohen's d계산, 참여율계산/0분모
+  방지, 스피어만 완전상관/완전역상관/소표본, 상관행렬 5×5 대각1.0, RCI 소표본/3분류).
+  검증: `check-syntax` OK(152파일), `vitest` 695/695, `build` OK. 전역 상태 읽기 위치만
+  호출부로 옮긴 순수 리팩터(계산 결과 동일)라 라이브 스모크 생략.
+  **다음**: 다른 교사용 거대 파일(t-students-detail.js/t-overview.js/t-relationship.js 등,
+  총 59,439줄)도 비슷한 패턴이 있을 수 있으나, 1차 스캔 결과 대부분 Firestore 조회+테이블
+  렌더링 위주라 추출 가치가 t-growth-trend.js보다 낮을 가능성이 높음 — 필요시 개별 확인.
+
 - **Phase 9/12: emotion-module.js 순수 헬퍼 9종 추출 (2026-06-25, 같은 세션 계속):**
   지난 회차 마무리 직후 ROADMAP에 언급된 또 다른 거대 classic 파일(emotion-module.js, 5,046줄,
   이번 세션에서 아직 손대지 않았던 파일)을 스캔. 두 모듈로 분리:

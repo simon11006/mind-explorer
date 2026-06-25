@@ -1,0 +1,390 @@
+// teacher/t-growth-trend.js(성장추이 분석 탭)의 순수 통계 계산 함수들. 그대로 옮긴 것이다.
+// window.GrowthTrendModule.state 전역 읽기는 매개변수로 주입받는다.
+
+export function getMonthList(startMonth, endMonth) {
+  const months = [];
+  const [sy, sm] = startMonth.split('-').map(Number);
+  const [ey, em] = endMonth.split('-').map(Number);
+  let y = sy;
+  let m = sm;
+  while (y < ey || (y === ey && m <= em)) {
+    months.push(`${y}-${String(m).padStart(2, '0')}`);
+    m++;
+    if (m > 12) { m = 1; y++; }
+  }
+  return months;
+}
+
+export function getResearchPeriods(months, { researchPreStart, researchPreEnd, researchPostStart, researchPostEnd } = {}) {
+  if (months.length === 0) return { preMonths: [], postMonths: [] };
+  const first = months[0];
+  const last = months[months.length - 1];
+  const preStart = researchPreStart || first;
+  const preEnd = researchPreEnd || first;
+  const postStart = researchPostStart || last;
+  const postEnd = researchPostEnd || last;
+  const preMonths = months.filter((m) => m >= preStart && m <= preEnd);
+  const postMonths = months.filter((m) => m >= postStart && m <= postEnd);
+  return { preMonths, postMonths };
+}
+
+export function formatMonth(monthStr) {
+  const [y, m] = monthStr.split('-');
+  return `${y}년 ${parseInt(m)}월`;
+}
+
+export function getStudentKey(record) {
+  if (record.studentId) return record.studentId;
+  if (record.student) {
+    return `${record.student.grade}-${record.student.class}-${record.student.number}`;
+  }
+  const g = record.grade || '';
+  const c = record.class || '';
+  const n = record.number || record.studentNumber || '';
+  return `${g}-${c}-${n}`;
+}
+
+export function getStudentName(record) {
+  if (record.studentName) return record.studentName;
+  if (record.student && record.student.name) return record.student.name;
+  if (record.name) return record.name;
+  return '이름 없음';
+}
+
+export function getStudentGrade(record) {
+  if (record.grade) return parseInt(record.grade);
+  if (record.student && record.student.grade) return parseInt(record.student.grade);
+  return 0;
+}
+
+export function getStudentClass(record) {
+  if (record.class) return parseInt(record.class);
+  if (record.student && record.student.class) return parseInt(record.student.class);
+  return 0;
+}
+
+// classifyEmotion/getMonthFromDate: t-growth-trend.js의 gtClassifyEmotion/gtGetMonthFromDate를
+// 매개변수로 주입받는다(각각 emotionCategoryOf/firestoreToYM에 위임하는 기존 함수 그대로).
+export function calcMonthlyRiskDistribution(months, emotionData, classifyEmotion, getMonthFromDate) {
+  const result = { excellent: [], good: [], normal: [], attention: [], danger: [] };
+
+  months.forEach((month) => {
+    const monthEmotions = emotionData.filter((e) => getMonthFromDate(e.date) === month);
+    const studentMap = {};
+    monthEmotions.forEach((e) => {
+      const key = getStudentKey(e);
+      if (!studentMap[key]) studentMap[key] = { positive: 0, negative: 0, total: 0 };
+      studentMap[key].total++;
+      if (classifyEmotion(e.emotion) === 'positive') studentMap[key].positive++;
+      if (classifyEmotion(e.emotion) === 'negative') studentMap[key].negative++;
+    });
+
+    const counts = { excellent: 0, good: 0, normal: 0, attention: 0, danger: 0 };
+    Object.values(studentMap).forEach((s) => {
+      if (s.total === 0) return;
+      const posRate = s.positive / s.total;
+      const negRate = s.negative / s.total;
+      if (posRate >= 0.7) counts.excellent++;
+      else if (posRate >= 0.5) counts.good++;
+      else if (posRate >= 0.3) counts.normal++;
+      else if (negRate >= 0.5) counts.danger++;
+      else counts.attention++;
+    });
+
+    result.excellent.push(counts.excellent);
+    result.good.push(counts.good);
+    result.normal.push(counts.normal);
+    result.attention.push(counts.attention);
+    result.danger.push(counts.danger);
+  });
+
+  return result;
+}
+
+export function calcStudentLevelStats(
+  { emotionData, worryData, relationshipData },
+  { preMonths, postMonths },
+  classifyEmotion,
+  getMonthFromDate,
+) {
+  const studentMap = {};
+  emotionData.forEach((e) => {
+    const key = getStudentKey(e);
+    if (!studentMap[key]) {
+      studentMap[key] = {
+        key, name: getStudentName(e),
+        grade: getStudentGrade(e), classNum: getStudentClass(e),
+        pre: [], post: [],
+      };
+    }
+    const month = getMonthFromDate(e.date);
+    if (preMonths.includes(month)) studentMap[key].pre.push(e);
+    else if (postMonths.includes(month)) studentMap[key].post.push(e);
+  });
+
+  const worryMap = {};
+  worryData.forEach((w) => {
+    const key = getStudentKey(w);
+    if (!worryMap[key]) worryMap[key] = { pre: 0, post: 0 };
+    let d = w.createdAt;
+    if (d && d.toDate) d = d.toDate();
+    if (d instanceof Date) {
+      const m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      if (preMonths.includes(m)) worryMap[key].pre++;
+      else if (postMonths.includes(m)) worryMap[key].post++;
+    }
+  });
+
+  const relMap = {};
+  relationshipData.forEach((r) => {
+    const key = getStudentKey(r);
+    if (!relMap[key]) relMap[key] = { pre: 0, post: 0 };
+    const m = r.month || '';
+    if (preMonths.includes(m)) relMap[key].pre++;
+    else if (postMonths.includes(m)) relMap[key].post++;
+  });
+
+  const results = [];
+  Object.values(studentMap).forEach((s) => {
+    if (s.pre.length < 2 && s.post.length < 2) return;
+
+    const calcMetrics = (records) => {
+      if (records.length === 0) return { posRate: null, intensity: null, diversity: null, count: 0 };
+      const pos = records.filter((e) => classifyEmotion(e.emotion) === 'positive').length;
+      const intensities = records.map((e) => Number(e.intensity) || 3).filter((v) => v > 0);
+      const types = new Set(records.map((e) => e.emotion)).size;
+      return {
+        posRate: (pos / records.length) * 100,
+        intensity: intensities.length > 0 ? intensities.reduce((a, b) => a + b, 0) / intensities.length : null,
+        diversity: types,
+        count: records.length,
+      };
+    };
+
+    const pre = calcMetrics(s.pre);
+    const post = calcMetrics(s.post);
+    const worry = worryMap[s.key] || { pre: 0, post: 0 };
+    const rel = relMap[s.key] || { pre: 0, post: 0 };
+
+    results.push({
+      key: s.key, name: s.name, grade: s.grade, classNum: s.classNum,
+      pre: { ...pre, worry: worry.pre, peerSelection: rel.pre },
+      post: { ...post, worry: worry.post, peerSelection: rel.post },
+    });
+  });
+
+  return results;
+}
+
+const DESCRIPTIVE_VARIABLES = [
+  { key: 'posRate', label: '긍정 감정 비율(%)' },
+  { key: 'intensity', label: '감정 강도(1-5)' },
+  { key: 'diversity', label: '감정 다양성(종류 수)' },
+  { key: 'count', label: '감정 기록 빈도(건)' },
+  { key: 'worry', label: '고민 작성 빈도(건)' },
+  { key: 'peerSelection', label: '교우 선택 횟수(건)' },
+];
+
+export function calcDescriptiveStats(studentStats, preMonths, postMonths) {
+  const calc = (arr) => {
+    const valid = arr.filter((v) => v !== null && v !== undefined);
+    if (valid.length === 0) return { m: '-', sd: '-', mdn: '-', values: [] };
+    const n = valid.length;
+    const mean = valid.reduce((a, b) => a + b, 0) / n;
+    const variance = valid.reduce((a, b) => a + (b - mean) ** 2, 0) / (n > 1 ? n - 1 : 1);
+    const sd = Math.sqrt(variance);
+    const sorted = [...valid].sort((a, b) => a - b);
+    const median = n % 2 === 0 ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2 : sorted[Math.floor(n / 2)];
+    return { m: mean.toFixed(3), sd: sd.toFixed(3), mdn: median.toFixed(3), values: valid };
+  };
+
+  const rows = DESCRIPTIVE_VARIABLES.map((v) => {
+    const preVals = studentStats.map((s) => s.pre[v.key]);
+    const postVals = studentStats.map((s) => s.post[v.key]);
+    return {
+      label: v.label, key: v.key,
+      pre: calc(preVals), post: calc(postVals),
+    };
+  });
+
+  return {
+    rows,
+    prePeriod: preMonths.length > 0 ? `${formatMonth(preMonths[0])} ~ ${formatMonth(preMonths[preMonths.length - 1])}` : '-',
+    postPeriod: postMonths.length > 0 ? `${formatMonth(postMonths[0])} ~ ${formatMonth(postMonths[postMonths.length - 1])}` : '-',
+  };
+}
+
+const PRE_POST_VARIABLES = [
+  { key: 'posRate', label: '긍정 감정 비율(%)' },
+  { key: 'intensity', label: '감정 강도' },
+  { key: 'diversity', label: '감정 다양성' },
+  { key: 'count', label: '감정 기록 빈도' },
+  { key: 'worry', label: '고민 작성 빈도' },
+];
+
+// Wilcoxon 부호순위 검정 (간략 구현, 정규 근사)
+export function wilcoxonTest(diffs) {
+  const nonZero = diffs.filter((d) => d !== 0);
+  const n = nonZero.length;
+  if (n < 3) return { W: 0, p: 1.0 };
+
+  const ranked = nonZero
+    .map((d) => ({ val: d, abs: Math.abs(d) }))
+    .sort((a, b) => a.abs - b.abs)
+    .map((d, i) => ({ ...d, rank: i + 1 }));
+
+  let i = 0;
+  while (i < ranked.length) {
+    let j = i;
+    while (j < ranked.length && ranked[j].abs === ranked[i].abs) j++;
+    if (j > i + 1) {
+      const avgRank = (ranked[i].rank + ranked[j - 1].rank) / 2;
+      for (let k = i; k < j; k++) ranked[k].rank = avgRank;
+    }
+    i = j;
+  }
+
+  const wPlus = ranked.filter((d) => d.val > 0).reduce((a, d) => a + d.rank, 0);
+  const wMinus = ranked.filter((d) => d.val < 0).reduce((a, d) => a + d.rank, 0);
+  const W = Math.min(wPlus, wMinus);
+
+  const meanW = (n * (n + 1)) / 4;
+  const sdW = Math.sqrt((n * (n + 1) * (2 * n + 1)) / 24);
+  const z = sdW > 0 ? (W - meanW) / sdW : 0;
+  const p = 2 * (1 - normalCDF(Math.abs(z)));
+
+  return { W, p: Math.max(0.001, Math.min(1, p)), z };
+}
+
+export function normalCDF(x) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const d = 0.3989422804014327;
+  const p = d * Math.exp((-x * x) / 2)
+    * (0.3193815 * t - 0.3565638 * t * t + 1.781478 * t * t * t - 1.821256 * t * t * t * t + 1.3302744 * t * t * t * t * t);
+  return x > 0 ? 1 - p : p;
+}
+
+export function calcPrePostComparison(studentStats) {
+  return PRE_POST_VARIABLES.map((v) => {
+    const pairs = studentStats
+      .filter((s) => s.pre[v.key] !== null && s.post[v.key] !== null)
+      .map((s) => ({ pre: s.pre[v.key], post: s.post[v.key] }));
+
+    if (pairs.length < 3) return { label: v.label, key: v.key, n: pairs.length, insufficient: true };
+
+    const diffs = pairs.map((p) => p.post - p.pre);
+    const preMean = pairs.reduce((a, p) => a + p.pre, 0) / pairs.length;
+    const postMean = pairs.reduce((a, p) => a + p.post, 0) / pairs.length;
+    const preSD = Math.sqrt(pairs.reduce((a, p) => a + (p.pre - preMean) ** 2, 0) / (pairs.length - 1));
+    const postSD = Math.sqrt(pairs.reduce((a, p) => a + (p.post - postMean) ** 2, 0) / (pairs.length - 1));
+    const diffMean = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+
+    const pooledSD = Math.sqrt((preSD ** 2 + postSD ** 2) / 2);
+    const cohenD = pooledSD > 0 ? diffMean / pooledSD : 0;
+
+    const wilcoxon = wilcoxonTest(diffs);
+
+    let effectLabel = '무시할 수준';
+    const absD = Math.abs(cohenD);
+    if (absD >= 0.8) effectLabel = '큰 효과';
+    else if (absD >= 0.5) effectLabel = '중간 효과';
+    else if (absD >= 0.2) effectLabel = '작은 효과';
+
+    return {
+      label: v.label, key: v.key, n: pairs.length,
+      preMean, preSD, postMean, postSD, diffMean,
+      W: wilcoxon.W, p: wilcoxon.p,
+      significant: wilcoxon.p < 0.05,
+      cohenD, effectLabel, insufficient: false,
+    };
+  });
+}
+
+export function calcParticipationRate(months, studentData, emotionData, getMonthFromDate) {
+  const totalStudents = studentData.length || 1;
+
+  return months.map((month) => {
+    const active = new Set();
+    emotionData.filter((e) => getMonthFromDate(e.date) === month).forEach((e) => active.add(getStudentKey(e)));
+    return {
+      month, activeCount: active.size,
+      totalStudents,
+      rate: Math.round((active.size / totalStudents) * 100),
+    };
+  });
+}
+
+const CORRELATION_LABELS = ['긍정비율변화', '강도변화', '다양성변화', '기록빈도변화', '고민빈도변화'];
+const CORRELATION_KEYS = [
+  (s) => (s.post.posRate || 0) - (s.pre.posRate || 0),
+  (s) => (s.post.intensity || 0) - (s.pre.intensity || 0),
+  (s) => (s.post.diversity || 0) - (s.pre.diversity || 0),
+  (s) => (s.post.count || 0) - (s.pre.count || 0),
+  (s) => (s.post.worry || 0) - (s.pre.worry || 0),
+];
+
+export function spearmanCorr(x, y) {
+  const n = x.length;
+  if (n < 3) return 0;
+  const rank = (arr) => {
+    const sorted = arr.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+    const ranks = new Array(n);
+    let i = 0;
+    while (i < n) {
+      let j = i;
+      while (j < n && sorted[j].v === sorted[i].v) j++;
+      const avg = (i + j + 1) / 2;
+      for (let k = i; k < j; k++) ranks[sorted[k].i] = avg;
+      i = j;
+    }
+    return ranks;
+  };
+  const rx = rank(x);
+  const ry = rank(y);
+  const d2 = rx.reduce((sum, r, i) => sum + (r - ry[i]) ** 2, 0);
+  return 1 - (6 * d2) / (n * (n * n - 1));
+}
+
+export function calcCorrelationMatrix(studentStats) {
+  const data = CORRELATION_KEYS.map((fn) => studentStats.map(fn));
+  const matrix = [];
+
+  for (let i = 0; i < data.length; i++) {
+    matrix[i] = [];
+    for (let j = 0; j < data.length; j++) {
+      if (i === j) { matrix[i][j] = 1.0; continue; }
+      matrix[i][j] = spearmanCorr(data[i], data[j]);
+    }
+  }
+
+  return { labels: CORRELATION_LABELS, matrix };
+}
+
+// RCI(Reliable Change Index) — 긍정 감정 비율 기준, 검사-재검사 신뢰도 r=0.80 가정.
+export function calcRCI(studentStats) {
+  const pairs = studentStats.filter((s) => s.pre.posRate !== null && s.post.posRate !== null);
+  if (pairs.length < 3) return { improved: 0, stable: 0, worsened: 0, details: [], sdPre: 0, se: 0 };
+
+  const preVals = pairs.map((s) => s.pre.posRate);
+  const preMean = preVals.reduce((a, b) => a + b, 0) / preVals.length;
+  const preSD = Math.sqrt(preVals.reduce((a, b) => a + (b - preMean) ** 2, 0) / (preVals.length - 1));
+
+  const rxx = 0.8;
+  const SEmeas = preSD * Math.sqrt(1 - rxx);
+  const Sdiff = Math.sqrt(2 * SEmeas ** 2);
+
+  let improved = 0;
+  let stable = 0;
+  let worsened = 0;
+  const details = pairs.map((s) => {
+    const change = s.post.posRate - s.pre.posRate;
+    const rci = Sdiff > 0 ? change / Sdiff : 0;
+    let category = 'stable';
+    if (rci >= 1.96) { category = 'improved'; improved++; }
+    else if (rci <= -1.96) { category = 'worsened'; worsened++; }
+    else { stable++; }
+    return { ...s, change, rci, category };
+  });
+
+  return { improved, stable, worsened, details, sdPre: preSD, se: SEmeas };
+}
