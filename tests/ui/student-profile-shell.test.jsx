@@ -13,6 +13,14 @@ vi.mock('../../src/app/AppStateContext.jsx', () => ({
   })),
 }));
 
+// Mock useActivityStats — test calls component as plain function, not via React.render
+vi.mock('../../src/ui/student-profile/useActivityStats.js', () => ({
+  useActivityStats: vi.fn(() => ({
+    loading: false,
+    counts: { emotionCount: 0, sctCount: 0, htpCount: 0, postCount: 0, personalityCount: 0, friendshipCount: 0 },
+  })),
+}));
+
 import { StudentProfileShell } from '../../src/ui/student-profile/StudentProfileShell.jsx';
 import { useAppState } from '../../src/app/AppStateContext.jsx';
 

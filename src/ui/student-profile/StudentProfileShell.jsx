@@ -1,5 +1,6 @@
 import React from 'react';
 import { useAppState } from '../../app/AppStateContext.jsx';
+import { useActivityStats } from './useActivityStats.js';
 
 const COLORS = [
   { value: 'mint', title: '민트색', i18n: 'profile.settings.theme.colors.mint', defaultActive: true },
@@ -32,6 +33,7 @@ const AVATARS = [
 
 export function StudentProfileShell() {
   const { currentUser } = useAppState();
+  const { counts } = useActivityStats(currentUser);
 
   const grade = currentUser?.grade || '';
   const cls = currentUser?.class || '';
@@ -220,42 +222,42 @@ export function StudentProfileShell() {
                   <div className="stats-item">
                     <div className="stats-icon">😊</div>
                     <div className="stats-info">
-                      <span className="stats-count" id="emotion-count">0</span>
+                      <span className="stats-count" id="emotion-count">{counts.emotionCount}</span>
                       <span className="stats-label" data-i18n="profile.settings.userInfo.emotionCount">감정 기록</span>
                     </div>
                   </div>
                   <div className="stats-item">
                     <div className="stats-icon">📝</div>
                     <div className="stats-info">
-                      <span className="stats-count" id="sct-count">0</span>
+                      <span className="stats-count" id="sct-count">{counts.sctCount}</span>
                       <span className="stats-label" data-i18n="profile.settings.userInfo.sctTitle">생각 탐험수첩</span>
                     </div>
                   </div>
                   <div className="stats-item">
                     <div className="stats-icon">🎨</div>
                     <div className="stats-info">
-                      <span className="stats-count" id="htp-count">0</span>
+                      <span className="stats-count" id="htp-count">{counts.htpCount}</span>
                       <span className="stats-label" data-i18n="profile.settings.userInfo.htpTitle">마음 그림여행</span>
                     </div>
                   </div>
                   <div className="stats-item">
                     <div className="stats-icon">💭</div>
                     <div className="stats-info">
-                      <span className="stats-count" id="post-count">0</span>
+                      <span className="stats-count" id="post-count">{counts.postCount}</span>
                       <span className="stats-label" data-i18n="profile.settings.userInfo.postCount">고민 나누기</span>
                     </div>
                   </div>
                   <div className="stats-item">
                     <div className="stats-icon">🔍</div>
                     <div className="stats-info">
-                      <span className="stats-count" id="personality-count">0</span>
+                      <span className="stats-count" id="personality-count">{counts.personalityCount}</span>
                       <span className="stats-label" data-i18n="profile.settings.userInfo.personalityTitle">성격돋보기</span>
                     </div>
                   </div>
                   <div className="stats-item">
                     <div className="stats-icon">🤝</div>
                     <div className="stats-info">
-                      <span className="stats-count" id="friendship-count">0</span>
+                      <span className="stats-count" id="friendship-count">{counts.friendshipCount}</span>
                       <span className="stats-label" data-i18n="profile.settings.userInfo.friendshipTitle">교우관계지도</span>
                     </div>
                   </div>
