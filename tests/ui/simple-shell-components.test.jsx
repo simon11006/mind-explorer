@@ -4,6 +4,7 @@ import { TeacherLoadingSpinner } from '../../src/ui/shared/TeacherLoadingSpinner
 import { LegacyTestModuleShell } from '../../src/ui/legacy-test-modules/LegacyTestModules.jsx';
 import { EmotionModuleFooter } from '../../src/ui/emotion-flow/EmotionModuleFooter.jsx';
 import { SctModuleShell } from '../../src/ui/sct-module/SctModuleShell.jsx';
+import { EmotionLearningShell } from '../../src/ui/emotion-learning/EmotionLearningShell.jsx';
 
 function collectText(node, acc = []) {
   if (node == null) return acc;
@@ -126,5 +127,20 @@ describe('SctModuleShell', () => {
     const tree = SctModuleShell({});
     const nodes = flatten(tree);
     expect(nodes.some(n => n.type === 'textarea' && n.props?.id === 'sct-answer')).toBe(true);
+  });
+});
+
+describe('EmotionLearningShell', () => {
+  it('renders emotion-learning-mount container', () => {
+    const tree = EmotionLearningShell({});
+    const nodes = flatten(tree);
+    expect(nodes.some(n => n.props?.id === 'emotion-learning-mount')).toBe(true);
+  });
+
+  it('renders 돌아가기 button with data-action', () => {
+    const tree = EmotionLearningShell({});
+    const nodes = flatten(tree);
+    const btn = nodes.find(n => n.type === 'button' && n.props?.['data-action'] === 'go-student-dashboard');
+    expect(btn).toBeTruthy();
   });
 });
