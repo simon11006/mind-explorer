@@ -434,10 +434,14 @@ Goal: make teacher/admin screens React-owned.
     `htp-teacher-analysis.js`) that this conversion (and t-students-detail/t-overview/t-htp)
     will need — see PROGRESS.md 2026-06-25/26 entries.
 - [ ] Convert tests/overview/report manager.
-- [ ] Convert counseling, resource share, growth trend, and settings/admin flows.
+- [~] Convert counseling, resource share, growth trend, and settings/admin flows.
   - 2026-06-25/26 prep: extracted+tested the pure stats/view-model logic for growth-trend
     (`growth-trend-stats.js`), counseling (`counseling-view-model.js`), and resource-share
     (`resource-post-view-model.js`); the screens themselves are still shell-only.
+  - Done (admin system stats 2026-06-27): `useSystemStatsData` hook + `fetchSystemStats`
+    repository + `TeacherSettingsViewManaged` — admin settings tab now owns teacher/student/
+    school/emotion counts in React. t-main.js skips `loadSystemStatsInBackground()`.
+    dangerouslySetInnerHTML removed from stat cells. Commit `fb7047c`.
 - [ ] Preserve print/report DOM contracts until browser smoke checks exist.
 
 ## Phase 11: Test Module React Ownership
@@ -503,9 +507,12 @@ slice with `check-syntax` + `vitest` + a live smoke check.
 - [ ] Tighten `tools/check-react-migration.mjs` to fail if more than one app entry tag exists.
 
 ### 13e. Component/integration test layer
-- [ ] Add React Testing Library (or equivalent) coverage for login, student dashboard, one
+- [x] Add React Testing Library (or equivalent) coverage for login, student dashboard, one
   test module, and one teacher tab — replacing reliance on manual browser smoke for regressions.
-- [ ] Keep repository/service unit tests; add render+interaction tests for converted screens.
+  Done 2026-06-27: `@testing-library/react` + jsdom installed. RTL tests cover login tab
+  switching, EmotionHistoryEmptyState click, TeacherSettingsView admin stat values,
+  SctResultView render, TeacherTodayView cards. 28 new interaction tests. Commits `b7eea26`, `86cd852`.
+- [x] Keep repository/service unit tests; add render+interaction tests for converted screens.
 
 Phase 13 acceptance — the "complete React app" definition of done:
 

@@ -1,5 +1,30 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13e: React Testing Library 통합테스트 기반 구축 (2026-06-27, 새 세션):**
+  `@testing-library/react` + `@testing-library/user-event` + `jsdom` 패키지 설치.
+  vitest 환경은 기존 `node` 유지, `// @vitest-environment jsdom` 주석으로 파일별 적용.
+  Phase 13e 4대 커버리지 목표(로그인, 학생대시보드, 검사모듈 1종, 교사탭 1종) 달성:
+  - `emotion-history-empty-state.rtl`: render, feature items, onClick 이벤트(5 tests)
+  - `teacher-settings-admin.rtl`: loading/values/refresh click/admin vs teacher mode(4 tests)
+  - `login-screen.rtl`: 탭 전환 React 상태, active 클래스, 폼 필드 존재(6 tests)
+  - `sct-result-view.rtl`: 컨테이너, 제목, 학생명, 강점/미션, 재분석 버튼, 성찰 저장(8 tests)
+  - `teacher-today-view.rtl`: 대시보드, 요약 카드, needsFilter, 날짜 라벨(5 tests)
+  검증: `vitest` 1170/1170 (141 files). 커밋 `b7eea26`, `86cd852`.
+
+- **Phase 10: 관리자 시스템 통계 React 데이터소유권 이전 (2026-06-27, 새 세션):**
+  관리자 설정 탭의 교사/학생/학교/감정기록 4개 통계 수치를 DOM-write 방식에서 React 상태로 전환.
+  - `src/data/system-stats-repository.js` 신규: `fetchSystemStats()` — teachers·students·emotions 컬렉션을
+    `limit(1000)` 샘플링으로 근사 카운트, 학교 수는 `queryStudents`로 SET 집계. ESM `limit` 직접 사용.
+  - `src/ui/teacher-settings/useSystemStatsData.js` 신규: 훅 — `fetchSystemStats()` 호출 후
+    `{ loading, stats, refetch }` 반환.
+  - `TeacherSettingsView.jsx` 수정: `AdminSettings`에 `systemStats` prop 추가, `StatValue` 헬퍼로
+    null 시 "로딩중" / 값 있을 때 수치 렌더. `dangerouslySetInnerHTML` 제거.
+    `TeacherSettingsViewManaged` 추가: 훅 소유, 새로고침 버튼은 `refetch()` + `window.showNotification` 호출.
+  - `mount.js` 수정: `opts.isAdminMode && opts.teacherInfo` 시 `TeacherSettingsViewManaged` 자동 분기.
+  - `t-main.js` 수정: 관리자 탭 mount 호출에 `teacherInfo` 전달, `onRefreshStats` 제거,
+    `loadSystemStatsInBackground()` 스킵(나머지 3개 백그라운드 로더는 유지).
+  검증: `check-syntax` OK(170파일), `vitest` 1142/1142. 커밋 `fb7047c`.
+
 - **Phase 9: 감정기록(emotion-history) 탭 React 데이터소유권 이전 (2026-06-26, 새 세션):**
   감정기록 탭이 셸(shell) 단계를 넘어 진짜 데이터 소유권을 React로 이전.
   - `useEmotionHistoryData(userInfo)` 훅 (`src/ui/emotion-history/useEmotionHistoryData.js`) 신규.
