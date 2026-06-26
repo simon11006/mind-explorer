@@ -707,12 +707,28 @@ function unmountEmotionHistoryScreen(container) {
 }
 
 async function loadEmotionHistory() {
+    // React hook(useEmotionHistoryData)이 데이터 페치와 렌더를 전부 담당한다.
+    // classic JS는 userInfo만 전달하고 즉시 반환한다.
+    if (AppState.currentUser && typeof window.mountEmotionHistoryView === 'function') {
+        const emotionHistoryTab = document.getElementById('emotion-history');
+        if (emotionHistoryTab) {
+            // 기존 차트 인스턴스 정리
+            if (window.emotionChartInstance) {
+                try { window.emotionChartInstance.destroy(); window.emotionChartInstance = null; } catch (e) {}
+            }
+            window.isLoadingEmotionHistory = true;
+            window.smoothEmotionLoad = false;
+            window.mountEmotionHistoryView(emotionHistoryTab, { userInfo: AppState.currentUser });
+            return;
+        }
+    }
+
     // 간단한 이중 로딩 방지
     if (window.isLoadingEmotionHistory) {
         console.log('감정 기록 로딩이 이미 진행 중입니다. 중복 호출 방지');
         return;
     }
-    
+
     window.isLoadingEmotionHistory = true;
     console.log('감정 기록 로딩 시작');
 
@@ -4508,6 +4524,10 @@ window.checkAllBadges = checkAllBadges;
 window.forceRefreshEmotionData = forceRefreshEmotionData;
 window.checkAndRefreshEmotionData = checkAndRefreshEmotionData;
 window.addEmotionDiary = addEmotionDiary;
+window.renderEmotionChart = renderEmotionChart;
+window.renderEmotionCalendarWithStickers = renderEmotionCalendarWithStickers;
+window.renderEmotionStats = renderEmotionStats;
+window.generateEmotionInsights = generateEmotionInsights;
 window.applyUserAvatar = applyUserAvatar; // 🔧 추가: 아바타 적용 함수 전역 등록
 window.applyUserTheme = applyUserTheme; // 🔧 추가: 테마 적용 함수도 전역 등록
 window.editUserName = editUserName; // 이름 수정 함수

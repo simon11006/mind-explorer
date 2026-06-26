@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
+import { useEmotionHistoryData } from './useEmotionHistoryData.js';
 
 export function EmotionHistoryView({
   mode = 'loading',
@@ -6,10 +7,11 @@ export function EmotionHistoryView({
   loadingText = '',
   labels = {},
   chartHasData = true,
+  containerRef,
 }) {
   if (mode === 'ready') {
     return (
-      <div className="emotion-history-react">
+      <div className="emotion-history-react" ref={containerRef}>
         <div className="emotion-section-container chart-section">
           <h4 className="emotion-section-title flow">{labels.flowChartTitle}</h4>
           <div className="chart-inner-wrapper" style={{ height: '300px', marginBottom: '20px' }}>
@@ -47,7 +49,7 @@ export function EmotionHistoryView({
 
   if (mode === 'loading') {
     return (
-      <div className="emotion-history-react">
+      <div className="emotion-history-react" ref={containerRef}>
         <p className="loading-text"><i className="bx bx-loader bx-spin" /> {loadingText}</p>
       </div>
     );
@@ -56,8 +58,118 @@ export function EmotionHistoryView({
   return (
     <div
       className="emotion-history-react"
+      ref={containerRef}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
 }
 
+function buildEmptyStateHtml() {
+  const t = typeof window !== 'undefined' && window.t;
+  return `
+    <div class="empty-emotions-main-container">
+      <div class="empty-emotions-card">
+        <div class="empty-emotions-icon"><div class="icon-circle"><i class='bx bx-heart' style="font-size: 2rem; color: white;"></i></div></div>
+        <div class="empty-emotions-content">
+          <h3>${t ? t('profile.emotionHistory.noRecords.title') : 'No emotion records yet'}</h3>
+          <p class="empty-emotions-subtitle">${t ? t('profile.emotionHistory.noRecords.subtitle') : 'There are no saved emotion records yet.'}</p>
+          <p class="empty-emotions-description">
+            ${t ? (t('profile.emotionHistory.noRecords.todayQuestion') || 'How are you feeling today?') : 'How are you feeling today?'}<br>
+            ${t ? (t('profile.emotionHistory.noRecords.recordAdvice') || 'Record your first emotion.') : 'Record your first emotion.'}
+          </p>
+          <div class="empty-emotions-features">
+            <div class="feature-item"><span class="feature-icon">Stats</span><span>${t ? t('profile.emotionHistory.statsTitle') : 'Emotion stats'}</span></div>
+            <div class="feature-item"><span class="feature-icon">Cal</span><span>${t ? t('profile.emotionHistory.features.calendar') : 'Emotion calendar'}</span></div>
+            <div class="feature-item"><span class="feature-icon">AI</span><span>${t ? t('profile.emotionHistory.features.aiAnalysis') : 'AI analysis'}</span></div>
+          </div>
+          <button class="btn empty-emotions-btn" onclick="openModule('emotion')"><i class='bx bx-plus'></i> ${t ? t('profile.emotionHistory.noRecords.button') : 'Record first emotion'}</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+export function EmotionHistoryViewManaged({ userInfo }) {
+  const { loading, data } = useEmotionHistoryData(userInfo);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (loading || !data || !containerRef.current) return;
+    const { allEmotions, currentMonthEmotions, recentMonthEmotions } = data;
+    if (allEmotions.length === 0) return;
+
+    const container = containerRef.current;
+
+    if (recentMonthEmotions.length > 0 && window.renderEmotionChart) {
+      window.renderEmotionChart(recentMonthEmotions);
+    }
+
+    const calendarContent = container.querySelector('.calendar-content');
+    if (calendarContent && window.renderEmotionCalendarWithStickers) {
+      try {
+        window.renderEmotionCalendarWithStickers(allEmotions, calendarContent);
+      } catch (e) {
+        console.error('Calendar render error:', e);
+        calendarContent.innerHTML = '<p class="error-message">Could not load the calendar.</p>';
+      }
+    }
+
+    const statsContent = container.querySelector('.stats-content');
+    if (statsContent && window.renderEmotionStats) {
+      window.renderEmotionStats(
+        currentMonthEmotions.length > 0 ? currentMonthEmotions : recentMonthEmotions,
+        statsContent
+      );
+    }
+
+    const aiSection = container.querySelector('.ai-analysis-section');
+    const diaryHost = container.querySelector('.emotion-diary-host') || container;
+    const t = window.t;
+    const aiTitle = t ? t('profile.emotionHistory.aiAnalysisTitle') : 'AI 감정 분석';
+
+    if (window.generateEmotionInsights) {
+      window.generateEmotionInsights(recentMonthEmotions)
+        .then(html => {
+          if (aiSection) aiSection.innerHTML = `<h4 class="emotion-section-title ai-analysis">${aiTitle}</h4><div class="insights-content">${html}</div>`;
+        })
+        .catch(err => {
+          if (aiSection) aiSection.innerHTML = `<h4 class="emotion-section-title ai-analysis">${aiTitle}</h4><div class="insight-error"><p>감정 분석 중 오류가 발생했습니다.</p><p>오류 세부 정보: ${err.message}</p></div>`;
+        })
+        .finally(() => {
+          if (window.addEmotionDiary) window.addEmotionDiary(recentMonthEmotions, diaryHost);
+          window.isLoadingEmotionHistory = false;
+        });
+    } else {
+      if (window.addEmotionDiary) window.addEmotionDiary(recentMonthEmotions, diaryHost);
+      window.isLoadingEmotionHistory = false;
+    }
+  }, [loading, data]);
+
+  if (loading) {
+    const loadingText = window.t ? window.t('profile.emotionHistory.loadingText') : '감정 기록을 불러오는 중...';
+    return <EmotionHistoryView mode="loading" loadingText={loadingText} />;
+  }
+
+  if (!data || data.allEmotions.length === 0) {
+    return <EmotionHistoryView mode="empty" html={buildEmptyStateHtml()} />;
+  }
+
+  const t = window.t;
+  const labels = {
+    flowChartTitle: t ? t('profile.emotionHistory.flowChart.title') : 'Emotion flow',
+    calendarTitle: t ? t('profile.emotionHistory.calendar.title') : 'Emotion calendar',
+    summaryTitle: t ? t('profile.emotionHistory.summary.title') : 'Emotion summary',
+    aiAnalysisTitle: t ? t('profile.emotionHistory.aiAnalysisTitle') : 'AI emotion analysis',
+    aiLoadingText: t ? t('profile.emotionHistory.aiAnalysisLoading') : 'AI is analyzing emotions...',
+    chartEmptyMessage: t ? t('profile.emotionHistory.flowChart.emptyMessage') : 'No emotion records in the last month.',
+  };
+
+  return (
+    <EmotionHistoryView
+      mode="ready"
+      chartHasData={data.recentMonthEmotions.length > 0}
+      labels={labels}
+      containerRef={containerRef}
+    />
+  );
+}

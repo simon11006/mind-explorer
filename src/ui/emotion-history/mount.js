@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { EmotionHistoryView } from './EmotionHistoryView.jsx';
+import { EmotionHistoryView, EmotionHistoryViewManaged } from './EmotionHistoryView.jsx';
 
 const roots = new WeakMap();
 
@@ -16,8 +16,9 @@ export function mountEmotionHistoryView(container, opts = {}) {
     root = createRoot(el);
     roots.set(el, root);
   }
+  const Component = opts.userInfo ? EmotionHistoryViewManaged : EmotionHistoryView;
   flushSync(() => {
-    root.render(React.createElement(EmotionHistoryView, opts));
+    root.render(React.createElement(Component, opts));
   });
   return root;
 }
