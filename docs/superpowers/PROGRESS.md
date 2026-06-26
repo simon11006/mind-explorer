@@ -1,5 +1,16 @@
 # 진행 로그 (PROGRESS)
 
+- **컴포넌트 단위 테스트 확충 2차 (2026-06-26):**
+  순수 함수형 컴포넌트 4종 테스트 추가. 952 → 977 tests, 118 → 121 test files. 커밋 `45c7f45`.
+  - `TestHistorySkeleton` — 4종 검사 섹션 ID, 로딩 텍스트, 커스텀 props (8개 테스트)
+  - `TeacherResourceShareView` — 필터 셀렉트 3종, 검색 입력, 버튼 콜백 (9개 테스트)
+  - `TeacherStudentsView` — needsFilter 분기, 통계 카드 ID, 학생 행, 빈 상태 (8개 테스트)
+  - `TeacherTestsView` — needsFilter 분기, 위험도 목록, quarter 선택, dangerouslySetInnerHTML (10개 테스트)
+
+- **컴포넌트 단위 테스트 확충 1차 (2026-06-26):**
+  순수 함수형 컴포넌트 6종 테스트 추가. 893 → 952 tests. 커밋 `218e302` 외 다수.
+  - `SctResultView` (14), `EmotionHistoryView` (7), `StudentRecords` (7), `TeacherCounselingView` (7), `ResourcePostListView` (8), `TeacherWorryBoardView` shell (4), `worry-stats` unit (12).
+
 - **Phase 10: 고민망원경(교사) 탭 React 데이터소유권 이전 (2026-06-26):**
   교사 고민망원경 탭의 통계(전체 글·답변 대기·해결 완료·총 댓글)를 React 상태로 소유 이전.
   - `useTeacherWorryBoardData(teacherInfo)` 훅(`src/ui/teacher-worry-board/useTeacherWorryBoardData.js`) 신규.

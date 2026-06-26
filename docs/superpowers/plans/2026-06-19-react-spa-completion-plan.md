@@ -438,11 +438,13 @@ Goal: make teacher/admin screens React-owned.
 
 Goal: remove DOM-owned module bodies.
 
-- [ ] Convert PITR/KFD first.
-- [ ] Convert personality and relationship.
-- [ ] Convert SCT and HTP.
-- [ ] Convert worry board.
+- [x] Convert PITR/KFD first. (Done: DrawingTestResultView used for PITR/KFD display, 2026-06-24)
+- [x] Convert personality and relationship. (Done: PersonalityResultView.jsx + RelationshipResultView.jsx, 2026-06-23/24)
+- [x] Convert SCT and HTP. (Done: SctResultView.jsx + HtpResultView.jsx, 2026-06-23/24)
+- [x] Convert worry board. (Done: WorryGeneratedView.jsx, 2026-06-24. Note: student-facing module;
+  teacher worry board data ownership done separately in Phase 10 above.)
 - [ ] Move AI/Firestore side effects into services/repositories before deleting legacy owners.
+  (Not started — blocked on live smoke coverage requirement per Phase 12 gate)
 
 ## Phase 12: Legacy Removal
 
