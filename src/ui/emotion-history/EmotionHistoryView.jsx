@@ -64,7 +64,7 @@ export function EmotionHistoryView({
   );
 }
 
-function EmotionHistoryEmptyState() {
+export function EmotionHistoryEmptyState() {
   const t = typeof window !== 'undefined' && window.t;
   return (
     <div className="emotion-history-react">

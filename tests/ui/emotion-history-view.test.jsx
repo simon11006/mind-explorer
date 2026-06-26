@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
-import { EmotionHistoryView } from '../../src/ui/emotion-history/EmotionHistoryView.jsx';
+import { EmotionHistoryView, EmotionHistoryEmptyState } from '../../src/ui/emotion-history/EmotionHistoryView.jsx';
 
 function collectText(node, acc = []) {
   if (node == null) return acc;
@@ -89,5 +89,33 @@ describe('EmotionHistoryView', () => {
   it('renders html for unknown mode (fallback)', () => {
     const tree = EmotionHistoryView({ mode: 'error', html: '<p>오류 화면</p>' });
     expect(tree.props.dangerouslySetInnerHTML.__html).toBe('<p>오류 화면</p>');
+  });
+});
+
+describe('EmotionHistoryEmptyState', () => {
+  it('renders emotion-history-react container', () => {
+    const tree = EmotionHistoryEmptyState({});
+    expect(tree.props.className).toBe('emotion-history-react');
+  });
+
+  it('renders empty-emotions-main-container', () => {
+    const tree = EmotionHistoryEmptyState({});
+    const nodes = flatten(tree);
+    expect(nodes.some(n => n.props?.className === 'empty-emotions-main-container')).toBe(true);
+  });
+
+  it('renders 3 feature items (Stats, Cal, AI)', () => {
+    const tree = EmotionHistoryEmptyState({});
+    const nodes = flatten(tree);
+    const featureItems = nodes.filter(n => n.props?.className === 'feature-item');
+    expect(featureItems.length).toBe(3);
+  });
+
+  it('renders a button with onClick (no inline onclick)', () => {
+    const tree = EmotionHistoryEmptyState({});
+    const nodes = flatten(tree);
+    const btn = nodes.find(n => n.type === 'button' && n.props?.className === 'btn empty-emotions-btn');
+    expect(btn).toBeTruthy();
+    expect(typeof btn.props.onClick).toBe('function');
   });
 });
