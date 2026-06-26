@@ -400,7 +400,13 @@ Goal: make student-facing screens React-owned.
   - Done (settings activity stats data ownership 2026-06-26): `useActivityStats` hook +
     `StudentProfileShell` reads dynamic counts. `loadActivityStats()` in student-dashboard.js
     is now a no-op stub. ~210 lines of DOM-writing classic JS deleted.
-  - Remaining: emotion-history full data ownership (Chart.js bridge complex).
+  - Done (emotion-history data ownership 2026-06-26): `useEmotionHistoryData(userInfo)` hook
+    fetches emotion records via `fetchStudentEmotionRecords`, filters into allEmotions/
+    currentMonthEmotions/recentMonthEmotions. `EmotionHistoryViewManaged` renders shell then
+    calls window.renderEmotionChart/renderEmotionCalendarWithStickers/renderEmotionStats/
+    generateEmotionInsights/addEmotionDiary via useEffect. mount.js dispatches Managed when
+    userInfo present. `loadEmotionHistory()` passes `{ userInfo }` and returns early.
+    4 rendering functions exposed as window globals. Commit `6cb8c0a`.
 - [ ] Convert emotion compass behavior from DOM-owned to React-owned state.
 - [ ] Convert student test result viewers behind React components.
 

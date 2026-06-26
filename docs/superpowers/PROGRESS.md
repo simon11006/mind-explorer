@@ -1,5 +1,21 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9: 감정기록(emotion-history) 탭 React 데이터소유권 이전 (2026-06-26, 새 세션):**
+  감정기록 탭이 셸(shell) 단계를 넘어 진짜 데이터 소유권을 React로 이전.
+  - `useEmotionHistoryData(userInfo)` 훅 (`src/ui/emotion-history/useEmotionHistoryData.js`) 신규.
+    `fetchStudentEmotionRecords` 호출 후 allEmotions/currentMonthEmotions/recentMonthEmotions 3종 날짜범위 필터링.
+    `window.calendarState.viewDate`를 현재 뷰 기준으로 활용(기존 달력 탐색과 호환).
+  - `EmotionHistoryViewManaged({ userInfo })` 래퍼를 `EmotionHistoryView.jsx`에 추가.
+    loading 중 → 로딩 뷰, allEmotions 없음 → 빈 상태 HTML, 데이터 있음 → ready 뷰.
+    데이터 로드 후 `useEffect`에서 `window.renderEmotionChart` / `renderEmotionCalendarWithStickers` /
+    `renderEmotionStats` / `generateEmotionInsights` / `addEmotionDiary` 순차 호출(차트/달력/통계/AI/일기장).
+  - `mount.js`: `opts.userInfo` 유무로 `EmotionHistoryViewManaged` / `EmotionHistoryView` 자동 분기.
+  - `student-dashboard.js`의 `loadEmotionHistory()`: `AppState.currentUser` + `window.mountEmotionHistoryView`
+    존재 시 `{ userInfo }` 전달 후 즉시 반환. 4종 렌더 함수(`renderEmotionChart` 등)를 `window.*` 전역으로 등록.
+  - `EmotionHistoryView`에 `containerRef` prop 추가 — ready 모드 최상위 div에 연결(useEffect에서 자식 탐색용).
+  검증: `check-syntax` OK(168파일), `vitest` 1124/1124. 커밋 `6cb8c0a`.
+  완료계획서 Phase 9 항목에 완료 메모 추가.
+
 - **컴포넌트 단위 테스트 대규모 확충 (2026-06-26):**
   순수 함수형 컴포넌트 전범위 테스트 추가. 952 → 1122 tests, 118 → 134 test files.
   - `TestHistorySkeleton` — 4종 검사 섹션 ID, 로딩 텍스트, 커스텀 props
