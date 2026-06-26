@@ -64,29 +64,40 @@ export function EmotionHistoryView({
   );
 }
 
-function buildEmptyStateHtml() {
+function EmotionHistoryEmptyState() {
   const t = typeof window !== 'undefined' && window.t;
-  return `
-    <div class="empty-emotions-main-container">
-      <div class="empty-emotions-card">
-        <div class="empty-emotions-icon"><div class="icon-circle"><i class='bx bx-heart' style="font-size: 2rem; color: white;"></i></div></div>
-        <div class="empty-emotions-content">
-          <h3>${t ? t('profile.emotionHistory.noRecords.title') : 'No emotion records yet'}</h3>
-          <p class="empty-emotions-subtitle">${t ? t('profile.emotionHistory.noRecords.subtitle') : 'There are no saved emotion records yet.'}</p>
-          <p class="empty-emotions-description">
-            ${t ? (t('profile.emotionHistory.noRecords.todayQuestion') || 'How are you feeling today?') : 'How are you feeling today?'}<br>
-            ${t ? (t('profile.emotionHistory.noRecords.recordAdvice') || 'Record your first emotion.') : 'Record your first emotion.'}
-          </p>
-          <div class="empty-emotions-features">
-            <div class="feature-item"><span class="feature-icon">Stats</span><span>${t ? t('profile.emotionHistory.statsTitle') : 'Emotion stats'}</span></div>
-            <div class="feature-item"><span class="feature-icon">Cal</span><span>${t ? t('profile.emotionHistory.features.calendar') : 'Emotion calendar'}</span></div>
-            <div class="feature-item"><span class="feature-icon">AI</span><span>${t ? t('profile.emotionHistory.features.aiAnalysis') : 'AI analysis'}</span></div>
+  return (
+    <div className="emotion-history-react">
+      <div className="empty-emotions-main-container">
+        <div className="empty-emotions-card">
+          <div className="empty-emotions-icon">
+            <div className="icon-circle">
+              <i className="bx bx-heart" style={{ fontSize: '2rem', color: 'white' }} />
+            </div>
           </div>
-          <button class="btn empty-emotions-btn" onclick="openModule('emotion')"><i class='bx bx-plus'></i> ${t ? t('profile.emotionHistory.noRecords.button') : 'Record first emotion'}</button>
+          <div className="empty-emotions-content">
+            <h3>{t ? t('profile.emotionHistory.noRecords.title') : 'No emotion records yet'}</h3>
+            <p className="empty-emotions-subtitle">{t ? t('profile.emotionHistory.noRecords.subtitle') : 'There are no saved emotion records yet.'}</p>
+            <p className="empty-emotions-description">
+              {t ? (t('profile.emotionHistory.noRecords.todayQuestion') || 'How are you feeling today?') : 'How are you feeling today?'}<br />
+              {t ? (t('profile.emotionHistory.noRecords.recordAdvice') || 'Record your first emotion.') : 'Record your first emotion.'}
+            </p>
+            <div className="empty-emotions-features">
+              <div className="feature-item"><span className="feature-icon">Stats</span><span>{t ? t('profile.emotionHistory.statsTitle') : 'Emotion stats'}</span></div>
+              <div className="feature-item"><span className="feature-icon">Cal</span><span>{t ? t('profile.emotionHistory.features.calendar') : 'Emotion calendar'}</span></div>
+              <div className="feature-item"><span className="feature-icon">AI</span><span>{t ? t('profile.emotionHistory.features.aiAnalysis') : 'AI analysis'}</span></div>
+            </div>
+            <button
+              className="btn empty-emotions-btn"
+              onClick={() => window.openModule && window.openModule('emotion')}
+            >
+              <i className="bx bx-plus" /> {t ? t('profile.emotionHistory.noRecords.button') : 'Record first emotion'}
+            </button>
+          </div>
         </div>
       </div>
     </div>
-  `;
+  );
 }
 
 export function EmotionHistoryViewManaged({ userInfo }) {
@@ -151,7 +162,7 @@ export function EmotionHistoryViewManaged({ userInfo }) {
   }
 
   if (!data || data.allEmotions.length === 0) {
-    return <EmotionHistoryView mode="empty" html={buildEmptyStateHtml()} />;
+    return <EmotionHistoryEmptyState />;
   }
 
   const t = window.t;
