@@ -1,11 +1,16 @@
 # 진행 로그 (PROGRESS)
 
-- **컴포넌트 단위 테스트 확충 2차 (2026-06-26):**
-  순수 함수형 컴포넌트 4종 테스트 추가. 952 → 977 tests, 118 → 121 test files. 커밋 `45c7f45`.
-  - `TestHistorySkeleton` — 4종 검사 섹션 ID, 로딩 텍스트, 커스텀 props (8개 테스트)
-  - `TeacherResourceShareView` — 필터 셀렉트 3종, 검색 입력, 버튼 콜백 (9개 테스트)
-  - `TeacherStudentsView` — needsFilter 분기, 통계 카드 ID, 학생 행, 빈 상태 (8개 테스트)
-  - `TeacherTestsView` — needsFilter 분기, 위험도 목록, quarter 선택, dangerouslySetInnerHTML (10개 테스트)
+- **컴포넌트 단위 테스트 대규모 확충 (2026-06-26):**
+  순수 함수형 컴포넌트 전범위 테스트 추가. 952 → 1122 tests, 118 → 134 test files.
+  - `TestHistorySkeleton` — 4종 검사 섹션 ID, 로딩 텍스트, 커스텀 props
+  - `TeacherResourceShareView`, `TeacherStudentsView`, `TeacherTestsView`
+  - `RequestsView`, `RecordsView`, `ScheduleView`, `TeacherAnalysisView`
+  - `TeacherRelationshipsView`, `TeacherManagementView`, `TeacherSettingsView(admin/teacher)`, `TeacherSchoolMgmtView`
+  - `PersonalityResultView`, `HtpResultView`, `RelationshipResultView`, `WorryGeneratedView`, `TestHistorySectionView` (html passthrough)
+  - `TeacherLoadingSpinner`, `LegacyTestModuleShell`, `EmotionModuleFooter`, `SctModuleShell`
+  - `HtpModuleShell`, `PersonalityModuleShell`, `WorryModuleShell`, `RelationshipModuleShell`
+  - `CounselingOptionsScreen`, `EmotionRecommendationScreen`, `MealCheckScreen`, `AiChatModal`
+  - `EmotionGrid`, `DrawingTestScreen` (8 views: intro/drawing/loading/questions/complete)
 
 - **컴포넌트 단위 테스트 확충 1차 (2026-06-26):**
   순수 함수형 컴포넌트 6종 테스트 추가. 893 → 952 tests. 커밋 `218e302` 외 다수.
