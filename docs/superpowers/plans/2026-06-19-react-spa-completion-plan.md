@@ -397,8 +397,10 @@ Goal: make student-facing screens React-owned.
     This doesn't convert any screen to React ownership by itself, but it's the kind of
     "wrap existing tested repositories" prep 13b calls for, so the next hook-based
     conversion (e.g. `useEmotionHistoryData`) doesn't have to extract+test the logic again.
-  - Remaining: emotion-history full data ownership (Chart.js bridge complex), settings tab
-    (no React component yet).
+  - Done (settings activity stats data ownership 2026-06-26): `useActivityStats` hook +
+    `StudentProfileShell` reads dynamic counts. `loadActivityStats()` in student-dashboard.js
+    is now a no-op stub. ~210 lines of DOM-writing classic JS deleted.
+  - Remaining: emotion-history full data ownership (Chart.js bridge complex).
 - [ ] Convert emotion compass behavior from DOM-owned to React-owned state.
 - [ ] Convert student test result viewers behind React components.
 
@@ -409,6 +411,11 @@ Goal: make teacher/admin screens React-owned.
 - [x] Convert teacher today tab from shell-only to React state/rendering. (2026-06-25,
   `useTeacherTodayData` hook — see PROGRESS.md "Phase 10: 오늘 마음 날씨 탭 React 데이터
   소유권 이전". First screen with *real* data-ownership in React, not just a shell.)
+- [x] Convert teacher worry board to React data ownership. (2026-06-26,
+  `useTeacherWorryBoardData` hook queries `worryPosts` via `queryTestResults`, computes
+  stats (total/unanswered/solved/comments). `TeacherWorryBoardViewManaged` renders stats
+  reactively and initialises the worry-module via useEffect. `t-main.js` passes
+  `{ teacherInfo }` and skips `loadWorryBoardStats`+`loadTeacherWorryBoard`. Commit `6076812`.)
 - [ ] Convert students list/detail.
   - 2026-06-25 evaluated and deferred: `getBatchStudentEmotions`/`getBatchStudentTests`
     (t-students-main.js) query 4 test collections with inconsistent field shapes and

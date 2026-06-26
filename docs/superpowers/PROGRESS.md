@@ -1,5 +1,19 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 10: 고민망원경(교사) 탭 React 데이터소유권 이전 (2026-06-26):**
+  교사 고민망원경 탭의 통계(전체 글·답변 대기·해결 완료·총 댓글)를 React 상태로 소유 이전.
+  - `useTeacherWorryBoardData(teacherInfo)` 훅(`src/ui/teacher-worry-board/useTeacherWorryBoardData.js`) 신규.
+    `queryTestResults('worry', conditions, fsDeps)` 호출 후 total/unanswered/solved/comments 계산.
+    unanswered = 해결되지 않았고 교사 댓글이 없는 글(isTeacher/authorName 기준).
+  - `TeacherWorryBoardViewManaged({ teacherInfo, isAdminMode })` 래퍼를 `TeacherWorryBoardView.jsx`에 추가.
+    stats 카드는 훅 상태로 렌더, `#teacher-worry-board` div는 `useEffect`에서 `initWorryModule`/`showWorryBoard` 초기화.
+    로딩 중 카드 값은 `-`, 완료 후 실 값으로 자동 갱신.
+  - `mount.js`: `opts.teacherInfo` 유무로 `TeacherWorryBoardViewManaged` / `TeacherWorryBoardView` 자동 분기.
+  - `teacher/t-main.js`의 `renderWorryBoardTab()`: `worryTeacherInfo` 객체를 mount 호출 전에 생성해 전달.
+    `loadWorryBoardStats()`·`loadTeacherWorryBoard()` 호출 제거. 관리자 필터 이벤트 리스너는 유지.
+  검증: `check-syntax` OK(166파일), `vitest` 893/893. 커밋 `6076812`.
+  완료계획서 Phase 10 항목에 완료 메모 추가.
+
 - **Phase 9 학생 화면 React 데이터소유권 전환 — 배지 + 내기록 탭 (2026-06-26):**
   배지 탭과 "내 기록 요약" 탭이 셸(shell) 단계를 넘어 진짜 데이터 소유권을 React로 이전.
   - **배지 탭**: `useBadgesData(userInfo)` 훅(`src/ui/badges-collection/useBadgesData.js`) 신규 작성.
