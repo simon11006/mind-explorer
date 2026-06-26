@@ -1,11 +1,19 @@
 import React, { useState } from 'react';
+import { useBadgesData } from './useBadgesData.js';
 
 /*
  * student-dashboard.js의 loadBadgesCollection()이 만들던 #badges-list innerHTML을
- * React로 옮긴 순수 표시 컴포넌트. Firestore 조회/배지 판정/i18n 텍스트 계산은 전부
- * loadBadgesCollection()에 그대로 남아있고, 계산된 결과(props)만 이 컴포넌트가 그린다.
- * 탭(획득/미획득) 전환은 기존 DOM class 토글 대신 useState로 관리(결과 동일).
+ * React로 옮긴 순수 표시 컴포넌트. 탭(획득/미획득) 전환은 useState로 관리.
+ *
+ * BadgesCollectionManaged: userInfo만 받아 자체적으로 데이터를 페치한다(Phase 9).
  */
+export function BadgesCollectionManaged({ userInfo }) {
+  const { loading, error, viewModel, refetch } = useBadgesData(userInfo);
+  if (loading) return <BadgesCollection loading />;
+  if (error) return <BadgesCollection error errorMessage={error} onRetry={refetch} />;
+  return <BadgesCollection {...viewModel} onRetry={refetch} />;
+}
+
 export function BadgesCollection({
   loading = false,
   error = false,

@@ -1,5 +1,20 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9 학생 화면 React 데이터소유권 전환 — 배지 + 내기록 탭 (2026-06-26):**
+  배지 탭과 "내 기록 요약" 탭이 셸(shell) 단계를 넘어 진짜 데이터 소유권을 React로 이전.
+  - **배지 탭**: `useBadgesData(userInfo)` 훅(`src/ui/badges-collection/useBadgesData.js`) 신규 작성.
+    `student_badges` Firestore 쿼리 + `computeBadgesViewModel()` 호출을 훅 내부에서 담당.
+    `BadgesCollectionManaged({ userInfo })` 래퍼를 `BadgesCollection.jsx`에 추가.
+    `mount.js`에서 `userInfo` prop 유무로 `BadgesCollectionManaged` / `BadgesCollection` 자동 분기.
+    `student-dashboard.js`의 `loadBadgesCollection()`은 `{ userInfo: AppState.currentUser }` 전달 후 즉시 반환(~85줄 삭제).
+  - **내 기록 요약 탭**: `useStudentRecordsData(userInfo)` 훅(`src/ui/student-records/useStudentRecordsData.js`) 신규 작성.
+    emotions + tests + learningProgress 3-way parallel fetch를 훅 내부에서 담당.
+    `StudentRecordsManaged({ userInfo })` 래퍼를 `StudentRecords.jsx`에 추가.
+    `mount.js`에서 `userInfo` 유무로 자동 분기.
+    `loadStudentRecordOverview()`는 `{ userInfo: u }` 전달 후 즉시 반환(~25줄 삭제).
+  검증: `check-syntax` OK(163파일), `vitest` 893/893, `build` OK.
+  완료계획서(`2026-06-19-react-spa-completion-plan.md`) Phase 9 항목에 완료 메모 추가.
+
 - **Phase 9/12: teacher/t-teacher-management.js 로그인 상태 헬퍼 3종 추출 (2026-06-26, 같은 세션 계속):**
   시스템 관리(교사 목록) 탭의 `getLoginStatus`(never/today/recent/month/old 5단계),
   `formatLastLogin`(분/시간/일/주/개월 단위 상대시간, 1년 초과 시 절대 날짜로 폴백),

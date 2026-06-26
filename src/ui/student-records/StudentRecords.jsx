@@ -1,5 +1,6 @@
 import React from 'react';
 import { summarizeStudentRecords } from '../../data/student-records.js';
+import { useStudentRecordsData } from './useStudentRecordsData.js';
 import './student-records.css';
 
 function formatDate(value) {
@@ -18,6 +19,11 @@ function StatTile({ label, value, hint }) {
       {hint && <div className="sr-tile-hint">{hint}</div>}
     </div>
   );
+}
+
+export function StudentRecordsManaged({ userInfo }) {
+  const { loading, error, data, refetch } = useStudentRecordsData(userInfo);
+  return <StudentRecords data={data} loading={loading} error={error} />;
 }
 
 export function StudentRecords({ data, loading = false, error = '' }) {

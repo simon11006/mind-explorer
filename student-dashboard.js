@@ -915,32 +915,8 @@ async function loadStudentRecordOverview() {
     const u = (AppState && AppState.currentUser) || AppState.currentUser;
     if (!mount || !u || typeof window.mountStudentRecords !== 'function') return;
 
-    window.mountStudentRecords(mount, { loading: true });
-
-    const school = u.school;
-    const grade = u.grade;
-    const cls = u.class;
-    const number = u.studentNumber || u.number;
-    try {
-        const [emotions, tests, learningProgress] = await Promise.all([
-            fetchCurrentStudentEmotionRecords(school, grade, cls, number),
-            fetchCurrentStudentTestRecords(u),
-            (typeof window.getStudentEmotionLearningProgress === 'function')
-                ? window.getStudentEmotionLearningProgress(school, grade, cls, number)
-                : Promise.resolve([]),
-        ]);
-
-        window.mountStudentRecords(mount, {
-            data: {
-                emotions,
-                learningProgress,
-                tests,
-            },
-        });
-    } catch (e) {
-        console.error('내 기록 요약 로드 실패:', e);
-        window.mountStudentRecords(mount, { error: e.message || '알 수 없는 오류' });
-    }
+    // React hook(useStudentRecordsData)이 데이터 페치와 렌더를 전부 담당한다.
+    window.mountStudentRecords(mount, { userInfo: u });
 }
 window.loadStudentRecordOverview = loadStudentRecordOverview;
 
@@ -1956,142 +1932,15 @@ async function loadBadgesCollection() {
         return;
     }
 
+    // React hook(useBadgesData)이 데이터 페치와 렌더를 전부 담당한다.
+    // classic JS는 userInfo만 전달하고 즉시 반환한다.
     if (typeof window.mountBadgesCollection === 'function') {
-        window.mountBadgesCollection(badgesList, { loading: true });
-    } else {
-        badgesList.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 배지 정보를 불러오는 중...</p>';
+        window.mountBadgesCollection(badgesList, { userInfo: AppState.currentUser });
+        return;
     }
 
-    try {
-        // 배지 정보 가져오기
-        const badgesRef = collection(window.db, "student_badges");
-        const badgeQuery = query(badgesRef, 
-            where("school", "==", AppState.currentUser.school),
-            where("grade", "==", AppState.currentUser.grade),
-            where("class", "==", AppState.currentUser.class),
-            where("studentNumber", "==", AppState.currentUser.number)
-        );
-
-        const badgeSnapshot = await getDocs(badgeQuery);
-
-        // 사용자가 획득한 배지
-        let userBadges = [];
-        if (!badgeSnapshot.empty) {
-            const badgeDoc = badgeSnapshot.docs[0];
-            const badgeData = badgeDoc.data();
-            userBadges = badgeData.badges || [];
-        }
-
-        // 표시용 데이터 계산(순수 함수, src/ui/badges-collection/badges-view-model.js) — 렌더는
-        // BadgesCollection React 컴포넌트가 담당.
-        const viewModel = computeBadgesViewModel({ userBadges, t: window.t });
-        const {
-            badgeTitle, progressText, progressPercent, earnedLabel, notEarnedLabel,
-            earnedCount, totalCount: totalBadges, earnedBadges, notEarnedBadges,
-            noBadgesTitle, noBadgesSubtitle, noBadgesButton, newBadgeLabel,
-        } = viewModel;
-
-        if (typeof window.mountBadgesCollection === 'function') {
-            window.mountBadgesCollection(badgesList, viewModel);
-        } else {
-            // React 마운트 함수가 로드되지 않은 경우의 기존 문자열 렌더 폴백
-            let html = `
-                <div class="badge-progress">
-                    <h3>${badgeTitle}</h3>
-                    <div class="progress-text">${progressText}</div>
-                    <div class="progress-bar">
-                        <div class="progress-fill static-progress" style="width: ${progressPercent}%"></div>
-                    </div>
-                </div>
-                <div class="badge-tabs">
-                    <div class="badge-tab active" data-tab="earned">${earnedLabel} (${earnedCount})</div>
-                    <div class="badge-tab" data-tab="not-earned">${notEarnedLabel} (${totalBadges - earnedCount})</div>
-                </div>
-                <div class="badge-tab-content active" id="earned-badges">
-            `;
-
-            if (earnedCount === 0) {
-                html += `
-                    <div class="empty-badges">
-                        <div class="empty-badges-icon">🏅</div>
-                        <p>${noBadgesTitle}</p>
-                        <p>${noBadgesSubtitle}</p>
-                        <button class="btn" onclick="openModule('emotion')">${noBadgesButton}</button>
-                    </div>
-                `;
-            } else {
-                html += '<div class="badges-grid">';
-                earnedBadges.forEach(badge => {
-                    html += `
-                        <div class="badge-card earned" style="position: relative;">
-                            <div class="badge-icon">${badge.icon}</div>
-                            <div class="badge-info">
-                                <div class="badge-name">${badge.name}</div>
-                                <div class="badge-description">${badge.description}</div>
-                                <div class="badge-date">${badge.earnedText}</div>
-                            </div>
-                            ${badge.isToday ? `<div class="new-badge-floating">${newBadgeLabel}</div>` : ''}
-                        </div>
-                    `;
-                });
-                html += '</div>';
-            }
-
-            html += `
-                </div>
-                <div class="badge-tab-content" id="not-earned-badges">
-                    <div class="badges-grid">
-            `;
-            notEarnedBadges.forEach(info => {
-                html += `
-                    <div class="badge-card not-earned">
-                        <div class="badge-icon">${info.icon}</div>
-                        <div class="badge-info">
-                            <div class="badge-name">${info.name}</div>
-                            <div class="badge-description">${info.description}</div>
-                            <div class="badge-hint">${info.hint}</div>
-                        </div>
-                    </div>
-                `;
-            });
-            html += `
-                    </div>
-                </div>
-            `;
-
-            badgesList.innerHTML = html;
-
-            const tabButtons = badgesList.querySelectorAll('.badge-tab');
-            const tabContents = badgesList.querySelectorAll('.badge-tab-content');
-            tabButtons.forEach(tab => {
-                tab.addEventListener('click', function() {
-                    tabButtons.forEach(t => t.classList.remove('active'));
-                    tabContents.forEach(c => c.classList.remove('active'));
-                    this.classList.add('active');
-                    const targetTab = this.dataset.tab;
-                    const targetContent = document.getElementById(targetTab + '-badges');
-                    if (targetContent) targetContent.classList.add('active');
-                });
-            });
-        }
-
-    } catch (error) {
-        console.error('배지 컬렉션 로드 오류:', error);
-        const errorMessage = window.t ? window.t('profile.badges.loading') : '배지 정보를 불러오는 중 오류가 발생했습니다.';
-        const retryButton = window.t ? window.t('profile.badges.retryButton') : '다시 시도';
-
-        if (typeof window.mountBadgesCollection === 'function') {
-            window.mountBadgesCollection(badgesList, { error: true, errorMessage, retryButtonLabel: retryButton });
-        } else {
-            badgesList.innerHTML = `
-                <div class="error-message">
-                    <div class="error-icon">❌</div>
-                    <p>${errorMessage}</p>
-                    <button class="btn btn-secondary" onclick="loadBadgesCollection()">${retryButton}</button>
-                </div>
-            `;
-        }
-    }
+    // mountBadgesCollection이 아직 로드되지 않은 경우의 기본 로딩 표시
+    badgesList.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 배지 정보를 불러오는 중...</p>';
 }
 
 // 배지 표시 상태 업데이트 - 이제 사용하지 않음 (날짜 기반으로 변경)

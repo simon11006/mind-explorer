@@ -1,6 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { StudentRecords } from './StudentRecords.jsx';
+import { StudentRecords, StudentRecordsManaged } from './StudentRecords.jsx';
 
 const roots = new WeakMap();
 
@@ -15,6 +15,7 @@ export function mountStudentRecords(container, opts = {}) {
     root = createRoot(el);
     roots.set(el, root);
   }
-  root.render(React.createElement(StudentRecords, opts));
+  const Component = opts.userInfo ? StudentRecordsManaged : StudentRecords;
+  root.render(React.createElement(Component, opts));
   return root;
 }

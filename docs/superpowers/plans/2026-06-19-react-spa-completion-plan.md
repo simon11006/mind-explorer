@@ -380,17 +380,25 @@ Goal: make student-facing screens React-owned.
   - Done: login screen and student dashboard shell are React-owned containers.
   - Remaining: student profile shell and app-level route rendering.
 - [~] Convert emotion history, test history, badges, and settings tabs.
-  - Done: emotion-history/test-history/badges have React-owned loading/empty/error/ready
+  - Done (shells): emotion-history/test-history/badges have React-owned loading/empty/error/ready
     *shells* (`EmotionHistoryView`, `TestHistorySkeleton`+`TestHistorySectionView`,
     `BadgesCollection`). Firestore reads, Chart.js drawing, calendar/stat rendering, AI
     analysis, and diary cards are still classic — this is shell ownership, not full
     Phase 9 (data) ownership. Settings tab not started.
+  - Done (badges data ownership 2026-06-26): `useBadgesData` hook + `BadgesCollectionManaged`
+    wrapper. `loadBadgesCollection()` in student-dashboard.js now passes only `{ userInfo }`
+    and returns early — React owns the Firestore fetch + `computeBadgesViewModel` call.
+  - Done (student records data ownership 2026-06-26): `useStudentRecordsData` hook +
+    `StudentRecordsManaged` wrapper. `loadStudentRecordOverview()` now passes only
+    `{ userInfo }` and returns early — React owns emotions + tests + learningProgress fetches.
   - 2026-06-25/26 prep: pulled the pure calculation logic these screens (and the wider
     student-facing classic files) depend on into ~20 tested `src/data/*.js` modules
     (personality/relationship/worry/htp/sct-module.js, emotion-module.js — see PROGRESS.md).
     This doesn't convert any screen to React ownership by itself, but it's the kind of
     "wrap existing tested repositories" prep 13b calls for, so the next hook-based
     conversion (e.g. `useEmotionHistoryData`) doesn't have to extract+test the logic again.
+  - Remaining: emotion-history full data ownership (Chart.js bridge complex), settings tab
+    (no React component yet).
 - [ ] Convert emotion compass behavior from DOM-owned to React-owned state.
 - [ ] Convert student test result viewers behind React components.
 
