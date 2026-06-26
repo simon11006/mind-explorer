@@ -243,6 +243,11 @@ git log --oneline -15  # 최근 커밋
 
 # Latest Progress (2026-06-25~26)
 
+- **Phase 9 학생 배지·내기록 탭 React 데이터소유권 이전 (2026-06-26):**
+  `useBadgesData` + `BadgesCollectionManaged`, `useStudentRecordsData` + `StudentRecordsManaged`
+  훅+래퍼 쌍 추가. `loadBadgesCollection()`·`loadStudentRecordOverview()`는 `{ userInfo }` 전달
+  후 즉시 반환 — Firestore 조회 로직 전부 React로 이전. 검증: check-syntax/vitest/build OK.
+  남은 Phase 9: emotion-history 완전 소유권(Chart.js 브릿지 복잡), settings 탭(React 컴포넌트 미존재).
 - **Phase 10 first real data-ownership conversion**: 교사 "오늘 마음 날씨" 탭이
   `useTeacherTodayData` 훅으로 데이터 페치+계산을 React가 직접 소유(셸만 아니라 진짜 Phase 10).
   나머지 교사 탭(학생목록/검사/상담/자료공유/성장추이/설정)은 아직 셸만 React.
