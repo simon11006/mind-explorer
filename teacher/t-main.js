@@ -1574,15 +1574,9 @@ async function renderWorryBoardTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         const needsFilter = TeacherDashboard.isAdminMode && (!school || !grade || !classNum);
-        if (typeof window.mountTeacherWorryBoardView === 'function') {
-            window.mountTeacherWorryBoardView(contentArea, { isAdminMode: !!TeacherDashboard.isAdminMode, needsFilter });
-        } else {
-            contentArea.innerHTML = '<div class="worry-board-teacher-container" style="min-height:calc(100vh - 250px)"></div>';
-        }
-        if (needsFilter) return;
 
-        // 교사/관리자 정보 객체 생성
-        const worryTeacherInfo = {
+        // 교사/관리자 정보 객체 생성 (mount 전에 준비)
+        const worryTeacherInfo = needsFilter ? null : {
             isTeacher: !TeacherDashboard.isAdminMode,
             isAdmin: TeacherDashboard.isAdminMode,
             role: TeacherDashboard.isAdminMode ? 'admin' : 'teacher',
@@ -1592,22 +1586,23 @@ async function renderWorryBoardTab() {
             id: teacherInfo.id,
             name: teacherInfo.name
         };
-        
-        console.log('🔍 고민망원경 - 교사/관리자 정보:', worryTeacherInfo);
 
-        // 통계 로드
-        await loadWorryBoardStats(worryTeacherInfo);
-
-        // 고민게시판 로드
-        await loadTeacherWorryBoard(worryTeacherInfo);
+        if (typeof window.mountTeacherWorryBoardView === 'function') {
+            window.mountTeacherWorryBoardView(contentArea, {
+                isAdminMode: !!TeacherDashboard.isAdminMode,
+                needsFilter,
+                teacherInfo: worryTeacherInfo
+            });
+        } else {
+            contentArea.innerHTML = '<div class="worry-board-teacher-container" style="min-height:calc(100vh - 250px)"></div>';
+        }
+        if (needsFilter) return;
+        // React Managed 컴포넌트가 통계 + 게시판 초기화를 처리한다.
 
         // 관리자 모드에서 필터 표시 업데이트 함수 등록
         if (TeacherDashboard.isAdminMode) {
-            // 필터 변경 감지 리스너 등록
             setTimeout(() => {
                 updateDashboardFilterDisplay();
-                
-                // 필터 변경 이벤트 리스너 등록
                 window.addEventListener('adminFiltersChanged', updateDashboardFilterDisplay);
             }, 100);
         }

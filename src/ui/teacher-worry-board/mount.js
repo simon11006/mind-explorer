@@ -1,13 +1,14 @@
 import React from 'react';
 import { flushSync } from 'react-dom';
 import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
-import { TeacherWorryBoardView } from './TeacherWorryBoardView.jsx';
+import { TeacherWorryBoardView, TeacherWorryBoardViewManaged } from './TeacherWorryBoardView.jsx';
 
 export function mountTeacherWorryBoardView(container, opts = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) return null;
   const root = getOrCreateSharedRoot(el);
-  flushSync(() => root.render(React.createElement(TeacherWorryBoardView, opts)));
+  const Component = opts.teacherInfo ? TeacherWorryBoardViewManaged : TeacherWorryBoardView;
+  flushSync(() => root.render(React.createElement(Component, opts)));
   return root;
 }
 
