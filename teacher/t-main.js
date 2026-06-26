@@ -1377,13 +1377,13 @@ async function renderSettingsTab() {
         
                 // 관리자 모드와 교사 모드 구분
         if (TeacherDashboard.isAdminMode) {
-            // 관리자 설정 탭 React 렌더
+            // 관리자 설정 탭 React 렌더 (teacherInfo 전달 → TeacherSettingsViewManaged 자동 분기)
             const systemApiKey = (AppState && AppState.apiKey) || '';
             if (typeof window.mountTeacherSettingsView === 'function') {
                 window.mountTeacherSettingsView(contentArea, {
                     isAdminMode: true,
+                    teacherInfo: currentUser,
                     systemApiKey: systemApiKey,
-                    onRefreshStats: refreshSystemStats,
                     onUpdateSystemApiKey: updateSystemApiKey,
                     onTestApiKey: testApiKey,
                     onOpenDataReconnection: openStudentDataReconnectionModal,
@@ -1403,13 +1403,12 @@ async function renderSettingsTab() {
             } else {
                 contentArea.innerHTML = '<div class="tab-main-content"></div>';
             }
-            
+
             // 관리자 전용 이벤트 설정만 실행
             setupAdminSettingsEvents();
-            
-            // 백그라운드에서 실제 데이터 로드 (비동기, 화면 렌더링을 방해하지 않음)
+
+            // 백그라운드에서 실제 데이터 로드 (시스템 통계는 React가 소유 — 스킵)
             setTimeout(() => {
-                loadSystemStatsInBackground();
                 checkApiStatusInBackground();
                 loadAdminAccountInBackground();
                 loadNoticeInBackground();

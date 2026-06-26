@@ -101,12 +101,24 @@ describe('TeacherSettingsView — admin mode', () => {
     expect(nodes.some(n => n.props?.id === 'total-emotions')).toBe(true);
   });
 
+  it('renders 로딩중 when systemStats is null (loading state)', () => {
+    const tree = TeacherSettingsView({ isAdminMode: true, systemStats: null });
+    expect(hasText(tree, '로딩중')).toBe(true);
+  });
+
+  it('renders stat values from systemStats prop', () => {
+    const stats = { teachers: 12, students: 345, schools: 7, emotions: '1000+' };
+    const tree = TeacherSettingsView({ isAdminMode: true, systemStats: stats });
+    expect(hasText(tree, '12')).toBe(true);
+    expect(hasText(tree, '345')).toBe(true);
+    expect(hasText(tree, '7')).toBe(true);
+    expect(hasText(tree, '1000+')).toBe(true);
+  });
+
   it('calls onRefreshStats when 새로고침 button clicked in system stats', () => {
     const onRefreshStats = vi.fn();
     const tree = TeacherSettingsView({ isAdminMode: true, onRefreshStats });
     const nodes = flatten(tree);
-    const statCard = nodes.find(n => n.props?.className === 'settings-card system-stats-card');
-    // find the refresh button inside the stat card section
     const refreshBtns = nodes.filter(n => n.type === 'button' && collectText(n).join('').includes('새로고침'));
     expect(refreshBtns.length).toBeGreaterThan(0);
     refreshBtns[0].props.onClick();

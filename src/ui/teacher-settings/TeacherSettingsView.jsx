@@ -1,9 +1,15 @@
 import React from 'react';
+import { useSystemStatsData } from './useSystemStatsData.js';
 
-const LOADING_HTML = '<span style="font-size:0.9rem;color:#999">로딩중</span>';
+function StatValue({ value }) {
+  if (value == null) return <span style={{ fontSize: '0.9rem', color: '#999' }}>로딩중</span>;
+  if (typeof value === 'string' && value.includes('실패')) return <span style={{ fontSize: '0.9rem', color: '#f44336' }}>{value}</span>;
+  return <>{value}</>;
+}
 
 function AdminSettings({
   systemApiKey = '',
+  systemStats = null,
   onRefreshStats = () => window.refreshSystemStats?.(),
   onUpdateSystemApiKey = () => window.updateSystemApiKey?.(),
   onTestApiKey = () => window.testApiKey?.(),
@@ -46,19 +52,19 @@ function AdminSettings({
             <div className="card-body">
               <div className="stats-grid" id="system-stats">
                 <div className="stat-item">
-                  <div className="stat-value" id="total-teachers" dangerouslySetInnerHTML={{ __html: LOADING_HTML }} />
+                  <div className="stat-value" id="total-teachers"><StatValue value={systemStats?.teachers} /></div>
                   <div className="stat-label">등록된 교사</div>
                 </div>
                 <div className="stat-item">
-                  <div className="stat-value" id="total-students" dangerouslySetInnerHTML={{ __html: LOADING_HTML }} />
+                  <div className="stat-value" id="total-students"><StatValue value={systemStats?.students} /></div>
                   <div className="stat-label">등록된 학생</div>
                 </div>
                 <div className="stat-item">
-                  <div className="stat-value" id="total-schools" dangerouslySetInnerHTML={{ __html: LOADING_HTML }} />
+                  <div className="stat-value" id="total-schools"><StatValue value={systemStats?.schools} /></div>
                   <div className="stat-label">참여 학교</div>
                 </div>
                 <div className="stat-item">
-                  <div className="stat-value" id="total-emotions" dangerouslySetInnerHTML={{ __html: LOADING_HTML }} />
+                  <div className="stat-value" id="total-emotions"><StatValue value={systemStats?.emotions} /></div>
                   <div className="stat-label">감정 기록</div>
                 </div>
               </div>
@@ -502,6 +508,7 @@ export function TeacherSettingsView({
   isAdminMode = false,
   user = {},
   systemApiKey = '',
+  systemStats = null,
   // admin callbacks
   onRefreshStats = () => window.refreshSystemStats?.(),
   onUpdateSystemApiKey = () => window.updateSystemApiKey?.(),
@@ -532,6 +539,7 @@ export function TeacherSettingsView({
     return (
       <AdminSettings
         systemApiKey={systemApiKey}
+        systemStats={systemStats}
         onRefreshStats={onRefreshStats}
         onUpdateSystemApiKey={onUpdateSystemApiKey}
         onTestApiKey={onTestApiKey}
@@ -562,6 +570,33 @@ export function TeacherSettingsView({
       onChangePassword={onChangePassword}
       onTestTeacherApiKey={onTestTeacherApiKey}
       onUpdateApiKey={onUpdateApiKey}
+    />
+  );
+}
+
+export function TeacherSettingsViewManaged(props) {
+  const { loading, stats, refetch } = useSystemStatsData();
+
+  function handleRefreshStats() {
+    if (typeof window.showNotification === 'function') {
+      window.showNotification('시스템 통계를 새로고침하고 있습니다...', 'info');
+    }
+    refetch().then(() => {
+      if (typeof window.showNotification === 'function') {
+        window.showNotification('시스템 통계가 업데이트되었습니다.', 'success');
+      }
+    }).catch(() => {
+      if (typeof window.showNotification === 'function') {
+        window.showNotification('통계 새로고침 중 오류가 발생했습니다.', 'error');
+      }
+    });
+  }
+
+  return (
+    <TeacherSettingsView
+      {...props}
+      systemStats={loading ? null : stats}
+      onRefreshStats={handleRefreshStats}
     />
   );
 }
