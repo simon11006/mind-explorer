@@ -1891,7 +1891,6 @@ function resetTeacherIdCheck() {
     const status = document.getElementById('modal-reg-teacher-id-status');
     if (status) status.textContent = '';
 }
-window.resetTeacherIdCheck = resetTeacherIdCheck;
 
 /**
  * 회원가입 창에서 아이디 중복 확인.
@@ -1937,7 +1936,6 @@ async function checkTeacherIdDuplicate() {
         status.textContent = '확인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
     }
 }
-window.checkTeacherIdDuplicate = checkTeacherIdDuplicate;
 
 /**
  * 회원가입 창의 개인정보 처리방침 전문 펼치기/접기.
@@ -1946,7 +1944,6 @@ function togglePrivacyPolicy() {
     const box = document.getElementById('modal-reg-privacy-policy');
     if (box) box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
 }
-window.togglePrivacyPolicy = togglePrivacyPolicy;
 
 /**
  * 모달 교사 회원가입 처리
@@ -3350,9 +3347,6 @@ window.showModal = showModal;
 window.hideModal = hideModal;
 window.showConfirmModal = showConfirmModal;
 window.showAlertModal = showAlertModal;
-window.confirmModalAction = confirmModalAction;
-window.alertModalAction = alertModalAction;
-window.modalEscapeHandler = modalEscapeHandler;
 
 // =====================================
 // 아이디/비밀번호 찾기 기능 (수정된 버전)
@@ -4289,8 +4283,6 @@ function closeScoreInfoModal() {
     }
 }
 
-// 전역 함수로 등록
-window.closeScoreInfoModal = closeScoreInfoModal;
 
 // ================================================
 // 백업 툴팁 시스템 (CSS가 작동하지 않을 경우)
