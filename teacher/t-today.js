@@ -3966,21 +3966,13 @@ async function getTodayAIChatSessions(school, grade, classNum, targetDate) {
 // AI 관련 함수들을 전역으로 내보내기
 window.createAIChatStudentCard = createAIChatStudentCard;
 window.viewAIChatSession = viewAIChatSession;
-window.showAIChatSessionModal = showAIChatSessionModal;
 window.switchSessionTab = switchSessionTab;
 window.showEmergencyInfo = showEmergencyInfo;
 window.deleteChatSession = deleteChatSession;
-window.getTodayAIChatSessions = getTodayAIChatSessions;
 window.parseStudentId = parseStudentId;
-window.getChatSummary = getChatSummary;
 window.checkSessionEmergency = checkSessionEmergency;
-window.checkAISeverityLevel = checkAISeverityLevel;
 window.getEmergencyAnalysis = getEmergencyAnalysis;
 window.getEmotionCategory = getEmotionCategory;
-window.renderChatMessages = renderChatMessages;
-window.loadCachedSummaryOrGenerate = loadCachedSummaryOrGenerate;
-window.formatAISummary = formatAISummary;
-window.generateChatSummary = generateChatSummary;
 
 /**
  * 오늘 예정된 상담 가져오기
@@ -4176,11 +4168,9 @@ async function submitRescheduleForm(event, sessionId) {
 }
 
 // 예정된 상담 관련 함수들을 전역으로 내보내기
-window.getTodayScheduledCounseling = getTodayScheduledCounseling;
 window.viewScheduledCounseling = viewScheduledCounseling;
 window.startCounseling = startCounseling;
 window.rescheduleCounseling = rescheduleCounseling;
-window.showRescheduleModal = showRescheduleModal;
 window.submitRescheduleForm = submitRescheduleForm;
 
 // =======================
