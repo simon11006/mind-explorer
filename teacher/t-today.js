@@ -3315,27 +3315,18 @@ function sendReminderToAll() {
 
 // 전역 함수로 노출
 window.renderTodayTab = renderTodayTab;
-window.refreshTodayTab = refreshTodayTab;
-window.sendReminder = sendReminder;
 window.scheduleCounseling = scheduleCounseling;
 window.viewCounselingRequest = viewCounselingRequest;
 window.goToWorryBoard = goToWorryBoard;
-window.viewStudentProfile = viewStudentProfile;
 window.generateAIRecommendation = generateAIRecommendation;
 window.refreshAIRecommendation = refreshAIRecommendation;
-window.showEmotionStudentsList = showEmotionStudentsList;
 window.closeEmotionModal = closeEmotionModal;
 window.navigateDate = navigateDate;
 window.showDatePicker = showDatePicker;
 window.generateClassEmotionAnalysis = generateClassEmotionAnalysis;
-window.createCounselingRequestCard = createCounselingRequestCard;
 window.scheduleFromToday = scheduleFromToday;
-window.conductImmediateFromToday = conductImmediateFromToday;
-window.showNewScheduleForm = showNewScheduleForm;
-window.showScheduleFormWithStudent = showScheduleFormWithStudent;
 window.submitNewScheduleFromToday = submitNewScheduleFromToday;
 window.submitScheduleFormWithStudent = submitScheduleFormWithStudent;
-window.sendReminderToAll = sendReminderToAll;
 window.getStudentEmoji = getStudentEmoji;
 window.getEmotionIcon = getEmotionIcon;
 window.drawTodayEmotionChart = drawTodayEmotionChart;
