@@ -4752,7 +4752,6 @@ function checkComprehensiveButtonStatus(studentNumber) {
 window.renderTestsTab = renderTestsTab;
 window.showTestsOverview = showTestsOverview;
 window.changeQuarter = changeQuarter;
-window.exportQuarterlyReport = exportQuarterlyReport;
 window.showProfessionalReport = showProfessionalReport;
 window.regenerateComprehensiveReport = regenerateComprehensiveReport;
 window.printComprehensiveReport = printComprehensiveReport;
@@ -4761,7 +4760,6 @@ window.deleteAllReports = deleteAllReports;
 window.showSCTDetailFromOverview = showSCTDetailFromOverview;
 window.showHTPDetailFromOverview = showHTPDetailFromOverview;
 window.generateIndividualReport = generateIndividualReport;
-window.checkComprehensiveButtonStatus = checkComprehensiveButtonStatus; // 🆕 추가
 window.OverviewModule = window.OverviewModule;
 // 공통 함수들도 노출
 window.getRiskLevelText = getRiskLevelText;
@@ -4775,8 +4773,6 @@ window.deleteAIAnalysisResult = deleteAIAnalysisResult;
 window.saveComprehensiveReport = saveComprehensiveReport;
 window.loadComprehensiveReport = loadComprehensiveReport;
 window.deleteComprehensiveReport = deleteComprehensiveReport;
-window.cleanObjectForFirebase = cleanObjectForFirebase;
-window.formatStudentProfile = formatStudentProfile;
 // 🎯 새로 추가된 함수들도 노출
 window.calculateComprehensiveScore = calculateComprehensiveScore;
 window.generateScoreExplanation = generateScoreExplanation;
@@ -5233,10 +5229,6 @@ async function generateBulkReportsForStudentsWithProgress(selectedStudents, prog
         throw error;
     }
 }
-
-// 전역에서 접근 가능하도록 함수 노출
-window.generateBulkReportsForStudents = generateBulkReportsForStudents;
-window.generateBulkReportsForStudentsWithProgress = generateBulkReportsForStudentsWithProgress;
 
 console.log('✅ t-overview.js 파일 로드 완료 - 검사 현황 개요 및 통합 관리 시스템 (API 키 개선 및 fallback 처리 완료)');
 
