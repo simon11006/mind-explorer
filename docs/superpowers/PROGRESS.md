@@ -1,5 +1,25 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 10: 상담 탭 React 데이터소유권 이전 (2026-06-27, 세션 4):**
+  상담 헤더 3종 통계(newRequestsCount/todayScheduleCount/monthlyCount)를 React 훅이 직접 소유.
+  - `src/ui/teacher-counseling/useTeacherCounselingData.js` 신규: `queryCounselingRequests` +
+    `queryCounselingRecords`를 병렬 호출해 요청/기록 배열 수집 → `computeStats()`로 3종 카운트 반환.
+  - `TeacherCounselingView.jsx` 수정: `TeacherCounselingViewManaged` 추가.
+    훅 호출 후 loading 중 '-' / 값 있으면 숫자로 `TeacherCounselingView`에 전달.
+  - `mount.js` 수정: `opts.teacherInfo` 유무로 Managed / 일반 컴포넌트 자동 분기.
+  - `t-counseling.js` 수정: `renderMainUI()`에서 pre-computed 통계 제거, 대신 `resolvedTeacherInfo`
+    (admin 필터 반영 school/grade/class 해석 포함)를 `teacherInfo` prop으로 전달.
+    `loadCounselingData()` 및 서브뷰(요청함/일정/기록) 렌더는 기존 그대로 유지.
+  - `tests/ui/use-teacher-counseling-data.rtl.test.jsx` 신규: 6 tests.
+  검증: `check-syntax` OK(172파일), `vitest` 1213/1213. 커밋 `e81c7f5`.
+  **Phase 10 상태 요약 (2026-06-27 기준):**
+  - ✅ 오늘 탭: `useTeacherTodayData` (2026-06-25)
+  - ✅ 고민망원경: `useTeacherWorryBoardData` (2026-06-26)
+  - ✅ 관리자 통계: `useSystemStatsData` (2026-06-27)
+  - ✅ 상담 탭: `useTeacherCounselingData` (2026-06-27)
+  - ✅ 자료공유/성장추이/교우관계/감정분석/검사결과: React UI 소유, classic JS가 데이터 콜백 제공
+  - ⏸️ 학생목록/상세: 라이브 계정 없이 마이그레이션 불가 → 명시적 deferred
+
 - **Phase 12 계속: window.* 데드 익스포트 추가 제거 (2026-06-27, 세션 3):**
   이전 세션에서 미처 처리하지 못한 나머지 파일들 전수 검사 완료. 총 **55개** 추가 제거.
   이번 세션 제거 파일별:
