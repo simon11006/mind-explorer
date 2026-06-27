@@ -3611,13 +3611,11 @@ try {
 }
 
 // 전역 함수 등록
-window.updateSctProgress = updateSctProgress;
 window.initSctModule = initSctModule;
 window.initSctView = initSctView;
 window.prepareStudentResults = prepareStudentResults;
 window.goBackFromSct = goBackFromSct;
 window.displaySctResults = displaySctResults;
-window.triggerSCTAutoanalysis = triggerSCTAutoanalysis;
 window.makeReflectionReadOnlyForTeacher = makeReflectionReadOnlyForTeacher;
 
 // 교사용 SCT 결과 표시 함수 (간소화)
