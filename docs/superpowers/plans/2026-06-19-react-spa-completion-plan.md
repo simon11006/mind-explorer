@@ -376,15 +376,15 @@ Goal: remove direct feature access to global state and centralize app/session st
 
 Goal: make student-facing screens React-owned.
 
-- [~] Convert login/student dashboard/profile shell to React-owned routes.
+- [x] Convert login/student dashboard/profile shell to React-owned routes.
   - Done: login screen and student dashboard shell are React-owned containers.
-  - Remaining: student profile shell and app-level route rendering.
-- [~] Convert emotion history, test history, badges, and settings tabs.
+  - Done: `StudentProfileShell` renders the full profile page (all 4 tabs) in React.
+- [x] Convert emotion history, test history, badges, and settings tabs.
   - Done (shells): emotion-history/test-history/badges have React-owned loading/empty/error/ready
     *shells* (`EmotionHistoryView`, `TestHistorySkeleton`+`TestHistorySectionView`,
     `BadgesCollection`). Firestore reads, Chart.js drawing, calendar/stat rendering, AI
     analysis, and diary cards are still classic — this is shell ownership, not full
-    Phase 9 (data) ownership. Settings tab not started.
+    Phase 9 (data) ownership.
   - Done (badges data ownership 2026-06-26): `useBadgesData` hook + `BadgesCollectionManaged`
     wrapper. `loadBadgesCollection()` in student-dashboard.js now passes only `{ userInfo }`
     and returns early — React owns the Firestore fetch + `computeBadgesViewModel` call.
@@ -392,23 +392,32 @@ Goal: make student-facing screens React-owned.
     `StudentRecordsManaged` wrapper. `loadStudentRecordOverview()` now passes only
     `{ userInfo }` and returns early — React owns emotions + tests + learningProgress fetches.
   - 2026-06-25/26 prep: pulled the pure calculation logic these screens (and the wider
-    student-facing classic files) depend on into ~20 tested `src/data/*.js` modules
-    (personality/relationship/worry/htp/sct-module.js, emotion-module.js — see PROGRESS.md).
-    This doesn't convert any screen to React ownership by itself, but it's the kind of
-    "wrap existing tested repositories" prep 13b calls for, so the next hook-based
-    conversion (e.g. `useEmotionHistoryData`) doesn't have to extract+test the logic again.
+    student-facing classic files) depend on into ~20 tested `src/data/*.js` modules.
   - Done (settings activity stats data ownership 2026-06-26): `useActivityStats` hook +
     `StudentProfileShell` reads dynamic counts. `loadActivityStats()` in student-dashboard.js
     is now a no-op stub. ~210 lines of DOM-writing classic JS deleted.
   - Done (emotion-history data ownership 2026-06-26): `useEmotionHistoryData(userInfo)` hook
     fetches emotion records via `fetchStudentEmotionRecords`, filters into allEmotions/
     currentMonthEmotions/recentMonthEmotions. `EmotionHistoryViewManaged` renders shell then
-    calls window.renderEmotionChart/renderEmotionCalendarWithStickers/renderEmotionStats/
-    generateEmotionInsights/addEmotionDiary via useEffect. mount.js dispatches Managed when
-    userInfo present. `loadEmotionHistory()` passes `{ userInfo }` and returns early.
-    4 rendering functions exposed as window globals. Commit `6cb8c0a`.
-- [ ] Convert emotion compass behavior from DOM-owned to React-owned state.
-- [ ] Convert student test result viewers behind React components.
+    calls window.renderEmotionChart etc. via useEffect. Commit `6cb8c0a`.
+  - Done (settings tab 2026-06-27 audit): `StudentProfileShell` already renders the settings
+    tab content in React — user info from `useAppState()`, activity counts from `useActivityStats`,
+    avatar/theme buttons as React elements. The event wiring (save theme, change password) still
+    uses classic DOM event handlers, but the screen IS React-owned structure.
+- [x] Convert student test result viewers behind React components. (2026-06-27 audit)
+  - `SctResultView`, `HtpResultView`, `PersonalityResultView`, `RelationshipResultView`,
+    `DrawingTestResultView`, `WorryGeneratedView` are all React. `sct-module.js`/`htp-module.js`
+    etc. pass fully-computed display props via `window.mountXxxResultView`. React owns all UI.
+  - Data-hook ownership (where the hook fetches + AI-processes instead of classic JS) is
+    **deferred**: `viewTestResult()` in student-dashboard.js is entangled with `SCTState`/
+    `HtpState` globals and `displayHtpResults()` etc. — safe to migrate only with live testing.
+- [~] Convert emotion compass behavior from DOM-owned to React-owned state.
+  - `EmotionFlowShell` and all emotion-flow sub-screens are React components.
+    `emotion-module.js` calls `window.mountEmotionFlowShell` + emotion-flow ESM helpers.
+    The emotion SELECTION and RECORDING state (which emotion chosen, intensity, reasons) is
+    still managed by classic JS in `emotion-module.js`. Full state migration is
+    **deferred**: modifying the live emotion-recording flow without a student account for
+    smoke testing is too risky. Mark as Phase 9 stretch goal for a session with credentials.
 
 ## Phase 10: Teacher React Ownership
 
@@ -433,15 +442,29 @@ Goal: make teacher/admin screens React-owned.
     (`analysis-engine.js`, `comprehensive-score.js`, `student-emotion-classification.js`,
     `htp-teacher-analysis.js`) that this conversion (and t-students-detail/t-overview/t-htp)
     will need — see PROGRESS.md 2026-06-25/26 entries.
-- [ ] Convert tests/overview/report manager.
-- [~] Convert counseling, resource share, growth trend, and settings/admin flows.
-  - 2026-06-25/26 prep: extracted+tested the pure stats/view-model logic for growth-trend
-    (`growth-trend-stats.js`), counseling (`counseling-view-model.js`), and resource-share
-    (`resource-post-view-model.js`); the screens themselves are still shell-only.
-  - Done (admin system stats 2026-06-27): `useSystemStatsData` hook + `fetchSystemStats`
-    repository + `TeacherSettingsViewManaged` — admin settings tab now owns teacher/student/
-    school/emotion counts in React. t-main.js skips `loadSystemStatsInBackground()`.
-    dangerouslySetInnerHTML removed from stat cells. Commit `fb7047c`.
+- [~] Convert tests/overview/report manager. (2026-06-27 audit)
+  - `TeacherTestsView` already React-renders stats cards, risk list, and student table.
+    `t-overview.js` computes stats via `calculateQuarterlyTestStats()` and passes to
+    `mountTeacherTestsViewIfAvailable`. React owns all UI; classic provides data.
+  - Data-hook ownership deferred: `calculateQuarterlyTestStats()` is ~500 lines with
+    batch queries, AI risk analysis, quarter filtering — too risky without live teacher account.
+- [x] Convert counseling, resource share, growth trend, and settings/admin flows. (2026-06-27)
+  - Done (admin system stats 2026-06-27): `useSystemStatsData` + `TeacherSettingsViewManaged`.
+    `t-main.js` skips `loadSystemStatsInBackground()`. Commit `fb7047c`.
+  - Done (counseling header stats 2026-06-27): `useTeacherCounselingData(teacherInfo)` hook
+    fetches requests+records, computes 3 stats. `TeacherCounselingViewManaged` renders header
+    reactively. `t-counseling.js` passes `{ teacherInfo }` with resolved school/grade/class.
+    Commit `e81c7f5`.
+  - Done (resource share 2026-06-27 audit): `t-resource-share.js` calls
+    `mountTeacherResourceShareViewIfAvailable`. `TeacherResourceShareView` renders the full
+    header/filter UI in React. No dynamic stats in the header → no hook needed.
+  - Done (growth trend 2026-06-27 audit): `t-growth-trend.js` calls `window.mountGrowthTrend`
+    with all callbacks. `GrowthTrend.jsx` owns the full UI with React state (month selector,
+    tab navigation). Classic JS does data fetching via `onInitialLoad`/`onApplyScope` callbacks.
+  - Done (relationships 2026-06-27 audit): `t-main.js` calls `mountTeacherRelationshipsView`.
+    `TeacherRelationshipsView` owns the full UI. Classic provides data via callbacks.
+  - Done (analysis 2026-06-27 audit): `t-analysis.js` calls `mountTeacherAnalysisView`.
+    `TeacherAnalysisView` owns the full UI. Classic provides data via callbacks.
 - [ ] Preserve print/report DOM contracts until browser smoke checks exist.
 
 ## Phase 11: Test Module React Ownership

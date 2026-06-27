@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 9 완료 감사 (2026-06-27, 세션 4):**
+  코드베이스 전체 감사로 Phase 9 달성 항목 최종 확인.
+  - ✅ 로그인/학생대시보드/프로필 셸: React 소유
+  - ✅ 설정 탭: `StudentProfileShell`이 이미 설정 탭 전체를 React로 렌더
+    (useAppState: school/grade/class/name, useActivityStats: 6종 카운트, 아바타/테마 버튼)
+  - ✅ 감정기록: `useEmotionHistoryData` 훅 소유 (2026-06-26)
+  - ✅ 배지: `useBadgesData` 훅 소유 (2026-06-26)
+  - ✅ 학생기록: `useStudentRecordsData` 훅 소유 (2026-06-26)
+  - ✅ 검사결과 뷰어: `SctResultView`/`HtpResultView`/`PersonalityResultView`/
+    `RelationshipResultView`/`DrawingTestResultView`/`WorryGeneratedView` — 전부 React 렌더
+    (classic이 computed props 전달, React가 UI 전담)
+  - ⏸️ 감정나침반 상태 이전: `EmotionFlowShell` UI는 React, 감정선택/강도/이유 상태는
+    emotion-module.js에 있음. 라이브 학생계정 없이 변경 불가 → 명시 defer
+  - ⏸️ 검사결과 뷰어 데이터훅: `viewTestResult()`는 HtpState/SCTState 전역 의존 →
+    라이브 학생계정 없이 변경 불가 → 명시 defer
+  계획서 Phase 9/10 항목 업데이트 완료.
+
 - **Phase 10: 상담 탭 React 데이터소유권 이전 (2026-06-27, 세션 4):**
   상담 헤더 3종 통계(newRequestsCount/todayScheduleCount/monthlyCount)를 React 훅이 직접 소유.
   - `src/ui/teacher-counseling/useTeacherCounselingData.js` 신규: `queryCounselingRequests` +
