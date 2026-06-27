@@ -1946,6 +1946,16 @@
   **이어서:** `src/app/router.js`와 `tests/data/router.test.js` 삭제(더 이상 import 없음). 커밋 `ce8ac44`.
   **다음 Phase 13:** `window.AppState` 브릿지 제거(200+ 참조, 큰 작업) — 별도 세션에서 진행.
 
+- **Phase 13c: window.AppState 브릿지 제거 완료 (2026-06-27):**
+  외부 참조가 3곳뿐임을 확인(`app-host.jsx:7`, `legacy-globals.js:77,183`). 나머지 552곳은
+  이미 `import { AppState } from './app.js'`로 직접 import하고 있었음(global 아님).
+  - `app.js`: `window.AppState = AppState` export 제거, 내부 `window.AppState.*` 7곳 → `AppState.*` 직접 접근
+  - `src/app/app-host.jsx`: `import { AppState } from '../../app.js'` 추가, 기본값 파라미터 교체
+  - `src/app/legacy-globals.js`: `import { AppState } from '../../app.js'` 추가, `window.AppState?.apiKey` → `AppState.apiKey`
+  - `tests/app/app-host.test.jsx`: `// @vitest-environment jsdom` + `vi.mock('../../app.js', ...)` 추가
+  Phase 13 major bridges 현황: MaumRouter ✓, MaumData ✓, AppState ✓, MaumRouter ✓.
+  검증: check-syntax OK(172파일), vitest 1207/1207. 커밋 `4d044d0`.
+
 - **Phase 9: emotion-history shell React island conversion:** `EmotionHistoryView` now owns the top-level
   loading, empty, error, and ready section shell for `#emotion-history`. Classic code still owns Firestore reads,
   Chart.js drawing, calendar/stat rendering, AI analysis, and diary card rendering. The known risky chart-empty
