@@ -1,5 +1,40 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 12: window.* 데드 익스포트 대규모 제거 (2026-06-27, 이번 세션):**
+  이전 React 전환(Phase 9-10)으로 외부 호출자가 사라진 window.X 익스포트를 파일별로 그렙 검증 후 제거.
+  제거 기준: (1) 외부 파일에서 window.X() 호출 0건, (2) 외부 파일에서 bare X() 호출 0건,
+  (3) 해당 파일 내 `onclick="X()"` 동적 HTML 문자열 없음. React 컴포넌트 props로 직접 전달되는
+  함수(on*: fn 패턴)도 window 익스포트 불필요함을 확인 후 제거.
+  총 **85개** dead window export 제거:
+  - `app.js`: generateSessionId/isValidSession/createNewSession/setAppScreenState/
+    notifyAppStateChange/handleLogout/registerTeacher/handleModalTeacherRegistration +
+    showGlobalNotification/hideGlobalNotification/updateStudentNumbers/updateStudentClasses/
+    invalidateStudentNumbersCache/renderStudentNumberOptions/renderClassOptions/showScoreInfo/
+    checkAndShowNotice/showNoticePopup/findTeacherId/resetPasswordBySecurityQuestions/
+    handleFindIdForm/handleFindPasswordForm/returnToTeacherLogin/checkCurrentApiKeys (24개)
+  - `teacher/t-main.js`: loadWorryBoardStats/setupTeacherWorryBoardEvents +
+    hideNotification/updateBasicInfo/saveClassSettings/changePassword/updateSecuritySettings/
+    updateApiKey/testTeacherApiKey/renderEmotionLevelControl/renderStudentModuleVisibility (11개)
+  - `teacher/t-today.js`: refreshTodayTab/sendReminder/viewStudentProfile/showEmotionStudentsList/
+    createCounselingRequestCard/conductImmediateFromToday/showNewScheduleForm/
+    showScheduleFormWithStudent/sendReminderToAll (9개)
+  - `teacher/t-counseling.js`: startImmediateCounseling/showScheduleForm/showScheduleFormForStudent/
+    viewRequestDetail/viewRecordDetail (5개)
+  - `emotion-module.js`: updateStudentDashboardEmotionDisplay (1개)
+  - `worry-module.js`: emotionTags/searchPosts/resetSearch/reloadWorryBoard/openWriteModal/
+    closeWriteModal/deletePost/editPost/saveEdit/likePost/addComment/deleteWorryComment/
+    markAsSolved/filterByEmotionTag/goBackFromWorry/getCurrentActiveUser/ensureUserInfo/
+    hideAllWorryScreens (18개)
+  - `personality-module.js`: showPersonalityReport(DEPRECATED)/generatePersonalityHTMLReport(DEPRECATED) (2개)
+  - `htp-module.js`: goBackFromHtp/debugHtpProgress/forceUpdateHtpProgress (3개)
+  - `relationship-module.js`: analyzeRelationshipStyle/getRelationshipStyleData/
+    testRelationshipStyleAnalysis/validateAllAnswers/prevQuestion/nextQuestion/
+    handleRelationshipStudentHistoryReturn (7개)
+  - `teacher/t-resource-share.js`: formatFileSize/setupRichEditor/setupEditRichEditor (3개)
+  - `student-dashboard.js`: refreshTestHistory/loadUserInfo (2개)
+  + `src/data/index.js`の15個(前セッション: dd7f343)
+  검증: check-syntax OK(172파일), vitest 1207/1207. 커밋 `723db3c`~`af51253`.
+
 - **Phase 13e: React Testing Library 통합테스트 기반 구축 + 훅 단위테스트 완성 (2026-06-27, 새 세션):**
   `@testing-library/react` + `@testing-library/user-event` + `jsdom` 패키지 설치.
   vitest 환경은 기존 `node` 유지, `// @vitest-environment jsdom` 주석으로 파일별 적용.
