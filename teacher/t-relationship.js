@@ -5487,7 +5487,6 @@ async function confirmDeleteStudentRelationshipResult(studentNumber) {
 
 // 전역 함수로 노출
 window.initRelationshipTab = initRelationshipTab;
-window.loadRelationshipTabData = loadRelationshipTabData;
 window.TeacherRelationship = TeacherRelationship;
 window.toggleStudentParticipationList = toggleStudentParticipationList;
 window.viewStudentRelationshipDetail = viewStudentRelationshipDetail;
@@ -5498,7 +5497,6 @@ window.closeStatsTooltip = closeStatsTooltip;
 window.showRelationshipStyleTooltip = showRelationshipStyleTooltip;
 window.closeRelationshipStyleTooltip = closeRelationshipStyleTooltip;
 window.generateAIRoleGuide = generateAIRoleGuide;
-window.generateAIRoleGuideWithOptions = generateAIRoleGuideWithOptions;
 // window.showStudentTypesTooltip = showStudentTypesTooltip; // 함수가 정의되지 않음
 // window.closeStudentTypesTooltip = closeStudentTypesTooltip; // 함수가 정의되지 않음
 
@@ -10406,9 +10404,6 @@ window.generateAIComprehensiveAnalysis = generateAIComprehensiveAnalysis;
 window.onRelationshipMonthChange = onRelationshipMonthChange;
 window.callGeminiForGroupFormation = callGeminiForGroupFormation;
 window.initializeEducationalGuides = initializeEducationalGuides;
-window.initializeEducationalGuidesWithoutAI = initializeEducationalGuidesWithoutAI;
-window.initializeEducationalGuidesWithAI = initializeEducationalGuidesWithAI;
-window.initializeDetailedAnalysis = initializeDetailedAnalysis;
 
 /**
  * 학생을 선택한 사람들 보여주기
@@ -10494,6 +10489,5 @@ function showStudentSelectors(studentNumber, studentName, topic) {
 }
 
 window.showStudentSelectors = showStudentSelectors;
-window.invalidateAICache = invalidateAICache;
 // ESM 전환으로 사라진 암묵적 전역 누출 대체: relationship-module.js가 bare 식별자로 호출함(동작 동일).
 window.setupRelationshipEventListeners = setupRelationshipEventListeners;
