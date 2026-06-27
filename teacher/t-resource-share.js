@@ -3329,7 +3329,6 @@ window.removeFile = removeFile;
 window.sortResourcePosts = sortResourcePosts;
 window.uploadResourceFiles = uploadResourceFiles;
 window.downloadResourceFile = downloadResourceFile;
-window.formatFileSize = formatFileSize;
 window.editResourcePost = editResourcePost;
 window.deleteResourcePost = deleteResourcePost;
 window.showResourceEdit = showResourceEdit;
@@ -3830,9 +3829,7 @@ function formatEditText(command, value = null) {
 
 // 전역 함수로 노출
 window.formatText = formatText;
-window.setupRichEditor = setupRichEditor;
 window.formatEditText = formatEditText;
-window.setupEditRichEditor = setupEditRichEditor;
 window.handleEditFileSelect = handleEditFileSelect;
 window.removeExistingFile = removeExistingFile;
 window.removeNewFile = removeNewFile;
