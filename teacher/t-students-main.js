@@ -2268,7 +2268,6 @@ function resetIndividualForm() {
 
 // 전역 함수로 노출
 window.switchTab = switchTab;
-window.resetIndividualForm = resetIndividualForm;
 
 // =================================================================
 // 상태 설명 관련 함수들
@@ -2776,10 +2775,6 @@ if (typeof StudentManagement.itemsPerPage === 'undefined') {
     StudentManagement.itemsPerPage = 999; // 모든 학생 표시
 }
 
-// 전역 함수에 hidePagination 추가
-window.hidePagination = hidePagination;
-
-
 // 전역 함수로 노출
 window.renderStudentsTab = renderStudentsTab;
 window.showStudentDetailByIndex = showStudentDetailByIndex;
@@ -2795,18 +2790,11 @@ window.toggleSortOrder = toggleSortOrder;
 window.goToPage = goToPage;
 window.generateRandomPassword = generateRandomPassword;
 window.closeModal = closeModal;
-window.getStudentWeeklyEmotions = getStudentWeeklyEmotions;
-window.analyzeStudentEmotionPattern = analyzeStudentEmotionPattern;
 window.generateRandomPasswordForEdit = generateRandomPasswordForEdit;
-window.calculateStudentStats = calculateStudentStats;
-window.getStatusTooltip = getStatusTooltip;
 window.showTooltip = showTooltip;
 window.hideTooltip = hideTooltip;
 window.showStatusHelpModal = showStatusHelpModal;
-window.closeStatusHelpModal = closeStatusHelpModal;
-window.setupBulkUploadEvents = setupBulkUploadEvents;
 window.downloadTemplate = downloadTemplate;
-window.downloadExcelTemplate = downloadExcelTemplate;
 // teacher/t-students-detail.js가 bare 식별자로 참조함(동작 동일하게 명시적 노출).
 window.getStudentRecentEmotion = getStudentRecentEmotion;
 window.evaluateStudentStatus = evaluateStudentStatus;
