@@ -1362,9 +1362,6 @@ function clearSession() {
 }
 
 // 세션 관리 함수들을 전역으로 노출
-window.generateSessionId = generateSessionId;
-window.isValidSession = isValidSession;
-window.createNewSession = createNewSession;
 window.clearSession = clearSession;
 
 // 🆕 페이지 포커스 시 세션 체크
@@ -3338,17 +3335,12 @@ window.showLoading = showLoading;
 window.hideLoading = hideLoading;
 window.showScreen = showScreen;
 window.navigateToScreen = navigateToScreen;
-window.setAppScreenState = setAppScreenState;
-window.notifyAppStateChange = notifyAppStateChange;
-window.handleLogout = handleLogout;
 window.getEmotionIcon = getEmotionIcon;
 window.getEmotionColor = getEmotionColor;
 window.openModule = openModule;
 window.getTeacherApiKey = getTeacherApiKey;
-window.registerTeacher = registerTeacher;
 window.initializeTeacherDashboard = initializeTeacherDashboard;
 window.showTeacherRegister = showTeacherRegister;
-window.handleModalTeacherRegistration = handleModalTeacherRegistration;
 window.downloadStudentManual = downloadStudentManual;
 window.downloadTeacherManual = downloadTeacherManual;
 // checkTodayEmotion 함수 제거됨 - emotion-module.js가 대체
