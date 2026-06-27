@@ -4518,8 +4518,6 @@ window.loadBadgesCollection = loadBadgesCollection;
 window.viewTestResult = viewTestResult;
 window.updateStudentBadges = updateStudentBadges;
 window.checkAllBadges = checkAllBadges;
-window.forceRefreshEmotionData = forceRefreshEmotionData;
-window.checkAndRefreshEmotionData = checkAndRefreshEmotionData;
 window.addEmotionDiary = addEmotionDiary;
 window.renderEmotionChart = renderEmotionChart;
 window.renderEmotionCalendarWithStickers = renderEmotionCalendarWithStickers;
@@ -4963,16 +4961,12 @@ window.setupLogoutButton = setupLogoutButton;
 
 // 학생용 AI 인사이트 캐시 관련 함수들을 전역으로 등록
 window.clearStudentInsightsCache = clearStudentInsightsCache;
-window.getStudentInsightsCacheStats = getStudentInsightsCacheStats;
-window.processMarkdownToHtml = processMarkdownToHtml;
 
 // 즉시 실행하여 함수가 사용 가능하도록 함
 if (typeof window !== 'undefined') {
     window.handleStudentLogout = handleStudentLogout;
     window.setupLogoutButton = setupLogoutButton;
     window.clearStudentInsightsCache = clearStudentInsightsCache;
-    window.getStudentInsightsCacheStats = getStudentInsightsCacheStats;
-    window.processMarkdownToHtml = processMarkdownToHtml;
 }
 
 console.log("student-dashboard.js 전체 로드 완료");
