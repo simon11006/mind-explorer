@@ -4772,12 +4772,6 @@ async function generateFriendRecommendationsManually() {
 window.RelationshipModule = RelationshipModule;
 window.initRelationshipModule = initRelationshipModule;
 window.showRelationshipResultById = showRelationshipResultById;
-window.analyzeRelationshipStyle = analyzeRelationshipStyle;
-window.getRelationshipStyleData = getRelationshipStyleData;
-window.testRelationshipStyleAnalysis = testRelationshipStyleAnalysis;
-window.validateAllAnswers = validateAllAnswers;
-window.prevQuestion = prevQuestion;
-window.nextQuestion = nextQuestion;
 window.goBackToMainDashboard = goBackToMainDashboard;
 window.restartRelationshipTest = restartRelationshipTest;
 window.reanalyzeRelationshipTest = reanalyzeRelationshipTest;
@@ -4822,6 +4816,4 @@ async function handleRelationshipStudentHistoryReturn() {
     }
 }
 
-// 함수를 전역으로 노출
-window.handleRelationshipStudentHistoryReturn = handleRelationshipStudentHistoryReturn;
 
