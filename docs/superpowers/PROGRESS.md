@@ -1,6 +1,6 @@
 # 진행 로그 (PROGRESS)
 
-- **Phase 13e: React Testing Library 통합테스트 기반 구축 (2026-06-27, 새 세션):**
+- **Phase 13e: React Testing Library 통합테스트 기반 구축 + 훅 단위테스트 완성 (2026-06-27, 새 세션):**
   `@testing-library/react` + `@testing-library/user-event` + `jsdom` 패키지 설치.
   vitest 환경은 기존 `node` 유지, `// @vitest-environment jsdom` 주석으로 파일별 적용.
   Phase 13e 4대 커버리지 목표(로그인, 학생대시보드, 검사모듈 1종, 교사탭 1종) 달성:
@@ -9,7 +9,16 @@
   - `login-screen.rtl`: 탭 전환 React 상태, active 클래스, 폼 필드 존재(6 tests)
   - `sct-result-view.rtl`: 컨테이너, 제목, 학생명, 강점/미션, 재분석 버튼, 성찰 저장(8 tests)
   - `teacher-today-view.rtl`: 대시보드, 요약 카드, needsFilter, 날짜 라벨(5 tests)
-  검증: `vitest` 1170/1170 (141 files). 커밋 `b7eea26`, `86cd852`.
+  커밋 `b7eea26`, `86cd852`.
+  renderHook 단위테스트로 전체 7개 데이터 훅 커버 완성(32 tests):
+  - `use-activity-stats.rtl`: loading, zero/correct counts, null guard, error(5 tests)
+  - `use-emotion-history-data.rtl`: loading, data, args, calendarState, error, null, refetch(7 tests)
+  - `use-system-stats-data.rtl`: loading, data, error, refetch count, reset(5 tests)
+  - `use-badges-data.rtl`: loading, viewModel, badge pass-through, error, null guard(5 tests)
+  - `use-student-records-data.rtl`: loading, data, null, error, refetch(5 tests)
+  - `use-teacher-worry-board-data.rtl`: loading, stats, 'worry' collection, null, error(5 tests)
+  - `use-teacher-today-data.rtl`: loading, data, null, error, refetch(5 tests)
+  커밋 `04275ce`, `26dc864`. 검증: `vitest` 1207/1207 (148 files).
 
 - **Phase 10: 관리자 시스템 통계 React 데이터소유권 이전 (2026-06-27, 새 세션):**
   관리자 설정 탭의 교사/학생/학교/감정기록 4개 통계 수치를 DOM-write 방식에서 React 상태로 전환.

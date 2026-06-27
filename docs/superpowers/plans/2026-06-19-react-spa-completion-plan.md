@@ -512,6 +512,9 @@ slice with `check-syntax` + `vitest` + a live smoke check.
   Done 2026-06-27: `@testing-library/react` + jsdom installed. RTL tests cover login tab
   switching, EmotionHistoryEmptyState click, TeacherSettingsView admin stat values,
   SctResultView render, TeacherTodayView cards. 28 new interaction tests. Commits `b7eea26`, `86cd852`.
+  renderHook unit tests added for all 7 data hooks: useActivityStats, useEmotionHistoryData,
+  useSystemStatsData, useBadgesData, useStudentRecordsData, useTeacherWorryBoardData,
+  useTeacherTodayData — 32 additional tests. Commits `04275ce`, `26dc864`.
 - [x] Keep repository/service unit tests; add render+interaction tests for converted screens.
 
 Phase 13 acceptance — the "complete React app" definition of done:
