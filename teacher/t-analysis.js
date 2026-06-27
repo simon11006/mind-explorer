@@ -3764,5 +3764,3 @@ async function downloadAnalysisScreenshot() {
 // 전역 함수로 노출
 window.downloadAnalysisScreenshot = downloadAnalysisScreenshot;
 
-// closeCriteriaModal 전역 함수 등록
-window.closeCriteriaModal = closeCriteriaModal;
