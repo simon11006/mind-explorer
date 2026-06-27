@@ -7549,8 +7549,6 @@ function forceUpdateHtpProgress() {
 window.initHtpModule = initHtpModule;
 window.initHtpView = initHtpView;
 window.displayHtpResults = displayHtpResults;
-window.triggerHTPAutoanalysis = triggerHTPAutoanalysis;
-window.updateHtpProgress = updateHtpProgress;
 
 // 교사용 HTP 결과 표시 함수
 window.displayTeacherHtpResults = function(analysisResult, testDate = null, testId = null, studentData = null) {
