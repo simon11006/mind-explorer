@@ -2418,9 +2418,7 @@ window.renderTeacherManagementTab = renderTeacherManagementTab;
 window.renderSchoolManagementTab = renderSchoolManagementTab;
 window.renderSettingsTab = renderSettingsTab;
 window.renderWorryBoardTab = renderWorryBoardTab;
-window.loadWorryBoardStats = loadWorryBoardStats;
 window.loadTeacherWorryBoard = loadTeacherWorryBoard;
-window.setupTeacherWorryBoardEvents = setupTeacherWorryBoardEvents;
 window.showNotification = showNotification;
 
 // =====================================
