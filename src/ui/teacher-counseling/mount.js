@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { TeacherCounselingView } from './TeacherCounselingView.jsx';
+import { TeacherCounselingView, TeacherCounselingViewManaged } from './TeacherCounselingView.jsx';
 import { RequestsView } from './RequestsView.jsx';
 import { RecordsView } from './RecordsView.jsx';
 import { ScheduleView } from './ScheduleView.jsx';
@@ -16,8 +16,9 @@ export function mountTeacherCounselingView(container, opts = {}) {
     return null;
   }
   const root = getOrCreateSharedRoot(el);
+  const Component = opts.teacherInfo ? TeacherCounselingViewManaged : TeacherCounselingView;
   flushSync(() => {
-    root.render(React.createElement(TeacherCounselingView, opts));
+    root.render(React.createElement(Component, opts));
   });
   return root;
 }

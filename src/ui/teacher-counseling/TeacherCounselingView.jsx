@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTeacherCounselingData } from './useTeacherCounselingData.js';
 
 function Stat({ value, label }) {
   const textStyle = {
@@ -32,6 +33,19 @@ function TabButton({ view, icon, label, active = false, badge, onSwitchView }) {
       <span>{label}</span>
       {badge ? <span className="badge">{badge}</span> : null}
     </button>
+  );
+}
+
+export function TeacherCounselingViewManaged({ teacherInfo, onSwitchView }) {
+  const { loading, newRequestsCount, todayScheduleCount, monthlyCount } = useTeacherCounselingData(teacherInfo);
+  const val = (n) => loading ? '-' : n;
+  return (
+    <TeacherCounselingView
+      newRequestsCount={val(newRequestsCount)}
+      todayScheduleCount={val(todayScheduleCount)}
+      monthlyCount={val(monthlyCount)}
+      onSwitchView={onSwitchView}
+    />
   );
 }
 

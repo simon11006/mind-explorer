@@ -308,11 +308,17 @@ async function loadCounselingData(school, grade, classNum) {
  */
 function renderMainUI() {
     const contentArea = document.getElementById('tab-content');
+    const rawTeacherInfo = TeacherDashboard.teacherInfo;
+    const filters = TeacherDashboard.isAdminMode ? (TeacherDashboard.filters || {}) : {};
+    const resolvedTeacherInfo = rawTeacherInfo ? {
+        ...rawTeacherInfo,
+        school: TeacherDashboard.isAdminMode ? (filters.school || rawTeacherInfo.school || '') : (rawTeacherInfo.school || ''),
+        grade: TeacherDashboard.isAdminMode ? (filters.grade || rawTeacherInfo.grade || '') : (rawTeacherInfo.grade || ''),
+        class: TeacherDashboard.isAdminMode ? (filters.class || rawTeacherInfo.class || '') : (rawTeacherInfo.class || ''),
+    } : null;
 
     if (mountTeacherCounselingViewIfAvailable(contentArea, {
-        newRequestsCount: getNewRequestsCount(),
-        todayScheduleCount: getTodayScheduleCount(),
-        monthlyCount: getMonthlyCount(),
+        teacherInfo: resolvedTeacherInfo,
         onSwitchView: (view) => switchCounselingView(view),
     })) {
         // CounselingState.viewMode는 'requests'로 시작(상단 상태 정의 참고).
