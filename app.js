@@ -3916,21 +3916,10 @@ function hideGlobalNotification(notification) {
     }, 300);
 }
 
-// 전역 알림 함수 노출
-window.showGlobalNotification = showGlobalNotification;
-window.hideGlobalNotification = hideGlobalNotification;
-
 // 기존 showNotification이 없는 경우를 위한 호환성 함수
 if (typeof window.showNotification === 'undefined') {
     window.showNotification = showGlobalNotification;
 }
-
-// 🆕 학생 번호 관련 함수들 전역 노출
-window.updateStudentNumbers = updateStudentNumbers;
-window.updateStudentClasses = updateStudentClasses;
-window.invalidateStudentNumbersCache = invalidateStudentNumbersCache;
-window.renderStudentNumberOptions = renderStudentNumberOptions;
-window.renderClassOptions = renderClassOptions;
 
 // 🔍 Firebase 연결 상태 진단 도구
 window.diagnoseFirebaseConnection = function() {
@@ -4307,7 +4296,6 @@ function closeScoreInfoModal() {
 }
 
 // 전역 함수로 등록
-window.showScoreInfo = showScoreInfo;
 window.closeScoreInfoModal = closeScoreInfoModal;
 
 // ================================================
@@ -4682,5 +4670,3 @@ function showNoticePopup(notice, dismissKey) {
     // overlay는 투명하므로 클릭 이벤트 별도 처리 없음
 }
 
-window.checkAndShowNotice = checkAndShowNotice;
-window.showNoticePopup = showNoticePopup;
