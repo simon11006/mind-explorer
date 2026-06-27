@@ -1,38 +1,45 @@
 # 진행 로그 (PROGRESS)
 
-- **Phase 12: window.* 데드 익스포트 대규모 제거 (2026-06-27, 이번 세션):**
+- **Phase 12 계속: window.* 데드 익스포트 추가 제거 (2026-06-27, 세션 3):**
+  이전 세션에서 미처 처리하지 못한 나머지 파일들 전수 검사 완료. 총 **55개** 추가 제거.
+  이번 세션 제거 파일별:
+  - `sct-module.js`: updateSctProgress/triggerSCTAutoanalysis (2개) — 내부전용 or 호출자 없음
+  - `teacher/t-teacher-management.js`: getSecurityQuestionText (1개) — 동일 파일 내 직접 호출
+  - `teacher/t-htp.js`: triggerHTPAutoAnalysis + generate*Guidance 4종 + generateAIBased* 2종 +
+    formatAIHomeSupportSuggestions + generateComprehensive/Home/SchoolSupport +
+    generateDetailedHouse/Tree/Person Interpretation + generateQuestionsAnswersDisplay (13개) —
+    내부전용 헬퍼 or 완전 미사용
+  - `teacher/t-sct.js`: downloadSCTResponses/regenerateSCTAnalysis/goBackToOverview
+    (window.SCTModule.ui.* 네임스페이스로 onclick에서 직접 호출 — 플랫 alias 불필요) +
+    triggerSCTAutoAnalysis (호출자 없음) (4개)
+  - `teacher/t-students-detail.js`: setupDetailTabEvents/formatRelativeDate/generateParentReport/
+    updateEmotionSummaryDashboard/getMonthlyEmotions/getPreviousMonthEmotions/
+    calculateEmotionStability/analyzeEmotionAlerts/analyzeGrowthPoints/analyzeStudentEmotions/
+    renderTeacherEmotionAnalysis/generateAIObservations/generateAITeacherRecommendations/
+    generateFallbackRecommendations/renderMonthlyEmotionDiary/renderEmotionCalendarInDetail/
+    renderEmotionFlowChart/analyzeWorryBoardActivity/calculateCommunicationLevel/
+    renderWorryBoardActivity/renderCommunicationLevel/getStatusIcon/getStatusTooltipText/
+    getAvatarIcon(no-op)/showCounselingLoadingState/showCounselingDataError/
+    ensureCounselingDataLoaded (26개) — 내부직접호출 or 호출자 없음
+  - `teacher/t-students-main.js`: resetIndividualForm/hidePagination/getStudentWeeklyEmotions/
+    analyzeStudentEmotionPattern/calculateStudentStats/getStatusTooltip/closeStatusHelpModal/
+    setupBulkUploadEvents/downloadExcelTemplate (9개) — 내부직접호출 or 호출자 없음
+  검사하여 전부 LIVE 확인된 파일:
+  `t-analysis.js`, `t-growth-trend.js`, `t-overview.js`, `t-relationship.js`,
+  `t-report-manager.js`, `t-screenshot-module.js`, `class-emotion-level.js`,
+  `emotion-learning-progress.js`, `lang/i18n.js`, `shared/legacy-utils.js`
+  검증: check-syntax OK(172파일), vitest 1207/1207. 커밋 `8f4f656`~`8f7c8d3`.
+
+- **Phase 12: window.* 데드 익스포트 대규모 제거 (2026-06-27, 세션 1-2):**
   이전 React 전환(Phase 9-10)으로 외부 호출자가 사라진 window.X 익스포트를 파일별로 그렙 검증 후 제거.
   제거 기준: (1) 외부 파일에서 window.X() 호출 0건, (2) 외부 파일에서 bare X() 호출 0건,
   (3) 해당 파일 내 `onclick="X()"` 동적 HTML 문자열 없음. React 컴포넌트 props로 직접 전달되는
   함수(on*: fn 패턴)도 window 익스포트 불필요함을 확인 후 제거.
   총 **85개** dead window export 제거:
-  - `app.js`: generateSessionId/isValidSession/createNewSession/setAppScreenState/
-    notifyAppStateChange/handleLogout/registerTeacher/handleModalTeacherRegistration +
-    showGlobalNotification/hideGlobalNotification/updateStudentNumbers/updateStudentClasses/
-    invalidateStudentNumbersCache/renderStudentNumberOptions/renderClassOptions/showScoreInfo/
-    checkAndShowNotice/showNoticePopup/findTeacherId/resetPasswordBySecurityQuestions/
-    handleFindIdForm/handleFindPasswordForm/returnToTeacherLogin/checkCurrentApiKeys (24개)
-  - `teacher/t-main.js`: loadWorryBoardStats/setupTeacherWorryBoardEvents +
-    hideNotification/updateBasicInfo/saveClassSettings/changePassword/updateSecuritySettings/
-    updateApiKey/testTeacherApiKey/renderEmotionLevelControl/renderStudentModuleVisibility (11개)
-  - `teacher/t-today.js`: refreshTodayTab/sendReminder/viewStudentProfile/showEmotionStudentsList/
-    createCounselingRequestCard/conductImmediateFromToday/showNewScheduleForm/
-    showScheduleFormWithStudent/sendReminderToAll (9개)
-  - `teacher/t-counseling.js`: startImmediateCounseling/showScheduleForm/showScheduleFormForStudent/
-    viewRequestDetail/viewRecordDetail (5개)
-  - `emotion-module.js`: updateStudentDashboardEmotionDisplay (1개)
-  - `worry-module.js`: emotionTags/searchPosts/resetSearch/reloadWorryBoard/openWriteModal/
-    closeWriteModal/deletePost/editPost/saveEdit/likePost/addComment/deleteWorryComment/
-    markAsSolved/filterByEmotionTag/goBackFromWorry/getCurrentActiveUser/ensureUserInfo/
-    hideAllWorryScreens (18개)
-  - `personality-module.js`: showPersonalityReport(DEPRECATED)/generatePersonalityHTMLReport(DEPRECATED) (2개)
-  - `htp-module.js`: goBackFromHtp/debugHtpProgress/forceUpdateHtpProgress (3개)
-  - `relationship-module.js`: analyzeRelationshipStyle/getRelationshipStyleData/
-    testRelationshipStyleAnalysis/validateAllAnswers/prevQuestion/nextQuestion/
-    handleRelationshipStudentHistoryReturn (7개)
-  - `teacher/t-resource-share.js`: formatFileSize/setupRichEditor/setupEditRichEditor (3개)
-  - `student-dashboard.js`: refreshTestHistory/loadUserInfo (2개)
-  + `src/data/index.js`の15個(前セッション: dd7f343)
+  - `app.js` (24개), `teacher/t-main.js` (11개), `teacher/t-today.js` (9개),
+    `teacher/t-counseling.js` (5개), `emotion-module.js` (1개), `worry-module.js` (18개),
+    `personality-module.js` (2개), `htp-module.js` (3개), `relationship-module.js` (7개),
+    `teacher/t-resource-share.js` (3개), `student-dashboard.js` (2개)
   검증: check-syntax OK(172파일), vitest 1207/1207. 커밋 `723db3c`~`af51253`.
 
 - **Phase 13e: React Testing Library 통합테스트 기반 구축 + 훅 단위테스트 완성 (2026-06-27, 새 세션):**
