@@ -3292,17 +3292,12 @@ window.viewRecordDetailModal = viewRecordDetailModal;
 window.scheduleFollowUp = scheduleFollowUp;
 window.filterRecords = filterRecords;
 window.showDaySchedules = showDaySchedules;
-window.printReport = printReport;
 window.editCounselingRecord = editCounselingRecord;
 window.deleteScheduledRecord = deleteScheduledRecord;
 window.deleteCompletedRecord = deleteCompletedRecord;
 window.changeRecordsMonth = changeRecordsMonth;
 window.filterRecordsByType = filterRecordsByType;
-window.startAutoRefresh = startAutoRefresh;
-window.stopAutoRefresh = stopAutoRefresh;
 window.refreshCounselingData = refreshCounselingData;
-window.getResultClass = getResultClass;
-window.getConditionClass = getConditionClass;
 // 인라인 onclick="handleScheduleClick(...)"이 bare 식별자로 참조함(동작 동일하게 명시적 노출).
 window.handleScheduleClick = handleScheduleClick;
 
@@ -3416,6 +3411,3 @@ async function deleteCompletedRecord(recordId) {
     }
 }
 
-// 새로운 함수들을 전역으로 노출
-window.deleteCompletedRecord = deleteCompletedRecord;
-window.deleteScheduledRecord = deleteScheduledRecord;
