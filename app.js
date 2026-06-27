@@ -467,9 +467,6 @@ export const AppState = {
     userType: null // 'student' or 'teacher'
 };
 
-// window 객체에도 AppState 접근 가능하도록 설정
-window.AppState = AppState;
-
 function notifyAppStateChange(reason = 'app-state') {
     if (typeof window.dispatchEvent !== 'function') return;
 
@@ -617,13 +614,9 @@ function proceedWithAppInitialization() {
     try {
 
         // API 키 초기화 확인
-        if (!window.AppState) {
-            window.AppState = AppState;
-        }
-
-        if (!window.AppState.apiKey || window.AppState.apiKey.trim() === '') {
+        if (!AppState.apiKey || AppState.apiKey.trim() === '') {
             // 기본값 설정 (관리자가 변경하지 않은 경우)
-            window.AppState.apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+            AppState.apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
         }
 
         // 현재 날짜 표시
@@ -1246,7 +1239,7 @@ function determineActiveApiKey(teacherData) {
         return teacherData.apiKey.trim();
     } else {
         // 관리자가 설정한 기본 API 키 확인 (2순위)
-        const adminSetApiKey = window.AppState?.apiKey;
+        const adminSetApiKey = AppState.apiKey;
         if (adminSetApiKey && adminSetApiKey.trim() && adminSetApiKey.startsWith('AIza')) {
             console.log('🔧 관리자 설정 기본 API 키 사용:', adminSetApiKey.substring(0, 10) + '...');
             return adminSetApiKey.trim();
@@ -1265,8 +1258,8 @@ function setGlobalApiKey(apiKey) {
     console.log('🔑 전역 API 키 설정:', apiKey.substring(0, 10) + '...');
     
     // AppState에도 업데이트 (관리자 설정 기본 키인 경우)
-    if (!window.AppState.apiKey || window.AppState.apiKey !== apiKey) {
-        window.AppState.apiKey = apiKey;
+    if (!AppState.apiKey || AppState.apiKey !== apiKey) {
+        AppState.apiKey = apiKey;
         console.log('🔧 AppState.apiKey 업데이트 완료');
     }
     
@@ -3130,7 +3123,7 @@ function openModule(module) {
                     console.log('감정 학습하기 모듈 초기화 시도');
                     (async () => {
                         try {
-                            const u = (window.AppState && window.AppState.currentUser) || {};
+                            const u = AppState.currentUser || {};
                             let level = getDefaultLevel(u.grade);
                             if (typeof window.getClassEmotionLevel === 'function') {
                                 level = await window.getClassEmotionLevel(u.school, u.grade, u.class);
@@ -3814,9 +3807,9 @@ async function changeAdminPassword(currentPassword, newPassword) {
         
         if (result) {
             // 현재 로그인된 관리자 정보도 업데이트
-            if (window.AppState && window.AppState.currentUser && window.AppState.currentUser.userType === 'admin') {
-                window.AppState.currentUser.password = newPassword;
-                localStorage.setItem('currentUser', JSON.stringify(window.AppState.currentUser));
+            if (AppState.currentUser && AppState.currentUser.userType === 'admin') {
+                AppState.currentUser.password = newPassword;
+                localStorage.setItem('currentUser', JSON.stringify(AppState.currentUser));
             }
             
             return { success: true, message: '비밀번호가 성공적으로 변경되었습니다.' };

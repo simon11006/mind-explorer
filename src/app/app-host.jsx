@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AppState } from '../../app.js';
 
 const roots = new WeakMap();
 
 export function createAppHostSnapshot({
-  appState = typeof window !== 'undefined' ? window.AppState : null,
+  appState = AppState,
 } = {}) {
   const currentUser = appState?.currentUser || null;
   const userType =

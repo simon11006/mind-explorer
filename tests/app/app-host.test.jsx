@@ -1,4 +1,10 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../../app.js', () => ({
+  AppState: { currentScreen: 'login-screen', currentUser: null, userType: null },
+}));
+
 import { createAppHostSnapshot, installAppHostStateBridge } from '../../src/app/app-host.jsx';
 
 describe('createAppHostSnapshot', () => {

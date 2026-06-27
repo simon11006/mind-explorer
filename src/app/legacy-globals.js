@@ -1,3 +1,5 @@
+import { AppState } from '../../app.js';
+
 const FALLBACK_GEMINI_API_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
 
 function parseCurrentUser() {
@@ -74,7 +76,7 @@ export async function getActiveApiKey() {
   }
 
   const currentUser = parseCurrentUser();
-  const systemApiKey = window.AppState?.apiKey;
+  const systemApiKey = AppState.apiKey;
 
   if (currentUser.userType === 'admin') {
     return validGeminiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
@@ -180,7 +182,7 @@ export async function callGeminiAPI(prompt, options = {}) {
               const adminResponse = await callGeminiWithKey({
                 prompt,
                 options,
-                apiKey: window.AppState?.apiKey || FALLBACK_GEMINI_API_KEY,
+                apiKey: AppState.apiKey || FALLBACK_GEMINI_API_KEY,
                 model,
               });
               if (adminResponse.ok) {
