@@ -3094,66 +3094,6 @@ function showPersonalityModule() {
     }
 }
 
-/**
- * 수정된 window.callGeminiUnified 함수 - API 오류 해결
- */
-window.callGeminiUnified = async function(prompt, options = {}) {
-    try {
-        // window.callGeminiAPI가 있으면 사용
-        if (typeof window.callGeminiAPI === 'function') {
-            const apiOptions = {
-                maxTokens: options.maxOutputTokens || 512,
-                temperature: options.temperature,
-                topK: options.topK,
-                topP: options.topP
-            };
-            return await window.callGeminiAPI(prompt, apiOptions.maxTokens);
-        }
-    } catch (e) {
-        console.log('callGeminiAPI 실패, 로컬 폴백 사용:', e);
-    }
-    
-    // 직접 API 호출 (폴백)
-    const apiKey = (await (window.getActiveApiKey ? window.getActiveApiKey() : Promise.resolve(null))) || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${options.model || 'gemini-2.5-flash'}:generateContent?key=${apiKey}`;
-    
-    // generationConfig 올바르게 구성
-    const body = {
-        contents: [{ 
-            parts: [{ 
-                text: prompt 
-            }] 
-        }],
-        generationConfig: {
-            temperature: options.temperature ?? 0.7,
-            topK: options.topK ?? 40,
-            topP: options.topP ?? 0.95,
-            maxOutputTokens: options.maxOutputTokens ?? 512,  // 숫자 값으로 설정
-            thinkingConfig: { thinkingBudget: 0 }
-        }
-    };
-    
-    try {
-        const res = await fetch(url, { 
-            method: 'POST', 
-            headers: { 'Content-Type': 'application/json' }, 
-            body: JSON.stringify(body) 
-        });
-        
-        if (!res.ok) {
-            const errorData = await res.json();
-            console.error('Gemini API 오류:', errorData);
-            throw new Error(`Gemini API Error: ${res.status}`);
-        }
-        
-        const data = await res.json();
-        return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-    } catch (error) {
-        console.error('API 호출 실패:', error);
-        throw error;
-    }
-};
-
 // 페이지 로드 시 이벤트 리스너 등록
 document.addEventListener('DOMContentLoaded', function() {
     const personalityCard = document.querySelector('[data-module="personality"]');
@@ -3169,16 +3109,13 @@ window.PersonalityModule = PersonalityModule;
 window.initPersonalityModule = initPersonalityModule;
 window.showPersonalityModule = showPersonalityModule;
 window.displayPersonalityResult = displayPersonalityResult;
-window.openPersonalityReflectionModal = openPersonalityReflectionModal;
 window.closePersonalityReflectionModal = closePersonalityReflectionModal;
 window.savePersonalityReflectionData = savePersonalityReflectionData;
-window.savePersonalityReflectionInline = savePersonalityReflectionInline;
 window.retakePersonalityTest = retakePersonalityTest;
 window.immediateReturnToDashboardFromPersonality = immediateReturnToDashboardFromPersonality;
 window.validateAndReturnToDashboardFromPersonality = validateAndReturnToDashboardFromPersonality;
 window.viewPersonalityResult = viewPersonalityResult;
 window.showPersonalityResult = showPersonalityResult; // 새로운 검사 완료 후 결과 표시
-window.buildStudentBigFiveReportHTML = buildStudentBigFiveReportHTML;
 
 /**
  * 교사용 성격돋보기 전문 보고서 생성
