@@ -1652,10 +1652,6 @@ window.SCTModule.ui = {
 
 // 전역 함수로 노출 (이전 버전과의 호환성 유지)
 window.showSCTDetail = window.SCTModule.ui.showSCTDetail;
-window.downloadSCTResponses = window.SCTModule.ui.downloadSCTResponses;
-window.regenerateSCTAnalysis = window.SCTModule.ui.regenerateSCTAnalysis;
-window.triggerSCTAutoAnalysis = window.SCTModule.analysis.triggerSCTAutoAnalysis;
-window.goBackToOverview = window.SCTModule.ui.goBackToOverview;
 window.performAdvancedSCTAnalysis = window.SCTModule.analysis.performAdvancedSCTAnalysis;
 window.processSCTBatchReports = window.SCTModule.analysis.processSCTBatchReports;
 
