@@ -2897,17 +2897,9 @@ window.loadNoticeInBackground = loadNoticeInBackground;
 window.loadNoticeHistory = loadNoticeHistory;
 window.deleteNoticeHistory = deleteNoticeHistory;
 // stopCurrentNotice, loadHistoryToForm은 함수 정의 시 window에 직접 등록됨
-window.hideNotification = hideNotification;
 window.TeacherDashboard = TeacherDashboard;
 window.getStudentsByClass = getStudentsByClass;
 
-// 설정 관련 함수들도 전역으로 노출
-window.updateBasicInfo = updateBasicInfo;
-window.saveClassSettings = saveClassSettings;
-window.changePassword = changePassword;
-window.updateSecuritySettings = updateSecuritySettings;
-window.updateApiKey = updateApiKey;
-window.testTeacherApiKey = testTeacherApiKey;
 
 // ===== 감정 단계 관리 (교사 설정) =====
 // 우리 반의 감정 단계를 조회/표시하고 교사가 ▲/▼로 조절. 단계는 classSettings에 저장되며
@@ -3002,8 +2994,6 @@ async function renderEmotionLevelControl() {
         box.innerHTML = '<div class="form-hint">감정 단계를 불러오지 못했습니다.</div>';
     }
 }
-window.renderEmotionLevelControl = renderEmotionLevelControl;
-
 async function adjustEmotionLevel(delta) {
     const info = TeacherDashboard.teacherInfo || {};
     if (typeof window.getClassEmotionLevel !== 'function' || typeof window.setClassEmotionLevel !== 'function') return;
@@ -3092,8 +3082,6 @@ async function renderStudentModuleVisibility() {
         box.innerHTML = '<div class="form-hint">모듈 설정을 불러오지 못했습니다.</div>';
     }
 }
-window.renderStudentModuleVisibility = renderStudentModuleVisibility;
-
 async function saveStudentModuleVisibility() {
     const info = TeacherDashboard.teacherInfo || {};
     const notify = window.showNotification || function () {};
