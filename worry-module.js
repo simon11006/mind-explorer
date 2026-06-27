@@ -67,8 +67,6 @@ const emotionReactions = [
     { id: 'idea', name: '좋은 생각이에요', icon: '💡' }
 ];
 
-// 전역에서 접근 가능하도록 설정
-window.emotionTags = emotionTags;
 
 // ================================
 // 초기화 및 메인 함수들
@@ -2653,28 +2651,11 @@ function formatDateFriendly(dateString) {
 window.initWorryView = initWorryView;
 window.showWorryBoard = showWorryBoard;
 window.initWorryModule = initWorryModule;
-window.searchPosts = searchPosts;
-window.resetSearch = resetSearch;
-window.reloadWorryBoard = reloadWorryBoard;
-window.openWriteModal = openWriteModal;
-window.closeWriteModal = closeWriteModal;
 window.viewPost = viewPost;
-window.deletePost = deletePost;
-window.editPost = editPost;
-window.saveEdit = saveEdit;
 window.cancelEdit = cancelEdit;
-window.likePost = likePost;
-window.addComment = addComment;
 window.toggleCommentLike = toggleCommentLike;
-window.deleteWorryComment = deleteWorryComment;
-window.markAsSolved = markAsSolved;
-window.goBackToBoard = goBackToBoard;
-window.filterByEmotionTag = filterByEmotionTag;
 window.addReaction = addReaction;
-window.goBackFromWorry = goBackFromWorry;
-window.getCurrentActiveUser = getCurrentActiveUser;
-window.ensureUserInfo = ensureUserInfo;
-window.hideAllWorryScreens = hideAllWorryScreens;
+window.goBackToBoard = goBackToBoard;
 
 /**
  * 🔄 최신 사용자 정보 가져오기 (학교명 변경 대응)

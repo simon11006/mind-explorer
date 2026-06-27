@@ -4634,5 +4634,4 @@ window.showEmotionContent = showEmotionContent;
 // 모듈 초기화 함수를 전역으로 노출
 window.initEmotionModule = initEmotionModule;
 window.initEmotionView = initEmotionView;
-window.updateStudentDashboardEmotionDisplay = updateStudentDashboardEmotionDisplay;
 window.displayDashboardEmotionStatus = displayDashboardEmotionStatus; // 대시보드용 감정 상태 표시 함수 추가
