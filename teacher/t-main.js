@@ -2893,7 +2893,6 @@ window.cancelHistoryEdit = function cancelHistoryEdit() {
 window.saveNoticeSettings = saveNoticeSettings;
 window.deleteNoticeSettings = deleteNoticeSettings;
 window.previewNoticePopup = previewNoticePopup;
-window.loadNoticeInBackground = loadNoticeInBackground;
 window.loadNoticeHistory = loadNoticeHistory;
 window.deleteNoticeHistory = deleteNoticeHistory;
 // stopCurrentNotice, loadHistoryToForm은 함수 정의 시 window에 직접 등록됨
@@ -3103,12 +3102,10 @@ window.deleteTeacherAccount = deleteTeacherAccount;
 // 관리자 전용 함수들
 // window.loadSystemStats removed: replaced by useSystemStatsData hook in TeacherSettingsViewManaged
 window.refreshSystemStats = refreshSystemStats;
-window.checkApiStatus = checkApiStatus;
 window.updateSystemApiKey = updateSystemApiKey;
 window.testApiKey = testApiKey;
 
 window.updateAdminAccount = updateAdminAccount;
-window.setupAdminSettingsEvents = setupAdminSettingsEvents;
 window.checkDataTypeStatus = checkDataTypeStatus;
 window.fixDataTypeConsistency = fixDataTypeConsistency;
 window.fixGradeToStringConsistency = fixGradeToStringConsistency;
@@ -7224,9 +7221,6 @@ async function loadAdminAccountInBackground() {
     }
 }
 
-// 관리자 계정 로드 함수 전역 노출
-window.loadAdminAccountInBackground = loadAdminAccountInBackground;
-
 /**
  * 교우관계 탭 렌더링 (개선된 레이아웃)
  */
@@ -7301,7 +7295,6 @@ async function renderRelationshipsTab() {
 
 // 전역 함수로 노출
 // window.changeRelationshipMonth = changeRelationshipMonth; // 제거됨
-window.renderRelationshipsTab = renderRelationshipsTab;
 // ESM 전환으로 사라진 암묵적 전역 누출 대체: app.js가 bare 식별자로 호출함(동작 동일).
 window.setupTabEvents = setupTabEvents;
 // teacher/t-today.js가 bare 식별자 getChartDefaultOptions로 차트 그릴 때 참조함(동작 동일).
