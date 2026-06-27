@@ -2463,9 +2463,6 @@ function refreshTestHistory() {
     loadTestHistory(); // 새로 로드
 }
 
-// 전역에 함수 노출
-window.refreshTestHistory = refreshTestHistory;
-
 // 언어 변경 시 검사 기록 새로고침
 window.addEventListener('languageChanged', function(event) {
     console.log('🌐 언어 변경 감지, 검사 기록 새로고침 시작:', event.detail.language);
@@ -4533,7 +4530,6 @@ window.applyUserTheme = applyUserTheme; // 🔧 추가: 테마 적용 함수도 
 window.editUserName = editUserName; // 이름 수정 함수
 window.saveUserName = saveUserName; // 이름 저장 함수
 window.cancelEditName = cancelEditName; // 이름 수정 취소 함수
-window.loadUserInfo = loadUserInfo; // 사용자 정보 로드 함수
 
 
 
