@@ -1070,4 +1070,3 @@ window.confirmDeleteTeacher = confirmDeleteTeacher;
 window.changeTeacherPassword = changeTeacherPassword;
 window.resetSelectedTeacherPassword = resetSelectedTeacherPassword;
 window.deleteCurrentTeacher = deleteCurrentTeacher;
-window.getSecurityQuestionText = getSecurityQuestionText;
