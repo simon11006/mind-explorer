@@ -3592,14 +3592,8 @@ function returnToTeacherLogin() {
 }
 
 // 전역 함수로 등록
-window.findTeacherId = findTeacherId;
-window.resetPasswordBySecurityQuestions = resetPasswordBySecurityQuestions;
-window.handleFindIdForm = handleFindIdForm;
-window.handleFindPasswordForm = handleFindPasswordForm;
-window.returnToTeacherLogin = returnToTeacherLogin;
 window.getTeacherApiKey = getTeacherApiKey;
 window.setGlobalApiKey = setGlobalApiKey;
-window.checkCurrentApiKeys = checkCurrentApiKeys;
 
 // 교사 대시보드 관련 전역 함수
 window.loadTab = function(tabName) {
