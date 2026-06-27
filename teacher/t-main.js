@@ -3115,7 +3115,7 @@ window.saveStudentModuleVisibility = saveStudentModuleVisibility;
 window.deleteTeacherAccount = deleteTeacherAccount;
 
 // 관리자 전용 함수들
-window.loadSystemStats = loadSystemStats;
+// window.loadSystemStats removed: replaced by useSystemStatsData hook in TeacherSettingsViewManaged
 window.refreshSystemStats = refreshSystemStats;
 window.checkApiStatus = checkApiStatus;
 window.updateSystemApiKey = updateSystemApiKey;
@@ -3281,36 +3281,6 @@ async function checkApiStatusData() {
             return '<i class="bx bx-time" style="color: #ff9800;"></i> API 응답 시간 초과 (느린 네트워크)';
         }
         return '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 연결에 실패했습니다';
-    }
-}
-
-/**
- * 시스템 통계 로드
- */
-async function loadSystemStats() {
-    try {
-        // 교사 수 계산
-        const totalTeachers = (await queryTeachersPreferRepo([])).length;
-
-        // 학생 수 계산
-        const totalStudents = (await queryStudentsPreferRepo([])).length;
-
-        // 학교 수 계산 - getSchoolList 함수 사용
-        const schoolsList = await getSchoolList();
-        const totalSchools = schoolsList.length;
-
-        // 감정 기록 수 계산
-        const totalEmotions = (await queryEmotionsPreferRepo([])).length;
-
-        // UI 업데이트
-        document.getElementById('total-teachers').textContent = totalTeachers;
-        document.getElementById('total-students').textContent = totalStudents;
-        document.getElementById('total-schools').textContent = totalSchools;
-        document.getElementById('total-emotions').textContent = totalEmotions;
-
-    } catch (error) {
-        console.error('시스템 통계 로드 오류:', error);
-        showNotification('시스템 통계를 불러오는 중 오류가 발생했습니다.', 'error');
     }
 }
 
