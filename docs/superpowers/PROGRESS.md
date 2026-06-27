@@ -37,6 +37,16 @@
   - ✅ 자료공유/성장추이/교우관계/감정분석/검사결과: React UI 소유, classic JS가 데이터 콜백 제공
   - ⏸️ 학생목록/상세: 라이브 계정 없이 마이그레이션 불가 → 명시적 deferred
 
+- **Phase 12 계속: window.* 데드 익스포트 추가 제거 (2026-06-27, 세션 5):**
+  미점검 파일 전수 스캔 완료. 총 **24개** 추가 제거.
+  - `htp-module.js`: triggerHTPAutoanalysis/updateHtpProgress (2개) — 내부 bare 호출만, 외부 호출자 0
+  - `app.js`: confirmModalAction/alertModalAction/modalEscapeHandler/closeScoreInfoModal/resetTeacherIdCheck/checkTeacherIdDuplicate/togglePrivacyPolicy (7개) — 모두 top-level function 선언(클래식 스크립트에서 자동 전역), window.X=X 할당 불필요
+  - `teacher/t-growth-trend.js`: gtOnSchoolChange/gtApplyScope/gtSwitchSubTab/gtSetRiskDistMode/gtGenerateSchoolAISummary/gtSelectGrade/gtGenerateGradeAISummary/gtCloseModal/gtExportPDF/gtGeneratePDF/gtExportExcel/gtExportResearchExcel/gtRenderResearchStats/gtApplyResearchPeriod (14개) — 전부 function 선언(자동 전역), onclick 문자열 내 bare 식별자로 호출됨
+  - `teacher/t-analysis.js`: closeCriteriaModal (1개) — function 선언(자동 전역), onclick 내 bare 호출
+  검사하여 전부 LIVE 확인된 파일(변경 없음):
+  `worry-module.js`, `relationship-module.js`, `sct-module.js` (전체 export 점검)
+  검증: check-syntax OK(173파일), vitest 1213/1213. 커밋 `d922227`~`8461d15`.
+
 - **Phase 12 계속: window.* 데드 익스포트 추가 제거 (2026-06-27, 세션 3):**
   이전 세션에서 미처 처리하지 못한 나머지 파일들 전수 검사 완료. 총 **55개** 추가 제거.
   이번 세션 제거 파일별:
