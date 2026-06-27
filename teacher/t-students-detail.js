@@ -3966,35 +3966,12 @@ if (!window.showStudentDetail || typeof window.showStudentDetail !== 'function')
     window.showStudentDetail = showStudentDetailFull;
 }
 window.showStudentDetailFull = showStudentDetailFull;
-window.setupDetailTabEvents = setupDetailTabEvents;
-window.formatRelativeDate = formatRelativeDate;
-window.generateParentReport = generateParentReport;
-window.updateEmotionSummaryDashboard = updateEmotionSummaryDashboard;
-window.getMonthlyEmotions = getMonthlyEmotions;
-window.getPreviousMonthEmotions = getPreviousMonthEmotions;
-window.calculateEmotionStability = calculateEmotionStability;
-window.analyzeEmotionAlerts = analyzeEmotionAlerts;
-window.analyzeGrowthPoints = analyzeGrowthPoints;
-window.analyzeStudentEmotions = analyzeStudentEmotions;
-window.renderTeacherEmotionAnalysis = renderTeacherEmotionAnalysis;
-window.generateAIObservations = generateAIObservations;
-window.generateAITeacherRecommendations = generateAITeacherRecommendations;
-window.generateFallbackRecommendations = generateFallbackRecommendations;
-window.renderMonthlyEmotionDiary = renderMonthlyEmotionDiary;
-window.renderEmotionCalendarInDetail = renderEmotionCalendarInDetail;
 window.retryAnalysis = retryAnalysis;
 window.changeEmotionDiaryMonth = changeEmotionDiaryMonth;
 window.deleteEmotionRecord = deleteEmotionRecord;
-window.renderEmotionFlowChart = renderEmotionFlowChart;
-window.analyzeWorryBoardActivity = analyzeWorryBoardActivity;
-window.calculateCommunicationLevel = calculateCommunicationLevel;
-window.renderWorryBoardActivity = renderWorryBoardActivity;
-window.renderCommunicationLevel = renderCommunicationLevel;
 window.retryWorryAnalysis = retryWorryAnalysis;
 window.viewSCTResult = viewSCTResult;
 window.viewHTPResult = viewHTPResult;
-window.getAvatarIcon = getAvatarIcon;
-window.getStatusIcon = getStatusIcon;
 
 /**
  * 활동점수 해석 가이드 표시
@@ -5099,7 +5076,6 @@ window.showGrowthPointGuide = showGrowthPointGuide;
 window.closeEmotionGuide = closeEmotionGuide;
 window.showDetailTooltip = showDetailTooltip;
 window.hideDetailTooltip = hideDetailTooltip;
-window.getStatusTooltipText = getStatusTooltipText;
 
 /**
  * 교사에서 성격돋보기 결과 보기
@@ -5511,9 +5487,6 @@ function showCounselingDataError(error) {
 window.changeAIRecordsMonth = changeAIRecordsMonth;
 window.loadAIChatRecords = loadAIChatRecords;
 window.aiRecordsCurrentDate = aiRecordsCurrentDate;
-window.showCounselingLoadingState = showCounselingLoadingState;
-window.showCounselingDataError = showCounselingDataError;
-window.ensureCounselingDataLoaded = ensureCounselingDataLoaded;
 window.loadMonthlyWorryActivity = loadMonthlyWorryActivity;
 window.loadMonthlyCounselingData = loadMonthlyCounselingData;
 window.changeCounselingMonth = changeCounselingMonth;
