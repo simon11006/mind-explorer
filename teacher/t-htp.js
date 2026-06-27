@@ -3036,24 +3036,7 @@ window.regenerateHTPAnalysis = regenerateHTPAnalysis;
 window.downloadHTPData = downloadHTPData;
 window.showDrawingModal = showDrawingModal;
 window.closeDrawingModal = closeDrawingModal;
-window.triggerHTPAutoAnalysis = triggerHTPAutoAnalysis;
 window.performAdvancedHTPAnalysis = performAdvancedHTPAnalysis;
-
-// HTP 전용 지원 함수들도 노출
-window.generateEmotionalGuidance = generateEmotionalGuidance;
-window.generateCognitiveGuidance = generateCognitiveGuidance;
-window.generateSocialGuidance = generateSocialGuidance;
-window.generateSelfConceptGuidance = generateSelfConceptGuidance;
-window.generateAIBasedStrengthsList = generateAIBasedStrengthsList;
-window.generateAIBasedAttentionList = generateAIBasedAttentionList;
-window.formatAIHomeSupportSuggestions = formatAIHomeSupportSuggestions;
-window.generateComprehensiveAnalysis = generateComprehensiveAnalysis;
-window.generateHomeSupportList = generateHomeSupportList;
-window.generateSchoolSupportList = generateSchoolSupportList;
-window.generateDetailedHouseInterpretation = generateDetailedHouseInterpretation;
-window.generateDetailedTreeInterpretation = generateDetailedTreeInterpretation;
-window.generateDetailedPersonInterpretation = generateDetailedPersonInterpretation;
-window.generateQuestionsAnswersDisplay = generateQuestionsAnswersDisplay;
 
 
 /**
