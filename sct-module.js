@@ -1262,9 +1262,8 @@ function prepareStudentResults(analysisResults, testDate = null, isExistingResul
         footerText: typeof window.t === 'function' ? window.t('sct.result.explorerFooter') : '탐험 결과는 자동으로 탐험대장(선생님)에게 전달됩니다!',
     };
 
-    if (typeof window.mountSctResultView === 'function') {
-        window.mountSctResultView(resultContainer, sctResultProps);
-    
+    window.mountSctResultView(resultContainer, sctResultProps);
+
     console.log('HTML 삽입 후 resultContainer 내용 길이:', resultContainer.innerHTML.length);
     console.log('resultContainer 자식 요소 개수:', resultContainer.children.length);
 

@@ -1287,41 +1287,39 @@ async function createEmotionButtons() {
     // 카드가 쓰는 감정 목록을 상태에 보관 → selectEmotion이 동일 소스에서 조회(전역 emotions와 불일치 방지)
     EmotionState.gradeEmotions = gradeEmotions;
 
-    if (typeof window.mountEmotionGrid === 'function') {
-        const reactCanUseFamilies = gradeEmotions.every(e => e && e.family);
-        const reactTier = reactCanUseFamilies ? emotionGridDensityTier(gradeEmotions.length) : null;
-        emotionButtonsContainer.className = reactCanUseFamilies
-            ? `emotion-grid emotion-family-panels tier-${reactTier}`
-            : `emotion-grid grade-${studentGrade >= 5 ? '56' : '34'}`;
+    const reactCanUseFamilies = gradeEmotions.every(e => e && e.family);
+    const reactTier = reactCanUseFamilies ? emotionGridDensityTier(gradeEmotions.length) : null;
+    emotionButtonsContainer.className = reactCanUseFamilies
+        ? `emotion-grid emotion-family-panels tier-${reactTier}`
+        : `emotion-grid grade-${studentGrade >= 5 ? '56' : '34'}`;
 
-        window.mountEmotionGrid(emotionButtonsContainer, {
-            emotions: gradeEmotions,
-            studentGrade,
-            useFamilies: reactCanUseFamilies,
-            getName: getTranslatedEmotionName,
-            getDescription: getEmotionDescription,
-            onSelect: (emotionName) => selectEmotion(emotionName)
-        });
+    window.mountEmotionGrid(emotionButtonsContainer, {
+        emotions: gradeEmotions,
+        studentGrade,
+        useFamilies: reactCanUseFamilies,
+        getName: getTranslatedEmotionName,
+        getDescription: getEmotionDescription,
+        onSelect: (emotionName) => selectEmotion(emotionName)
+    });
 
-        EmotionState.isButtonsCreated = true;
+    EmotionState.isButtonsCreated = true;
 
-        if (currentUser && !currentUser.isAdmin && !currentUser.isTeacher) {
-            refreshStudentInfoInEmotion(currentUser).then(updatedUser => {
-                if (updatedUser && updatedUser !== currentUser) {
-                    console.log("🔄 백그라운드 사용자 정보 업데이트 완료");
-                    if (updatedUser.grade !== currentUser.grade) {
-                        console.log("🔄 학년 변경 감지, 감정 버튼 재생성");
-                        createEmotionButtons();
-                    }
+    if (currentUser && !currentUser.isAdmin && !currentUser.isTeacher) {
+        refreshStudentInfoInEmotion(currentUser).then(updatedUser => {
+            if (updatedUser && updatedUser !== currentUser) {
+                console.log("🔄 백그라운드 사용자 정보 업데이트 완료");
+                if (updatedUser.grade !== currentUser.grade) {
+                    console.log("🔄 학년 변경 감지, 감정 버튼 재생성");
+                    createEmotionButtons();
                 }
-            }).catch(error => {
-                console.warn("⚠️ 백그라운드 사용자 정보 업데이트 실패:", error);
-            });
-        }
-
-        console.log("🎨 React 감정 그리드 생성 완료");
-        return;
+            }
+        }).catch(error => {
+            console.warn("⚠️ 백그라운드 사용자 정보 업데이트 실패:", error);
+        });
     }
+
+    console.log("🎨 React 감정 그리드 생성 완료");
+    return;
 
     } catch (error) {
         console.error('❌ 감정 버튼 생성 중 오류 발생:', error);
