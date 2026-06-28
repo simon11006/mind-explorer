@@ -66,9 +66,6 @@ window.OverviewModule.state = {
 };
 
 function mountTeacherTestsViewIfAvailable(container, opts = {}) {
-    if (typeof window.mountTeacherTestsView !== 'function') {
-        return false;
-    }
     try {
         return !!window.mountTeacherTestsView(container, opts);
     } catch (error) {
