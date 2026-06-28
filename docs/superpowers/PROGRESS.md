@@ -38,8 +38,8 @@
   - ⏸️ 학생목록/상세: 라이브 계정 없이 마이그레이션 불가 → 명시적 deferred
 
 - **Phase 13e: RTL 상호작용 테스트 대규모 확충 (2026-06-28, 세션 6):**
-  React 컴포넌트 RTL 상호작용 테스트 파일 9종 추가. 1213 → 1315 tests (+102), 13 → 22 RTL test files.
-  **추가된 테스트 파일:**
+  React 컴포넌트 RTL 상호작용 테스트 파일 19종 추가. 1213 → 1401 tests (+188), 13 → 32 RTL test files.
+  **추가된 테스트 파일 (1차 배치):**
   - `badges-collection.rtl`: loading/error/tab-switching(earned↔not-earned)/badge-render/NEW!라벨/empty-state/emotion-module 버튼 (10 tests)
   - `teacher-counseling-view.rtl`: 통계 3종/탭 3개/onSwitchView 콜백/badge/dash로딩상태 (8 tests)
   - `teacher-worry-board-view.rtl`: 4종 stat-card/teacher vs admin 텍스트/needsFilter placeholder (10 tests)
@@ -50,7 +50,19 @@
   - `teacher-tests-view.rtl`: needsFilter/5 summary-cards/SCT stats/quarter select+callback/empty risk/risk item render/table/batch btn (12 tests)
   - `teacher-emotion-level-control.rtl`: level display/pills/내리기·올리기 disabled/onAdjust/showPrompt/prompt callbacks/next-level/progressSummary (14 tests)
   - `measurement-view.rtl`: container/disclaimer/4 cards/6 family bars/student rows/empty state (9 tests)
-  검증: vitest 1315/1315. 커밋 `5049580`/`7d108bb`/`52067cd`/`15a506f`.
+  커밋 `5049580`/`7d108bb`/`52067cd`/`15a506f`.
+  **추가된 테스트 파일 (2차 배치):**
+  - `student-profile-shell.rtl`: vi.mock(AppStateContext+useActivityStats)/프로필 컨테이너/탭 4개/색상·아바타 버튼/카운터/학교·학년반·이름/비밀번호/로그아웃 (11 tests)
+  - `student-dashboard-shell.rtl`: vi.mock(AppStateContext)/헤더/greeting/학년반번/modules-grid/module-card/프로필·로그아웃 버튼 (8 tests)
+  - `teacher-shell.rtl`: vi.mock(AppStateContext)/홈버튼/탭 5개/탭 전환 active class/onTabClick 콜백/selectTab 내부 상태 (14 tests)
+  - `emotion-learning.rtl`: browse→quiz→result 전체 흐름/감정카드/quiz btn/alreadyDone/퀴즈 문항/옵션/카드 다시 보기 (10 tests)
+  - `resource-post-list-view.rtl`: empty state/글쓰기/board-row/제목/총 건수/sort select+콜백/paperclip/pagination 유무/onChangePage (11 tests)
+  - `teacher-analysis-view.rtl`: needsFilter/analysis-container/5 pattern-tab-btn/onShowPatternTab/prev·next month/download/regenerate (9 tests)
+  - `teacher-relationships-view.rtl`: needsFilter/relationship-container/month-select+콜백/AI 종합분석/재생성/주의깊게 살펴볼 영역 (8 tests)
+  - `teacher-management-view.rtl`: accessDenied 패널/t-management/교사명 search/보안질문 select (6 tests)
+  - `teacher-school-mgmt-view.rtl`: accessDenied/school-card×2/school names+stats/onDeleteSchool/교사이전·학생이전 버튼/onOpenTeacherTransfer (9 tests)
+  커밋 `1f82384`/`c6151dd`/`d080c85`/`c63993f`/`082c195`/`0a2427b`.
+  검증: vitest 1401/1401 (168 test files). Phase 13e 주요 React 컴포넌트 전체 커버 완성.
 
 - **Phase 12 계속: window.* 데드 익스포트 추가 제거 + 버그픽스 (2026-06-28, 세션 5):**
   미점검 파일 전수 스캔 완료. 최종 **4개** 제거(오류 수정 후 확정).
