@@ -3241,11 +3241,7 @@ function displayAnswerValidationMessage(validationResult, type) {
  * @param {Object} validationResult - 유효성 검증 결과
  */
 function renderHtpResultScreen(resultContainer, html) {
-    if (window.mountHtpResultView) {
-        window.mountHtpResultView(resultContainer, { html });
-    } else {
-        resultContainer.innerHTML = html;
-    }
+    window.mountHtpResultView(resultContainer, { html });
 }
 
 function unmountHtpResultScreen(resultContainer) {
