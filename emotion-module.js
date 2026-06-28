@@ -1191,27 +1191,6 @@ async function createEmotionButtons() {
 
         console.log("🔧 감정 버튼 생성 시작");
 
-        // 기존 내용 완전히 초기화하고 로딩 상태 표시
-        // ⚠️ React(mountEmotionGrid)가 이미 이 컨테이너를 소유 중이면 innerHTML을 직접 비우지 않는다 —
-        // createEmotionButtons()가 페이지 로드 시(initEmotionModule)와 모듈 열 때(initEmotionView)
-        // 두 번 호출되는데, 두 번째 호출에서 직접 innerHTML을 지우면 React가 모르는 사이 DOM이
-        // 사라져 그 다음 mountEmotionGrid()의 재조정이 반영되지 않고 로딩 placeholder에 멈추는
-        // 버그가 있었음(라이브 테스트로 발견). React가 있으면 비우지 않고 아래 mountEmotionGrid
-        // 재호출의 재조정에 맡긴다.
-        if (typeof window.mountEmotionGrid !== 'function') {
-            emotionButtonsContainer.innerHTML = `
-                <div style="
-                    grid-column: 1 / -1;
-                    text-align: center;
-                    padding: 20px;
-                    color: #666;
-                    font-size: 1rem;
-                ">
-                    <div style="font-size: 1.5rem; margin-bottom: 10px;">🧭</div>
-                    <div>${t ? t('emotion.ui.loading') : '감정 목록을 불러오는 중...'}</div>
-                </div>
-            `;
-        }
         emotionButtonsContainer.className = 'emotion-grid'; // 기본 클래스만 유지
 
         // 현재 학생의 학년 정보 가져오기 (즉시 사용 가능한 정보 우선 사용)
@@ -1344,86 +1323,6 @@ async function createEmotionButtons() {
         return;
     }
 
-    // 로딩 상태 제거하고 실제 버튼 생성 시작
-    emotionButtonsContainer.innerHTML = '';
-
-    // 감정 버튼 1개 생성(공용). zones/flat 두 경로가 같은 버튼을 만든다 — 선택 동작/마크업 불변.
-    const makeEmotionButton = (emotion) => {
-        const button = document.createElement('button');
-        button.className = 'emotion-button';
-        button.dataset.emotion = emotion.name;
-        button.dataset.category = emotion.category;
-
-        // CSS 변수로 색상 설정
-        button.style.setProperty('--emotion-color', emotion.color);
-        button.style.backgroundColor = emotion.color;
-        button.style.border = `3px solid ${emotion.color}`;
-        button.style.transition = 'all 0.3s ease';
-
-        button.innerHTML = `
-            <div class="emotion-icon">${emotion.icon}</div>
-            <div class="emotion-name">${getTranslatedEmotionName(emotion.name)}</div>
-            <div class="emotion-desc">
-                ${getEmotionDescription(emotion.name)}
-            </div>
-        `;
-        return button;
-    };
-
-    // 정상 경로: 감정 가족(기쁨/편안/슬픔/분노/걱정/그밖)으로 묶고 개수 대응 반응형. 데이터계층 미로딩이거나
-    // family 누락 시 기존 flat + grade 클래스로 폴백(저위험·동작 보존).
-    const canUseZones = gradeEmotions.every(e => e && e.family);
-
-    if (canUseZones) {
-        const tier = emotionGridDensityTier(gradeEmotions.length);
-        emotionButtonsContainer.className = `emotion-grid emotion-family-panels tier-${tier}`;
-        groupEmotionsByFamily(gradeEmotions).forEach(group => {
-            const panel = document.createElement('div');
-            panel.className = 'emotion-family-panel';
-            panel.dataset.family = group.family;
-            panel.style.background = group.tint;
-            const label = document.createElement('div');
-            label.className = 'emotion-family-label';
-            label.textContent = group.label;
-            panel.appendChild(label);
-            const cards = document.createElement('div');
-            cards.className = 'emotion-family-cards';
-            group.emotions.forEach(emotion => cards.appendChild(makeEmotionButton(emotion)));
-            panel.appendChild(cards);
-            emotionButtonsContainer.appendChild(panel);
-        });
-    } else {
-        // 폴백: 기존 고정 열 그리드(.grade-34=3열 / .grade-56=4열).
-        emotionButtonsContainer.className = `emotion-grid grade-${studentGrade >= 5 ? '56' : '34'}`;
-        gradeEmotions.forEach(emotion => emotionButtonsContainer.appendChild(makeEmotionButton(emotion)));
-    }
-
-        console.log(`${studentGrade}학년용 감정 버튼 생성 완료:`, gradeEmotions.length + '개');
-        
-        // 버튼 생성 완료 상태 설정
-        EmotionState.isButtonsCreated = true;
-        
-        // 생성된 감정 버튼들에 이벤트 리스너 재설정
-        setupEmotionSelectionListeners();
-        
-        console.log("🔧 감정 버튼 생성 및 이벤트 설정 완료");
-        
-        // 백그라운드에서 사용자 정보 업데이트 (학생인 경우)
-        if (currentUser && !currentUser.isAdmin && !currentUser.isTeacher) {
-            refreshStudentInfoInEmotion(currentUser).then(updatedUser => {
-                if (updatedUser && updatedUser !== currentUser) {
-                    console.log("🔄 백그라운드 사용자 정보 업데이트 완료");
-                    // 필요시 버튼 재생성 (학년이 변경된 경우)
-                    if (updatedUser.grade !== currentUser.grade) {
-                        console.log("🔄 학년 변경 감지, 감정 버튼 재생성");
-                        createEmotionButtons();
-                    }
-                }
-            }).catch(error => {
-                console.warn("⚠️ 백그라운드 사용자 정보 업데이트 실패:", error);
-            });
-        }
-        
     } catch (error) {
         console.error('❌ 감정 버튼 생성 중 오류 발생:', error);
         
@@ -1505,54 +1404,6 @@ function setupEmotionEventListeners() {
             }, 100);
         });
     }
-}
-
-// 감정 선택 페이지 이벤트 리스너
-function setupEmotionSelectionListeners() {
-    console.log("🔧 감정 선택 이벤트 리스너 설정 시작");
-    
-    // 기존 이벤트 리스너 제거 방지를 위해 새로 생성된 버튼에만 적용
-    const emotionButtons = document.querySelectorAll('#emotion-buttons .emotion-button');
-    console.log(`🔧 발견된 감정 버튼 수: ${emotionButtons.length}개`);
-    
-    emotionButtons.forEach((button, index) => {
-        // 이미 이벤트가 등록된 버튼인지 확인
-        if (button.dataset.hasListeners === 'true') {
-            console.log(`🔧 버튼 ${index + 1}: 이미 이벤트 리스너가 등록됨`);
-            return;
-        }
-
-        // 클릭 이벤트
-        button.addEventListener('click', function() {
-            selectEmotion(this.dataset.emotion);
-        });
-
-        // 마우스 오버 효과
-        button.addEventListener('mouseenter', function() {
-            const emotion = this.dataset.emotion;
-            const tooltip = document.getElementById('emotion-tooltip');
-            if (tooltip) {
-                const emotionData = emotions.find(e => e.name === emotion);
-                tooltip.textContent = getEmotionDescription(emotion);
-                tooltip.style.display = 'block';
-                tooltip.style.top = `${this.offsetTop + this.offsetHeight}px`;
-                tooltip.style.left = `${this.offsetLeft + this.offsetWidth / 2}px`;
-            }
-        });
-
-        button.addEventListener('mouseleave', function() {
-            const tooltip = document.getElementById('emotion-tooltip');
-            if (tooltip) {
-                tooltip.style.display = 'none';
-            }
-        });
-
-        // 이벤트 리스너 등록 완료 표시
-        button.dataset.hasListeners = 'true';
-        console.log(`🔧 버튼 ${index + 1} (${button.dataset.emotion}): 이벤트 리스너 등록 완료`);
-    });
-    
-    console.log("🔧 감정 선택 이벤트 리스너 설정 완료");
 }
 
 // 감정 설명 텍스트 가져오기 - 번역 지원
