@@ -410,60 +410,14 @@ function createDashboardLayout() {
         document.body.classList.add('admin-mode');
     }
 
-    if (typeof window.mountTeacherShell === 'function') {
-        window.mountTeacherShell(dashboardContainer, {
-            tabs: getTeacherTabItems(),
-            isAdminMode: TeacherDashboard.isAdminMode,
-            currentTab: TeacherDashboard.currentTab || 'today',
-            onHome: () => loadTab('today'),
-            onTabClick: (tabName) => loadTab(tabName),
-            onLogout: handleTeacherLogout
-        });
-        return;
-    }
-
-    dashboardContainer.innerHTML = `
-        <!-- 헤더 영역 -->
-        <header class="teacher-header">
-            <div class="teacher-brand-section">
-                <button class="brand-home-btn" onclick="loadTab('today')">
-                    <i class="bx bx-compass brand-icon"></i>
-                    <div class="dashboard-title-stack">
-                        <h1 class="dashboard-title"><span class="brand-text">마음탐험대</span></h1>
-                        <span class="dashboard-mode-label">${TeacherDashboard.isAdminMode ? '관리자 대시보드' : '교사 대시보드'}</span>
-                    </div>
-                </button>
-            </div>
-            <div class="teacher-right-section">
-                <div class="teacher-details">
-                    <span id="teacher-name"></span>
-                    <span id="teacher-school"></span>
-                    <span id="teacher-class"></span>
-                </div>
-                <button class="btn btn-secondary" id="teacher-logout-btn">
-                    <i class='bx bx-log-out'></i> 로그아웃
-                </button>
-            </div>
-        </header>
-
-        <!-- 관리자 상단 컨트롤 패널 -->
-        ${TeacherDashboard.isAdminMode ? createAdminControlPanel() : ''}
-
-        <!-- 탭 네비게이션 -->
-        <nav class="teacher-tabs ${TeacherDashboard.isAdminMode ? 'admin-tabs' : ''}">
-            <div class="teacher-tabs-container">
-                ${createTabButtons()}
-            </div>
-        </nav>
-
-        <!-- 탭 콘텐츠 영역 -->
-        <main class="teacher-content" id="tab-content">
-            <div class="loading-container">
-                <div class="loading-spinner"></div>
-                <p>로딩 중...</p>
-            </div>
-        </main>
-    `;
+    window.mountTeacherShell(dashboardContainer, {
+        tabs: getTeacherTabItems(),
+        isAdminMode: TeacherDashboard.isAdminMode,
+        currentTab: TeacherDashboard.currentTab || 'today',
+        onHome: () => loadTab('today'),
+        onTabClick: (tabName) => loadTab(tabName),
+        onLogout: handleTeacherLogout
+    });
 }
 
 /**
