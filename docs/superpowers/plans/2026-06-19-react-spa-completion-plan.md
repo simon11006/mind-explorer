@@ -113,10 +113,10 @@ re-run the full repo scan to refresh the 777 total.
 
 These are the real "is it actually a React SPA" gauges; none are tracked yet. Add counts:
 
-- [x] `window.*` exports with no remaining callers — Phase 12: 10 removed (7ad2bd2, 4fd1d5e). Scanner at 0.
-- [ ] inline `onclick=`/`on*=` handlers inside classic *module bodies* (not just `index.html`).
-- [ ] `innerHTML`-based screen renderers still owning a route.
-- [ ] classic module files reduced to tested services (or deleted).
+- [x] `window.*` exports with no remaining callers — **150+ removed** across Phase 12 sessions 1~6 (2026-06-27/28). All remaining window exports verified live by grep. PROGRESS.md 상세 로그 참고.
+- [ ] inline `onclick=`/`on*=` handlers inside classic *module bodies* (not just `index.html`). (app.js 19건, t-overview.js 19건, t-students-detail.js 27건 등 — 라이브 스모크 없이 제거 불가)
+- [ ] `innerHTML`-based screen renderers still owning a route. (⏸️ 라이브 필요)
+- [ ] classic module files reduced to tested services (or deleted). (⏸️ 라이브 필요)
 
 ## Completion Goal
 
@@ -483,11 +483,11 @@ Goal: remove DOM-owned module bodies.
 
 Goal: finish the transition from hybrid to complete React SPA.
 
-- [ ] Remove inline `onclick` attributes from `index.html`.
-- [ ] Remove `innerHTML` screen renderers after equivalent React components exist.
-- [ ] Remove `window.*` exports that have no callers.
-- [ ] Delete obsolete legacy script files or reduce them to tested services.
-- [ ] Add browser smoke coverage for login, student, teacher, and all major modules.
+- [x] Remove inline `onclick` attributes from `index.html`. (완료 — `grep onclick index.html` = 0건, `check-react-migration.mjs` 통과)
+- [ ] Remove `innerHTML` screen renderers after equivalent React components exist. (⏸️ 라이브 브라우저 스모크 없이 불가 — emotion-module/sct-module/htp-module/t-overview 등 여전히 innerHTML로 화면 렌더)
+- [x] Remove `window.*` exports that have no callers. (완료 — 세션 1~6에 걸쳐 150+ 개 제거. 남은 window 익스포트는 전부 외부 호출자 grep 확인 완료. PROGRESS.md 참고.)
+- [ ] Delete obsolete legacy script files or reduce them to tested services. (⏸️ 라이브 스모크 없이 불가)
+- [ ] Add browser smoke coverage for login, student, teacher, and all major modules. (⏸️ 라이브 브라우저 필요)
 
 ## Phase 13: De-Bridge To An Idiomatic React App (the actual "complete React app" finish line)
 

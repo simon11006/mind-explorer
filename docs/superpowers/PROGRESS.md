@@ -1,5 +1,25 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 12 + 13e 완료 감사 및 다음 단계 가이드 (2026-06-28, 세션 7):**
+  모든 "라이브 테스트 없이 가능한 작업" 소진. 검증: check-syntax OK(173파일), vitest 1401/1401(168파일).
+  **완료된 것:**
+  - ✅ Phase 12 — window.* 데드 익스포트 제거: 150+ 개 제거 완료. 남은 window 익스포트 전부 외부 caller grep 확인.
+  - ✅ Phase 12 — index.html inline onclick 제거: `grep onclick index.html` = 0건.
+  - ✅ Phase 13e — RTL 상호작용 테스트: 19개 파일 추가, 1213 → 1401 tests (+188), 32 RTL test files.
+  - ✅ 완료 계획서(plans/2026-06-19-react-spa-completion-plan.md) Phase 12 체크리스트 현황 반영.
+  **남은 것(모두 라이브 브라우저 또는 라이브 계정 필요):**
+  - ⏸️ Phase 12: innerHTML 화면 렌더러 제거 (emotion-module/sct-module/htp-module/t-overview 등)
+  - ⏸️ Phase 12: 레거시 파일 삭제/서비스화
+  - ⏸️ Phase 12: 브라우저 스모크 커버리지 (login/student/teacher 전체 플로우)
+  - ⏸️ Phase 9 defer: 감정나침반 상태 이전 (라이브 학생계정)
+  - ⏸️ Phase 10 defer: 학생목록/상세 데이터훅 이전 (라이브 교사계정)
+  - ⏸️ Phase 11 defer: AI/Firestore 사이드이펙트 서비스화 (라이브 스모크 게이트)
+  - ⏸️ Phase 13a: React Router 실질 소유 (고위험)
+  - ⏸️ Phase 13b: 서버상태 훅/컨텍스트로 (window.MaumData 제거된 상태, React 컴포넌트 import 전환 필요)
+  - ⏸️ Phase 13c: AppState 스토어 전환 (고위험)
+  - ⏸️ Phase 13d: script 태그 30개 → 단일 ESM 엔트리 (고위험)
+  **다음 세션 재개 방법:** 라이브 브라우저(npm run dev)를 열고, 교사 로그인 후 주요 탭 스모크를 기록하면 Phase 12 나머지 작업 게이트가 열린다.
+
 - **Phase 9 완료 감사 (2026-06-27, 세션 4):**
   코드베이스 전체 감사로 Phase 9 달성 항목 최종 확인.
   - ✅ 로그인/학생대시보드/프로필 셸: React 소유
