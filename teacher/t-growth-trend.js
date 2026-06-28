@@ -303,6 +303,7 @@ function gtGetSelectedMonth(prefix) {
 function gtOnSchoolChange(school) {
     window.GrowthTrendModule.state.selectedSchool = school;
 }
+window.gtOnSchoolChange = gtOnSchoolChange;
 
 async function gtApplyScope() {
     const state = window.GrowthTrendModule.state;
@@ -323,6 +324,7 @@ async function gtApplyScope() {
     await gtLoadAllData();
     gtRenderCurrentSubTab();
 }
+window.gtApplyScope = gtApplyScope;
 
 function gtSwitchSubTab(tabName) {
     window.GrowthTrendModule.state.currentSubTab = tabName;
@@ -341,6 +343,7 @@ function gtSwitchSubTab(tabName) {
 
     gtRenderCurrentSubTab();
 }
+window.gtSwitchSubTab = gtSwitchSubTab;
 
 function gtRenderCurrentSubTab() {
     const state = window.GrowthTrendModule.state;
@@ -841,6 +844,7 @@ function gtSetRiskDistMode(mode) {
     const months = window.GrowthTrendModule._riskDistMonths;
     if (months) gtDrawRiskDistChart(months);
 }
+window.gtSetRiskDistMode = gtSetRiskDistMode;
 
 function gtCalcMonthlyRiskDistribution(months) {
     const state = window.GrowthTrendModule.state;
@@ -1144,6 +1148,7 @@ ${statsText}
             </button>`;
     }
 }
+window.gtGenerateSchoolAISummary = gtGenerateSchoolAISummary;
 
 function gtBuildSchoolStatsText(months) {
     const state = window.GrowthTrendModule.state;
@@ -1260,6 +1265,7 @@ function gtSelectGrade(grade) {
     gtDestroyAllCharts();
     gtRenderByGrade();
 }
+window.gtSelectGrade = gtSelectGrade;
 
 function gtDrawGradeCharts(grade) {
     const state = window.GrowthTrendModule.state;
@@ -1551,6 +1557,7 @@ ${statsText}
             <button class="ai-generate-btn" onclick="gtGenerateGradeAISummary(${grade})">다시 시도</button>`;
     }
 }
+window.gtGenerateGradeAISummary = gtGenerateGradeAISummary;
 
 // =================================================================
 // Gemini API 호출
@@ -1601,6 +1608,7 @@ function gtCloseModal() {
     const overlay = document.querySelector('.gt-modal-overlay');
     if (overlay) overlay.remove();
 }
+window.gtCloseModal = gtCloseModal;
 
 // =================================================================
 // 보고서 출력: PDF
@@ -1635,6 +1643,7 @@ async function gtExportPDF() {
     `;
     document.body.insertAdjacentHTML('beforeend', html);
 }
+window.gtExportPDF = gtExportPDF;
 
 async function gtGeneratePDF(scope) {
     gtCloseModal();
@@ -1698,6 +1707,7 @@ async function gtGeneratePDF(scope) {
     gtDestroyAllCharts();
     gtRenderCurrentSubTab();
 }
+window.gtGeneratePDF = gtGeneratePDF;
 
 // =================================================================
 // 보고서 출력: Excel
@@ -1761,6 +1771,7 @@ function gtExportExcel() {
     XLSX.writeFile(wb, filename);
     console.log('✅ Excel 생성 완료:', filename);
 }
+window.gtExportExcel = gtExportExcel;
 
 // =================================================================
 // Sub-Tab D: 연구 통계 (Research Statistics)
@@ -2285,6 +2296,8 @@ function gtExportResearchExcel() {
     const filename = `연구분석_${state.selectedSchool}_${state.startMonth}_${state.endMonth}.xlsx`;
     XLSX.writeFile(wb, filename);
 }
+window.gtExportResearchExcel = gtExportResearchExcel;
+window.gtRenderResearchStats = gtRenderResearchStats;
 
 function gtApplyResearchPeriod() {
     var state = window.GrowthTrendModule.state;
@@ -2299,5 +2312,6 @@ function gtApplyResearchPeriod() {
     state.researchPostEnd   = postEnd.value;
     gtRenderResearchStats();
 }
+window.gtApplyResearchPeriod = gtApplyResearchPeriod;
 
 console.log('✅ 성장 추이 분석 모듈 로드 완료');
