@@ -37,15 +37,23 @@
   - ✅ 자료공유/성장추이/교우관계/감정분석/검사결과: React UI 소유, classic JS가 데이터 콜백 제공
   - ⏸️ 학생목록/상세: 라이브 계정 없이 마이그레이션 불가 → 명시적 deferred
 
-- **Phase 12 계속: window.* 데드 익스포트 추가 제거 (2026-06-27, 세션 5):**
-  미점검 파일 전수 스캔 완료. 총 **24개** 추가 제거.
-  - `htp-module.js`: triggerHTPAutoanalysis/updateHtpProgress (2개) — 내부 bare 호출만, 외부 호출자 0
-  - `app.js`: confirmModalAction/alertModalAction/modalEscapeHandler/closeScoreInfoModal/resetTeacherIdCheck/checkTeacherIdDuplicate/togglePrivacyPolicy (7개) — 모두 top-level function 선언(클래식 스크립트에서 자동 전역), window.X=X 할당 불필요
-  - `teacher/t-growth-trend.js`: gtOnSchoolChange/gtApplyScope/gtSwitchSubTab/gtSetRiskDistMode/gtGenerateSchoolAISummary/gtSelectGrade/gtGenerateGradeAISummary/gtCloseModal/gtExportPDF/gtGeneratePDF/gtExportExcel/gtExportResearchExcel/gtRenderResearchStats/gtApplyResearchPeriod (14개) — 전부 function 선언(자동 전역), onclick 문자열 내 bare 식별자로 호출됨
-  - `teacher/t-analysis.js`: closeCriteriaModal (1개) — function 선언(자동 전역), onclick 내 bare 호출
+- **Phase 12 계속: window.* 데드 익스포트 추가 제거 + 버그픽스 (2026-06-28, 세션 5):**
+  미점검 파일 전수 스캔 완료. 최종 **4개** 제거(오류 수정 후 확정).
+  - `htp-module.js`: triggerHTPAutoanalysis/updateHtpProgress (2개) — 내부 bare 호출만, onclick 문자열 사용 없음
+  - `app.js`: modalEscapeHandler (1개) — addEventListener bare 참조만, onclick 문자열 아님
+  - `teacher/t-growth-trend.js`: gtRenderResearchStats (1개) — 내부 bare 호출만(switch case + 직접 호출), onclick 문자열 없음
+  ⚠️ **중요 발견 및 수정 (커밋 `284223a`)**: 이 앱의 모든 JS 파일은 `main.js`의 `import`로 로드되는 **ES 모듈**이다.
+  ES 모듈에서 top-level `function` 선언은 자동 전역(window)이 되지 않는다 — `onclick="fn()"` 문자열에서 fn을 찾으려면
+  반드시 `window.fn = fn`이 있어야 한다. 이번 세션 초기에 이를 착각해 t-growth-trend.js(13개)/t-analysis.js(1개)/
+  app.js(6개)의 onclick 호출 함수 window 익스포트를 잘못 제거했다가 동일 커밋으로 복원함.
+  복원 함수: gtOnSchoolChange/gtApplyScope/gtSwitchSubTab/gtSetRiskDistMode/gtGenerateSchoolAISummary/
+  gtSelectGrade/gtGenerateGradeAISummary/gtCloseModal/gtExportPDF/gtGeneratePDF/gtExportExcel/
+  gtExportResearchExcel/gtApplyResearchPeriod + closeCriteriaModal + confirmModalAction/alertModalAction/
+  closeScoreInfoModal/resetTeacherIdCheck/checkTeacherIdDuplicate/togglePrivacyPolicy.
+  **향후 제거 판단 기준**: onclick="X()"/onchange="X()"/oninput="X()" 문자열이 파일 내 어디든 있으면 window.X = X 필수.
   검사하여 전부 LIVE 확인된 파일(변경 없음):
-  `worry-module.js`, `relationship-module.js`, `sct-module.js` (전체 export 점검)
-  검증: check-syntax OK(173파일), vitest 1213/1213. 커밋 `d922227`~`8461d15`.
+  `worry-module.js`, `relationship-module.js`, `sct-module.js`, `teacher/t-analysis.js`(최종)
+  검증: check-syntax OK(173파일), vitest 1213/1213. 커밋 `d922227`/`284223a`.
 
 - **Phase 12 계속: window.* 데드 익스포트 추가 제거 (2026-06-27, 세션 3):**
   이전 세션에서 미처 처리하지 못한 나머지 파일들 전수 검사 완료. 총 **55개** 추가 제거.
