@@ -37,6 +37,21 @@
   - ✅ 자료공유/성장추이/교우관계/감정분석/검사결과: React UI 소유, classic JS가 데이터 콜백 제공
   - ⏸️ 학생목록/상세: 라이브 계정 없이 마이그레이션 불가 → 명시적 deferred
 
+- **Phase 13e: RTL 상호작용 테스트 대규모 확충 (2026-06-28, 세션 6):**
+  React 컴포넌트 RTL 상호작용 테스트 파일 9종 추가. 1213 → 1315 tests (+102), 13 → 22 RTL test files.
+  **추가된 테스트 파일:**
+  - `badges-collection.rtl`: loading/error/tab-switching(earned↔not-earned)/badge-render/NEW!라벨/empty-state/emotion-module 버튼 (10 tests)
+  - `teacher-counseling-view.rtl`: 통계 3종/탭 3개/onSwitchView 콜백/badge/dash로딩상태 (8 tests)
+  - `teacher-worry-board-view.rtl`: 4종 stat-card/teacher vs admin 텍스트/needsFilter placeholder (10 tests)
+  - `student-records.rtl`: loading/error/ready/stat-tiles/test-row-items (9 tests)
+  - `growth-trend.rtl`: async act() 래핑/onInitialLoad 호출/teacher vs admin scope/tab switching/export 버튼/onApplyScope (10 tests)
+  - `emotion-history-view.rtl`: loading/ready/passthrough 모드/4개 섹션/chart vs placeholder/section titles (8 tests)
+  - `teacher-students-view.rtl`: needsFilter/stat-cards/studentCount/search/table-headers/student-rows/empty-state/bulk-upload (10 tests)
+  - `teacher-tests-view.rtl`: needsFilter/5 summary-cards/SCT stats/quarter select+callback/empty risk/risk item render/table/batch btn (12 tests)
+  - `teacher-emotion-level-control.rtl`: level display/pills/내리기·올리기 disabled/onAdjust/showPrompt/prompt callbacks/next-level/progressSummary (14 tests)
+  - `measurement-view.rtl`: container/disclaimer/4 cards/6 family bars/student rows/empty state (9 tests)
+  검증: vitest 1315/1315. 커밋 `5049580`/`7d108bb`/`52067cd`/`15a506f`.
+
 - **Phase 12 계속: window.* 데드 익스포트 추가 제거 + 버그픽스 (2026-06-28, 세션 5):**
   미점검 파일 전수 스캔 완료. 최종 **4개** 제거(오류 수정 후 확정).
   - `htp-module.js`: triggerHTPAutoanalysis/updateHtpProgress (2개) — 내부 bare 호출만, onclick 문자열 사용 없음
