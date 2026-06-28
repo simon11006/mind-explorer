@@ -2923,7 +2923,6 @@ async function renderEmotionLevelControl() {
         const semKey = academicSemesterKey(new Date());
         const showPrompt = level < max && !!semKey && inf.promptedSemester !== semKey;
         const renderReactEmotionLevelControl = (progressSummary) => {
-            if (typeof window.mountTeacherEmotionLevelControl !== 'function') return false;
             return !!window.mountTeacherEmotionLevelControl(box, {
                 level,
                 max,

@@ -34,9 +34,6 @@ window.ResourceShareState = {
 };
 
 function mountTeacherResourceShareViewIfAvailable(container, opts = {}) {
-    if (typeof window.mountTeacherResourceShareView !== 'function') {
-        return false;
-    }
     try {
         return !!window.mountTeacherResourceShareView(container, opts);
     } catch (error) {

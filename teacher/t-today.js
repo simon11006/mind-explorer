@@ -80,9 +80,6 @@ function getTodayDateKST() {
 let selectedDate = getTodayDateKST();
 
 function mountTeacherTodayViewIfAvailable(container, opts = {}) {
-    if (typeof window.mountTeacherTodayView !== 'function') {
-        return false;
-    }
     try {
         return !!window.mountTeacherTodayView(container, opts);
     } catch (error) {

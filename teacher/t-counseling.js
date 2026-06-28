@@ -67,9 +67,6 @@ let CounselingState = {
 };
 
 function mountTeacherCounselingViewIfAvailable(container, opts = {}) {
-    if (typeof window.mountTeacherCounselingView !== 'function') {
-        return false;
-    }
     try {
         return !!window.mountTeacherCounselingView(container, opts);
     } catch (error) {

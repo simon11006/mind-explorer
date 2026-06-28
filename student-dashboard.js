@@ -677,7 +677,7 @@ async function loadCurrentStudentEmotionSnapshot() {
 async function loadStudentRecordOverview() {
     const mount = document.getElementById('student-records-mount');
     const u = (AppState && AppState.currentUser) || AppState.currentUser;
-    if (!mount || !u || typeof window.mountStudentRecords !== 'function') return;
+    if (!mount || !u) return;
 
     // React hook(useStudentRecordsData)이 데이터 페치와 렌더를 전부 담당한다.
     window.mountStudentRecords(mount, { userInfo: u });
@@ -709,7 +709,7 @@ function unmountEmotionHistoryScreen(container) {
 async function loadEmotionHistory() {
     // React hook(useEmotionHistoryData)이 데이터 페치와 렌더를 전부 담당한다.
     // classic JS는 userInfo만 전달하고 즉시 반환한다.
-    if (AppState.currentUser && typeof window.mountEmotionHistoryView === 'function') {
+    if (AppState.currentUser) {
         const emotionHistoryTab = document.getElementById('emotion-history');
         if (emotionHistoryTab) {
             // 기존 차트 인스턴스 정리
@@ -1714,13 +1714,8 @@ async function loadBadgesCollection() {
 
     // React hook(useBadgesData)이 데이터 페치와 렌더를 전부 담당한다.
     // classic JS는 userInfo만 전달하고 즉시 반환한다.
-    if (typeof window.mountBadgesCollection === 'function') {
-        window.mountBadgesCollection(badgesList, { userInfo: AppState.currentUser });
-        return;
-    }
-
-    // mountBadgesCollection이 아직 로드되지 않은 경우의 기본 로딩 표시
-    badgesList.innerHTML = '<p class="loading-text"><i class="bx bx-loader bx-spin"></i> 배지 정보를 불러오는 중...</p>';
+    window.mountBadgesCollection(badgesList, { userInfo: AppState.currentUser });
+    return;
 }
 
 // 배지 표시 상태 업데이트 - 이제 사용하지 않음 (날짜 기반으로 변경)
@@ -2456,9 +2451,6 @@ function refreshTestHistory() {
     // React가 컨테이너를 소유 중이면 직접 비우지 않는다 — loadTestHistory()의
     // mountTestHistorySkeleton 재호출이 React 재조정으로 기존 내용을 교체한다.
     unmountTestHistorySections();
-    if (testHistoryContainer && typeof window.mountTestHistorySkeleton !== 'function') {
-        testHistoryContainer.innerHTML = ''; // 기존 내용 완전 삭제
-    }
     window.forceReloadTestHistory = true;
     loadTestHistory(); // 새로 로드
 }
@@ -2584,14 +2576,10 @@ async function loadTestHistory() {
         // 재호출이 React 재조정(reconciliation)으로 기존 내용을 교체한다. 직접 비우면 React가 모르는
         // 사이 DOM이 사라져 다음 render()에서 NotFoundError가 날 수 있다.
         unmountTestHistorySections();
-        if (typeof window.mountTestHistorySkeleton !== 'function') {
-            testHistoryContainer.innerHTML = '';
-        }
         window.forceReloadTestHistory = false;
     }
 
     // 기존 2컬럼 + 성격돋보기 레이아웃 검사 기록 구조 (정적 골격은 TestHistorySkeleton React 컴포넌트가 렌더)
-    if (typeof window.mountTestHistorySkeleton === 'function') {
         window.mountTestHistorySkeleton(testHistoryContainer, {
             myTestRecordsLabel: window.t ? window.t('profile.testHistory.common.myTestRecords') : '나의 검사 기록',
             itemsCountSuffix: window.t ? window.t('profile.testHistory.common.itemsCount') : '개',
@@ -2612,69 +2600,6 @@ async function loadTestHistory() {
                 loading: window.t ? window.t('profile.testHistory.relationship.loading') : '교우관계지도 검사 기록을 불러오는 중...',
             },
         });
-    } else {
-        unmountTestHistorySections();
-        testHistoryContainer.innerHTML = `
-        <div class="two-column-test-history-container">
-            <div class="test-history-header">
-                <div class="test-history-title">
-                    <span>📋</span> ${window.t ? window.t('profile.testHistory.common.myTestRecords') : '나의 검사 기록'}
-                </div>
-                <div class="test-history-summary">
-                    <div class="test-type-summary sct-summary">
-                        <div class="test-type-summary-title">📝 ${window.t ? window.t('profile.testHistory.sct.summaryTitle') : '생각 탐험수첩'}</div>
-                        <div class="test-type-summary-count" id="sct-total-count">0${window.t ? window.t('profile.testHistory.common.itemsCount') : '개'}</div>
-                    </div>
-                    <div class="test-type-summary htp-summary">
-                        <div class="test-type-summary-title">🎨 ${window.t ? window.t('profile.testHistory.htp.summaryTitle') : '마음 그림여행'}</div>
-                        <div class="test-type-summary-count" id="htp-total-count">0${window.t ? window.t('profile.testHistory.common.itemsCount') : '개'}</div>
-                    </div>
-                    <div class="test-type-summary personality-summary">
-                        <div class="test-type-summary-title">🔍 ${window.t ? window.t('profile.testHistory.personality.summaryTitle') : '성격돋보기'}</div>
-                        <div class="test-type-summary-count" id="personality-total-count">0${window.t ? window.t('profile.testHistory.common.itemsCount') : '개'}</div>
-                    </div>
-                    <div class="test-type-summary relationship-summary">
-                        <div class="test-type-summary-title">🗺️ ${window.t ? window.t('profile.testHistory.relationship.summaryTitle') : '교우관계지도'}</div>
-                        <div class="test-type-summary-count" id="relationship-total-count">0${window.t ? window.t('profile.testHistory.common.itemsCount') : '개'}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="two-column-test-content">
-                <!-- 왼쪽 컬럼: 생각 탐험수첩 검사 기록 -->
-                <div class="test-column sct-column">
-                    <div id="sct-history" class="column-test-section">
-                        <p class="loading-text"><i class="bx bx-loader bx-spin"></i> ${window.t ? window.t('profile.testHistory.sct.loading') : '생각 탐험수첩 검사 기록을 불러오는 중...'}</p>
-                    </div>
-                </div>
-
-                <!-- 오른쪽 컬럼: 마음 그림여행 검사 기록 -->
-                <div class="test-column htp-column">
-                    <div id="htp-history" class="column-test-section">
-                        <p class="loading-text"><i class="bx bx-loader bx-spin"></i> ${window.t ? window.t('profile.testHistory.htp.loading') : '마음 그림여행 검사 기록을 불러오는 중...'}</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 성격돋보기와 교우관계지도 섹션 (생각탐험수첩, 마음그림여행과 동일한 디자인) -->
-            <div class="two-column-test-content">
-                <!-- 왼쪽 컬럼: 성격돋보기 검사 기록 -->
-                <div class="test-column personality-column">
-                    <div id="personality-history" class="column-test-section">
-                        <p class="loading-text"><i class="bx bx-loader bx-spin"></i> ${window.t ? window.t('profile.testHistory.personality.loading') : '성격돋보기 검사 기록을 불러오는 중...'}</p>
-                    </div>
-                </div>
-
-                <!-- 오른쪽 컬럼: 교우관계지도 검사 기록 -->
-                <div class="test-column relationship-column">
-                    <div id="relationship-history" class="column-test-section">
-                        <p class="loading-text"><i class="bx bx-loader bx-spin"></i> ${window.t ? window.t('profile.testHistory.relationship.loading') : '교우관계지도 검사 기록을 불러오는 중...'}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        `;
-    }
 
     // SCT, HTP, 성격돋보기, 교우관계지도 기록 컨테이너 요소 가져오기
     const sctHistoryNew = document.getElementById('sct-history');

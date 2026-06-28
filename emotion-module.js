@@ -191,7 +191,7 @@ const EmotionState = {
 // 감정 상태 초기화 함수 (새로운 기록을 위해)
 function mountEmotionFlowShellIfAvailable() {
     const emotionModule = document.getElementById('emotion-module');
-    if (!emotionModule || typeof window.mountEmotionFlowShell !== 'function') {
+    if (!emotionModule) {
         return false;
     }
     try {

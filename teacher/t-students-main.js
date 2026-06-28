@@ -84,7 +84,7 @@ window.StudentManagement = StudentManagement;
  * 학생 관리 탭 렌더링
  */
 function mountTeacherStudentsViewIfAvailable(contentArea, options = {}) {
-    if (!contentArea || typeof window.mountTeacherStudentsView !== 'function') {
+    if (!contentArea) {
         return false;
     }
     try {
