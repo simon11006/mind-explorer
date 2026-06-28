@@ -110,11 +110,7 @@ async function renderAnalysisTab() {
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
             // 감정분석 탭 React 렌더 (needsFilter: 관리자 필터 미선택)
-            if (typeof window.mountTeacherAnalysisView === 'function') {
-                window.mountTeacherAnalysisView(contentArea, { needsFilter: true, onPrevMonth: () => changeEmotionMonth(-1), onNextMonth: () => changeEmotionMonth(1), onShowPatternTab: showPatternTab, onShowCriteria: showCriteria, onRegenerateAI: regenerateAIPredictions, onDownloadScreenshot: downloadAnalysisScreenshot });
-            } else {
-                contentArea.innerHTML = '<div class="analysis-container" style="min-height:calc(100vh - 250px)"></div>';
-            }
+            window.mountTeacherAnalysisView(contentArea, { needsFilter: true, onPrevMonth: () => changeEmotionMonth(-1), onNextMonth: () => changeEmotionMonth(1), onShowPatternTab: showPatternTab, onShowCriteria: showCriteria, onRegenerateAI: regenerateAIPredictions, onDownloadScreenshot: downloadAnalysisScreenshot });
             return;
         }
 
@@ -126,11 +122,7 @@ async function renderAnalysisTab() {
         console.log(`📊 학생 목록 로드 완료: ${window.AnalysisModule.state.students.length}명`);
 
         // 감정분석 탭 React 렌더
-        if (typeof window.mountTeacherAnalysisView === 'function') {
-            window.mountTeacherAnalysisView(contentArea, { needsFilter: false, onPrevMonth: () => changeEmotionMonth(-1), onNextMonth: () => changeEmotionMonth(1), onShowPatternTab: showPatternTab, onShowCriteria: showCriteria, onRegenerateAI: regenerateAIPredictions, onDownloadScreenshot: downloadAnalysisScreenshot });
-        } else {
-            contentArea.innerHTML = createAnalysisHTML();
-        }
+        window.mountTeacherAnalysisView(contentArea, { needsFilter: false, onPrevMonth: () => changeEmotionMonth(-1), onNextMonth: () => changeEmotionMonth(1), onShowPatternTab: showPatternTab, onShowCriteria: showCriteria, onRegenerateAI: regenerateAIPredictions, onDownloadScreenshot: downloadAnalysisScreenshot });
 
         // 초기 데이터 로드
         console.log('📊 감정분석 데이터 로드 시작...');

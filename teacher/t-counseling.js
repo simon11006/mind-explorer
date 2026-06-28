@@ -392,18 +392,14 @@ function getPendingCounselingRequestsSorted() {
 // 미사용 환경에서만 기존 문자열 렌더(renderRequestsView)로 폴백한다.
 function showRequestsView(contentArea) {
     if (!contentArea) return;
-    if (typeof window.mountTeacherCounselingRequests === 'function') {
-        const requests = getPendingCounselingRequestsSorted().map(buildCounselingRequestViewModel);
-        window.mountTeacherCounselingRequests(contentArea, {
-            requests,
-            onRefresh: () => refreshRequests(),
-            onShowScheduleForm: () => handleShowScheduleForm(),
-            onDelete: (id) => deleteRequest(id),
-            onSchedule: (id) => scheduleRequest(id),
-        });
-        return;
-    }
-    contentArea.innerHTML = renderRequestsView();
+    const requests = getPendingCounselingRequestsSorted().map(buildCounselingRequestViewModel);
+    window.mountTeacherCounselingRequests(contentArea, {
+        requests,
+        onRefresh: () => refreshRequests(),
+        onShowScheduleForm: () => handleShowScheduleForm(),
+        onDelete: (id) => deleteRequest(id),
+        onSchedule: (id) => scheduleRequest(id),
+    });
 }
 
 // 'requests'가 아닌 다른 탭으로 전환하기 전에 반드시 호출 — React 루트를 정리해
@@ -552,17 +548,13 @@ function buildCounselingRequestViewModel(request) {
 // 날짜 클릭이 alert/confirm만 띄우는 자기완결형이라 dangerouslySetInnerHTML로 그대로 전달.
 function showScheduleView(contentArea) {
     if (!contentArea) return;
-    if (typeof window.mountTeacherCounselingSchedule === 'function') {
-        window.mountTeacherCounselingSchedule(contentArea, {
-            monthLabel: `${CounselingState.currentYear}년 ${CounselingState.currentMonth + 1}월`,
-            calendarHtml: renderMonthlyCalendar(),
-            onPrevMonth: () => changeMonth(-1),
-            onNextMonth: () => changeMonth(1),
-            onShowScheduleForm: () => handleShowScheduleForm(),
-        });
-        return;
-    }
-    contentArea.innerHTML = renderScheduleView();
+    window.mountTeacherCounselingSchedule(contentArea, {
+        monthLabel: `${CounselingState.currentYear}년 ${CounselingState.currentMonth + 1}월`,
+        calendarHtml: renderMonthlyCalendar(),
+        onPrevMonth: () => changeMonth(-1),
+        onNextMonth: () => changeMonth(1),
+        onShowScheduleForm: () => handleShowScheduleForm(),
+    });
 }
 
 // 'schedule'이 아닌 다른 탭으로 전환하기 전에 호출 — React 루트를 정리한다.
@@ -1095,25 +1087,21 @@ function showRecordsView(contentArea) {
         CounselingState.recordsCurrentMonth = now.getMonth();
     }
 
-    if (typeof window.mountTeacherCounselingRecords === 'function') {
-        const filterType = CounselingState.recordsFilterType || 'all';
-        const monthly = getMonthlyCompletedRecords(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth);
-        const filtered = applyRecordsTypeFilter(monthly, filterType)
-            .sort((a, b) => new Date(a.date) - new Date(b.date));
-        window.mountTeacherCounselingRecords(contentArea, {
-            records: filtered.map(buildCounselingRecordViewModel),
-            monthName: getMonthName(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth),
-            filterType,
-            onPrevMonth: () => changeRecordsMonth(-1),
-            onNextMonth: () => changeRecordsMonth(1),
-            onFilterChange: (value) => filterRecordsByType(value),
-            onView: (id) => viewRecordDetailModal(id),
-            onScheduleFollowUp: (id) => scheduleFollowUp(id),
-            onDelete: (id) => deleteRecord(id),
-        });
-        return;
-    }
-    contentArea.innerHTML = renderRecordsView();
+    const filterType = CounselingState.recordsFilterType || 'all';
+    const monthly = getMonthlyCompletedRecords(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth);
+    const filtered = applyRecordsTypeFilter(monthly, filterType)
+        .sort((a, b) => new Date(a.date) - new Date(b.date));
+    window.mountTeacherCounselingRecords(contentArea, {
+        records: filtered.map(buildCounselingRecordViewModel),
+        monthName: getMonthName(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth),
+        filterType,
+        onPrevMonth: () => changeRecordsMonth(-1),
+        onNextMonth: () => changeRecordsMonth(1),
+        onFilterChange: (value) => filterRecordsByType(value),
+        onView: (id) => viewRecordDetailModal(id),
+        onScheduleFollowUp: (id) => scheduleFollowUp(id),
+        onDelete: (id) => deleteRecord(id),
+    });
 }
 
 // 'records'가 아닌 다른 탭으로 전환하기 전에 호출 — React 루트를 정리해 같은 DOM 노드를

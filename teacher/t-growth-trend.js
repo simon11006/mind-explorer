@@ -364,13 +364,7 @@ function gtRenderMeasurement() {
     const state = window.GrowthTrendModule.state;
     const container = document.getElementById('gt-sub-content');
     if (!container) return;
-    if (typeof window.mountMeasurementView === 'function') {
-        window.mountMeasurementView(container, {
-            emotions: state.emotionData || [],
-        });
-        return;
-    }
-    renderMeasurementView(container, {
+    window.mountMeasurementView(container, {
         emotions: state.emotionData || [],
     });
 }

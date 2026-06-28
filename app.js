@@ -3133,15 +3133,11 @@ function openModule(module) {
                                     completedLevel = best ? best.level : null;
                                 }
                             } catch (e) { console.warn('감정 학습 완료 단계 조회 실패:', e); }
-                            if (typeof window.mountEmotionLearning === 'function') {
-                                window.mountEmotionLearning('emotion-learning-mount', {
-                                    grade: u.grade, level: level, completedLevel: completedLevel,
-                                    student: { school: u.school, grade: u.grade, class: u.class, number: u.number, name: u.name },
-                                    onSaveProgress: (data) => window.saveEmotionLearningProgress?.(data),
-                                });
-                            } else {
-                                console.error('mountEmotionLearning를 찾을 수 없습니다(데이터 계층 미로딩)');
-                            }
+                            window.mountEmotionLearning('emotion-learning-mount', {
+                                grade: u.grade, level: level, completedLevel: completedLevel,
+                                student: { school: u.school, grade: u.grade, class: u.class, number: u.number, name: u.name },
+                                onSaveProgress: (data) => window.saveEmotionLearningProgress?.(data),
+                            });
                         } catch (e) {
                             console.error('감정 학습하기 초기화 오류:', e);
                         }

@@ -374,7 +374,7 @@ async function displayStudentListOptimized() {
 
     const displayStudents = StudentManagement.filteredStudents;
 
-    if (StudentManagement.reactOwned && typeof window.mountTeacherStudentsView === 'function') {
+    if (StudentManagement.reactOwned) {
         const contentArea = document.getElementById('tab-content');
         if (!contentArea) return;
 

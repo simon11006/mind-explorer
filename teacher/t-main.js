@@ -957,24 +957,7 @@ async function loadTab(tabName) {
     // 여기에 직접 innerHTML을 쓰면 React가 모르는 사이 DOM이 사라져 다음 탭의
     // mountTeacherXxxView() 재조정이 반영되지 않고 이 스피너에 멈추는 버그가 있었다
     // (라이브 테스트로 발견). React 마운트 함수가 있으면 같은 공유 루트로 그린다.
-    if (typeof window.mountTeacherLoadingSpinner === 'function') {
-        window.mountTeacherLoadingSpinner(contentArea, { text: loadingText, subtext: randomSubText });
-    } else {
-        contentArea.innerHTML = `
-            <div class="teacher-loading">
-                <div class="teacher-loading-spinner"></div>
-                <div class="teacher-loading-text">
-                    ${loadingText}
-                    <div class="teacher-loading-dots">
-                        <div class="dot"></div>
-                        <div class="dot"></div>
-                        <div class="dot"></div>
-                    </div>
-                </div>
-                <div class="teacher-loading-subtext">${randomSubText}</div>
-            </div>
-        `;
-    }
+    window.mountTeacherLoadingSpinner(contentArea, { text: loadingText, subtext: randomSubText });
 
     // 탭 전환 효과 추가 (opacity 변경 대신 다른 방법 사용)
     contentArea.classList.add('loading');
@@ -1128,33 +1111,12 @@ async function renderTeacherManagementTab() {
     try {
         // 관리자가 아닌 경우 접근 제한
         if (!TeacherDashboard.isAdminMode) {
-            if (typeof window.mountTeacherManagementView === 'function') {
-                window.mountTeacherManagementView(contentArea, { accessDenied: true });
-            } else {
-                contentArea.innerHTML = `
-                    <div class="access-denied">
-                        <i class='bx bx-lock'></i>
-                        <h3>접근 권한이 없습니다</h3>
-                        <p>교사 관리 기능은 관리자만 사용할 수 있습니다.</p>
-                    </div>
-                `;
-            }
+            window.mountTeacherManagementView(contentArea, { accessDenied: true });
             return;
         }
 
         // 교사 관리 셸 마운트 (t-teacher-management.js가 #t-management에 렌더)
-        if (typeof window.mountTeacherManagementView === 'function') {
-            window.mountTeacherManagementView(contentArea, { accessDenied: false });
-        } else {
-            contentArea.innerHTML = `
-                <div id="t-management">
-                    <div class="loading-container">
-                        <div class="loading-spinner"></div>
-                        <p>교사 관리 시스템을 초기화하는 중...</p>
-                    </div>
-                </div>
-            `;
-        }
+        window.mountTeacherManagementView(contentArea, { accessDenied: false });
 
         // 교사 관리 모듈 초기화
         if (typeof window.initTeacherManagement === 'function') {
@@ -1191,17 +1153,7 @@ async function renderSchoolManagementTab() {
         
         // 관리자가 아닌 경우 접근 제한
         if (!TeacherDashboard.isAdminMode) {
-            if (typeof window.mountTeacherSchoolMgmtView === 'function') {
-                window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: true, onOpenTeacherTransfer: openTeacherTransferModal, onOpenStudentTransfer: openStudentTransferModal, onOpenSchoolRename: openSchoolRenameModal });
-            } else {
-                contentArea.innerHTML = `
-                    <div class="access-denied" style="min-height: calc(100vh - 250px);">
-                        <i class='bx bx-lock'></i>
-                        <h3>접근 권한이 없습니다</h3>
-                        <p>학교/학급 관리 기능은 관리자만 사용할 수 있습니다.</p>
-                    </div>
-                `;
-            }
+            window.mountTeacherSchoolMgmtView(contentArea, { accessDenied: true, onOpenTeacherTransfer: openTeacherTransferModal, onOpenStudentTransfer: openStudentTransferModal, onOpenSchoolRename: openSchoolRenameModal });
             return;
         }
 
@@ -1217,19 +1169,14 @@ async function renderSchoolManagementTab() {
         );
 
         // 학교/학급 관리 탭 React 렌더
-        if (typeof window.mountTeacherSchoolMgmtView === 'function') {
-            window.mountTeacherSchoolMgmtView(contentArea, {
-                accessDenied: false,
-                schoolCards,
-                onOpenTeacherTransfer: openTeacherTransferModal,
-                onOpenStudentTransfer: openStudentTransferModal,
-                onOpenSchoolRename: openSchoolRenameModal,
-                onDeleteSchool: deleteSchoolData,
-            });
-        } else {
-            contentArea.innerHTML = '<div class="school-management-container" style="min-height:calc(100vh - 250px)"><div class="schools-grid" id="schools-grid"></div></div>';
-            await renderSchoolCards(schools);
-        }
+        window.mountTeacherSchoolMgmtView(contentArea, {
+            accessDenied: false,
+            schoolCards,
+            onOpenTeacherTransfer: openTeacherTransferModal,
+            onOpenStudentTransfer: openStudentTransferModal,
+            onOpenSchoolRename: openSchoolRenameModal,
+            onDeleteSchool: deleteSchoolData,
+        });
 
     } catch (error) {
         console.error('학교 관리 탭 렌더링 오류:', error);
@@ -1379,8 +1326,7 @@ async function renderSettingsTab() {
         if (TeacherDashboard.isAdminMode) {
             // 관리자 설정 탭 React 렌더 (teacherInfo 전달 → TeacherSettingsViewManaged 자동 분기)
             const systemApiKey = (AppState && AppState.apiKey) || '';
-            if (typeof window.mountTeacherSettingsView === 'function') {
-                window.mountTeacherSettingsView(contentArea, {
+            window.mountTeacherSettingsView(contentArea, {
                     isAdminMode: true,
                     teacherInfo: currentUser,
                     systemApiKey: systemApiKey,
@@ -1400,9 +1346,6 @@ async function renderSettingsTab() {
                     onStopNotice: () => window.stopCurrentNotice?.(),
                     onLoadNoticeHistory: loadNoticeHistory,
                 });
-            } else {
-                contentArea.innerHTML = '<div class="tab-main-content"></div>';
-            }
 
             // 관리자 전용 이벤트 설정만 실행
             setupAdminSettingsEvents();
@@ -1427,8 +1370,7 @@ async function renderSettingsTab() {
                 securityAnswer: currentUser.securityAnswer || '',
                 apiKey: currentUser.apiKey || ''
             };
-            if (typeof window.mountTeacherSettingsView === 'function') {
-                window.mountTeacherSettingsView(contentArea, {
+            window.mountTeacherSettingsView(contentArea, {
                     isAdminMode: false,
                     user: settingsUser,
                     onDeleteAccount: deleteTeacherAccount,
@@ -1439,9 +1381,6 @@ async function renderSettingsTab() {
                     onTestTeacherApiKey: testTeacherApiKey,
                     onUpdateApiKey: updateApiKey,
                 });
-            } else {
-                contentArea.innerHTML = '<div class="tab-main-content"></div>';
-            }
 
             // 교사 설정 관련 이벤트 바인딩
             setupSettingsEvents();
@@ -1586,15 +1525,11 @@ async function renderWorryBoardTab() {
             name: teacherInfo.name
         };
 
-        if (typeof window.mountTeacherWorryBoardView === 'function') {
-            window.mountTeacherWorryBoardView(contentArea, {
-                isAdminMode: !!TeacherDashboard.isAdminMode,
-                needsFilter,
-                teacherInfo: worryTeacherInfo
-            });
-        } else {
-            contentArea.innerHTML = '<div class="worry-board-teacher-container" style="min-height:calc(100vh - 250px)"></div>';
-        }
+        window.mountTeacherWorryBoardView(contentArea, {
+            isAdminMode: !!TeacherDashboard.isAdminMode,
+            needsFilter,
+            teacherInfo: worryTeacherInfo
+        });
         if (needsFilter) return;
         // React Managed 컴포넌트가 통계 + 게시판 초기화를 처리한다.
 
@@ -7237,11 +7172,7 @@ async function renderRelationshipsTab() {
         const grade  = isAdminMode ? (filters.grade  || teacherInfo.grade  || '') : (teacherInfo.grade  || '');
         const cls    = isAdminMode ? (filters.class  || teacherInfo.class  || '') : (teacherInfo.class  || '');
         const needsFilter = isAdminMode && (!school || !grade || !cls);
-        if (typeof window.mountTeacherRelationshipsView === 'function') {
-            window.mountTeacherRelationshipsView(contentArea, { needsFilter, onMonthChange: window.onRelationshipMonthChange, onGenerateAIAnalysis: () => window.generateAIComprehensiveAnalysis?.(true), onGenerateGroups: () => window.generateGroupsWithAI?.(true), onGenerateRoleGuide: window.generateAIRoleGuideWithOptions, onGenerateActivityGuide: () => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true) });
-        } else {
-            contentArea.innerHTML = '<div class="relationship-container" style="min-height:calc(100vh - 250px)"></div>';
-        }
+        window.mountTeacherRelationshipsView(contentArea, { needsFilter, onMonthChange: window.onRelationshipMonthChange, onGenerateAIAnalysis: () => window.generateAIComprehensiveAnalysis?.(true), onGenerateGroups: () => window.generateGroupsWithAI?.(true), onGenerateRoleGuide: window.generateAIRoleGuideWithOptions, onGenerateActivityGuide: () => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true) });
 
         // 교우관계 탭 초기화 (지연 로딩 대응)
         if (typeof window.initRelationshipTab === 'function') {
