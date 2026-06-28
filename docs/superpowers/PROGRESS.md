@@ -1,5 +1,15 @@
 # 진행 로그 (PROGRESS)
 
+- **전체 window 익스포트 최종 검증 완료 (2026-06-28, 세션 8):**
+  세션 7 이후 추가 발굴 작업 결과, 아직 검증되지 않은 모든 classic JS 파일을 전수 조사.
+  **이번 세션 작업:**
+  - ✅ `tests/app/legacy-globals.test.js` 24개 테스트 추가 (세션 7 연장 — 커밋 `94e1a50`): `getActiveApiKey` 12종 + `callGeminiAPI` 12종
+  - ✅ 나머지 전체 classic JS window 익스포트 grep 검증 완료 (t-today/t-counseling/i18n/module-integration/t-analysis/t-growth-trend/t-report-manager/t-resource-share/t-screenshot-module/t-students-detail/t-students-main/t-teacher-management/worry-module/relationship-module/src/data/index.js): **데드 익스포트 0건** — 모두 라이브 caller 확인
+  - ✅ 특이 사례 확인: `closeEmotionModal`, `generateClassEmotionAnalysis`는 외부 파일 호출 0건이지만, t-today.js 내부 innerHTML 문자열의 `onclick` 속성에서 전역 호출 → window 노출 필수(라이브)
+  - ✅ 테스트 커버리지 갭 분석 완료: 순수 로직 미테스트 파일 없음. `src/data/index.js`(마운트 레지스트리 배선), `src/app/main.js`(import 나열), `src/app/firebase-bootstrap.js`/`firebase.js`(Firebase 초기화)는 단위 테스트 불가 구조
+  검증: check-syntax OK(173파일), vitest 1425/1425(169파일). **"라이브 없이 가능한 작업" 진짜 소진.**
+  **다음 세션:** 스모크 테스트(npm run dev → 교사/학생 로그인 → 주요 탭 동작 확인) 후 Phase 12 나머지 작업 게이트 해제.
+
 - **Phase 12 + 13e 완료 감사 및 다음 단계 가이드 (2026-06-28, 세션 7):**
   모든 "라이브 테스트 없이 가능한 작업" 소진. 검증: check-syntax OK(173파일), vitest 1401/1401(168파일).
   **완료된 것:**
