@@ -1,0 +1,105 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import React from 'react';
+import { render, fireEvent, cleanup } from '@testing-library/react';
+import { TeacherTestsView } from '../../src/ui/teacher-tests/TeacherTestsView.jsx';
+
+afterEach(cleanup);
+
+const SAMPLE_STATS = {
+  totalStudents: 28,
+  sctCompleted: 20,
+  sctCompletionRate: 71,
+  htpCompleted: 15,
+  htpCompletionRate: 53,
+  personalityCompleted: 10,
+  personalityCompletionRate: 35,
+  highRiskStudents: 2,
+  priorityStudents: [],
+};
+
+describe('TeacherTestsView (RTL)', () => {
+  it('renders needsFilter placeholder when needsFilter=true', () => {
+    const { container } = render(<TeacherTestsView needsFilter={true} />);
+    expect(container.textContent).toContain('학교, 학년, 반을 선택해주세요');
+    expect(container.querySelector('.tests-overview')).toBeFalsy();
+  });
+
+  it('renders tests-overview container in normal mode', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.querySelector('.tests-overview')).toBeTruthy();
+  });
+
+  it('renders AI 검사 분석 시스템 heading', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.textContent).toContain('AI 검사 분석 시스템');
+  });
+
+  it('renders 5 summary cards', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    const cards = container.querySelectorAll('.summary-card');
+    expect(cards.length).toBe(5);
+  });
+
+  it('renders totalStudents count in summary card', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.textContent).toContain('28');
+    expect(container.textContent).toContain('전체 학생');
+  });
+
+  it('renders SCT completion stats', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.textContent).toContain('20/28');
+    expect(container.textContent).toContain('71% 완료');
+  });
+
+  it('renders quarter select dropdown', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} currentQuarter={1} />);
+    const select = container.querySelector('#quarter-select');
+    expect(select).toBeTruthy();
+    expect(select.value).toBe('1');
+  });
+
+  it('calls onChangeQuarter when quarter is changed', () => {
+    const onChangeQuarter = vi.fn();
+    const { container } = render(
+      <TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} onChangeQuarter={onChangeQuarter} />
+    );
+    const select = container.querySelector('#quarter-select');
+    fireEvent.change(select, { target: { value: '2' } });
+    expect(onChangeQuarter).toHaveBeenCalledWith('2');
+  });
+
+  it('renders empty risk list message when no high-risk students', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.textContent).toContain('현재 고위험 학생이 없습니다');
+  });
+
+  it('renders risk items when priorityStudents provided', () => {
+    const risks = [
+      { number: 3, name: '홍길동', comprehensiveRisk: { level: 'danger', score: 85 } },
+    ];
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={risks} sortedStudents={[]} />);
+    expect(container.textContent).toContain('홍길동');
+    expect(container.textContent).toContain('85점');
+  });
+
+  it('renders test-status-table with column headers', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    const table = container.querySelector('.test-status-table');
+    expect(table).toBeTruthy();
+    expect(container.textContent).toContain('생각탐험수첩');
+    expect(container.textContent).toContain('마음그림여행');
+  });
+
+  it('renders 일괄 보고서 생성하기 button', () => {
+    const onGenerateBatchReports = vi.fn();
+    const { container } = render(
+      <TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} onGenerateBatchReports={onGenerateBatchReports} />
+    );
+    const btn = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes('일괄 보고서 생성'));
+    expect(btn).toBeTruthy();
+    fireEvent.click(btn);
+    expect(onGenerateBatchReports).toHaveBeenCalledTimes(1);
+  });
+});
