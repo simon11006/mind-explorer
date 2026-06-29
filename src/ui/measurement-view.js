@@ -139,10 +139,3 @@ export function renderMeasurementHTML(result) {
     ${table}
   </div>`;
 }
-
-// 컨테이너에 마운트(데이터 계산 → HTML 주입). data.emotions = 감정 문서 배열.
-export function renderMeasurementView(container, data) {
-  if (!container) return;
-  const result = computeMeasurement(data || {});
-  container.innerHTML = renderMeasurementHTML(result);
-}

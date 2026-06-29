@@ -9,7 +9,6 @@ import { mapSnapshot } from './repository.js';
 import { testCollections, getCollection } from './collections.js';
 import { mountModuleCards } from '../ui/module-cards.js';
 import { renderSemesterCompare } from '../ui/semester-compare.js';
-import { renderMeasurementView } from '../ui/measurement-view.js';
 import {
   summarizeScores,
   compareStudentScores,

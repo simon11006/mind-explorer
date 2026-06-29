@@ -11,7 +11,6 @@
  */
 
 import { queryTeachers } from '../src/data/teacher-settings-repository.js';
-import { renderMeasurementView } from '../src/ui/measurement-view.js';
 import { renderSemesterCompare } from '../src/ui/semester-compare.js';
 import { testCollections } from '../src/data/collections.js';
 import { mapSnapshot } from '../src/data/repository.js';
