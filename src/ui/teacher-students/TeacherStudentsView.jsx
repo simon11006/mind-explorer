@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTeacherStudentsData } from './useTeacherStudentsData.js';
 
 function Header({ needsFilter = false, onShowBulkUpload = () => window.showBulkUploadModal?.() }) {
   return (
@@ -156,6 +157,8 @@ export function TeacherStudentsView({
   studentCount = 0,
   needsFilter = false,
   students = [],
+  stats = null,
+  sortOrder = 'asc',
   onShowBulkUpload = () => window.showBulkUploadModal?.(),
   onStudentSearch = (event) => window.handleStudentSearch?.(event),
   onSortChange = () => window.handleSortChange?.(),
@@ -186,7 +189,7 @@ export function TeacherStudentsView({
             <option value="emotionCount">감정 기록순</option>
           </select>
           <button className="btn btn-icon" type="button" onClick={onToggleSortOrder} title="정렬 순서 변경">
-            <i className="bx bx-sort-up" />
+            <i className={`bx ${sortOrder === 'asc' ? 'bx-sort-up' : 'bx-sort-down'}`} />
           </button>
         </div>
       </div>
@@ -202,21 +205,21 @@ export function TeacherStudentsView({
         <div className="stat-card">
           <div className="stat-icon"><i className="bx bx-check-circle" /></div>
           <div className="stat-content">
-            <div className="stat-value" id="active-count"><LoadingStat /></div>
+            <div className="stat-value" id="active-count">{stats ? stats.active : <LoadingStat />}</div>
             <div className="stat-label">활동</div>
           </div>
         </div>
         <div className="stat-card">
           <div className="stat-icon"><i className="bx bx-error-circle" /></div>
           <div className="stat-content">
-            <div className="stat-value" id="attention-count"><LoadingStat /></div>
+            <div className="stat-value" id="attention-count">{stats ? stats.attention : <LoadingStat />}</div>
             <div className="stat-label">주의 <small>(최근 1주일)</small></div>
           </div>
         </div>
         <div className="stat-card">
           <div className="stat-icon"><i className="bx bx-time" /></div>
           <div className="stat-content">
-            <div className="stat-value" id="inactive-count"><LoadingStat /></div>
+            <div className="stat-value" id="inactive-count">{stats ? stats.inactive : <LoadingStat />}</div>
             <div className="stat-label">미참여</div>
           </div>
         </div>
@@ -253,5 +256,49 @@ export function TeacherStudentsView({
 
       <div className="pagination" id="student-pagination" />
     </div>
+  );
+}
+
+// teacherInfo가 있을 때 자동 분기되는 데이터소유 래퍼(Phase 10). useTeacherStudentsData가
+// 학생목록 조회+배치 감정/검사 조회+검색/정렬 상태를 모두 소유. 행 클릭/수정/삭제 등은
+// 여전히 classic(window.showStudentDetailByIndex 등)이 처리하므로 onShowBulkUpload/
+// onShowStatusHelp만 그대로 전달한다.
+export function TeacherStudentsViewManaged({ teacherInfo, onShowBulkUpload, onShowStatusHelp }) {
+  const hookData = useTeacherStudentsData(teacherInfo);
+
+  if (hookData.loading) {
+    return (
+      <div className="students-management" style={{ minHeight: 'calc(100vh - 250px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', color: '#666' }}>
+          <div className="loading-spinner" />
+          <p style={{ marginTop: 12 }}>학생 목록을 불러오는 중...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (hookData.error) {
+    return (
+      <div className="students-management" style={{ minHeight: 'calc(100vh - 250px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center', color: '#d32f2f' }}>
+          <p>학생 목록을 불러오는 중 오류가 발생했습니다.</p>
+          <button className="btn btn-primary" type="button" onClick={hookData.refetch}>다시 시도</button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <TeacherStudentsView
+      studentCount={hookData.studentCount}
+      students={hookData.rows}
+      stats={hookData.stats}
+      sortOrder={hookData.sortOrder}
+      onShowBulkUpload={onShowBulkUpload}
+      onStudentSearch={hookData.onSearch}
+      onSortChange={hookData.onSortChange}
+      onToggleSortOrder={hookData.onToggleSortOrder}
+      onShowStatusHelp={onShowStatusHelp}
+    />
   );
 }

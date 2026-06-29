@@ -103,6 +103,63 @@ export function computeStudentStatus(emotionData, now = new Date()) {
   return emotionData.recent.intensity < 3 ? 'attention' : 'active';
 }
 
+// teacher/t-students-main.js의 filterAndDisplayStudents()에서 이관(동작 불변).
+export function filterStudentsByKeyword(students, keyword) {
+  if (!keyword) return [...students];
+  const kw = keyword.toLowerCase();
+  return students.filter(
+    (student) => student.name.toLowerCase().includes(kw) || student.number.toString().includes(kw)
+  );
+}
+
+// teacher/t-students-main.js의 sortStudents()에서 이관(동작 불변).
+// ⚠️ 보존된 기존 버그: lastActivity/emotionCount 정렬은 student.emotionData를 읽지만,
+// 이 필드는 어디서도 할당되지 않아(grep 확인) 항상 undefined → 두 정렬 옵션은 현재 사실상 no-op이다.
+// 새로 옮기면서 "고치지" 않고 그대로 재현한다(동작 불변). 고칠지는 별도 논의 필요.
+export function sortStudentsList(students, sortBy, sortOrder) {
+  const sorted = [...students];
+  sorted.sort((a, b) => {
+    let compareValue = 0;
+    switch (sortBy) {
+      case 'number':
+        compareValue = parseInt(a.number) - parseInt(b.number);
+        break;
+      case 'name':
+        compareValue = a.name.localeCompare(b.name, 'ko-KR', { numeric: true, sensitivity: 'base' });
+        break;
+      case 'lastActivity': {
+        const aLastActivity = a.emotionData?.lastDate || '1900-01-01';
+        const bLastActivity = b.emotionData?.lastDate || '1900-01-01';
+        compareValue = new Date(aLastActivity) - new Date(bLastActivity);
+        break;
+      }
+      case 'emotionCount': {
+        const aEmotionCount = a.emotionData?.totalCount || 0;
+        const bEmotionCount = b.emotionData?.totalCount || 0;
+        compareValue = aEmotionCount - bEmotionCount;
+        break;
+      }
+    }
+    return sortOrder === 'asc' ? compareValue : -compareValue;
+  });
+  return sorted;
+}
+
+// teacher/t-students-main.js의 calculateStudentStats()와 동일 기준(computeStudentStatus 위임)으로
+// 학생 배열을 양호/주의/미참여 3종으로 집계.
+export function computeStudentManagementStats(students, emotionDataById = {}, now = new Date()) {
+  let active = 0;
+  let attention = 0;
+  let inactive = 0;
+  students.forEach((student) => {
+    const status = computeStudentStatus(emotionDataById[student.id], now);
+    if (status === 'active') active++;
+    else if (status === 'attention') attention++;
+    else inactive++;
+  });
+  return { active, attention, inactive };
+}
+
 export function buildStudentRowViewModel(student, emotionData, testStatus, status, rowIndex, opts = {}, deps = {}) {
   const { loading = false } = opts;
   const getEmotionCategory = deps.getEmotionCategory || (() => 'neutral');

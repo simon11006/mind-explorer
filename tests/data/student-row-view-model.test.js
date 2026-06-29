@@ -8,6 +8,9 @@ import {
   formatDateRelative,
   computeStudentStatus,
   buildStudentRowViewModel,
+  filterStudentsByKeyword,
+  sortStudentsList,
+  computeStudentManagementStats,
 } from '../../src/data/student-row-view-model.js';
 
 // ── formatTestDateShort ─────────────────────────────────────────────────────
@@ -276,6 +279,103 @@ describe('buildStudentRowViewModel — no emotion data', () => {
     expect(row.emotion).toBeNull();
     expect(row.lastDateLabel).toBe('기록 없음');
     expect(row.totalCount).toBe(0);
+  });
+});
+
+// ── filterStudentsByKeyword ─────────────────────────────────────────────────
+
+describe('filterStudentsByKeyword', () => {
+  const students = [
+    makeStudent({ id: 'a', number: 1, name: '권율' }),
+    makeStudent({ id: 'b', number: 2, name: '박정환' }),
+    makeStudent({ id: 'c', number: 11, name: '손민준' }),
+  ];
+
+  it('returns a copy of all students for empty keyword', () => {
+    const result = filterStudentsByKeyword(students, '');
+    expect(result).toHaveLength(3);
+    expect(result).not.toBe(students);
+  });
+
+  it('matches by name substring (case-insensitive)', () => {
+    expect(filterStudentsByKeyword(students, '권율').map((s) => s.id)).toEqual(['a']);
+  });
+
+  it('matches by number substring', () => {
+    expect(filterStudentsByKeyword(students, '1').map((s) => s.id)).toEqual(['a', 'c']);
+  });
+
+  it('returns empty array when nothing matches', () => {
+    expect(filterStudentsByKeyword(students, '존재안함')).toEqual([]);
+  });
+});
+
+// ── sortStudentsList ─────────────────────────────────────────────────────────
+
+describe('sortStudentsList', () => {
+  const students = [
+    makeStudent({ id: 'c', number: 3, name: '다' }),
+    makeStudent({ id: 'a', number: 1, name: '가' }),
+    makeStudent({ id: 'b', number: 2, name: '나' }),
+  ];
+
+  it('does not mutate the input array', () => {
+    const copy = [...students];
+    sortStudentsList(students, 'number', 'asc');
+    expect(students).toEqual(copy);
+  });
+
+  it('sorts by number ascending/descending', () => {
+    expect(sortStudentsList(students, 'number', 'asc').map((s) => s.number)).toEqual([1, 2, 3]);
+    expect(sortStudentsList(students, 'number', 'desc').map((s) => s.number)).toEqual([3, 2, 1]);
+  });
+
+  it('sorts by Korean name (가나다 순)', () => {
+    expect(sortStudentsList(students, 'name', 'asc').map((s) => s.name)).toEqual(['가', '나', '다']);
+  });
+
+  it('lastActivity/emotionCount are no-ops (preserved pre-existing quirk: student.emotionData is never populated by callers)', () => {
+    // 이 두 정렬 기준은 student.emotionData를 읽지만, 실제 호출부 어디서도 그 필드를 채우지 않아
+    // 항상 동일 기본값으로 비교되므로 원래 순서가 그대로 유지된다(=원본 코드와 동일한 버그 재현).
+    const order = sortStudentsList(students, 'lastActivity', 'asc').map((s) => s.id);
+    expect(order).toEqual(['c', 'a', 'b']); // 입력 순서 그대로(비교값이 전부 동일)
+    const order2 = sortStudentsList(students, 'emotionCount', 'desc').map((s) => s.id);
+    expect(order2).toEqual(['c', 'a', 'b']);
+  });
+
+  it('lastActivity does sort correctly if emotionData happens to be populated', () => {
+    const withData = [
+      makeStudent({ id: 'x', emotionData: { lastDate: '2026-06-01' } }),
+      makeStudent({ id: 'y', emotionData: { lastDate: '2026-06-20' } }),
+    ];
+    expect(sortStudentsList(withData, 'lastActivity', 'asc').map((s) => s.id)).toEqual(['x', 'y']);
+  });
+});
+
+// ── computeStudentManagementStats ───────────────────────────────────────────
+
+describe('computeStudentManagementStats', () => {
+  const ref = new Date('2026-06-25');
+  const students = [
+    makeStudent({ id: 'a' }), // active (recent, intensity>=3)
+    makeStudent({ id: 'b' }), // attention (recent, intensity<3)
+    makeStudent({ id: 'c' }), // inactive (no data)
+  ];
+  const emotionDataById = {
+    a: { recent: { intensity: 4 }, lastDate: '2026-06-24' },
+    b: { recent: { intensity: 1 }, lastDate: '2026-06-24' },
+  };
+
+  it('buckets students into active/attention/inactive', () => {
+    expect(computeStudentManagementStats(students, emotionDataById, ref)).toEqual({
+      active: 1,
+      attention: 1,
+      inactive: 1,
+    });
+  });
+
+  it('treats missing emotionDataById entries as inactive', () => {
+    expect(computeStudentManagementStats(students, {}, ref)).toEqual({ active: 0, attention: 0, inactive: 3 });
   });
 });
 

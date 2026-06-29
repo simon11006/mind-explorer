@@ -182,19 +182,15 @@ async function renderStudentsTab() {
             }
         }
 
-        // HTML 렌더링 (통계는 나중에 로드)
+        // Phase 10: teacherInfo를 넘기면 useTeacherStudentsData 훅이 학생목록 조회+배치
+        // 감정/검사 조회+검색/정렬 상태를 직접 소유(mount.js가 teacherInfo 유무로 자동 분기).
+        // 행 클릭/수정/삭제는 여전히 classic이 window.StudentManagement 미러를 통해 처리.
         if (mountTeacherStudentsViewIfAvailable(contentArea, {
-            studentCount: StudentManagement.students.length,
+            teacherInfo: { school, grade, class: classNum },
             onShowBulkUpload: () => showBulkUploadModal(),
-            onStudentSearch: (event) => handleStudentSearch(event),
-            onSortChange: () => handleSortChange(),
-            onToggleSortOrder: () => toggleSortOrder(),
             onShowStatusHelp: () => showStatusHelpModal(),
         })) {
             StudentManagement.reactOwned = true;
-            displayStudentListOptimized().then(() => {
-                updateStudentStatsBackground();
-            });
             return;
         }
         StudentManagement.reactOwned = false;
@@ -370,6 +366,13 @@ function studentTableMountOptions() {
 }
 
 async function displayStudentListOptimized() {
+    // Managed(useTeacherStudentsData)가 검색/정렬/배치조회/통계를 직접 소유하므로,
+    // 학생 등록/일괄업로드 성공 후 이 함수가 다시 호출되면(teacherInfo 없는 수동 mount로
+    // Managed 트리를 덮어써 React 데이터소유를 잃는 회귀를 막기 위해) 전체 재마운트로 위임한다.
+    if (StudentManagement.reactOwned) {
+        return renderStudentsTab();
+    }
+
     // 정렬 적용
     sortStudents();
 
