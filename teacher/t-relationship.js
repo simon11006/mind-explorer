@@ -6469,6 +6469,14 @@ function getPersonalityLevel(score) {
 }
 
 /**
+ * 모둠 그리드 한 줄 배치 열 수 — 4모둠 이하는 1행 4열, 5모둠 이상은 1행 3열.
+ * (auto-fit 그리드는 화면 폭에 따라 들쭉날쭉해서 모둠 수 기준으로 명시 지정한다.)
+ */
+function groupsGridColumnsClass(groupCount) {
+    return groupCount >= 5 ? 'groups-grid--cols-3' : 'groups-grid--cols-4';
+}
+
+/**
  * AI 모둠 구성 결과 포맷팅
  */
 function formatAIGroupsResult(aiResult) {
@@ -6515,20 +6523,22 @@ function formatAIGroupsResult(aiResult) {
         </div>
     `).join('');
     
+    const overallStrategyText = (aiResult.overallStrategy || '').replace(/\*\*/g, '').replace(/\*/g, ''); // ** / * 제거
+
     return `
         <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
             <h5 style="margin: 0 0 8px 0; color: #065f46; font-weight: 600;">🎯 AI 구성 전략</h5>
-            <p style="margin: 0; font-size: 0.9rem; color: #065f46; line-height: 1.5; text-align: justify;">${aiResult.overallStrategy}</p>
+            <p style="margin: 0; font-size: 0.9rem; color: #065f46; line-height: 1.5; text-align: justify;">${overallStrategyText}</p>
         </div>
-        
+
         <div class="groups-info" style="margin-bottom: 16px; padding: 12px; background: #f0f9ff; border-radius: 8px; border: 1px solid #bae6fd;">
             <p style="margin: 0; font-size: 0.875rem; color: #0c4a6e;">
                 <i class='bx bx-info-circle'></i>
                 AI가 교우관계와 성격검사 결과를 종합하여 최적의 모둠을 구성했습니다.
             </p>
         </div>
-        
-        <div class="groups-grid">
+
+        <div class="groups-grid ${groupsGridColumnsClass(aiResult.groups.length)}">
             ${groupsHTML}
         </div>
     `;
@@ -6881,7 +6891,7 @@ function generateGroupsHTML(groups) {
                 교우관계 데이터를 기반으로 최적의 모둠을 구성했습니다. 균형 점수가 높을수록 협력적인 모둠입니다.
             </p>
         </div>
-        <div class="groups-grid">
+        <div class="groups-grid ${groupsGridColumnsClass(groups.length)}">
             ${groupsHTML}
         </div>
     `;

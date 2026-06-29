@@ -3966,6 +3966,19 @@
     max-width: none !important;
 }
 
+/* 모둠 수 기준 명시적 열 배치(4모둠 이하=1행 4열, 5모둠 이상=1행 3열).
+   위 auto-fit은 화면 폭에 따라 들쭉날쭉해서 모둠 개수 기준으로 덮어쓴다.
+   모바일(<=768px)에서는 아래 @media (max-width: 768px) 규칙이 1열로 그대로 덮어쓴다. */
+@media (min-width: 769px) {
+    #teacher-dashboard .groups-grid.groups-grid--cols-4 {
+        grid-template-columns: repeat(4, 1fr) !important;
+    }
+
+    #teacher-dashboard .groups-grid.groups-grid--cols-3 {
+        grid-template-columns: repeat(3, 1fr) !important;
+    }
+}
+
 #teacher-dashboard .group-card {
     background: #f8fafc !important;
     border: 1px solid #e2e8f0 !important;
