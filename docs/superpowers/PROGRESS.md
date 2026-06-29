@@ -1,5 +1,27 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 10 prep: 학생목록 batch 조회 repository 추출 (2026-06-29, 세션 9 계속):**
+  로드맵이 "고위험·라이브 게이트"로 보류했던 `getBatchStudentEmotions`/`getBatchStudentTests`
+  (teacher/t-students-main.js, 4종 검사 컬렉션을 필드구조 제각각 다중폴백으로 조회)를 라이브 검증이
+  가능해진 이번 세션에 처리. 단, 전체 hook 전환(정렬/검색 상태까지 React)은 라이브 학교 앱에서
+  검색/정렬 동작을 깰 위험이 커 보류하고, **검증된 repository 추출 패턴**으로 안전 증분만 진행.
+  - ✅ `src/data/student-batch-repository.js` 신규: `fetchBatchStudentEmotions(students, deps)` +
+    `fetchBatchStudentTests(students, deps, { calculateTestStatus })`. Firestore 원시는 deps 주입,
+    `calculateTestStatus`는 helper 주입. **로직은 byte-단위 동일 이관**(동작 불변) — 보존된 기존
+    특이동작(숫자→문자열 폴백, SCT=student.*/HTP=studentInfo.*/성격·교우 평면+폴백 경로,
+    성격·교우 size<학생수 시 snapshot.docs 병합)을 모듈 헤더에 명시. 디버그 console.log만 제거.
+  - ✅ t-students-main.js: 두 함수를 1줄 위임 래퍼로 축소 + `studentBatchFsDeps()` 헬퍼
+    (`{db:window.db, collection, query, where, orderBy, limit, getDocs}`). 호출부 무변경.
+  - ✅ 특성화 테스트 10개: 감정(빈입력/숫자검색 카운트·최근/문자열폴백/미매칭0/dep누락시{}),
+    검사(빈입력/4종 최신날짜+calculateTestStatus주입/SCT최신+문자열폴백/교우 studentId번호추출/무매칭no-test).
+  - ✅ **라이브 검증(교사 teacher/1006)**: 학생관리 탭 26개 행 실데이터 렌더 — 권율(1번) 최근감정
+    😃기대돼·20회·**SCT 06.23**(학생 스모크의 생각탐험수첩 2026.06.23과 일치)·나머지 미실시·양호.
+    검색("권율"→1행 필터, batch데이터 유지)으로 재렌더 경로도 확인. 콘솔 `[error]` 0건.
+  검증: check-syntax OK(173파일), node --check OK, vitest 1435/1435(170파일). 커밋 `b020978`.
+  **다음:** 이제 batch가 테스트된 repository로 분리됐으니, `useTeacherStudentsData` hook 전환 시
+  이 함수들을 import해 재사용 가능. 단 hook 전환은 정렬/검색 상태의 React 이전을 수반 → 라이브
+  검색/정렬 회귀 검증을 동반해 신중히. 학생상세(t-students-detail.js)도 유사 batch 패턴 가능성.
+
 - **★라이브 스모크 게이트 통과 — 교사 + 학생 (2026-06-29, 세션 9 계속):**
   사용자가 자격증명 제공(교사 `teacher`/`1006`, 학생 한국초 4학년 1반 1번/`1234`). 그동안 거의 모든
   Phase 완료를 막고 있던 **라이브 스모크 게이트를 npm run dev 프리뷰로 실제 통과**.
