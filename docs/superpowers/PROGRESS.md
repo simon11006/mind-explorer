@@ -1,5 +1,41 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 10 완료: 학생목록 탭 진짜 React 데이터소유권 이전 (2026-06-30, 세션 9 계속):**
+  완료계획서가 두 차례(2026-06-25, 06-29) "라이브 교사계정 없어 보류"로 명시했던 마지막 Phase 10
+  미착수 항목. 이제 라이브 계정이 있어 `useTeacherTodayData` 패턴 그대로 진행.
+  - ✅ `src/ui/teacher-students/useTeacherStudentsData.js` 신규 훅: 학생목록 조회
+    (`window.getStudentsByClass`) + 배치 감정/검사 조회(세션 9 앞부분에서 추출한
+    `student-batch-repository.js` 재사용) + 검색/정렬 상태 + 3종 통계(활동/주의/미참여)를 React가
+    직접 소유. classic의 `StudentManagement` 변형+수동 재마운트 루프(`handleStudentSearch`/
+    `handleSortChange`/`toggleSortOrder`/`displayStudentListOptimized`)를 대체.
+  - ✅ `src/data/student-row-view-model.js`에 순수 함수 3종 추출+테스트:
+    `filterStudentsByKeyword`/`sortStudentsList`/`computeStudentManagementStats`(전부 t-students-main.js
+    원본 이관, 동작 불변). **발견한 기존 버그를 그대로 보존**: "최근활동순"/"감정기록순" 정렬은
+    `student.emotionData`를 읽지만 그 필드를 채우는 호출부가 코드 전체에 0건이라 사실상 no-op —
+    고치지 않고 동일하게 재현(잠금 테스트로 문서화, 고칠지는 별도 논의 필요).
+  - ✅ `TeacherStudentsView.jsx`에 `TeacherStudentsViewManaged` 추가(`opts.teacherInfo` 유무로
+    `mount.js`가 자동 분기, 기존 패턴과 동일). `stats`/`sortOrder` prop 추가해 통계카드·정렬아이콘을
+    classic DOM조작 대신 React가 직접 그리도록 전환(미전달 시 기존 시각 그대로 폴백).
+  - ✅ **커밋 전에 잡은 회귀 2건**: (1) `mount.js`가 매 classic 호출마다 새 `key`를 발급하지
+    않으면(teacherInfo 값이 같아 훅 effect가 재실행 안 됨) 학생등록/일괄업로드 후 "항상 새로
+    불러온다"는 기존 동작이 깨짐 → 호출마다 key 증가시켜 강제 재마운트. (2) 개별등록/일괄업로드
+    성공 후 호출되는 `displayStudentListOptimized()`가 `teacherInfo` 없이 재마운트해 Managed
+    트리를 dumb 컴포넌트로 조용히 갈아치우는 회귀 발견 → `StudentManagement.reactOwned`면
+    `renderStudentsTab()`으로 위임하도록 수정.
+  - ✅ **교차파일 계약 보존**: `t-students-detail.js`/`editStudent`/`deleteStudent`/
+    `showStudentDetailByIndex`가 `window.StudentManagement.students/filteredStudents`를 bare
+    전역으로 참조 — 훅이 매 렌더 그 전역을 동기화해 무변경 유지.
+  - ✅ **라이브 검증(교사 teacher/1006, 한국초 26명)**: 초기로드 실데이터+통계(1/0/25 —
+    **수정 전엔 통계가 영원히 "로딩중"으로 남는 버그를 검증 중 발견, 커밋 전 수정**), 검색("권율"→1행),
+    정렬(이름순 가나다 정확), 정렬토글(아이콘 반전+순서 역전+통계 안정), 탭 이탈후 복귀(새로 페치),
+    "상세정보" 클릭→정확한 학생(손민준) 상세화면, "수정" 클릭→정확한 학생(윤가희,6번) 데이터로 모달
+    프리필. **"삭제"는 네이티브 confirm()이 헤드리스 프리뷰를 멈추게 해(이번 세션 로그아웃 사고와
+    동일 원인) + 실데이터 파괴 위험이라 라이브 클릭 생략** — 동일한 id기반 조회 메커니즘을 수정 버튼
+    검증으로 이미 확인. 전 과정 콘솔 에러 0건.
+  검증: 신규 테스트 65개(17+9, 기존 회귀 포함), vitest 1472/1472(172파일), check-syntax OK(175).
+  커밋 `b0e6cba`(미푸시 — 사용자 요청).
+  **남은 Phase 10**: print/report DOM 계약 보존 항목만 미체크. Phase 9/11/12/13은 여전히 진행 중.
+
 - **교우관계 학급 지표 학술 근거 기반 재계산 (2026-06-30, 세션 9 계속):**
   사용자 요청 — 교우관계 탭 요약 지표의 계산법이 틀려 보임(특히 리더십이 잘 분산돼 있어도 "낮음"으로
   나옴)을 학술 근거로 재정의. **동작 불변 원칙을 사용자가 명시적으로 무시 요청**(계산 자체가 틀렸으니 고쳐라).

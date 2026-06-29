@@ -431,12 +431,21 @@ Goal: make teacher/admin screens React-owned.
   stats (total/unanswered/solved/comments). `TeacherWorryBoardViewManaged` renders stats
   reactively and initialises the worry-module via useEffect. `t-main.js` passes
   `{ teacherInfo }` and skips `loadWorryBoardStats`+`loadTeacherWorryBoard`. Commit `6076812`.)
-- [ ] Convert students list/detail.
+- [x] Convert students list. (2026-06-30, with live teacher credentials — see PROGRESS.md
+  "Phase 10 완료: 학생목록 탭 진짜 React 데이터소유권 이전".) `useTeacherStudentsData` hook owns
+  roster fetch + batch emotion/test fetch + search/sort state + stat counts;
+  `TeacherStudentsViewManaged` renders it. `window.StudentManagement.students/filteredStudents`
+  mirror kept in sync for untouched classic consumers (`editStudent`/`deleteStudent`/
+  `showStudentDetailByIndex`/`t-students-detail.js`). Live-verified end to end (search, sort,
+  sort-order toggle, row detail click, edit modal prefill); delete button not exercised live
+  (native `confirm()` + destructive risk) but shares the same verified id-lookup path as edit.
+  Commit `b0e6cba`.
+  - [ ] Students *detail* (t-students-detail.js) is a separate, much larger file — not done yet.
   - 2026-06-25 evaluated and deferred: `getBatchStudentEmotions`/`getBatchStudentTests`
     (t-students-main.js) query 4 test collections with inconsistent field shapes and
     multiple fallback strategies — moving this without a teacher login to live-verify
-    against is too risky. Do this in a session with credentials, following the
-    `useTeacherTodayData` pattern.
+    against is too risky. Resolved 2026-06-29 (extraction) + 2026-06-30 (hook) once a teacher
+    account became available.
   - 2026-06-25/26 prep: extracted+tested the pure row/stats helpers
     (`src/data/student-row-view-model.js`) and several teacher-side analysis engines
     (`analysis-engine.js`, `comprehensive-score.js`, `student-emotion-classification.js`,
