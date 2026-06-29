@@ -1801,8 +1801,14 @@ async function initializeRelationshipStatistics() {
         }
 
         // 같은 데이터로 이미 렌더링된 적이 있으면 재계산·재렌더 생략(중복 계산 방지).
+        // 단, 통계 카드가 "지금 화면(DOM)에 실제로 그려져 있을 때"만 건너뛴다.
+        // 탭을 떠났다 돌아오면 React가 뷰를 재마운트하며 이 컨테이너를 로딩 스피너로
+        // 되돌리는데, 그때도 데이터가 같다는 이유로 건너뛰면 스피너가 영원히 남아
+        // "통계를 계산하고 있습니다..."에서 멈춘다(탭 재진입 버그). DOM에 카드가 없으면
+        // 시그니처가 같아도 다시 그린다.
         const signature = sociogramDataSignature(TeacherRelationship.sociogramData);
-        if (signature && signature === _lastRenderedStatsSignature) {
+        const alreadyRenderedInDom = statisticsContainer.querySelector('.stat-card') !== null;
+        if (signature && signature === _lastRenderedStatsSignature && alreadyRenderedInDom) {
             console.log('📊 동일 데이터로 이미 렌더링됨 - 재계산 생략(initializeRelationshipStatistics)');
             return;
         }
