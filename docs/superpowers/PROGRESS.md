@@ -1,5 +1,31 @@
 # 진행 로그 (PROGRESS)
 
+- **★라이브 스모크 게이트 통과 — 교사 + 학생 (2026-06-29, 세션 9 계속):**
+  사용자가 자격증명 제공(교사 `teacher`/`1006`, 학생 한국초 4학년 1반 1번/`1234`). 그동안 거의 모든
+  Phase 완료를 막고 있던 **라이브 스모크 게이트를 npm run dev 프리뷰로 실제 통과**.
+  - ✅ **교사 로그인 성공**(`teacher`/`1006` = 한국초 탐험대장, isAdmin:false). `#teacher-dashboard`
+    10개 탭 전부 렌더(today/students/analysis/tests/relationships/worry-board/counseling/
+    resource-share/growth-trend/settings) → 세션 9에서 **유지**한 `createTabButtons`→`getTeacherTabItems`
+    →React shell 경로 라이브 검증.
+  - ✅ **세션 9 변경 3건 라이브 검증**: (1) 성장추이 탭 "마음 지표(새 모델)" 서브탭이 React
+    `mountMeasurementView`로 정상 렌더(`.measurement-view`, 실데이터 "2학생/감정 분포") → 제거한
+    `renderMeasurementView` 무영향 확인. (2) `createAdminControlPanel` 제거 후 교사 대시보드 무손상.
+    (3) `createTabButtons` 탭 정상.
+  - ✅ **교사 9개 탭 순회 스모크**: today/students/tests/counseling/relationships/worry-board/
+    analysis/resource-share/settings 모두 `#tab-content` 콘텐츠 렌더, 콘솔 `[error]` 0건.
+  - ✅ **학생 로그인 성공**(한국초 4-1-1 = 권율). `#student-dashboard` 진입.
+  - ✅ **Phase 9 학생 React 탭 라이브 검증**(그동안 라이브계정 없어 미검증이던 것): "내 기록 보기"
+    →`#student-records-mount`(StudentRecordsManaged, "React island" 배지, 실데이터 118개 감정기록/
+    3개 완료검사). "나의 배지"→`useBadgesData`(1/25개, "첫 걸음 배지 획득 2026-06-17"). "감정 기록"
+    →`useEmotionHistoryData`(Chart.js 캔버스 + 감정 캘린더 "2026년 6월 22일 중 3일 기록").
+  - 전 과정 콘솔 `[error]` 0건. **로그아웃 버튼은 네이티브 confirm() 다이얼로그를 띄워 프리뷰
+    렌더러를 멈춤** → 세션 전환은 localStorage.clear()+reload로 처리(향후 자동화 시 주의).
+  **의의:** Phase 12 "브라우저 스모크(교사/학생)" 게이트 통과. Phase 9(학생 배지/내기록/감정기록
+  데이터소유권)·Phase 10(교사 오늘/고민망원경 등) 훅 전환분이 라이브에서 실제 동작 확인됨.
+  **다음 세션:** 이제 라이브 검증이 된 상태이므로, 그동안 "라이브 게이트"로 보류했던 Phase 10
+  학생목록/상세 데이터훅 이전(`useTeacherStudentsData` 패턴)·Phase 9 감정나침반 상태 이전 등
+  defer 항목을 교사/학생 계정으로 검증하며 진행 가능. (단, 운영 데이터라 쓰기 작업은 신중히.)
+
 - **Phase 12 남은 dead-code 3항목 처리 + 교사 부팅 스모크 (2026-06-29, 세션 9):**
   세션 8이 "다음 세션"으로 남긴 3항목을 모두 진행.
   - ✅ `renderMeasurementView` 미사용 import 정리 (커밋 `22e45af`): 구 비-React DOM 렌더러
