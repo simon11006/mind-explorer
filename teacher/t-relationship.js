@@ -310,16 +310,31 @@ async function initRelationshipTab() {
         if (hasValidCache) {
             console.log('📋 기존 분석 결과 캐시 발견 - 재분석 건너뛰기');
             console.log('📊 캐시된 월:', window.RelationshipAICache.lastMonth);
-            
+
             // 기존 분석 결과 표시
             await initRelationshipAnalysisDashboard();
             await displayCachedAnalysis();
             console.log('✅ 캐시된 분석 결과 표시 완료');
+
+            // 🔧 수정(중복 계산 제거): 아래 345번째 줄 부근의 "대시보드 초기화 + 가이드 + 분석 시작"
+            // 블록은 캐시 분기와 무관하게 무조건 실행되도록 작성돼 있어, 캐시가 있을 때도
+            // initRelationshipAnalysisDashboard()가 또 호출되며 통계 카드가 두 번 계산·렌더되고
+            // 있었다(화면이 한 번 그려진 뒤 곧바로 다른 값으로 다시 그려지는 깜빡임의 원인).
+            // 캐시 분기는 위에서 이미 표시를 끝냈으므로 나머지 로직은 건너뛴다.
+            setupRelationshipEventListeners();
+            console.log('✅ 교우관계 탭 초기화 완료(캐시 사용)');
+
+            // 384번째 줄 부근의 원래 무조건 실행 로직과 동일하게, 캐시 분기에서도
+            // 모둠 구성 추천이 누락됐으면 보완 생성한다.
+            setTimeout(async () => {
+                await ensureGroupRecommendationExists();
+            }, 2000);
+            return;
         } else {
             console.log('🔄 캐시 없음 또는 월 변경 - 새로운 분석 시작');
             // 데이터 로드 및 UI 업데이트
             const hasData = await loadRelationshipTabData();
-            
+
             // 데이터가 없으면 바로 미완료 화면 표시
             if (!hasData) {
                 console.log('📊 데이터 없음 - 미완료 메시지 바로 표시');
@@ -441,7 +456,7 @@ async function loadRelationshipTabData() {
         // 🔧 수정: 캐시된 데이터 초기화 (최신 데이터 반영을 위해)
         TeacherRelationship.sociogramData = null;
         console.log('🔄 기존 캐시 데이터 초기화 완료');
-        
+
         // 소시오그램 데이터 로드 (월별 필터링 없이 - 초기 로드)
         const sociogramData = await loadClassRelationshipData();
         
@@ -610,6 +625,25 @@ function hideAnalysisSectionsOnly() {
     console.log('✅ 분석 섹션들 숨김 완료 (완료표는 유지)');
 }
 
+
+// 교우관계 통계 카드(#relationship-statistics)는 초기 탭 로드 한 번에 최대 3번까지
+// 재계산·재렌더되던 경로가 있었다(loadRelationshipTabData 직접 호출 → 그 안에서
+// initializeRelationshipMonthSelector가 같은 함수를 또 호출 → 500ms 뒤
+// initRelationshipAnalysisDashboard가 별도로 재계산). 기존 "이미 렌더링했으면 건너뛰기"
+// 가드는 존재하지 않는 CSS 마커(relationship-stats-container)를 검사해 항상 무효였다.
+// 데이터 내용 기반 서명을 비교해 "같은 데이터로 다시 호출됨"을 정확히 감지해 재계산을 건너뛴다
+// (데이터가 실제로 바뀌면 서명도 달라지므로 정상적으로 다시 계산된다).
+let _lastRenderedStatsSignature = null;
+
+function sociogramDataSignature(sociogramData) {
+    if (!sociogramData || !sociogramData.nodes) return null;
+    const nodeIds = sociogramData.nodes.map(n => n.id).sort().join(',');
+    const linkSig = (sociogramData.links || [])
+        .map(l => `${l.source}>${l.target}:${l.type}`)
+        .sort()
+        .join('|');
+    return `${nodeIds}::${linkSig}`;
+}
 
 /**
  * 교육적 통계 계산
@@ -1166,9 +1200,6 @@ function updateMonthlyStatusDisplay(monthlyStatus) {
         }
     }
 
-    // 교육적 통계 계산 (소시오그램 데이터 기반)
-    const educationalStats = calculateEducationalStats(sociogramData);
-
     // 주의 학생 목록 업데이트 (데이터가 있을 때)
     if (TeacherRelationship.sociogramData) {
         setTimeout(() => {
@@ -1214,194 +1245,11 @@ function updateMonthlyStatusDisplay(monthlyStatus) {
     if (toggleBtn) {
         toggleBtn.addEventListener('click', toggleStudentParticipationList);
     }
-    
-    // 교우관계 통계 섹션 업데이트
-    updateRelationshipStatistics(educationalStats);
-}
 
-/**
- * 교우관계 통계 섹션 업데이트
- */
-function updateRelationshipStatistics(educationalStats) {
-    const statsContainer = document.getElementById('relationship-statistics');
-    if (!statsContainer) {
-        console.warn('⚠️ relationship-statistics 컨테이너를 찾을 수 없습니다');
-        return;
-    }
-    
-    // 🔧 수정: 기존 깔끔한 디자인을 덮어쓰지 않도록 함
-    console.log('📊 updateRelationshipStatistics 호출됨 - 기존 디자인 유지');
-    
-    // 이미 통계가 표시되어 있으면 덮어쓰지 않음
-    if (statsContainer.innerHTML.includes('relationship-stats-container')) {
-        console.log('📊 이미 깔끔한 통계 디자인이 표시되어 있음 - 유지');
-        return;
-    }
-    
-    // 현재 학생 데이터 기준으로 간단한 통계 계산
-    if (TeacherRelationship.sociogramData && TeacherRelationship.sociogramData.nodes) {
-        const nodes = TeacherRelationship.sociogramData.nodes;
-        const links = TeacherRelationship.sociogramData.links || [];
-        
-        const totalStudents = nodes.length;
-        const positiveRelationships = links.filter(r => r.type !== 'avoid').length;
-        const avoidRelationships = links.filter(r => r.type === 'avoid').length;
-        const totalRelationships = links.length;
-        
-        // 기존 교육통계 기반 원래 디자인으로 표시
-        const educationalStats = calculateEducationalStats(TeacherRelationship.sociogramData);
-        
-        statsContainer.innerHTML = `
-            <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 0;">
-                <!-- 관심 필요 학생 -->
-                <div class="stat-card attention" onclick="showStatsTooltip('attention')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                    <div style="position: absolute; top: 12px; right: 12px; font-size: 16px; color: #9ca3af; opacity: 0.7;">
-                        <i class='bx bx-help-circle'></i>
-                    </div>
-                    <div style="font-size: 2.5rem; flex-shrink: 0;">🚨</div>
-                    <div style="flex: 1;">
-                        <div style="font-size: 2.4rem; font-weight: 700; color: #dc2626; line-height: 1; margin-bottom: 4px;">${educationalStats.attentionNeeded || 0}<span style="font-size: 1.2rem; font-weight: 500; color: #6b7280;">명</span></div>
-                        <div style="font-size: 1rem; font-weight: 600; color: #374151;">관심 필요 학생</div>
-                        <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">개별 관심과 지원 필요</div>
-                    </div>
-                </div>
-                
-                <!-- 리더십 분산도 -->
-                <div class="stat-card leadership" onclick="showStatsTooltip('leadership')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                    <div style="position: absolute; top: 12px; right: 12px; font-size: 16px; color: #9ca3af; opacity: 0.7;">
-                        <i class='bx bx-help-circle'></i>
-                    </div>
-                    <div style="font-size: 2.5rem; flex-shrink: 0;">👑</div>
-                    <div style="flex: 1;">
-                        <div style="font-size: 2.4rem; font-weight: 700; color: #d97706; line-height: 1; margin-bottom: 4px;">${educationalStats.leadershipDistribution.split(' ')[0]}</div>
-                        <div style="font-size: 1rem; font-weight: 600; color: #374151;">리더십 분산도</div>
-                        <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">${(() => {
-                            const match = educationalStats.leadershipDistribution.match(/\(([^)]+)\)/);
-                            return match ? match[1] : '';
-                        })()}</div>
-                    </div>
-                </div>
-                
-                <!-- 상호 선택 관계 -->
-                <div class="stat-card mutual" onclick="showStatsTooltip('mutual')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                    <div style="position: absolute; top: 12px; right: 12px; font-size: 16px; color: #9ca3af; opacity: 0.7;">
-                        <i class='bx bx-help-circle'></i>
-                    </div>
-                    <div style="font-size: 2.5rem; flex-shrink: 0;">🤝</div>
-                    <div style="flex: 1;">
-                        <div style="font-size: 2.4rem; font-weight: 700; color: #0891b2; line-height: 1; margin-bottom: 4px;">${educationalStats.mutualRelations.split(' ')[0]}</div>
-                        <div style="font-size: 1rem; font-weight: 600; color: #374151;">상호 선택 관계</div>
-                        <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">${(() => {
-                            const match = educationalStats.mutualRelations.match(/\(([^)]+)\)/);
-                            return match ? match[1] : '';
-                        })()}</div>
-                    </div>
-                </div>
-                
-                <!-- 갈등 위험도 -->
-                <div class="stat-card conflict" onclick="showStatsTooltip('conflict')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                    <div style="position: absolute; top: 12px; right: 12px; font-size: 16px; color: #9ca3af; opacity: 0.7;">
-                        <i class='bx bx-help-circle'></i>
-                    </div>
-                    <div style="font-size: 2.5rem; flex-shrink: 0;">⚠️</div>
-                    <div style="flex: 1;">
-                        <div style="font-size: 2.4rem; font-weight: 700; color: #d97706; line-height: 1; margin-bottom: 4px;">${educationalStats.conflictRisk.split(' ')[0]}</div>
-                        <div style="font-size: 1rem; font-weight: 600; color: #374151;">갈등 위험도</div>
-                        <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">${(() => {
-                            const match = educationalStats.conflictRisk.match(/\(([^)]+)\)/);
-                            return match ? match[1] : '';
-                        })()}</div>
-                    </div>
-                </div>
-                
-                <!-- 성별간 관계 -->
-                <div class="stat-card gender" onclick="showStatsTooltip('genderBalance')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                    <div style="position: absolute; top: 12px; right: 12px; font-size: 16px; color: #9ca3af; opacity: 0.7;">
-                        <i class='bx bx-help-circle'></i>
-                    </div>
-                    <div style="font-size: 2.5rem; flex-shrink: 0;">👥</div>
-                    <div style="flex: 1;">
-                        <div style="font-size: 2.4rem; font-weight: 700; color: #7c3aed; line-height: 1; margin-bottom: 4px;">${educationalStats.genderBalance.split(' ')[0]}</div>
-                        <div style="font-size: 1rem; font-weight: 600; color: #374151;">성별간 관계</div>
-                        <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">${(() => {
-                            const match = educationalStats.genderBalance.match(/\(([^)]+)\)/);
-                            return match ? match[1] : '측정불가';
-                        })()}</div>
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        console.log('📊 깔끔한 통계 디자인으로 업데이트 완료');
-        return;
-    }
-    
-    // 기존 복잡한 디자인 (fallback)
-    statsContainer.innerHTML = `
-        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin: 0;">
-            <!-- 관심 필요 학생 -->
-            <div class="stat-card attention" onclick="showStatsTooltip('attention')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                <div style="font-size: 2.5rem; flex-shrink: 0;">🚨</div>
-                <div style="flex: 1;">
-                    <div style="font-size: 2.4rem; font-weight: 700; color: #dc2626; line-height: 1; margin-bottom: 4px;">${educationalStats.attentionNeeded || 0}<span style="font-size: 1.2rem; font-weight: 500; color: #6b7280;">명</span></div>
-                    <div style="font-size: 1rem; font-weight: 600; color: #374151;">관심 필요 학생</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">개별 관심과 지원 필요</div>
-                </div>
-            </div>
-            
-            <!-- 리더십 분산도 -->
-            <div class="stat-card leadership" onclick="showStatsTooltip('leadership')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                <div style="font-size: 2.5rem; flex-shrink: 0;">👑</div>
-                <div style="flex: 1;">
-                    <div style="font-size: 2.4rem; font-weight: 700; color: #d97706; line-height: 1; margin-bottom: 4px;">${educationalStats.leadershipDistribution.split(' ')[0]}</div>
-                    <div style="font-size: 1rem; font-weight: 600; color: #374151;">리더십 분산도</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">${(() => {
-                        const match = educationalStats.leadershipDistribution.match(/\\(([^)]+)\\)/);
-                        return match ? match[1] : '62.5%';
-                    })()}</div>
-                </div>
-            </div>
-            
-            <!-- 상호 선택 관계 -->
-            <div class="stat-card mutual" onclick="showStatsTooltip('mutual')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                <div style="font-size: 2.5rem; flex-shrink: 0;">🤝</div>
-                <div style="flex: 1;">
-                    <div style="font-size: 2.4rem; font-weight: 700; color: #0891b2; line-height: 1; margin-bottom: 4px;">${educationalStats.mutualRelations.split(' ')[0]}</div>
-                    <div style="font-size: 1rem; font-weight: 600; color: #374151;">상호 선택 관계</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">${(() => {
-                        const match = educationalStats.mutualRelations.match(/\\(([^)]+)\\)/);
-                        return match ? match[1] : '40.6%';
-                    })()}</div>
-                </div>
-            </div>
-            
-            <!-- 갈등 위험도 -->
-            <div class="stat-card conflict" onclick="showStatsTooltip('conflict')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                <div style="font-size: 2.5rem; flex-shrink: 0;">⚠️</div>
-                <div style="flex: 1;">
-                    <div style="font-size: 2.4rem; font-weight: 700; color: #d97706; line-height: 1; margin-bottom: 4px;">${educationalStats.conflictRisk.split(' ')[0]}</div>
-                    <div style="font-size: 1rem; font-weight: 600; color: #374151;">갈등 위험도</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">${(() => {
-                        const match = educationalStats.conflictRisk.match(/\\(([^)]+)\\)/);
-                        return match ? match[1] : '62.5%';
-                    })()}</div>
-                </div>
-            </div>
-            
-            <!-- 성별간 관계 -->
-            <div class="stat-card gender" onclick="showStatsTooltip('genderBalance')" style="cursor: pointer; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.3s ease; display: flex; align-items: center; gap: 16px; position: relative;" title="클릭하면 상세 설명을 볼 수 있습니다">
-                <div style="font-size: 2.5rem; flex-shrink: 0;">👥</div>
-                <div style="flex: 1;">
-                    <div style="font-size: 2.4rem; font-weight: 700; color: #7c3aed; line-height: 1; margin-bottom: 4px;">${educationalStats.genderBalance.split(' ')[0]}</div>
-                    <div style="font-size: 1rem; font-weight: 600; color: #374151;">성별간 관계</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 2px;">${(() => {
-                        const match = educationalStats.genderBalance.match(/\(([^)]+)\)/);
-                        return match ? match[1] : '측정불가';
-                    })()}</div>
-                </div>
-            </div>
-        </div>
-    `;
+    // 🔧 수정(중복 계산 제거): 통계 카드(#relationship-statistics)는 월별로 정확히 필터링된
+    // 데이터를 쓰는 initializeRelationshipStatistics()에서만 그린다. 이 함수가 쓰는
+    // sociogramData는 월 필터링 없이 전체 기간을 누적한 것이라, 여기서도 통계 카드를 그리면
+    // 화면이 한 번 그려진 뒤 곧바로 다른 숫자로 다시 그려지는 것처럼 보였다.
 }
 
 /**
@@ -1864,11 +1712,18 @@ async function initializeRelationshipStatistics() {
             `;
             return;
         }
-        
+
+        // 같은 데이터로 이미 렌더링된 적이 있으면 재계산·재렌더 생략(중복 계산 방지).
+        const signature = sociogramDataSignature(TeacherRelationship.sociogramData);
+        if (signature && signature === _lastRenderedStatsSignature) {
+            console.log('📊 동일 데이터로 이미 렌더링됨 - 재계산 생략(initializeRelationshipStatistics)');
+            return;
+        }
+
         // 현재 학생 명단 기준으로 통계 계산
         const nodes = TeacherRelationship.sociogramData.nodes;
         const links = TeacherRelationship.sociogramData.links || [];
-        
+
         const totalStudents = nodes.length;
         const totalRelationships = links.length;
         const positiveRelationships = links.filter(r => r.type !== 'avoid').length;
@@ -1876,7 +1731,8 @@ async function initializeRelationshipStatistics() {
         
         // 기존 통계 계산 함수 활용
         const educationalStats = calculateEducationalStats(TeacherRelationship.sociogramData);
-        
+        _lastRenderedStatsSignature = signature;
+
         console.log('📊 계산된 통계:', {
             totalStudents,
             totalRelationships,
@@ -9699,10 +9555,13 @@ async function initializeRelationshipMonthSelector() {
             monthSelect.appendChild(option);
         });
         
-        // 최신 월 데이터 로드 (단순화)
-        console.log('📊 최신 월 데이터 로드:', availableMonths[0].text);
-        await loadRelationshipTabData();
-        
+        // 🔧 수정(중복 계산 제거): 이 함수를 호출하는 곳(initRelationshipTab, refreshRelationshipData)은
+        // 호출 전에 이미 loadRelationshipTabData()로 데이터를 로드해 두었다. 여기서 같은 함수를
+        // (월 필터링도 없이) 한 번 더 호출하면 같은 데이터를 두 번 가져와 통계가 두 번 계산·렌더되며,
+        // 그 사이 화면 숫자가 바뀌는 것처럼 보였다. 이 함수는 월 옵션 채우기만 책임지고 데이터는
+        // 다시 로드하지 않는다.
+        console.log('📊 최신 월:', availableMonths[0].text);
+
         console.log(`✅ 월 선택기 초기화 완료 (${availableMonths.length}개월)`);
         
     } catch (error) {
