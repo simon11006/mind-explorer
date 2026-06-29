@@ -1,5 +1,39 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 12 남은 dead-code 3항목 처리 + 교사 부팅 스모크 (2026-06-29, 세션 9):**
+  세션 8이 "다음 세션"으로 남긴 3항목을 모두 진행.
+  - ✅ `renderMeasurementView` 미사용 import 정리 (커밋 `22e45af`): 구 비-React DOM 렌더러
+    `renderMeasurementView`(measurement-view.js)가 `t-growth-trend.js`·`src/data/index.js`에서
+    import만 되고 호출 0건임을 확인 — 두 파일 모두 React `mountMeasurementView` 경로 사용. mount.js
+    fallback도 이 함수를 안 씀. 미사용 import 2개 + 참조 0이 된 함수 본체 제거. `computeMeasurement`/
+    `renderMeasurementHTML`은 MeasurementView.jsx·테스트가 쓰므로 유지.
+  - ✅ `createAdminControlPanel` 죽은 함수 제거 (커밋 `5ca679c`): 관리자 필터 패널(.admin-filters/
+    #apply-admin-filters)은 C-5 이후 `TeacherShell.jsx`(React)가 렌더 → 구 HTML-문자열 생성기
+    `createAdminControlPanel()`은 참조 0건. line 638의 `apply-admin-filters` getElementById는 React가
+    그린 버튼에 붙는 live 이벤트 배선이라 무관. **`createTabButtons`는 LIVE 확인 → 유지**:
+    `getTeacherTabItems()`(line 414, live)가 그 출력을 파싱해 React shell 탭 목록으로 재사용.
+  - ✅ 교사 부팅 스모크(라이브 계정 없이 가능한 범위): `npm run dev` → 로그인 화면 정상 렌더,
+    콘솔 `[error]` 0건, 클래식 JS 모듈 전부 로드·실행 확인(import 제거한 `src/data/index.js` 정상
+    동작 = 모듈 브리지 무손상). **전체 교사 대시보드 플로우 스모크는 여전히 라이브 교사 계정 필요 → 게이트 유지.**
+  검증: check-syntax OK(173파일), node --check OK, vitest 1425/1425(169파일).
+  **다음 세션:** Phase 12 남은 항목은 전부 라이브 게이트 — 레거시 파일 삭제/서비스화, 전체 교사/학생
+  플로우 라이브 스모크. 그 외 Phase 9/10/11 defer 및 Phase 13a~d(고위험 구조 작업)도 라이브 또는
+  대규모 구조 변경 필요. "라이브 없이 가능한 dead-code 청소"는 이 세션으로 사실상 소진.
+
+- **Phase 12 innerHTML 렌더러 제거 완료 (2026-06-28, 세션 8 계속):**
+  모든 classic JS 파일에서 `typeof window.mountX !==/=== 'function'` 가드 전수 제거.
+  **이번 세션 작업 (9개 커밋):**
+  - ✅ `sct-module.js` 177줄 dead else 블록 제거 (커밋 `e246ba4`) — 이전 세션에서 제거 후 커밋 미완료 → 이번 완료
+  - ✅ `htp-module.js` renderHtpResultScreen dead else 1줄 제거 (커밋 `e278180`)
+  - ✅ `teacher/t-overview.js` mountTeacherTestsViewIfAvailable dead guard 제거 (커밋 `66e57ee`)
+  - ✅ 전 파일 `typeof window.mount... !==/=== 'function'` 가드 전수 제거 (커밋 `afa4470`): emotion-module/student-dashboard/t-counseling/t-main/t-resource-share/t-students-main/t-today — 91줄 제거
+  - ✅ `sct-module.js` + `emotion-module.js` unclosed if 버그 수정 (커밋 `fff445f`): dead code 제거 스크립트가 `} else {` 줄까지 지워 `{` 미닫힘 → 직접 호출로 교체
+  - ✅ teacher 파일 dead else/fallback 대량 제거 (커밋 `8e96734`): t-analysis/t-counseling/t-growth-trend/t-main(×9)/t-resource-share/t-students-main — 292줄 제거
+  - ✅ `t-main.js` 마지막 가드 + 42줄 레거시 teacher shell HTML 제거 (커밋 `a9bf78b`)
+  **결과:** `typeof window.mount` 가드 0건. check-syntax OK(173파일), vitest 1425/1425(169파일).
+  **버그 발견:** `check-syntax.mjs`(vm.Script sloppy)가 unclosed brace를 잡지 못함 — `node --check`는 잡음. 향후 syntax 검증은 `node --check` 추가 필요.
+  **다음 세션:** Phase 12 남은 항목 — `renderMeasurementView` 미사용 import 정리, `window.mountTeacherShell` 이후 `createAdminControlPanel`/`createTabButtons` 함수 dead 여부 확인, 브라우저 스모크(교사).
+
 - **전체 window 익스포트 최종 검증 완료 (2026-06-28, 세션 8):**
   세션 7 이후 추가 발굴 작업 결과, 아직 검증되지 않은 모든 classic JS 파일을 전수 조사.
   **이번 세션 작업:**
