@@ -421,46 +421,6 @@ function createDashboardLayout() {
 }
 
 /**
- * 관리자 상단 컨트롤 패널 생성
- */
-function createAdminControlPanel() {
-    return `
-        <div class="admin-filters">
-            <div class="admin-filters-container">
-                <div class="admin-title">
-                    <h2>🏫 통합 관리 시스템</h2>
-                    <span class="admin-badge">관리자</span>
-                </div>
-                
-                <div class="control-selectors">
-                    <div class="selector-group">
-                        <select id="admin-school-filter">
-                            <option value="">학교 선택</option>
-                        </select>
-                    </div>
-                    
-                    <div class="selector-group">
-                        <select id="admin-grade-filter">
-                            <option value="">학년 선택</option>
-                        </select>
-                    </div>
-                    
-                    <div class="selector-group">
-                        <select id="admin-class-filter">
-                            <option value="">학급 선택</option>
-                        </select>
-                    </div>
-                    
-                    <button class="btn btn-primary" id="apply-admin-filters">
-                        📊 적용
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-}
-
-/**
  * 탭 버튼 생성
  */
 function createTabButtons() {
