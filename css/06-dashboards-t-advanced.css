@@ -1130,6 +1130,13 @@
     min-width: 0;
 }
 
+/* #teacher-dashboard .card-content(19-dashboards-t-relationship.css)의 padding:24px !important가
+   교우관계 탭 전용으로 만들어졌지만 #teacher-dashboard 전역 스코프라 이 카드까지 새어들어와
+   세로 길이를 불필요하게 늘림 — 더 구체적인 셀렉터로 카드 내부 패딩 0으로 복원. */
+#teacher-dashboard .test-summary-cards .summary-card .card-content {
+    padding: 0 !important;
+}
+
 .test-summary-cards .summary-card .card-content h3 {
     margin: 0 0 3px 0;
     font-size: 1.0rem; /* 제목 크기 조정 */
