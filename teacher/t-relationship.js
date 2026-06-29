@@ -12,6 +12,11 @@ import {
     analyzeStructuralRoles as analyzeStructuralRolesPure,
     calculateSocialNetworkMetrics as calculateSocialNetworkMetricsPure,
 } from '../src/data/social-network-analysis.js';
+import {
+    computeLeadershipDistribution as computeLeadershipDistributionPure,
+    computeMutualSelection as computeMutualSelectionPure,
+    computeConflictRisk as computeConflictRiskPure,
+} from '../src/data/relationship-class-metrics.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -627,100 +632,43 @@ function calculateEducationalStats(sociogramData) {
         console.log('📊 통계 계산 데이터:', { nodes: nodes.length, links: links.length });
         
         // 1. 관심 필요 학생수 (사회적 고립 위험 + 과도한 의존 관계)
-        // 사회적 고립 위험: 긍정적 관계에서 선택받지 못한 학생
+        //    ※ 이 카드는 아래 "주의깊게 살펴볼 영역" 상세 목록(updateDetailedAnalysis)과 짝을 이루므로
+        //      두 곳의 정의를 일치시키기 위해 기존 고립+의존 로직을 유지한다.
+        //      (Coie–Dodge 거부/방치 분류는 relationship-class-metrics.js의 computeAttentionNeeded로
+        //       구현·테스트해 두었고, 상세 목록까지 함께 전환할 때 채택 예정.)
         const positiveLinks = links.filter(link => link.type !== 'avoid');
         const positivelySelectedStudents = new Set(positiveLinks.map(link => link.target));
         const isolatedStudents = nodes.filter(node => !positivelySelectedStudents.has(node.id));
-        
-        // 과도한 의존 관계: 특정 친구에게만 의존하는 학생
         const dependencyStudents = nodes.filter(student => {
             const sentRelations = links.filter(r => r.source === student.id);
             const uniqueTargets = new Set(sentRelations.map(r => r.target));
             return sentRelations.length > 0 && uniqueTargets.size === 1;
         });
-        
-        // 중복 제거 (고립 위험이면서 동시에 의존 관계인 학생이 있을 수 있음)
-        const attentionStudentIds = new Set([
+        attentionNeeded = new Set([
             ...isolatedStudents.map(s => s.id),
             ...dependencyStudents.map(s => s.id)
-        ]);
-        attentionNeeded = attentionStudentIds.size;
-        
-        console.log('📊 관심 필요 학생 계산 (주의영역 기반):', {
-            totalStudents: nodes.length,
-            isolatedStudents: isolatedStudents.length,
-            dependencyStudents: dependencyStudents.length,
-            totalAttentionNeeded: attentionNeeded,
-            isolatedList: isolatedStudents.map(s => `${s.id}번 ${s.name}`),
-            dependencyList: dependencyStudents.map(s => `${s.id}번 ${s.name}`)
+        ]).size;
+
+        // 2~4번 지표는 사회측정법/SNA 근거 모듈로 위임(src/data/relationship-class-metrics.js).
+        //   2. 리더십 분산도 = 1 − Gini(리더 지명 분포)
+        //   3. 상호 선택 = 긍정 관계 상호성(reciprocity, dyad method)
+        //   4. 갈등 위험도 = 또래 거부율 + 상호 회피(mutual antipathy)
+        const leadershipResult = computeLeadershipDistributionPure(nodes, links);
+        leadershipDistribution = leadershipResult.label;
+
+        const mutualResult = computeMutualSelectionPure(nodes, links);
+        mutualRelations = mutualResult.label;
+
+        const conflictResult = computeConflictRiskPure(nodes, links);
+        conflictRisk = conflictResult.label;
+
+        console.log('📊 교우관계 지표(학술 근거 기반):', {
+            attentionNeeded,
+            leadership: leadershipResult,
+            mutual: mutualResult,
+            conflict: conflictResult,
         });
-        
-        // 2. 리더십 분산도 (리더 선택의 분산 정도)
-        const leaderLinks = links.filter(link => link.type === 'leader');
-        const uniqueLeaders = new Set(leaderLinks.map(link => link.target));
-        if (leaderLinks.length > 0) {
-            const leaderCount = uniqueLeaders.size;
-            const totalStudents = nodes.length;
-            const distributionRatio = leaderCount / totalStudents;
-            
-            // 구체적 기준: 전체 학생 중 리더로 선택받은 비율
-            const leadershipPercentage = (distributionRatio * 100).toFixed(1) + '%';
-            if (distributionRatio >= 0.4) { // 40% 이상 = 높음
-                leadershipDistribution = `높음 (${leadershipPercentage})`;
-            } else if (distributionRatio >= 0.2) { // 20% 이상 = 보통  
-                leadershipDistribution = `보통 (${leadershipPercentage})`;
-            } else { // 20% 미만 = 낮음
-                leadershipDistribution = `낮음 (${leadershipPercentage})`;
-            }
-        }
-        
-        // 3. 상호 선택 관계수 (서로 선택한 관계 쌍)
-        let mutualCount = 0;
-        const processedPairs = new Set();
-        
-        links.forEach(link1 => {
-            const pairKey = `${Math.min(link1.source, link1.target)}-${Math.max(link1.source, link1.target)}`;
-            if (processedPairs.has(pairKey)) return;
-            
-            const hasReverse = links.some(link2 => 
-                link1.source === link2.target && link1.target === link2.source
-            );
-            if (hasReverse) {
-                mutualCount++;
-                processedPairs.add(pairKey);
-            }
-        });
-        
-        // 전체 관계 대비 상호 관계 비율로 수준 판정
-        const totalRelations = links.length;
-        const mutualRatio = totalRelations > 0 ? (mutualCount / totalRelations) : 0;
-        
-        // 구체적 기준: 전체 관계 중 상호 관계 비율
-        const mutualPercentage = (mutualRatio * 100).toFixed(1) + '%';
-        if (mutualRatio >= 0.3) { // 30% 이상 = 높음
-            mutualRelations = `높음 (${mutualPercentage})`;
-        } else if (mutualRatio >= 0.15) { // 15% 이상 = 보통
-            mutualRelations = `보통 (${mutualPercentage})`;
-        } else { // 15% 미만 = 낮음
-            mutualRelations = `낮음 (${mutualPercentage})`;
-        }
-        
-        // 4. 갈등 위험도 (회피 관계 비율) - 학술적 근거 기반 현실적 기준
-        const avoidLinks = links.filter(link => link.type === 'avoid');
-        const avoidCount = avoidLinks.length;
-        const totalPossibleAvoid = nodes.length * 2; // 각 학생이 최대 2명까지 회피 선택 가능
-        const avoidRatio = avoidCount / totalPossibleAvoid;
-        
-        // 학술적 근거: Moreno의 사회측정법 연구에 따르면 일반적으로 10-15%의 회피 관계는 정상 범위
-        const conflictPercentage = (avoidRatio * 100).toFixed(1) + '%';
-        if (avoidRatio <= 0.15) { // 15% 이하 = 낮음 (정상 범위)
-            conflictRisk = `낮음 (${conflictPercentage})`;
-        } else if (avoidRatio <= 0.30) { // 30% 이하 = 보통 (주의 필요)
-            conflictRisk = `보통 (${conflictPercentage})`;
-        } else { // 30% 초과 = 높음 (적극적 개입 필요)
-            conflictRisk = `높음 (${conflictPercentage})`;
-        }
-        
+
         // 5. 성별간 관계 (남녀 학생 간 교류 정도)
         console.log('🔍 성별간 관계 계산 시작');
         console.log('📊 전체 노드:', nodes.map(n => ({ id: n.id, name: n.name, gender: n.gender })));
@@ -838,21 +786,21 @@ function showStatsTooltip(statType) {
             content: `
                 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #374151;">
                     <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #d97706;">
-                        <p style="margin: 0 0 12px 0; font-size: 15px;"><strong style="color: #1f2937;">의미:</strong> 반 대표 선택이 여러 학생에게 고르게 분산된 정도입니다.</p>
-                        <p style="margin: 0; font-size: 14px; color: #6b7280;"><strong>계산 방법:</strong> (리더로 선택받은 학생 수 ÷ 전체 학생 수) × 100</p>
+                        <p style="margin: 0 0 12px 0; font-size: 15px;"><strong style="color: #1f2937;">의미:</strong> 반 대표(리더) 지명이 소수에게 집중되지 않고 여러 학생에게 고르게 분산된 정도입니다.</p>
+                        <p style="margin: 0; font-size: 14px; color: #6b7280;"><strong>계산 방법:</strong> 리더 지명 수신 분포의 <strong>지니계수(Gini)</strong>로 집중도를 측정해 <strong>분산도 = (1 − 지니계수) × 100</strong>으로 산출합니다. 한 명에게 표가 몰릴수록 분산도가 낮아집니다. <em style="font-size: 12px;">(단순 "지명받은 학생 수 비율"이 아니라 표가 얼마나 고르게 퍼졌는지를 봅니다.)</em></p>
                     </div>
-                    
+
                     <div style="margin-bottom: 20px;">
-                        <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #1f2937;">📊 판단 기준</h4>
+                        <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #1f2937;">📊 판단 기준 <span style="font-size: 12px; color: #6b7280;">(지니계수 기반)</span></h4>
                         <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px;">
                             <div style="margin-bottom: 12px; padding: 12px; background: #f0fdf4; border-radius: 6px; border-left: 3px solid #22c55e;">
-                                <strong style="color: #15803d;">높음:</strong> 전체 학생의 40% 이상이 리더로 선택받음
+                                <strong style="color: #15803d;">높음:</strong> 분산도 45% 이상 (리더십이 여러 학생에게 고르게 인정됨)
                             </div>
                             <div style="margin-bottom: 12px; padding: 12px; background: #fefce8; border-radius: 6px; border-left: 3px solid #eab308;">
-                                <strong style="color: #a16207;">보통:</strong> 전체 학생의 20~40%가 리더로 선택받음
+                                <strong style="color: #a16207;">보통:</strong> 분산도 25~45%
                             </div>
                             <div style="margin: 0; padding: 12px; background: #fef2f2; border-radius: 6px; border-left: 3px solid #ef4444;">
-                                <strong style="color: #dc2626;">낮음:</strong> 전체 학생의 20% 미만이 리더로 선택받음
+                                <strong style="color: #dc2626;">낮음:</strong> 분산도 25% 미만 (소수 학생에게 리더 지명이 집중됨)
                             </div>
                         </div>
                     </div>
@@ -883,21 +831,21 @@ function showStatsTooltip(statType) {
             content: `
                 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #374151;">
                     <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #0891b2;">
-                        <p style="margin: 0 0 12px 0; font-size: 15px;"><strong style="color: #1f2937;">의미:</strong> 서로를 친구로 선택한 관계의 수준입니다.</p>
-                        <p style="margin: 0; font-size: 14px; color: #6b7280;"><strong>계산 방법:</strong> (상호 선택 관계 수 ÷ 전체 관계 수) × 100</p>
+                        <p style="margin: 0 0 12px 0; font-size: 15px;"><strong style="color: #1f2937;">의미:</strong> 서로를 <strong>긍정적으로</strong> 선택한 관계(상호성)의 수준입니다. (회피 관계는 제외)</p>
+                        <p style="margin: 0; font-size: 14px; color: #6b7280;"><strong>계산 방법(상호성 reciprocity, dyad method):</strong> 한 방향이라도 긍정 선택이 있는 학생 쌍 중에서, <strong>양방향(서로 선택)인 쌍의 비율</strong> = (상호 선택 쌍 ÷ 연결된 쌍) × 100. <em style="font-size: 12px;">(전체 관계 수가 아니라 "연결된 쌍" 기준이며, 같은 쌍을 여러 영역에서 골라도 한 번만 셉니다.)</em></p>
                     </div>
-                    
+
                     <div style="margin-bottom: 20px;">
-                        <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #1f2937;">📊 판단 기준</h4>
+                        <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #1f2937;">📊 판단 기준 <span style="font-size: 12px; color: #6b7280;">(사회연결망 상호성)</span></h4>
                         <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px;">
                             <div style="margin-bottom: 12px; padding: 12px; background: #f0fdf4; border-radius: 6px; border-left: 3px solid #22c55e;">
-                                <strong style="color: #15803d;">높음:</strong> 전체 관계의 30% 이상이 상호 선택 (매우 안정적)
+                                <strong style="color: #15803d;">높음:</strong> 연결된 쌍의 50% 이상이 상호 선택 (매우 안정적)
                             </div>
                             <div style="margin-bottom: 12px; padding: 12px; background: #fefce8; border-radius: 6px; border-left: 3px solid #eab308;">
-                                <strong style="color: #a16207;">보통:</strong> 전체 관계의 15~30%가 상호 선택 (보통 수준)
+                                <strong style="color: #a16207;">보통:</strong> 연결된 쌍의 30~50%가 상호 선택
                             </div>
                             <div style="margin: 0; padding: 12px; background: #fef2f2; border-radius: 6px; border-left: 3px solid #ef4444;">
-                                <strong style="color: #dc2626;">낮음:</strong> 전체 관계의 15% 미만이 상호 선택 (일방적 관계 많음)
+                                <strong style="color: #dc2626;">낮음:</strong> 연결된 쌍의 30% 미만이 상호 선택 (일방적 관계 많음)
                             </div>
                         </div>
                     </div>
@@ -928,21 +876,21 @@ function showStatsTooltip(statType) {
             content: `
                 <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #374151;">
                     <div style="background: #f8fafc; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid #d97706;">
-                        <p style="margin: 0 0 12px 0; font-size: 15px;"><strong style="color: #1f2937;">의미:</strong> 학급 내 회피 관계의 비율로 갈등 위험 정도를 나타냅니다.</p>
-                        <p style="margin: 0; font-size: 14px; color: #6b7280;"><strong>계산 방법:</strong> (실제 회피 관계 수 ÷ 최대 가능한 회피 관계 수) × 100<br><em style="font-size: 12px;">※ 각 학생이 최대 2명까지 회피 선택 가능</em></p>
+                        <p style="margin: 0 0 12px 0; font-size: 15px;"><strong style="color: #1f2937;">의미:</strong> 또래에게 <strong>거부(rejected)</strong>당하는 학생의 비율로 학급의 갈등 위험을 나타냅니다.</p>
+                        <p style="margin: 0; font-size: 14px; color: #6b7280;"><strong>계산 방법:</strong> 사회측정 지위 분류(Coie–Dodge)에서 <strong>거부 학생 비율</strong>(부정 지명 多·긍정 지명 少)을 산출하고, <strong>서로를 회피한 쌍(상호 회피)</strong>을 구체적 갈등 신호로 함께 봅니다. <em style="font-size: 12px;">(이전의 "회피 가능 횟수 대비 비율"은 실제 갈등 수준을 왜곡할 수 있어 폐기했습니다.)</em></p>
                     </div>
-                    
+
                     <div style="margin-bottom: 20px;">
-                        <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #1f2937;">📊 판단 기준 <span style="font-size: 12px; color: #6b7280;">(Moreno의 사회측정법 연구 기반)</span></h4>
+                        <h4 style="margin: 0 0 16px 0; font-size: 16px; font-weight: 600; color: #1f2937;">📊 판단 기준 <span style="font-size: 12px; color: #6b7280;">(또래 거부 연구 기반: 학급 약 10%가 통상 범위)</span></h4>
                         <div style="background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px;">
                             <div style="margin-bottom: 12px; padding: 12px; background: #f0fdf4; border-radius: 6px; border-left: 3px solid #22c55e;">
-                                <strong style="color: #15803d;">낮음:</strong> 전체 가능한 회피 관계의 15% 이하 (정상 범위)
+                                <strong style="color: #15803d;">낮음:</strong> 거부 학생 10% 이하 + 상호 회피 없음 (정상 범위)
                             </div>
                             <div style="margin-bottom: 12px; padding: 12px; background: #fefce8; border-radius: 6px; border-left: 3px solid #eab308;">
-                                <strong style="color: #a16207;">보통:</strong> 전체 가능한 회피 관계의 15~30% (주의 필요)
+                                <strong style="color: #a16207;">보통:</strong> 거부 학생 10% 초과 또는 상호 회피 1쌍 (주의 필요)
                             </div>
                             <div style="margin: 0; padding: 12px; background: #fef2f2; border-radius: 6px; border-left: 3px solid #ef4444;">
-                                <strong style="color: #dc2626;">높음:</strong> 전체 가능한 회피 관계의 30% 초과 (적극적 개입 필요)
+                                <strong style="color: #dc2626;">높음:</strong> 거부 학생 20% 초과 또는 상호 회피 2쌍 이상 (적극적 개입 필요)
                             </div>
                         </div>
                     </div>
