@@ -2084,14 +2084,18 @@ async function loadAndDisplayRankings(container) {
                         ${missingList ? `<p style="margin: 0; font-size: 13px;">미참여 학생: ${missingList}</p>` : ''}
                     </div>
                     <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">
-                        미참여 학생을 제외하고 나머지 학생들을 대상으로 분석을 진행할 수 있습니다.<br>
-                        미참여 학생이 검사를 완료하면 자동으로 전체 학생 대상 분석으로 전환됩니다.
+                        미참여 학생이 과거에 검사한 적이 있으면, 그 학생의 <strong>가장 최근 응답</strong>을 사용해 분석에 포함할 수 있습니다.<br>
+                        과거 응답이 없거나 제외하고 싶다면, 미참여 학생을 빼고 나머지 학생들만으로 분석을 진행할 수도 있습니다.<br>
+                        미참여 학생이 이번 달 검사를 완료하면 자동으로 전체 학생 대상 분석으로 전환됩니다.
                     </p>
-                    <div style="display: flex; gap: 12px; justify-content: center;">
-                        <button onclick="location.reload()" class="btn btn-secondary" style="padding: 10px 20px;">새로고침</button>
-                        <button onclick="window.proceedWithPartialAnalysis()" class="btn btn-primary" style="padding: 10px 20px; background: #3b82f6;">
+                    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                        <button onclick="window.includeMissingWithLatestResponse()" class="btn btn-primary" style="padding: 10px 20px; background: #3b82f6;">
+                            미참여 학생의 최신 응답으로 포함하고 분석
+                        </button>
+                        <button onclick="window.proceedWithPartialAnalysis()" class="btn btn-secondary" style="padding: 10px 20px;">
                             미참여 학생 제외하고 분석 진행
                         </button>
+                        <button onclick="location.reload()" class="btn btn-secondary" style="padding: 10px 20px;">새로고침</button>
                     </div>
                 </div>
             `;
@@ -2190,6 +2194,158 @@ window.proceedWithPartialAnalysis = async function() {
     const rankingsContainer = document.getElementById('student-rankings');
     if (rankingsContainer) {
         await createStudentRankings(sociogramData);
+    }
+};
+
+/**
+ * 미참여 학생을 "최신 과거 응답"으로 포함하여 분석
+ * - 이번 달 교우관계 검사를 하지 않은 학생이라도, 과거(다른 달)에 응답한 적이 있으면
+ *   그 학생의 가장 최근 응답을 가져와 현재 분석에 포함한다(나를→남 선택 링크 복원).
+ * - 과거 응답이 전혀 없는 학생은 포함할 수 없으므로 제외 상태로 남긴다.
+ * - 데이터 모델은 loadClassRelationshipData와 동일: relationshipResults.choices의
+ *   friendId는 students 컬렉션 doc.id이므로 doc.id→학생번호 매핑이 필요하다.
+ */
+window.includeMissingWithLatestResponse = async function() {
+    const sociogramData = TeacherRelationship.sociogramData;
+    if (!sociogramData || !sociogramData.nodes) {
+        console.warn('⚠️ 소시오그램 데이터가 없습니다.');
+        return;
+    }
+
+    const missingIds = (sociogramData.missingStudentIds || []).slice();
+    if (missingIds.length === 0) {
+        console.log('✅ 미참여 학생 없음 - 일반 분석 진행');
+        return;
+    }
+
+    const teacherInfo = TeacherDashboard.teacherInfo;
+    if (!teacherInfo || !window.db || !window.collection || !window.query || !window.where || !window.getDocs) {
+        console.warn('⚠️ 교사 정보 또는 Firebase 연결이 없습니다.');
+        return;
+    }
+
+    const currentMonth = getCurrentSelectedMonth();
+    console.log(`🔄 미참여 학생 최신 응답 포함 시작 (대상: ${missingIds.join(', ')}번, 현재월: ${currentMonth})`);
+
+    try {
+        // 1) students 컬렉션 doc.id → 학생번호 매핑 재구성 (choices의 friendId 변환용)
+        const studentsSnap = await window.getDocs(window.query(
+            window.collection(window.db, 'students'),
+            window.where('school', '==', teacherInfo.school),
+            window.where('grade', '==', teacherInfo.grade.toString()),
+            window.where('class', '==', teacherInfo.class.toString())
+        ));
+        const docIdToNumber = new Map();
+        studentsSnap.forEach(d => {
+            const sd = d.data();
+            const num = parseInt(sd.studentNumber || sd.number);
+            if (num) docIdToNumber.set(d.id, num);
+        });
+
+        // 현재 분석 대상(학급)에 존재하는 학생 번호 집합
+        const validNumbers = new Set(sociogramData.nodes.map(n => n.id));
+
+        // 2) 이 학급의 모든 교우관계 결과(월 무관) 로드 → 학생번호별로 모음
+        const allResultsSnap = await window.getDocs(window.query(
+            window.collection(window.db, 'relationshipResults'),
+            window.where('school', '==', teacherInfo.school),
+            window.where('grade', '==', teacherInfo.grade.toString()),
+            window.where('class', '==', teacherInfo.class.toString())
+        ));
+        const recordsByNumber = new Map();
+        allResultsSnap.forEach(d => {
+            const x = d.data();
+            const num = extractStudentNumber(x.studentId);
+            if (!num || !x.choices) return;
+            if (!recordsByNumber.has(num)) recordsByNumber.set(num, []);
+            recordsByNumber.get(num).push({ month: x.month || '', choices: x.choices });
+        });
+
+        // 3) 미참여 학생별로 "현재 월 이전의 가장 최근 응답"을 찾아 링크 복원
+        const included = [];
+        const stillMissing = [];
+
+        missingIds.forEach(mid => {
+            const records = recordsByNumber.get(mid) || [];
+            const past = records
+                .filter(r => r.month && r.month !== currentMonth)
+                .sort((a, b) => (a.month < b.month ? 1 : -1)); // 월 내림차순(YYYY-MM 문자열 비교)
+            const latest = past[0];
+            if (!latest) {
+                stillMissing.push(mid);
+                return;
+            }
+
+            let added = 0;
+            Object.entries(latest.choices).forEach(([category, friendIds]) => {
+                if (category === 'avoidReasons') return; // 이유 맵은 링크가 아님
+                if (!Array.isArray(friendIds)) return;
+                friendIds.forEach(fid => {
+                    if (!fid || fid === 'none') return;
+                    const targetNum = docIdToNumber.get(fid);
+                    if (!targetNum || !validNumbers.has(targetNum)) return;
+                    const reason = (category === 'avoid' && latest.choices.avoidReasons)
+                        ? latest.choices.avoidReasons[fid] : null;
+                    const exists = sociogramData.links.some(
+                        l => l.source === mid && l.target === targetNum && l.type === category
+                    );
+                    if (!exists) {
+                        sociogramData.links.push({ source: mid, target: targetNum, type: category, strength: 1, reason });
+                        added++;
+                    }
+                });
+            });
+
+            // 주의: node.hasTestData는 설정하지 않는다. 이 경로(loadAndDisplayRankings)의
+            // 노드들은 hasTestData가 없는데, 한 명만 true로 켜면 학급 지표 모듈의
+            // resolvePopulation이 "플래그된 노드만"으로 모집단을 좁혀(=민지용 1명) 모든
+            // 지표가 '측정불가'가 된다. 미참여 여부는 missingStudentIds로만 관리한다.
+            included.push({ id: mid, month: latest.month, links: added });
+        });
+
+        console.log('✅ 최신 응답 포함 결과:', { included, stillMissing });
+
+        if (included.length === 0) {
+            if (typeof showToast === 'function') {
+                showToast('과거 응답이 있는 미참여 학생이 없습니다. "제외하고 분석 진행"을 이용하세요.', 'warning');
+            }
+            return;
+        }
+
+        // 4) 상태 갱신
+        sociogramData.missingStudentIds = stillMissing;
+        sociogramData.missingStudents = sociogramData.nodes
+            .filter(n => stillMissing.includes(n.id))
+            .map(n => `${n.id}번 ${n.name}`);
+        sociogramData.participatedStudents = sociogramData.nodes.length - stillMissing.length;
+        sociogramData.totalStudents = sociogramData.nodes.length;
+        sociogramData.isComplete = stillMissing.length === 0;
+
+        // 5) 분석 다시 실행 (통계/순위/상세 모두 갱신)
+        if (sociogramData.isComplete) {
+            showAnalysisSections();
+        }
+        // 데이터(links)가 바뀌었으므로 통계 카드 재계산 강제
+        _lastRenderedStatsSignature = null;
+        await initializeRelationshipStatistics();
+        await initializeAttentionAreas();
+        await initializeDetailedAnalysisWithCache();
+
+        const rankingsContainer = document.getElementById('student-rankings');
+        if (rankingsContainer) {
+            await createStudentRankings(sociogramData);
+        }
+
+        if (typeof showToast === 'function') {
+            const msg = included.map(i => `${i.id}번(${i.month} 응답)`).join(', ');
+            const tail = stillMissing.length > 0 ? ` · 과거 응답 없는 ${stillMissing.length}명은 제외됨` : '';
+            showToast(`미참여 학생 최신 응답으로 포함: ${msg}${tail}`, 'success');
+        }
+    } catch (error) {
+        console.error('❌ 미참여 학생 최신 응답 포함 오류:', error);
+        if (typeof showToast === 'function') {
+            showToast('최신 응답 포함 중 오류가 발생했습니다.', 'error');
+        }
     }
 };
 
