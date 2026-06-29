@@ -231,11 +231,18 @@ export function computeMutualSelection(nodes, links) {
  * 상호 회피(서로를 avoid한 쌍, mutual antipathy)는 구체적 갈등 신호로 함께 보고.
  */
 export function computeConflictRisk(nodes, links) {
-  const { counts, populationSize } = classifySociometricStatus(nodes, links);
+  const { counts, populationSize, students } = classifySociometricStatus(nodes, links);
   const population = resolvePopulation(nodes);
   const popKeys = new Set(population.map(n => idKey(n.id)));
+  const nameByKey = new Map(population.map(n => [idKey(n.id), n.name]));
+  const labelOf = key => {
+    const name = nameByKey.get(key);
+    // 이름이 이미 "12번"처럼 번호를 포함하면 그대로, 아니면 "이름(번호)"로.
+    if (!name) return `${key}번`;
+    return String(name).includes(key) ? name : `${name}(${key}번)`;
+  };
 
-  // 상호 회피 쌍 집계
+  // 회피 방향 집합(집단 내부·자기지명 제외, 카테고리 중복 제거)
   const avoidDirected = new Set();
   (links || []).forEach(link => {
     if (!link || link.type !== 'avoid') return;
@@ -244,20 +251,43 @@ export function computeConflictRisk(nodes, links) {
     if (!popKeys.has(s) || !popKeys.has(t) || s === t) return;
     avoidDirected.add(`${s}->${t}`);
   });
-  let mutualAntipathy = 0;
+
+  // 상호 회피(서로 avoid) 쌍과 일방적 회피를 분리해 구체 명단까지 수집
+  const mutualPairs = [];
+  const onewayPairs = [];
   const seen = new Set();
   avoidDirected.forEach(key => {
     const [s, t] = key.split('->');
     const pk = s < t ? `${s}|${t}` : `${t}|${s}`;
     if (seen.has(pk)) return;
+    seen.add(pk);
     if (avoidDirected.has(`${t}->${s}`)) {
-      mutualAntipathy++;
-      seen.add(pk);
+      const a = s < t ? s : t;
+      const b = s < t ? t : s;
+      mutualPairs.push({
+        a: { id: a, name: nameByKey.get(a) || a, label: labelOf(a) },
+        b: { id: b, name: nameByKey.get(b) || b, label: labelOf(b) },
+      });
+    } else {
+      onewayPairs.push({
+        from: { id: s, name: nameByKey.get(s) || s, label: labelOf(s) },
+        to: { id: t, name: nameByKey.get(t) || t, label: labelOf(t) },
+      });
     }
   });
+  const mutualAntipathy = mutualPairs.length;
+
+  // 거부(rejected)로 분류된 학생 명단(높음/보통의 또 다른 원인)
+  const rejectedStudents = (students || [])
+    .filter(s => s.status === 'rejected')
+    .map(s => ({ id: idKey(s.id), name: s.name, label: labelOf(idKey(s.id)), negCount: s.negCount }));
 
   if (populationSize === 0) {
-    return { level: '측정불가', rejectedRatio: null, rejected: 0, mutualAntipathy, label: '측정불가' };
+    return {
+      level: '측정불가', rejectedRatio: null, rejected: 0,
+      mutualAntipathy, mutualPairs, onewayPairs, rejectedStudents,
+      label: '측정불가',
+    };
   }
 
   const rejectedRatio = counts.rejected / populationSize;
@@ -268,5 +298,9 @@ export function computeConflictRisk(nodes, links) {
   else if (rejectedRatio > 0.10 || mutualAntipathy >= 1) level = '보통';
   else level = '낮음';
 
-  return { level, rejectedRatio, rejected: counts.rejected, mutualAntipathy, label: `${level} (거부 ${pct}%)` };
+  return {
+    level, rejectedRatio, rejected: counts.rejected,
+    mutualAntipathy, mutualPairs, onewayPairs, rejectedStudents,
+    label: `${level} (거부 ${pct}%)`,
+  };
 }

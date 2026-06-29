@@ -635,6 +635,11 @@ function hideAnalysisSectionsOnly() {
 // (데이터가 실제로 바뀌면 서명도 달라지므로 정상적으로 다시 계산된다).
 let _lastRenderedStatsSignature = null;
 
+// 갈등 위험도 카드의 설명 모달에서 "어떤 학생들이 회피 쌍인지"를 보여주기 위해
+// 가장 최근 계산된 갈등 상세(상호 회피 쌍·일방 회피·거부 학생 명단)를 보관한다.
+// (모달은 클릭 시점에 열리므로 계산 결과를 따로 들고 있어야 명단을 그릴 수 있다.)
+let _lastConflictDetail = null;
+
 function sociogramDataSignature(sociogramData) {
     if (!sociogramData || !sociogramData.nodes) return null;
     const nodeIds = sociogramData.nodes.map(n => n.id).sort().join(',');
@@ -695,6 +700,7 @@ function calculateEducationalStats(sociogramData) {
 
         const conflictResult = computeConflictRiskPure(nodes, links);
         conflictRisk = conflictResult.label;
+        _lastConflictDetail = conflictResult; // 모달에서 회피 쌍 명단 표시에 사용
 
         console.log('📊 교우관계 지표(학술 근거 기반):', {
             attentionNeeded,
@@ -770,6 +776,66 @@ function calculateEducationalStats(sociogramData) {
         conflictRisk,
         genderBalance
     };
+}
+
+/**
+ * 갈등 위험도 모달에 실제 회피 쌍·거부 학생 명단을 그린다.
+ * (갈등 위험도가 "거부 13%"처럼 낮아 보여도 '높음'으로 뜨는 경우는 상호 회피 쌍이
+ *  2쌍 이상이기 때문인데, 어떤 학생들인지 화면에서 바로 확인할 수 있게 한다.)
+ */
+function buildConflictDetailHtml(detail) {
+    const esc = (typeof rtrEscape === 'function') ? rtrEscape : (s => String(s == null ? '' : s));
+    const mutualPairs = (detail && detail.mutualPairs) || [];
+    const onewayPairs = (detail && detail.onewayPairs) || [];
+    const rejectedStudents = (detail && detail.rejectedStudents) || [];
+
+    // 데이터 자체가 아직 없으면(통계 미계산) 섹션을 그리지 않는다.
+    if (!detail) return '';
+
+    let inner = '';
+
+    if (mutualPairs.length > 0) {
+        const items = mutualPairs.map(p =>
+            `<li style="margin-bottom: 6px;"><strong>${esc(p.a.label)}</strong> <span style="color:#dc2626;">↔</span> <strong>${esc(p.b.label)}</strong> <span style="color:#9ca3af; font-size:12px;">(서로 회피)</span></li>`
+        ).join('');
+        inner += `
+            <div style="margin-bottom: 16px;">
+                <div style="font-weight: 600; color: #dc2626; margin-bottom: 8px;">🔴 상호 회피 쌍 ${mutualPairs.length}쌍 <span style="font-size:12px; color:#6b7280; font-weight:400;">— 갈등 위험도를 직접 끌어올리는 핵심 신호</span></div>
+                <ul style="margin: 0; padding-left: 20px; color: #374151;">${items}</ul>
+            </div>`;
+    }
+
+    if (onewayPairs.length > 0) {
+        const items = onewayPairs.map(p =>
+            `<li style="margin-bottom: 6px;"><strong>${esc(p.from.label)}</strong> <span style="color:#d97706;">→</span> <strong>${esc(p.to.label)}</strong> <span style="color:#9ca3af; font-size:12px;">(일방적 회피)</span></li>`
+        ).join('');
+        inner += `
+            <div style="margin-bottom: 16px;">
+                <div style="font-weight: 600; color: #d97706; margin-bottom: 8px;">🟡 일방적 회피 ${onewayPairs.length}건 <span style="font-size:12px; color:#6b7280; font-weight:400;">— 한 학생만 상대를 회피</span></div>
+                <ul style="margin: 0; padding-left: 20px; color: #374151;">${items}</ul>
+            </div>`;
+    }
+
+    if (rejectedStudents.length > 0) {
+        const items = rejectedStudents.map(s =>
+            `<li style="margin-bottom: 6px;"><strong>${esc(s.label)}</strong> <span style="color:#9ca3af; font-size:12px;">(회피 지명 ${s.negCount}회)</span></li>`
+        ).join('');
+        inner += `
+            <div style="margin-bottom: 4px;">
+                <div style="font-weight: 600; color: #b91c1c; margin-bottom: 8px;">⚠️ 또래 거부로 분류된 학생 ${rejectedStudents.length}명 <span style="font-size:12px; color:#6b7280; font-weight:400;">— 부정 지명이 많고 긍정 지명이 적음</span></div>
+                <ul style="margin: 0; padding-left: 20px; color: #374151;">${items}</ul>
+            </div>`;
+    }
+
+    if (!inner) {
+        inner = `<p style="margin: 0; font-size: 14px; color: #15803d;">✅ 현재 학급에 회피·거부 관계가 확인되지 않습니다.</p>`;
+    }
+
+    return `
+        <div style="background: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 16px; margin-top: 20px;">
+            <h4 style="margin: 0 0 14px 0; font-size: 15px; font-weight: 600; color: #9a3412;">🔍 우리 반 회피 관계 상세</h4>
+            ${inner}
+        </div>`;
 }
 
 /**
@@ -997,11 +1063,32 @@ function showStatsTooltip(statType) {
         }
     };
     
+    // 각 지표의 이론적 배경(간단). 학술 근거는 src/data/relationship-class-metrics.js 주석과 일치.
+    const theoreticalBackground = {
+        attention: 'Coie, Dodge & Coppotelli(1982)의 또래 지명 사회측정 지위 분류에 근거합니다. 긍정·부정 지명을 학급 안에서 표준점수로 바꿔 \'거부(rejected)\'와 \'방치(neglected)\' 학생을 가립니다. 또래에게 거부·방치되는 경험은 이후 학교 부적응과 정서 문제의 예측 요인으로 보고됩니다.',
+        leadership: '리더 지명이 특정 학생에게 쏠리는 정도(불평등)를 경제학의 지니계수(Gini coefficient)로 측정합니다. 0이면 완전 균등, 1이면 한 명 독점이며, 화면의 분산도는 (1 − 지니계수)로 환산한 값입니다. 다양한 학생의 리더십이 인정받는 \'분산된\' 구조가 민주적 학급 운영에 유리하다고 봅니다.',
+        mutual: '사회연결망분석의 상호성(reciprocity, dyad method; Hanneman & Riddle)에 근거합니다. 연결된 쌍 중 서로를 선택한 쌍의 비율로, 일방적 호감보다 상호적 우정이 아동의 정서적 안정과 소속감에 더 크게 기여한다는 또래관계 연구를 반영합니다.',
+        conflict: 'Coie–Dodge의 또래 거부 연구에 근거하며, 또래 거부 학생은 학급의 약 10% 수준이 통상 범위로 보고됩니다. 여기에 서로를 회피한 \'상호 반감(mutual antipathy)\' 쌍을 구체적 갈등 신호로 함께 봅니다. 상호 반감은 일방적 비호감보다 또래 갈등·괴롭힘과 더 강하게 연관된다고 알려져 있습니다.',
+        genderBalance: '아동·청소년기에는 같은 성별끼리 어울리는 성별 동종선호(gender homophily) 경향이 강해 또래관계가 성별로 갈리기 쉽습니다. 성별을 넘는 교류 비율은 학급의 사회적 통합과 편견 완화를 가늠하는 보조 지표이며, 절대 기준이 아니라 교육적 보정값으로 해석합니다.',
+    };
+
     const explanation = explanations[statType];
     if (!explanation) return;
-    
+
+    // 이론적 배경 박스(공통)
+    const bg = theoreticalBackground[statType];
+    const theoryHtml = bg ? `
+        <div style="background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 16px; margin-top: 20px;">
+            <h4 style="margin: 0 0 10px 0; font-size: 15px; font-weight: 600; color: #5b21b6;">📖 이론적 배경</h4>
+            <p style="margin: 0; font-size: 13.5px; color: #4b5563; line-height: 1.7;">${bg}</p>
+        </div>
+    ` : '';
+
+    // 갈등 위험도에 한해 실제 회피 쌍/거부 학생 명단을 동적으로 덧붙인다.
+    const dynamicHtml = statType === 'conflict' ? buildConflictDetailHtml(_lastConflictDetail) : '';
+
     // 모달 내용에 닫기 버튼 추가
-    const contentWithCloseButton = explanation.content + `
+    const contentWithCloseButton = explanation.content + theoryHtml + dynamicHtml + `
         <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
             <button onclick="closeStatsTooltip()" style="
                 background: #3b82f6; 

@@ -167,4 +167,24 @@ describe('computeConflictRisk', () => {
     expect(res.mutualAntipathy).toBe(2);
     expect(res.level).toBe('높음'); // mutualAntipathy >= 2
   });
+
+  it('returns the actual mutual-avoid pairs with student identities', () => {
+    const ns = [
+      { id: 1, name: '김철수', hasTestData: true },
+      { id: 2, name: '이영희', hasTestData: true },
+      { id: 3, name: '박민수', hasTestData: true },
+    ];
+    const ls = [
+      link(1, 2, 'avoid'), link(2, 1, 'avoid'), // 상호 회피
+      link(3, 1, 'avoid'),                       // 일방적 회피
+    ];
+    const res = computeConflictRisk(ns, ls);
+    expect(res.mutualPairs).toHaveLength(1);
+    const ids = [res.mutualPairs[0].a.id, res.mutualPairs[0].b.id].sort();
+    expect(ids).toEqual(['1', '2']);
+    expect(res.mutualPairs[0].a.label).toMatch(/김철수|이영희/);
+    expect(res.onewayPairs).toHaveLength(1);
+    expect(res.onewayPairs[0].from.id).toBe('3');
+    expect(res.onewayPairs[0].to.id).toBe('1');
+  });
 });
