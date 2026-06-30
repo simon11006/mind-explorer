@@ -1124,9 +1124,6 @@ function parseHTPAnalysis(analysisText, basicRisk) {
  */
 async function showHTPDetail(testId) {
     const contentArea = document.getElementById('tab-content');
-    // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 로딩/에러 화면을
-    // 그리므로 캐시된 루트를 무효화한다(5b10c05 참고).
-    window.invalidateSharedRoot?.(contentArea);
 
     // 페이지 맨 위로 스크롤
     if (typeof window.scrollTo === 'function') {

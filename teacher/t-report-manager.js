@@ -566,8 +566,7 @@ async function regenerateSCTAnalysisNew(testId) {
         
         // 🎨 간단한 재분석 진행 화면 표시
         const contentArea = document.getElementById('tab-content');
-        window.invalidateSharedRoot?.(contentArea); // #tab-content React 공유 루트 무효화(5b10c05 참고)
-        contentArea.innerHTML = `
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="simple-loading-overlay">
                 <div class="simple-loading-container">
                     <div class="loading-spinner rotating"></div>
@@ -576,7 +575,7 @@ async function regenerateSCTAnalysisNew(testId) {
                     <p style="color: #666; font-size: 0.9em;">잠시만 기다려주세요...</p>
                 </div>
             </div>
-        `;
+        ` });
 
         // 🔧 간단한 로딩 화면 스타일링
         setTimeout(() => {
@@ -820,8 +819,7 @@ async function regenerateHTPAnalysisNew(testId) {
         
         // 🎨 간단한 재분석 진행 화면 표시
         const contentArea = document.getElementById('tab-content');
-        window.invalidateSharedRoot?.(contentArea); // #tab-content React 공유 루트 무효화(5b10c05 참고)
-        contentArea.innerHTML = `
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="simple-loading-overlay">
                 <div class="simple-loading-container">
                     <div class="loading-spinner rotating"></div>
@@ -830,7 +828,7 @@ async function regenerateHTPAnalysisNew(testId) {
                     <p style="color: #666; font-size: 0.9em;">잠시만 기다려주세요...</p>
                 </div>
             </div>
-        `;
+        ` });
 
         // 🔧 간단한 로딩 화면 스타일링 (SCT와 동일한 함수 재사용)
         setTimeout(() => {
