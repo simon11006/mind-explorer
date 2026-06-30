@@ -92,7 +92,15 @@ grep한 결과 그 전제가 더 이상 사실이 아니었다. 잘못된 전제
    존재" 사유로 보존(과감히 지울지는 다음 세션 판단 필요). 나머지 10건은 모달/날짜선택기/
    AI채팅요약 등 — 미조사.
 7. `app.js` (15건) — 로그인/공통 모달 등. 코어 파일이라 신중.
-8. `teacher/t-growth-trend.js` (16건)
+8. ~~`teacher/t-growth-trend.js` 학교정보 없음 안내화면(16건 중 1건)~~ — **완료(2026-06-30)**.
+   나머지 15건: 1건은 t-counseling.js/t-today.js와 동일한 도달불가 폴백(보존), **12건은
+   `#gt-sub-content`(학교전체/학년별/연구통계/학기비교/마음지표 5개 서브탭) — 실제로 도달
+   가능하지만 `gtRenderSchoolWide`만 506줄에 Chart.js 캔버스가 섞인 대형 화면**. 다른
+   고위험 항목(emotion-history의 Chart.js 브릿지)과 같은 등급 — **별도 세션에서 차트
+   렌더링 라이브 검증 시간을 충분히 확보하고 진행할 것**. `gtApplyScope`/`gtSwitchSubTab`/
+   `gtOnSchoolChange`(classic 버전, DOM class 직접 토글)는 React 경로의 인라인 콜백
+   (`onApplyScope`/`onSwitchSubTab` 등)으로 대체된 듯하나 미검증 — 죽은 코드 후보로
+   다음 세션이 grep 재확인.
 9. `teacher/t-students-main.js` (17건)
 10. `teacher/t-analysis.js` (19건)
 11. `relationship-module.js` (22건) — 학생용 교우관계 검사 진행 화면.

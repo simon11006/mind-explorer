@@ -323,13 +323,14 @@ async function renderStudentsTab() {
 
     } catch (error) {
         console.error('학생 관리 탭 로드 오류:', error);
-        contentArea.innerHTML = `
+        // 🔧 Phase 12: #tab-content는 React 공유 루트라 범용 패스스루로 그린다.
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container" style="min-height: calc(100vh - 250px);">
                 <i class='bx bx-error-circle'></i>
                 <p>학생 목록을 불러오는 중 오류가 발생했습니다.</p>
                 <button class="btn btn-primary" onclick="renderStudentsTab()">다시 시도</button>
             </div>
-        `;
+        ` });
     }
 }
 
