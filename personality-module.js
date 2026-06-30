@@ -518,9 +518,13 @@ async function showPersonalityResult() {
     const resultScreen = document.getElementById('personality-result');
     resultScreen.classList.remove('hidden');
     unmountPersonalityResultScreen(resultScreen);
-    
+
     // 먼저 로딩 화면 표시
-    resultScreen.innerHTML = `
+    // 🔧 Phase 12: #personality-result는 React가 소유한 노드라(renderPersonalityResultScreen이
+    // 완료 화면에서 이미 그렇게 그림) 로딩/에러 화면도 같은 경로로 그려야 raw innerHTML이
+    // React 루트를 건너뛰는 일이 없다. 내부 id(#analysis-progress/#analysis-status)는
+    // dangerouslySetInnerHTML로 생성된 실제 DOM 노드라 기존 getElementById 갱신 로직은 그대로 동작한다.
+    renderPersonalityResultScreen(resultScreen, `
         <div class="loading-container" style="text-align: center; padding: 80px 20px;">
             <div class="loading-spinner" style="margin-bottom: 30px;">
                 <div class="spinner"></div>
@@ -534,7 +538,7 @@ async function showPersonalityResult() {
                 ${window.t ? window.t('personality.analysis.completionMessage') : '모든 분석이 완료되면 완성된 결과를 보여드릴게요!'}
             </div>
         </div>
-    `;
+    `);
     
     try {
         const scores = calculateBig5Scores();
@@ -627,7 +631,7 @@ async function showPersonalityResult() {
     } catch (error) {
         console.error('결과 분석 오류:', error);
         unmountPersonalityResultScreen(resultScreen);
-        resultScreen.innerHTML = `
+        renderPersonalityResultScreen(resultScreen, `
             <div style="text-align: center; padding: 60px 20px;">
                 <div style="font-size: 2rem; margin-bottom: 20px;">😅</div>
                 <h3>결과 분석 중 오류가 발생했습니다</h3>
@@ -637,7 +641,7 @@ async function showPersonalityResult() {
                     <button class="btn btn-secondary" onclick="immediateReturnToDashboardFromPersonality()" style="margin-left: 10px;">대시보드로 돌아가기</button>
                 </div>
             </div>
-        `;
+        `);
     }
 }
 
@@ -3617,8 +3621,15 @@ async function displayTeacherReport(reportData) {
     `;
 
     // 현재 화면을 보고서로 교체
+    // 🔧 Phase 12: #tab-content는 다른 교사 탭들이 공유하는 React 루트라, raw innerHTML
+    // 대신 window.mountTeacherReportHtmlView로 그려 그 루트를 React가 계속 소유하게 한다.
+    // reportHTML 자체(AI 자유 텍스트 포함)는 기존과 동일하게 classic JS가 그대로 생성한다.
     const contentArea = document.getElementById('tab-content') || document.querySelector('.main-content') || document.body;
-    contentArea.innerHTML = reportHTML;
+    if (typeof window.mountTeacherReportHtmlView === 'function' && contentArea.id === 'tab-content') {
+        window.mountTeacherReportHtmlView(contentArea, { html: reportHTML });
+    } else {
+        contentArea.innerHTML = reportHTML;
+    }
 
     // 스크롤을 맨 위로
     window.scrollTo(0, 0);

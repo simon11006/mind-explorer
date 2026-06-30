@@ -51,9 +51,38 @@ grep한 결과 그 전제가 더 이상 사실이 아니었다. 잘못된 전제
 "작은 단위로 검증하며 꾸준히"라는 사용자 선호(메모리 기록)에 맞춘다.
 
 우선순위(`innerHTML` 건수 오름차순, 화면 1개당 별도 커밋):
-1. `teacher/t-sct.js` (2건) — 교사용 SCT 결과 리포트 화면(생각탐험수첩). 가장 작음.
-2. `teacher/t-counseling.js` (6건) — 상담 탭 본문(요청함/일정/기록 서브뷰). 헤더 통계는 이미 React.
-3. `sct-module.js` (7건) — 학생용 SCT 진행 화면(질문 입력 등). 결과 화면만 React, 입력 흐름은 classic.
+1. ~~`teacher/t-sct.js` (2건)~~ — **완료(2026-06-30, 커밋 `692cafe`)**. innerHTML 0건.
+2. ~~`teacher/t-counseling.js` needsFilter 화면(6건 중 1건)~~ — **완료(2026-06-30, 커밋
+   `370f399`)**, 5건 남음(`renderCounselingTab` catch 에러화면, `renderMainUI`의
+   `mountTeacherCounselingViewIfAvailable` 실패 시 폴백[`window.mountTeacherCounselingView`가
+   항상 존재해 사실상 도달 불가 — 제거 후보지만 이번엔 보존], `requestsTab.innerHTML +=`
+   배지 추가, `filterRecords()`의 빈/채워진 상담기록 렌더 2건). **중요 발견**: 이미
+   `src/ui/teacher-counseling/{RequestsView,RecordsView,ScheduleView}.jsx`가 존재하고
+   `mount.js`에 마운트 함수도 있지만(RTL 테스트도 있음), **현재 classic 코드와 다른 UX를
+   구현**하고 있다(RecordsView는 월별 네비게이션 + 5종 필터, classic의 `filterRecords()`는
+   주/월/팔로우업 필터만 있고 월 네비게이션이 없음). 이대로 연결하면 "동작 절대 안 바뀜"
+   규칙을 어기게 되므로, 다음 작업자는 (a) 기존 컴포넌트를 현재 classic 동작에 맞게
+   다시 설계하거나 (b) t-sct.js처럼 classic 동작을 정확히 베끼는 새 컴포넌트를 만들어야
+   한다 — "기존 컴포넌트 연결만 하면 됨"이 아니므로 시간을 더 배정할 것.
+3. `sct-module.js` (7건) — **조사 완료, 전환 보류**. 7건 분해: 일회성 alert/validation 모달
+   2건(라우트가 아니라 임시 다이얼로그라 Phase 12 대상 아님), `#sct-result`/`#sct-reflection-section`
+   안에 classic JS가 **React가 이미 렌더한 트리에 직접 `appendChild`/`innerHTML`로 끼워넣는**
+   버튼 영역 4건 + 성찰일기 표시 1건. 이건 "문자열을 JSX로 옮기기"가 아니라
+   `SctResultView`의 prop 계약 자체를 다시 설계해야 하는 작업(예: "상황별 액션 버튼"을
+   prop으로 받게 하기) — t-counseling.js의 RequestsView/RecordsView와 같은 종류의
+   "재설계 필요" 항목. **count(7) 그대로 가져가지 말 것 — 전부 같은 종류의 더 큰 작업.**
+   다음 후보로 더 가치 있던 `personality-module.js`를 먼저 처리.
+4. ~~`personality-module.js` (8건)~~ — **완료(2026-06-30, 같은 세션)**. 6건 남음(그 중 1건은
+   `renderPersonalityResultScreen`의 `typeof` 폴백, 1건은 `.main-content`/`document.body`
+   폴백 분기 — 둘 다 의도적 보존, 4건은 버튼 텍스트만 바꾸는 1줄짜리 토글이라 "화면 렌더"가
+   아님). 학생용 로딩/에러 화면(`showPersonalityResult`)을 이미 존재하던
+   `renderPersonalityResultScreen()`/`mountPersonalityResultView` 경로로 통일(이미 완료
+   상태 렌더링에 쓰이던 바로 그 함수). 교사용 보고서 화면(`displayTeacherReport`, ~280줄,
+   AI 자유 텍스트가 raw HTML로 섞여 있어 JSX 재작성 시 escape 동작이 바뀔 위험)은 새
+   범용 컴포넌트 `src/ui/teacher-report-html/TeacherReportHtmlView.jsx`
+   (`dangerouslySetInnerHTML` 패스스루, WorryGeneratedView와 동일 패턴)로 `#tab-content`
+   공유 루트에 마운트 — **이 컴포넌트는 재사용 가능**, HTP/교우관계 등 비슷한 "AI 자유 텍스트
+   위주 교사 보고서"에도 그대로 쓸 수 있다.
 4. `personality-module.js` (8건) — 학생용 성격검사 진행 화면.
 5. `teacher/t-htp.js` (9건) — 교사용 HTP 결과 리포트.
 6. `teacher/t-today.js` (13건) — 교사 오늘 탭(이미 데이터는 훅 소유, 일부 DOM 렌더만 남음).
