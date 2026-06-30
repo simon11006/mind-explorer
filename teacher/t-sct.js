@@ -1033,9 +1033,9 @@ ${student.name} 학생의 SCT 문장완성검사 응답을 종합적으로 분�
 window.SCTModule.ui = {
     showSCTDetail: async function(testId, forceReload = false) {
         const contentArea = document.getElementById('tab-content');
-        // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 보고서를 그리므로
-        // 캐시된 루트를 무효화한다(5b10c05 참고).
-        window.invalidateSharedRoot?.(contentArea);
+        // #tab-content는 React 공유 루트다. 이 함수는 window.mountSctTeacherReportView()로
+        // 같은 공유 루트(getOrCreateSharedRoot)에 그리므로 invalidateSharedRoot가 필요 없다
+        // (직접 innerHTML로 쓰던 시절의 잔재였음 — Phase 12 전환으로 제거).
 
         window.SCTModule.utils.scrollToTop();
 
@@ -1102,126 +1102,7 @@ window.SCTModule.ui = {
         }
 
         if (!aiResult) {
-            contentArea.innerHTML = `
-                <div class="test-analysis-loading sct-loading">
-                    <div class="loading-container">
-                        <div class="loading-animation">
-                            <div class="test-icon rotating">📋</div>
-                            <h3>AI SCT 검사 분석 중...</h3>
-                            <p>${test.student.name} 학생의 문장완성검사 결과를<br>전문적으로 분석하고 있습니다.</p>
-                            <div class="loading-progress">
-                                <div class="progress-bar">
-                                    <div class="progress-fill animated"></div>
-                                </div>
-                                <div class="progress-percentage">0%</div>
-                            </div>
-                            <div class="loading-steps">
-                                <div class="step completed fade-in-step">✓ SCT 응답 데이터 수집</div>
-                                <div class="step active pulse-step">⏳ AI 심리 분석 진행</div>
-                                <div class="step pending">⏳ 영역별 위험도 평가</div>
-                                <div class="step pending">⏳ 지도방안 생성</div>
-                                <div class="step pending">⏳ 분석 결과 저장</div>
-                            </div>
-                            <div class="loading-info pulse-info">
-                                <p><i class='bx bx-info-circle spinning'></i> 더 정확한 분석을 위해 약 30-60초가 소요됩니다.</p>
-                            </div>
-                            <div class="loading-dots">
-                                <span class="dot"></span>
-                                <span class="dot"></span>
-                                <span class="dot"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            // 🔧 SCT 로딩 화면 표시 후 스크롤 방지 및 위치 고정
-            setTimeout(() => {
-                // 스크롤 방지
-                document.body.style.overflow = 'hidden';
-                
-                // 로딩 화면 위치 강제 고정 (뷰포트 전체 덮기)
-                const loadingElement = document.querySelector('.test-analysis-loading');
-                if (loadingElement) {
-                    loadingElement.style.cssText = `
-                        position: fixed !important;
-                        top: 0 !important;
-                        left: 0 !important;
-                        right: 0 !important;
-                        bottom: 0 !important;
-                        width: 100% !important;
-                        height: 100% !important;
-                        z-index: 999999 !important;
-                        display: flex !important;
-                        align-items: center !important;
-                        justify-content: center !important;
-                        margin: 0 !important;
-                        padding: 0 !important;
-                        transform: none !important;
-                        inset: 0 !important;
-                    `;
-                    
-                    // 로딩 컨테이너 중앙 정렬 강화
-                    const container = loadingElement.querySelector('.loading-container');
-                    if (container) {
-                        container.style.cssText = `
-                            position: absolute !important;
-                            top: 50% !important;
-                            left: 50% !important;
-                            transform: translate(-50%, -50%) !important;
-                            margin: 0 !important;
-                            width: 90% !important;
-                            max-width: 600px !important;
-                        `;
-                    }
-                }
-            }, 50);
-
-            // 동적 애니메이션 효과 추가
-            setTimeout(() => {
-                const progressFill = document.querySelector('.progress-fill');
-                const progressPercentage = document.querySelector('.progress-percentage');
-                const steps = document.querySelectorAll('.loading-steps .step');
-
-                if (progressFill && progressPercentage) {
-                    let progress = 0;
-                    const progressInterval = setInterval(() => {
-                        progress += Math.random() * 4;
-                        if (progress > 85) progress = 85;
-
-                        progressFill.style.width = progress + '%';
-                        progressPercentage.textContent = Math.round(progress) + '%';
-
-                        // 단계별 활성화
-                        if (progress > 20 && steps[2]) {
-                            steps[1].classList.remove('active', 'pulse-step');
-                            steps[1].classList.add('completed', 'fade-in-step');
-                            steps[2].classList.remove('pending');
-                            steps[2].classList.add('active', 'pulse-step');
-                        }
-                        if (progress > 45 && steps[3]) {
-                            steps[2].classList.remove('active', 'pulse-step');
-                            steps[2].classList.add('completed', 'fade-in-step');
-                            steps[3].classList.remove('pending');
-                            steps[3].classList.add('active', 'pulse-step');
-                        }
-                        if (progress > 70 && steps[4]) {
-                            steps[3].classList.remove('active', 'pulse-step');
-                            steps[3].classList.add('completed', 'fade-in-step');
-                            steps[4].classList.remove('pending');
-                            steps[4].classList.add('active', 'pulse-step');
-                        }
-
-                        if (progress >= 85) {
-                            clearInterval(progressInterval);
-                        }
-                    }, 600);
-
-                    // 컴포넌트가 제거될 때 interval 정리
-                    const cleanup = () => clearInterval(progressInterval);
-                    setTimeout(cleanup, 120000);
-                }
-            }, 500);
+            window.mountSctTeacherReportView(contentArea, { loading: true, studentName: test.student.name });
 
             aiResult = await window.SCTModule.analysis.performAdvancedSCTAnalysis(test);
             await window.SCTModule.api.saveAIAnalysisResult(testId, 'sct', aiResult, studentInfo);
@@ -1234,286 +1115,51 @@ window.SCTModule.ui = {
         const riskColor = window.SCTModule.utils.getRiskLevelColor(riskLevel);
         const riskDescription = window.SCTModule.utils.getRiskLevelDescription(riskLevel);
 
-        contentArea.innerHTML = `
-        <div class="sct-result-report enhanced-ui" id="sct-printable-area">
-            <!-- 화면 헤더 -->
-            <div class="compact-report-header screen-only" style="background: linear-gradient(135deg, #5E35B1 0%, #7986CB 100%); padding: 6px 30px !important; min-height: auto !important; height: auto !important; border-radius: 12px 12px 0 0;">
-                <div class="compact-header-content" style="display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: auto !important;">
-                    <div class="header-left">
-                        <button class="btn btn-back" onclick="window.SCTModule.ui.goBackToOverview()" style="padding: 6px 12px !important; font-size: 0.85rem !important; height: auto !important; min-height: auto !important;">
-                            <i class='bx bx-arrow-back'></i> 목록으로
-                        </button>
-                    </div>
-                    <div class="compact-header-center" style="text-align: center; flex: 1;">
-                        <h1 class="compact-report-title" style="margin: 0; font-size: 1.5rem; font-weight: 700; color: white; line-height: 1.3; white-space: nowrap;">📋 SCT 생각탐험수첩 결과 보고서 (교사용)</h1>
-                        <div class="compact-student-info" style="margin: 10px 0 0 0; font-size: 1.1rem; font-weight: 600;">
-                            <span class="student-name" style="color: #FFFFFF !important; font-size: 1.1rem !important; font-weight: 600 !important; text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;">${test.student.grade}학년 ${test.student.class}반 ${test.student.number}번 ${test.student.name}</span>
-                        </div>
-                        <div class="compact-test-dates" style="margin: 10px 0 0 0; font-size: 0.9rem; color: #FFFFFF !important; display: flex; justify-content: center; gap: 15px;">
-                            <span style="color: #FFFFFF !important;">검사일: ${window.SCTModule.utils.formatDateKorean(test.date)}</span>
-                            <span style="color: #FFFFFF !important;">분석일: ${window.SCTModule.utils.formatDateKorean(aiResult.analysisDate)}</span>
-                        </div>
-                    </div>
-                    <div class="header-right">
-                        <button class="btn btn-secondary" onclick="printSCTTeacherReport()" style="padding: 6px 12px !important; font-size: 0.85rem !important; height: auto !important; min-height: auto !important;">
-                            <i class='bx bx-printer'></i> 인쇄
-                        </button>
-                        <button class="btn btn-success" onclick="window.SCTModule.ui.downloadSCTResponses('${testId}')" style="padding: 6px 12px !important; font-size: 0.85rem !important; height: auto !important; min-height: auto !important;">
-                            <i class='bx bx-download'></i> 응답 다운로드
-                        </button>
-                        <button class="btn btn-info" onclick="window.SCTModule.ui.regenerateSCTAnalysis('${testId}')" style="background: #E1BEE7; color: #4A148C; border: none; padding: 6px 12px !important; font-size: 0.85rem !important; height: auto !important; min-height: auto !important;">
-                            <i class='bx bx-refresh'></i> 재분석
-                        </button>
-                    </div>
-                </div>
-            </div>
+        const overallAssessmentText = aiResult.overallAssessment || `이 학생의 전반적인 심리적 적응 수준은 ${aiResult.totalScore}/10점으로 ${riskText} 수준입니다. ${riskDescription}`;
+        const overallAssessmentPending = overallAssessmentText.includes('AI가') || overallAssessmentText.includes('분석하고 있습니다');
 
-            <!-- 인쇄용 헤더 (화면에서는 숨김) -->
-            <div class="print-only-header" style="display: none;">
-                <div style="text-align: center; margin-bottom: 30px; padding: 20px; border-bottom: 2px solid #333;">
-                    <h1 style="margin: 0 0 10px 0; font-size: 24px; color: #333;">📋 SCT 생각탐험수첩 결과 보고서 (교사용)</h1>
-                    <div style="font-size: 18px; font-weight: 600; color: #666; margin-bottom: 10px;">
-                        ${test.student.school || ''} ${test.student.grade}학년 ${test.student.class}반 ${test.student.number}번
-                    </div>
-                    <div style="font-size: 20px; font-weight: 700; color: #333; margin-bottom: 15px;">
-                        ${test.student.name}
-                    </div>
-                    <div style="font-size: 14px; color: #888;">
-                        <span style="margin-right: 20px;">검사일: ${window.SCTModule.utils.formatDateKorean(test.date)}</span>
-                        <span>분석일: ${window.SCTModule.utils.formatDateKorean(aiResult.analysisDate)}</span>
-                    </div>
-                </div>
-            </div>
+        const domainSpecs = [
+            { key: 'family', icon: '🏠', title: '가족 관계', data: aiResult.familyRelations, fallbackRec: '개별 관찰이 필요합니다.' },
+            { key: 'social', icon: '👥', title: '사회 관계', data: aiResult.socialRelations, fallbackRec: '관계 관찰이 필요합니다.' },
+            { key: 'school', icon: '🏫', title: '학교 생활', data: aiResult.schoolLife, fallbackRec: '학교 적응 지원이 필요합니다.' },
+            { key: 'self', icon: '🪞', title: '자기 개념', data: aiResult.selfConcept, fallbackRec: '자아 지원이 필요합니다.' },
+        ];
+        const domains = domainSpecs.map(spec => ({
+            key: spec.key,
+            icon: spec.icon,
+            title: spec.title,
+            score: spec.data.score,
+            levelColor: window.SCTModule.utils.getRiskLevelColor(window.SCTModule.utils.getScoreLevel(spec.data.score)),
+            analysis: spec.data.analysis || '분석 중입니다...',
+            recommendations: spec.data.recommendations || spec.fallbackRec,
+        }));
 
-            <!-- 마음 건강 평가 -->
-            <div class="risk-assessment-section">
-                <div class="section-header">
-                    <h2>💖 마음 건강 평가 
-                        <span class="score-tooltip" data-tooltip="📊 SCT 종합점수 계산방식
+        const notableResponses = window.SCTModule.analysis.getNotableResponses(test.responses).map(r => ({
+            question: r.question,
+            answer: r.answer,
+            reason: r.reason,
+            priorityClass: r.priority === 'high' ? 'negative' : r.priority === 'medium' ? 'attention' : 'positive',
+            priorityIcon: r.priority === 'high' ? '🚨' : r.priority === 'medium' ? '⚠️' : '💡',
+        }));
 
-각 영역별 25% + AI 조정">
-                            <i class='bx bx-help-circle' style='color: #666; font-size: 0.8em; cursor: help;'></i>
-                        </span>
-                    </h2>
-                </div>
-                <div class="risk-content">
-                    <div class="risk-score-display">
-                        <div class="score-circle" style="border-color: ${riskColor};">
-                            <span class="score-number-large" style="color: ${riskColor};">${aiResult.totalScore}</span>
-                            <span class="score-denominator">/10점</span>
-                        </div>
-                        <div class="risk-info">
-                            <div class="risk-level-badge" style="background-color: ${riskColor};">
-                                ${riskText}
-                            </div>
-                            <p class="risk-description">${riskDescription}</p>
-                        </div>
-                    </div>
-                    <div class="risk-scale">
-                        <div class="scale-items">
-                            <div class="scale-item excellent">
-                                <span class="scale-color" style="background: #8BC34A;"></span>
-                                <span>매우 건강함 (9-10점): 모든 영역에서 건강한 적응</span>
-                            </div>
-                            <div class="scale-item good">
-                                <span class="scale-color" style="background: #AED581;"></span>
-                                <span>건강함 (7-8점): 대부분 영역에서 적절한 적응</span>
-                            </div>
-                            <div class="scale-item normal">
-                                <span class="scale-color" style="background: #FFC107;"></span>
-                                <span>성장중 (5-6점): 자연스러운 발달 과정</span>
-                            </div>
-                            <div class="scale-item attention">
-                                <span class="scale-color" style="background: #FF9800;"></span>
-                                <span>관심 필요 (3-4점): 세심한 관심과 지원이 필요</span>
-                            </div>
-                            <div class="scale-item risk">
-                                <span class="scale-color" style="background: #F44336;"></span>
-                                <span>집중 지원 (1-2점): 전문적인 집중 지원 필요</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- AI 종합 분석 -->
-            <div class="comprehensive-analysis-section">
-                <div class="section-header">
-                    <h2>🔍 AI 종합 분석</h2>
-                </div>
-                <div class="analysis-content">
-                    <div class="overall-assessment">
-                        ${(() => {
-                            const analysis = aiResult.overallAssessment || `이 학생의 전반적인 심리적 적응 수준은 ${aiResult.totalScore}/10점으로 ${riskText} 수준입니다. ${riskDescription}`;
-                            // AI 분석이 대기 메시지인 경우 특별한 스타일 적용
-                            if (analysis.includes('AI가') || analysis.includes('분석하고 있습니다')) {
-                                return `
-                                    <div style="text-align: center; padding: 20px; background: #f8f9ff; border-radius: 8px; border: 2px dashed #667eea;">
-                                        <i class='bx bx-brain' style="font-size: 2rem; color: #667eea; margin-bottom: 10px;"></i>
-                                        <p style="margin: 0; color: #667eea; font-weight: 600;">${analysis}</p>
-                                    </div>
-                                `;
-                            } else {
-                                return `<p>${analysis.replace(/\n/g, '<br>')}</p>`;
-                            }
-                        })()}
-                    </div>
-                </div>
-            </div>
-
-                <!-- 영역별 분석 -->
-                <div class="domain-analysis-section">
-                    <div class="section-header">
-                        <h3>📊 영역별 상세 분석</h3>
-                    </div>
-                    <div class="domain-grid">
-                        <div class="domain-card family-domain">
-                            <div class="domain-header">
-                                <h4>🏠 가족 관계</h4>
-                                <span class="domain-score" style="background: ${window.SCTModule.utils.getRiskLevelColor(window.SCTModule.utils.getScoreLevel(aiResult.familyRelations.score))};">
-                                    ${aiResult.familyRelations.score}/10
-                                </span>
-                            </div>
-                            <div class="domain-content">
-                                <p class="domain-analysis">${aiResult.familyRelations.analysis || '분석 중입니다...'}</p>
-                                <div class="domain-recommendations">
-                                    <strong>💡 지도 방안:</strong>
-                                    <p>${aiResult.familyRelations.recommendations || '개별 관찰이 필요합니다.'}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="domain-card social-domain">
-                            <div class="domain-header">
-                                <h4>👥 사회 관계</h4>
-                                <span class="domain-score" style="background: ${window.SCTModule.utils.getRiskLevelColor(window.SCTModule.utils.getScoreLevel(aiResult.socialRelations.score))};">
-                                    ${aiResult.socialRelations.score}/10
-                                </span>
-                            </div>
-                            <div class="domain-content">
-                                <p class="domain-analysis">${aiResult.socialRelations.analysis || '분석 중입니다...'}</p>
-                                <div class="domain-recommendations">
-                                    <strong>💡 지도 방안:</strong>
-                                    <p>${aiResult.socialRelations.recommendations || '관계 관찰이 필요합니다.'}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="domain-card school-domain">
-                            <div class="domain-header">
-                                <h4>🏫 학교 생활</h4>
-                                <span class="domain-score" style="background: ${window.SCTModule.utils.getRiskLevelColor(window.SCTModule.utils.getScoreLevel(aiResult.schoolLife.score))};">
-                                    ${aiResult.schoolLife.score}/10
-                                </span>
-                            </div>
-                            <div class="domain-content">
-                                <p class="domain-analysis">${aiResult.schoolLife.analysis || '분석 중입니다...'}</p>
-                                <div class="domain-recommendations">
-                                    <strong>💡 지도 방안:</strong>
-                                    <p>${aiResult.schoolLife.recommendations || '학교 적응 지원이 필요합니다.'}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="domain-card self-domain">
-                            <div class="domain-header">
-                                <h4>🪞 자기 개념</h4>
-                                <span class="domain-score" style="background: ${window.SCTModule.utils.getRiskLevelColor(window.SCTModule.utils.getScoreLevel(aiResult.selfConcept.score))};">
-                                    ${aiResult.selfConcept.score}/10
-                                </span>
-                            </div>
-                            <div class="domain-content">
-                                <p class="domain-analysis">${aiResult.selfConcept.analysis || '분석 중입니다...'}</p>
-                                <div class="domain-recommendations">
-                                    <strong>💡 지도 방안:</strong>
-                                    <p>${aiResult.selfConcept.recommendations || '자아 지원이 필요합니다.'}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 주목할 반응들 -->
-                <div class="notable-responses-section">
-                    <div class="section-header">
-                        <h3>📝 주목할 반응들</h3>
-                    </div>
-                    <div class="comprehensive-content">
-                        <div class="response-highlights">
-                            ${window.SCTModule.analysis.getNotableResponses(test.responses).map((responseData) => {
-                                const priority = responseData.priority;
-                                const priorityClass = priority === 'high' ? 'negative' : priority === 'medium' ? 'attention' : 'positive';
-                                const priorityIcon = priority === 'high' ? '🚨' : priority === 'medium' ? '⚠️' : '💡';
-
-                                return `
-                                    <div class="response-highlight ${priorityClass}">
-                                        <div class="response-question">${responseData.question}</div>
-                                        <div class="response-answer">"${responseData.answer}"</div>
-                                        <div class="response-reason">
-                                            <strong>${responseData.reason}</strong>
-                                        </div>
-                                        <div class="sentiment-indicator ${priorityClass}">
-                                            ${priorityIcon}
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 가정에서의 지원방안 -->
-                <div class="home-support-section">
-                    <div class="section-header">
-                        <h3>🏡 가정에서의 지원방안</h3>
-                        <span class="section-badge">학부모 상담용</span>
-                    </div>
-                    <div class="home-support-content">
-                        <div class="support-intro">
-                            <p>👨‍👩‍👧‍👦 학부모님께서 가정에서 실천하실 수 있는 구체적인 지원 방법들입니다.</p>
-                        </div>
-                        <div class="support-suggestions">
-                            ${window.SCTModule.utils.formatHomeSupportSuggestions(aiResult.homeSupportSuggestions)}
-                        </div>
-                    </div>
-                </div>
-                
-                
-                                 <!-- 검사 결과 활용 안내 -->
-                 <div class="teacher-disclaimer">
-                     <div class="disclaimer-header">
-                         <span>⚠️ 검사 결과 활용 시 주의사항</span>
-                     </div>
-                     <div class="disclaimer-content">
-                         <ul>
-                             <li>본 AI 분석 결과는 학생 이해를 위한 보조자료로만 활용해주시기 바랍니다</li>
-                             <li>정확한 심리진단은 자격을 갖춘 전문상담사의 직접 검사가 필요합니다</li>
-                             <li>학생에게 우려사항이 발견될 경우 학교 전문상담교사나 외부 전문기관 연계를 권장합니다</li>
-                             <li>검사 결과는 학급 지도 참고용으로만 사용하시고, 학생 낙인효과 방지에 주의해주세요</li>
-                         </ul>
-                     </div>
-                 </div>
-
-             <!-- 목록으로 돌아가기 버튼 -->
-            <div style="text-align: center; margin: 30px 0; padding: 20px;">
-                <button class="btn btn-primary" onclick="goBackToTestsTab()" style="padding: 12px 30px; font-size: 1.1rem;">
-                    <i class='bx bx-arrow-back'></i> 목록으로 돌아가기
-                </button>
-            </div>
-        </div>
-    `;
-        
-        // 🔧 SCT 분석 결과 렌더링 완료 후 스크롤 복원 및 정리
-        setTimeout(() => {
-            // 스크롤 복원
-            document.body.style.overflow = 'auto';
-            
-            // 맨 위로 스크롤
-            window.SCTModule.utils.scrollToTop();
-            
-            console.log('✅ SCT 분석 결과 렌더링 완료 및 스크롤 복원');
-        }, 100);
+        window.mountSctTeacherReportView(contentArea, {
+            loading: false,
+            testId,
+            student: test.student,
+            testDateText: window.SCTModule.utils.formatDateKorean(test.date),
+            analysisDateText: window.SCTModule.utils.formatDateKorean(aiResult.analysisDate),
+            totalScore: aiResult.totalScore,
+            riskText,
+            riskColor,
+            riskDescription,
+            overallAssessmentText,
+            overallAssessmentPending,
+            domains,
+            notableResponses,
+            homeSupportHtml: window.SCTModule.utils.formatHomeSupportSuggestions(aiResult.homeSupportSuggestions),
+        });
     },
+
 
     downloadSCTResponses: function(testId) {
         const test = window.SCTModule.state.selectedTest;
