@@ -2230,9 +2230,11 @@ function cleanupExistingSctButtons() {
  * 1. 검사 완료 후 상황 - "검사 완료하기" 버튼
  */
 function createSctTestCompletionButton() {
-    const resultContainer = document.getElementById('sct-result');
+    // 🔧 #sct-result는 React(SctResultView)가 소유한 루트다. React가 명시적으로 선언한
+    // #sct-result-actions-slot 안에만 그려서 React 트리에 직접 끼어들지 않는다.
+    const resultContainer = document.getElementById('sct-result-actions-slot');
     if (!resultContainer) return;
-    
+
     const buttonContainer = document.createElement('div');
     buttonContainer.className = 'sct-result-actions';
     buttonContainer.innerHTML = `
@@ -2285,12 +2287,13 @@ function createSctTestCompletionButton() {
  * 2. 학생 대시보드 검사기록 상황 - "학생 대시보드로 돌아가기" 버튼
  */
 function createSctStudentHistoryButton() {
-    const resultContainer = document.getElementById('sct-result');
+    // 🔧 #sct-result는 React(SctResultView)가 소유한 루트다. 명시적 슬롯에만 그린다.
+    const resultContainer = document.getElementById('sct-result-actions-slot');
     if (!resultContainer) return;
-    
+
     // 🆕 성찰일기 섹션의 버튼들 숨기기
     hideReflectionButtons();
-    
+
     const buttonContainer = document.createElement('div');
     buttonContainer.className = 'sct-result-actions';
     buttonContainer.innerHTML = `
@@ -2352,12 +2355,13 @@ function hideReflectionButtons() {
  * 3. 교사 대시보드 상황 - "교사 대시보드로 돌아가기" 버튼
  */
 function createSctTeacherViewButton() {
-    const resultContainer = document.getElementById('sct-result');
+    // 🔧 #sct-result는 React(SctResultView)가 소유한 루트다. 명시적 슬롯에만 그린다.
+    const resultContainer = document.getElementById('sct-result-actions-slot');
     if (!resultContainer) return;
-    
+
     // 🆕 성찰일기 섹션의 버튼들 숨기기 (교사용에서도)
     hideReflectionButtons();
-    
+
     const buttonContainer = document.createElement('div');
     buttonContainer.className = 'sct-result-actions';
     buttonContainer.innerHTML = `

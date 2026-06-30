@@ -195,6 +195,12 @@ export function SctResultView({
       <div className="explorer-footer">
         <p>{footerText}</p>
       </div>
+
+      {/* sct-module.js의 setupSctResultButtons()가 상황별(검사완료/기록조회/교사조회) 액션
+          버튼을 그려 넣는 명시적 슬롯. 이 슬롯이 없던 시절엔 #sct-result(이 컴포넌트의 루트)에
+          직접 appendChild해서, React가 소유한 트리에 classic이 끼어드는 형태였다. 빈 슬롯을
+          React가 직접 선언해두면 classic은 자기 영역(이 div 안)에서만 DOM을 다루므로 안전하다. */}
+      <div id="sct-result-actions-slot" />
     </div>
   );
 }

@@ -63,4 +63,11 @@ describe('SctResultView (RTL)', () => {
     const { container } = render(<SctResultView {...BASE_PROPS} />);
     expect(container.querySelector('#save-sct-reflection')).toBeTruthy();
   });
+
+  it('renders an empty action-buttons slot for sct-module.js to fill', () => {
+    const { container } = render(<SctResultView {...BASE_PROPS} />);
+    const slot = container.querySelector('#sct-result-actions-slot');
+    expect(slot).toBeTruthy();
+    expect(slot.innerHTML).toBe('');
+  });
 });
