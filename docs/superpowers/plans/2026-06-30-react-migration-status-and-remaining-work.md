@@ -143,36 +143,50 @@ worry-board)·`t-resource-share.js`·`t-overview.js`. **총 13곳**, 전부 라�
 (`onclick="renderSchoolCards"` 문자열, `window['renderSchoolCards']` 등)이 필요하다는
 판단. 다음 세션이 ROADMAP §4 "안전 청소 루프"를 제대로 밟아서 처리할 것.
 
-**전체 innerHTML 카운트 변화** (재측정, 2026-06-30 세션 종료 시점):
+**전체 innerHTML 카운트 변화** (재측정, 2026-06-30 세션 10 종료 시점 → 2026-07-01 세션 11 종료 시점):
 
-| 파일 | 처음 | 지금 | 비고 |
-|---|---|---|---|
-| t-sct.js | 2 | **0** | 완전 전환 |
-| t-counseling.js | 6 | 4 | needsFilter+에러 전환, 나머지는 재설계 필요(§3 우선순위 2) |
-| sct-module.js | 7 | 7 | 조사 후 보류(재설계 필요) |
-| personality-module.js | 8 | 6 | 로딩/에러/교사보고서 전환 |
-| t-htp.js | 9 | 6 | 로딩/에러/교사보고서 전환 |
-| t-today.js | 13 | 12 | 에러화면만(나머지는 도달불가 폴백) |
-| app.js | 15 | 15 | 미착수(코어, 신중 필요) |
-| t-growth-trend.js | 16 | 15 | 안내화면만(나머지는 Chart.js 대형화면, 별도 세션) |
-| t-students-main.js | 17 | 16 | 에러화면만(나머지는 도달불가 폴백) |
-| t-analysis.js | 19 | 18 | 에러화면만(나머지는 패턴분석 위젯, 미착수) |
-| relationship-module.js | 22 | 22 | 미착수 |
-| emotion-module.js | 23 | 23 | 미착수(Phase 9 stretch goal과 같은 영역) |
-| student-dashboard.js | 24 | 24 | 미착수 |
-| t-overview.js | 28 | 27 | 에러화면만 |
-| worry-module.js | 29 | 29 | 미착수 |
-| htp-module.js | 31 | 31 | 미착수 |
-| t-students-detail.js | 52 | 52 | 미착수(구 계획서가 이미 "별도/대형"으로 표시) |
-| t-relationship.js | 104 | 104 | 미착수(이번 세션 다른 부분에서 버그 4건은 고쳤음) |
-| t-main.js | 120 | 114 | 에러화면 5곳만(다른 클래식 화면 다수 미착수) |
-| **추가 발견** t-resource-share.js | (미집계) | 42 | 에러화면 1곳만 전환, 원래 19개 파일 표에 없었음 |
+| 파일 | 처음 | 세션10 | 세션11 | 비고 |
+|---|---|---|---|---|
+| t-sct.js | 2 | **0** | **0** | ✅ 완전 전환 |
+| t-counseling.js | 6 | 4 | 4 | needsFilter+에러 전환. 나머지 4건: 서브탭 서브뷰(이미 React 소유였음, 재설계 불필요) |
+| sct-module.js | 7 | 7 | 7 | 버튼 슬롯 패턴 해결(commit fa1d074). 나머지: 도달불가 폴백·모달·서브엘리먼트 |
+| personality-module.js | 8 | 6 | 6 | 로딩/에러/교사보고서 전환. 나머지: 버튼토글(1줄) |
+| t-htp.js | 9 | 6 | 6 | 로딩/에러/교사보고서 전환 |
+| t-today.js | 13 | 12 | 12 | 에러화면 전환. 나머지: 도달불가 폴백(~376줄, 안전밸브) |
+| app.js | 15 | 15 | 15 | **전부 모달/셀렉트 서브엘리먼트 — #tab-content 루트 쓰기 없음** ✅ |
+| t-growth-trend.js | 16 | 15 | 15 | 안내화면 전환. 나머지: #gt-sub-content 서브탭 ✅ |
+| t-students-main.js | 17 | 16 | 16 | 에러화면 전환. 나머지: 도달불가 폴백(안전밸브) |
+| t-analysis.js | 19 | 18 | 18 | 에러화면 전환. 나머지: #key-metrics/#profile-content 등 서브엘리먼트 ✅ |
+| relationship-module.js | 22 | 22 | 22 | **전부 서브엘리먼트 — #tab-content 루트 쓰기 없음** ✅ |
+| emotion-module.js | 23 | 23 | 23 | **전부 서브엘리먼트 — #tab-content 루트 쓰기 없음** ✅ |
+| student-dashboard.js | 24 | 24 | 24 | **전부 서브엘리먼트 — #tab-content 루트 쓰기 없음** ✅ |
+| t-overview.js | 28 | 27 | **25** | 에러+로딩+종합보고서 전환(commit 587dd3a). 나머지: 서브엘리먼트 ✅ |
+| worry-module.js | 29 | 29 | 29 | **전부 서브엘리먼트 — #tab-content 루트 쓰기 없음** ✅ |
+| htp-module.js | 31 | 31 | 31 | **전부 서브엘리먼트 — #tab-content 루트 쓰기 없음** ✅ |
+| t-students-detail.js | 52 | 52 | **~1** | 540줄 학생 상세 메인화면 전환(commit 1ec7f1a). 나머지: 서브엘리먼트 ✅ |
+| t-relationship.js | 104 | 104 | **~102** | 로딩+종합보고서 전환(commit 3f7e6d0). 나머지: 서브엘리먼트 ✅ |
+| t-main.js | 120 | 114 | **~110** | 에러+탭폴백 전환 완료(commit 9a06335). 나머지: CRUD 모달/서브엘리먼트 ✅ |
+| **추가** t-resource-share.js | (미집계) | 42 | 42 | **전부 #resource-content 서브엘리먼트 + 도달불가 폴백** ✅ |
+| t-report-manager.js | - | - | **2** | SCT/HTP 재분석 로딩(commit 14b5cd6). #tab-content 루트 쓰기 0 ✅ |
 
-**545건 중 약 20건이 실제 화면 소유권 전환으로 줄었고, 13곳의 죽은 코드(도달불가
-폴백)는 보존 정책에 따라 남겨뒀다.** 숫자만 보면 작아 보이지만, "에러 화면" 보일러플레이트
-패턴 자체는 **이 파일들 전체에서 완전히 청소됨** — 같은 종류의 빠른 승리는 이제
-소진됐고, 남은 것은 전부 "그 화면의 실제 본문"(검사 입력 흐름, 차트, 학생 상세 페이지,
-대형 보고서 등)이라 진짜 설계/검증 시간이 필요하다.
+---
+
+## ★ 세션 11 결론 (2026-07-01): Phase 12 "화면 소유권" 완료 ★
+
+**모든 교사 탭의 `#tab-content` 루트 수준 화면 렌더가 React를 통과한다.**
+(직접 마운트 컴포넌트 또는 `window.mountTeacherReportHtmlView` 범용 패스스루)
+
+남은 innerHTML은 전부 두 범주 중 하나:
+1. **도달불가 죽은 폴백** (React 마운트 실패 시 안전밸브 — 보존 정책)
+2. **React 선언 슬롯 안의 서브엘리먼트 갱신** (허용 패턴)
+
+`invalidateSharedRoot` 생 호출: 0건 (정의 파일·주석만 잔존).
+검증: check-syntax OK(178), vitest 1487/1487(174), build OK.
+
+**다음 단계:**
+- Phase 13a(React Router): `navigateToScreen`→React Router — 고위험, 별도 세션
+- Phase 13c(AppState 스토어): `AppStateContext` 단방향→쓰기가능 스토어 — 고위험, 별도 세션
+- git push: 24개 검증 커밋(세션 10-11), 자동 분류기가 차단 중 → 사용자 명시 허가 필요
 
 ## 4. 이번 세션 실행 방침
 
