@@ -1306,7 +1306,7 @@ window.getRiskLevelText = window.SCTModule.utils.getRiskLevelText;
 window.getRiskLevelFromScore = window.SCTModule.utils.getRiskLevelFromScore;
 window.getRiskLevelColor = window.SCTModule.utils.getRiskLevelColor;
 window.getRiskLevelDescription = window.SCTModule.utils.getRiskLevelDescription;
-window.callGeminiAPI = window.SCTModule.api.callGeminiAPI;
+// window.callGeminiAPI is provided by legacy-globals.js (loads after this file); no alias needed.
 window.saveAIAnalysisResult = window.SCTModule.api.saveAIAnalysisResult;
 window.loadAIAnalysisResult = window.SCTModule.api.loadAIAnalysisResult;
 window.deleteAIAnalysisResult = window.SCTModule.api.deleteAIAnalysisResult;

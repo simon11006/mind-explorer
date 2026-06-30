@@ -4761,7 +4761,7 @@ window.getRiskLevelText = getRiskLevelText;
 window.getRiskLevelFromScore = getRiskLevelFromScore;
 window.getRiskLevelColor = getRiskLevelColor;
 window.getRiskLevelDescription = getRiskLevelDescription;
-window.callGeminiAPI = callGeminiAPI;
+// window.callGeminiAPI is provided by legacy-globals.js (loads after this file); no alias needed.
 window.saveAIAnalysisResult = saveAIAnalysisResult;
 window.loadAIAnalysisResult = loadAIAnalysisResult;
 window.deleteAIAnalysisResult = deleteAIAnalysisResult;
