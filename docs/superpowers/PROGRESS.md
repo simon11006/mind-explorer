@@ -1,5 +1,25 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 12: "에러 화면 raw innerHTML" 보일러플레이트 전체 정리 (2026-06-30, 세션 10 계속):**
+  `class="error-container"`로 전체 검색해 교사 탭 8개 파일에 복붙된 동일 catch-블록
+  패턴을 전부 발견·전환(총 13곳): `t-analysis.js`·`t-students-main.js`·`t-today.js`·
+  `t-htp.js`·`t-counseling.js`(needsFilter에서 빠뜨렸던 catch 추가 발견)·`t-main.js`
+  (5곳: loadTab 공통/teacher-management/school-management/settings/worry-board)·
+  `t-resource-share.js`·`t-overview.js`. 전부 `window.mountTeacherReportHtmlView`로
+  통일. 라이브 검증(teacher/1006): 각 탭 정상화면↔강제 에러화면↔정상 복귀, 콘솔 에러 0건.
+  **부수 발견**: `t-main.js`의 `renderSchoolCards()`가 호출자 0건인 완전 죽은 함수임을
+  확인했으나, 삭제 시도가 권한 시스템에 의해 거부됨(t-main.js가 고위험 파일이라 grep
+  1회로는 증거 부족 판단) — 제거하지 않고 다음 세션 과제로 남김.
+  검증: check-syntax OK(178), vitest 1486/1486, build OK 매 커밋. 커밋
+  `d9a90d9`/`2078e5f`.
+  **세션 10 누적 최종 집계(545건 기준 19개 파일 + 신규 발견 t-resource-share.js)**:
+  실제 화면 소유권 전환 ~20곳(주로 에러/로딩/안내 화면류), 도달불가 죽은 폴백
+  13곳은 보존 정책에 따라 의도적으로 남김. "에러 화면" 패턴 자체는 이제 전체
+  코드베이스에서 소진 — 남은 525건은 전부 진짜 화면 본문(검사 입력 흐름, 차트,
+  학생 상세, 대형 보고서)이라 별도 세션의 설계/검증 시간이 필요. 상세 표는
+  `docs/superpowers/plans/2026-06-30-react-migration-status-and-remaining-work.md` §3b.
+
+
 - **Phase 12 innerHTML 전환 3건 추가 — t-counseling.js/personality-module.js/t-htp.js
   (2026-06-30, 세션 10 계속):** 위 t-sct.js 슬라이스에 이어 같은 방식으로 계속 진행.
   - **`teacher/t-counseling.js`**: 관리자 모드에서 학교/학년/반 필터가 미완성일 때 보여주는

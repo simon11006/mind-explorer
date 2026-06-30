@@ -126,6 +126,54 @@ grep한 결과 그 전제가 더 이상 사실이 아니었다. 잘못된 전제
   feature 모듈의 `AppState.currentUser = ...` 같은 직접 쓰기를 액션으로 교체. 마찬가지로
   B가 진행될수록 전환 대상이 줄어든다.
 
+## 3b. 추가 발견: "에러 화면 raw innerHTML" 보일러플레이트 일괄 정리 완료(2026-06-30)
+
+`class="error-container"`로 grep하면 교사 탭 8개 파일에서 **거의 동일한 catch-블록
+에러 화면 패턴**이 복붙돼 있었다(아마 초기 개발 시 한 파일을 복사해서 시작한 흔적).
+이 패턴은 전부 안전하게 `window.mountTeacherReportHtmlView`로 전환 완료:
+`t-analysis.js`·`t-students-main.js`·`t-today.js`·`t-htp.js`·`t-counseling.js`·
+`t-main.js`(5곳: loadTab 공통 + teacher-management + school-management + settings +
+worry-board)·`t-resource-share.js`·`t-overview.js`. **총 13곳**, 전부 라이브로
+정상화면↔에러화면↔정상화면 복귀 확인, 콘솔 에러 0건.
+
+**발견했지만 손대지 않은 것**: `t-main.js`의 `renderSchoolCards()` 함수가 호출자
+0건(grep 확인)으로 완전히 죽어있음(`renderSchoolManagementTab()`가 같은 일을
+다른 방식으로 직접 함). **삭제 시도가 권한 거부됨** — t-main.js가 "고위험" 파일로
+이미 분류돼 있어, grep 1회 증거만으로는 부족하고 더 철저한 동적 디스패치 확인
+(`onclick="renderSchoolCards"` 문자열, `window['renderSchoolCards']` 등)이 필요하다는
+판단. 다음 세션이 ROADMAP §4 "안전 청소 루프"를 제대로 밟아서 처리할 것.
+
+**전체 innerHTML 카운트 변화** (재측정, 2026-06-30 세션 종료 시점):
+
+| 파일 | 처음 | 지금 | 비고 |
+|---|---|---|---|
+| t-sct.js | 2 | **0** | 완전 전환 |
+| t-counseling.js | 6 | 4 | needsFilter+에러 전환, 나머지는 재설계 필요(§3 우선순위 2) |
+| sct-module.js | 7 | 7 | 조사 후 보류(재설계 필요) |
+| personality-module.js | 8 | 6 | 로딩/에러/교사보고서 전환 |
+| t-htp.js | 9 | 6 | 로딩/에러/교사보고서 전환 |
+| t-today.js | 13 | 12 | 에러화면만(나머지는 도달불가 폴백) |
+| app.js | 15 | 15 | 미착수(코어, 신중 필요) |
+| t-growth-trend.js | 16 | 15 | 안내화면만(나머지는 Chart.js 대형화면, 별도 세션) |
+| t-students-main.js | 17 | 16 | 에러화면만(나머지는 도달불가 폴백) |
+| t-analysis.js | 19 | 18 | 에러화면만(나머지는 패턴분석 위젯, 미착수) |
+| relationship-module.js | 22 | 22 | 미착수 |
+| emotion-module.js | 23 | 23 | 미착수(Phase 9 stretch goal과 같은 영역) |
+| student-dashboard.js | 24 | 24 | 미착수 |
+| t-overview.js | 28 | 27 | 에러화면만 |
+| worry-module.js | 29 | 29 | 미착수 |
+| htp-module.js | 31 | 31 | 미착수 |
+| t-students-detail.js | 52 | 52 | 미착수(구 계획서가 이미 "별도/대형"으로 표시) |
+| t-relationship.js | 104 | 104 | 미착수(이번 세션 다른 부분에서 버그 4건은 고쳤음) |
+| t-main.js | 120 | 114 | 에러화면 5곳만(다른 클래식 화면 다수 미착수) |
+| **추가 발견** t-resource-share.js | (미집계) | 42 | 에러화면 1곳만 전환, 원래 19개 파일 표에 없었음 |
+
+**545건 중 약 20건이 실제 화면 소유권 전환으로 줄었고, 13곳의 죽은 코드(도달불가
+폴백)는 보존 정책에 따라 남겨뒀다.** 숫자만 보면 작아 보이지만, "에러 화면" 보일러플레이트
+패턴 자체는 **이 파일들 전체에서 완전히 청소됨** — 같은 종류의 빠른 승리는 이제
+소진됐고, 남은 것은 전부 "그 화면의 실제 본문"(검사 입력 흐름, 차트, 학생 상세 페이지,
+대형 보고서 등)이라 진짜 설계/검증 시간이 필요하다.
+
 ## 4. 이번 세션 실행 방침
 
 1. B 목록을 **위에서부터** 순서대로 진행한다(가장 작고 안전한 것부터).
