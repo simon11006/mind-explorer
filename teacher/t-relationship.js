@@ -6605,7 +6605,10 @@ function formatAIGroupsResult(aiResult) {
     if (!aiResult || !aiResult.groups) {
         throw new Error('AI 모둠 구성 결과가 올바르지 않습니다');
     }
-    
+
+    // AI 응답의 모든 자유 텍스트에서 마크다운 별표(** / *)를 제거한다.
+    const stripMd = (s) => (s == null ? '' : String(s)).replace(/\*\*/g, '').replace(/\*/g, '');
+
     const groupsHTML = aiResult.groups.map(group => `
         <div class="group-card">
             <div class="group-title">
@@ -6624,7 +6627,7 @@ function formatAIGroupsResult(aiResult) {
                             ${member.studentId}번 ${member.studentName}
                             <span class="gender-badge ${gender === '남' ? 'male' : gender === '여' ? 'female' : 'unknown'}">${gender}</span>
                         </span>
-                        <span class="member-role">${member.role}</span>
+                        <span class="member-role">${stripMd(member.role)}</span>
                     </div>
                     `;
                 }).join('')}
@@ -6634,18 +6637,18 @@ function formatAIGroupsResult(aiResult) {
                     <i class='bx bx-brain'></i> AI 분석
                 </div>
                 <div style="font-size: 0.85rem; color: #0c4a6e; line-height: 1.4; margin-bottom: 8px; text-align: justify;">
-                    ${group.groupCharacteristics}
+                    ${stripMd(group.groupCharacteristics)}
                 </div>
                 ${group.teachingTips && group.teachingTips.length > 0 ? `
                 <div style="font-size: 0.8rem; color: #374151;">
-                    <strong>지도 팁:</strong> ${group.teachingTips.join(', ')}
+                    <strong>지도 팁:</strong> ${stripMd(group.teachingTips.join(', '))}
                 </div>
                 ` : ''}
             </div>
         </div>
     `).join('');
     
-    const overallStrategyText = (aiResult.overallStrategy || '').replace(/\*\*/g, '').replace(/\*/g, ''); // ** / * 제거
+    const overallStrategyText = stripMd(aiResult.overallStrategy); // ** / * 제거
 
     return `
         <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
