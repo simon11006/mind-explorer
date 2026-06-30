@@ -1189,7 +1189,10 @@ async function showHTPDetail(testId) {
     }
 
     if (!aiResult) {
-        contentArea.innerHTML = `
+        // 🔧 Phase 12: #tab-content는 다른 교사 탭과 공유하는 React 루트라 raw innerHTML 대신
+        // window.mountTeacherReportHtmlView로 그린다. 아래의 setTimeout 기반 진행률 애니메이션은
+        // dangerouslySetInnerHTML이 만든 실제 DOM을 그대로 querySelector로 찾으므로 변경 없이 동작한다.
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="test-analysis-loading htp-loading">
                 <div class="loading-container">
                     <div class="loading-animation">
@@ -1220,7 +1223,7 @@ async function showHTPDetail(testId) {
                     </div>
                 </div>
             </div>
-        `;
+        ` });
 
         // 🔧 HTP 로딩 화면 표시 후 스크롤 방지 및 위치 고정
         setTimeout(() => {
@@ -1363,7 +1366,7 @@ async function showHTPDetail(testId) {
         } catch (error) {
             console.error(`❌ HTP 분석 중 오류 발생: ${testId}`, error);
 
-            contentArea.innerHTML = `
+            window.mountTeacherReportHtmlView(contentArea, { html: `
                 <div class="htp-analysis-error">
                     <div class="error-container">
                         <i class='bx bx-error-circle'></i>
@@ -1375,7 +1378,7 @@ async function showHTPDetail(testId) {
                         </div>
                     </div>
                 </div>
-            `;
+            ` });
             return;
         }
     }
@@ -1392,10 +1395,9 @@ async function showHTPDetail(testId) {
  */
 function renderNewHTPDetailReport(test, aiResult) {
     const contentArea = document.getElementById('tab-content');
-    // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 전체화면 보고서를
-    // 그리므로, 캐시된 루트를 무효화해 다음 탭 복귀 시 mountTeacherXxxView()가 안전하게
-    // 새 루트로 다시 그리게 한다(분석 탭 멈춤 버그와 동일 원인 — 5b10c05 참고).
-    window.invalidateSharedRoot?.(contentArea);
+    // #tab-content는 React 공유 루트다. window.mountTeacherReportHtmlView()로 그 루트에
+    // 직접 그리므로(Phase 12 전환) invalidateSharedRoot가 더 이상 필요 없다 — 같은 루트를
+    // getOrCreateSharedRoot가 안전하게 재사용한다.
     const student = test.studentInfo;
 
     // 공통 함수 사용
@@ -1449,7 +1451,7 @@ function renderNewHTPDetailReport(test, aiResult) {
     const treeDrawing = getDrawingData('tree');
     const personDrawing = getDrawingData('person');
 
-    contentArea.innerHTML = `
+    window.mountTeacherReportHtmlView(contentArea, { html: `
         <div class="htp-professional-report" id="htp-printable-area">
             <!-- 화면 헤더 -->
             <div class="compact-report-header screen-only" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 6px 30px !important; min-height: auto !important; height: auto !important; border-radius: 12px 12px 0 0;">
@@ -1869,7 +1871,7 @@ function renderNewHTPDetailReport(test, aiResult) {
                 </div>
             </div>
         </div>
-    `;
+    ` });
 
     // HTML 렌더링 후 지원방안 동적 삽입
     setTimeout(() => {
