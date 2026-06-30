@@ -114,129 +114,43 @@ async function renderGrowthTrendTab() {
         }
     }
 
-    if (window.mountGrowthTrend) {
-        window.mountGrowthTrend(contentArea, {
-            state: {
-                currentSubTab: state.currentSubTab,
-                selectedSchool: state.selectedSchool,
-                startMonth: state.startMonth,
-                endMonth: state.endMonth
-            },
-            schools,
-            isAdminMode: TeacherDashboard.isAdminMode,
-            teacherInfo: TeacherDashboard.teacherInfo || {},
-            measureEnabled: gtMeasureFlagOn(),
-            onInitialLoad: async ({ selectedSchool, startMonth, endMonth, currentSubTab }) => {
-                state.selectedSchool = selectedSchool || state.selectedSchool;
-                state.startMonth = startMonth;
-                state.endMonth = endMonth;
-                state.currentSubTab = currentSubTab;
-                await gtLoadAllData();
-                gtRenderCurrentSubTab();
-            },
-            onApplyScope: async ({ selectedSchool, startMonth, endMonth, currentSubTab }) => {
-                state.selectedSchool = selectedSchool || state.selectedSchool;
-                state.startMonth = startMonth;
-                state.endMonth = endMonth;
-                state.currentSubTab = currentSubTab;
-                state.dataLoaded = false;
-                gtDestroyAllCharts();
-                await gtLoadAllData();
-                gtRenderCurrentSubTab();
-            },
-            onSwitchSubTab: async (tabName) => {
-                state.currentSubTab = tabName;
-                gtDestroyAllCharts();
-                gtRenderCurrentSubTab();
-            },
-            onExportPDF: () => gtExportPDF(),
-            onExportExcel: () => gtExportExcel()
-        });
-        return;
-    }
-
-    contentArea.innerHTML = `
-        <div class="growth-trend-container">
-            <!-- 헤더 -->
-            <div class="growth-trend-header">
-                <div class="header-top">
-                    <div>
-                        <h2 class="page-title"><i class='bx bx-trending-up'></i>성장 추이 분석</h2>
-                        <div class="page-subtitle">학생들의 심리적 성장 변화를 기간별로 분석합니다</div>
-                    </div>
-                    <div class="growth-trend-report-actions">
-                        <button class="report-btn" onclick="gtExportPDF()">
-                            <i class='bx bxs-file-pdf'></i> PDF
-                        </button>
-                        <button class="report-btn" onclick="gtExportExcel()">
-                            <i class='bx bxs-file-export'></i> Excel
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 범위 설정 -->
-            <div class="growth-trend-scope">
-                ${TeacherDashboard.isAdminMode ? `
-                <span class="scope-label">🏫 학교</span>
-                <select id="gt-school-select" onchange="gtOnSchoolChange(this.value)">
-                    ${schools.map(s => `<option value="${s}" ${s === state.selectedSchool ? 'selected' : ''}>${s}</option>`).join('')}
-                </select>` : (() => {
-                    const info = TeacherDashboard.teacherInfo || {};
-                    const classLabel = (info.grade && info.class) ? `${info.grade}학년 ${info.class}반` : info.school || '';
-                    return `<span class="scope-label">🏫 학급</span><span class="scope-class-badge">${classLabel}</span>`;
-                })()}
-                <span class="scope-label">📅 기간</span>
-                ${gtBuildMonthSelector('gt-start', state.startMonth)}
-                <span class="scope-separator">~</span>
-                ${gtBuildMonthSelector('gt-end', state.endMonth)}
-                <button class="scope-apply-btn" onclick="gtApplyScope()">
-                    적용
-                </button>
-            </div>
-
-            <!-- 서브 탭 -->
-            <div class="growth-trend-sub-tabs">
-                ${TeacherDashboard.isAdminMode ? `
-                <button class="sub-tab-btn ${state.currentSubTab === 'school-wide' ? 'active' : ''}" onclick="gtSwitchSubTab('school-wide')">
-                    <i class='bx bx-building'></i> 전체 분석
-                </button>
-                <button class="sub-tab-btn ${state.currentSubTab === 'by-grade' ? 'active' : ''}" onclick="gtSwitchSubTab('by-grade')">
-                    <i class='bx bx-layer'></i> 학년별 분석
-                </button>` : ''}
-                <button class="sub-tab-btn ${state.currentSubTab === 'research-stats' ? 'active' : ''}" onclick="gtSwitchSubTab('research-stats')">
-                    <i class='bx bx-bar-chart-alt-2'></i> 연구 통계
-                </button>
-                <button class="sub-tab-btn ${state.currentSubTab === 'semester-compare' ? 'active' : ''}" onclick="gtSwitchSubTab('semester-compare')">
-                    <i class='bx bx-transfer-alt'></i> 학기 비교
-                </button>
-                ${gtMeasureFlagOn() ? `
-                <button class="sub-tab-btn ${state.currentSubTab === 'measurement' ? 'active' : ''}" onclick="gtSwitchSubTab('measurement')">
-                    <i class='bx bx-pulse'></i> 마음 지표(새 모델)
-                </button>` : ''}
-            </div>
-
-            <!-- 서브 탭 콘텐츠 -->
-            <div id="gt-sub-content">
-                <div class="growth-trend-loading">
-                    <div class="gt-spinner"></div>
-                    <p>데이터를 불러오는 중...</p>
-                </div>
-            </div>
-        </div>
-    `;
-
-    // 일반 교사는 관리자 전용 탭(school-wide/by-grade)에 접근 불가 → 기본탭으로 전환
-    if (!TeacherDashboard.isAdminMode) {
-        const adminOnlyTabs = ['school-wide', 'by-grade'];
-        if (adminOnlyTabs.includes(state.currentSubTab)) {
-            state.currentSubTab = 'semester-compare';
-        }
-    }
-
-    // 데이터 로드 후 서브탭 렌더링
-    await gtLoadAllData();
-    gtRenderCurrentSubTab();
+    window.mountGrowthTrend(contentArea, {
+        state: {
+            currentSubTab: state.currentSubTab,
+            selectedSchool: state.selectedSchool,
+            startMonth: state.startMonth,
+            endMonth: state.endMonth
+        },
+        schools,
+        isAdminMode: TeacherDashboard.isAdminMode,
+        teacherInfo: TeacherDashboard.teacherInfo || {},
+        measureEnabled: gtMeasureFlagOn(),
+        onInitialLoad: async ({ selectedSchool, startMonth, endMonth, currentSubTab }) => {
+            state.selectedSchool = selectedSchool || state.selectedSchool;
+            state.startMonth = startMonth;
+            state.endMonth = endMonth;
+            state.currentSubTab = currentSubTab;
+            await gtLoadAllData();
+            gtRenderCurrentSubTab();
+        },
+        onApplyScope: async ({ selectedSchool, startMonth, endMonth, currentSubTab }) => {
+            state.selectedSchool = selectedSchool || state.selectedSchool;
+            state.startMonth = startMonth;
+            state.endMonth = endMonth;
+            state.currentSubTab = currentSubTab;
+            state.dataLoaded = false;
+            gtDestroyAllCharts();
+            await gtLoadAllData();
+            gtRenderCurrentSubTab();
+        },
+        onSwitchSubTab: async (tabName) => {
+            state.currentSubTab = tabName;
+            gtDestroyAllCharts();
+            gtRenderCurrentSubTab();
+        },
+        onExportPDF: () => gtExportPDF(),
+        onExportExcel: () => gtExportExcel()
+    });
 }
 
 window.renderGrowthTrendTab = renderGrowthTrendTab;
