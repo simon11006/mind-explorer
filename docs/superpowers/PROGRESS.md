@@ -1,5 +1,31 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 12: 교사 탭 대형 화면 렌더러 전환 완료 + invalidateSharedRoot 전면 제거 (2026-07-01, 세션 11):**
+  세션 10에서 에러 화면 전환을 마친 뒤, 남아 있던 **실제 보고서/로딩/상세 화면 렌더러** 6개를 전부
+  `window.mountTeacherReportHtmlView`로 전환 완료. `invalidateSharedRoot` 생 호출이 코드베이스에서
+  완전히 사라졌다(정의 파일 `dom-root-registry.js`와 주석만 남음).
+  
+  커밋 요약:
+  - `587dd3a` — `t-analysis.js` 에러 화면; `t-overview.js` 로딩 오버레이 + 155줄 종합 보고서
+    (로딩 전/후 `invalidateSharedRoot` 3개 제거 포함)
+  - `1ec7f1a` — `t-students-detail.js` 540줄 학생 상세 메인 화면
+    (`invalidateSharedRoot` 제거, 나머지 51개 innerHTML은 React 선언 슬롯 내 서브엘리먼트 갱신 → 유지)
+  - `3f7e6d0` — `t-relationship.js` 교우관계 로딩 화면 + 대형 전문 보고서 화면(두 곳 모두 `invalidateSharedRoot` 제거)
+  - `9a06335` — `t-main.js` 탭 폴백 3종 + catch 에러 화면(공유 루트 직접 쓰는 마지막 조각들)
+  - `f5e7e79` — `t-main.js` 죽은 함수 `renderSchoolCards()` 81줄 제거(호출자 0건 grep 증명)
+  - `14b5cd6` — `t-report-manager.js` SCT·HTP 재분석 로딩 오버레이 2종;
+    `t-htp.js` 잔존 `invalidateSharedRoot` 주석 정리
+  
+  **결과**: 모든 교사 탭의 `#tab-content` 루트 수준 화면 렌더가 React(`window.mountTeacherReportHtmlView`
+  또는 전용 React 컴포넌트)를 통과. `invalidateSharedRoot` 생 호출 0건.
+  
+  **남은 innerHTML**: 전부 React 선언 슬롯(`#key-metrics`, `#profile-content`, `#sct-result` 등)
+  안의 서브엘리먼트 갱신이거나, 도달 불가 죽은 폴백(보존 정책) — Phase 12 "화면 소유권" 관점에서 소진.
+  검증: check-syntax OK(178파일), vitest 1487/1487(174파일), build OK 전 커밋.
+  
+  **다음**: PROGRESS 문서화 후 — `t-today.js` 죽은 클래식 폴백 290줄 제거(ROADMAP §4 "안전 청소 루프"),
+  또는 미푸시 커밋 25+개 push, 또는 Phase 13a(React Router 소유권) 고위험 작업.
+
 - **Phase 12: "에러 화면 raw innerHTML" 보일러플레이트 전체 정리 (2026-06-30, 세션 10 계속):**
   `class="error-container"`로 전체 검색해 교사 탭 8개 파일에 복붙된 동일 catch-블록
   패턴을 전부 발견·전환(총 13곳): `t-analysis.js`·`t-students-main.js`·`t-today.js`·
