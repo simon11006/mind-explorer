@@ -38,9 +38,21 @@
   검증: check-syntax OK(178파일), vitest 1486/1486(174파일), build OK 매 커밋.
   **innerHTML 누적 감소**: t-sct.js 2→0, t-counseling.js 6→5, personality-module.js 8→6,
   t-htp.js 9→6 (이 중 다수는 화면이 아닌 버튼 텍스트/하위요소 갱신이라 더 줄일 필요 없음).
-  **다음**: 감사 문서 §3-B 우선순위대로 — `teacher/t-today.js`(13)·`app.js`(15, 코어라 신중)·
-  `teacher/t-growth-trend.js`(16) 등. `TeacherReportHtmlView` 범용 컴포넌트는 비슷한
-  "AI 자유텍스트 위주 전체화면 교사 보고서" 어디든 재사용 가능.
+  **다음**: 감사 문서 §3-B 우선순위대로 — `app.js`(15, 코어라 신중)·`teacher/t-growth-trend.js`(16) 등.
+  `TeacherReportHtmlView` 범용 컴포넌트는 비슷한 "AI 자유텍스트 위주 전체화면 교사 보고서"
+  어디든 재사용 가능.
+
+- **Phase 12: t-today.js 에러 화면 전환 + 죽은 폴백 패턴 추가 확인 (2026-06-30, 세션 10 계속):**
+  `renderTodayTab()`의 catch 블록(Firebase 미초기화/교사정보 없음 오류)을
+  `window.mountTeacherReportHtmlView`로 전환. **같은 파일에서 t-counseling.js와 동일한
+  "죽은 폴백" 패턴 추가 발견**: `mountTeacherTodayViewIfAvailable(...)`가 이미 성공 시
+  `return`하므로, 그 뒤에 이어지는 needsFilter 안내화면 + ~290줄짜리 "React 미사용 환경을
+  위한 클래식 HTML 폴백 경로"(주석에 그렇게 명시됨)는 `window.mountTeacherTodayView`가
+  항상 존재하는 한 실행될 수 없다. ROADMAP의 "참조 0을 grep으로 증명" 기준을 엄격히
+  적용해 이번에도 제거하지 않고 보존(코드 경로 자체는 존재하므로) — 다만 두 파일에서
+  연속 발견된 패턴이라 **다음 세션이 "이 패턴을 일괄 제거할지" 검토할 가치가 있음**으로 기록.
+  라이브 검증(teacher/1006): 에러화면 직접 마운트 + 정상 오늘탭 복귀 모두 콘솔 에러 0건.
+  검증: check-syntax OK(178), vitest 1486/1486, build OK. 커밋 `cbcdf87`.
 
 - **React 마이그레이션 재감사 + Phase 12 첫 슬라이스(t-sct.js) (2026-06-30, 세션 10):**
   사용자가 "현재까지 진행된 것과 남은 것을 파악하는 계획 파일을 만들고, 묻지 말고 끝까지

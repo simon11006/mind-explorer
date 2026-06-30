@@ -85,7 +85,12 @@ grep한 결과 그 전제가 더 이상 사실이 아니었다. 잘못된 전제
    위주 교사 보고서"에도 그대로 쓸 수 있다.
 4. `personality-module.js` (8건) — 학생용 성격검사 진행 화면.
 5. `teacher/t-htp.js` (9건) — 교사용 HTP 결과 리포트.
-6. `teacher/t-today.js` (13건) — 교사 오늘 탭(이미 데이터는 훅 소유, 일부 DOM 렌더만 남음).
+6. ~~`teacher/t-today.js` 에러 화면(13건 중 1건)~~ — **완료(2026-06-30)**. 나머지 2건은
+   `mountTeacherTodayViewIfAvailable` 실패 시 폴백(needsFilter 버전 + ~290줄 "React 미사용
+   환경을 위한 클래식 HTML 폴백 경로"라고 직접 주석에 적힌 코드) — `window.mountTeacherTodayView`가
+   항상 존재해 사실상 도달 불가능하지만, t-counseling.js와 동일하게 "그래도 코드 경로 자체는
+   존재" 사유로 보존(과감히 지울지는 다음 세션 판단 필요). 나머지 10건은 모달/날짜선택기/
+   AI채팅요약 등 — 미조사.
 7. `app.js` (15건) — 로그인/공통 모달 등. 코어 파일이라 신중.
 8. `teacher/t-growth-trend.js` (16건)
 9. `teacher/t-students-main.js` (17건)
