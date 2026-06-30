@@ -1301,15 +1301,9 @@ window.showSCTDetail = window.SCTModule.ui.showSCTDetail;
 window.performAdvancedSCTAnalysis = window.SCTModule.analysis.performAdvancedSCTAnalysis;
 window.processSCTBatchReports = window.SCTModule.analysis.processSCTBatchReports;
 
-// 공통 함수들도 노출 (다른 파일에서 사용할 수 있도록)
-window.getRiskLevelText = window.SCTModule.utils.getRiskLevelText;
-window.getRiskLevelFromScore = window.SCTModule.utils.getRiskLevelFromScore;
-window.getRiskLevelColor = window.SCTModule.utils.getRiskLevelColor;
-window.getRiskLevelDescription = window.SCTModule.utils.getRiskLevelDescription;
+// window.getRiskLevel* are provided by t-overview.js (loads after this file in main.js); no alias needed.
 // window.callGeminiAPI is provided by legacy-globals.js (loads after this file); no alias needed.
-window.saveAIAnalysisResult = window.SCTModule.api.saveAIAnalysisResult;
-window.loadAIAnalysisResult = window.SCTModule.api.loadAIAnalysisResult;
-window.deleteAIAnalysisResult = window.SCTModule.api.deleteAIAnalysisResult;
+// window.saveAIAnalysisResult, window.loadAIAnalysisResult, window.deleteAIAnalysisResult are provided by t-overview.js; no alias needed.
 
 // SCT에서 HTP 호출을 위한 함수
 function showSCTDetailFromHTP(testId) {
