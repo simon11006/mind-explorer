@@ -1577,9 +1577,6 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
     console.log(`종합 전문 보고서 표시 시작: 학생 번호 ${studentNumber}${forceRegenerate ? ' (강제 재생성)' : ''}`);
 
     const contentArea = document.getElementById('tab-content');
-    // #tab-content는 React 공유 루트다. 이 함수가 직접 innerHTML로 보고서를 그리므로
-    // 캐시된 루트를 무효화한다(5b10c05 참고).
-    window.invalidateSharedRoot?.(contentArea);
     window.OverviewModule.state.viewMode = 'comprehensive-report';
 
     scrollToTop();
@@ -1743,7 +1740,7 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
 
     if (!comprehensiveResult) {
         // 🎨 간단한 종합분석 진행 화면 표시 (SCT/HTP와 동일한 스타일)
-        contentArea.innerHTML = `
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="simple-loading-overlay">
                 <div class="simple-loading-container">
                     <div class="loading-spinner rotating"></div>
@@ -1752,7 +1749,7 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
                     <p style="color: #666; font-size: 0.9em;">잠시만 기다려주세요...</p>
                 </div>
             </div>
-        `;
+        ` });
 
         // 🔧 간단한 로딩 화면 스타일링
         setTimeout(() => {
@@ -1926,7 +1923,7 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
     // 🎯 점수 계산 설명 (방어적 코딩)
     const scoreExplanation = (report && report.scoreExplanation) || '점수 계산 설명이 준비되고 있습니다.';
     // 수정된 종합 보고서 UI 렌더링
-    contentArea.innerHTML = `
+    window.mountTeacherReportHtmlView(contentArea, { html: `
         <div class="comprehensive-report-enhanced" id="comprehensive-printable-area">
             <!-- 프린트 헤더 -->
             <div class="print-header print-only">
@@ -2079,7 +2076,7 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
                 </button>
             </div>
         </div>
-    `;
+    ` });
 
     // 🔧 보고서 렌더링 완료 후 스크롤 복원 및 정리
     setTimeout(() => {

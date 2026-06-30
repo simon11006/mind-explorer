@@ -3562,7 +3562,7 @@ function encourageStudent(studentNumber) {
     function showAnalysisError(message) {
         const contentArea = document.getElementById('tab-content');
         if (contentArea) {
-            contentArea.innerHTML = createErrorHTML(message);
+            window.mountTeacherReportHtmlView(contentArea, { html: createErrorHTML(message) });
         }
     }
 
