@@ -493,10 +493,39 @@ Goal: remove DOM-owned module bodies.
 Goal: finish the transition from hybrid to complete React SPA.
 
 - [x] Remove inline `onclick` attributes from `index.html`. (완료 — `grep onclick index.html` = 0건, `check-react-migration.mjs` 통과)
-- [ ] Remove `innerHTML` screen renderers after equivalent React components exist. (⏸️ 라이브 브라우저 스모크 없이 불가 — emotion-module/sct-module/htp-module/t-overview 등 여전히 innerHTML로 화면 렌더)
+- [ ] Remove `innerHTML` screen renderers after equivalent React components exist. **545건 실측(2026-06-30, 19개 파일)** — 작은 파일부터 우선순위·세부 인벤토리는 `docs/superpowers/plans/2026-06-30-react-migration-status-and-remaining-work.md` §3-B 참고. 라이브 계정 확보됨(teacher/1006, 학생 한국초 4-1-1/1234) — 더 이상 게이트 아님, 진행 가능.
 - [x] Remove `window.*` exports that have no callers. (완료 — 세션 1~6에 걸쳐 150+ 개 제거. 남은 window 익스포트는 전부 외부 호출자 grep 확인 완료. PROGRESS.md 참고.)
 - [ ] Delete obsolete legacy script files or reduce them to tested services. (⏸️ 라이브 스모크 없이 불가)
 - [ ] Add browser smoke coverage for login, student, teacher, and all major modules. (⏸️ 라이브 브라우저 필요)
+
+## ⚠️ 2026-06-30 Re-Audit — Several Phase 13 Assumptions Below Are Stale
+
+A direct grep audit (see `docs/superpowers/plans/2026-06-30-react-migration-status-and-remaining-work.md`
+for full method/numbers) found that the assumptions baked into Phase 13a-d below no longer match the
+code. Read the audit doc before trusting the prose under each sub-phase; the checkboxes here have been
+corrected but the explanatory paragraphs were written under the old (incorrect) assumption that ~30
+script tags and the full `window.MaumData`/`AppState`/`MaumRouter` bridge trio still existed.
+
+- **13d is actually DONE.** `index.html` has exactly one app script tag (`src/app/main.js`,
+  `type="module"`) plus 5 vendor CDN `<script>` tags (Chart.js/d3/xlsx/html2canvas/jspdf, which the
+  Completion Goal explicitly allows as "vendor assets"). `main.js` imports all ~38 classic files itself.
+- **13b is mostly DONE.** `window.MaumData` — 0 callers outside `src/data/index.js` itself (removed
+  2026-06-24, per ROADMAP.md §5-10). `window.AppState` — 0 callers in classic files outside `src/app/`
+  (feature modules import `AppState` from `app.js` directly). `window.MaumRouter` — 0 callers, and
+  `router.js` itself was deleted (commit `ce8ac44`). What remains: `src/app/legacy-globals.js` still
+  bridges 8 small utilities (`showTeacherRegister`/`showFindIdModal`/`showFindPasswordModal`/
+  `hideFindModals`/`getActiveApiKey`/`callGeminiAPI`/`showModal`/`hideModal`) — a real but small
+  remaining slice, not the large data/router bridge the prose below describes.
+- **13a and 13c are genuinely NOT started** (the prose below is accurate for these). `app-host.jsx` and
+  `AppStateContext.jsx` are both one-way *observers* of `window.AppState` (hidden div / context that
+  mirrors window state), not owners. `app.js`'s `navigateToScreen()` still does imperative
+  `showScreen()` + manual hash sync — there is no real router. Nothing writes to `AppStateContext`;
+  feature code still writes `AppState.currentUser = ...` etc. directly in `app.js`.
+- **The real remaining bulk of work is Phase 12's "innerHTML screen renderers."** A 19-file scan
+  found **545** `.innerHTML` assignments across classic modules (`teacher/t-main.js` alone has 120,
+  `teacher/t-relationship.js` 104, `teacher/t-students-detail.js` 52, `htp-module.js` 31, etc.). See the
+  2026-06-30 audit doc for the full table and a small-to-large priority order for converting them one
+  screen at a time.
 
 ## Phase 13: De-Bridge To An Idiomatic React App (the actual "complete React app" finish line)
 
@@ -509,34 +538,66 @@ so it goes last. "Behavior never changes" still holds: do each removal as its ow
 slice with `check-syntax` + `vitest` + a live smoke check.
 
 ### 13a. Real React Router owns the URL
-- [ ] Replace the observer-only host (Phase 7's invisible host mirroring `MaumRouter`) with a
-  real router that owns route → screen rendering (e.g. React Router or a small owned router).
-- [ ] Map every existing screen id to a route; make `navigateToScreen(...)` delegate to the
-  React router instead of the reverse.
-- [ ] Keep `showScreen(...)` / `window.MaumRouter` as thin shims that call the router, then
-  remove them once no caller remains (grep to prove 0).
-- [ ] Decide URL strategy (hash vs path) and preserve deep-link/back-button behavior; add a
-  route test per screen.
+- [ ] **Confirmed NOT started (2026-06-30 audit).** Replace the observer-only host
+  (`src/app/app-host.jsx`, a hidden div mirroring `window.AppState`) with a real router that
+  owns route → screen rendering (e.g. React Router or a small owned router).
+- [ ] Map every existing screen id to a route; make `navigateToScreen(...)` (in `app.js`, which
+  currently does imperative `showScreen()` + manual `location.hash` sync — there is no
+  `MaumRouter` left to delegate to, it was deleted in `ce8ac44`) delegate to the React router
+  instead of the reverse.
+- [ ] Keep `showScreen(...)` as a thin shim that calls the router, then remove it once no
+  caller remains (grep to prove 0).
+- [ ] Decide URL strategy (hash vs path) and preserve deep-link/back-button behavior (a basic
+  hash sync already exists per Phase 13a-v1, commit `e8e2e74`); add a route test per screen.
+- Recommended ordering: do this AFTER Phase 12's innerHTML-screen conversions below make
+  progress — converting routing ownership is much lower-value while most *screens themselves*
+  are still classic DOM, since the router would just be flipping which code calls
+  `innerHTML`-writing functions.
 
 ### 13b. Server state via hooks/context, not `window.MaumData`
-- [ ] Introduce a data-access layer consumed by import, not by global bridge — wrap the
-  existing tested repositories in hooks/context (React Query or an owned `useX` + provider).
-- [ ] Convert React-owned screens to read through those hooks instead of `window.MaumData.*`.
-- [ ] Once a repository has no `window.MaumData` consumers left, drop its bridge export
-  (grep to prove 0 callers before removing each one).
-- [ ] Delete `src/app/legacy-globals.js` bridges as their globals reach 0 callers.
+- [x] **`window.MaumData` bridge itself is gone (2026-06-24, confirmed 2026-06-30 audit: 0
+  callers anywhere in classic files).** All 13 classic files that used to call through the
+  bridge now `import` the repository modules under `src/data/*.js` directly. React hooks
+  (`useTeacherTodayData`, `useTeacherCounselingData`, `useTeacherStudentsData`, etc.) already
+  import repositories directly too — this is exactly what this sub-phase originally asked for.
+- [ ] Remaining real gap: not every React-owned screen has a `useXxxData` hook yet (most
+  teacher/student screens still receive props from classic JS that does the fetching) — that
+  work is tracked under Phase 9/10/11, not here.
+- [x] `src/app/legacy-globals.js` bridges are down to 8 small, unrelated utilities
+  (`showTeacherRegister`/`showFindIdModal`/`showFindPasswordModal`/`hideFindModals`/
+  `getActiveApiKey`/`callGeminiAPI`/`showModal`/`hideModal`) — login-modal helpers and Gemini
+  API key resolution, not data/router bridges. Deleting these requires converting the login
+  screen's remaining classic modal helpers and the AI-calling modules' API-key resolution to
+  ESM imports; small, low-risk, not yet done.
 
 ### 13c. App/session state via a real store, not `window.AppState`
-- [ ] Stand up the `AppStateProvider`/store from Phase 8 as the source of truth.
+- [ ] **Confirmed NOT started (2026-06-30 audit).** `src/app/AppStateContext.jsx`
+  (`AppStateProvider`/`useAppState`) exists but is a one-way *mirror* of `window.AppState` (it
+  reads `window.AppState` and re-renders on a `maum:app-state-change` event) — nothing writes
+  to it, and feature code still mutates `AppState.currentUser = ...` etc. directly in `app.js`.
+  Standing this up as a real store means flipping that direction: `app.js` calls store actions,
+  and `window.AppState` becomes a read-only facade the store keeps in sync (for any remaining
+  classic readers), not the other way around.
 - [ ] Migrate feature reads/writes off `window.AppState` to store actions/selectors.
 - [ ] Remove the `window.AppState` compatibility facade once callers reach 0.
 
 ### 13d. Single ESM entry / real import graph
-- [ ] Collapse the ~30 hand-listed `<script type="module">` tags in `index.html` into one
-  entry (`src/app/main.{jsx,js}`) that imports the module graph.
-- [ ] `index.html` ends with: vendor assets + root markup + one app entry script.
-- [ ] Remove the per-file ordering assumptions (modules import what they need explicitly).
-- [ ] Tighten `tools/check-react-migration.mjs` to fail if more than one app entry tag exists.
+- [x] **Done (confirmed 2026-06-30 audit).** `index.html` has exactly one app script tag —
+  `<script type="module" src="src/app/main.js">` — plus 5 vendor CDN `<script>` tags
+  (Chart.js, d3, xlsx, html2canvas, jspdf), which the Completion Goal explicitly allows as
+  "vendor assets." `src/app/main.js` is a 53-line, 38-`import` module that pulls in every
+  classic file in explicit, commented order (shared utils → core app → student modules →
+  teacher modules → cross-cutting utils → React shell), then `legacy-globals.js` last. The
+  "~30 hand-listed tags" this checklist item describes were already consolidated into this one
+  file before this audit; whichever earlier session did `feat: consolidate app esm bootstrap`
+  (`caa2239`, referenced in this doc's "Current branch status") evidently finished the
+  collapse — the checkbox here just wasn't updated.
+- [x] `index.html` ends with vendor assets + root markup + one app entry script — verified.
+- [x] Per-file ordering assumptions are now explicit `import` order in `main.js` with comments
+  explaining why (e.g. "Firebase must initialise first", "must be last").
+- [ ] `tools/check-react-migration.mjs` does not yet explicitly assert "exactly one app entry
+  tag" as a regression guard — worth adding given how easy it was for this checkbox to go
+  stale once true.
 
 ### 13e. Component/integration test layer
 - [x] Add React Testing Library (or equivalent) coverage for login, student dashboard, one
