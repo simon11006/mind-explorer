@@ -83,102 +83,12 @@ async function renderResourceShareMain() {
     const contentArea = document.getElementById('tab-content');
     
     // 기본 레이아웃 생성
-    if (!mountTeacherResourceShareViewIfAvailable(contentArea, {
+    mountTeacherResourceShareViewIfAvailable(contentArea, {
         onSearchKeypress: (event) => handleSearchKeypress(event),
         onApplySearch: () => applyResourceSearch(),
         onResetFilters: () => resetResourceFilters(),
         onShowResourceWrite: () => showResourceWrite(),
-    })) {
-        contentArea.innerHTML = `
-        <div class="resource-share-container" style="min-height: calc(100vh - 250px);">
-            <!-- 헤더 영역 -->
-            <div class="resource-share-header teacher-header-unified app-shell__teacher-header">
-                <div class="header-content">
-                    <div class="title-section">
-                        <h2 class="page-title">
-                            <i class='bx bx-book-open'></i> 수업 아이디어 공유터
-                        </h2>
-                        <p class="page-subtitle">
-                            마음탐험대를 활용한 교수학습 자료와 수업 아이디어를 다른 선생님들과 공유해보세요!
-                        </p>
-                    </div>
-                    <div class="header-actions">
-                        <!-- 헤더 글쓰기 버튼 제거 -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- 필터 영역 -->
-            <div class="resource-filters">
-                <div class="filter-row">
-                    <div class="filter-group">
-                        <select id="grade-filter">
-                            <option value="">학년 (전체)</option>
-                            <option value="3학년">3학년</option>
-                            <option value="4학년">4학년</option>
-                            <option value="5학년">5학년</option>
-                            <option value="6학년">6학년</option>
-                            <option value="3-6학년">3-6학년</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <select id="subject-filter">
-                            <option value="">교과 (전체)</option>
-                            <option value="국어">국어</option>
-                            <option value="수학">수학</option>
-                            <option value="사회">사회</option>
-                            <option value="과학">과학</option>
-                            <option value="도덕">도덕</option>
-                            <option value="체육">체육</option>
-                            <option value="음악">음악</option>
-                            <option value="미술">미술</option>
-                            <option value="실과">실과</option>
-                            <option value="영어">영어</option>
-                            <option value="창체">창체</option>
-                        </select>
-                    </div>
-                    <div class="filter-group">
-                        <select id="module-filter">
-                            <option value="">활용모듈 (전체)</option>
-                            <option value="감정나침반">감정나침반</option>
-                            <option value="마음그림여행">마음그림여행</option>
-                            <option value="생각탐험수첩">생각탐험수첩</option>
-                            <option value="고민망원경">고민망원경</option>
-                            <option value="성격돋보기">성격돋보기</option>
-                            <option value="교우관계지도">교우관계지도</option>
-                            <option value="종합활용">종합활용</option>
-                        </select>
-                    </div>
-                    <div class="filter-group search-group">
-                        <div class="search-input-container">
-                            <input type="text" id="search-filter" placeholder="제목이나 내용으로 검색하세요" onkeypress="handleSearchKeypress(event)">
-                        </div>
-                    </div>
-                    <div class="action-group">
-                        <button class="btn btn-primary" onclick="applyResourceSearch()">
-                            <i class='bx bx-search'></i> 검색
-                        </button>
-                        <button class="btn btn-secondary" onclick="resetResourceFilters()">
-                            <i class='bx bx-refresh'></i> 필터 초기화
-                        </button>
-                        <button class="btn btn-success" onclick="showResourceWrite()">
-                            <i class='bx bx-edit'></i> 글쓰기
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 컨텐츠 영역 -->
-            <div id="resource-content" class="resource-content">
-                <div class="loading-container">
-                    <div class="loading-spinner"></div>
-                    <p>수업 아이디어를 불러오는 중...</p>
-                </div>
-            </div>
-        </div>
-    `;
-
-    }
+    });
 
     // 초기 게시글 로드
     console.log('🔧 loadResourcePosts 호출');
