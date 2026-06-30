@@ -1,5 +1,34 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13b: 도달 불가 죽은 클래식 HTML 폴백 전면 제거 (2026-07-01, 세션 12):**
+  `mountTeacherXxxViewIfAvailable` / `window.mountX` 가드 뒤에 붙어 있던 죽은
+  클래식 HTML 블록들을 전부 제거. 모든 mount 함수는 `window.mountTeacherXxxView`를 항상
+  호출하며(등록이 항상 성공), 컨테이너 미발견 외에는 truthy를 반환하므로 if-guard 아래의
+  코드는 실행 불가.
+
+  커밋 요약:
+  - `7dcb4ec` — `t-sct.js` 죽은 `window.getRiskLevel*`·`window.save/load/deleteAIAnalysisResult`
+    별칭 7개 제거 (t-overview.js가 나중에 덮어쓰므로 결코 사용 안 됨, load-order grep 증명)
+  - `60f2f3a` — `t-today.js` renderTodayTab() 죽은 needsFilter 클래식 HTML + 290줄 주요
+    렌더링 블록 제거 (~350줄)
+  - `fd192a3` — `t-overview.js` renderTestsTab() needsFilter 죽은 HTML + showTestsOverview()
+    150줄 innerHTML + 죽은 currentQuarter/quarterName 변수 (~180줄)
+  - `d038aaa` — `t-counseling.js` renderMainUI() 50줄 죽은 HTML; `t-students-main.js`
+    renderStudentsTab() needsFilter 30줄 + main 126줄 + reactOwned=false 경로 (~165줄)
+  - `64c2b50` — `t-resource-share.js` renderResourceShareMain() 90줄 죽은 HTML
+  - `cf6f12a` — `t-growth-trend.js` if(window.mountGrowthTrend) 가드 제거 + 125줄 죽은
+    HTML + 죽은 gtLoadAllData()/gtRenderCurrentSubTab() 직접 호출 경로
+
+  **총 제거**: 6개 파일, ~940줄 죽은 클래식 HTML/코드.
+  검증: check-syntax OK(178파일), vitest 1487/1487(174파일) 매 커밋.
+
+  **남은 Phase 13b 후보**:
+  - 다른 teacher/ 파일의 innerHTML은 모두 서브엘리먼트 갱신 또는 모달·폼 UI — 죽은 폴백 아님
+  - `displayStudentListOptimized()` 내부의 두 번째 `reactOwned` 분기(라인 382 이후)는
+    항상 도달 불가(373번 라인이 먼저 return)이나 별도 분석 필요
+
+  **다음 우선순위**: Phase 13a(React Router 소유권) 또는 미푸시 커밋 push.
+
 - **Phase 12: 교사 탭 대형 화면 렌더러 전환 완료 + invalidateSharedRoot 전면 제거 (2026-07-01, 세션 11):**
   세션 10에서 에러 화면 전환을 마친 뒤, 남아 있던 **실제 보고서/로딩/상세 화면 렌더러** 6개를 전부
   `window.mountTeacherReportHtmlView`로 전환 완료. `invalidateSharedRoot` 생 호출이 코드베이스에서
