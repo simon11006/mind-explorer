@@ -4755,7 +4755,6 @@ window.deleteAllReports = deleteAllReports;
 window.showSCTDetailFromOverview = showSCTDetailFromOverview;
 window.showHTPDetailFromOverview = showHTPDetailFromOverview;
 window.generateIndividualReport = generateIndividualReport;
-window.OverviewModule = window.OverviewModule;
 // 공통 함수들도 노출
 window.getRiskLevelText = getRiskLevelText;
 window.getRiskLevelFromScore = getRiskLevelFromScore;
