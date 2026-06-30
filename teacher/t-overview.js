@@ -1149,11 +1149,8 @@ async function renderTestsTab() {
             // React가 표를 그리는 중이면 React 마운트를 다시 호출(문자열 innerHTML로 직접
             // 덮어쓰면 React가 모르는 채로 DOM이 바뀌어 다음 재렌더에서 어긋날 수 있음).
             const refreshContentArea = document.getElementById('tab-content');
-            if (!(refreshContentArea && mountTeacherTestsViewIfAvailable(refreshContentArea, buildTestsOverviewMountOptions(statsRefresh)))) {
-                const tableContainer = document.querySelector('.student-status-table tbody');
-                if (tableContainer) {
-                    tableContainer.innerHTML = generateAIStudentStatusRows(statsRefresh);
-                }
+            if (refreshContentArea) {
+                mountTeacherTestsViewIfAvailable(refreshContentArea, buildTestsOverviewMountOptions(statsRefresh));
             }
             console.log('🔄 보고서 상태에 따른 UI 새로고침 완료');
         }).catch(error => {
