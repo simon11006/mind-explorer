@@ -1221,13 +1221,14 @@ async function renderTestsTab() {
     } catch (error) {
         console.error('검사 결과 탭 로드 오류:', error);
         if (contentArea) {
-            contentArea.innerHTML = `
+            // 🔧 Phase 12: #tab-content는 React 공유 루트라 범용 패스스루로 그린다.
+            window.mountTeacherReportHtmlView(contentArea, { html: `
                 <div class="error-container" style="min-height: calc(100vh - 250px);">
                     <i class='bx bx-error-circle'></i>
                     <p>검사 결과를 불러오는 중 오류가 발생했습니다.</p>
                     <button class="btn btn-primary" onclick="renderTestsTab()">다시 시도</button>
                 </div>
-            `;
+            ` });
         } else {
             console.warn('⚠️ contentArea가 null이어서 오류 메시지를 표시할 수 없음');
         }

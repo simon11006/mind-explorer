@@ -64,14 +64,15 @@ async function renderResourceShareTab() {
         console.log('✅ renderResourceShareMain 완료');
     } catch (error) {
         console.error('❌ 수업 아이디어 공유터 탭 렌더링 오류:', error);
-        contentArea.innerHTML = `
+        // 🔧 Phase 12: #tab-content는 React 공유 루트라 범용 패스스루로 그린다.
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container">
                 <i class='bx bx-error-circle'></i>
                 <p>수업 아이디어 공유터를 불러오는 중 오류가 발생했습니다.</p>
                 <p style="color: red; font-size: 0.9rem;">오류: ${error.message}</p>
                 <button class="btn btn-primary" onclick="renderResourceShareTab()">다시 시도</button>
             </div>
-        `;
+        ` });
     }
 }
 
