@@ -6258,7 +6258,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
         while (retryCount < maxRetries) {
             try {
                 console.log(`🤖 AI 모둠 구성 시도 ${retryCount + 1}/${maxRetries}`);
-                response = await window.callGeminiAPI(prompt, 4000);
+                response = await window.callGeminiAPI(prompt, 8000);
                 
                 if (response && response.trim() !== '') {
                     // 응답이 있으면 검증 단계로 진행
@@ -6316,9 +6316,26 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                 }
             }
             
-            parsedResult = JSON.parse(jsonText);
+            // 견고한 파싱: 바로 실패하면 역할 가이드 경로와 동일하게 복구를 시도한다.
+            // (gemini 응답이 토큰 한도로 잘리거나 사소한 형식 오류가 있을 때, 곧장
+            //  기본 알고리즘 폴백으로 떨어져 "AI가 생성하지 않고 같은 내용만" 보이던 문제를 줄인다.)
+            try {
+                parsedResult = JSON.parse(jsonText);
+            } catch (firstParseError) {
+                console.warn('⚠️ 모둠 JSON 1차 파싱 실패 - 복구 시도:', firstParseError.message);
+                const repaired = attemptJSONRepair(jsonText);
+                try {
+                    parsedResult = JSON.parse(repaired);
+                    console.log('✅ 모둠 JSON 복구 성공');
+                } catch (repairError) {
+                    const extracted = extractValidJSON(response);
+                    if (!extracted) throw firstParseError;
+                    parsedResult = JSON.parse(extracted);
+                    console.log('✅ 모둠 JSON 추출 성공');
+                }
+            }
             console.log('✅ JSON 파싱 성공:', parsedResult);
-            
+
             // 기본 구조 검증
             if (!parsedResult.groups || !Array.isArray(parsedResult.groups)) {
                 throw new Error('groups 배열이 없습니다');
@@ -6355,7 +6372,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                     const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 다음 학생들이 반드시 포함되어야 합니다: ${missingStudents.map(id => `${id}번`).join(', ')}**`;
                     
                     try {
-                        response = await window.callGeminiAPI(retryPrompt, 4000);
+                        response = await window.callGeminiAPI(retryPrompt, 8000);
                         continue; // while 루프 계속
                     } catch (retryError) {
                         console.warn('재시도 실패:', retryError.message);
@@ -6376,7 +6393,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                     const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 각 학생은 정확히 한 번만 배정되어야 합니다. 중복 배정 금지!**`;
                     
                     try {
-                        response = await window.callGeminiAPI(retryPrompt, 4000);
+                        response = await window.callGeminiAPI(retryPrompt, 8000);
                         continue; // while 루프 계속
                     } catch (retryError) {
                         console.warn('재시도 실패:', retryError.message);
@@ -6405,7 +6422,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                 const retryPrompt = prompt + `\n\n**⚠️ 중요: 반드시 유효한 JSON 형식으로만 응답해주세요. 다른 텍스트는 포함하지 마세요.**`;
                 
                 try {
-                    response = await window.callGeminiAPI(retryPrompt, 4000);
+                    response = await window.callGeminiAPI(retryPrompt, 8000);
                     continue; // while 루프 계속
                 } catch (retryError) {
                     console.warn('재시도 실패:', retryError.message);
