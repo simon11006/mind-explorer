@@ -81,14 +81,15 @@ async function renderGrowthTrendTab() {
     if (!TeacherDashboard.isAdminMode) {
         const mySchool = TeacherDashboard.teacherInfo && TeacherDashboard.teacherInfo.school;
         if (!mySchool) {
-            contentArea.innerHTML = `
+            // 🔧 Phase 12: #tab-content는 React 공유 루트라 범용 패스스루로 그린다.
+            window.mountTeacherReportHtmlView(contentArea, { html: `
                 <div class="growth-trend-container">
                     <div class="growth-trend-empty">
                         <div class="empty-icon">🏫</div>
                         <h3>학교 정보가 필요합니다</h3>
                         <p>성장 추이 분석을 보려면 교사 계정에 학교 정보가 있어야 합니다.</p>
                     </div>
-                </div>`;
+                </div>` });
             return;
         }
         state.selectedSchool = mySchool; // 본인 학교 고정
