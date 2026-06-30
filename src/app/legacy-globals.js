@@ -10,12 +10,6 @@ function parseCurrentUser() {
   }
 }
 
-export function showTeacherRegisterFallback() {
-  if (typeof window.showScreen === 'function') {
-    window.showScreen('teacher-register');
-  }
-}
-
 function showFindModal(modalId, formId, resultId, fallbackMessage) {
   const modal = document.getElementById(modalId);
 
@@ -315,7 +309,7 @@ function bindLegacyGlobalActions() {
 
 if (typeof window !== 'undefined') {
   // window.switchLoginTab removed — tab switching is now owned by React (LoginScreen.jsx).
-  window.showTeacherRegister = window.showTeacherRegister || showTeacherRegisterFallback;
+  // window.showTeacherRegister is set by app.js before this module loads; no fallback needed.
   window.showFindIdModal = showFindIdModal;
   window.showFindPasswordModal = showFindPasswordModal;
   window.hideFindModals = hideFindModals;
