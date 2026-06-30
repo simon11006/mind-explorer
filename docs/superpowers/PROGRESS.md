@@ -1,5 +1,44 @@
 # 진행 로그 (PROGRESS)
 
+- **React 마이그레이션 재감사 + Phase 12 첫 슬라이스(t-sct.js) (2026-06-30, 세션 10):**
+  사용자가 "현재까지 진행된 것과 남은 것을 파악하는 계획 파일을 만들고, 묻지 말고 끝까지
+  진행해달라"고 요청. 구 계획서(`2026-06-19-react-spa-completion-plan.md`)가 실제 코드
+  상태와 어긋난 것을 발견해 먼저 정밀 재감사:
+  - **Phase 13d(단일 ESM 엔트리)는 이미 완료**였다(구 계획서는 "~30개 스크립트 태그"라고
+    잘못 가정). `index.html`엔 앱 스크립트 태그가 `src/app/main.js`(`type=module`) 1개뿐,
+    `main.js`가 38개 classic 파일을 전부 import.
+  - **Phase 13b(브릿지 제거)도 대부분 완료**: `window.MaumData`/`window.AppState`(feature
+    모듈)/`window.MaumRouter` 전부 호출자 0건(router.js 자체가 삭제됨, 커밋 `ce8ac44`).
+    `legacy-globals.js`엔 로그인 모달·Gemini API키 유틸 8개만 남음.
+  - **Phase 13a(진짜 라우터)·13c(진짜 스토어)는 구 계획서 말대로 미착수** 확인(둘 다
+    "관찰자"만 있고 "소유자"가 없음 — `app-host.jsx`/`AppStateContext.jsx`).
+  - **진짜 남은 일의 9할은 Phase 12 "innerHTML 화면 렌더러 제거"**: 19개 핵심 classic
+    파일에서 545건 실측(t-main.js 120, t-relationship.js 104, t-students-detail.js 52 등).
+  - 새 감사 문서 `docs/superpowers/plans/2026-06-30-react-migration-status-and-remaining-work.md`
+    작성(작은 파일부터 우선순위 표 포함), 구 계획서 13a-d 체크박스/설명 갱신. 커밋 `bd98b04`.
+  - **첫 실전환 슬라이스: `teacher/t-sct.js`(2건, 가장 작은 대상)** — SCT 교사용 보고서
+    화면(로딩 애니메이션 + 결과 리포트)을 `SctTeacherReportView.jsx`로 전환. 점수/AI계산은
+    classic 유지, 렌더만 React. 인쇄 계약(`.sct-result-report`/`#sct-printable-area`) 보존,
+    로딩 애니메이션(진행률바·단계 전환·전체화면 오버레이·스크롤 잠금)을 useEffect로
+    동일 타이밍 재현. `#tab-content` 공유 루트는 기존 `getOrCreateSharedRoot` 패턴 재사용
+    (teacher-tests/mount.js와 동일 구조) — 더 이상 raw innerHTML을 안 쓰므로
+    `invalidateSharedRoot` 호출 제거, 죽은 마크업 ~280줄 삭제.
+  - **라이브 검증(teacher/1006, 한국초 4-1 실데이터)**: 실제 SCT 결과(권율 학생, 7/10점,
+    캐시된 AI분석) 정상 렌더 — 헤더/위험점수원/AI분석문단/영역별카드2종/주목할반응/
+    면책문구 전부 확인. "목록으로"→TeacherTestsView 정상 복귀(같은 공유 루트 재사용 확인).
+    `printReportBySelector('.sct-result-report')`가 셀렉터를 정상 발견(alert 안 뜸=계약
+    보존). 콘솔 에러 0건. **"응답 다운로드" 버튼은 헤드리스 프리뷰에서 클릭 시 네이티브
+    파일저장 다이얼로그가 CDP 연결을 멈추게 해 실클릭 생략**(기존 logout/delete confirm()
+    위험과 동일 패턴) — RTL 테스트로 콜백 연결만 확인, 내부 로직(`downloadSCTResponses`)은
+    이번 변경에서 손대지 않음(byte 단위 동일).
+  - RTL 테스트 9개 신규(`tests/ui/sct-teacher-report-view.rtl.test.jsx`). 검증: check-syntax
+    OK(176파일), vitest 1482/1482(173파일), build OK. 커밋 `692cafe`.
+  **다음**: 감사 문서 §3-B 우선순위대로 계속 진행 — 다음 대상은
+  `teacher/t-counseling.js`(6건, 헤더 통계는 이미 React 소유, 요청함/일정/기록 서브뷰만
+  남음), 이후 `sct-module.js`(7)·`personality-module.js`(8)·`teacher/t-htp.js`(9) 순.
+  같은 패턴(classic이 데이터/계산 그대로 들고, React는 렌더만, `getOrCreateSharedRoot`
+  또는 전용 mount.js 재사용)을 반복 적용하면 된다.
+
 - **Phase 10 완료: 학생목록 탭 진짜 React 데이터소유권 이전 (2026-06-30, 세션 9 계속):**
   완료계획서가 두 차례(2026-06-25, 06-29) "라이브 교사계정 없어 보류"로 명시했던 마지막 Phase 10
   미착수 항목. 이제 라이브 계정이 있어 `useTeacherTodayData` 패턴 그대로 진행.
