@@ -2422,90 +2422,6 @@ function scheduleFollowUp(recordId) {
     }
 }
 
-function filterRecords(filterType) {
-    const contentArea = document.getElementById('counseling-content');
-    if (!contentArea) return;
-
-    let filteredRecords = CounselingState.counselingRecords
-        .filter(record => record.status === 'completed'); // 완료된 상담만
-
-    const now = new Date();
-    const oneWeekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-    const oneMonthAgo = new Date(now.getFullYear(), now.getMonth() - 1, now.getDate());
-
-    switch(filterType) {
-        case 'this-week':
-            filteredRecords = filteredRecords.filter(record => {
-                const recordDate = new Date(record.date);
-                return recordDate >= oneWeekAgo;
-            });
-            break;
-        case 'this-month':
-            filteredRecords = filteredRecords.filter(record => {
-                const recordDate = new Date(record.date);
-                return recordDate >= oneMonthAgo;
-            });
-            break;
-        case 'follow-up':
-            filteredRecords = filteredRecords.filter(record => record.followUpNeeded);
-            break;
-        case 'all':
-        default:
-            // 모든 완료된 기록 (이미 필터링됨)
-            break;
-    }
-
-    // 날짜순 정렬 및 최신 20개만
-    filteredRecords = filteredRecords
-        .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .slice(0, 20);
-
-    if (filteredRecords.length === 0) {
-        contentArea.innerHTML = `
-            <div class="records-container">
-                <div class="records-header">
-                    <h3>📝 상담 기록</h3>
-                    <div class="records-filter">
-                        <select onchange="filterRecords(this.value)" value="${filterType}">
-                            <option value="all" ${filterType === 'all' ? 'selected' : ''}>전체 보기</option>
-                            <option value="this-week" ${filterType === 'this-week' ? 'selected' : ''}>이번 주</option>
-                            <option value="this-month" ${filterType === 'this-month' ? 'selected' : ''}>이번 달</option>
-                            <option value="follow-up" ${filterType === 'follow-up' ? 'selected' : ''}>추가 상담 필요</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="empty-state">
-                    <div class="empty-icon">📝</div>
-                    <h3>해당 조건의 상담 기록이 없어요</h3>
-                    <p>다른 필터를 선택해보세요</p>
-                </div>
-            </div>
-        `;
-        return;
-    }
-
-    contentArea.innerHTML = `
-        <div class="records-container">
-            <div class="records-header">
-                <h3>📝 상담 기록 (${filteredRecords.length}건)</h3>
-                <div class="records-filter">
-                    <select onchange="filterRecords(this.value)">
-                        <option value="all" ${filterType === 'all' ? 'selected' : ''}>전체 보기</option>
-                        <option value="this-week" ${filterType === 'this-week' ? 'selected' : ''}>이번 주</option>
-                        <option value="this-month" ${filterType === 'this-month' ? 'selected' : ''}>이번 달</option>
-                        <option value="follow-up" ${filterType === 'follow-up' ? 'selected' : ''}>추가 상담 필요</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="records-grid">
-                ${filteredRecords.map(record => renderRecordCard(record)).join('')}
-            </div>
-        </div>
-    `;
-}
-
-
 /**
  * 실제 신청 날짜 포맷 (누락된 함수)
  */
@@ -3253,7 +3169,6 @@ window.changeMonth = changeMonth;
 window.selectCalendarDate = selectCalendarDate;
 window.viewRecordDetailModal = viewRecordDetailModal;
 window.scheduleFollowUp = scheduleFollowUp;
-window.filterRecords = filterRecords;
 window.showDaySchedules = showDaySchedules;
 window.editCounselingRecord = editCounselingRecord;
 window.deleteScheduledRecord = deleteScheduledRecord;
