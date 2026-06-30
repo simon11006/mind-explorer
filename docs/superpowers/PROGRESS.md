@@ -1,5 +1,47 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 12 innerHTML 전환 3건 추가 — t-counseling.js/personality-module.js/t-htp.js
+  (2026-06-30, 세션 10 계속):** 위 t-sct.js 슬라이스에 이어 같은 방식으로 계속 진행.
+  - **`teacher/t-counseling.js`**: 관리자 모드에서 학교/학년/반 필터가 미완성일 때 보여주는
+    안내 화면을 `TeacherCounselingView`에 `needsFilter` prop으로 추가(다른 교사 뷰들과 동일
+    패턴). **중요 버그 예방**: `needsFilter` 분기에서 `teacherInfo`를 넘기면
+    `useTeacherCounselingData`가 빈 학교/학년/반 조건으로 **전체 컬렉션을 조회**하는 회귀가
+    생긴다는 것을 발견 — 일부러 `teacherInfo`를 생략해 기존 "필터 미완성 시 조회 안 함" 동작
+    보존. **다른 발견**: `src/ui/teacher-counseling/{RequestsView,RecordsView,ScheduleView}.jsx`가
+    이미 존재하고 RTL 테스트도 있지만 **현재 classic 코드와 다른 UX**(월별 네비게이션+5종
+    필터 vs 실제 주/월/팔로우업 필터)라 그대로 연결하면 동작이 바뀜 — 재설계 필요 항목으로
+    기록, 이번엔 손대지 않음. 커밋 `370f399`.
+  - **`personality-module.js`**: 학생용 로딩/에러 화면을 기존 `renderPersonalityResultScreen()`
+    경로(이미 완료화면이 쓰던 `mountPersonalityResultView`)로 통일. 교사용 보고서
+    (`displayTeacherReport`, ~280줄, AI 자유텍스트가 raw HTML로 섞여있음)는 새 범용 컴포넌트
+    `src/ui/teacher-report-html/TeacherReportHtmlView.jsx`(WorryGeneratedView와 동일한
+    `dangerouslySetInnerHTML` 패스스루)로 전환 — JSX로 한 줄씩 재작성하는 대신 classic이
+    만든 HTML 문자열을 그대로 React 루트에 그리는 방식이라 escape 동작 등 위험이 0에 가까움.
+    커밋 `f2db0b3`.
+  - **`teacher/t-htp.js`**: 위에서 만든 범용 `TeacherReportHtmlView`를 재사용해 로딩/에러/
+    ~420줄 최종 보고서(집-나무-사람 그림+AI분석+지원방안+그림보기 모달) 3곳 모두 전환.
+    재사용 덕분에 diff가 12줄 추가/10줄 삭제로 매우 작음. 보고서 렌더 후 별도
+    `setTimeout`이 `#home-support-content`/`#school-support-content` 자식에 직접
+    `innerHTML`을 써넣는 기존 로직은 **변경 없이 그대로 동작**함을 확인(dangerouslySetInnerHTML로
+    만든 내용은 React 재조정 대상이 아니라 classic JS가 자유롭게 그 안을 건드려도 안전).
+    커밋 `a2cc1cb`.
+  - **라이브 검증 공통 사항**: 교사 `teacher`/`1006` 계정엔 성격/HTP 검사 데이터가 0건이라
+    실제 데이터로 전체 파이프라인(AI 호출 포함)은 못 띄워봤음 — 대신 내가 바꾼 정확한
+    통합 지점(`window.mountTeacherReportHtmlView`/`mountPersonalityResultView`를
+    직접 호출해 동일 구조의 샘플 HTML로 렌더 + 하위 요소 직접 갱신 + 셸 루트 재사용 +
+    탭 복귀)을 직접 실행해 콘솔 에러 0건 확인. 동일 메커니즘은 t-sct.js에서 실데이터로
+    이미 검증됨.
+  - **조사 후 보류한 항목**: `sct-module.js`의 나머지 5건은 React가 이미 렌더한
+    `#sct-result`/`#sct-reflection-section` 트리에 classic이 `appendChild`/`innerHTML`로
+    직접 끼워넣는 패턴이라, `SctResultView`의 prop 계약 자체를 다시 설계해야 함(단순 포팅
+    아님) — t-counseling.js의 RequestsView류와 같은 "재설계 필요" 카테고리로 기록.
+  검증: check-syntax OK(178파일), vitest 1486/1486(174파일), build OK 매 커밋.
+  **innerHTML 누적 감소**: t-sct.js 2→0, t-counseling.js 6→5, personality-module.js 8→6,
+  t-htp.js 9→6 (이 중 다수는 화면이 아닌 버튼 텍스트/하위요소 갱신이라 더 줄일 필요 없음).
+  **다음**: 감사 문서 §3-B 우선순위대로 — `teacher/t-today.js`(13)·`app.js`(15, 코어라 신중)·
+  `teacher/t-growth-trend.js`(16) 등. `TeacherReportHtmlView` 범용 컴포넌트는 비슷한
+  "AI 자유텍스트 위주 전체화면 교사 보고서" 어디든 재사용 가능.
+
 - **React 마이그레이션 재감사 + Phase 12 첫 슬라이스(t-sct.js) (2026-06-30, 세션 10):**
   사용자가 "현재까지 진행된 것과 남은 것을 파악하는 계획 파일을 만들고, 묻지 말고 끝까지
   진행해달라"고 요청. 구 계획서(`2026-06-19-react-spa-completion-plan.md`)가 실제 코드
