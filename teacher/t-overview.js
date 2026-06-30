@@ -1,4 +1,4 @@
-/**
+﻿/**
  * 마음탐험대 - 검사 현황 개요 및 통합 관리 시스템
  * 파일: teacher/t-overview.js
  * 
@@ -1168,33 +1168,7 @@ async function renderTestsTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
-            if (mountTeacherTestsViewIfAvailable(contentArea, { needsFilter: true })) {
-                return;
-            }
-            contentArea.innerHTML = `
-                <div class="tests-overview-container" style="min-height: calc(100vh - 250px);">
-                    <div class="analysis-header">
-                        <div class="header-content">
-                            <div class="title-section">
-                                <h2 class="page-title">
-                                    <i class='bx bx-clipboard-check'></i> 검사 결과
-                                </h2>
-                                <p class="page-subtitle">우리 반 학생들의 검사 결과를 확인해보세요</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="display: flex; justify-content: center; align-items: center; min-height: 300px;">
-                        <div style="text-align: center; background: #f8f9fa; padding: 40px 60px; border-radius: 12px; border: 2px solid #e9ecef;">
-                            <div style="color: #495057; font-size: 1.4rem; font-weight: 600; margin-bottom: 8px;">
-                                학교, 학년, 반을 선택해주세요
-                            </div>
-                            <div style="color: #6c757d; font-size: 1rem;">
-                                상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다
-                            </div>
-                        </div>
-                    </div>
-                </div>
-`;
+            mountTeacherTestsViewIfAvailable(contentArea, { needsFilter: true });
             return;
         }
 
@@ -1247,160 +1221,7 @@ async function showTestsOverview() {
 
     const stats = await calculateQuarterlyTestStats();
 
-    // 현재 선택된 분기에 따른 버튼 텍스트 결정 (마운트 옵션은 buildTestsOverviewMountOptions가 동일하게 계산)
-    const currentQuarter = window.OverviewModule.state.currentQuarter;
-    const quarterName = currentQuarter === 'all' ? '전체' : QuarterInfo[currentQuarter]?.name || `${currentQuarter}분기`;
-
-    if (mountTeacherTestsViewIfAvailable(contentArea, buildTestsOverviewMountOptions(stats))) {
-        return;
-    }
-
-    contentArea.innerHTML = `
-    <div class="tests-overview" style="min-height: calc(100vh - 250px);">
-        <div class="analysis-header teacher-header-unified app-shell__teacher-header">
-            <div class="header-content">
-                <div class="title-section">
-                    <h2 class="page-title">
-                        <i class='bx bx-clipboard'></i> AI 검사 분석 시스템
-                    </h2>
-                    <p class="page-subtitle">학생들의 심리검사 결과를 종합적으로 분석하고 관리합니다</p>
-                </div>
-            </div>
-            <div class="quarter-selector" style="display: flex; align-items: center; gap: 10px;">
-                <label for="quarter-select" style="margin: 0; white-space: nowrap;">조회기간 선택 :</label>
-                <select id="quarter-select" onchange="changeQuarter(this.value)">
-                    <option value="all">전체 보기</option>
-                    <option value="1" ${window.OverviewModule.state.currentQuarter === 1 ? 'selected' : ''}>1분기 (3-5월)</option>
-                    <option value="2" ${window.OverviewModule.state.currentQuarter === 2 ? 'selected' : ''}>2분기 (6-8월)</option>
-                    <option value="3" ${window.OverviewModule.state.currentQuarter === 3 ? 'selected' : ''}>3분기 (9-11월)</option>
-                    <option value="4" ${window.OverviewModule.state.currentQuarter === 4 ? 'selected' : ''}>4분기 (12-2월)</option>
-                </select>
-            </div>
-        </div>
-
-            <!-- 검사 현황 요약 -->
-            <div class="test-summary-cards">
-                <div class="summary-card total">
-                    <div class="card-icon">
-                        <i class='bx bx-group'></i>
-                    </div>  
-                    <div class="card-content">
-                        <h3>전체 학생</h3>
-                        <div class="card-value">${stats.totalStudents}</div>
-                        <div class="card-subtext">명</div>
-                    </div>
-                </div>
-
-                <div class="summary-card sct">
-                    <div class="card-icon">
-                        <i class='bx bx-edit'></i>
-                    </div>
-                    <div class="card-content">
-                        <h3>SCT 완료</h3>
-                        <div class="card-value">${stats.sctCompleted}/${stats.totalStudents}</div>
-                        <div class="card-subtext">${stats.sctCompletionRate}% 완료</div>
-                    </div>
-                </div>
-
-                <div class="summary-card htp">
-                    <div class="card-icon">
-                        <i class='bx bx-paint'></i>
-                    </div>
-                    <div class="card-content">
-                        <h3>HTP 완료</h3>
-                        <div class="card-value">${stats.htpCompleted}/${stats.totalStudents}</div>
-                        <div class="card-subtext">${stats.htpCompletionRate}% 완료</div>
-                    </div>
-                </div>
-
-                <div class="summary-card personality">
-                    <div class="card-icon">
-                        <i class='bx bx-search'></i>
-                    </div>
-                    <div class="card-content">
-                        <h3>성격검사 완료</h3>
-                        <div class="card-value">${stats.personalityCompleted || 0}/${stats.totalStudents}</div>
-                        <div class="card-subtext">${stats.personalityCompletionRate || 0}% 완료</div>
-                    </div>
-                </div>
-
-                <div class="summary-card attention">
-                    <div class="card-icon">
-                        <i class='bx bx-brain'></i>
-                    </div>
-                    <div class="card-content">
-                        <h3>AI 위험도 분석</h3>
-                        <div class="card-value">${stats.highRiskStudents}</div>
-                        <div class="card-subtext">명 주의 / 위험</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- AI 위험 감지 알림 -->
-            <div class="risk-detection-section">
-                <h3 class="section-title">
-                    <i class='bx bx-bell'></i> AI 통합 위험 감지 알림
-                    <span class="risk-count">${stats.priorityStudents.length}</span>
-                </h3>
-                <div class="risk-list">
-                    ${generateAIRiskStudentsList(stats.priorityStudents)}
-                </div>
-            </div>
-
-            <!-- 학급 검사 현황 테이블 -->
-            <div class="test-status-section">
-                <h3 class="section-title">
-                    <i class='bx bx-list-ul'></i> 학급 검사 현황 (AI 분석 기반)
-                    <div class="section-title-buttons">
-                        <div class="normal-test-actions" id="normal-test-actions">
-                            <button class="btn btn-success" onclick="generateBatchReports()" id="batch-report-btn">
-                                <i class='bx bx-brain'></i> 일괄 보고서 생성하기
-                            </button>
-                        </div>
-                        <div class="bulk-actions" id="bulk-test-actions" style="display: none;">
-                            <span class="selected-count" id="selected-test-count">0명 선택됨</span>
-                            <button class="btn btn-success" onclick="generateBatchReportsForSelectedTests()">
-                                <i class='bx bx-file-text'></i> 선택 학생 보고서 생성
-                            </button>
-                            <button class="btn btn-danger" onclick="deleteBulkTestsSelected()">
-                                <i class='bx bx-trash'></i> 선택 학생 결과 삭제
-                            </button>
-                        </div>
-                        <button class="btn btn-danger" onclick="deleteAllReports()" id="delete-all-btn">
-                            <i class='bx bx-trash'></i> ${quarterName} 보고서 삭제하기
-                        </button>
-                    </div>
-                </h3>
-                <div class="test-status-table-container">
-                    <table class="test-status-table">
-                        <thead>
-                            <tr>
-                                <th class="checkbox-column">
-                                    <label class="checkbox-container">
-                                        <input type="checkbox" id="select-all-tests" onchange="toggleSelectAllTests()">
-                                        <span class="checkmark"></span>
-                                    </label>
-                                </th>
-                                <th>번호</th>
-                                <th>이름</th>
-                                <th>생각탐험수첩<br>(SCT 검사)</th>
-                                <th>위험도<br>(SCT)</th>
-                                <th>마음그림여행<br>(HTP 검사)</th>
-                                <th>위험도<br>(HTP)</th>
-                                <th>종합분석<br>(SCT, HTP)</th>
-                                <th>위험도<br>(종합)</th>
-                                <th class="personality-separator">성격돋보기<br>(성격검사)</th>
-                                <th>교우관계<br>(교사 보고서)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${generateAIStudentStatusRows(stats)}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    `;
+    mountTeacherTestsViewIfAvailable(contentArea, buildTestsOverviewMountOptions(stats));
 }
 
 // =================================================================
