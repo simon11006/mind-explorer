@@ -292,64 +292,12 @@ function renderMainUI() {
         class: TeacherDashboard.isAdminMode ? (filters.class || rawTeacherInfo.class || '') : (rawTeacherInfo.class || ''),
     } : null;
 
-    if (mountTeacherCounselingViewIfAvailable(contentArea, {
+    mountTeacherCounselingViewIfAvailable(contentArea, {
         teacherInfo: resolvedTeacherInfo,
         onSwitchView: (view) => switchCounselingView(view),
-    })) {
-        // CounselingState.viewMode는 'requests'로 시작(상단 상태 정의 참고).
-        showRequestsView(document.getElementById('counseling-content'));
-        return;
-    }
-
-    contentArea.innerHTML = `
-        <div class="counseling-main-container" style="min-height: calc(100vh - 250px);">
-            <!-- 헤더 -->
-            <div class="counseling-header teacher-header-unified app-shell__teacher-header">
-                <div class="header-content">
-                    <div class="header-text">
-                        <h2><i class='bx bx-conversation'></i> 상담 관리</h2>
-                        <p>학생들의 마음 상담을 관리해보세요</p>
-                    </div>
-                </div>
-                <div class="header-stats">
-                    <div class="stat-item">
-                        <div class="stat-number" style="color: #FFFFFF !important; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important; font-weight: 700 !important;">${getNewRequestsCount()}</div>
-                        <div class="stat-label" style="color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important; font-weight: 600 !important;">새 요청</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-number" style="color: #FFFFFF !important; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important; font-weight: 700 !important;">${getTodayScheduleCount()}</div>
-                        <div class="stat-label" style="color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important; font-weight: 600 !important;">오늘 일정</div>
-                    </div>
-                    <div class="stat-item">
-                        <div class="stat-number" style="color: #FFFFFF !important; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important; font-weight: 700 !important;">${getMonthlyCount()}</div>
-                        <div class="stat-label" style="color: #FFFFFF !important; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important; font-weight: 600 !important;">이번 달</div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 탭 네비게이션 -->
-            <div class="counseling-tabs">
-                <button class="tab-btn active" data-view="requests" onclick="switchCounselingView('requests')">
-                    <i class="icon">📬</i>
-                    <span>상담 요청함</span>
-                    ${getNewRequestsCount() > 0 ? `<span class="badge">${getNewRequestsCount()}</span>` : ''}
-                </button>
-                <button class="tab-btn" data-view="schedule" onclick="switchCounselingView('schedule')">
-                    <i class="icon">📅</i>
-                    <span>월간 일정</span>
-                </button>
-                <button class="tab-btn" data-view="records" onclick="switchCounselingView('records')">
-                    <i class="icon">📝</i>
-                    <span>상담 기록</span>
-                </button>
-            </div>
-
-            <!-- 콘텐츠 영역 -->
-            <div class="counseling-content" id="counseling-content">
-                ${renderRequestsView()}
-            </div>
-        </div>
-    `;
+    });
+    // CounselingState.viewMode는 'requests'로 시작(상단 상태 정의 참고).
+    showRequestsView(document.getElementById('counseling-content'));
 }
 
 /**

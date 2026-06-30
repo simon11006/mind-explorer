@@ -128,38 +128,7 @@ async function renderStudentsTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
-            if (mountTeacherStudentsViewIfAvailable(contentArea, { needsFilter: true, onShowBulkUpload: () => showBulkUploadModal() })) {
-                return;
-            }
-            contentArea.innerHTML = `
-                <div class="students-management" style="min-height: calc(100vh - 250px);">
-                    <div class="analysis-header">
-                        <div class="header-content">
-                            <div class="title-section">
-                                <h2 class="page-title">
-                                    <i class='bx bx-group'></i> 학생 관리
-                                </h2>
-                                <p class="page-subtitle">우리 반 학생들의 정보를 관리하고 분석해보세요</p>
-                            </div>
-                            <div class="header-actions">
-                                <button class="btn btn-secondary" onclick="window.showBulkUploadModal()">
-                                    <i class='bx bx-upload'></i> 학생 등록
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                                         <div style="display: flex; justify-content: center; align-items: center; min-height: 300px;">
-                         <div style="text-align: center; background: #f8f9fa; padding: 40px 60px; border-radius: 12px; border: 2px solid #e9ecef;">
-                             <div style="color: #495057; font-size: 1.4rem; font-weight: 600; margin-bottom: 8px;">
-                                 학교, 학년, 반을 선택해주세요
-                             </div>
-                             <div style="color: #6c757d; font-size: 1rem;">
-                                 상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다
-                             </div>
-                         </div>
-                     </div>
-                </div>
-            `;
+            mountTeacherStudentsViewIfAvailable(contentArea, { needsFilter: true, onShowBulkUpload: () => showBulkUploadModal() });
             return;
         }
 
@@ -185,141 +154,12 @@ async function renderStudentsTab() {
         // Phase 10: teacherInfo를 넘기면 useTeacherStudentsData 훅이 학생목록 조회+배치
         // 감정/검사 조회+검색/정렬 상태를 직접 소유(mount.js가 teacherInfo 유무로 자동 분기).
         // 행 클릭/수정/삭제는 여전히 classic이 window.StudentManagement 미러를 통해 처리.
-        if (mountTeacherStudentsViewIfAvailable(contentArea, {
+        mountTeacherStudentsViewIfAvailable(contentArea, {
             teacherInfo: { school, grade, class: classNum },
             onShowBulkUpload: () => showBulkUploadModal(),
             onShowStatusHelp: () => showStatusHelpModal(),
-        })) {
-            StudentManagement.reactOwned = true;
-            return;
-        }
-        StudentManagement.reactOwned = false;
-
-        const stats = {
-            active: '<span style="font-size: 0.9rem; color: #999;">로딩중</span>',
-            attention: '<span style="font-size: 0.9rem; color: #999;">로딩중</span>',
-            inactive: '<span style="font-size: 0.9rem; color: #999;">로딩중</span>'
-        };
-
-        // HTML 렌더링 (기본값으로 빠르게 표시)
-        contentArea.innerHTML = `
-        <div class="students-management" style="min-height: calc(100vh - 250px);">
-            <div class="analysis-header teacher-header-unified app-shell__teacher-header">
-                <div class="header-content">
-                    <div class="title-section">
-                        <h2 class="page-title">
-                            <i class='bx bx-group'></i> 학생 관리
-                        </h2>
-                        <p class="page-subtitle">우리 반 학생들의 정보를 관리하고 분석해보세요</p>
-                    </div>
-                </div>
-                <div class="header-actions">
-                    <button class="btn btn-secondary" onclick="window.showBulkUploadModal()">
-                        <i class='bx bx-upload'></i> 학생 등록
-                    </button>
-                </div>
-            </div>
-
-                <!-- 검색 및 필터 -->
-                <div class="search-filter-section">
-                    <div class="search-box">
-                        <i class='bx bx-search'></i>
-                        <input type="text" id="student-search" placeholder="이름 또는 번호로 검색" 
-                               onkeyup="handleStudentSearch(event)">
-                    </div>
-                    <div class="filter-controls">
-                        <select id="sort-by" onchange="handleSortChange()">
-                            <option value="number">번호순</option>
-                            <option value="name">이름순</option>
-                            <option value="lastActivity">최근 활동순</option>
-                            <option value="emotionCount">감정 기록순</option>
-                        </select>
-                        <button class="btn btn-icon" onclick="toggleSortOrder()" title="정렬 순서 변경">
-                            <i class='bx bx-sort-up'></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="student-stats-cards">
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <i class='bx bx-user'></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value">${StudentManagement.students.length}<small>명</small></div>
-                            <div class="stat-label">전체 학생</div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <i class='bx bx-check-circle'></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value" id="active-count">${stats.active}</div>
-                            <div class="stat-label">양호</div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <i class='bx bx-error-circle'></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value" id="attention-count">${stats.attention}</div>
-                            <div class="stat-label">주의 <small>(최근 1주일)</small></div>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon">
-                            <i class='bx bx-time'></i>
-                        </div>
-                        <div class="stat-content">
-                            <div class="stat-value" id="inactive-count">${stats.inactive}</div>
-                            <div class="stat-label">미참여</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 학생 목록 테이블 -->
-                <div class="student-table-container">
-                    <table class="student-table">
-                        <thead>
-                            <tr>
-                                <th class="text-center">번호</th>
-                                <th class="text-center">이름</th>
-                                <th class="text-center">성별</th>
-                                <th class="text-center">최근 감정</th>
-                                <th class="text-center">마지막 활동</th>
-                                <th class="text-center">감정 기록</th>
-                                <th class="text-center test-col">SCT</th>
-                                <th class="text-center test-col">HTP</th>
-                                <th class="text-center test-col">성격검사</th>
-                                <th class="text-center test-col">교우관계</th>
-                                <th class="text-center">
-                                    마음 상태
-                                    <button class="status-help-btn" onclick="showStatusHelpModal()" title="상태 기준 보기">
-                                        <i class='bx bx-help-circle'></i>
-                                    </button>
-                                </th>
-                                <th class="text-center">관리</th>
-                            </tr>
-                        </thead>
-                        <tbody id="student-table-body">
-                            <!-- 학생 목록이 여기에 표시됩니다 -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- 페이지네이션 -->
-                <div class="pagination" id="student-pagination">
-                    <!-- 페이지네이션이 여기에 표시됩니다 -->
-                </div>
-            </div>
-        `;
-
-        // 한 번에 렌더링 (2단계 제거)
-        displayStudentListOptimized().then(() => {
-            updateStudentStatsBackground();
         });
+        StudentManagement.reactOwned = true;
 
     } catch (error) {
         console.error('학생 관리 탭 로드 오류:', error);
