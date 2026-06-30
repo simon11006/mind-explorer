@@ -115,33 +115,10 @@ async function renderCounselingTab() {
 
         // 관리자 모드에서 필터가 완전하지 않은 경우 안내 화면 표시
         if (TeacherDashboard.isAdminMode && (!school || !grade || !classNum)) {
-            // #tab-content는 React 공유 루트다. 직접 innerHTML을 쓰므로 캐시된 루트를
-            // 무효화한다(5b10c05 참고).
-            window.invalidateSharedRoot?.(contentArea);
-            contentArea.innerHTML = `
-                <div class="counseling-container" style="min-height: calc(100vh - 250px);">
-                    <div class="analysis-header">
-                        <div class="header-content">
-                            <div class="title-section">
-                                <h2 class="page-title">
-                                    <i class='bx bx-user-voice'></i> 상담 관리
-                                </h2>
-                                <p class="page-subtitle">우리 반 학생들의 상담 기록을 관리해보세요</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div style="display: flex; justify-content: center; align-items: center; min-height: 300px;">
-                        <div style="text-align: center; background: #f8f9fa; padding: 40px 60px; border-radius: 12px; border: 2px solid #e9ecef;">
-                            <div style="color: #495057; font-size: 1.4rem; font-weight: 600; margin-bottom: 8px;">
-                                학교, 학년, 반을 선택해주세요
-                            </div>
-                            <div style="color: #6c757d; font-size: 1rem;">
-                                상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
+            // 🔧 React 전환(Phase 12): teacherInfo는 일부러 넘기지 않는다 — 넘기면
+            // useTeacherCounselingData가 빈 학교/학년/반 조건으로 전체 컬렉션을 조회하는
+            // 회귀가 생긴다(기존 동작은 필터 미완성 시 어떤 상담 데이터 조회도 하지 않음).
+            mountTeacherCounselingViewIfAvailable(contentArea, { needsFilter: true });
             return;
         }
 

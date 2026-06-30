@@ -78,4 +78,11 @@ describe('TeacherCounselingView (RTL)', () => {
     const texts = Array.from(statNumbers).map(el => el.textContent);
     expect(texts.filter(t => t === '-').length).toBe(3);
   });
+
+  it('renders the needsFilter placeholder instead of the main UI when needsFilter is true', () => {
+    const { container } = render(<TeacherCounselingView needsFilter />);
+    expect(container.querySelector('.counseling-container')).toBeTruthy();
+    expect(container.querySelector('.counseling-main-container')).toBeFalsy();
+    expect(container.textContent).toContain('학교, 학년, 반을 선택해주세요');
+  });
 });

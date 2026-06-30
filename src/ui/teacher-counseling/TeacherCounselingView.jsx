@@ -36,11 +36,12 @@ function TabButton({ view, icon, label, active = false, badge, onSwitchView }) {
   );
 }
 
-export function TeacherCounselingViewManaged({ teacherInfo, onSwitchView }) {
+export function TeacherCounselingViewManaged({ teacherInfo, needsFilter = false, onSwitchView }) {
   const { loading, newRequestsCount, todayScheduleCount, monthlyCount } = useTeacherCounselingData(teacherInfo);
   const val = (n) => loading ? '-' : n;
   return (
     <TeacherCounselingView
+      needsFilter={needsFilter}
       newRequestsCount={val(newRequestsCount)}
       todayScheduleCount={val(todayScheduleCount)}
       monthlyCount={val(monthlyCount)}
@@ -50,11 +51,39 @@ export function TeacherCounselingViewManaged({ teacherInfo, onSwitchView }) {
 }
 
 export function TeacherCounselingView({
+  needsFilter = false,
   newRequestsCount = 0,
   todayScheduleCount = 0,
   monthlyCount = 0,
   onSwitchView = (view) => window.switchCounselingView?.(view),
 }) {
+  if (needsFilter) {
+    return (
+      <div className="counseling-container" style={{ minHeight: 'calc(100vh - 250px)' }}>
+        <div className="analysis-header">
+          <div className="header-content">
+            <div className="title-section">
+              <h2 className="page-title">
+                <i className="bx bx-user-voice" /> 상담 관리
+              </h2>
+              <p className="page-subtitle">우리 반 학생들의 상담 기록을 관리해보세요</p>
+            </div>
+          </div>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300 }}>
+          <div style={{ textAlign: 'center', background: '#f8f9fa', padding: '40px 60px', borderRadius: 12, border: '2px solid #e9ecef' }}>
+            <div style={{ color: '#495057', fontSize: '1.4rem', fontWeight: 600, marginBottom: 8 }}>
+              학교, 학년, 반을 선택해주세요
+            </div>
+            <div style={{ color: '#6c757d', fontSize: '1rem' }}>
+              상단 필터에서 조건을 선택하시면 학생 목록이 표시됩니다
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="counseling-main-container" style={{ minHeight: 'calc(100vh - 250px)' }}>
       <div className="counseling-header teacher-header-unified app-shell__teacher-header">
