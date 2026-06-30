@@ -145,7 +145,8 @@ async function renderCounselingTab() {
         console.error('❌ 상담 관리 탭 로드 오류:', error);
         
         // 상세한 오류 정보를 포함한 에러 화면
-        contentArea.innerHTML = `
+        // 🔧 Phase 12: #tab-content는 React 공유 루트라 범용 패스스루로 그린다.
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container" style="min-height: calc(100vh - 250px);">
                 <div class="error-icon">😔</div>
                 <h3>상담 관리를 불러올 수 없어요</h3>
@@ -162,7 +163,7 @@ async function renderCounselingTab() {
                     🔄 페이지 새로고침
                 </button>
             </div>
-        `;
+        ` });
     }
 }
 

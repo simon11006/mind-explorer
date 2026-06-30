@@ -985,7 +985,8 @@ async function loadTab(tabName) {
             solution = '로그인 상태를 확인하고 다시 시도해주세요.';
         }
         
-        contentArea.innerHTML = `
+        // 🔧 Phase 12: #tab-content는 React 공유 루트라 범용 패스스루로 그린다.
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container" style="min-height: calc(100vh - 250px);">
                 <div class="error-icon">😔</div>
                 <h3>${tabName} 탭을 불러올 수 없어요</h3>
@@ -1007,7 +1008,7 @@ async function loadTab(tabName) {
                     <pre style="background: #f5f5f5; padding: 10px; margin-top: 10px; font-size: 0.8rem;">${error.stack || error.message}</pre>
                 </details>
             </div>
-        `;
+        ` });
     } finally {
         // 로딩 상태 즉시 제거 (높이는 유지)
         contentArea.classList.remove('loading');
@@ -1037,21 +1038,21 @@ async function renderTeacherManagementTab() {
             await window.initTeacherManagement();
         } else {
             console.error("initTeacherManagement 함수를 찾을 수 없습니다. 스크립트가 로드되었는지 확인하세요.");
-            contentArea.innerHTML = `
+            window.mountTeacherReportHtmlView(contentArea, { html: `
                 <div class="error-container">
                     <p>교사 관리 모듈을 불러오는 데 실패했습니다.</p>
                 </div>
-            `;
+            ` });
         }
     } catch (error) {
         console.error('교사 관리 탭 렌더링 오류:', error);
-        contentArea.innerHTML = `
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container">
                 <i class='bx bx-error-circle'></i>
                 <p>교사 관리 탭을 불러오는 중 오류가 발생했습니다.</p>
                 <button class="btn btn-primary" onclick="renderTeacherManagementTab()">다시 시도</button>
             </div>
-        `;
+        ` });
     }
 }
 
@@ -1094,13 +1095,13 @@ async function renderSchoolManagementTab() {
 
     } catch (error) {
         console.error('학교 관리 탭 렌더링 오류:', error);
-        contentArea.innerHTML = `
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container" style="min-height: calc(100vh - 250px);">
                 <i class='bx bx-error-circle'></i>
                 <p>학교 관리 탭을 불러오는 중 오류가 발생했습니다.</p>
                 <button class="btn btn-primary" onclick="renderSchoolManagementTab()">다시 시도</button>
             </div>
-        `;
+        ` });
     }
 }
 
@@ -1306,13 +1307,13 @@ async function renderSettingsTab() {
 
     } catch (error) {
         console.error('설정 탭 렌더링 오류:', error);
-        contentArea.innerHTML = `
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container">
                 <i class='bx bx-error-circle'></i>
                 <p>설정 탭을 불러오는 중 오류가 발생했습니다.</p>
                 <button class="btn btn-primary" onclick="renderSettingsTab()">다시 시도</button>
             </div>
-        `;
+        ` });
     }
 }
 
@@ -1457,14 +1458,14 @@ async function renderWorryBoardTab() {
 
     } catch (error) {
         console.error('고민망원경 탭 로드 오류:', error);
-        contentArea.innerHTML = `
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container" style="min-height: calc(100vh - 250px);">
                 <i class='bx bx-error-circle'></i>
                 <p>고민망원경을 불러오는 중 오류가 발생했습니다.</p>
                 <p style="font-size: 0.9rem; color: #666;">오류: ${error.message}</p>
                 <button class="btn btn-primary" onclick="renderWorryBoardTab()">다시 시도</button>
             </div>
-        `;
+        ` });
     }
 }
 
