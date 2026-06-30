@@ -148,7 +148,8 @@ async function renderAnalysisTab() {
             solution = '로그인 상태를 확인하고 다시 시도해주세요.';
         }
         
-        contentArea.innerHTML = `
+        // 🔧 Phase 12: #tab-content는 React 공유 루트라 범용 패스스루로 그린다.
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container" style="min-height: calc(100vh - 250px);">
                 <div class="error-icon">😔</div>
                 <h3>감정 분석을 불러올 수 없어요</h3>
@@ -167,7 +168,7 @@ async function renderAnalysisTab() {
                     <pre style="background: #f5f5f5; padding: 10px; margin-top: 10px; font-size: 0.8rem;">${error.stack || error.message}</pre>
                 </details>
             </div>
-        `;
+        ` });
     }
 }
 
