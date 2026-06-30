@@ -901,7 +901,7 @@ async function loadTab(tabName) {
                 if (typeof window.renderStudentsTab === 'function') {
                     await window.renderStudentsTab();
                 } else {
-                    contentArea.innerHTML = '<p>학생 관리 탭 준비 중...</p>';
+                    window.mountTeacherReportHtmlView(contentArea, { html: '<p>학생 관리 탭 준비 중...</p>' });
                 }
                 break;
 
@@ -951,7 +951,7 @@ async function loadTab(tabName) {
                 if (typeof window.renderResourceShareTab === 'function') {
                     await window.renderResourceShareTab();
                 } else {
-                    contentArea.innerHTML = '<p>수업 아이디어 공유터 탭 준비 중...</p>';
+                    window.mountTeacherReportHtmlView(contentArea, { html: '<p>수업 아이디어 공유터 탭 준비 중...</p>' });
                 }
                 break;
 
@@ -968,7 +968,7 @@ async function loadTab(tabName) {
                 break;
 
             default:
-                contentArea.innerHTML = '<p>잘못된 탭입니다.</p>';
+                window.mountTeacherReportHtmlView(contentArea, { html: '<p>잘못된 탭입니다.</p>' });
         }
     } catch (error) {
         console.error('❌ 탭 로드 오류:', error);
@@ -7117,14 +7117,14 @@ async function renderRelationshipsTab() {
         
     } catch (error) {
         console.error('교우관계 탭 렌더링 오류:', error);
-        contentArea.innerHTML = `
+        window.mountTeacherReportHtmlView(contentArea, { html: `
             <div class="error-container">
                 <h3>⚠️ 오류 발생</h3>
                 <p>교우관계 탭을 불러오는 중 오류가 발생했습니다.</p>
                 <p>오류 내용: ${error.message}</p>
                 <button onclick="loadTab('relationships')" class="btn btn-primary">다시 시도</button>
             </div>
-        `;
+        ` });
     }
 }
 
