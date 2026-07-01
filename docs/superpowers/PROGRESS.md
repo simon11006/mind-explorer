@@ -1,5 +1,21 @@
 # 진행 로그 (PROGRESS)
 
+- **"오늘 마음 날씨" 헤더 겹침 버그 수정 (2026-07-01, 세션 14):**
+  Phase R3 #4에서 발견해 분리해 둔 버그(제목/부제/다운로드 버튼/날짜 네비게이터가 겹쳐 보임)를
+  근본 원인까지 추적해 수정. 라이브(teacher/1006, 1024px·1280px)에서 `preview_inspect`로
+  bounding box를 직접 측정해 확인: `.header-actions`에 걸린 `margin-left: -Npx !important` /
+  `padding-left: Npx !important` 트릭(순 이동량은 0이지만 flex 레이아웃상 박스 자체를 왼쪽으로
+  당겨 `.header-content`의 제목/부제 영역과 겹치게 만듦)이 원인. `css/26-teacher-header-final.css`
+  하단의 `-30px` 규칙과 `css/27-header-content-force.css`의 `-100px`/`.analysis-header`
+  전용 `-120px` 규칙을 전부 `margin/padding: 0`으로 되돌림(같은 특이도에서 로드 순서상 27이
+  최종 승자였음을 `document.styleSheets` 매칭 규칙 조회로 확인). `.header-content`의
+  `width: 100%`는 애초에 무해함을 확인(유일하게 `flex-shrink`가 걸린 항목이라 값에 상관없이
+  남는 공간만큼만 렌더되고, 어차피 24/25번 파일이 더 높은 특이도로 같은 값을 재강제해 26/27의
+  변경은 무시됨) — 되돌려서 diff 최소화. 검증: `.teacher-header-unified`를 쓰는 8개 탭
+  전부(오늘/학생관리/감정분석/검사결과/교우관계/고민망원경/상담관리/자료공유터) 겹침 없음을
+  라이브로 확인, `node tools/check-syntax.mjs`(180파일 OK), `npx vitest run`(175파일/1499
+  테스트 통과). **다음**: Phase R3 #5 — 나머지 교사 주요 탭 리디자인(이제 겹침 버그 없이 진행 가능).
+
 - **Phase R3 #4 — 교사 대시보드(홈) 셸 확인 (2026-07-01, 세션 13 계속):**
   실제로 라이브 로그인(teacher/1006)해서 확인한 결과, `TeacherShell.jsx`의 헤더/사이드바는
   이미 이전 세션에서 틸 글래스모피즘 테마로 재설계돼 있었고(`css/33-teacher-theme-login.css` +

@@ -34,20 +34,18 @@ html body .teacher-header-unified .quarter-selector {
     padding-right: 0 !important;
 }
 
-/* 헤더 액션은 별도로 처리 (이미 -100px로 설정됨) */
 html body .teacher-header-unified .header-actions {
-    margin-left: -100px !important;
-    padding-left: 100px !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
     margin-right: 0 !important;
     padding-right: 0 !important;
 }
 
-/* 설정 탭의 계정 탈퇴 버튼을 더 오른쪽으로 이동 */
 html body .analysis-header .header-actions {
-    margin-left: -120px !important; /* -100px에서 -120px로 변경 (20px 더 왼쪽으로 이동하여 상대적으로 오른쪽 효과) */
-    padding-left: 120px !important; /* 100px에서 120px로 변경 */
-    margin-right: -20px !important; /* 오른쪽 마진 추가로 더 오른쪽으로 */
-    padding-right: 20px !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    margin-right: 0 !important;
+    padding-right: 0 !important;
 }
 
 /* 오른쪽 마지막 버튼들 */
