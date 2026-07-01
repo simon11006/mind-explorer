@@ -1,5 +1,38 @@
 # 진행 로그 (PROGRESS)
 
+- **계획 통합 + 리디자인 착수: Phase R1(디자인 토큰) + R2(로그인 시범) (2026-07-01, 세션 13 계속):**
+  사용자가 프로젝트의 진짜 목적을 명확히 함 — 구조 정리가 아니라 **전면 리디자인 + 새 검사/기능
+  확장**. React 전환 관련 계획서 5개(마이그레이션 4개 + 폐기된 `?shell=new` 레이아웃 1개)를
+  `docs/superpowers/plans/2026-07-01-react-redesign-master-plan.md`로 통합, ROADMAP.md의
+  기준 문서 포인터도 갱신. 이 문서가 이제 유일한 활성 계획서.
+
+  **Phase R1(디자인 토큰)**: `src/design/tokens.css` 신설 — 정제된 민트/틸(`--mte-color-brand-*`)
+  + 타이포/간격/라운드/그림자/모션 스케일. 기존 4개 `:root`를 대체하지 않고 "리디자인되는 화면"
+  전용으로 병행 도입. `index.html`에서 기존 30개 CSS보다 먼저 로드(충돌 없음, 새 화면만 참조).
+
+  **Phase R2(시범 화면 = 로그인)**: `LoginScreen.jsx`를 `mte-login-*` 네임스페이스 + 토큰으로
+  완전히 재작성. id/폼전송/`data-action`/`data-i18n`/`onShowFindId`·`onShowFindPassword` 전부
+  동일 — 바뀐 건 마크업 구조와 시각 스타일뿐. `src/ui/login/login.css` 신설(스코프드, `!important`
+  0건).
+
+  **라이브 검증 중 발견한 CSS 특이도 문제(계획서가 예견한 바로 그 문제)**: `css/01-foundation.css`의
+  `input[type="text"], input[type="password"], ...` 규칙(특이도 0-1-1)이 새 `.mte-login-input`
+  클래스(0-1-0)보다 강해 `padding`을 덮어써서 아이콘과 placeholder 텍스트가 겹침. `!important`를
+  쓰지 않고 조상 클래스를 붙여(`.mte-login-card .mte-login-input`, 0-2-0) 해결 — 이 패턴이 R3의
+  나머지 화면에도 재사용될 예정. 모바일 뷰포트(375px)를 실제로 리사이즈해서 확인하다가 상단바
+  타이틀/버튼 줄바꿈이 어색한 것도 발견해 480px 이하에서 설명서 버튼 라벨을 숨기도록 보강.
+
+  옛 `css/01-foundation.css`의 `.login-*` 블록(947~1401줄, 455줄)을 grep으로 0 참조 확인 후
+  제거. `css/33-teacher-theme-login.css`는 이름과 달리 실제로는 `#teacher-dashboard` 전용
+  테마 파일이라 로그인 화면과 무관함을 확인(정리 대상 아님).
+
+  검증: check-syntax 통과, vitest 175파일/1499테스트 통과(RTL 로그인 테스트 6개 무수정 통과 —
+  id/구조를 안 바꿨기 때문), 라이브 브라우저로 데스크톱+모바일 뷰포트에서 탭 전환/폼 입력/
+  아이디찾기 모달 확인(콘솔 에러 0). 커밋: `redesign(login): Phase R1+R2 — design tokens +
+  trial redesign of the login screen`.
+
+  **다음 세션**: 마스터 계획서 §3 Phase R3 순서대로 학생 대시보드부터 리디자인 롤아웃 계속.
+
 - **Phase 13 완료 가속 — showScreen 라우터 통일 / legacy-globals 축소 / 테스트 보강 (2026-07-01, 세션 13):**
   사용자 지시로 "완전한 리액트 앱" 6개 인수 기준 중 남은 항목을 순서대로 진행.
 
