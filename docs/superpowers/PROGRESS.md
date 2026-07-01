@@ -1,5 +1,48 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13 완료 가속 — showScreen 라우터 통일 / legacy-globals 축소 / 테스트 보강 (2026-07-01, 세션 13):**
+  사용자 지시로 "완전한 리액트 앱" 6개 인수 기준 중 남은 항목을 순서대로 진행.
+
+  1. **`showScreen` 41개 외부 호출자 → 라우터 경유 통일**: `app.js`의
+     `window.showScreen = showScreen` 한 줄을 `window.showScreen = navigateToScreen`으로
+     변경. `showScreen` 자체가 이미 내부에서 `syncUrlHash()`를 호출하고 있어(세션 12에서
+     이동) 동작상 차이는 없음(멱등 가드 덕분에 이중 호출도 무해) — 다만 외부 진입점이
+     `navigateToScreen` 하나로 수렴됨. 41개 호출자 전부를 건드리는 대신 이 한 줄로 해결한
+     이유: 라이브 브라우저로 직접 확인해보니 상당수 "대시보드로 돌아가기" 류 함수는
+     애초에 `showScreen`을 호출하지 않고 `classList` 직접 조작으로 화면을 바꾸는 완전히
+     별도 경로였음(예: `personality-module.js`의 `immediateReturnToDashboardFromPersonality`).
+     이 경로들은 원래부터 해시 동기화가 없었고 지금 처음 발견된 것 — 별도의 훨씬 큰
+     범위의 리스크 있는 리팩터라 이번 세션에서는 손대지 않음(동작 불변 원칙).
+  2. **legacy-globals.js 축소** (완전 삭제는 불가능하다고 판단): `window.callGeminiAPI`
+     브릿지를 제거(외부 호출자 0, grep 증명 — 마지막 사용처였던 `teacher/t-overview.js`가
+     자체 로컬 `callGeminiAPI`와 이름 충돌 때문에 `window.callGeminiAPI`를 쓰고 있었는데,
+     `callGeminiAPI as legacyCallGeminiAPI` 별칭 import로 전환). `app.js`의
+     `if (window.getActiveApiKey)` 가드도 직접 import로 교체. **`window.getActiveApiKey`는
+     남겨둠** — `relationship-report.js`가 파일 헤더에 명시된 대로 의도적으로 UMD 클래식
+     스크립트(file:// 프로토콜에서도 동작해야 함)로 남아있어 이 함수에 접근할 유일한 방법이
+     `window` 경유이기 때문. 이 파일을 ESM import로 전환하려면 그 자체의 설계 결정을
+     뒤집어야 해서 이번 범위 밖으로 판단.
+  3. **index.html 단일 ESM 진입점화**: 확인 결과 **이미 완료된 상태**였음 — `index.html`은
+     로컬 스크립트가 `<script type="module" src="src/app/main.js">` 단 하나뿐이고, 나머지
+     5개는 Chart.js/D3/xlsx/html2canvas/jspdf 같은 서드파티 CDN 라이브러리(정상적으로
+     전역 노출되는 것이 당연한 것들). 추가 작업 불필요.
+  4. **핵심 플로우 테스트 보강**: `tests/app/router.test.js`(신규, 9개 테스트) — 세션 12에서
+     추가된 `router.js`가 그동안 테스트 커버리지 0이었음. `tests/app/AppStateContext.test.jsx`에
+     `AppStateProvider` 반응성 테스트 2개 추가(주입한 state 객체로 초기 스냅샷 확인 +
+     `maum:app-state-change` 이벤트 발화 시 재렌더 확인) — 세션 12에서 발견/수정한 "스토어가
+     조용히 죽어있던" 버그의 재발 방지용 회귀 테스트.
+
+  검증: `check-syntax.mjs` 통과, `vitest run` 175개 파일/1499개 테스트 전부 통과, 라이브
+  브라우저로 학생/교사 로그인 화면 새로고침 + 화면 전환 확인(콘솔 에러 없음).
+
+  **"완전한 리액트 앱" 6개 인수 기준 현재 상태**: (1) index.html 단일 ESM — 완료. (2) window
+  브릿지 삭제 — `legacy-globals.js`는 `getActiveApiKey` 하나만 남은 최소 상태(완전 삭제는
+  `relationship-report.js`의 의도적 UMD 설계 때문에 불가). (3) 라우터가 라우팅 소유 —
+  외부 진입점은 통일됐으나 `showScreen` 함수 자체와 그 41개 직접 호출자(및 그보다 더 많은
+  `classList` 직접 조작 경로)는 그대로 존재. (4) 스토어 — 완료(세션 12). (5) 통합 테스트 —
+  이번에 2개 파일 추가했지만 로그인→화면전환→로그아웃 전체 플로우 e2e는 아직 없음. (6) 풀
+  스모크 기록 — 사용자가 직접 진행 예정.
+
 - **Phase 13b 잔여분 + Phase 13a 착수 (2026-07-01, 세션 12 계속):**
   사용자 지시로 13b(레거시 브릿지) → 13a(라우터) → 13c(스토어) 순서로 계속 진행.
 
