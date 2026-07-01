@@ -232,8 +232,9 @@ function bindLegacyGlobalActions() {
 if (typeof window !== 'undefined') {
   // window.switchLoginTab removed — tab switching is now owned by React (LoginScreen.jsx).
   // window.showTeacherRegister is set by app.js before this module loads; no fallback needed.
-  window.showFindIdModal = showFindIdModal;
-  window.showFindPasswordModal = showFindPasswordModal;
+  // window.showFindIdModal/showFindPasswordModal 제거(2026-07-01): 외부 호출자 0(grep 증명) —
+  // LoginScreen.jsx가 find-account-modals.js를 직접 import하도록 전환됨. bindLegacyGlobalActions()의
+  // data-action 디스패처는 여전히 bare showFindIdModal()/showFindPasswordModal()로 직접 호출.
   // window.hideFindModals 제거(2026-07-01): 외부 호출자 0(grep 증명). 내부적으로는
   // bindLegacyGlobalActions()가 bare hideFindModals()로 직접 호출.
   window.getActiveApiKey = getActiveApiKey;
