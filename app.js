@@ -3562,11 +3562,9 @@ function handleFindPasswordForm() {
 
 // 교사 로그인 탭으로 돌아가는 함수
 function returnToTeacherLogin() {
-    // 모든 찾기 모달 닫기
-    if (typeof hideFindModals === 'function') {
-        hideFindModals();
-    }
-    
+    // bare hideFindModals()는 app.js가 import하지 않아 항상 typeof==='undefined'였던
+    // 죽은 가드(2026-07-01 제거, 동작 불변 — 원래도 실행된 적 없음).
+
     // 아이디/비밀번호 찾기 폼 초기화
     const findIdForm = document.getElementById('find-id-form');
     const findPasswordForm = document.getElementById('find-password-form');

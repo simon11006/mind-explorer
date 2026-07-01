@@ -247,40 +247,9 @@ export async function callGeminiAPI(prompt, options = {}) {
   throw new Error('최대 재시도 횟수를 초과했습니다.');
 }
 
-function installModalFallbacks() {
-  if (!window.showModal) {
-    window.showModal = function showModal(title, content, size = 'medium') {
-      const modal = document.getElementById('modal-backdrop');
-      const modalTitle = document.getElementById('modal-title');
-      const modalBody = document.getElementById('modal-body');
-      const modalContainer = modal?.querySelector('.modal-container');
-
-      if (modalTitle) modalTitle.textContent = title;
-      if (modalBody) modalBody.innerHTML = content;
-      if (modalContainer) {
-        if (size === 'large') {
-          modalContainer.style.maxWidth = '900px';
-          modalContainer.style.width = '95%';
-        } else if (size === 'small') {
-          modalContainer.style.maxWidth = '450px';
-          modalContainer.style.width = '90%';
-        } else {
-          modalContainer.style.maxWidth = '600px';
-          modalContainer.style.width = '90%';
-        }
-      }
-      modal?.classList.remove('hidden');
-    };
-  }
-
-  if (!window.hideModal) {
-    window.hideModal = function hideModal() {
-      const modal = document.getElementById('modal-backdrop');
-      modal?.classList.add('hidden');
-      document.body.style.overflow = '';
-    };
-  }
-}
+// showModal/hideModal은 app.js가 항상 먼저 정의(window.showModal = showModal 등, main.js에서
+// app.js가 이 파일보다 먼저 로드됨) — installModalFallbacks()의 `if (!window.showModal)` 가드가
+// 결코 통과하지 못해 완전히 죽은 코드였다(2026-07-01 제거, load-order grep으로 증명).
 
 function bindLegacyGlobalActions() {
   document.addEventListener('click', (event) => {
@@ -312,10 +281,10 @@ if (typeof window !== 'undefined') {
   // window.showTeacherRegister is set by app.js before this module loads; no fallback needed.
   window.showFindIdModal = showFindIdModal;
   window.showFindPasswordModal = showFindPasswordModal;
-  window.hideFindModals = hideFindModals;
+  // window.hideFindModals 제거(2026-07-01): 외부 호출자 0(grep 증명). 내부적으로는
+  // bindLegacyGlobalActions()가 bare hideFindModals()로 직접 호출.
   window.getActiveApiKey = getActiveApiKey;
   window.callGeminiAPI = callGeminiAPI;
 
-  installModalFallbacks();
   bindLegacyGlobalActions();
 }
