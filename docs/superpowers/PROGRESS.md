@@ -1,5 +1,19 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase R3 #2 — 학생 프로필/내 기록 리디자인 (2026-07-01, 세션 13 계속):**
+  대시보드와 같은 패턴이지만 한 단계 더 간결하게: 개별 요소마다 새 클래스를 추가하는 대신
+  루트 컨테이너에 마커 클래스 `mte-profile` 하나만 추가하고 모든 새 규칙을
+  `.mte-profile .tab-btn`처럼 그 아래로 스코프. `.tab-btn`/`.color-btn`/`.avatar-btn`은
+  classic `student-dashboard.js`의 클릭/active-토글 로직과 `TeacherShell.jsx`의 탭 UI가
+  공유하는 전역 클래스라 그대로 유지 — 마커 클래스 스코핑이 교사 화면으로 새는 것을 막아준다.
+  `!important` 0건(이 화면 유일의 important 잠금인 `.tab-content` 표시/숨김은 손대지 않음).
+  검증: check-syntax, vitest 175/1499, 라이브로 4개 탭 전체(감정기록/검사기록/배지/설정)
+  확인, 색상·아바타 active 토글 정상 동작 확인. 부수적으로 이 화면과 무관한 기존 버그
+  (`.relationship-column` 죽은 셀렉터 — student-dashboard.js가 찾는 클래스가 JSX에 없음)를
+  발견해 별도 task로 분리(이번 세션 범위 밖, 수정 안 함). 커밋 `redesign(student-profile):
+  Phase R3 #2 — new visuals for tabs/settings/records`.
+  **다음**: Phase R3 #3 — 교사 대시보드(홈).
+
 - **Phase R3 #1 — 학생 대시보드(홈) 리디자인 (2026-07-01, 세션 13 계속):**
   로그인 화면과 다른 패턴 발견: `.module-card`/`.modules-grid`는 classic `student-dashboard.js`가
   `querySelectorAll`로 클릭 리스너를 달고 `.is-hidden` 토글(교사가 숨긴 모듈 감춤)에 실제로
