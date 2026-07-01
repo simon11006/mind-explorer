@@ -5815,7 +5815,7 @@ async function goBackFromHtp() {
         // 🆕 교사인 경우 교사 대시보드로, 학생인 경우 학생 화면으로 이동
         if (isTeacher) {
             console.log('🎓 교사 사용자 - 교사 대시보드로 이동');
-            showScreen('teacher-dashboard');
+            navigateToScreen('teacher-dashboard');
             
             // 학생 관리 탭 활성화
             setTimeout(() => {
@@ -5827,7 +5827,7 @@ async function goBackFromHtp() {
             }, 100);
         } else if (AppState.previousScreen === 'student-profile') {
             console.log('👨‍🎓 학생 사용자 - 학생 프로필로 이동');
-            showScreen('student-profile');
+            navigateToScreen('student-profile');
             setTimeout(() => {
                 const testHistoryTab = document.querySelector('#student-profile .tab-btn[data-tab="test-history"]');
                 if (testHistoryTab) {
@@ -5882,7 +5882,7 @@ async function goBackFromHtp() {
         // 🆕 교사인 경우 교사 대시보드로, 학생인 경우 학생 화면으로 이동
         if (isTeacher) {
             console.log('🎓 교사 사용자 - 교사 대시보드로 이동 (result 상태)');
-            showScreen('teacher-dashboard');
+            navigateToScreen('teacher-dashboard');
             
             // 학생 관리 탭 활성화
             setTimeout(() => {
@@ -5894,7 +5894,7 @@ async function goBackFromHtp() {
             }, 100);
         } else if (AppState.previousScreen === 'student-profile') {
             console.log('👨‍🎓 학생 사용자 - 학생 프로필로 이동 (result 상태)');
-            showScreen('student-profile');
+            navigateToScreen('student-profile');
 
             setTimeout(() => {
                 const testHistoryTab = document.querySelector('#student-profile .tab-btn[data-tab="test-history"]');
@@ -5933,7 +5933,7 @@ async function goBackFromHtp() {
         // 🆕 교사인 경우 교사 대시보드로, 학생인 경우 학생 화면으로 이동
         if (isTeacher) {
             console.log('🎓 교사 사용자 - 교사 대시보드로 이동 (기타 상태)');
-            showScreen('teacher-dashboard');
+            navigateToScreen('teacher-dashboard');
             
             // 학생 관리 탭 활성화
             setTimeout(() => {
@@ -5945,7 +5945,7 @@ async function goBackFromHtp() {
             }, 100);
         } else if (AppState.previousScreen === 'student-profile') {
             console.log('👨‍🎓 학생 사용자 - 학생 프로필로 이동 (기타 상태)');
-            showScreen('student-profile');
+            navigateToScreen('student-profile');
             setTimeout(() => {
                 const profileTabButtons = document.querySelectorAll('#student-profile .tab-btn');
                 if (profileTabButtons.length > 0) {
@@ -6321,13 +6321,13 @@ async function handleTestCompletion() {
             // 저장 성공 시 대시보드로 이동
             console.log('성찰일기 저장 성공, 대시보드로 이동');
             alert('🎉 마음 그림여행 검사가 완료되었습니다!');
-            showScreen('student-dashboard');
+            navigateToScreen('student-dashboard');
         } else {
             // 저장 실패 시에도 작성이 완료되었으면 사용자에게 선택권 부여
             const forceReturn = await window.showConfirm(t('htp.reflection.saveFailure'));
             if (forceReturn) {
                 console.log('사용자 선택에 의해 대시보드로 이동');
-                showScreen('student-dashboard');
+                navigateToScreen('student-dashboard');
             }
         }
     } catch (error) {
@@ -6335,7 +6335,7 @@ async function handleTestCompletion() {
         // 예외 발생 시에도 사용자에게 선택권 부여
         const forceReturn = await window.showConfirm(t('htp.reflection.saveException'));
         if (forceReturn) {
-            showScreen('student-dashboard');
+            navigateToScreen('student-dashboard');
         }
     }
 }
@@ -6457,7 +6457,7 @@ async function handleStudentHistoryReturn() {
     
     // 학생 프로필로 돌아가기
     AppState.currentTestId = null;
-    showScreen('student-profile');
+    navigateToScreen('student-profile');
     
     // 검사기록 탭 활성화
     setTimeout(() => {
@@ -6483,7 +6483,7 @@ function handleTeacherReturn() {
     
     // 알림 없이 교사 대시보드로 돌아가기
     AppState.currentTestId = null;
-    showScreen('teacher-dashboard');
+    navigateToScreen('teacher-dashboard');
     
     // 학생 관리 탭 활성화
     setTimeout(() => {

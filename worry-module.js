@@ -167,7 +167,7 @@ async function showWorryBoard(isAdmin, userData) {
             currentUser = userData;
         } else {
             alert("로그인이 필요합니다. 로그인 화면으로 이동합니다.");
-            window.showScreen('login-screen');
+            window.navigateToScreen('login-screen');
             return;
         }
     }
@@ -202,7 +202,7 @@ async function showWorryBoard(isAdmin, userData) {
     // 권한 체크
     if (!isRealAdmin && !isRealTeacher && !isStudent) {
         alert("접근 권한이 없습니다.");
-        window.showScreen('login-screen');
+        window.navigateToScreen('login-screen');
         return;
     }
 
@@ -571,7 +571,7 @@ async function initWorryView() {
 
         if (!userData) {
             alert("사용자 정보를 찾을 수 없습니다. 다시 로그인해주세요.");
-            window.showScreen('login-screen');
+            window.navigateToScreen('login-screen');
             return;
         }
 
@@ -648,7 +648,7 @@ async function initWorryView() {
             
             console.log('❌ 학생 권한 없음 - 로그인 화면으로 이동');
             alert("학생만 이용할 수 있습니다. 다시 로그인해주세요.");
-            window.showScreen('login-screen');
+            window.navigateToScreen('login-screen');
             return;
         }
 
@@ -1771,7 +1771,7 @@ async function deletePost(postId) {
                 // 교사 대시보드로 돌아가기
                 window.fromTeacherDashboard = false;
                 if (typeof window.showScreen === 'function') {
-                    window.showScreen('teacher-dashboard');
+                    window.navigateToScreen('teacher-dashboard');
 
                     // 고민 게시판 탭 활성화 및 새로고침
                     setTimeout(() => {
@@ -2604,7 +2604,7 @@ function ensureUserInfo() {
     if (!currentUser || !currentUser.id) {
         console.error("사용자 정보를 찾을 수 없습니다.");
         alert("로그인이 필요합니다. 로그인 화면으로 이동합니다.");
-        window.showScreen('login-screen');
+        window.navigateToScreen('login-screen');
         return false;
     }
 

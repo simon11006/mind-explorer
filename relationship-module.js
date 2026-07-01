@@ -30,7 +30,7 @@ import {
 } from './src/data/relationship-analysis-fallback.js';
 import { replaceOOOWithRealNames as replaceOOOWithRealNamesPure } from './src/data/relationship-name-replace.js';
 
-const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
+const showScreen = (...args) => typeof window.navigateToScreen === 'function' ? window.navigateToScreen(...args) : undefined;
 
 // 교우관계지도 모듈 전역 상태 관리
 const RelationshipModule = {

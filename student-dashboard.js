@@ -36,7 +36,7 @@ const limit = (...args) => window.limit(...args);
 const showAlert = (...args) => typeof window.showAlert === 'function' ? window.showAlert(...args) : window.alert(args[0]);
 const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
 const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
-const showScreen = (...args) => typeof window.showScreen === 'function' ? window.showScreen(...args) : undefined;
+const showScreen = (...args) => typeof window.navigateToScreen === 'function' ? window.navigateToScreen(...args) : undefined;
 const t = (...args) => typeof window.t === 'function' ? window.t(...args) : args[0];
 const Chart = window.Chart;
 

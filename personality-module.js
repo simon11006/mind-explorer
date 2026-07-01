@@ -930,7 +930,7 @@ async function viewPersonalityResult(testId) {
         
         // 성격돋보기 화면으로 전환
         if (typeof showScreen === 'function') {
-            showScreen('personality-module');
+            navigateToScreen('personality-module');
         } else {
             // showScreen 함수가 없는 경우 직접 화면 전환
             const screens = document.querySelectorAll('.screen, .module-screen');
@@ -2134,7 +2134,7 @@ function buildStudentBigFiveReportHTML(scores, analysis, options = {}) {
                     
                     <!-- 액션 버튼 (보기 모드) -->
                     <div class="result-actions" style="margin-top: 30px; text-align: center;">
-                        <button class="btn btn-primary" onclick="showScreen('student-profile'); setTimeout(() => { const tab = document.querySelector('#student-profile .tab-btn[data-tab=\\'test-history\\']'); if (tab) tab.click(); }, 100);" style="background: #6c757d; border: none; padding: 12px 25px; border-radius: 25px; color: white; font-weight: 500;">
+                        <button class="btn btn-primary" onclick="navigateToScreen('student-profile'); setTimeout(() => { const tab = document.querySelector('#student-profile .tab-btn[data-tab=\\'test-history\\']'); if (tab) tab.click(); }, 100);" style="background: #6c757d; border: none; padding: 12px 25px; border-radius: 25px; color: white; font-weight: 500;">
                             ${window.t ? window.t('personality.reflection.saveButton') : '← 저장하고 학생 대시보드로 돌아가기'}
                         </button>
                     </div>
@@ -3655,7 +3655,7 @@ function goBackToPersonalityList() {
     if (typeof showTestsOverview === 'function') {
         showTestsOverview();
     } else if (typeof showScreen === 'function') {
-        showScreen('teacher-dashboard');
+        navigateToScreen('teacher-dashboard');
         setTimeout(() => {
             if (window.TeacherDashboard && typeof window.TeacherDashboard.showTab === 'function') {
                 window.TeacherDashboard.showTab('tests');
