@@ -1,5 +1,19 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase R3 #1 — 학생 대시보드(홈) 리디자인 (2026-07-01, 세션 13 계속):**
+  로그인 화면과 다른 패턴 발견: `.module-card`/`.modules-grid`는 classic `student-dashboard.js`가
+  `querySelectorAll`로 클릭 리스너를 달고 `.is-hidden` 토글(교사가 숨긴 모듈 감춤)에 실제로
+  쓰여서 클래스명을 바꿀 수 없었음. 기존 클래스는 그대로 두고 `mte-dash-*` 클래스를 추가하는
+  방식으로 재작성(`StudentDashboardShell.jsx` + 신규 `student-dashboard.css`). 컨테이너 속성이
+  `css/02-dashboards-s.css`에서 `!important`로 잠겨 있어(`.is-hidden`이 이겨야 하는 것과 동일한
+  이유) 그 두 블록(`.modules-grid`, `.module-card`)에 한해 문서화된 예외로 `!important` 사용,
+  나머지는 전부 `!important` 0건. `tests/data/module-cards.test.js`의 `class="modules-grid"`
+  정확 문자열 비교를 클래스 추가에 강건한 정규식으로 수정(실제 계약은 그대로 보존).
+  검증: check-syntax, vitest 175파일/1499테스트, 라이브(데스크톱/1280px/모바일 뷰포트, 카드
+  클릭 시 실제 모듈 화면 전환 확인, 콘솔 에러 0). 커밋 `redesign(student-dashboard): Phase R3
+  #1 — new header/module-grid/footer visuals`.
+  **다음**: Phase R3 #2 — 학생 프로필/내 기록 화면.
+
 - **계획 통합 + 리디자인 착수: Phase R1(디자인 토큰) + R2(로그인 시범) (2026-07-01, 세션 13 계속):**
   사용자가 프로젝트의 진짜 목적을 명확히 함 — 구조 정리가 아니라 **전면 리디자인 + 새 검사/기능
   확장**. React 전환 관련 계획서 5개(마이그레이션 4개 + 폐기된 `?shell=new` 레이아웃 1개)를
