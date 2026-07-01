@@ -1,36 +1,35 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { AppState } from '../../app.js';
+import { createAppStateSnapshot } from './app-state.js';
 
-export function createWindowStateSnapshot(windowRef = window) {
-  const appState = windowRef?.AppState;
-  const currentUser = appState?.currentUser || null;
-
+// state는 app.js가 export하는 실제 AppState 싱글턴(기본값). window.AppState는 이미 존재하지
+// 않으므로(Phase 5-10에서 전 파일이 직접 import로 전환) 더 이상 window를 거치지 않는다.
+// classic 코드는 여전히 AppState.xxx = ... 로 직접 변경하고 notifyAppStateChange()를
+// 호출하며(app.js), 이 Provider는 그 이벤트를 구독해 같은 싱글턴에서 새 스냅샷을 읽는다.
+export function createAppStateContextSnapshot(state = AppState) {
   return {
-    currentScreen: appState?.currentScreen || 'login-screen',
-    previousScreen: appState?.previousScreen || null,
-    currentModule: appState?.currentModule || null,
-    userType: appState?.userType || null,
-    isAuthenticated: Boolean(currentUser),
-    currentUser,
+    ...createAppStateSnapshot(state),
+    currentUser: state?.currentUser || null,
   };
 }
 
 const AppStateContext = createContext(null);
 
-export function AppStateProvider({ children, windowRef = typeof window !== 'undefined' ? window : null }) {
-  const [state, setState] = useState(() => createWindowStateSnapshot(windowRef));
+export function AppStateProvider({ children, state = AppState, windowRef = typeof window !== 'undefined' ? window : null }) {
+  const [snapshot, setSnapshot] = useState(() => createAppStateContextSnapshot(state));
 
   useEffect(() => {
     if (!windowRef || typeof windowRef.addEventListener !== 'function') return undefined;
 
-    const sync = () => setState(createWindowStateSnapshot(windowRef));
+    const sync = () => setSnapshot(createAppStateContextSnapshot(state));
     windowRef.addEventListener('maum:app-state-change', sync);
 
     return () => {
       windowRef.removeEventListener('maum:app-state-change', sync);
     };
-  }, [windowRef]);
+  }, [windowRef, state]);
 
-  return React.createElement(AppStateContext.Provider, { value: state }, children);
+  return React.createElement(AppStateContext.Provider, { value: snapshot }, children);
 }
 
 const EMPTY_STATE = {
@@ -60,21 +59,4 @@ export function useUserType() {
 
 export function useIsAuthenticated() {
   return useAppState().isAuthenticated;
-}
-
-export function useWindowAppState(windowRef = typeof window !== 'undefined' ? window : null) {
-  const [state, setState] = useState(() => createWindowStateSnapshot(windowRef));
-
-  useEffect(() => {
-    if (!windowRef || typeof windowRef.addEventListener !== 'function') return undefined;
-
-    const sync = () => setState(createWindowStateSnapshot(windowRef));
-    windowRef.addEventListener('maum:app-state-change', sync);
-
-    return () => {
-      windowRef.removeEventListener('maum:app-state-change', sync);
-    };
-  }, [windowRef]);
-
-  return state;
 }

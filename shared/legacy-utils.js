@@ -14,7 +14,7 @@ import { emotionCategoryOf } from '../src/data/emotion-catalog.js';
  */
 
 // formatDate — 승자 출처: teacher/t-resource-share.js (가장 늦게 로드되던 정의)
-function formatDate(date) {
+export function formatDate(date) {
     if (!date) return '-';
 
     try {
@@ -51,7 +51,7 @@ function formatDate(date) {
 }
 
 // getCurrentDate — 승자 출처: teacher/t-counseling.js
-function getCurrentDate() {
+export function getCurrentDate() {
     const now = new Date();
     // 로컬 시간대로 변환하여 날짜 오차 방지
     const year = now.getFullYear();

@@ -32,8 +32,11 @@ const AVATARS = [
 ];
 
 export function StudentProfileShell() {
-  const { currentUser } = useAppState();
-  const { counts } = useActivityStats(currentUser);
+  const { currentUser, userType } = useAppState();
+  // AppStateContext가 이제 실제 AppState를 반영하므로(Phase 13c), 교사/관리자로 로그인한
+  // 세션에서도 이 컴포넌트가 마운트돼 있으면 currentUser가 채워진다 — 학생이 아닐 때는
+  // 학생 전용 활동 통계 조회(useActivityStats)를 건너뛴다(잘못된 필드로 Firestore 쿼리 방지).
+  const { counts } = useActivityStats(userType === 'student' ? currentUser : null);
 
   const grade = currentUser?.grade || '';
   const cls = currentUser?.class || '';
