@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { showFindIdModal, showFindPasswordModal } from '../../app/find-account-modals.js';
-import './login.css';
 
 export function LoginScreen({
   onShowFindId = showFindIdModal,
@@ -14,50 +13,54 @@ export function LoginScreen({
 
   return (
     <>
-      <header className="mte-login-bar app-shell__login-bar">
-        <div className="mte-login-bar__logo">
-          <i className="bx bx-compass" />
-          <span>마음탐험대</span>
-        </div>
-        <div className="mte-login-bar__actions">
-          <div className="mte-login-bar__lang">
-            <i className="bx bx-globe" />
-            <select id="language-selector">
-              <option value="ko">한국어</option>
-              <option value="en">English</option>
-              <option value="th">ไทย</option>
-            </select>
+      <header className="login-top-bar app-shell__login-bar">
+        <div className="login-top-bar-inner">
+          <div className="login-top-logo">
+            <i className="bx bx-compass login-top-icon" />
+            <span>마음탐험대</span>
           </div>
-          <button type="button" className="mte-login-bar__link" data-action="download-student-manual">
-            <i className="bx bx-help-circle" />
-            <span data-i18n="login.downloadManual">학생용 설명서</span>
-          </button>
-          <button type="button" className="mte-login-bar__link" data-action="download-teacher-manual">
-            <i className="bx bx-help-circle" />
-            <span>교사용 설명서</span>
-          </button>
+          <div className="login-top-actions">
+            <div className="login-lang-wrap">
+              <i className="bx bx-globe" />
+              <select id="language-selector" className="login-lang-select">
+                <option value="ko">한국어</option>
+                <option value="en">English</option>
+                <option value="th">ไทย</option>
+              </select>
+            </div>
+            <button type="button" className="login-top-btn" data-action="download-student-manual">
+              <i className="bx bx-help-circle" />
+              <span data-i18n="login.downloadManual">학생용 설명서</span>
+            </button>
+            <button type="button" className="login-top-btn" data-action="download-teacher-manual">
+              <i className="bx bx-help-circle" />
+              <span>교사용 설명서</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="mte-login-main">
-        <div>
-          <div className="mte-login-hero">
-            <div className="mte-login-hero__emblem">
-              <span className="mte-login-hero__deco">✦</span>
-              <i className="bx bx-compass" />
-              <h2 data-i18n="app.title">마음탐험대</h2>
-              <i className="bx bxs-heart" />
-              <span className="mte-login-hero__deco">✦</span>
+      <main className="login-main">
+        <div className="login-center-wrap">
+          <div className="login-hero">
+            <div className="login-hero-emblem">
+              <span className="login-hero-deco">✦</span>
+              <i className="bx bx-compass login-hero-compass" />
+              <h2 className="login-hero-title" data-i18n="app.title">마음탐험대</h2>
+              <i className="bx bxs-heart login-hero-heart" />
+              <span className="login-hero-deco">✦</span>
             </div>
-            <span className="mte-login-hero__badge" data-i18n="app.subtitle">AI 디지털 마음성장지도</span>
+            <div className="login-hero-badge">
+              <p className="login-hero-sub" data-i18n="app.subtitle">AI 디지털 마음성장지도</p>
+            </div>
           </div>
 
-          <div className="mte-login-layout">
-            <img src="images/explorer2.png" alt="탐험대 캐릭터" className="mte-login-char" />
-            <div className="mte-login-card">
-              <div className="mte-login-toggle">
+          <div className="login-card-wrap">
+            <img src="images/explorer2.png" alt="탐험대 캐릭터" className="login-char-left" />
+            <div className="login-card">
+              <div className="login-toggle-wrap">
                 <button
-                  className={`mte-login-toggle__btn${activeTab === 'student-login' ? ' active' : ''}`}
+                  className={`login-toggle-btn${activeTab === 'student-login' ? ' active' : ''}`}
                   data-tab="student-login"
                   type="button"
                   onClick={() => switchTab('student-login')}
@@ -65,7 +68,7 @@ export function LoginScreen({
                   <span data-i18n="login.student">학생</span>
                 </button>
                 <button
-                  className={`mte-login-toggle__btn${activeTab === 'teacher-login' ? ' active' : ''}`}
+                  className={`login-toggle-btn${activeTab === 'teacher-login' ? ' active' : ''}`}
                   data-tab="teacher-login"
                   type="button"
                   onClick={() => switchTab('teacher-login')}
@@ -75,19 +78,19 @@ export function LoginScreen({
               </div>
 
               <div
-                className={`mte-login-panel${activeTab === 'student-login' ? ' active' : ''}`}
+                className={`login-tab-content${activeTab === 'student-login' ? ' active' : ''}`}
                 id="student-login"
                 style={{ display: activeTab === 'student-login' ? 'block' : 'none' }}
               >
-                <div className="mte-login-panel__header">
+                <div className="login-form-header">
                   <h3 data-i18n="login.studentLogin">학생 로그인</h3>
-                  <button type="button" className="mte-login-manual-hint hidden" data-action="download-teacher-manual">
+                  <button type="button" className="login-manual-btn login-manual-btn-teacher hidden" data-action="download-teacher-manual">
                     <i className="bx bx-download" /> 교사용 설명서
                   </button>
                 </div>
                 <form id="student-login-form">
-                  <div className="mte-login-field">
-                    <i className="bx bx-building-house" />
+                  <div className="login-field-icon-wrap">
+                    <i className="bx bx-building-house login-field-icon" />
                     <input
                       type="text"
                       id="studentSchool"
@@ -95,80 +98,88 @@ export function LoginScreen({
                       placeholder="학교 이름을 써주세요 (예: 탐험초)"
                       autoComplete="off"
                       required
-                      className="mte-login-input"
+                      className="login-input login-input-icon"
                     />
                   </div>
-                  <div className="mte-login-row3">
-                    <div className="mte-login-row3__item">
-                      <label>학년</label>
-                      <select id="studentGrade" required className="mte-login-select">
-                        <option value="" data-i18n="login.selectGrade">선택</option>
-                        <option value="3" data-i18n="login.grade3">3학년</option>
-                        <option value="4" data-i18n="login.grade4">4학년</option>
-                        <option value="5" data-i18n="login.grade5">5학년</option>
-                        <option value="6" data-i18n="login.grade6">6학년</option>
-                      </select>
+                  <div className="login-row3">
+                    <div className="login-row3-item">
+                      <label className="login-row3-label">학년</label>
+                      <div className="login-select-wrap">
+                        <select id="studentGrade" required className="login-input login-select">
+                          <option value="" data-i18n="login.selectGrade">선택</option>
+                          <option value="3" data-i18n="login.grade3">3학년</option>
+                          <option value="4" data-i18n="login.grade4">4학년</option>
+                          <option value="5" data-i18n="login.grade5">5학년</option>
+                          <option value="6" data-i18n="login.grade6">6학년</option>
+                        </select>
+                      </div>
                     </div>
-                    <div className="mte-login-row3__item">
-                      <label>반</label>
-                      <select id="studentClass" required className="mte-login-select">
-                        <option value="">선택</option>
-                      </select>
+                    <div className="login-row3-item">
+                      <label className="login-row3-label">반</label>
+                      <div className="login-select-wrap">
+                        <select id="studentClass" required className="login-input login-select">
+                          <option value="">선택</option>
+                        </select>
+                      </div>
                     </div>
-                    <div className="mte-login-row3__item">
-                      <label>번호</label>
-                      <select id="studentNumber" required className="mte-login-select">
-                        <option value="" data-i18n="login.selectNumber">선택</option>
-                      </select>
+                    <div className="login-row3-item">
+                      <label className="login-row3-label">번호</label>
+                      <div className="login-select-wrap">
+                        <select id="studentNumber" required className="login-input login-select">
+                          <option value="" data-i18n="login.selectNumber">선택</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
-                  <div className="mte-login-field">
-                    <i className="bx bx-lock-alt" />
-                    <input type="password" id="studentPassword" placeholder="비밀번호" required className="mte-login-input" />
+                  <div className="login-field-icon-wrap">
+                    <i className="bx bx-lock-alt login-field-icon" />
+                    <input type="password" id="studentPassword" placeholder="비밀번호" required className="login-input login-input-icon" />
                   </div>
-                  <button type="submit" className="mte-login-submit" data-i18n="login.login">로그인</button>
+                  <button type="submit" className="login-submit-btn" data-i18n="login.login">로그인</button>
                 </form>
               </div>
 
               <div
-                className={`mte-login-panel${activeTab === 'teacher-login' ? ' active' : ''}`}
+                className={`login-tab-content${activeTab === 'teacher-login' ? ' active' : ''}`}
                 id="teacher-login"
                 style={{ display: activeTab === 'teacher-login' ? 'block' : 'none' }}
               >
-                <div className="mte-login-panel__header">
+                <div className="login-form-header">
                   <h3>선생님 로그인</h3>
                 </div>
                 <form id="teacher-login-form">
-                  <div className="mte-login-field">
-                    <i className="bx bx-user" />
-                    <input type="text" id="teacherId" placeholder="아이디를 입력하세요" required className="mte-login-input" />
+                  <div className="login-field-icon-wrap">
+                    <i className="bx bx-user login-field-icon" />
+                    <input type="text" id="teacherId" placeholder="아이디를 입력하세요" required className="login-input login-input-icon" />
                   </div>
-                  <div className="mte-login-field">
-                    <i className="bx bx-lock-alt" />
-                    <input type="password" id="teacherPassword" placeholder="비밀번호" required className="mte-login-input" />
+                  <div className="login-field-icon-wrap">
+                    <i className="bx bx-lock-alt login-field-icon" />
+                    <input type="password" id="teacherPassword" placeholder="비밀번호" required className="login-input login-input-icon" />
                   </div>
-                  <div className="mte-login-teacher-btns">
-                    <button type="submit" className="mte-login-submit">로그인</button>
-                    <button type="button" id="register-teacher-btn" className="mte-login-secondary" data-action="show-teacher-register">회원가입</button>
+                  <div className="login-teacher-btns">
+                    <button type="submit" className="login-submit-btn">로그인</button>
+                    <button type="button" id="register-teacher-btn" className="login-secondary-btn" data-action="show-teacher-register">회원가입</button>
                   </div>
-                  <div className="mte-login-links">
-                    <button type="button" onClick={onShowFindId}>아이디 찾기</button>
-                    <span className="mte-login-links__sep">|</span>
-                    <button type="button" onClick={onShowFindPassword}>비밀번호 찾기</button>
+                  <div className="find-account-links">
+                    <button type="button" className="find-link-btn" onClick={onShowFindId}>아이디 찾기</button>
+                    <span className="separator">|</span>
+                    <button type="button" className="find-link-btn" onClick={onShowFindPassword}>비밀번호 찾기</button>
                   </div>
                 </form>
               </div>
             </div>
-            <img src="images/hero-explorer.png" alt="탐험 지도" className="mte-login-char" />
+            <img src="images/hero-explorer.png" alt="탐험 지도" className="login-char-right" />
           </div>
         </div>
       </main>
 
-      <footer className="mte-login-footer">
-        <a href="mailto:endeavor1006@naver.com">
-          <i className="bx bx-envelope" /> endeavor1006@naver.com
-        </a>
-        <p>Developed by PBS &middot; &copy; 2025 마음탐험대. All rights reserved.</p>
+      <footer className="login-footer">
+        <div className="login-footer-inner">
+          <a href="mailto:endeavor1006@naver.com" className="login-footer-mail">
+            <i className="bx bx-envelope" /> endeavor1006@naver.com
+          </a>
+          <p className="login-footer-copy">Developed by PBS &middot; &copy; 2025 마음탐험대. All rights reserved.</p>
+        </div>
       </footer>
     </>
   );
