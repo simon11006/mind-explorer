@@ -1,4 +1,5 @@
 import React from 'react';
+import './teacher-tests.css';
 
 const RISK_LEVEL_TEXT = {
   excellent: '매우 건강함',
@@ -250,7 +251,7 @@ export function TeacherTestsView({
   if (needsFilter) return <FilterRequired />;
 
   return (
-    <div className="tests-overview" style={{ minHeight: 'calc(100vh - 250px)' }}>
+    <div className="tests-overview mte-teacher-tests" style={{ minHeight: 'calc(100vh - 250px)' }}>
       <Header currentQuarter={currentQuarter} onChangeQuarter={onChangeQuarter} />
 
       <div className="test-summary-cards">

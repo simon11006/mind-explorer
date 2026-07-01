@@ -1,0 +1,206 @@
+/*
+ * 검사 결과(교사) 화면 리디자인 (Phase R3 #5, 2026-07-01) — src/design/tokens.css 위에서 재작성.
+ *
+ * `.summary-card`/`.risk-list`/`.test-status-table` 등은 `teacher-today`/`teacher-relationships`와
+ * 공유되는 클래스라서(grep 확인), 전부 `.mte-teacher-tests` 루트 마커 아래로만 스코프한다.
+ * 공유 헤더(`.analysis-header`/`.teacher-header-unified`)와 커스텀 체크박스(`.checkbox-container`/
+ * `.checkmark`, css/07-dashboards-t-students.css 소유)는 의도적으로 건드리지 않는다.
+ * `!important` 0건.
+ */
+
+.mte-teacher-tests .test-summary-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--mte-space-4);
+  margin: var(--mte-space-5) 0;
+}
+
+.mte-teacher-tests .summary-card {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-3);
+  background: var(--mte-bg-surface);
+  border: 1px solid var(--mte-border-subtle);
+  border-left: 4px solid var(--mte-color-brand-400);
+  border-radius: var(--mte-radius-md);
+  padding: var(--mte-space-4);
+  box-shadow: var(--mte-shadow-sm);
+  transition: transform var(--mte-motion-normal), box-shadow var(--mte-motion-normal);
+}
+
+.mte-teacher-tests .summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--mte-shadow-md);
+}
+
+.mte-teacher-tests .summary-card.attention {
+  border-left-color: var(--mte-color-warning);
+}
+
+.mte-teacher-tests .summary-card .card-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--mte-radius-pill);
+  background: var(--mte-color-brand-100);
+  color: var(--mte-text-brand);
+  font-size: var(--mte-font-size-lg);
+}
+
+.mte-teacher-tests .summary-card.attention .card-icon {
+  background: color-mix(in srgb, var(--mte-color-warning) 18%, var(--mte-bg-surface));
+  color: var(--mte-color-warning);
+}
+
+.mte-teacher-tests .summary-card .card-content h3 {
+  margin: 0 0 var(--mte-space-1);
+  font-size: var(--mte-font-size-sm);
+  color: var(--mte-text-secondary);
+  font-weight: 600;
+}
+
+.mte-teacher-tests .summary-card .card-value {
+  font-size: var(--mte-font-size-xl);
+  font-weight: 700;
+  color: var(--mte-text-primary);
+  line-height: 1;
+  margin: var(--mte-space-1) 0;
+}
+
+.mte-teacher-tests .summary-card .card-subtext {
+  font-size: var(--mte-font-size-xs);
+  color: var(--mte-text-secondary);
+}
+
+.mte-teacher-tests .risk-detection-section,
+.mte-teacher-tests .test-status-section {
+  background: var(--mte-bg-surface);
+  border: 1px solid var(--mte-border-subtle);
+  border-radius: var(--mte-radius-md);
+  padding: var(--mte-space-5);
+  margin-bottom: var(--mte-space-5);
+}
+
+.mte-teacher-tests .section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-2);
+  margin: 0 0 var(--mte-space-4);
+  font-family: var(--mte-font-family);
+  color: var(--mte-text-brand);
+  font-size: var(--mte-font-size-md);
+}
+
+.mte-teacher-tests .risk-count {
+  padding: 0 var(--mte-space-2);
+  border-radius: var(--mte-radius-pill);
+  background: var(--mte-color-danger);
+  color: var(--mte-text-inverse);
+  font-size: var(--mte-font-size-xs);
+}
+
+.mte-teacher-tests .no-risk {
+  padding: var(--mte-space-6);
+  color: var(--mte-text-secondary);
+}
+
+.mte-teacher-tests .no-risk i {
+  font-size: var(--mte-font-size-3xl);
+  color: var(--mte-color-success);
+}
+
+.mte-teacher-tests .risk-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-3);
+  padding: var(--mte-space-3) var(--mte-space-4);
+  border-radius: var(--mte-radius-sm);
+  background: var(--mte-bg-surface-muted);
+  margin-bottom: var(--mte-space-2);
+}
+
+.mte-teacher-tests .risk-item.danger {
+  background: color-mix(in srgb, var(--mte-color-danger) 8%, var(--mte-bg-surface));
+}
+
+.mte-teacher-tests .risk-item .student-name {
+  font-weight: 600;
+  color: var(--mte-text-primary);
+}
+
+.mte-teacher-tests .risk-item .ai-risk-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-1);
+  font-size: var(--mte-font-size-sm);
+  color: var(--mte-text-secondary);
+}
+
+.mte-teacher-tests .risk-item .ai-recommendation-preview {
+  font-size: var(--mte-font-size-xs);
+  color: var(--mte-text-secondary);
+}
+
+.mte-teacher-tests .section-title-buttons {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-2);
+}
+
+.mte-teacher-tests .selected-count {
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-sm);
+}
+
+.mte-teacher-tests .test-status-table-container {
+  overflow-x: auto;
+}
+
+.mte-teacher-tests .test-status-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mte-font-size-sm);
+}
+
+.mte-teacher-tests .test-status-table th {
+  padding: var(--mte-space-2) var(--mte-space-3);
+  background: var(--mte-bg-surface-muted);
+  color: var(--mte-text-secondary);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.mte-teacher-tests .test-status-table td {
+  padding: var(--mte-space-2) var(--mte-space-3);
+  border-bottom: 1px solid var(--mte-border-subtle);
+}
+
+.mte-teacher-tests .test-status-table tbody tr:hover {
+  background: var(--mte-bg-surface-muted);
+}
+
+.mte-teacher-tests .incomplete-status {
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-xs);
+}
+
+.mte-teacher-tests .not-available {
+  color: var(--mte-color-ink-300);
+}
+
+.mte-teacher-tests .status-pending {
+  color: var(--mte-color-warning);
+  font-size: var(--mte-font-size-xs);
+}
+
+.mte-teacher-tests .urgency-badge {
+  padding: var(--mte-space-1) var(--mte-space-2);
+  border-radius: var(--mte-radius-pill);
+  font-size: var(--mte-font-size-xs);
+  font-weight: 600;
+}
