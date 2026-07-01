@@ -1303,7 +1303,6 @@ window.performAdvancedSCTAnalysis = window.SCTModule.analysis.performAdvancedSCT
 window.processSCTBatchReports = window.SCTModule.analysis.processSCTBatchReports;
 
 // window.getRiskLevel* are provided by t-overview.js (loads after this file in main.js); no alias needed.
-// window.callGeminiAPI is provided by legacy-globals.js (loads after this file); no alias needed.
 // window.saveAIAnalysisResult, window.loadAIAnalysisResult, window.deleteAIAnalysisResult are provided by t-overview.js; no alias needed.
 
 // SCT에서 HTP 호출을 위한 함수

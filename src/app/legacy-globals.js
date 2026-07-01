@@ -237,8 +237,11 @@ if (typeof window !== 'undefined') {
   // data-action 디스패처는 여전히 bare showFindIdModal()/showFindPasswordModal()로 직접 호출.
   // window.hideFindModals 제거(2026-07-01): 외부 호출자 0(grep 증명). 내부적으로는
   // bindLegacyGlobalActions()가 bare hideFindModals()로 직접 호출.
+  // window.getActiveApiKey: relationship-report.js가 UMD 클래식 스크립트(file:// 호환)로
+  // 남아 있어(그 파일 상단 주석 참고) 유일하게 window 경유로 여전히 필요 — 삭제 불가.
+  // window.callGeminiAPI 브릿지는 2026-07-01 제거(외부 호출자 0, grep 증명 —
+  // teacher/t-overview.js가 마지막 사용처였고 직접 import로 전환됨).
   window.getActiveApiKey = getActiveApiKey;
-  window.callGeminiAPI = callGeminiAPI;
 
   bindLegacyGlobalActions();
 }

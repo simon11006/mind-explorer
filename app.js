@@ -1268,9 +1268,7 @@ function setGlobalApiKey(apiKey) {
     }
     
     // 기본 전역 함수 업데이트
-    if (window.getActiveApiKey) {
-        window._forcedApiKey = apiKey; // 강제 API 키 설정
-    }
+    window._forcedApiKey = apiKey; // 강제 API 키 설정
     
     // SCT 모듈 API 키 설정
     if (window.SCTModule && window.SCTModule.constants) {

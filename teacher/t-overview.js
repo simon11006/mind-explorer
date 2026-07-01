@@ -11,7 +11,7 @@
  */
 
 import { AppState } from '../app.js';
-import { getActiveApiKey } from '../src/app/legacy-globals.js';
+import { getActiveApiKey, callGeminiAPI as legacyCallGeminiAPI } from '../src/app/legacy-globals.js';
 import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs } from '../src/data/report-cache-repository.js';
 import { queryTestResults } from '../src/data/test-results-repository.js';
 import { deletePersonalityTeacherReportsByStudentInfo, deletePersonalityTeacherReportsByResultId } from '../src/data/personality-teacher-reports-repository.js';
@@ -4472,11 +4472,11 @@ async function generatePersonalityAnalysisForTeacher(personalityResult, student)
 [학부모와 공유할 내용과 가정에서의 지도 방법]
 `;
 
-    const analysis = await window.callGeminiAPI(prompt, {
+    const analysis = await legacyCallGeminiAPI(prompt, {
         temperature: 0.7,
         maxOutputTokens: 2000
     });
-    
+
     return analysis;
 }
 
@@ -4579,7 +4579,6 @@ window.getRiskLevelText = getRiskLevelText;
 window.getRiskLevelFromScore = getRiskLevelFromScore;
 window.getRiskLevelColor = getRiskLevelColor;
 window.getRiskLevelDescription = getRiskLevelDescription;
-// window.callGeminiAPI is provided by legacy-globals.js (loads after this file); no alias needed.
 window.saveAIAnalysisResult = saveAIAnalysisResult;
 window.loadAIAnalysisResult = loadAIAnalysisResult;
 window.deleteAIAnalysisResult = deleteAIAnalysisResult;
