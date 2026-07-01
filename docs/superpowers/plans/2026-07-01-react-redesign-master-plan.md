@@ -191,8 +191,10 @@ npm run dev                   # http://localhost:5173 눈 확인 (리디자인�
 - 나머지 검사 모듈(성격돋보기/교우관계지도/SCT/HTP/고민망원경)도 착수 전 반드시 먼저
   라이브로 현재 상태부터 확인할 것 — 감정나침반과 마찬가지로 이미 괜찮거나, 손대면 안 되는
   데이터 연결 요소가 있을 수 있다.
-- **`showScreen` 존속** — 41개 직접 호출자 + `classList` 직접조작 경로 일부 존재. 라우터가
-  URL은 소유하나 화면 렌더 함수 자체는 안 사라짐. (§3 Phase R5)
+- ~~`showScreen` 존속~~ — **완료(2026-07-02)**. 호출부 텍스트가 전부 `navigateToScreen`으로
+  통일됨(§3 Phase R5). 단 `classList` 직접조작 경로(예: 일부 module 복귀 함수) 및 함수
+  정의 자체(`showScreen`이라는 이름의 렌더 함수)는 남아있음 — 라우터가 URL은 이미 완전히
+  소유.
 - **`legacy-globals.js` 잔존** — `getActiveApiKey` 1개만 남음(`relationship-report.js`가
   의도적 UMD라 구조적으로 필요). 완전 삭제 불가. (§3 Phase R5)
 - **e2e/통합 플로우 테스트 부재** — 로그인→화면전환→로그아웃 전체 흐름 자동 검증 없음.
@@ -267,11 +269,16 @@ npm run dev                   # http://localhost:5173 눈 확인 (리디자인�
 React 소유로 전환(이전 계획서 Phase 12 방식: 기존 계산/저장 재사용, 렌더만 이전). **선제적으로
 전부 옮기지 않는다** — 리디자인이 실제로 막힐 때만.
 
-### Phase R5 — 구조 마무리 청소 (2026-07-02 최종 검토 — 대부분 기각/보류)
-- [x] ~~`showScreen` 41개 직접 호출자를 라우터 경유로 정리~~ — **기각**. `window.showScreen`이
-      이미 세션 13 초반에 `navigateToScreen`으로 재할당돼 있어(app.js), 41개 호출자는 전부
-      window 전역 폴백을 통해 이미 라우터를 거친다. 호출부 텍스트를 `navigateToScreen(...)`로
-      바꾸는 건 동작 변화 없는 순수 리네이밍이라 21곳 이상을 건드리는 리스크 대비 실익이 없음.
+### Phase R5 — 구조 마무리 청소 (2026-07-02 갱신)
+- [x] `showScreen` 직접 호출자를 `navigateToScreen`으로 정리 — **완료**(2026-07-02, 커밋
+      `7adf5cc`). `window.showScreen`이 이미 `navigateToScreen`으로 재할당돼 있어(app.js)
+      동작 변화는 없었지만(순수 리네이밍), 사용자가 구조 정리를 명시적으로 요청해서 진행함:
+      로컬 alias 3곳(emotion/student-dashboard/relationship-module.js)의 폴백 대상을
+      `window.navigateToScreen`으로 직접 수정, bare-identifier 3곳(sct/personality/
+      htp-module.js)과 `window.showScreen(` 직접호출 1곳(worry-module.js)의 21+6개 호출부
+      텍스트를 `navigateToScreen(...)`로 치환(personality-module.js의 생성된 onclick= HTML
+      문자열 안 호출부 1곳 포함). 라이브로 학생 대시보드 모듈 카드 열기/뒤로가기 확인,
+      콘솔 에러 0.
 - [ ] 화면 리디자인이 끝난 옛 CSS 파일(`css/24~27-header-force-*` 등) 삭제 — **아직 조건
       미충족**. 이 파일들이 스타일링하는 `.teacher-header-unified` 헤더는 교사 탭 대부분이
       여전히 실사용 중(리디자인 안 하기로 결정했으므로 앞으로도 계속 사용). 삭제 조건("이

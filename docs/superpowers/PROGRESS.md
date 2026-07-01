@@ -1,5 +1,13 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase R5 계속 — showScreen 호출부 정리 (2026-07-02):** 사용자가 "구조 정리(Phase R5)
+  계속"을 명시적으로 선택해서 진행. `window.showScreen`이 이미 `navigateToScreen`으로
+  재할당돼 있어 동작 변화는 없는 순수 리네이밍이지만, 코드 명확성을 위해 21+6개 호출부와
+  로컬 alias 3곳을 `navigateToScreen`으로 통일(emotion/htp/personality/relationship/sct/
+  student-dashboard/worry-module.js 7개 파일). 검증: check-syntax, vitest(175/1499),
+  라이브로 학생 대시보드 모듈 카드 열기(감정/성격돋보기)·뒤로가기 확인, 콘솔 에러 0.
+  커밋 `7adf5cc`.
+
 - **⚠️ 정정 + 최종 확정: 학생 쪽 리디자인 전부 원복, 교사 쪽은 유지 (2026-07-02):** 세션 13이
   "React로 전환"을 "지금 새 디자인을 실행하라"로 잘못 해석해 로그인/학생 대시보드/학생
   프로필/교사 학교관리/교사 검사결과 5개를 임의로 새 디자인으로 바꿨다. 사용자가 로컬에서
