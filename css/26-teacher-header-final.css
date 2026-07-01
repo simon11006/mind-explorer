@@ -226,10 +226,9 @@ html body .analysis-header.teacher-header-unified .header-actions .btn:hover {
     margin-right: 0 !important;
 }
 
-/* 모든 탭의 헤더 액션 섹션을 상담관리 탭처럼 왼쪽으로 이동 */
 .teacher-header-unified .header-actions {
-    margin-left: -30px !important;
-    padding-left: 30px !important;
+    margin-left: 0 !important;
+    padding-left: 0 !important;
     margin-right: 0 !important;
     padding-right: 0 !important;
 }

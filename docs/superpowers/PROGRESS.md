@@ -1,5 +1,17 @@
 # 진행 로그 (PROGRESS)
 
+- **"오늘 마음 날씨" 헤더 겹침 버그 수정 (2026-07-01, 세션 14, 백그라운드 task 병합):**
+  Phase R3 #4에서 발견해 분리해 둔 버그(제목/부제/다운로드 버튼/날짜 네비게이터가 겹쳐 보임)를
+  근본 원인까지 추적해 수정. 라이브(teacher/1006, 1024px·1280px)에서 `preview_inspect`로
+  bounding box를 직접 측정해 확인: `.header-actions`에 걸린 `margin-left: -Npx !important` /
+  `padding-left: Npx !important` 트릭(순 이동량은 0이지만 flex 레이아웃상 박스 자체를 왼쪽으로
+  당겨 `.header-content`의 제목/부제 영역과 겹치게 만듦)이 원인. `css/26-teacher-header-final.css`
+  하단의 `-30px` 규칙과 `css/27-header-content-force.css`의 `-100px`/`.analysis-header`
+  전용 `-120px` 규칙을 전부 `margin/padding: 0`으로 되돌림(같은 특이도에서 로드 순서상 27이
+  최종 승자였음을 `document.styleSheets` 매칭 규칙 조회로 확인). 검증: `.teacher-header-unified`를
+  쓰는 8개 탭 전부(오늘/학생관리/감정분석/검사결과/교우관계/고민망원경/상담관리/자료공유터)
+  겹침 없음을 라이브로 확인, check-syntax(180파일 OK), vitest(175파일/1499 테스트 통과).
+
 - **Phase R5 계속 — showScreen 호출부 정리 (2026-07-02):** 사용자가 "구조 정리(Phase R5)
   계속"을 명시적으로 선택해서 진행. `window.showScreen`이 이미 `navigateToScreen`으로
   재할당돼 있어 동작 변화는 없는 순수 리네이밍이지만, 코드 명확성을 위해 21+6개 호출부와
