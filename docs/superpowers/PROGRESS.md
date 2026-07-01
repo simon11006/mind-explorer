@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase R3 #5 착수 — 교사 "학교/학급 관리" 탭 리디자인 (2026-07-01, 세션 13 계속):**
+  이 시점에 사용자가 백그라운드 task 2개(관계 없는 죽은 셀렉터 버그, 교사 헤더 겹침 버그)를
+  별도 세션에서 시작시킴 — 둘 다 git worktree로 격리돼 있어 이 세션 작업과 파일 충돌은 없지만,
+  **교사 헤더 겹침 버그를 고치는 task가 `.teacher-header-unified`를 건드리는 중**이라는 걸
+  감안해 이번 리디자인은 그 클래스가 있는 헤더 블록을 절대 건드리지 않기로 결정. 대신 그
+  헤더 아래 본문(`.schools-grid`/`.school-card*`/`.management-tools-grid`/`.tool-card`)만
+  리디자인 — 이 클래스들은 grep으로 전체 저장소 0 참조 확인(이 컴포넌트 전용), `!important`도
+  0건이라 로그인 화면처럼 옛 CSS 블록(`css/14-admin-dashboard.css`)을 완전히 은퇴시킴(205줄 제거).
+  검증: check-syntax 통과, vitest 전부 통과(단 이번엔 `git worktree list`로 확인해보니 백그라운드
+  task들이 만든 `.claude/worktrees/*` 하위 워크트리 2개가 같은 저장소 안에 있어서 vitest가
+  테스트를 3배로 돌린 것 — 진짜 버그 아님, 그냥 세 워크트리의 동일 스위트가 전부 통과한 것).
+  관리자 계정이 없어 실제 라이브 로그인으로 못 봤지만, Vite dev 서버에서 컴포넌트를
+  `dynamic import()`로 직접 마운트해 목 데이터로 시각 검증(콘솔 에러 0).
+  커밋 `redesign(teacher-school-mgmt): Phase R3 #5 #1 — new visuals for school/tool cards`.
+  **다음**: Phase R3 #5 나머지 교사 탭 — 같은 패턴(공유 헤더 그대로, 본문만) 반복. "오늘" 탭은
+  헤더 버그 수정 완료 후 진행.
+
 - **Phase R3 #4 — 교사 대시보드(홈) 셸 확인 (2026-07-01, 세션 13 계속):**
   실제로 라이브 로그인(teacher/1006)해서 확인한 결과, `TeacherShell.jsx`의 헤더/사이드바는
   이미 이전 세션에서 틸 글래스모피즘 테마로 재설계돼 있었고(`css/33-teacher-theme-login.css` +

@@ -116,10 +116,21 @@ npm run dev                   # http://localhost:5173 눈 확인 (리디자인�
   겹쳐 보임 — `.teacher-header-unified`를 두고 4개 force-css 파일(24/25/26/27번, 총 401개
   `!important`)이 싸우는 바로 그 문제(§0에서 측정한 사례). 이번 세션 변경과 무관(사전 존재).
 
+- **Phase R3 #5 착수 — 교사 탭 1/N (학교/학급 관리, 관리자 전용) 완료(2026-07-01, 세션 13)**:
+  `.teacher-header-unified` 공유 헤더는 의도적으로 완전히 건드리지 않음(다른 세션이 그 헤더의
+  겹침 버그를 고치는 중). `.schools-grid`/`.school-card*`/`.management-tools-grid`/`.tool-card`만
+  손댔는데, 전체 저장소(JSX+classic JS)에서 이 클래스들이 이 컴포넌트에만 쓰인다는 걸 grep으로
+  증명했고 `!important`도 0건이라 로그인 화면처럼 옛 CSS 블록을 완전히 은퇴시킬 수 있었음
+  (`css/14-admin-dashboard.css`에서 205줄 제거). 관리자 계정이 없어 실제 라이브 로그인으로
+  못 봤지만, Vite dev 서버에 `dynamic import()`로 컴포넌트를 직접 마운트해 시각 검증(목 데이터로).
+
 ### 아직 안 된 것
-- **Phase R3 #5 (교사 주요 탭) 미착수** — 여기가 진짜 "옛 디자인"이 몰려있는 곳(4개
-  force-css 파일 401 `!important`가 전부 여기 소속). 탭별로 나눠 진행 필요.
-- **Phase R3 #6 (검사 모듈)** 미착수.
+- **Phase R3 #5 나머지 교사 탭** — 대부분 `.teacher-header-unified`/`.analysis-header` 공유
+  헤더를 갖고 있어(오늘/감정분석/학생관리/교사관리/교우관계/고민망원경/자료공유 등 거의 전부),
+  그 헤더 블록은 계속 그대로 두고 본문만 리디자인하는 이번 방식을 반복. 특히 "오늘" 탭은
+  헤더 겹침 버그 수정이 먼저 끝나야 안전.
+- **Phase R3 #6 (검사 모듈)** 미착수 — 차트/캔버스 포함 화면(성장 추이, HTP)은 고위험이라
+  별도로 충분한 라이브 검증 시간 확보 필요.
 - **`showScreen` 존속** — 41개 직접 호출자 + `classList` 직접조작 경로 일부 존재. 라우터가
   URL은 소유하나 화면 렌더 함수 자체는 안 사라짐. (§3 Phase R5)
 - **`legacy-globals.js` 잔존** — `getActiveApiKey` 1개만 남음(`relationship-report.js`가
