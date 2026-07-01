@@ -1,4 +1,7 @@
 import { AppState } from '../../app.js';
+import { showFindIdModal, showFindPasswordModal, hideFindModals } from './find-account-modals.js';
+
+export { showFindIdModal, showFindPasswordModal, hideFindModals };
 
 const FALLBACK_GEMINI_API_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
 
@@ -8,56 +11,6 @@ function parseCurrentUser() {
   } catch (_error) {
     return {};
   }
-}
-
-function showFindModal(modalId, formId, resultId, fallbackMessage) {
-  const modal = document.getElementById(modalId);
-
-  if (!modal) {
-    alert(fallbackMessage);
-    return;
-  }
-
-  modal.classList.remove('hidden');
-  modal.style.display = 'flex';
-  modal.style.visibility = 'visible';
-  modal.style.opacity = '1';
-  modal.style.zIndex = '9999';
-
-  const form = document.getElementById(formId);
-  if (form) form.reset();
-
-  const result = document.getElementById(resultId);
-  if (result) result.classList.add('hidden');
-}
-
-export function showFindIdModal() {
-  showFindModal(
-    'find-id-modal',
-    'find-id-form',
-    'find-id-result',
-    '아이디 찾기 모달을 열 수 없습니다. 페이지를 새로고침 해주세요.'
-  );
-}
-
-export function showFindPasswordModal() {
-  showFindModal(
-    'find-password-modal',
-    'find-password-form',
-    'find-password-result',
-    '비밀번호 찾기 모달을 열 수 없습니다. 페이지를 새로고침 해주세요.'
-  );
-}
-
-export function hideFindModals() {
-  ['find-id-modal', 'find-password-modal'].forEach((id) => {
-    const modal = document.getElementById(id);
-    if (!modal) return;
-    modal.classList.add('hidden');
-    modal.style.display = 'none';
-    modal.style.visibility = 'hidden';
-    modal.style.opacity = '0';
-  });
 }
 
 function validGeminiKey(apiKey) {

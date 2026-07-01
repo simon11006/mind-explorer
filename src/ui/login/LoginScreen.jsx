@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { showFindIdModal, showFindPasswordModal } from '../../app/find-account-modals.js';
 
 export function LoginScreen({
-  onShowFindId = () => window.showFindIdModal?.(),
-  onShowFindPassword = () => window.showFindPasswordModal?.(),
+  onShowFindId = showFindIdModal,
+  onShowFindPassword = showFindPasswordModal,
 } = {}) {
   const [activeTab, setActiveTab] = useState('student-login');
 
