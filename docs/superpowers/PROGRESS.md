@@ -1,5 +1,19 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase R3 #5 — 교사 "검사 결과" 탭 리디자인 (2026-07-01, 세션 13 계속):**
+  `.summary-card`/`.risk-item`/`.test-status-table`가 `teacher-today`/`teacher-relationships`와
+  공유되는 걸 grep으로 확인해서, 이번엔 완전 은퇴 대신 `.mte-teacher-tests` 루트 마커 클래스로
+  스코프(학생 프로필 화면과 같은 전략). 부수적으로 발견한 진짜 버그도 고침: 옛
+  `.summary-card` 색상 변형이 `total`/`participated`/`attention`/`pending`만 정의돼 있었는데
+  (teacher-today 전용으로 작성된 흔적), 이 화면이 실제로 쓰는 `sct`/`htp`/`personality` 카드는
+  스타일 없이 방치돼 있었음 — 전부 일관된 틸 스타일 부여로 해결.
+  검증: check-syntax, vitest(이 컴포넌트 테스트 66개+전체 스위트 통과), 실제 라이브 교사 로그인
+  (teacher/1006)으로 "검사 결과" 탭 진입 — 실제 Firestore 데이터(26명 학생, 권율의 SCT 결과
+  등)와 함께 요약 카드/위험 감지/학생 현황 테이블 전부 정상 렌더 확인(콘솔 에러 0).
+  커밋 `redesign(teacher-tests): Phase R3 #5 #2 — new visuals for summary cards/table`.
+  **다음**: 나머지 교사 탭(학생관리/감정분석/교우관계/고민망원경/자료공유/상담관리/성장추이
+  분석/설정) 계속 진행. "오늘" 탭은 헤더 버그 수정 완료 후.
+
 - **Phase R3 #5 착수 — 교사 "학교/학급 관리" 탭 리디자인 (2026-07-01, 세션 13 계속):**
   이 시점에 사용자가 백그라운드 task 2개(관계 없는 죽은 셀렉터 버그, 교사 헤더 겹침 버그)를
   별도 세션에서 시작시킴 — 둘 다 git worktree로 격리돼 있어 이 세션 작업과 파일 충돌은 없지만,

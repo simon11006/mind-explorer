@@ -124,11 +124,18 @@ npm run dev                   # http://localhost:5173 눈 확인 (리디자인�
   (`css/14-admin-dashboard.css`에서 205줄 제거). 관리자 계정이 없어 실제 라이브 로그인으로
   못 봤지만, Vite dev 서버에 `dynamic import()`로 컴포넌트를 직접 마운트해 시각 검증(목 데이터로).
 
+- **Phase R3 #5 교사 탭 2/N (검사 결과) 완료(2026-07-01, 세션 13)**: `.summary-card`/
+  `.risk-item`/`.test-status-table`가 `teacher-today`/`teacher-relationships`와 공유되는
+  클래스라 이번엔 완전 은퇴 대신 `.mte-teacher-tests` 루트 마커로 스코프(학생 프로필과 동일
+  전략). 부수적으로 실제 버그 하나 고침: 옛 `.summary-card` 색상 변형이 `total`/`participated`/
+  `attention`/`pending`만 정의돼 있어(teacher-today 전용으로 작성됨) 이 화면이 실제로 쓰는
+  `sct`/`htp`/`personality` 카드는 스타일 없이 방치돼 있었음 — 전부 일관된 틸 스타일 부여.
+  라이브 로그인(teacher/1006)으로 실제 Firestore 데이터(26명)와 함께 확인 완료.
+
 ### 아직 안 된 것
-- **Phase R3 #5 나머지 교사 탭** — 대부분 `.teacher-header-unified`/`.analysis-header` 공유
-  헤더를 갖고 있어(오늘/감정분석/학생관리/교사관리/교우관계/고민망원경/자료공유 등 거의 전부),
-  그 헤더 블록은 계속 그대로 두고 본문만 리디자인하는 이번 방식을 반복. 특히 "오늘" 탭은
-  헤더 겹침 버그 수정이 먼저 끝나야 안전.
+- **Phase R3 #5 나머지 교사 탭** — 학생관리/감정분석/교우관계/고민망원경/자료공유/상담관리/
+  성장추이분석/설정. 공유 헤더는 계속 그대로 두고 본문만 리디자인. "오늘" 탭은 헤더 겹침
+  버그 수정 완료 후 진행.
 - **Phase R3 #6 (검사 모듈)** 미착수 — 차트/캔버스 포함 화면(성장 추이, HTP)은 고위험이라
   별도로 충분한 라이브 검증 시간 확보 필요.
 - **`showScreen` 존속** — 41개 직접 호출자 + `classList` 직접조작 경로 일부 존재. 라우터가
