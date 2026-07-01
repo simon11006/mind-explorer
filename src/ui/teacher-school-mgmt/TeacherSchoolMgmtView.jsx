@@ -1,4 +1,5 @@
 import React from 'react';
+import './teacher-school-mgmt.css';
 
 function SchoolCard({ school, teachers, students, grades, classes, onDelete }) {
   return (

@@ -1,0 +1,230 @@
+/*
+ * 학교/학급 관리(관리자) 화면 리디자인 (Phase R3 #5, 2026-07-01) — src/design/tokens.css 위에서 재작성.
+ *
+ * 여기 스타일링되는 클래스(.schools-grid/.school-card*/.management-tools-grid/.tool-card 등)는
+ * grep으로 전체 저장소(JSX+classic JS)에서 0 참조 확인 — 이 컴포넌트 전용이라 로그인 화면과
+ * 동일하게 완전히 새 스타일로 교체하고 옛 정의(css/14-admin-dashboard.css)를 통째로 은퇴시켰다.
+ * `.tab-main-content`/`.section-header`/헤더(.teacher-header-unified)는 다른 교사 탭과
+ * 공유되므로 건드리지 않는다(별도 세션이 헤더 겹침 버그를 고치는 중이라 더더욱 그대로 둔다).
+ * `!important` 0건 — 옛 정의에도 없었고 이 화면은 공유 CSS와 특이도 다툴 필요가 없다.
+ */
+
+.school-management-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.schools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--mte-space-5);
+  margin-bottom: var(--mte-space-8);
+}
+
+.school-card {
+  background: var(--mte-bg-surface);
+  border: 1px solid var(--mte-border-subtle);
+  border-radius: var(--mte-radius-md);
+  box-shadow: var(--mte-shadow-sm);
+  padding: var(--mte-space-5);
+  transition: transform var(--mte-motion-normal), box-shadow var(--mte-motion-normal);
+}
+
+.school-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--mte-shadow-md);
+}
+
+.school-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--mte-space-3);
+}
+
+.school-card-header h4 {
+  margin: 0;
+  font-family: var(--mte-font-family);
+  color: var(--mte-text-brand);
+  font-size: var(--mte-font-size-lg);
+}
+
+.school-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-2);
+}
+
+.school-actions .status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--mte-space-1) var(--mte-space-3);
+  font-size: var(--mte-font-size-xs);
+  font-weight: 600;
+  border-radius: var(--mte-radius-sm);
+  min-height: 32px;
+}
+
+.school-actions .status-badge.active {
+  background: color-mix(in srgb, var(--mte-color-success) 15%, var(--mte-bg-surface));
+  color: var(--mte-color-success);
+  border: 1px solid var(--mte-color-success);
+}
+
+.school-actions .btn {
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--mte-space-1) var(--mte-space-3);
+}
+
+.school-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--mte-space-3);
+  margin-bottom: var(--mte-space-3);
+}
+
+.school-management-container .stat-item {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-2);
+  padding: var(--mte-space-3);
+  background: var(--mte-bg-surface-muted);
+  border-radius: var(--mte-radius-sm);
+}
+
+.school-management-container .stat-icon {
+  font-size: var(--mte-font-size-lg);
+}
+
+.school-management-container .stat-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+}
+
+.school-management-container .stat-value {
+  font-size: var(--mte-font-size-lg);
+  font-weight: bold;
+  color: var(--mte-text-brand);
+}
+
+.school-management-container .stat-label {
+  font-size: var(--mte-font-size-xs);
+  color: var(--mte-text-secondary);
+}
+
+.school-grades {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-2);
+  flex-wrap: wrap;
+}
+
+.grades-label {
+  font-weight: 600;
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-sm);
+}
+
+.grades-list {
+  display: flex;
+  gap: var(--mte-space-1);
+  flex-wrap: wrap;
+}
+
+.grade-badge {
+  background: var(--mte-color-brand-100);
+  color: var(--mte-text-brand);
+  padding: var(--mte-space-1) var(--mte-space-2);
+  border-radius: var(--mte-radius-sm);
+  font-size: var(--mte-font-size-xs);
+}
+
+.school-summary {
+  margin-top: var(--mte-space-3);
+  padding-top: var(--mte-space-3);
+  border-top: 1px solid var(--mte-border-subtle);
+}
+
+.school-summary .summary-text {
+  margin: 0;
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-sm);
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-1);
+}
+
+.management-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--mte-space-5);
+}
+
+.tool-card {
+  background: var(--mte-bg-surface);
+  border: 1px solid var(--mte-border-subtle);
+  border-radius: var(--mte-radius-md);
+  box-shadow: var(--mte-shadow-sm);
+  padding: var(--mte-space-6);
+  text-align: center;
+  transition: transform var(--mte-motion-normal), box-shadow var(--mte-motion-normal);
+}
+
+.tool-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--mte-shadow-md);
+}
+
+.tool-card .tool-icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--mte-space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--mte-radius-pill);
+  background: var(--mte-color-brand-100);
+  font-size: var(--mte-font-size-2xl);
+}
+
+.tool-card h4 {
+  margin: 0 0 var(--mte-space-2);
+  font-family: var(--mte-font-family);
+  color: var(--mte-text-primary);
+  font-size: var(--mte-font-size-md);
+}
+
+.tool-card p {
+  color: var(--mte-text-secondary);
+  margin: 0 0 var(--mte-space-4);
+  font-size: var(--mte-font-size-sm);
+  line-height: var(--mte-line-height-normal);
+}
+
+.tool-card .btn {
+  padding: var(--mte-space-2) var(--mte-space-5);
+  border: 1px solid var(--mte-border-subtle);
+  border-radius: var(--mte-radius-pill);
+  background: var(--mte-bg-surface-muted);
+  color: var(--mte-text-secondary);
+  cursor: pointer;
+}
+
+.tool-card .btn:hover {
+  background: var(--mte-color-brand-100);
+  color: var(--mte-text-brand);
+}
+
+@media (max-width: 600px) {
+  .schools-grid,
+  .management-tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
