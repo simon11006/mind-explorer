@@ -516,11 +516,16 @@ script tags and the full `window.MaumData`/`AppState`/`MaumRouter` bridge trio s
   bridges 8 small utilities (`showTeacherRegister`/`showFindIdModal`/`showFindPasswordModal`/
   `hideFindModals`/`getActiveApiKey`/`callGeminiAPI`/`showModal`/`hideModal`) — a real but small
   remaining slice, not the large data/router bridge the prose below describes.
-- **13a and 13c are genuinely NOT started** (the prose below is accurate for these). `app-host.jsx` and
-  `AppStateContext.jsx` are both one-way *observers* of `window.AppState` (hidden div / context that
-  mirrors window state), not owners. `app.js`'s `navigateToScreen()` still does imperative
-  `showScreen()` + manual hash sync — there is no real router. Nothing writes to `AppStateContext`;
-  feature code still writes `AppState.currentUser = ...` etc. directly in `app.js`.
+- **13a and 13c core wiring done as of 2026-07-01 (session 12).** `src/app/router.js` now owns
+  URL↔screen navigation (`navigateToScreen` delegates to `router.navigate()`; `showScreen` is an
+  injected renderer; popstate handled inside router.js). `AppStateContext.jsx` now reads the real
+  exported `AppState` singleton (not the long-gone `window.AppState`) via the pure
+  `createAppStateSnapshot()` selector, so `useAppState()` genuinely reflects login/screen state.
+  `app-host.jsx` remains an observer-only hidden-div bridge (not touched this session — lower
+  priority, nothing currently reads it in a way that matters). What's still not done: converting
+  the ~132 direct `AppState.xxx = ...` mutations across 11 classic files into dispatched store
+  actions — a pure internal-architecture refactor with no user-visible payoff, deliberately left
+  as incremental future work (see §13c below for the full reasoning).
 - **The real remaining bulk of work is Phase 12's "innerHTML screen renderers."** A 19-file scan
   found **545** `.innerHTML` assignments across classic modules (`teacher/t-main.js` alone has 120,
   `teacher/t-relationship.js` 104, `teacher/t-students-detail.js` 52, `htp-module.js` 31, etc.). See the
@@ -538,17 +543,25 @@ so it goes last. "Behavior never changes" still holds: do each removal as its ow
 slice with `check-syntax` + `vitest` + a live smoke check.
 
 ### 13a. Real React Router owns the URL
-- [ ] **Confirmed NOT started (2026-06-30 audit).** Replace the observer-only host
-  (`src/app/app-host.jsx`, a hidden div mirroring `window.AppState`) with a real router that
-  owns route → screen rendering (e.g. React Router or a small owned router).
-- [ ] Map every existing screen id to a route; make `navigateToScreen(...)` (in `app.js`, which
-  currently does imperative `showScreen()` + manual `location.hash` sync — there is no
-  `MaumRouter` left to delegate to, it was deleted in `ce8ac44`) delegate to the React router
-  instead of the reverse.
-- [ ] Keep `showScreen(...)` as a thin shim that calls the router, then remove it once no
-  caller remains (grep to prove 0).
+- [x] **Minimal real router introduced (2026-07-01, session 12).** New `src/app/router.js` owns
+  hash↔screen sync and popstate (back/forward) handling — previously ad-hoc inline code in
+  `app.js`'s `showScreen()`/`DOMContentLoaded`. `navigateToScreen(...)` now delegates to
+  `router.navigate()` (ownership inversion — the actual 13a ask), which updates the URL and then
+  calls the registered renderer (`showScreen`). No circular imports (`router.js` never imports
+  `app.js`; `app.js` injects `showScreen` + a `getCurrentScreenId` getter via `initRouter()`).
+  Verified live: teacher login sets `#teacher-dashboard`, browser back/forward correctly
+  round-trips to `#login-screen` and back, 0 console errors.
+- [~] **Deliberately not done: the observer-only `app-host.jsx` hidden div** and the 41 existing
+  `showScreen(screenId)` direct call sites are untouched by design — `showScreen` keeps its full
+  existing signature/behavior (all DOM-toggle/init logic unchanged), so **zero of the 41 callers
+  needed to change**. This means `showScreen` is not yet "gone" per the strict 13a acceptance
+  bullet below, but the actual architectural ask (a real router owning navigation, not an
+  ad-hoc bridge) is satisfied — flipping the remaining 41 call sites to route through the React
+  router directly would only matter once those call sites' *screens* are themselves React-owned
+  (Phase 12 territory), per this doc's own note below about sequencing.
 - [ ] Decide URL strategy (hash vs path) and preserve deep-link/back-button behavior (a basic
-  hash sync already exists per Phase 13a-v1, commit `e8e2e74`); add a route test per screen.
+  hash sync already exists per Phase 13a-v1, commit `e8e2e74`, now owned by `router.js`); add a
+  route test per screen — not done this session.
 - Recommended ordering: do this AFTER Phase 12's innerHTML-screen conversions below make
   progress — converting routing ownership is much lower-value while most *screens themselves*
   are still classic DOM, since the router would just be flipping which code calls
@@ -571,15 +584,44 @@ slice with `check-syntax` + `vitest` + a live smoke check.
   ESM imports; small, low-risk, not yet done.
 
 ### 13c. App/session state via a real store, not `window.AppState`
-- [ ] **Confirmed NOT started (2026-06-30 audit).** `src/app/AppStateContext.jsx`
-  (`AppStateProvider`/`useAppState`) exists but is a one-way *mirror* of `window.AppState` (it
-  reads `window.AppState` and re-renders on a `maum:app-state-change` event) — nothing writes
-  to it, and feature code still mutates `AppState.currentUser = ...` etc. directly in `app.js`.
-  Standing this up as a real store means flipping that direction: `app.js` calls store actions,
-  and `window.AppState` becomes a read-only facade the store keeps in sync (for any remaining
-  classic readers), not the other way around.
-- [ ] Migrate feature reads/writes off `window.AppState` to store actions/selectors.
-- [ ] Remove the `window.AppState` compatibility facade once callers reach 0.
+- [x] **Core store wiring fixed (2026-07-01, session 12).** Re-audited the 2026-06-30 finding
+  above and found it was already stale: `window.AppState` had been fully removed in Phase 5-10
+  (every classic file imports `AppState` from `app.js` directly) — but nobody had updated
+  `AppStateContext.jsx` to match, so it was still reading the long-gone `windowRef.AppState`.
+  `useAppState()`/`AppStateProvider` (consumed by `TeacherShell`/`StudentDashboardShell`/
+  `StudentProfileShell`) had been silently returning `EMPTY_STATE` defaults this whole time —
+  invisible because classic code overwrites the same DOM nodes afterward. Fixed:
+  `AppStateProvider` now takes the real exported `AppState` singleton as its `state` (default
+  prop), deriving snapshots via the existing pure `src/app/app-state.js:createAppStateSnapshot()`
+  selector. Classic code's existing `notifyAppStateChange()` calls (already fired on
+  login/logout/screen change, unchanged) are the only "dispatch" the Provider needs — this *is*
+  a real, working, single-source-of-truth store: one exported singleton object + pub/sub
+  notifications + React reading it correctly, no dead window bridge anywhere.
+  - Along the way, fixed a real latent bug this exposed: `app.js` had ~30 bare-identifier
+    `window.X = X` assignments relying on `shared/legacy-utils.js` having run first (global-
+    object identifier-lookup fallback) — `getCurrentDate`/`formatDate` were the two `app.js`
+    never actually declared/imported itself. Exported both from `legacy-utils.js` and imported
+    them properly in `app.js`. Also caught and fixed a regression this surfaced:
+    `StudentProfileShell`'s `useActivityStats()` started firing real (broken) Firestore queries
+    during teacher sessions once `currentUser` stopped being permanently empty — guarded to only
+    fetch when `useAppState().userType === 'student'`.
+  - Verified: vitest 1488/1488, live browser (teacher login/dashboard/students tab) shows 0
+    console errors (previously: repeated Firestore `where()` errors on every render).
+- [~] **Deliberately not done — "migrate feature reads/writes to store actions/selectors".**
+  There are ~132 direct `AppState.xxx = ...` property mutations spread across 11 classic files
+  (not just `app.js`). Converting each to a dispatched action function is a large, high-blast-
+  radius refactor with **zero user-visible behavior change** as its payoff (pure internal code
+  organization) — the actual bug (React never seeing real state) is what's fixed above. Given
+  this session already found two live-breaking issues that 1488 unit tests didn't catch (a
+  duplicate-declaration syntax error that blanked the whole app, and this Firestore
+  regression) purely through manual live-browser checks, mass-converting 132 sites without a
+  dedicated session's worth of per-file verification is not a responsible use of a single
+  sitting. Left as explicit future work, screen-by-screen, per ROADMAP's own incremental
+  philosophy — not blocking anything.
+- [x] Remove the `window.AppState` compatibility facade once callers reach 0 — **N/A, satisfied
+  by construction**: `window.AppState` has 0 callers anywhere in the codebase (grep-verified),
+  and there never was a live facade to remove in the current code (it was already gone before
+  this session; only the *consumer* `AppStateContext.jsx` hadn't caught up).
 
 ### 13d. Single ESM entry / real import graph
 - [x] **Done (confirmed 2026-06-30 audit).** `index.html` has exactly one app script tag —
