@@ -9,7 +9,7 @@
  * - 과거 데이터 네비게이션
  */
 
-import { AppState } from '../app.js';
+import { AppState, showModal } from '../app.js';
 import { db } from '../src/app/firebase.js';
 import { createCounselingRecord } from '../src/data/counseling-records-repository.js';
 import {
@@ -3229,14 +3229,8 @@ async function scheduleCounselingForStudent(studentNumber) {
 
         console.log('모달 표시 중...');
         
-        // showModal 함수가 존재하는지 확인
-        if (typeof window.showModal === 'function') {
-            window.showModal('', modalContent, 'medium');
-            console.log('모달 표시 완료');
-        } else {
-            console.error('showModal 함수를 찾을 수 없습니다.');
-            showAlert('모달을 표시할 수 없습니다. 페이지를 새로고침해보세요.');
-        }
+        showModal('', modalContent, 'medium');
+        console.log('모달 표시 완료');
 
     } catch (error) {
         console.error('상담 일정잡기 오류:', error);
@@ -3693,11 +3687,7 @@ window.showHealthScoreInfo = function() {
         </div>
     `;
 
-    if (typeof window.showModal === 'function') {
-        window.showModal('학급 감정 건강도 안내', modalContent, 'large');
-    } else {
-        alert('학급 감정 건강도는 최근 1개월간 평일 기준으로 감정안전성, 참여활발성, 긍정도, 다양성, 꾸준함을 종합하여 계산됩니다.');
-    }
+    showModal('학급 감정 건강도 안내', modalContent, 'large');
 };
 
 /**

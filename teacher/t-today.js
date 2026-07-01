@@ -8,6 +8,7 @@
  * - 긴급 알림 관리
  */
 
+import { showModal, hideModal } from '../app.js';
 import { createCounselingRecord, updateCounselingRecord } from '../src/data/counseling-records-repository.js';
 import { deleteCounselingRequest } from '../src/data/counseling-requests-repository.js';
 import { fetchClassEmotionRecordsByDate } from '../src/data/emotions-repository.js';
@@ -37,9 +38,6 @@ const doc = (...args) => window.doc(...args);
 const showAlert = (...args) => typeof window.showAlert === 'function' ? window.showAlert(...args) : window.alert(args[0]);
 const showLoading = (...args) => typeof window.showLoading === 'function' ? window.showLoading(...args) : undefined;
 const hideLoading = (...args) => typeof window.hideLoading === 'function' ? window.hideLoading(...args) : undefined;
-const showModal = (...args) => typeof window.showModal === 'function' ? window.showModal(...args) : undefined;
-const hideModal = (...args) => typeof window.hideModal === 'function' ? window.hideModal(...args) : undefined;
-
 // 상담 기록/요청 리포지토리 경계.
 function counselingRepoDepsToday() {
     return {
@@ -3270,7 +3268,7 @@ async function showAIChatSessionModal(sessionId) {
         `;
         
         // 모달 먼저 표시 (빠른 응답)
-        window.showModal('AI 상담 세션 상세보기', modalContent, 'large');
+        showModal('AI 상담 세션 상세보기', modalContent, 'large');
         
         // AI 분석 요약 로드 (캐시 우선 확인)
         loadCachedSummaryOrGenerate(session, sessionId);
@@ -3518,9 +3516,7 @@ async function deleteChatSession(sessionId, studentName) {
         alert('AI 상담 기록이 삭제되었습니다.');
         
         // 모달 닫기
-        if (typeof window.hideModal === 'function') {
-            window.hideModal();
-        }
+        hideModal();
         
         // 현재 위치에 따라 적절한 새로고침 수행
         if (window.currentDetailStudent) {

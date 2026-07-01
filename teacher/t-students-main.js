@@ -9,7 +9,7 @@
  * - 페이지네이션 및 통계
  */
 
-import { AppState } from '../app.js';
+import { AppState, showModal, hideModal } from '../app.js';
 import { createStudent, updateStudentById, deleteStudentById } from '../src/data/students-repository.js';
 import { deleteEmotionsByConditions } from '../src/data/emotions-repository.js';
 import { deleteTestResultsByConditions } from '../src/data/test-results-repository.js';
@@ -2163,12 +2163,7 @@ function showStatusHelpModal() {
     `;
 
     // 감정분석 탭과 동일한 방식으로 showModal 함수 사용
-    if (typeof window.showModal === 'function') {
-        window.showModal('📊 학생 마음 상태 기준 안내', modalContent, 'large');
-    } else {
-        // showModal 함수가 없는 경우 대체 방법
-        alert('📊 학생 마음 상태 기준 안내\n\n양호: 최근 7일 이내 감정 기록, 부정적 감정 심하지 않음\n주의: 부정적 감정 강도 높음\n미참여: 7일 이상 감정 기록 없음');
-    }
+    showModal('📊 학생 마음 상태 기준 안내', modalContent, 'large');
 }
 
 /**
@@ -2176,15 +2171,7 @@ function showStatusHelpModal() {
  */
 function closeStatusHelpModal() {
     // 공통 모달 시스템 사용
-    if (typeof window.hideModal === 'function') {
-        window.hideModal();
-    } else {
-        // 대체 방법: 기존 방식으로 모달 제거
-        const modal = document.querySelector('.status-help-modal');
-        if (modal) {
-            modal.remove();
-        }
-    }
+    hideModal();
 }
 
 // =================================================================

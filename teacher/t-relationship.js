@@ -3,7 +3,7 @@
  * Firebase 데이터와 연동하여 실제 학생 정보를 표시하는 소시오그램
  */
 
-import { AppState } from '../app.js';
+import { AppState, showModal, hideModal } from '../app.js';
 import {
     percentile as percentilePure, calculateDegreeCentrality as calculateDegreeCentralityPure,
     calculateBetweennessCentrality as calculateBetweennessCentralityPure,
@@ -1108,12 +1108,7 @@ function showStatsTooltip(statType) {
     `;
     
     // 공통 모달 시스템 사용 (감정분석 탭과 동일한 방식)
-    if (typeof window.showModal === 'function') {
-        window.showModal(explanation.title, contentWithCloseButton, 'medium');
-    } else {
-        // showModal 함수가 없는 경우 대체 방법
-        alert(explanation.title + '\n\n' + explanation.content.replace(/<[^>]*>/g, ''));
-    }
+    showModal(explanation.title, contentWithCloseButton, 'medium');
 }
 
 /**
@@ -1121,15 +1116,7 @@ function showStatsTooltip(statType) {
  */
 function closeStatsTooltip() {
     // 공통 모달 시스템 사용
-    if (typeof window.hideModal === 'function') {
-        window.hideModal();
-    } else {
-        // 대체 방법: 기존 방식으로 모달 제거
-        const modal = document.getElementById('stats-tooltip-modal');
-        if (modal) {
-            modal.remove();
-        }
-    }
+    hideModal();
 }
 
 /**

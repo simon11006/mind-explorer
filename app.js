@@ -934,7 +934,7 @@ function modalEscapeHandler(e) {
  * @param {string} content - 모달 내용 (HTML)
  * @param {string} size - 모달 크기 ('small', 'medium', 'large')
  */
-function showModal(title, content, size = 'medium') {
+export function showModal(title, content, size = 'medium') {
     console.log(`모달 표시 시도: ${title}`);
 
     // 모달 백드롭 확인
@@ -1096,7 +1096,7 @@ function showModal(title, content, size = 'medium') {
 /**
  * 모달 숨기기 (안전한 버전)
  */
-function hideModal() {
+export function hideModal() {
     console.log('모달 숨기기 시도');
 
     const modalBackdrop = document.getElementById('modal-backdrop');

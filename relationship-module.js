@@ -10,7 +10,7 @@
  * - 월별 검사 관리 시스템
  */
 
-import { AppState } from './app.js';
+import { AppState, showModal, hideModal } from './app.js';
 import { queryStudents } from './src/data/students-repository.js';
 import {
     createTestResult, fetchTestResult, queryTestResults, updateTestResult,
@@ -4211,12 +4211,7 @@ function showRelationshipTestCompletedMessage() {
     `;
     
     // 모달 표시 - 여러 모달 시스템 지원
-    if (window.showModal) {
-        window.showModal(t.title, modalContent);
-    } else {
-        // 대체 방법: alert 사용
-        alert(t.modalTitle + '\n\n' + t.description1 + '\n' + t.description2);
-    }
+    showModal(t.title, modalContent);
 }
 
 /**
@@ -4226,10 +4221,8 @@ async function goBackToMainDashboard() {
     console.log('🔧 다음 달에 참여하기 버튼 클릭됨 - 바로 첫 화면으로 이동');
     
     // 모달 닫기
-    if (typeof window.hideModal === 'function') {
-        window.hideModal();
-    }
-    
+    hideModal();
+
     // 모듈 상태 초기화
     resetRelationshipModuleState();
     
@@ -4290,11 +4283,9 @@ async function restartRelationshipTest() {
             document.body.style.position = '';
             document.documentElement.style.overflow = '';
             
-            // 방법 3: window.hideModal 함수 호출
-            if (typeof window.hideModal === 'function') {
-                window.hideModal();
-                console.log('✅ window.hideModal 호출 완료');
-            }
+            // 방법 3: hideModal 함수 호출
+            hideModal();
+            console.log('✅ hideModal 호출 완료');
             
             // 방법 4: 0.1초 후 추가 정리 (비동기 모달 대응)
             setTimeout(() => {

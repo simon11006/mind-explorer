@@ -10,7 +10,7 @@
  * - 공통 유틸리티 함수
  */
 
-import { AppState } from '../app.js';
+import { AppState, showModal } from '../app.js';
 import {
     updateTeacherByUserId, updateTeacherById, queryTeachers, batchUpdateTeachersByConditions,
     deleteTeacherById,
@@ -4616,7 +4616,7 @@ function openTeacherTransferModal() {
         </div>
     `;
     
-    window.showModal('교사 소속 변경', modalContent, 'large');
+    showModal('교사 소속 변경', modalContent, 'large');
     
     // 교사 목록 로드
     loadTeachersForTransfer();
@@ -4710,7 +4710,7 @@ function openStudentTransferModal() {
         </div>
     `;
     
-    window.showModal('학생 소속 변경', modalContent, 'large');
+    showModal('학생 소속 변경', modalContent, 'large');
     
     // 초기 데이터 로드
     loadSchoolsForStudentFilter();
@@ -4762,7 +4762,7 @@ function openSchoolRenameModal() {
         </div>
     `;
     
-    window.showModal('학교명 변경', modalContent, 'large');
+    showModal('학교명 변경', modalContent, 'large');
     
     // 학교 목록 로드
     loadSchoolsForRename();
@@ -5687,7 +5687,7 @@ function openStudentDataReconnectionModal() {
         </div>
     `;
     
-    window.showModal('학생 데이터 재연결', modalContent, 'large');
+    showModal('학생 데이터 재연결', modalContent, 'large');
     
     // 초기 데이터 로드
     loadSchoolsForReconnection();
@@ -6054,7 +6054,7 @@ function openOrphanedDataDeleteModal() {
         </div>
     `;
 
-    window.showModal('고아 데이터 삭제', modalContent, 'medium');
+    showModal('고아 데이터 삭제', modalContent, 'medium');
     
     // 체크박스 이벤트 설정
     const checkbox = document.getElementById('delete-confirmation');
