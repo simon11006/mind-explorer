@@ -10,6 +10,7 @@
  * - AI 총평 생성
  */
 
+import { getActiveApiKey } from '../src/app/legacy-globals.js';
 import { queryTeachers } from '../src/data/teacher-settings-repository.js';
 import { renderSemesterCompare } from '../src/ui/semester-compare.js';
 import { testCollections } from '../src/data/collections.js';
@@ -1473,7 +1474,7 @@ window.gtGenerateGradeAISummary = gtGenerateGradeAISummary;
 async function gtCallGeminiAPI(prompt) {
     let apiKey;
     try {
-        apiKey = await window.getActiveApiKey();
+        apiKey = await getActiveApiKey();
     } catch (e) {
         apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
     }

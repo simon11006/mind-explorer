@@ -11,6 +11,7 @@
  */
 
 import { AppState } from './app.js';
+import { getActiveApiKey } from './src/app/legacy-globals.js';
 import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from './src/data/test-results-repository.js';
 import {
     createPersonalityTeacherReport, deletePersonalityTeacherReportsByResultId,
@@ -659,8 +660,7 @@ async function generatePersonalityAnalysis(scores) {
     const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
     
     async function getKey() {
-        if (window.getActiveApiKey) return await window.getActiveApiKey();
-        return 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+        return await getActiveApiKey();
     }
 
     // 현재 언어 감지 (학생 설정 우선, 다음 I18n 시스템, 마지막 기본값)
@@ -3275,7 +3275,7 @@ async function generateTeacherReportAIAnalysis(scores, testData) {
 각 섹션은 교사가 학생을 이해하고 지도하는 데 실질적으로 도움이 되는 전문적이고 구체적인 내용으로 작성해주세요.
         `;
 
-        const apiKey = await window.getActiveApiKey();
+        const apiKey = await getActiveApiKey();
         if (!apiKey) {
             throw new Error('API 키가 설정되지 않았습니다.');
         }

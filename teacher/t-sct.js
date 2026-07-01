@@ -4,6 +4,7 @@
  */
 
 import { AppState } from '../app.js';
+import { getActiveApiKey } from '../src/app/legacy-globals.js';
 import { db, doc, setDoc, deleteDoc } from '../src/app/firebase.js';
 import { saveReportCacheDoc, deleteReportCacheDoc } from '../src/data/report-cache-repository.js';
 
@@ -173,7 +174,7 @@ window.SCTModule.api = {
             // 🆕 통일된 API 키 관리 함수 사용
             let currentApiKey;
             try {
-                currentApiKey = await window.getActiveApiKey();
+                currentApiKey = await getActiveApiKey();
                 console.log('✅ 통일된 API 키 관리 시스템 사용 (SCT AI 분석):', currentApiKey.substring(0, 10) + '...');
             } catch (error) {
                 console.warn('API 키 조회 실패, 기본 키 사용:', error);

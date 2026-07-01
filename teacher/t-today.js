@@ -9,6 +9,7 @@
  */
 
 import { showModal, hideModal } from '../app.js';
+import { getActiveApiKey, callGeminiAPI } from '../src/app/legacy-globals.js';
 import { createCounselingRecord, updateCounselingRecord } from '../src/data/counseling-records-repository.js';
 import { deleteCounselingRequest } from '../src/data/counseling-requests-repository.js';
 import { fetchClassEmotionRecordsByDate } from '../src/data/emotions-repository.js';
@@ -1033,7 +1034,7 @@ async function callGeminiForRecommendation(analysisData) {
     // 🆕 통일된 API 키 관리 함수 사용
     let apiKey;
     try {
-        apiKey = await window.getActiveApiKey();
+        apiKey = await getActiveApiKey();
         console.log('✅ 통일된 API 키 관리 시스템 사용 (AI 추천):', apiKey.substring(0, 10) + '...');
     } catch (error) {
         console.warn('API 키 조회 실패, 기본 키 사용:', error);
@@ -1933,7 +1934,7 @@ async function callGeminiForEmotionAnalysis(analysisData) {
         // 🆕 통일된 API 키 관리 함수 사용
         let apiKey;
         try {
-            apiKey = await window.getActiveApiKey();
+            apiKey = await getActiveApiKey();
             console.log('✅ 통일된 API 키 관리 시스템 사용 (감정분석):', apiKey.substring(0, 10) + '...');
         } catch (error) {
             console.warn('API 키 조회 실패, 기본 키 사용:', error);
@@ -3468,7 +3469,7 @@ ${conversation}
 `;
     
     try {
-        const summary = await window.callGeminiAPI(prompt, {
+        const summary = await callGeminiAPI(prompt, {
             temperature: 0.3,
             maxOutputTokens: 500
         });

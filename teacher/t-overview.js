@@ -11,6 +11,7 @@
  */
 
 import { AppState } from '../app.js';
+import { getActiveApiKey } from '../src/app/legacy-globals.js';
 import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs } from '../src/data/report-cache-repository.js';
 import { queryTestResults } from '../src/data/test-results-repository.js';
 import { deletePersonalityTeacherReportsByStudentInfo, deletePersonalityTeacherReportsByResultId } from '../src/data/personality-teacher-reports-repository.js';
@@ -196,7 +197,7 @@ async function callGeminiAPI(prompt, options = {}) {
     }
     
     // 🆕 통일된 API 키 사용 (로그인 시 결정됨)
-    let API_KEY = window.OVERVIEW_GEMINI_API_KEY || await window.getActiveApiKey();
+    let API_KEY = window.OVERVIEW_GEMINI_API_KEY || await getActiveApiKey();
     
     // 3단계: API URL 설정 (올바른 모델 사용)
     const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';

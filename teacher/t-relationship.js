@@ -4,6 +4,7 @@
  */
 
 import { AppState, showModal, hideModal } from '../app.js';
+import { callGeminiAPI } from '../src/app/legacy-globals.js';
 import {
     percentile as percentilePure, calculateDegreeCentrality as calculateDegreeCentralityPure,
     calculateBetweennessCentrality as calculateBetweennessCentralityPure,
@@ -6226,11 +6227,6 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
         console.log('🤖 Gemini API 호출 시작...');
         console.log('📊 프롬프트 길이:', prompt.length);
         
-        // window.callGeminiAPI 함수 존재 확인
-        if (typeof window.callGeminiAPI !== 'function') {
-            throw new Error('AI API 함수가 로드되지 않았습니다');
-        }
-        
         // 🔧 추가: 재시도 로직 (최대 3번 시도)
         let response;
         let retryCount = 0;
@@ -6239,7 +6235,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
         while (retryCount < maxRetries) {
             try {
                 console.log(`🤖 AI 모둠 구성 시도 ${retryCount + 1}/${maxRetries}`);
-                response = await window.callGeminiAPI(prompt, 8000);
+                response = await callGeminiAPI(prompt, 8000);
                 
                 if (response && response.trim() !== '') {
                     // 응답이 있으면 검증 단계로 진행
@@ -6353,7 +6349,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                     const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 다음 학생들이 반드시 포함되어야 합니다: ${missingStudents.map(id => `${id}번`).join(', ')}**`;
                     
                     try {
-                        response = await window.callGeminiAPI(retryPrompt, 8000);
+                        response = await callGeminiAPI(retryPrompt, 8000);
                         continue; // while 루프 계속
                     } catch (retryError) {
                         console.warn('재시도 실패:', retryError.message);
@@ -6374,7 +6370,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                     const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 각 학생은 정확히 한 번만 배정되어야 합니다. 중복 배정 금지!**`;
                     
                     try {
-                        response = await window.callGeminiAPI(retryPrompt, 8000);
+                        response = await callGeminiAPI(retryPrompt, 8000);
                         continue; // while 루프 계속
                     } catch (retryError) {
                         console.warn('재시도 실패:', retryError.message);
@@ -6403,7 +6399,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                 const retryPrompt = prompt + `\n\n**⚠️ 중요: 반드시 유효한 JSON 형식으로만 응답해주세요. 다른 텍스트는 포함하지 마세요.**`;
                 
                 try {
-                    response = await window.callGeminiAPI(retryPrompt, 8000);
+                    response = await callGeminiAPI(retryPrompt, 8000);
                     continue; // while 루프 계속
                 } catch (retryError) {
                     console.warn('재시도 실패:', retryError.message);
@@ -7866,7 +7862,7 @@ ${considerLearningLevel ? `
         const maxTokens = Math.max(4000, students.length * 200); // 학생 수에 따라 동적 조정
         console.log(`📊 설정된 maxOutputTokens: ${maxTokens} (학생 수: ${students.length}명)`);
         
-        const response = await window.callGeminiAPI(prompt, {
+        const response = await callGeminiAPI(prompt, {
             maxOutputTokens: maxTokens,
             temperature: 0.7,
             maxRetries: 2
@@ -8448,7 +8444,7 @@ JSON 형식으로 응답해주세요:
 `;
 
     try {
-        const response = await window.callGeminiAPI(prompt, {
+        const response = await callGeminiAPI(prompt, {
             maxRetries: 2,
             temperature: 0.8,
             maxOutputTokens: 2000
@@ -8924,7 +8920,7 @@ ${data.students.avoidDetails.map(d => `- ${d.from}번 학생이 ${d.to}번 학�
     `;
     
     try {
-        const response = await window.callGeminiAPI(prompt, {
+        const response = await callGeminiAPI(prompt, {
             temperature: 0.7,
             maxTokens: 2000
         });
@@ -9130,7 +9126,7 @@ JSON 형식으로 응답해주세요:
 `;
 
     try {
-        const response = await window.callGeminiAPI(prompt, {
+        const response = await callGeminiAPI(prompt, {
             maxRetries: 2,
             temperature: 0.7,
             maxOutputTokens: 2000

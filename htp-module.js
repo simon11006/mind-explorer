@@ -4,6 +4,7 @@
  */
 
 import { AppState } from './app.js';
+import { getActiveApiKey } from './src/app/legacy-globals.js';
 import { createTestResult, fetchTestResult, queryTestResults } from './src/data/test-results-repository.js';
 import {
     getExplorerInstructions as getExplorerInstructionsPure, calculateSimilarity, isInvalidAnswer,
@@ -1600,7 +1601,7 @@ async function generateQuestions(type) {
         let finalQuestions = []; // 기본 질문 없이 AI 생성 질문만 사용
 
         // 🆕 통일된 API 키 관리 함수 사용
-        const activeApiKey = await window.getActiveApiKey();
+        const activeApiKey = await getActiveApiKey();
         if (activeApiKey && activeApiKey.trim() !== '') {
             try {
                 // 번역된 분석 메시지
@@ -2559,7 +2560,7 @@ ${allQuestionsAndAnswers.join('\n')}
 async function validateDrawingWithAI(type, imageData) {
     // AI API가 없는 경우 기본 통과
     // 🆕 통일된 API 키 관리 함수 사용
-    const activeApiKey = await window.getActiveApiKey();
+    const activeApiKey = await getActiveApiKey();
     if (!activeApiKey || activeApiKey.trim() === '') {
         console.log('AI API 없음 - 그림 검증 건너뜀');
         return { isValid: true, validationType: 'no-api' };
@@ -2699,7 +2700,7 @@ async function validateAnswersWithAI(type, questionsAndAnswers) {
     
     // AI API가 없는 경우 기본 통과
     // 🆕 통일된 API 키 관리 함수 사용
-    const activeApiKey = await window.getActiveApiKey();
+    const activeApiKey = await getActiveApiKey();
     if (!activeApiKey || activeApiKey.trim() === '') {
         console.log('⚠️ AI API 키 없음 - 답변 검증 건너뜀');
         return { isValid: true, validationType: 'no-api' };
@@ -3537,7 +3538,7 @@ async function validateFinalTestData(testData) {
     
     // AI API가 없는 경우 기본 통과
     // 🆕 통일된 API 키 관리 함수 사용
-    const activeApiKey = await window.getActiveApiKey();
+    const activeApiKey = await getActiveApiKey();
     if (!activeApiKey || activeApiKey.trim() === '') {
         console.log('AI API 없음 - 최종 검증 건너뜀');
         return { isValid: true, validationType: 'no-api' };

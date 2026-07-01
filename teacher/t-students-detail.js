@@ -11,6 +11,7 @@
  */
 
 import { AppState } from '../app.js';
+import { getActiveApiKey } from '../src/app/legacy-globals.js';
 import { deleteEmotionById, fetchStudentEmotionRecords } from '../src/data/emotions-repository.js';
 import { deleteTestResult, fetchTestResult, queryTestResults } from '../src/data/test-results-repository.js';
 import { bestCompletedLevel } from '../src/data/emotion-learning-progress.js';
@@ -1327,7 +1328,7 @@ ${emotionSummary}
         // 🆕 통일된 API 키 관리 함수 사용
         let apiKey;
         try {
-            apiKey = await window.getActiveApiKey();
+            apiKey = await getActiveApiKey();
             console.log('✅ 통일된 API 키 관리 시스템 사용 (AI 관찰 포인트):', apiKey.substring(0, 10) + '...');
         } catch (error) {
             console.warn('API 키 조회 실패, 기본 키 사용:', error);
@@ -1428,7 +1429,7 @@ ${emotionSummary}
         // 🆕 통일된 API 키 관리 함수 사용
         let apiKey;
         try {
-            apiKey = await window.getActiveApiKey();
+            apiKey = await getActiveApiKey();
             console.log('✅ 통일된 API 키 관리 시스템 사용 (AI 권장사항):', apiKey.substring(0, 10) + '...');
         } catch (error) {
             console.warn('API 키 조회 실패, 기본 키 사용:', error);

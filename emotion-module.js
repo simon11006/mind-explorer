@@ -4,6 +4,7 @@
  */
 
 import { AppState } from './app.js';
+import { getActiveApiKey } from './src/app/legacy-globals.js';
 import {
     fetchEmotionRecordById, saveEmotionRecord, fetchStudentEmotionRecords,
 } from './src/data/emotions-repository.js';
@@ -3279,7 +3280,7 @@ async function generateEmotionFeedback(emotion, intensity, reason) {
     // 🆕 통일된 API 키 가져오기 (비동기 처리)
     let apiKey;
     try {
-        apiKey = window.getActiveApiKey ? await window.getActiveApiKey() : 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+        apiKey = await getActiveApiKey();
         console.log("학생 감정 피드백 API 키 사용:", apiKey.substring(0, 10) + '...');
     } catch (apiKeyError) {
         console.warn("API 키 가져오기 실패, 기본 키 사용:", apiKeyError.message);
@@ -4118,7 +4119,7 @@ ${conversationSummary}
     }
 
     // Gemini API 직접 호출 (충돌 방지)
-    const apiKey = await window.getActiveApiKey();
+    const apiKey = await getActiveApiKey();
     
     return await callGeminiGenerateContent({
         apiKey,

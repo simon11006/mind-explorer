@@ -10,6 +10,7 @@
  */
 
 import { AppState, showModal } from '../app.js';
+import { getActiveApiKey } from '../src/app/legacy-globals.js';
 import { db } from '../src/app/firebase.js';
 import { createCounselingRecord } from '../src/data/counseling-records-repository.js';
 import {
@@ -1919,7 +1920,7 @@ ${monthlyTrend.join(', ')}
                 // 🆕 통일된 API 키 관리 함수 사용
                 let apiKey;
                 try {
-                    apiKey = await window.getActiveApiKey();
+                    apiKey = await getActiveApiKey();
                     console.log('✅ 통일된 API 키 관리 시스템 사용 (감정분석 AI 전략):', apiKey.substring(0, 10) + '...');
                 } catch (error) {
                     console.warn('API 키 조회 실패, 기본 키 사용:', error);

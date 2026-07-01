@@ -11,6 +11,7 @@
  */
 
 import { AppState, showModal, hideModal } from './app.js';
+import { callGeminiAPI } from './src/app/legacy-globals.js';
 import { queryStudents } from './src/data/students-repository.js';
 import {
     createTestResult, fetchTestResult, queryTestResults, updateTestResult,
@@ -1457,7 +1458,7 @@ async function performRelationshipAnalysis(isReanalysis = false) {
         const temperature = isReanalysis ? 0.2 : 0.7;
         console.log('🤖 Temperature 설정:', temperature, isReanalysis ? '(재분석 - 일관성 우선)' : '(초기 분석 - 다양성 허용)');
         
-        const response = await window.callGeminiAPI(analysisPrompt, {
+        const response = await callGeminiAPI(analysisPrompt, {
             temperature: temperature,
             maxRetries: 3
         });
@@ -1801,7 +1802,7 @@ async function generatePersonalityBasedRecommendations() {
         console.log(`🔧 성격 기반 친구 추천 생성 시작 - 참여율: ${participationData.participationRate.toFixed(1)}%, 분석 가능한 친구: ${classmatesPersonality.length}명`);
         
         const recommendationPrompt = generateFriendRecommendationPrompt(classmatesPersonality, classmatesRelationship);
-        const response = await window.callGeminiAPI(recommendationPrompt, {
+        const response = await callGeminiAPI(recommendationPrompt, {
             temperature: 0.3,
             maxRetries: 3
         });

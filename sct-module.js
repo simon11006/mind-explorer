@@ -4,6 +4,7 @@
  */
 
 import { AppState } from './app.js';
+import { getActiveApiKey } from './src/app/legacy-globals.js';
 import { createTestResult, fetchTestResult, queryTestResults } from './src/data/test-results-repository.js';
 import {
     shuffleArray, isValidSctAnswers as isValidSctAnswersPure, categorizeSctResponses as categorizeSctResponsesPure,
@@ -58,7 +59,7 @@ function getSafeUserInfo() {
 // 🆕 통일된 API 키 가져오기 (비동기)
 async function getSafeApiKey() {
     try {
-        const apiKey = await window.getActiveApiKey();
+        const apiKey = await getActiveApiKey();
         return apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
     } catch (error) {
         console.warn('API 키 조회 실패, 기본 키 사용:', error);

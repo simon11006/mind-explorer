@@ -4,6 +4,7 @@
  */
 
 import { AppState } from '../app.js';
+import { getActiveApiKey } from '../src/app/legacy-globals.js';
 
 // 다국어 시스템 전역 객체
 window.I18n = {
@@ -542,14 +543,12 @@ async function requestAITranslation(text, targetLanguage) {
         let apiKey = AppState.apiKey || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg'; // 관리자 설정 기본 키 또는 대체 키
         
         try {
-            if (typeof window.getActiveApiKey === 'function') {
-                const activeApiKey = await window.getActiveApiKey();
-                if (activeApiKey && activeApiKey.trim() !== '') {
-                    apiKey = activeApiKey;
-                    console.log('✅ 담임교사 개인 API 키 사용 (번역):', apiKey.substring(0, 10) + '...');
-                } else {
-                    console.log('📋 기본 공용 API 키 사용 (번역) - 교사 개인 키 없음');
-                }
+            const activeApiKey = await getActiveApiKey();
+            if (activeApiKey && activeApiKey.trim() !== '') {
+                apiKey = activeApiKey;
+                console.log('✅ 담임교사 개인 API 키 사용 (번역):', apiKey.substring(0, 10) + '...');
+            } else {
+                console.log('📋 기본 공용 API 키 사용 (번역) - 교사 개인 키 없음');
             }
         } catch (error) {
             console.warn('교사 API 키 조회 실패, 기본 키 사용:', error);
