@@ -1,0 +1,94 @@
+/*
+ * 마음탐험대 디자인 토큰 (Phase R1, 2026-07-01)
+ *
+ * 전면 리디자인의 "단일 진실". 기존 css/*.css의 흩어진 4개 :root(01-foundation/13-responsive/
+ * 14-admin-dashboard/33-teacher-theme-login)를 대체하지 않고 "새로 리디자인되는 화면"이 참조할
+ * 새 네임스페이스로 신설한다 — 기존 30개 CSS는 그대로 두고, 화면이 리디자인될 때마다 그 화면만
+ * 이 토큰을 쓰도록 전환한다(Phase R2/R3).
+ *
+ * 방향: 기존 민트/틸 브랜드 색(#4DB6AC 계열)을 정제·확장. 완전 교체가 아니라 톤 다듬기 +
+ * 일관된 스케일 부여. 접근성: 텍스트/배경 대비 WCAG AA(4.5:1) 이상을 기본 텍스트 토큰에서 보장.
+ */
+
+:root {
+  /* ---- 브랜드 색(민트/틸 정제) ---- */
+  --mte-color-brand-50: #eefaf8;
+  --mte-color-brand-100: #d3f1ec;
+  --mte-color-brand-200: #a6e3da;
+  --mte-color-brand-300: #6fd0c2;
+  --mte-color-brand-400: #3fb9a8;
+  --mte-color-brand-500: #1fa08f;
+  --mte-color-brand-600: #178274;
+  --mte-color-brand-700: #14675d;
+  --mte-color-brand-800: #124f47;
+  --mte-color-brand-900: #0f3f39;
+
+  /* ---- 보조색(따뜻한 오렌지, 포인트용) ---- */
+  --mte-color-accent-100: #ffe3c2;
+  --mte-color-accent-300: #ffb35c;
+  --mte-color-accent-500: #f28c1a;
+  --mte-color-accent-700: #c76d0a;
+
+  /* ---- 상태색 ---- */
+  --mte-color-success: #2fae66;
+  --mte-color-warning: #e2a336;
+  --mte-color-danger: #e2554a;
+  --mte-color-info: #3f8fd6;
+
+  /* ---- 중성색 ---- */
+  --mte-color-ink-900: #1c2624;
+  --mte-color-ink-700: #384542;
+  --mte-color-ink-500: #62716e;
+  --mte-color-ink-300: #a3aeac;
+  --mte-color-ink-100: #dfe6e4;
+  --mte-color-surface-0: #ffffff;
+  --mte-color-surface-50: #f6faf9;
+  --mte-color-surface-100: #eef4f3;
+
+  /* ---- 시맨틱 토큰(컴포넌트가 실제로 참조하는 레이어) ---- */
+  --mte-bg-app: linear-gradient(160deg, var(--mte-color-brand-50) 0%, var(--mte-color-surface-50) 45%, #fef6ec 100%);
+  --mte-bg-surface: var(--mte-color-surface-0);
+  --mte-bg-surface-muted: var(--mte-color-surface-100);
+  --mte-text-primary: var(--mte-color-ink-900);
+  --mte-text-secondary: var(--mte-color-ink-500);
+  --mte-text-inverse: var(--mte-color-surface-0);
+  --mte-text-brand: var(--mte-color-brand-700);
+  --mte-border-subtle: var(--mte-color-ink-100);
+  --mte-border-brand: var(--mte-color-brand-300);
+  --mte-focus-ring: 0 0 0 3px rgba(31, 160, 143, 0.28);
+
+  /* ---- 타이포 스케일 ---- */
+  --mte-font-family: 'Jua', 'Noto Sans KR', -apple-system, sans-serif;
+  --mte-font-size-xs: 0.75rem;
+  --mte-font-size-sm: 0.875rem;
+  --mte-font-size-md: 1rem;
+  --mte-font-size-lg: 1.125rem;
+  --mte-font-size-xl: 1.375rem;
+  --mte-font-size-2xl: 1.75rem;
+  --mte-font-size-3xl: 2.25rem;
+  --mte-line-height-tight: 1.2;
+  --mte-line-height-normal: 1.5;
+
+  /* ---- 간격 스케일(4px 기준) ---- */
+  --mte-space-1: 0.25rem;
+  --mte-space-2: 0.5rem;
+  --mte-space-3: 0.75rem;
+  --mte-space-4: 1rem;
+  --mte-space-5: 1.25rem;
+  --mte-space-6: 1.5rem;
+  --mte-space-8: 2rem;
+  --mte-space-10: 2.5rem;
+  --mte-space-12: 3rem;
+  --mte-space-16: 4rem;
+
+  /* ---- 라운드/그림자/모션 ---- */
+  --mte-radius-sm: 10px;
+  --mte-radius-md: 16px;
+  --mte-radius-lg: 24px;
+  --mte-radius-pill: 999px;
+  --mte-shadow-sm: 0 2px 8px rgba(18, 79, 71, 0.08);
+  --mte-shadow-md: 0 8px 24px rgba(18, 79, 71, 0.12);
+  --mte-shadow-lg: 0 20px 48px rgba(18, 79, 71, 0.16);
+  --mte-motion-fast: 150ms ease;
+  --mte-motion-normal: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
