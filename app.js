@@ -6,6 +6,7 @@
 import { clearAuthenticatedUser, setAuthenticatedUser } from './src/app/app-state.js';
 import { getDefaultLevel } from './src/data/emotion-catalog.js';
 import { bestCompletedLevel } from './src/data/emotion-learning-progress.js';
+import { initRouter, navigate as routerNavigate, syncUrlHash } from './src/app/router.js';
 
 /**
  * ============================================================
@@ -497,8 +498,18 @@ function setAppScreenState(screenId, options = {}) {
 }
 
 function navigateToScreen(screenId) {
-    return showScreen(screenId);
+    // Phase 13a: 라우터에 위임(반대 방향이 아니라) — router.navigate()가 URL을 갱신하고
+    // 등록된 렌더러(showScreen, 아래 initRouter 호출부 참고)를 호출한다.
+    return routerNavigate(screenId);
 }
+
+// Phase 13a: 라우터에 "실제로 화면을 그리는 함수"와 "현재 화면 조회 함수"를 등록.
+// popstate(뒤로/앞으로가기)는 router.js가 자체적으로 처리한다(기존 app.js의 ad-hoc
+// 리스너를 대체 — 동일한 "현재 화면과 다를 때만 렌더" 가드를 getCurrentScreenId로 보존).
+initRouter({
+    onRender: (screenId) => showScreen(screenId),
+    getCurrentScreenId: () => AppState.currentScreen,
+});
 
 // 앱 초기화 함수
 document.addEventListener('DOMContentLoaded', function() {
@@ -506,14 +517,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // 🆕 데스크톱에서 창 크기 변화 시 화면 유지 보장
     setupDesktopStabilityHandlers();
-
-    // URL hash ↔ screen sync: browser back/forward
-    window.addEventListener('popstate', function() {
-        const screenId = (window.location.hash || '').replace(/^#/, '') || 'login-screen';
-        if (screenId !== AppState.currentScreen) {
-            showScreen(screenId);
-        }
-    });
 });
 
 // 앱 초기화 함수
@@ -3191,13 +3194,8 @@ function showScreen(screenId) {
 
     setAppScreenState(screenId);
 
-    // URL hash sync (previously handled by MaumRouter bridge)
-    if (window.history && window.location) {
-        const hash = '#' + screenId;
-        if (window.location.hash !== hash) {
-            window.history.pushState(null, '', hash);
-        }
-    }
+    // URL hash sync — router.js가 소유(Phase 13a)
+    syncUrlHash(screenId);
 
     console.log("화면 전환 완료:", screenId);
 
