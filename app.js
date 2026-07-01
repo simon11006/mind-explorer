@@ -3328,7 +3328,9 @@ window.formatDate = formatDate;
 window.showAlert = showAlert;
 window.showLoading = showLoading;
 window.hideLoading = hideLoading;
-window.showScreen = showScreen;
+// Phase 13: 외부(클래식 모듈) 호출은 모두 라우터를 거치도록 통일.
+// showScreen 자체는 라우터가 등록한 "실제 렌더 함수"로만 남고, 외부 진입점은 navigateToScreen 하나로 수렴.
+window.showScreen = navigateToScreen;
 window.navigateToScreen = navigateToScreen;
 window.getEmotionIcon = getEmotionIcon;
 window.getEmotionColor = getEmotionColor;
