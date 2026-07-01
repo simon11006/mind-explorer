@@ -1,5 +1,74 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase 13b 잔여분 + Phase 13a 착수 (2026-07-01, 세션 12 계속):**
+  사용자 지시로 13b(레거시 브릿지) → 13a(라우터) → 13c(스토어) 순서로 계속 진행.
+
+  **13b 완료분** (legacy-globals.js의 남은 8개 유틸 정리):
+  - 죽은 `installModalFallbacks()` 제거 — app.js가 항상 먼저 `window.showModal/hideModal`을
+    정의(main.js 로드 순서상 app.js가 legacy-globals.js보다 먼저)하므로 가드가 결코 통과 못 함.
+  - `window.hideFindModals` 제거 — 외부 호출자 0(grep 증명).
+  - `showModal`/`hideModal`을 app.js에서 `export`로 전환, 이미 app.js를 import 중이던
+    6개 classic 파일(t-analysis/t-relationship/t-students-main/t-today/t-main/
+    relationship-module)이 `window.showModal(...)` 대신 직접 import하도록 전환.
+  - `getActiveApiKey`/`callGeminiAPI`를 legacy-globals.js에서 14개 classic 파일로 직접
+    import 전환(모두 이미 app.js를 import 중이라 모듈 그래프 순서 위험 없음 확인).
+  - **`teacher/t-overview.js`가 자체 로컬 `callGeminiAPI` 함수를 이미 갖고 있어서 동일 이름
+    import가 `Identifier 'callGeminiAPI' has already been declared` 문법 오류를 내 메인
+    앱이 통째로 하얀 화면이 되는 사고 발생** — vitest(1487개)는 이 파일을 직접 import하는
+    테스트가 없어 전혀 못 잡았고, 라이브 브라우저 새로고침으로만 발견. `getActiveApiKey`만
+    남기고 `callGeminiAPI`는 원래의 `window.callGeminiAPI` 호출로 되돌려 수정.
+    **교훈: classic 파일에 새 import를 추가할 때는 반드시 같은 이름의 로컬 함수가 있는지
+    먼저 확인하고, 커밋 전 라이브 브라우저에서 최소 로그인 화면 진입까지 확인할 것.**
+  - `showFindIdModal`/`showFindPasswordModal`/`hideFindModals`를 새 파일
+    `src/app/find-account-modals.js`(app.js/AppState 의존성 0)로 분리. 기존에
+    `LoginScreen.jsx`가 이 함수들을 legacy-globals.js에서 바로 import하려다 실패했던 이유를
+    규명: legacy-globals.js 최상단의 `import { AppState } from '../../app.js'`가 있으면
+    RTL 단위 테스트(main.js 그래프 없이 LoginScreen.jsx만 격리 로드)에서 app.js가 함께
+    로드되는데, app.js의 `window.getCurrentDate = getCurrentDate`가 bare identifier라
+    (shared/legacy-utils.js가 먼저 실행돼 window에 올려둔 걸 전역객체 폴백으로 찾는 구조),
+    격리된 그래프에선 그 사전 실행이 없어 `ReferenceError`. AppState가 필요 없는 모달
+    헬퍼만 분리하니 완전히 해결(RTL 테스트 통과 + 라이브 브라우저 "아이디 찾기" 모달 확인).
+  - 남은 `window.getActiveApiKey`/`window.callGeminiAPI` 사용처(의도적 예외, 그대로 둠):
+    `app.js`(존재 여부 체크만, 호출 아님), `src/tests/ai-analysis.js`/`ai-questions.js`
+    (자체 단위 테스트가 직접 import하는 순수함수 위주 파일이라 app.js 의존성 새로 추가 시
+    같은 격리 테스트 문제 재발 위험), `teacher/t-overview.js`(로컬 `callGeminiAPI` 이름 충돌).
+
+  **13a 착수** — 진짜 라우터 도입(`src/app/router.js`, 신규):
+  - `showScreen()` 내부의 인라인 URL 해시 동기화 코드를 `router.syncUrlHash()`로 추출(동작
+    100% 동일, 위치만 이동). 기존 41개 `showScreen(...)` 직접 호출자는 전혀 안 건드림.
+  - `navigateToScreen()`이 이제 `router.navigate()`에 위임(반대 방향이 아니라) — 라우터가
+    URL을 먼저 갱신하고 등록된 렌더러(`showScreen`)를 호출하는 구조로 소유권 역전.
+  - `app.js` DOMContentLoaded 안의 ad-hoc `popstate` 리스너를 제거하고 router.js가 자체
+    모듈 스코프에서 popstate를 처리(기존의 "현재 화면과 다를 때만 렌더" 가드는
+    `getCurrentScreenId` 주입 함수로 보존). router.js는 app.js를 전혀 import하지 않아
+    순환 의존성 없음.
+  - 라이브 검증: 교사 로그인 → `#teacher-dashboard` 해시 정상, 브라우저 뒤로가기 →
+    `#login-screen`으로 정상 복귀 + 로그인 화면 표시, 앞으로가기 → 다시 교사 대시보드
+    복귀. 콘솔 에러 0건.
+
+  **13c 미착수(의도적 보류) — 발견한 사실**: `src/app/AppStateContext.jsx`의
+  `createWindowStateSnapshot`이 `windowRef.AppState`를 읽는데, **`window.AppState`는
+  이미 존재하지 않는다**(Phase 5-10에서 전부 직접 import로 전환 완료). 즉 `useAppState()`/
+  `useWindowAppState()`를 쓰는 `TeacherShell.jsx`/`StudentDashboardShell.jsx`/
+  `StudentProfileShell.jsx`는 **항상 `currentUser: null` 등 기본값만 받는다** — 현재는
+  classic 코드(`teacher/t-main.js:1263` 등)가 같은 DOM 요소(`#teacher-class` 등)를 직접
+  덮어써서 화면엔 정상 텍스트가 보이지만, React 쪽 상태 자체는 이미 죽어 있다는 뜻.
+  이걸 "제대로" 고치려면(AppState를 window가 아니라 app.js에서 직접 import) `tests/app/
+  AppStateContext.test.jsx`가 통째로 `windowRef.AppState` 주입 패턴으로 짜여 있어 테스트
+  재작성이 필요하고, 3개 shell 컴포넌트의 실제 렌더링 분기(`isAuthenticated`/`currentUser`
+  조건부 렌더)에 지금까지 안 보이던 변화가 생길 수 있어 검증 범위가 커진다. 게다가 진짜
+  13c 완성은 `AppState.xxx = ...` 직접 대입이 11개 파일에 132곳 흩어져 있는 걸 액션 기반으로
+  옮기는 작업까지 포함(ROADMAP이 "고위험·마지막·별도 세션" 이라 명시한 이유가 바로 이거).
+  **이번 세션에서는 손대지 않음** — t-overview.js 사고처럼 unit test가 못 잡는 종류의 실수가
+  나올 위험이 매우 크고, 라이브 스모크로 132곳을 다 확인할 시간도 부족.
+
+  검증: check-syntax OK(179+ESM), vitest 1487/1487 매 커밋, 라이브 브라우저(teacher/1006)
+  로그인+탭 4종+뒤로/앞으로가기 확인.
+
+  **다음 세션 후보**: (1) `AppStateContext.jsx`를 실제 `AppState` import로 고치고 3개 shell의
+  렌더링 회귀를 라이브로 전부 확인, (2) 그 다음에야 132개 mutation 사이트를 파일 단위로
+  스토어 액션화, (3) 또는 미푸시 커밋 push.
+
 - **Phase 13b: 도달 불가 죽은 클래식 HTML 폴백 전면 제거 (2026-07-01, 세션 12):**
   `mountTeacherXxxViewIfAvailable` / `window.mountX` 가드 뒤에 붙어 있던 죽은
   클래식 HTML 블록들을 전부 제거. 모든 mount 함수는 `window.mountTeacherXxxView`를 항상
