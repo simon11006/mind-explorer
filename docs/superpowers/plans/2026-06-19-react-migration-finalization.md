@@ -1,3 +1,6 @@
+> ⛔ **이 문서는 `2026-07-01-react-redesign-master-plan.md`로 대체됨(2026-07-01).**
+> 역사적 기록으로만 보존(감정나침반 DOM 계약 목록은 여전히 참고 가치 있음). 활성 계획은 마스터 계획서.
+
 # React Migration Finalization Notes
 
 ## Completed In This Pass

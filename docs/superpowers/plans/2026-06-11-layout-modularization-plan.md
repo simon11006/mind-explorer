@@ -1,3 +1,8 @@
+> ⛔ **이 문서는 `2026-07-01-react-redesign-master-plan.md`로 대체됨(2026-07-01).**
+> 이 계획의 `?shell=new` 병렬 셸 접근은 **폐기**됐다(실제 마이그레이션은 기존 셸 안 React
+> 아일랜드로 진행됨). 화면 단위 이전 절차(Phase C 템플릿)의 아이디어는 마스터 계획서 Phase R2~R3에
+> 계승. 역사적 기록으로만 보존.
+
 # 마음탐험대 레이아웃 재정비 & 모듈화 — 실행 계획
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.

@@ -1,3 +1,6 @@
+> ⛔ **이 문서는 `2026-07-01-react-redesign-master-plan.md`로 대체됨(2026-07-01).**
+> Phase 1~13의 상세 완료 기록은 역사적 참고용으로 보존. 활성 계획·다음 할 일은 마스터 계획서를 볼 것.
+
 # React SPA Completion Plan
 
 ## How To Read This Plan

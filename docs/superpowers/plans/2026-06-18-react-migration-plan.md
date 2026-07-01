@@ -1,3 +1,6 @@
+> ⛔ **이 문서는 `2026-07-01-react-redesign-master-plan.md`로 대체됨(2026-07-01).**
+> 역사적 기록으로만 보존. 활성 계획은 마스터 계획서를 볼 것.
+
 # React Migration Plan
 
 > 목적: Claude 또는 Codex 새 세션에서 React 이관 작업을 이어갈 때 보는 기준 문서.
