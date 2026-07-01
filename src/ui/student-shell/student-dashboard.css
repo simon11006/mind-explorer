@@ -1,0 +1,173 @@
+/*
+ * 학생 대시보드(홈) 리디자인 (Phase R3, 2026-07-01) — src/design/tokens.css 위에서 새로 작성.
+ *
+ * 로그인 화면과 달리 이 화면은 완전히 새 CSS 표면이 아니다 — `.module-card`/`.modules-grid`
+ * 클래스명은 classic `student-dashboard.js`가 `querySelectorAll('.module-card')`로 클릭
+ * 리스너를 달고, 교사가 숨긴 모듈을 `.is-hidden` 클래스 토글로 감추는 데 실제로 쓰인다
+ * (동작이므로 클래스명 자체를 바꿀 수 없다 — 새 클래스를 "추가"만 한다).
+ *
+ * `#student-dashboard .modules-grid`/`.module-card`의 기존 규칙(css/02-dashboards-s.css)은
+ * 컨테이너 속성(배경/그림자/라운드/그리드)에 `!important`가 걸려 있다(`.is-hidden`이 그
+ * `!important`를 이겨야 하는 것과 같은 이유). 순수 클래스 선택자로는 이길 수 없으므로,
+ * 아래 두 블록에 한해 더 높은 특이도 + `!important`로 명시적으로 재정의한다 — 로그인 화면과
+ * 달리 이 화면만의 예외이며, 이 파일의 다른 모든 규칙은 `!important`를 쓰지 않는다.
+ */
+
+.mte-dash-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--mte-space-2) var(--mte-space-4);
+  padding: var(--mte-space-6) var(--mte-space-6) var(--mte-space-4);
+  background: var(--mte-bg-app);
+  border-radius: 0 0 var(--mte-radius-lg) var(--mte-radius-lg);
+}
+
+.mte-dash-header__text h1 {
+  margin: 0 0 var(--mte-space-1);
+  font-family: var(--mte-font-family);
+  font-size: var(--mte-font-size-xl);
+  color: var(--mte-text-brand);
+}
+
+.mte-dash-header__info {
+  margin: 0;
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-sm);
+}
+
+.mte-dash-header__date {
+  margin: 0;
+  padding: var(--mte-space-1) var(--mte-space-4);
+  border-radius: var(--mte-radius-pill);
+  background: var(--mte-bg-surface);
+  color: var(--mte-text-brand);
+  font-size: var(--mte-font-size-sm);
+  box-shadow: var(--mte-shadow-sm);
+  white-space: nowrap;
+}
+
+.mte-dash-main {
+  padding: var(--mte-space-6);
+}
+
+/* 컨테이너 재정의 예외 — 위 파일 주석 참고 */
+#student-dashboard .main-content .modules-grid.mte-dash-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important;
+  gap: var(--mte-space-5) !important;
+  margin: 0 !important;
+  max-width: 1100px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+#student-dashboard .modules-grid .module-card.mte-dash-card {
+  position: relative !important;
+  background: var(--mte-bg-surface) !important;
+  border: 1px solid var(--mte-border-subtle) !important;
+  border-radius: var(--mte-radius-md) !important;
+  box-shadow: var(--mte-shadow-sm) !important;
+  padding: var(--mte-space-6) var(--mte-space-4) !important;
+  min-height: 180px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: var(--mte-space-2) !important;
+  transition: transform var(--mte-motion-normal), box-shadow var(--mte-motion-normal), border-color var(--mte-motion-normal) !important;
+}
+
+#student-dashboard .modules-grid .module-card.mte-dash-card:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: var(--mte-shadow-md) !important;
+  border-color: var(--mte-border-brand) !important;
+}
+
+.mte-dash-card__icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--mte-radius-pill);
+  background: var(--mte-color-brand-100);
+  font-size: var(--mte-font-size-2xl);
+  margin-bottom: var(--mte-space-1);
+}
+
+.module-card.mte-dash-card h2 {
+  margin: 0;
+  font-family: var(--mte-font-family);
+  font-size: var(--mte-font-size-md);
+  color: var(--mte-text-primary);
+}
+
+.module-card.mte-dash-card p {
+  margin: 0;
+  font-size: var(--mte-font-size-xs);
+  color: var(--mte-text-secondary);
+  text-align: center;
+}
+
+.mte-dash-footer {
+  display: flex;
+  justify-content: center;
+  gap: var(--mte-space-4);
+  padding: var(--mte-space-4) var(--mte-space-6) var(--mte-space-8);
+}
+
+.mte-dash-btn {
+  padding: var(--mte-space-3) var(--mte-space-6);
+  border: none;
+  border-radius: var(--mte-radius-pill);
+  background: linear-gradient(135deg, var(--mte-color-brand-500), var(--mte-color-brand-600));
+  color: var(--mte-text-inverse);
+  font-family: var(--mte-font-family);
+  font-size: var(--mte-font-size-md);
+  cursor: pointer;
+  box-shadow: var(--mte-shadow-sm);
+  transition: transform var(--mte-motion-fast), box-shadow var(--mte-motion-fast);
+}
+
+.mte-dash-btn:hover {
+  box-shadow: var(--mte-shadow-md);
+}
+
+.mte-dash-btn:active {
+  transform: scale(0.97);
+}
+
+.mte-dash-btn--secondary {
+  background: var(--mte-bg-surface-muted);
+  color: var(--mte-text-secondary);
+  box-shadow: none;
+  border: 1px solid var(--mte-border-subtle);
+}
+
+@media (max-width: 480px) {
+  .mte-dash-header {
+    padding: var(--mte-space-4);
+  }
+
+  .mte-dash-main {
+    padding: var(--mte-space-4);
+  }
+
+  #student-dashboard .main-content .modules-grid.mte-dash-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: var(--mte-space-3) !important;
+  }
+
+  #student-dashboard .modules-grid .module-card.mte-dash-card {
+    min-height: 140px !important;
+    padding: var(--mte-space-4) var(--mte-space-2) !important;
+  }
+
+  .mte-dash-card__icon {
+    width: 44px;
+    height: 44px;
+    font-size: var(--mte-font-size-xl);
+  }
+}
