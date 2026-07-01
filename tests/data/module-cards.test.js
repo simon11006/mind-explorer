@@ -18,7 +18,7 @@ describe('학생 대시보드 React shell ↔ 레지스트리 카드 계약', ()
   it('React shell이 modules-grid 마운트 지점을 제공한다', () => {
     const shell = renderToStaticMarkup(React.createElement(StudentDashboardShell));
 
-    expect(shell).toMatch(/class="modules-grid(?:\s[^"]*)?"/);
+    expect(shell).toContain('class="modules-grid"');
     expect(shell).toContain('id="student-dashboard-logout-btn"');
   });
 

@@ -1,7 +1,6 @@
 import React from 'react';
 import { useAppState } from '../../app/AppStateContext.jsx';
 import { useActivityStats } from './useActivityStats.js';
-import './student-profile.css';
 
 const COLORS = [
   { value: 'mint', title: '민트색', i18n: 'profile.settings.theme.colors.mint', defaultActive: true },
@@ -47,7 +46,7 @@ export function StudentProfileShell() {
   const studentInfoText = grade ? `${grade}학년 ${cls}반 ${number}번 학생` : '';
 
   return (
-    <div className="profile-container app-shell__profile-container mte-profile">
+    <div className="profile-container app-shell__profile-container">
       <div className="profile-header app-shell__profile-header">
         <div className="profile-left-section app-shell__profile-left-section">
           <h2 data-i18n="profile.title">나의 마음탐험 기록</h2>

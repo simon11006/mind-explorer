@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { testCollections } from '../../data/collections.js';
 import { useAppState } from '../../app/AppStateContext.jsx';
-import './student-dashboard.css';
 
 function ModuleCard({ collection }) {
   const { icon, i18nKey, title, description, screenId } = collection.ui;
@@ -14,7 +13,7 @@ function ModuleCard({ collection }) {
 
   return (
     <div
-      className="module-card mte-dash-card"
+      className="module-card"
       data-module={collection.id}
       data-screen={screenId}
       role="button"
@@ -22,7 +21,7 @@ function ModuleCard({ collection }) {
       onClick={handleClick}
       onKeyDown={(e) => e.key === 'Enter' && handleClick()}
     >
-      <div className="module-icon mte-dash-card__icon">{icon}</div>
+      <div className="module-icon">{icon}</div>
       <h2 data-i18n={`modules.${i18nKey}.title`}>{title}</h2>
       <p data-i18n={`modules.${i18nKey}.description`}>{description}</p>
     </div>
@@ -76,15 +75,13 @@ export function StudentDashboardShell() {
 
   return (
     <>
-      <header className="app-shell__student-header mte-dash-header">
-        <div className="mte-dash-header__text">
-          <h1 id="dashboard-greeting">{greeting}</h1>
-          <p id="student-info" className="mte-dash-header__info">{studentInfo}</p>
-        </div>
-        <p id="current-date" className="mte-dash-header__date">{dateStr}</p>
+      <header className="app-shell__student-header">
+        <h1 id="dashboard-greeting">{greeting}</h1>
+        <p id="student-info">{studentInfo}</p>
+        <p id="current-date">{dateStr}</p>
       </header>
-      <div className="main-content mte-dash-main">
-        <div className="modules-grid mte-dash-grid" data-react-rendered="true">
+      <div className="main-content">
+        <div className="modules-grid" data-react-rendered="true">
           {testCollections.map((c) => <ModuleCard key={c.id} collection={c} />)}
           <ModuleCard key="emotion-learning" collection={{
             id: 'emotion-learning',
@@ -92,11 +89,11 @@ export function StudentDashboardShell() {
           }} />
         </div>
       </div>
-      <div className="dashboard-footer mte-dash-footer">
-        <button id="student-profile-btn" className="mte-dash-btn" data-i18n="dashboard.myRecords" type="button">
+      <div className="dashboard-footer">
+        <button id="student-profile-btn" className="btn" data-i18n="dashboard.myRecords" type="button">
           내 기록 보기
         </button>
-        <button id="student-dashboard-logout-btn" className="mte-dash-btn mte-dash-btn--secondary" data-i18n="dashboard.logout" type="button">
+        <button id="student-dashboard-logout-btn" className="btn btn-secondary" data-i18n="dashboard.logout" type="button">
           로그아웃
         </button>
       </div>
