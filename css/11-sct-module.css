@@ -258,65 +258,6 @@
     position: relative;
 }
 
-.explorer-title-container h2 {
-    margin: 0 0 8px 0;
-    font-family: 'Noto Sans KR', sans-serif;
-    font-size: 1.6rem;
-    font-weight: bold;
-    color: white;
-    text-shadow: none;
-    letter-spacing: 0;
-}
-
-.explorer-title-date {
-    margin: 0;
-    font-size: 0.9rem;
-    opacity: 0.9;
-    font-weight: normal;
-    color: white;
-    text-shadow: none;
-}
-
-.explorer-title-icon {
-    position: absolute;
-    left: 20px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 2rem;
-    color: white;
-    opacity: 0.8;
-}
-
-.map-header {
-    text-align: center;
-    color: white;
-    padding: 0 0 15px 0;
-    margin-bottom: 15px;
-    position: relative;
-    z-index: 1;
-    background: none;
-    border-radius: 0;
-}
-
-.map-header h2 {
-    margin: 0 0 5px 0;
-    font-family: 'Noto Sans KR', sans-serif;
-    font-size: 1.6rem;
-    font-weight: bold;
-    color: white;
-    text-shadow: none;
-    letter-spacing: 0;
-}
-
-.map-date {
-    margin: 0;
-    font-size: 0.9rem;
-    opacity: 0.9;
-    font-weight: normal;
-    color: white;
-    text-shadow: none;
-}
-
 /* =================================================================
    📚 5. 가이드 및 범례 스타일
    ================================================================= */
@@ -442,16 +383,6 @@
     padding: 15px;
 }
 
-.mind-map {
-    position: relative;
-    height: 100%;
-    width: 100%;
-    background-color: #e8f5f0;
-    border-radius: 10px;
-    box-shadow: none;
-    overflow: visible;
-}
-
 /* SVG 연결선 스타일 */
 .map-paths {
     position: absolute;
@@ -467,70 +398,6 @@ path {
     fill: none;
     stroke-width: 2;
     transition: all 0.3s ease;
-}
-
-.path-default {
-    stroke: #ccc;
-    stroke-dasharray: 5, 5;
-}
-
-.path-treasure {
-    stroke: #FFD700;
-    stroke-width: 3;
-}
-
-.path-adventure {
-    stroke: #FF6347;
-}
-
-.path-explore {
-    stroke: #4DB6AC;
-}
-
-.path-unknown {
-    stroke: #ccc;
-    stroke-dasharray: 5, 5;
-}
-
-.map-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 100%;
-    height: 100%;
-}
-
-.center-island {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 80px;
-    height: 80px;
-    background-color: #FFD700;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
-    z-index: 10;
-    font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    text-align: center;
-    font-size: 0.9rem;
-    line-height: 1.2;
-    padding: 5px;
-}
-
-.island-name {
-    color: #8B6914;
-    font-weight: bold;
-}
-
-.map-regions {
-    position: relative;
-    width: 100%;
-    height: 100%;
 }
 
 .map-region {
@@ -571,10 +438,6 @@ path {
     line-height: 1;
 }
 
-.region-name-container {
-    margin-bottom: 8px;
-}
-
 .region-name {
     font-size: 0.95rem;
     font-weight: bold;
@@ -604,29 +467,6 @@ path {
     white-space: nowrap;
     overflow: visible !important;
     text-overflow: none !important;
-}
-
-.region-search-icon {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 20px;
-    height: 20px;
-    background-color: white;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 12px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-
-.region-name-container {
-    background-color: #4DB6AC;
-    height: 25px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
 }
 
 .region-name {
@@ -662,21 +502,6 @@ path {
     box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
 }
 
-.region-adventure {
-    background-color: #FF6347;
-    color: white;
-}
-
-.region-explore {
-    background-color: #4DB6AC;
-    color: white;
-}
-
-.region-unknown {
-    background-color: #E0E0E0;
-    opacity: 0.7;
-}
-
 /* 영역 상태 뱃지 */
 .region-badge {
     position: absolute;
@@ -693,22 +518,6 @@ path {
     box-shadow: 0 3px 6px rgba(0,0,0,0.2);
     border: 2px solid;
     z-index: 5;
-}
-
-.treasure-badge {
-    border-color: #FFC107;
-}
-
-.adventure-badge {
-    border-color: #F44336;
-}
-
-.explore-badge {
-    border-color: #4CAF50;
-}
-
-.unknown-badge {
-    border-color: #9E9E9E;
 }
 
 /* =================================================================
@@ -914,15 +723,6 @@ path {
     margin: 0;
     flex-grow: 1;
     font-size: 1rem;
-}
-
-.entry-status {
-    font-size: 0.8rem;
-    background-color: #4DB6AC;
-    color: white;
-    padding: 2px 6px;
-    border-radius: 10px;
-    margin-left: 5px;
 }
 
 .entry-description {

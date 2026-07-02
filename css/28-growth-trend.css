@@ -354,116 +354,12 @@
     gap: 12px;
 }
 
-.change-type-toggle {
-    display: flex;
-    gap: 4px;
-    background: #f1f3f5;
-    border-radius: 8px;
-    padding: 3px;
-}
-
-.change-type-toggle .toggle-btn {
-    padding: 8px 16px;
-    border: none;
-    border-radius: 6px;
-    background: transparent;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: #777;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.change-type-toggle .toggle-btn.active-positive {
-    background: #dcfce7;
-    color: #16a34a;
-}
-
-.change-type-toggle .toggle-btn.active-negative {
-    background: #fee2e2;
-    color: #dc2626;
-}
-
-.sensitivity-btn {
-    padding: 8px 14px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background: white;
-    font-size: 0.85rem;
-    color: #666;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-}
-
-.sensitivity-btn:hover {
-    border-color: #667eea;
-    color: #667eea;
-}
-
 /* 학생 카드 목록 */
 .student-change-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 16px;
     margin-bottom: 20px;
-}
-
-.student-change-card {
-    background: white;
-    border-radius: 12px;
-    padding: 18px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    cursor: pointer;
-    transition: all 0.2s;
-    border-left: 4px solid transparent;
-}
-
-.student-change-card:hover {
-    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-    transform: translateY(-2px);
-}
-
-.student-change-card.positive-change {
-    border-left-color: #16a34a;
-}
-
-.student-change-card.negative-change {
-    border-left-color: #dc2626;
-}
-
-.student-change-card .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-}
-
-.student-change-card .student-name {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #333;
-}
-
-.student-change-card .student-info {
-    font-size: 0.8rem;
-    color: #888;
-}
-
-.student-change-card .change-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-}
-
-.student-change-card .change-tag {
-    font-size: 0.78rem;
-    padding: 3px 10px;
-    border-radius: 12px;
-    font-weight: 500;
 }
 
 .change-tag.positive {
@@ -481,33 +377,11 @@
     color: #6b7280;
 }
 
-.student-change-card .change-summary {
-    font-size: 0.85rem;
-    color: #666;
-    margin-top: 8px;
-    line-height: 1.5;
-}
-
 /* 학생 없음 메시지 */
 .no-students-message {
     text-align: center;
     padding: 60px 20px;
     color: #999;
-}
-
-.no-students-message .icon {
-    font-size: 3rem;
-    margin-bottom: 12px;
-}
-
-.no-students-message h4 {
-    font-size: 1.1rem;
-    color: #666;
-    margin: 0 0 8px 0;
-}
-
-.no-students-message p {
-    font-size: 0.9rem;
 }
 
 /* ===== 학생 상세 모달 ===== */
@@ -661,90 +535,9 @@
     animation: gt-fadeIn 0.3s;
 }
 
-.student-detail-view .detail-back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    background: white;
-    font-size: 0.9rem;
-    color: #666;
-    cursor: pointer;
-    margin-bottom: 16px;
-    transition: all 0.2s;
-}
-
-.student-detail-view .detail-back-btn:hover {
-    border-color: #667eea;
-    color: #667eea;
-}
-
-.student-detail-view .detail-header-card {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 12px;
-    padding: 20px 24px;
-    color: white;
-    margin-bottom: 20px;
-}
-
-.student-detail-view .detail-header-card h2 {
-    margin: 0 0 4px 0;
-    font-size: 1.3rem;
-}
-
-.student-detail-view .detail-header-card .detail-info {
-    opacity: 0.85;
-    font-size: 0.9rem;
-}
-
-.student-detail-view .detail-risk-badge {
-    display: inline-block;
-    margin-top: 10px;
-    padding: 4px 14px;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
 /* 감정 히트맵 */
 .emotion-heatmap-container {
     overflow-x: auto;
-}
-
-.emotion-heatmap {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, 18px);
-    gap: 3px;
-    padding: 10px 0;
-}
-
-.emotion-heatmap .heatmap-cell {
-    width: 16px;
-    height: 16px;
-    border-radius: 3px;
-    cursor: pointer;
-    position: relative;
-}
-
-.emotion-heatmap .heatmap-cell:hover {
-    outline: 2px solid #667eea;
-}
-
-.heatmap-legend {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    font-size: 0.78rem;
-    color: #888;
-}
-
-.heatmap-legend .legend-box {
-    width: 14px;
-    height: 14px;
-    border-radius: 2px;
 }
 
 /* ===== 감지 기준 설정 모달 ===== */
@@ -759,80 +552,6 @@
     align-items: center;
     justify-content: center;
     z-index: 10001;
-}
-
-.sensitivity-modal .modal-content {
-    background: white;
-    border-radius: 16px;
-    width: 90%;
-    max-width: 480px;
-    padding: 24px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
-}
-
-.sensitivity-modal h3 {
-    margin: 0 0 20px 0;
-    font-size: 1.1rem;
-    font-weight: 700;
-    color: #333;
-}
-
-.sensitivity-modal .setting-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid #f5f5f5;
-}
-
-.sensitivity-modal .setting-label {
-    font-size: 0.9rem;
-    color: #555;
-}
-
-.sensitivity-modal .setting-control {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.sensitivity-modal .setting-control input[type="range"] {
-    width: 100px;
-    accent-color: #667eea;
-}
-
-.sensitivity-modal .setting-control .value-display {
-    min-width: 40px;
-    text-align: center;
-    font-weight: 600;
-    font-size: 0.9rem;
-    color: #667eea;
-}
-
-.sensitivity-modal .modal-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 20px;
-}
-
-.sensitivity-modal .modal-actions button {
-    padding: 8px 20px;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    border: none;
-}
-
-.sensitivity-modal .btn-cancel {
-    background: #f3f4f6;
-    color: #666;
-}
-
-.sensitivity-modal .btn-apply {
-    background: #667eea;
-    color: white;
 }
 
 /* ===== 로딩 상태 ===== */
@@ -1035,10 +754,6 @@
     font-size: 0.78rem;
     font-weight: 700;
 }
-.rs-effect-large { background: #dcfce7; color: #166534; }
-.rs-effect-medium { background: #e0f2fe; color: #075985; }
-.rs-effect-small { background: #fef9c3; color: #854d0e; }
-.rs-effect-none { background: #f1f5f9; color: #94a3b8; }
 
 /* 상관분석 히트맵 */
 .rs-corr-table td { font-size: 0.82rem; min-width: 65px; }
