@@ -35,7 +35,13 @@
   13. `css/11-sct-module.css` + `28-growth-trend.css` +
       `css/friend-recommendations.css`: 죽은 클래스 47개 합계, 497줄 (`d59f257`)
 
-  **결과**: `!important` **7,179 → 6,602** (577개 감소), 죽은 CSS **약 7,400줄
+  이어서 감정나침반의 `#emotion-buttons.grade-34`/`.grade-56` 컨테이너 규칙(기본+
+  태블릿+모바일, 4곳)도 죽었음을 발견해 제거 — emotion-module.js가 이제 항상
+  `emotion-family-panels tier-*` 클래스만 쓰고 옛 grade 클래스는 절대 안 붙임
+  (라이브로 모바일 375px·태블릿 900px 그리드 동일 확인). `!important` 12개 추가
+  감소 (`f581141`).
+
+  **결과**: `!important` **7,179 → 6,590** (589개 감소), 죽은 CSS **약 7,450줄
   삭제**. 매 커밋마다 `check-syntax`(180파일)+`vitest`(350파일·2998테스트) 통과,
   라이브로 로그인/학생 대시보드/감정나침반/생각탐험수첩(SCT)/마음그림여행(HTP)/
   고민망원경/교우관계지도(학생)/교사 학생관리·감정분석·오늘마음날씨·상담관리·
