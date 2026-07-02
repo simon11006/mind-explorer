@@ -1318,19 +1318,10 @@
 
 /* 태블릿에서 감정나침반 최적화 */
 @media screen and (min-width: 768px) and (max-width: 1024px) {
-    /* 감정 버튼 그리드 - 태블릿 */
-    #emotion-buttons.grade-34 {
-        grid-template-columns: repeat(3, 1fr) !important;
-        gap: 12px !important;
-        padding: 0 1rem !important;
-    }
-    
-    #emotion-buttons.grade-56 {
-        grid-template-columns: repeat(4, 1fr) !important;
-        gap: 10px !important;
-        padding: 0 1rem !important;
-    }
-    
+    /* (#emotion-buttons.grade-34/.grade-56 제거 — 컨테이너가 더 이상 이 클래스를
+       받지 않음(emotion-module.js가 항상 emotion-family-panels tier-* 클래스만
+       사용). grep+라이브로 참조 0 확인. 2026-07-03 죽은 CSS 정리) */
+
     .emotion-button {
         padding: 1rem !important;
         min-height: 80px !important;
@@ -1371,19 +1362,8 @@
 
 /* 모바일에서 감정나침반 최적화 */
 @media screen and (max-width: 767px) {
-    /* 감정 버튼 그리드 - 모바일 */
-    #emotion-buttons.grade-34 {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 10px !important;
-        padding: 0 0.5rem !important;
-    }
-    
-    #emotion-buttons.grade-56 {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 10px !important;
-        padding: 0 0.5rem !important;
-    }
-    
+    /* (#emotion-buttons.grade-34/.grade-56 제거 — 참조 0, 위와 동일) */
+
     .emotion-button {
         padding: 0.8rem !important;
         min-height: 70px !important;

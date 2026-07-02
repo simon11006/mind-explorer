@@ -381,17 +381,9 @@
     margin: 16px 0; /* 20px에서 20% 줄임 */
 }
 
-/* 3-4학년용 3×3 그리드 */
-#emotion-buttons.grade-34 {
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-}
-
-/* 5-6학년용 4×3 그리드 */
-#emotion-buttons.grade-56 {
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-}
+/* (#emotion-buttons.grade-34/.grade-56 제거 — 컨테이너가 더 이상 이 클래스를
+   받지 않음(emotion-module.js가 항상 emotion-family-panels tier-* 클래스만
+   사용). grep+라이브로 참조 0 확인. 2026-07-03 죽은 CSS 정리) */
 
 /* ── 감정 나침반: 2열×3줄 "가족 패널 + 옅은 틀" 레이아웃 ──────────
    6개 감정 가족을 각각 옅은 가족색 사각틀(panel)에 담아 2열로 배치. 카드는 고유색 유지,
@@ -1334,18 +1326,7 @@
 /* 반응형 디자인 */
 /* 모바일 반응형 디자인 */
 @media (max-width: 768px) {
-    /* 모바일에서는 학년 상관없이 2×5 그리드 또는 2×6 그리드 사용 */
-    #emotion-buttons.grade-34 {
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: repeat(5, 1fr);
-        gap: 10px;
-    }
-
-    #emotion-buttons.grade-56 {
-        grid-template-columns: repeat(2, 1fr);
-        grid-template-rows: repeat(6, 1fr);
-        gap: 10px;
-    }
+    /* (#emotion-buttons.grade-34/.grade-56 모바일 규칙 제거 — 참조 0, 위와 동일) */
 
     .emotion-button {
         padding: 15px 10px;
