@@ -299,45 +299,50 @@
     }
 }
 
-/* 모듈 그리드 - 3x2 형태 (한줄에 3개씩 2행) */
+/* 모듈 그리드 - 3x2 형태 (한줄에 3개씩 2행)
+   `!important` 제거(2026-07-02): css/13-responsive.css에 있던 경쟁 규칙(.modules-grid/
+   .module-card의 태블릿·모바일 버전)이 전부 특이도가 낮은 죽은 코드였음을 라이브로
+   확인(375px/800px 뷰포트에서 실제로 안 먹히는 것 확인)하고 삭제 — 이 ID 스코프 규칙이
+   경쟁자 없이 항상 이기므로 `!important` 없이도 동일하게 동작한다. */
 #student-dashboard .main-content .modules-grid {
-    display: grid !important;
+    display: grid;
     /* 반응형: 카드 폭에 맞춰 열 수 자동, 행은 내용에 따라 자동 생성 →
        모듈이 늘어도(9개+) 태블릿에서 깨지지 않고 줄바꿈된다. (고정 2행 제거) */
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
-    gap: 20px !important;
-    margin-bottom: var(--spacing-xl) !important;
-    max-width: 100% !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    justify-content: stretch !important;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 20px;
+    margin-bottom: var(--spacing-xl);
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    justify-content: stretch;
 }
 
 #student-dashboard .modules-grid .module-card {
-    position: relative !important;
-    background-color: var(--bg-white) !important;
-    border-radius: var(--radius-medium) !important;
-    box-shadow: var(--shadow-light) !important;
-    padding: 25px 15px !important;
-    cursor: pointer !important;
-    transition: all var(--transition-medium) !important;
-    text-align: center !important;
-    min-height: 190px !important;
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: center !important;
+    position: relative;
+    background-color: var(--bg-white);
+    border-radius: var(--radius-medium);
+    box-shadow: var(--shadow-light);
+    padding: 25px 15px;
+    cursor: pointer;
+    transition: all var(--transition-medium);
+    text-align: center;
+    min-height: 190px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
 }
 
-/* 교사가 숨긴 모듈 카드(학생 화면 구성). .module-card의 display:flex !important를 이긴다. */
+/* 교사가 숨긴 모듈 카드(학생 화면 구성). 클래스가 하나 더 붙어(.module-card.is-hidden)
+   특이도가 위 규칙보다 높으므로 `!important` 없이도 항상 이긴다. */
 #student-dashboard .modules-grid .module-card.is-hidden {
-    display: none !important;
+    display: none;
 }
 
 #student-dashboard .modules-grid .module-card:hover {
-    transform: translateY(-5px) !important;
-    box-shadow: var(--shadow-medium) !important;
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-medium);
 }
 
 /* 🔧 모듈 카드 로딩 상태 */
