@@ -1,0 +1,671 @@
+/*
+ * 로그인 화면 리디자인 v2 (2026-07-02) — 학생/교사 두 가지 분위기를 한 화면 안에서 전환.
+ * 학생 = "탐험일지"(따뜻한 색, 둥근 스티커 느낌, Jua), 교사 = "전문가 콘솔"(차분한 네이비,
+ * 각진 라인, Noto Serif KR + Space Mono). 탭을 누르면 배경/타이포/모션까지 전체가 바뀐다.
+ * 옛 css/01-foundation.css의 .login-* 블록과 이름이 겹치지 않도록 완전히 새 네임스페이스
+ * 사용 — 동작(폼 id/제출/data-action)은 전혀 안 바뀜, 시각만 새로 그림. !important 미사용.
+ */
+
+@keyframes mte-compass-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mte-badge-pop {
+  0% { transform: scale(0.6) rotate(-8deg); opacity: 0; }
+  60% { transform: scale(1.08) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes mte-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+@keyframes mte-panel-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes mte-pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.35); }
+  100% { box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); }
+}
+
+.mte-login {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: background 480ms ease;
+  font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* ---------- 배경 무드 ---------- */
+.mte-login--student {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 179, 92, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 88% 85%, rgba(31, 160, 143, 0.14) 0%, transparent 42%),
+    linear-gradient(160deg, #fff8ec 0%, #fef2df 45%, #fdece0 100%);
+}
+
+.mte-login--teacher {
+  background:
+    radial-gradient(circle at 85% 10%, rgba(212, 175, 55, 0.10) 0%, transparent 40%),
+    linear-gradient(155deg, #0f2a3d 0%, #123648 45%, #0c2432 100%);
+}
+
+.mte-login__field-deco {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 480ms ease, background-image 0ms;
+}
+
+.mte-login--student .mte-login__field-deco {
+  background-image: radial-gradient(rgba(31, 160, 143, 0.16) 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  opacity: 0.6;
+}
+
+.mte-login--teacher .mte-login__field-deco {
+  background-image:
+    repeating-linear-gradient(135deg, rgba(212, 175, 55, 0.05) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 64px);
+  opacity: 1;
+}
+
+/* ---------- 상단 유틸리티 바 ---------- */
+.mte-login__bar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--mte-space-3) 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  text-align: left;
+  margin-bottom: 0;
+}
+
+.mte-login__bar-inner {
+  width: 100%;
+  max-width: 1100px;
+  padding: 0 var(--mte-space-6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.mte-login__bar-logo {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-2);
+  font-family: var(--mte-font-family);
+  font-size: var(--mte-font-size-lg);
+  transition: color 320ms ease;
+}
+
+.mte-login--student .mte-login__bar-logo { color: var(--mte-color-brand-700); }
+.mte-login--teacher .mte-login__bar-logo { color: #f4ead0; }
+
+.mte-login__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-4);
+}
+
+.mte-login__bar-lang {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-1);
+  font-size: var(--mte-font-size-sm);
+  transition: color 320ms ease;
+}
+
+.mte-login--student .mte-login__bar-lang { color: var(--mte-color-ink-500); }
+.mte-login--teacher .mte-login__bar-lang { color: #a9bfcc; }
+
+.mte-login__bar-lang select {
+  border: none;
+  background: transparent;
+  font-size: var(--mte-font-size-sm);
+  color: inherit;
+  cursor: pointer;
+}
+
+.mte-login__bar-link {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-1);
+  border: none;
+  background: none;
+  font-size: var(--mte-font-size-sm);
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.mte-login--student .mte-login__bar-link { color: var(--mte-color-ink-500); }
+.mte-login--student .mte-login__bar-link:hover { color: var(--mte-color-accent-500); }
+.mte-login--teacher .mte-login__bar-link { color: #a9bfcc; }
+.mte-login--teacher .mte-login__bar-link:hover { color: #d4af37; }
+
+/* ---------- 메인 스테이지 ---------- */
+.mte-login__main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--mte-space-8) var(--mte-space-4) var(--mte-space-16);
+}
+
+.mte-login__stage {
+  width: 100%;
+  max-width: 1000px;
+}
+
+.mte-login__hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: var(--mte-space-10);
+}
+
+.mte-login__badge {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin-bottom: var(--mte-space-4);
+  font-size: 2rem;
+  animation: mte-badge-pop 640ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.mte-login--student .mte-login__badge {
+  background: linear-gradient(135deg, var(--mte-color-accent-300), var(--mte-color-accent-500));
+  border: 3px dashed rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 24px rgba(242, 140, 26, 0.28);
+  color: #fff;
+}
+
+.mte-login--student .mte-login__badge-needle {
+  animation: mte-compass-spin 7s linear infinite;
+}
+
+.mte-login--teacher .mte-login__badge {
+  background: linear-gradient(135deg, #16465e, #0c2432);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  color: #d4af37;
+  animation: mte-badge-pop 640ms cubic-bezier(0.34, 1.56, 0.64, 1) both, mte-pulse-ring 2.6s ease-out 640ms infinite;
+}
+
+.mte-login__wordmark h1 {
+  margin: 0;
+  transition: color 320ms ease, font-family 0ms;
+}
+
+.mte-login--student .mte-login__wordmark h1 {
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  font-size: 2.4rem;
+  color: var(--mte-color-brand-800);
+  text-shadow: 2px 2px 0 rgba(255, 255, 255, 0.7);
+}
+
+.mte-login--teacher .mte-login__wordmark h1 {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 2rem;
+  font-weight: 600;
+  color: #f4ead0;
+  letter-spacing: 0.02em;
+}
+
+.mte-login__tagline {
+  margin: var(--mte-space-2) 0 0;
+  font-size: var(--mte-font-size-sm);
+  transition: color 320ms ease;
+}
+
+.mte-login--student .mte-login__tagline {
+  color: var(--mte-color-accent-700);
+  font-weight: 700;
+}
+
+.mte-login--teacher .mte-login__tagline {
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  color: #7fa0b3;
+}
+
+.mte-login--teacher .mte-login__tagline::before,
+.mte-login--teacher .mte-login__tagline::after {
+  content: '—';
+  margin: 0 var(--mte-space-2);
+  color: #4a6a7d;
+}
+
+/* ---------- 레이아웃 (마스코트 + 카드) ---------- */
+.mte-login__layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mte-space-8);
+}
+
+.mte-login__mascot {
+  width: 130px;
+  height: auto;
+  display: none;
+}
+
+.mte-login--student .mte-login__mascot {
+  animation: mte-float 5s ease-in-out infinite;
+}
+
+.mte-login--student .mte-login__mascot--right { animation-delay: 1.2s; }
+
+@media (min-width: 900px) {
+  .mte-login--student .mte-login__mascot { display: block; }
+}
+
+/* ---------- 카드 ---------- */
+.mte-login__card {
+  width: 100%;
+  max-width: 420px;
+  transition: background 320ms ease, border-radius 320ms ease, box-shadow 320ms ease;
+}
+
+.mte-login--student .mte-login__card {
+  background: #fffdf8;
+  border-radius: 28px;
+  border: 3px solid #fff;
+  outline: 2px dashed rgba(242, 140, 26, 0.35);
+  outline-offset: 6px;
+  box-shadow: 8px 8px 0 rgba(31, 160, 143, 0.14), 0 20px 40px rgba(31, 160, 143, 0.10);
+  padding: var(--mte-space-8) var(--mte-space-6);
+}
+
+.mte-login--teacher .mte-login__card {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-radius: 4px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-left: 3px solid #d4af37;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  padding: var(--mte-space-10) var(--mte-space-8);
+}
+
+/* ---------- 탭 토글 ---------- */
+.mte-login__toggle {
+  display: flex;
+  margin-bottom: var(--mte-space-6);
+}
+
+.mte-login--student .mte-login__toggle {
+  background: var(--mte-color-brand-100);
+  border-radius: var(--mte-radius-pill);
+  padding: 4px;
+  gap: 2px;
+}
+
+.mte-login--teacher .mte-login__toggle {
+  gap: var(--mte-space-6);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.mte-login__toggle-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mte-space-1);
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.mte-login--student .mte-login__toggle-btn {
+  padding: var(--mte-space-2) var(--mte-space-3);
+  border-radius: var(--mte-radius-pill);
+  font-family: 'Jua', sans-serif;
+  font-size: var(--mte-font-size-md);
+  color: var(--mte-color-brand-700);
+}
+
+.mte-login--student .mte-login__toggle-btn.active {
+  background: linear-gradient(135deg, var(--mte-color-accent-300), var(--mte-color-accent-500));
+  color: #fff;
+  transform: scale(1.04);
+  box-shadow: 0 6px 14px rgba(242, 140, 26, 0.3);
+}
+
+.mte-login--student .mte-login__toggle-btn i { display: none; }
+
+.mte-login--teacher .mte-login__toggle-btn {
+  flex: none;
+  padding: var(--mte-space-2) 0 var(--mte-space-3);
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6c8a9c;
+  position: relative;
+}
+
+.mte-login--teacher .mte-login__toggle-btn i { font-size: 0.95rem; }
+
+.mte-login--teacher .mte-login__toggle-btn.active {
+  color: #f4ead0;
+}
+
+.mte-login--teacher .mte-login__toggle-btn.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: #d4af37;
+}
+
+/* ---------- 패널 공통 ---------- */
+.mte-login__panel.active {
+  animation: mte-panel-in 320ms ease both;
+}
+
+.mte-login__panel-head {
+  margin-bottom: var(--mte-space-5);
+}
+
+.mte-login__panel-eyebrow {
+  display: block;
+  margin-bottom: var(--mte-space-1);
+}
+
+.mte-login--student .mte-login__panel-eyebrow {
+  font-family: 'Gamja Flower', cursive;
+  font-size: 1rem;
+  color: var(--mte-color-accent-500);
+  transform: rotate(-1.5deg);
+}
+
+.mte-login--teacher .mte-login__panel-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: #d4af37;
+}
+
+.mte-login__panel-head h2 {
+  margin: 0;
+  transition: color 320ms ease, font-family 0ms;
+}
+
+.mte-login--student .mte-login__panel-head h2 {
+  font-family: 'Jua', sans-serif;
+  font-size: 1.3rem;
+  color: var(--mte-color-ink-900);
+}
+
+.mte-login--teacher .mte-login__panel-head h2 {
+  font-family: 'Noto Serif KR', serif;
+  font-weight: 600;
+  font-size: 1.25rem;
+  color: #f4ead0;
+}
+
+.mte-login__manual-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-1);
+  border: none;
+  background: none;
+  color: var(--mte-color-ink-500);
+  font-size: var(--mte-font-size-xs);
+  cursor: pointer;
+}
+
+.mte-login__manual-hint.hidden { display: none; }
+
+/* ---------- 입력 필드 ---------- */
+.mte-login__field {
+  position: relative;
+  margin-bottom: var(--mte-space-4);
+}
+
+.mte-login__field i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mte-login--student .mte-login__field i {
+  left: var(--mte-space-2);
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--mte-color-brand-100);
+  color: var(--mte-color-brand-700);
+  font-size: 0.95rem;
+}
+
+.mte-login--teacher .mte-login__field i {
+  left: 2px;
+  color: #6c8a9c;
+  font-size: 1rem;
+}
+
+.mte-login__input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: var(--mte-font-size-md);
+  transition: border-color 200ms ease, box-shadow 200ms ease, background 200ms ease;
+}
+
+.mte-login--student .mte-login__input {
+  padding: var(--mte-space-3) var(--mte-space-4) var(--mte-space-3) 46px;
+  border: 2px solid var(--mte-color-brand-100);
+  border-radius: var(--mte-radius-pill);
+  background: #fff;
+  color: var(--mte-color-ink-900);
+}
+
+.mte-login--student .mte-login__input:focus {
+  outline: none;
+  border-color: var(--mte-color-accent-500);
+  box-shadow: 0 0 0 4px rgba(242, 140, 26, 0.14);
+}
+
+.mte-login--student .mte-login__input::placeholder { color: var(--mte-color-ink-300); }
+
+.mte-login--teacher .mte-login__input {
+  padding: var(--mte-space-2) 0 var(--mte-space-2) 30px;
+  border: none;
+  border-bottom: 1px solid rgba(169, 191, 204, 0.35);
+  border-radius: 0;
+  background: transparent;
+  color: #f4ead0;
+}
+
+.mte-login--teacher .mte-login__input:focus {
+  outline: none;
+  border-bottom-color: #d4af37;
+}
+
+.mte-login--teacher .mte-login__input::placeholder { color: #5c7889; }
+
+.mte-login__row3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--mte-space-2);
+  margin-bottom: var(--mte-space-4);
+}
+
+.mte-login__row3-item label {
+  display: block;
+  font-size: var(--mte-font-size-xs);
+  color: var(--mte-color-ink-500);
+  margin-bottom: var(--mte-space-1);
+  font-weight: 700;
+}
+
+.mte-login__select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--mte-space-2) var(--mte-space-3);
+  border: 2px solid var(--mte-color-brand-100);
+  border-radius: var(--mte-radius-md);
+  font-size: var(--mte-font-size-sm);
+  background: #fff;
+  color: var(--mte-color-ink-900);
+}
+
+.mte-login__select:focus {
+  outline: none;
+  border-color: var(--mte-color-accent-500);
+}
+
+/* ---------- 제출 버튼 ---------- */
+.mte-login__submit {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mte-space-2);
+  border: none;
+  cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 180ms ease;
+}
+
+.mte-login--student .mte-login__submit {
+  padding: var(--mte-space-4);
+  border-radius: var(--mte-radius-pill);
+  background: linear-gradient(135deg, var(--mte-color-accent-300), var(--mte-color-accent-500));
+  color: #fff;
+  font-family: 'Jua', sans-serif;
+  font-size: var(--mte-font-size-lg);
+  box-shadow: 0 8px 0 var(--mte-color-accent-700);
+}
+
+.mte-login--student .mte-login__submit i {
+  transition: transform 180ms ease;
+}
+
+.mte-login--student .mte-login__submit:hover {
+  transform: translateY(2px);
+  box-shadow: 0 6px 0 var(--mte-color-accent-700);
+}
+
+.mte-login--student .mte-login__submit:hover i {
+  transform: translateX(4px);
+}
+
+.mte-login--student .mte-login__submit:active {
+  transform: translateY(8px);
+  box-shadow: 0 0 0 var(--mte-color-accent-700);
+}
+
+.mte-login--teacher .mte-login__submit.mte-login__submit--teacher {
+  padding: var(--mte-space-3) var(--mte-space-6);
+  border-radius: 2px;
+  background: #d4af37;
+  color: #0c2432;
+  font-family: 'Noto Sans KR', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.mte-login--teacher .mte-login__submit--teacher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(212, 175, 55, 0.3);
+}
+
+.mte-login__teacher-actions {
+  display: flex;
+  gap: var(--mte-space-3);
+  margin-bottom: var(--mte-space-5);
+}
+
+.mte-login__secondary {
+  padding: var(--mte-space-3) var(--mte-space-5);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 2px;
+  background: transparent;
+  color: #d4af37;
+  cursor: pointer;
+  font-size: var(--mte-font-size-sm);
+  transition: background 200ms ease;
+}
+
+.mte-login__secondary:hover {
+  background: rgba(212, 175, 55, 0.1);
+}
+
+.mte-login__links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mte-space-2);
+  font-size: var(--mte-font-size-xs);
+}
+
+.mte-login__links button {
+  border: none;
+  background: none;
+  color: #7fa0b3;
+  cursor: pointer;
+}
+
+.mte-login__links button:hover { color: #d4af37; }
+
+.mte-login__links-sep {
+  width: 1px;
+  height: 10px;
+  background: rgba(169, 191, 204, 0.4);
+}
+
+/* ---------- 푸터 ---------- */
+.mte-login__footer {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: var(--mte-space-5) var(--mte-space-4);
+  font-size: var(--mte-font-size-sm);
+}
+
+.mte-login--student .mte-login__footer { color: var(--mte-color-ink-500); }
+.mte-login--student .mte-login__footer a { color: var(--mte-color-brand-700); text-decoration: none; }
+
+.mte-login--teacher .mte-login__footer { color: #5c7889; }
+.mte-login--teacher .mte-login__footer a { color: #7fa0b3; text-decoration: none; }
+
+.mte-login__footer p {
+  margin: var(--mte-space-1) 0 0;
+  font-size: var(--mte-font-size-xs);
+  opacity: 0.75;
+}
+
+/* ---------- 반응형 ---------- */
+@media (max-width: 480px) {
+  .mte-login__bar-inner { padding: 0 var(--mte-space-4); }
+  .mte-login__bar-link span { display: none; }
+  .mte-login__wordmark h1 { font-size: 1.8rem; }
+  .mte-login--student .mte-login__card,
+  .mte-login--teacher .mte-login__card { padding: var(--mte-space-6) var(--mte-space-5); }
+  .mte-login__row3 { grid-template-columns: 1fr 1fr 1fr; }
+}
