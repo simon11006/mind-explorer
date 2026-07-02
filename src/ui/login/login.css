@@ -10,10 +10,14 @@
   50% { transform: translateY(-10px) rotate(1.5deg); }
 }
 
+/* mix-blend-mode: multiply(원본 규칙)는 이미지 뒤에 있는 어두운 픽셀(점선)을 이미지를
+   "통과해" 비치게 만들어서, z-index를 아무리 올려도 점선이 그림 위에 보였다. 블렌딩을
+   끄면(normal) 이미지의 투명 알파만 적용되고 점선은 그림 뒤로 완전히 가려진다. */
 .login-char-left,
 .login-char-right {
   position: relative;
   z-index: 5;
+  mix-blend-mode: normal;
   animation: mte-login-mascot-float 4.5s ease-in-out infinite;
 }
 
@@ -29,10 +33,12 @@
   outline-offset: 6px;
 }
 
-/* "마음탐험대" 글자체를 더 부드러운 손글씨체로 */
+/* "마음탐험대" 글자체를 부드러우면서도 굵게 — Gamja Flower는 두께가 하나뿐이라 볼드가
+   안 먹어서, 손글씨 느낌은 유지하면서 700(Bold) 굵기가 있는 Gaegu로 교체 */
 .login-hero .login-hero-title {
-  font-family: 'Gamja Flower', 'Jua', sans-serif;
-  font-weight: 400;
+  font-family: 'Gaegu', 'Gamja Flower', 'Jua', sans-serif;
+  font-weight: 700;
+  font-size: 3.2rem;
   letter-spacing: 0;
 }
 
