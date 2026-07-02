@@ -204,52 +204,6 @@
     padding: 20px 0;
 }
 
-.relationship-nav-btn {
-    padding: 12px 24px !important;
-    border: 2px solid #ddd !important;
-    border-radius: 8px !important;
-    background: #f8f9fa !important;
-    color: #333 !important;
-    font-size: 1rem !important;
-    font-weight: 600 !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
-}
-
-.relationship-nav-btn.primary {
-    background: linear-gradient(135deg, #4CAF50, #45a049) !important;
-    color: white !important;
-    border-color: #4CAF50 !important;
-}
-
-.relationship-nav-btn.secondary {
-    background: #6c757d !important;
-    color: white !important;
-    border-color: #6c757d !important;
-}
-
-.relationship-nav-btn.prev {
-    background: linear-gradient(135deg, #28a745, #20c997) !important;
-    color: white !important;
-    border-color: #28a745 !important;
-}
-
-.relationship-nav-btn.prev:hover:not(:disabled) {
-    background: linear-gradient(135deg, #218838, #1ea085) !important;
-}
-
-.relationship-nav-btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-}
-
-.relationship-nav-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-    pointer-events: none;
-}
-
 /* ========== 문항 화면 ========== */
 .relationship-question-header {
     text-align: center;
@@ -409,40 +363,6 @@
     align-items: center;
     margin-top: 40px;
     gap: 15px;
-}
-
-.relationship-nav-btn {
-    padding: 12px 25px;
-    border: none;
-    border-radius: 25px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    min-width: 120px;
-}
-
-.relationship-nav-btn.primary {
-    background: linear-gradient(45deg, #4CAF50, #45a049);
-    color: white;
-}
-
-.relationship-nav-btn.secondary {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.relationship-nav-btn:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-}
-
-.relationship-nav-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none;
-    pointer-events: none;
 }
 
 /* ========== 완료 화면 ========== */
@@ -920,40 +840,6 @@ div.relationship-result-container button.reanalyze-btn *,
     text-align: left;
 }
 
-.advice-header {
-    margin-bottom: 25px;
-}
-
-.advice-header h4 {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: #319795;
-    margin-bottom: 15px;
-    text-align: center;
-}
-
-.style-summary {
-    background: rgba(255, 255, 255, 0.8);
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 20px;
-    border: 1px solid rgba(78, 205, 196, 0.1);
-}
-
-.style-summary h5 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #2d7d7d;
-    margin-bottom: 10px;
-}
-
-.style-summary p {
-    font-size: 1rem;
-    line-height: 1.6;
-    color: #4a5568;
-    margin: 0;
-}
-
 .practice-methods,
 .growth-suggestions {
     margin-bottom: 15px;
@@ -1179,25 +1065,6 @@ div.relationship-result-container button.reanalyze-btn *,
     max-width: 1200px;
 }
 
-.story-content {
-    text-align: left;
-}
-
-.growth-story {
-    margin-bottom: 25px;
-}
-
-.growth-story h4 {
-    font-size: 1.1rem;
-    font-weight: 600;
-    color: #2d7d7d;
-    margin-bottom: 15px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    text-align: left;
-}
-
 .story-text {
     background: linear-gradient(135deg, rgba(173, 216, 230, 0.15), rgba(221, 160, 221, 0.12));
     border-radius: 12px;
@@ -1365,25 +1232,6 @@ div.relationship-result-container button.reanalyze-btn *,
     font-size: 1.5rem;
 }
 
-.mission-number {
-    background: #4CAF50;
-    color: white;
-    width: 25px;
-    height: 25px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 0.9rem;
-    flex-shrink: 0;
-}
-
-.mission-text {
-    flex: 1;
-    line-height: 1.5;
-}
-
 /* 성장 조언 */
 .growth-tip {
     background: rgba(255, 193, 7, 0.2);
@@ -1414,21 +1262,6 @@ div.relationship-result-container button.reanalyze-btn *,
     border-radius: 15px;
     padding: 20px;
     border-left: 4px solid #E91E63;
-}
-
-.special-message h4 {
-    font-size: 1.4rem;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: #E91E63;
-}
-
-.special-message p {
-    line-height: 1.6;
-    margin: 0;
-    font-size: 1.1rem;
 }
 
 /* ========== 결과 액션 버튼 ========== */
@@ -1647,11 +1480,6 @@ div.relationship-result-container button.reanalyze-btn *,
 /* ========== 접근성 향상 ========== */
 .friend-card:focus {
     outline: 3px solid #4CAF50;
-    outline-offset: 2px;
-}
-
-.relationship-nav-btn:focus {
-    outline: 3px solid rgba(255, 255, 255, 0.6);
     outline-offset: 2px;
 }
 
