@@ -23,12 +23,6 @@
     padding: 40px;
 }
 
-.ai-brain-icon {
-    font-size: 4rem;
-    margin-bottom: 20px;
-    animation: pulse 2s infinite;
-}
-
 @keyframes pulse {
 
     0%,
@@ -213,18 +207,6 @@
     gap: 10px;
 }
 
-.report-title-section {
-    text-align: center;
-}
-
-.title-main {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
 .report-title {
     margin: 0;
     font-size: 2rem;
@@ -233,24 +215,6 @@
     display: flex;
     align-items: center;
     gap: 12px;
-}
-
-.ai-badge-professional {
-    background: rgba(255, 255, 255, 0.2);
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    backdrop-filter: blur(10px);
-}
-
-.student-info-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
 }
 
 .student-details .student-name {
@@ -266,23 +230,6 @@
 
 .report-meta {
     text-align: right;
-}
-
-.analysis-date {
-    font-size: 0.9rem;
-    opacity: 0.8;
-    margin-bottom: 8px;
-}
-
-.overall-risk-badge {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.risk-label {
-    font-size: 0.9rem;
-    opacity: 0.9;
 }
 
 /* =================================================================
@@ -937,11 +884,6 @@ div[class*="header"] span[class*="student"] {
     border-left: 5px solid #4CAF50;
 }
 
-.attention-section {
-    border-left-color: #FF9800;
-    background: linear-gradient(135deg, #fff8f0 0%, #f8f9fa 100%);
-}
-
 .strengths-section h3,
 .attention-section h3 {
     margin: 0 0 15px 0;
@@ -975,15 +917,6 @@ div[class*="header"] span[class*="student"] {
     position: absolute;
     left: 0;
     color: #4CAF50;
-    font-weight: bold;
-    font-size: 1rem;
-}
-
-.attention-list li:before {
-    content: "⚠";
-    position: absolute;
-    left: 0;
-    color: #FF9800;
     font-weight: bold;
     font-size: 1rem;
 }
@@ -1297,12 +1230,6 @@ div[class*="header"] span[class*="student"] {
     margin-bottom: 20px;
 }
 
-.test-info-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-}
-
 .info-item {
     display: flex;
     justify-content: space-between;
@@ -1443,17 +1370,6 @@ div[class*="header"] span[class*="student"] {
     overflow: hidden;
 }
 
-.comprehensive-analysis-loading::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
-    opacity: 0.3;
-}
-
 .loading-container {
     text-align: center;
     max-width: 700px;
@@ -1464,13 +1380,6 @@ div[class*="header"] span[class*="student"] {
 
 .loading-animation {
     margin-bottom: 40px;
-}
-
-.ai-brain-icon {
-    font-size: 5rem;
-    margin-bottom: 30px;
-    animation: brainPulse 2s ease-in-out infinite;
-    filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.5));
 }
 
 @keyframes brainPulse {
@@ -1622,41 +1531,6 @@ div[class*="header"] span[class*="student"] {
     overflow: hidden;
 }
 
-.enhanced-header::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="2" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23dots)"/></svg>');
-    opacity: 0.3;
-}
-
-.enhanced-header .header-content {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 30px;
-}
-
-.enhanced-header h1 {
-    margin: 0;
-    font-size: 2.2rem;
-    font-weight: 800;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-}
-
-.student-info-header {
-    margin: 15px 0 10px 0;
-    text-align: center;
-}
-
 .student-name {
     font-size: 1.6rem;
     font-weight: 700;
@@ -1701,21 +1575,6 @@ div[class*="header"] span[class*="student"] {
     gap: 12px;
 }
 
-.risk-dashboard-content {
-    padding: 40px;
-    display: grid;
-    grid-template-columns: 400px 1fr;
-    gap: 40px;
-    align-items: start;
-}
-
-.main-score-display {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 25px;
-}
-
 .comprehensive-score-circle {
     width: 180px;
     height: 180px;
@@ -1731,11 +1590,6 @@ div[class*="header"] span[class*="student"] {
     margin-bottom: 10px;
 }
 
-.score-inner {
-    text-align: center;
-    margin-bottom: 8px;
-}
-
 .main-score {
     font-size: 4.05rem;
     /* 4.5rem의 90% */
@@ -1745,35 +1599,11 @@ div[class*="header"] span[class*="student"] {
     display: block;
 }
 
-.score-max {
-    font-size: 1.2rem;
-    /* 1.5rem의 80% */
-    color: #666;
-    font-weight: 600;
-}
-
 .score-label {
     font-size: 1rem;
     color: #555;
     font-weight: 600;
     text-align: center;
-}
-
-.risk-info-panel {
-    text-align: center;
-    width: 100%;
-}
-
-.risk-level-main {
-    padding: 15px 30px;
-    border-radius: 30px;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: white;
-    margin-bottom: 15px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-    text-transform: uppercase;
-    letter-spacing: 1px;
 }
 
 .risk-description {
@@ -1795,122 +1625,11 @@ div[class*="header"] span[class*="student"] {
     border: 2px solid #e9ecef;
 }
 
-.reliability-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 0.9rem;
-}
-
-.indicator-label {
-    font-weight: 600;
-    color: #333;
-    min-width: 90px;
-    font-size: 0.85rem;
-}
-
-.indicator-bar {
-    flex: 1;
-    height: 8px;
-    background: #e0e0e0;
-    border-radius: 4px;
-    overflow: hidden;
-}
-
-.indicator-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #667eea, #764ba2);
-    border-radius: 4px;
-    transition: width 1s ease;
-}
-
-.indicator-value {
-    font-weight: 700;
-    color: #667eea;
-    min-width: 40px;
-    text-align: right;
-    font-size: 0.85rem;
-}
-
 /* 컴포넌트 점수 */
 .component-scores {
     display: flex;
     flex-direction: column;
     gap: 25px;
-}
-
-.component-score {
-    background: white;
-    padding: 25px;
-    border-radius: 15px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-    border-left: 6px solid #667eea;
-    transition: all 0.3s ease;
-}
-
-.component-score:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-}
-
-.component-score.sct-component {
-    border-left-color: #4ECDC4;
-    background: linear-gradient(135deg, #f0fffe 0%, #ffffff 100%);
-}
-
-.component-score.htp-component {
-    border-left-color: #FF6B9D;
-    background: linear-gradient(135deg, #fff5f8 0%, #ffffff 100%);
-}
-
-.component-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 15px;
-}
-
-.component-header h4 {
-    margin: 0;
-    font-size: 1.1rem;
-    color: #333;
-    font-weight: 700;
-}
-
-.component-header i {
-    font-size: 1.3rem;
-    color: #667eea;
-}
-
-.component-score.sct-component .component-header i {
-    color: #4ECDC4;
-}
-
-.component-score.htp-component .component-header i {
-    color: #FF6B9D;
-}
-
-.component-score-display {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 15px;
-}
-
-.component-score-value {
-    font-size: 2rem;
-    font-weight: 800;
-    line-height: 1;
-}
-
-.component-level {
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    color: white;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 /* 핵심 인사이트 섹션 */
@@ -1925,59 +1644,6 @@ div[class*="header"] span[class*="student"] {
 
 .insights-content {
     padding: 30px;
-}
-
-.insight-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 15px;
-    padding: 20px;
-    border-radius: 12px;
-    margin-bottom: 15px;
-    border-left: 5px solid;
-    transition: all 0.3s ease;
-}
-
-.insight-item:hover {
-    transform: translateX(5px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-}
-
-.insight-item:last-child {
-    margin-bottom: 0;
-}
-
-.insight-item.critical {
-    background: linear-gradient(135deg, #ffebee 0%, #ffffff 100%);
-    border-left-color: #f44336;
-}
-
-.insight-item.warning {
-    background: linear-gradient(135deg, #fff3e0 0%, #ffffff 100%);
-    border-left-color: #ff9800;
-}
-
-.insight-item.positive {
-    background: linear-gradient(135deg, #e8f5e9 0%, #ffffff 100%);
-    border-left-color: #4caf50;
-}
-
-.insight-item i {
-    font-size: 1.5rem;
-    margin-top: 2px;
-    flex-shrink: 0;
-}
-
-.insight-item.critical i {
-    color: #f44336;
-}
-
-.insight-item.warning i {
-    color: #ff9800;
-}
-
-.insight-item.positive i {
-    color: #4caf50;
 }
 
 .insight-content h4 {
@@ -2206,13 +1872,6 @@ div[class*="header"] span[class*="student"] {
     border: 2px solid #f0f4ff;
 }
 
-.action-items {
-    padding: 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
 .action-item {
     display: flex;
     align-items: center;
@@ -2249,17 +1908,6 @@ div[class*="header"] span[class*="student"] {
     background: linear-gradient(135deg, #e8f5e9 0%, #f8f9fa 100%);
 }
 
-.action-priority {
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: white;
-    min-width: 70px;
-    text-align: center;
-}
-
 .action-item.urgent .action-priority {
     background: #f44336;
 }
@@ -2274,35 +1922,6 @@ div[class*="header"] span[class*="student"] {
 
 .action-item.low .action-priority {
     background: #4caf50;
-}
-
-.action-content {
-    flex: 1;
-}
-
-.action-content h4 {
-    margin: 0 0 5px 0;
-    font-size: 1.1rem;
-    color: #333;
-    font-weight: 700;
-}
-
-.action-content p {
-    margin: 0;
-    color: #555;
-    line-height: 1.5;
-    font-size: 0.9rem;
-}
-
-.action-timeline {
-    padding: 6px 12px;
-    background: #667eea;
-    color: white;
-    border-radius: 15px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    min-width: 60px;
-    text-align: center;
 }
 
 /* =================================================================
@@ -2330,41 +1949,6 @@ div[class*="header"] span[class*="student"] {
     border: 1px solid #f0f0f0;
 }
 
-.score-summary-layout {
-    display: grid;
-    grid-template-columns: 350px 1fr;
-    gap: 25px;
-    padding: 20px;
-}
-
-.score-display-left {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-}
-
-.comprehensive-interpretation {
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    border: 1px solid #f0f0f0;
-    min-height: 200px;
-    height: fit-content;
-}
-
-.interpretation-content {
-    line-height: 1.6;
-}
-
-.interpretation-content p {
-    margin: 0;
-    color: #555;
-    font-size: 1rem;
-    line-height: 1.6;
-}
-
 /* 점수 범례 스타일 - 가로 레이아웃 */
 .score-legend {
     background: #f8f9fa;
@@ -2374,16 +1958,6 @@ div[class*="header"] span[class*="student"] {
     border: 1px solid #e9ecef;
     width: 100%;
     margin-top: 20px;
-}
-
-.legend-items {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: nowrap;
-    width: 100%;
 }
 
 .legend-item {
@@ -2690,20 +2264,6 @@ div[class*="header"] span[class*="student"] {
     box-shadow: 0 4px 12px rgba(255, 193, 7, 0.15);
 }
 
-.support-number {
-    background: #ffc107;
-    color: white;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 0.85rem;
-    flex-shrink: 0;
-}
-
 .support-text {
     flex: 1;
     line-height: 1.5;
@@ -2904,65 +2464,11 @@ div[class*="header"] span[class*="student"] {
     border-bottom: 1px solid #e0e0e0;
 }
 
-.summary-grid {
-    display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 30px;
-    margin-top: 20px;
-}
-
-.summary-scores {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-}
-
-.score-card {
-    background: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    border-left: 4px solid;
-}
-
-.score-card.sct-score {
-    border-left-color: #4CAF50;
-}
-
-.score-card.htp-score {
-    border-left-color: #FF9800;
-}
-
-.score-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 10px;
-    font-weight: 600;
-    color: #333;
-}
-
 .score-value {
     font-size: 2rem;
     font-weight: 700;
     color: #333;
     line-height: 1;
-}
-
-.score-level {
-    margin-top: 5px;
-}
-
-.score-level.high {
-    color: #f44336;
-}
-
-.score-level.medium {
-    color: #ff9800;
-}
-
-.score-level.low {
-    color: #4caf50;
 }
 
 .key-insights {
@@ -2988,14 +2494,6 @@ div[class*="header"] span[class*="student"] {
     padding: 0 30px 30px 30px;
 }
 
-.report-section {
-    background: white;
-    border-radius: 12px;
-    margin-bottom: 25px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-    overflow: hidden;
-}
-
 .section-header {
     background: #f8f9fa;
     padding: 20px 25px;
@@ -3018,30 +2516,6 @@ div[class*="header"] span[class*="student"] {
     display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.section-importance {
-    padding: 4px 12px;
-    border-radius: 15px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.section-importance.high {
-    background: #ffebee;
-    color: #c62828;
-}
-
-.section-importance.medium {
-    background: #fff3e0;
-    color: #ef6c00;
-}
-
-.section-importance.low {
-    background: #e8f5e9;
-    color: #2e7d32;
 }
 
 .section-content {
@@ -3154,11 +2628,6 @@ div[class*="header"] span[class*="student"] {
     padding: 15px 30px;
     font-size: 1.1rem;
     font-weight: 600;
-}
-
-.btn-lg {
-    padding: 12px 24px;
-    font-size: 1rem;
 }
 
 /* =================================================================
@@ -3292,10 +2761,6 @@ div[class*="header"] span[class*="student"] {
         margin: 15px 20px;
     }
 
-    .detailed-sections {
-        padding: 0 20px 20px 20px;
-    }
-
     .report-footer {
         padding: 20px;
     }
@@ -3304,10 +2769,6 @@ div[class*="header"] span[class*="student"] {
         flex-direction: column;
         gap: 20px;
         text-align: center;
-    }
-
-    .summary-scores {
-        flex-direction: column;
     }
 
     .characteristics-grid {
@@ -3324,11 +2785,6 @@ div[class*="header"] span[class*="student"] {
         gap: 15px;
     }
 
-    .legend-items {
-        flex-direction: column;
-        gap: 8px;
-    }
-
     .legend-item {
         width: 100%;
         justify-content: flex-start;
@@ -3339,11 +2795,6 @@ div[class*="header"] span[class*="student"] {
         padding: 15px 20px;
     }
 
-    .risk-dashboard-content {
-        padding: 25px;
-        gap: 20px;
-    }
-
     .comprehensive-score-circle {
         width: 140px;
         height: 140px;
@@ -3352,11 +2803,6 @@ div[class*="header"] span[class*="student"] {
     .main-score {
         font-size: 3.15rem;
         /* 3.5rem의 90% */
-    }
-
-    .component-scores {
-        flex-direction: column;
-        gap: 15px;
     }
 
     .guide-content,
@@ -3375,20 +2821,6 @@ div[class*="header"] span[class*="student"] {
         flex-direction: column;
         gap: 10px;
         text-align: center;
-    }
-
-    .action-content {
-        order: 1;
-    }
-
-    .action-priority {
-        order: 0;
-        align-self: center;
-    }
-
-    .action-timeline {
-        order: 2;
-        align-self: center;
     }
 
     /* 프로필 영역 그리드 반응형 */
@@ -3440,11 +2872,6 @@ div[class*="header"] span[class*="student"] {
         gap: 5px;
     }
 
-    .title-main {
-        flex-direction: column;
-        gap: 10px;
-    }
-
     .student-name {
         font-size: 1.3rem;
     }
@@ -3483,11 +2910,6 @@ div[class*="header"] span[class*="student"] {
         /* 3rem의 90% */
     }
 
-    .score-max {
-        font-size: 0.96rem;
-        /* 1.2rem의 80% */
-    }
-
     .risk-level-badge,
     .risk-level-main {
         padding: 6px 16px;
@@ -3518,12 +2940,6 @@ div[class*="header"] span[class*="student"] {
         padding: 10px;
     }
 
-    .support-number {
-        width: 24px;
-        height: 24px;
-        font-size: 0.8rem;
-    }
-
     .support-text {
         font-size: 0.9rem;
     }
@@ -3534,10 +2950,6 @@ div[class*="header"] span[class*="student"] {
 
     .loading-container h3 {
         font-size: 1.2rem;
-    }
-
-    .ai-brain-icon {
-        font-size: 4rem;
     }
 
     .loading-steps {
@@ -3572,20 +2984,6 @@ div[class*="header"] span[class*="student"] {
 
     .guide-number {
         align-self: center;
-    }
-
-    .reliability-indicators {
-        padding: 15px;
-    }
-
-    .reliability-item {
-        flex-direction: column;
-        gap: 8px;
-        text-align: center;
-    }
-
-    .indicator-bar {
-        width: 100%;
     }
 
     /* 프로필 영역 모바일 */
@@ -3917,19 +3315,10 @@ textarea:focus {
     animation: slideInRight 0.5s ease-out;
 }
 
-.insight-item {
-    animation: fadeIn 0.4s ease-out;
-}
-
 /* 호버 효과 개선 */
 .guide-section:hover {
     transform: translateY(-3px);
     box-shadow: 0 12px 35px rgba(102, 126, 234, 0.15);
-}
-
-.component-score:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
 }
 
 /* 그라데이션 버튼 호버 효과 */
@@ -3992,31 +3381,4 @@ textarea:focus {
     border-radius: 8px;
     border: 1px solid #e9ecef;
     text-align: left;
-}
-
-.report-notice .notice-header {
-    display: flex;
-    align-items: center;
-    font-weight: bold;
-    font-size: 1.1rem;
-    color: #495057;
-    margin-bottom: 15px;
-}
-
-.report-notice .notice-header i {
-    font-size: 1.5rem;
-    margin-right: 10px;
-    color: #868e96;
-}
-
-.report-notice p {
-    font-size: 0.95rem;
-    line-height: 1.7;
-    color: #495057;
-    margin: 0;
-}
-
-.report-notice p strong {
-    color: #343a40;
-    font-weight: 600;
 }

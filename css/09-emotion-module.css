@@ -92,19 +92,6 @@
     margin-bottom: 16px;
 }
 
-.user-message {
-    align-self: flex-end;
-    flex-direction: row-reverse;
-}
-
-.user-message .message-content {
-    margin-right: 0;
-}
-
-.assistant-message {
-    align-self: flex-start;
-}
-
 .message-avatar {
     width: 32px;
     height: 32px;
@@ -118,17 +105,6 @@
     margin-top: 4px;
 }
 
-.user-avatar {
-    display: none;
-}
-
-.ai-avatar {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-    border: 2px solid white;
-}
-
 .message-content {
     padding: 14px 18px;
     border-radius: 20px;
@@ -137,27 +113,6 @@
     word-wrap: break-word;
     max-width: 320px;
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
-}
-
-.user-content {
-    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-    color: white;
-    border-bottom-right-radius: 8px;
-    font-size: 14px !important;
-    line-height: 1.5 !important;
-    position: relative;
-}
-
-.user-content::before {
-    content: '';
-    position: absolute;
-    right: -8px;
-    top: 12px;
-    width: 0;
-    height: 0;
-    border-top: 8px solid transparent;
-    border-bottom: 8px solid transparent;
-    border-left: 8px solid #007bff;
 }
 
 /* chat-message 클래스 스타일 (etc 폴더 호환성) */
@@ -262,12 +217,6 @@
 
 .chat-message.user .message-avatar {
     display: none;
-}
-
-.user-content p {
-    font-size: 14px !important;
-    line-height: 1.5 !important;
-    margin: 0 !important;
 }
 
 .ai-content {
@@ -947,30 +896,6 @@
     padding: 0 10px;
 }
 
-.mini-letter {
-    background-color: #e8f5f3;
-    background-image: linear-gradient(rgba(255, 255, 255, 0.6) 1px, transparent 1px),
-                      linear-gradient(90deg, rgba(255, 255, 255, 0.6) 1px, transparent 1px);
-    background-size: 20px 20px;
-    border: 1px solid #b2dfdb;
-    border-radius: 15px;
-    padding: 12px 15px;
-    font-size: 1rem;
-    line-height: 1.4;
-    color: #00695c;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-    display: flex;
-    align-items: center;
-    position: relative;
-    transform: rotate(-0.5deg);
-}
-
-.mini-letter-icon {
-    font-size: 1.2rem;
-    margin-right: 10px;
-    flex-shrink: 0;
-}
-
 /* 감정 기록 성공 메시지 중앙 정렬 */
 .emotion-success-title {
     text-align: center;
@@ -1037,11 +962,6 @@
    box-shadow: 0 5px 10px rgba(0,0,0,0.15);
 }
 
-.activity-icon {
-   font-size: 30px;
-   margin-bottom: 10px;
-}
-
 .activity-title {
    font-weight: bold;
    margin-bottom: 5px;
@@ -1055,22 +975,6 @@
    margin-bottom: 15px;
 }
 
-.emotion-activity-btn {
-   background-color: var(--primary-light);
-   color: var(--primary-dark);
-   border: none;
-   border-radius: 20px;
-   padding: 5px 15px;
-   font-size: 14px;
-   cursor: pointer;
-   transition: all 0.2s ease;
-}
-
-.emotion-activity-btn:hover {
-   background-color: var(--primary);
-   color: white;
-}
-
 /* 호흡 운동 스타일 */
 .breathing-exercise {
    display: flex;
@@ -1079,67 +983,9 @@
    margin: 20px 0;
 }
 
-.breathing-circle {
-   width: 150px;
-   height: 150px;
-   border-radius: 50%;
-   background-color: var(--primary-light);
-   margin: 20px 0;
-   transform: scale(1);
-   transition: transform 4s ease-in-out;
-}
-
-.breathing-instruction {
-   font-size: 18px;
-   margin: 15px 0;
-   color: var(--primary-dark);
-   text-align: center;
-}
-
-.breathing-controls {
-   display: flex;
-   gap: 10px;
-   margin-top: 15px;
-}
-
 /* 감사 활동 스타일 */
 .gratitude-exercise {
    margin: 20px 0;
-}
-
-.gratitude-inputs {
-   display: flex;
-   flex-direction: column;
-   gap: 15px;
-   margin: 20px 0;
-}
-
-.gratitude-item {
-   display: flex;
-   align-items: center;
-   gap: 10px;
-}
-
-.gratitude-item label {
-   font-weight: bold;
-   color: var(--primary-dark);
-   margin: 0;
-}
-
-.gratitude-item input {
-   flex: 1;
-   padding: 10px;
-   border: 1px solid #ddd;
-   border-radius: 5px;
-}
-
-.gratitude-result {
-   background-color: var(--primary-light);
-   color: var(--primary-dark);
-   padding: 15px;
-   border-radius: 5px;
-   margin-top: 20px;
-   text-align: center;
 }
 
 /* 상담 옵션 스타일 - 2x2 레이아웃 */
@@ -1483,33 +1329,6 @@
     gap: 15px;
     justify-content: center;
     flex-wrap: wrap;
-}
-
-.reflection-save-btn {
-    background: linear-gradient(135deg, #4a90e2, #357abd);
-    color: white;
-    border: none;
-    padding: 12px 24px;
-    border-radius: 25px;
-    font-size: 1rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    box-shadow: 0 3px 10px rgba(74, 144, 226, 0.3);
-}
-
-.reflection-save-btn:hover {
-    background: linear-gradient(135deg, #357abd, #2c5aa0);
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(74, 144, 226, 0.4);
-}
-
-.reflection-save-btn:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 8px rgba(74, 144, 226, 0.3);
 }
 
 /* 반응형 디자인 */

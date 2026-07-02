@@ -691,14 +691,6 @@
     color: white;
 }
 
-.toolbar-separator {
-    width: 1px;
-    height: 16px;
-    background: #d1d5db;
-    margin: 0 4px;
-    flex-shrink: 0;
-}
-
 .font-family-select,
 .font-size-select {
     border: 1px solid #d1d5db;
