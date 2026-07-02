@@ -1,5 +1,66 @@
 # 진행 로그 (PROGRESS)
 
+- **★★ 대규모 `!important`/죽은 코드 정리 세션 (2026-07-03, 세션 14 계속) ★★:**
+  사용자가 자리를 비우며 명시적으로 승인: "완료되면, 다음 단계로 계속 넘어가서 끝까지
+  진행해줘. ... important!를 제거하고 죽은 코드들을 삭제해야하고 ... 나는 자리를
+  비울테니 묻지말고 그냥 니가 결정해서 진행해." (memory:
+  `feedback_autonomous_important_cleanup`) — 이후 확인 질문 없이 연속 작업.
+
+  **방법론**: 각 `css/*.css` 파일에서 단순 클래스 선택자를 추출 → 저장소 전체
+  (js/jsx/html, node_modules/dist/worktree 제외)에서 grep으로 참조 0 증명 →
+  (선택자, 하위 선택자·수정자 포함) 블록 전체를 스크립트로 안전 삭제(중첩 `@media`는
+  래퍼 유지, 내부 규칙만 필터링) → `check-syntax`/`vitest` 통과 확인 → 라이브
+  스크린샷+콘솔 확인(가능한 화면은 전부, 관리자 전용처럼 계정이 없는 화면은 grep
+  증명 + 테스트 통과로 대체) → 작은 단위 커밋.
+
+  **처리한 파일과 결과** (커밋 순서대로, 각 커밋에 상세 내역 있음):
+  1. `css/02-dashboards-s.css` + `css/13-responsive.css`: 학생 대시보드 module-card
+     계열 — 죽은 미디어쿼리 3블록 삭제 + `!important` 4곳 제거 (`b1f5faf`)
+  2. `css/13-responsive.css`: 죽은 Bootstrap 유틸 클래스(`.d-flex` 등 16개) 제거 (`70a517c`)
+  3. `css/07-dashboards-t-students.css`: 죽은 클래스 44개, 524줄 (`b83aa63`)
+  4. `css/08-dashboards-t-coun.css`: 죽은 클래스 94개, 1034줄 (`5d523b7`)
+  5. `css/05-dashboards-t-analysis.css`: 죽은 클래스 54개, 684줄 (`1bd2625`)
+  6. `css/04-dashboards-t-main.css`: 죽은 클래스 51개, 744줄 (`f88d441`)
+  7. `css/17-personality-module.css`: 죽은 클래스 44개, 398줄 (`bb23219`)
+  8. `css/18-relationship-module.css`: 죽은 클래스 9개, 172줄 (`f4a3286`)
+  9. `css/06-dashboards-t-advanced.css`: 죽은 클래스 29개, 112줄 (`838d409`)
+  10. `css/15-resource-share.css` + `03-dashboards-t-base.css` +
+      `02-dashboards-t-report.css` + `09-emotion-module.css`: 죽은 클래스 150개
+      합계, 1415줄 (`8abfbbe`)
+  11. **`css/19-dashboards-t-relationship.css`(최대 파일, 2,368개 `!important`)**:
+      죽은 클래스 57개, 597줄, `!important` **328개 감소** — 이번 세션 최대
+      단일 감소폭 (`d9cf144`)
+  12. `css/01-foundation.css` + `10-htp-module.css` + `12-worry-module.css` +
+      `14-admin-dashboard.css`: 죽은 클래스 66개 합계, 506줄 (`0cdc1d7`)
+  13. `css/11-sct-module.css` + `28-growth-trend.css` +
+      `css/friend-recommendations.css`: 죽은 클래스 47개 합계, 497줄 (`d59f257`)
+
+  **결과**: `!important` **7,179 → 6,602** (577개 감소), 죽은 CSS **약 7,400줄
+  삭제**. 매 커밋마다 `check-syntax`(180파일)+`vitest`(350파일·2998테스트) 통과,
+  라이브로 로그인/학생 대시보드/감정나침반/생각탐험수첩(SCT)/마음그림여행(HTP)/
+  고민망원경/교우관계지도(학생)/교사 학생관리·감정분석·오늘마음날씨·상담관리·
+  교우관계분석·검사결과(SCT AI 보고서) 전부 확인, 콘솔 에러 0. 관리자 전용
+  화면(교사관리)만 계정이 없어 grep+테스트로 대체.
+
+  **다음 세션 계속할 것**:
+  - `css/13-responsive.css`(677개 남음)의 나머지 반응형 미디어쿼리들은 모듈별로
+    실제 기능성 responsive 코드일 수 있어(감정나침반 모바일 그리드 등 실제 값이
+    바뀌는 진짜 반응형) — module-card 때처럼 "항상 죽음"이 아니라 화면별로 개별
+    라이브 멀티뷰포트 검증이 필요. 성급하게 일괄 삭제 금지.
+  - 헤더 강제 트리오(`24-header-padding-force.css`/`26-teacher-header-final.css`/
+    `27-header-content-force.css`, 합계 ~329개)는 이전 조사에서 얽혀있음을 확인
+    (파일 26의 `.teacher-header-unified`가 11개 교사 뷰의 표준 클래스지만, 관리자
+    전용 "교사 관리" 화면은 이 클래스 없이 구식 `.analysis-header`만 사용 — 24가
+    이 화면에서 유일하게 살아있음). 관리자 계정이 없어 그 화면은 라이브 검증
+    불가 — 섣불리 통합/삭제하지 말 것.
+  - `css/19-dashboards-t-relationship.css`는 아직 2,040개 `!important` 남음 —
+    남은 것은 대부분 `#teacher-dashboard .relationship-container ...` 같은 ID
+    스코프 복합 선택자라 grep 기반 죽은-클래스 탐지로 안 잡힘. 특이도 기반 라이브
+    검증(module-card 때 방법)이 필요.
+  - 나머지 파일(`33-teacher-theme-login.css` 176개, `20-unified-tab-headers.css`
+    92개, `32-teacher-sidebar-layout.css` 41개 등)은 단순 클래스 선택자가 거의
+    없어(ID/복합 선택자 위주) 이번 세션 방법론으로 못 건드림 — 별도 접근 필요.
+
 - **로그인 화면 v3 확정 + `!important` 제거 착수 (2026-07-03, 세션 14 계속):** 사용자가
   "리디자인을 쉽게 하려고 React로 전환한 것이지 지금 새 디자인을 실행하라는 게 아니다"를
   재차 명확히 하면서도, 로그인 화면만은 예외로 명시적 승인(원래 레이아웃/파란 색감 유지 +
