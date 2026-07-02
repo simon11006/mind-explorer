@@ -247,18 +247,7 @@
 
 /* 기본 텍스트 처리는 모바일에서만 적용 */
 
-/* 긴 텍스트 처리 */
-.text-overflow-ellipsis {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* 플렉스 박스 아이템 축소 가능하게 */
-.flex-item {
-    flex-shrink: 1;
-    min-width: 0;
-}
+/* (.text-overflow-ellipsis, .flex-item 제거 — 어떤 요소에도 미적용(참조 0). 2026-07-03 죽은 CSS 정리) */
 
 /* =================================================================
    2. 유틸리티 클래스
@@ -274,35 +263,11 @@
     text-align: center !important;
 }
 
-.text-left {
-    text-align: left !important;
-}
-
-.text-right {
-    text-align: right !important;
-}
+/* (.text-left, .text-right 제거 — 참조 0. 2026-07-03 죽은 CSS 정리) */
 
 /* (간격 유틸 .mt-*/.mb-*/.p-* 제거 — 어떤 요소에도 미적용(참조 0). 2026-06-14 죽은 CSS 정리) */
-
-/* 플렉스 유틸리티 */
-.d-flex { display: flex !important; }
-.d-block { display: block !important; }
-.d-none { display: none !important; }
-
-.justify-content-center { justify-content: center !important; }
-.justify-content-between { justify-content: space-between !important; }
-.align-items-center { align-items: center !important; }
-
-/* 그림자 효과 */
-.shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; }
-.shadow { box-shadow: 0 3px 10px rgba(0,0,0,0.1) !important; }
-.shadow-lg { box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important; }
-
-/* 둥근 모서리 */
-.rounded { border-radius: 8px !important; }
-.rounded-lg { border-radius: 15px !important; }
-.rounded-xl { border-radius: 20px !important; }
-.rounded-full { border-radius: 50% !important; }
+/* (.d-flex/.d-block/.d-none/.justify-content-*/.align-items-center/.shadow*/.rounded* 전부
+   제거 — Bootstrap 스타일 유틸리티 클래스지만 마크업에서 참조 0. 2026-07-03 죽은 CSS 정리) */
 
 /* 컴팩트한 섹션 타이틀 스타일 */
 .compact-title {
