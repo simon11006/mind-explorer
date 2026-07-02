@@ -180,12 +180,6 @@
     margin-bottom: 10px;
 }
 
-.filter-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 10px;
-}
-
 .filter-label {
     display: block;
     font-size: 0.9rem;
@@ -472,10 +466,6 @@
     margin-bottom: 20px;
 }
 
-.post-header {
-    margin-bottom: 20px;
-}
-
 .post-info-container {
     padding: 15px;
     background-color: #f9f9f9;
@@ -651,11 +641,6 @@
     margin-bottom: 15px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
     border-left: 3px solid #ddd;
-}
-
-.teacher-comment {
-    border-left: 3px solid var(--primary);
-    background-color: #e0f2f1;
 }
 
 .comment-header {
@@ -1852,10 +1837,6 @@
     color: #2E7D32;
     box-shadow: 0 2px 8px rgba(77, 182, 172, 0.15);
     margin-bottom: 12px;
-}
-
-.current-filter-display span {
-    vertical-align: middle;
 }
 
 /* 관리자 선택기 컨테이너 */

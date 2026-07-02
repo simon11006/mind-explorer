@@ -66,14 +66,6 @@
   box-shadow: var(--admin-shadow-sm);
 }
 
-.control-panel-container {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  max-width: 1400px;
-  margin: 0 auto;
-}
-
 .admin-title {
   display: flex;
   align-items: center;
@@ -1112,27 +1104,6 @@ body.modal-open {
   overflow: hidden;
 }
 
-.password-strength-bar {
-  height: 100%;
-  transition: all 0.3s ease;
-  border-radius: 2px;
-}
-
-.password-strength-bar.weak {
-  width: 33%;
-  background: var(--admin-error);
-}
-
-.password-strength-bar.medium {
-  width: 66%;
-  background: var(--admin-warning);
-}
-
-.password-strength-bar.strong {
-  width: 100%;
-  background: var(--admin-success);
-}
-
 /* ============================================
  폼 힌트 및 검증 스타일
 ============================================ */
@@ -1141,34 +1112,6 @@ body.modal-open {
   font-size: 0.75rem;
   margin-top: 0.25rem;
   font-style: italic;
-}
-
-.form-error {
-  color: var(--admin-error);
-  font-size: 0.75rem;
-  margin-top: 0.25rem;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.form-error::before {
-  content: "⚠️";
-  font-size: 0.8rem;
-}
-
-.form-success {
-  color: var(--admin-success);
-  font-size: 0.75rem;
-  margin-top: 0.25rem;
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-
-.form-success::before {
-  content: "✅";
-  font-size: 0.8rem;
 }
 
 /* 필수 입력 표시 */
@@ -1426,16 +1369,6 @@ body.modal-open {
     letter-spacing: 0.5px;
 }
 
-.status-btn.active {
-    background: rgba(16, 185, 129, 0.1);
-    color: var(--admin-success);
-}
-
-.status-btn.inactive {
-    background: rgba(239, 68, 68, 0.1);
-    color: var(--admin-error);
-}
-
 /* 소형 버튼들 (아이콘 버튼) */
 .btn-sm {
     padding: 0.5rem 0.75rem;
@@ -1483,18 +1416,6 @@ body.modal-open {
     display: flex;
     gap: 0.5rem;
     align-items: center;
-}
-
-.btn-group.vertical {
-    flex-direction: column;
-}
-
-.btn-group.full-width .btn-primary,
-.btn-group.full-width .btn-secondary,
-.btn-group.full-width .btn-danger,
-.btn-group.full-width .btn-warning {
-    flex: 1;
-    justify-content: center;
 }
 
 /* ============================================
@@ -1728,53 +1649,10 @@ body.modal-open {
   gap: 0.25rem;
 }
 
-.reset-password-btn:hover {
-  background: linear-gradient(135deg, #d97706, #b45309);
-  transform: scale(1.05);
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
-}
-
-.reset-password-btn:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
 /* 비밀번호 초기화 확인 모달 */
 .reset-password-warning {
   text-align: center;
   padding: 1.5rem;
-}
-
-.reset-password-warning .warning-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  color: var(--admin-warning, #f59e0b);
-}
-
-.reset-password-warning p {
-  margin: 0.5rem 0;
-  color: var(--admin-text-primary, #1e293b);
-  line-height: 1.5;
-}
-
-.reset-password-warning .warning-text {
-  color: var(--admin-warning, #f59e0b);
-  font-size: 0.875rem;
-  font-weight: 600;
-  margin-top: 1rem;
-}
-
-.reset-password-warning .new-password {
-  background: rgba(245, 158, 11, 0.1);
-  color: var(--admin-warning, #f59e0b);
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  font-weight: 700;
-  font-size: 1.1rem;
-  margin: 1rem 0;
-  border: 2px solid rgba(245, 158, 11, 0.3);
 }
 
 /* ============================================
@@ -1789,24 +1667,6 @@ body.modal-open {
   font-weight: 600;
   margin: 1rem 0;
   animation: fadeInUp 0.3s ease;
-}
-
-.result-message.success {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
-  border: 2px solid rgba(16, 185, 129, 0.3);
-  color: var(--admin-success, #10b981);
-}
-
-.result-message.error {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05));
-  border: 2px solid rgba(239, 68, 68, 0.3);
-  color: var(--admin-error, #ef4444);
-}
-
-.result-message .icon {
-  font-size: 1.5rem;
-  margin-right: 0.5rem;
-  vertical-align: middle;
 }
 
 @keyframes fadeInUp {
@@ -1960,9 +1820,6 @@ body.modal-open {
 }
 
 @media (max-width: 768px) {
-  .admin-control-panel {
-    padding: 1rem;
-  }
   
   .modal-container.small {
     max-width: 95vw;
@@ -2041,11 +1898,6 @@ body.modal-open {
   .security-question-group {
     padding: 1rem;
     margin: 0.5rem 0;
-  }
-  
-  .reset-password-btn {
-    font-size: 0.7rem;
-    padding: 0.4rem 0.8rem;
   }
 }
 
