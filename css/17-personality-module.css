@@ -94,18 +94,6 @@
     text-align: center;
 }
 
-.personality-progress-container {
-    margin-bottom: 15px;
-}
-
-.personality-progress-bar-container {
-    background: rgba(255,255,255,0.2);
-    border-radius: 12px;
-    height: 12px;
-    overflow: hidden;
-    margin-bottom: 10px;
-}
-
 .personality-progress-bar {
     background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
     height: 100%;
@@ -120,16 +108,6 @@
     align-items: center;
     font-size: 0.9rem;
     opacity: 0.9;
-}
-
-.progress-main {
-    font-weight: 700;
-    font-size: 1.1rem;
-}
-
-.progress-detail {
-    font-size: 0.85rem;
-    opacity: 0.8;
 }
 
 /* 검사 제목 */
@@ -223,34 +201,6 @@
     align-items: center;
 }
 
-.personality-navigation .btn {
-    padding: 12px 24px;
-    font-weight: 600;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-}
-
-.personality-navigation .btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.personality-navigation .btn-secondary {
-    background: #6c757d;
-    border-color: #6c757d;
-}
-
-.personality-navigation .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-}
-
-.personality-navigation .btn-primary:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
-}
-
 /* =================================================================
    3. 성격돋보기 결과 화면 (SCT/HTP 스타일)
    ================================================================= */
@@ -315,12 +265,6 @@
     margin: 0;
 }
 
-.result-meta {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
 .date-badge, .nickname-badge {
     display: inline-block;
     padding: 6px 10px;
@@ -328,28 +272,6 @@
     font-size: 0.85rem;
     background: #f1f3f5;
     color: #495057;
-}
-
-.report-student-info {
-    background: #ffffff;
-    border-radius: 12px;
-    border: 2px solid #f1f3f5;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.06);
-    padding: 16px 18px;
-    margin-bottom: 18px;
-}
-
-.report-student-info .info-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px 16px;
-    margin-bottom: 6px;
-}
-
-.report-student-info .info-row div {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 10px 12px;
 }
 
 /* 타이틀 컨테이너 (SCT와 동일) */
@@ -413,40 +335,11 @@
     color: #333;
 }
 
-.main-trait-highlight {
-    background: #f8f9fa;
-    border-radius: 12px;
-    padding: 20px;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 20px;
-    align-items: center;
-}
-
-.trait-icon-large {
-    font-size: 3rem;
-    color: #667eea;
-}
-
 .trait-details h4 {
     font-size: 1.1rem;
     font-weight: 600;
     margin: 0 0 8px 0;
     color: #666;
-}
-
-.trait-name-large {
-    font-size: 1.6rem;
-    font-weight: 700;
-    margin-bottom: 15px;
-    color: #333;
-}
-
-.trait-description-detailed {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    margin: 0;
-    color: #555;
 }
 
 /* =================================================================
@@ -549,22 +442,6 @@
     margin-bottom: 20px;
 }
 
-.ai-message-box {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 15px;
-    padding: 25px;
-    color: white;
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 20px;
-    align-items: center;
-}
-
-.ai-avatar {
-    font-size: 3rem;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
-}
-
 .ai-message-content h4 {
     font-size: 1.3rem;
     font-weight: 600;
@@ -586,13 +463,6 @@
     border-radius: 12px;
     padding: 18px;
 }
-
-.trait-icon { font-size: 2rem; }
-.trait-name { font-size: 1.3rem; font-weight: 700; margin: 8px 0; }
-.trait-score-bar { height: 10px; background: #e9ecef; border-radius: 999px; overflow: hidden; }
-.trait-score-bar .score-fill { height: 100%; background: linear-gradient(90deg,#4dabf7,#3bc9db); }
-
-.personality-chart-section { background: #fff; border: 2px solid #f1f3f5; border-radius: 12px; padding: 18px; margin-bottom: 20px; }
 .chart-container { position: relative; height: 320px; }
 
 /* 요약 카드 */
@@ -604,13 +474,6 @@
     color: white;
     margin-bottom: 30px;
     box-shadow: 0 8px 25px rgba(240, 147, 251, 0.3);
-}
-
-.result-summary-card h3 {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin: 0 0 15px 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
 
 .summary-text {
@@ -727,20 +590,6 @@
     color: white;
     margin-bottom: 30px;
     box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
-}
-
-.encouragement-card h3 {
-    font-size: 1.4rem;
-    font-weight: 700;
-    margin: 0 0 15px 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
-}
-
-.encouragement-text {
-    font-size: 1rem;
-    line-height: 1.6;
-    margin: 0;
-    opacity: 0.95;
 }
 
 /* =================================================================
@@ -905,17 +754,6 @@
     text-shadow: 0 1px 3px rgba(0,0,0,0.2);
 }
 
-.analysis-content-box {
-    padding: 12px !important;
-}
-
-.analysis-content-box p {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: #555;
-}
-
 /* =================================================================
    9. 완료 섹션
    ================================================================= */
@@ -941,32 +779,6 @@
     color: #666;
     margin: 0 0 30px 0;
     line-height: 1.6;
-}
-
-.completion-actions {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.completion-actions .btn {
-    padding: 15px 30px;
-    font-weight: 600;
-    border-radius: 25px;
-    transition: all 0.3s ease;
-    min-width: 160px;
-}
-
-.completion-actions .btn-primary {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border: none;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-}
-
-.completion-actions .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
 }
 
 /* =================================================================
@@ -1112,17 +924,8 @@
         font-size: 1.5rem;
     }
     
-    .result-summary-card,
-    .encouragement-card {
-        padding: 20px;
-    }
-    
     .trait-card {
         padding: 12px !important;
-    }
-    
-    .completion-section {
-        padding: 30px 20px;
     }
 
     /* 종합 분석 섹션 초소형 화면 최적화 */
@@ -1134,30 +937,10 @@
         font-size: 1.3rem;
     }
     
-    .main-trait-highlight {
-        padding: 12px !important;
-    }
-    
-    .trait-description-detailed {
-        font-size: 0.85rem;
-    }
-    
-    .trait-name-large {
-        font-size: 1.2rem;
-    }
-    
     /* 분석 상세 섹션 초소형 화면 최적화 */
     .analysis-section h4 {
         padding: 12px 15px;
         font-size: 1rem;
-    }
-    
-    .analysis-content-box {
-        padding: 12px !important;
-    }
-    
-    .analysis-content-box p {
-        font-size: 0.9rem;
     }
 }
 
@@ -1169,12 +952,6 @@
     text-align: center;
     padding: 60px 20px;
     color: #666;
-}
-
-.personality-loading .bx-spin {
-    font-size: 2rem;
-    color: #667eea;
-    margin-bottom: 15px;
 }
 
 /* 새로운 스피너 */
@@ -1191,20 +968,6 @@
 @keyframes personality-spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
-}
-
-.personality-error {
-    text-align: center;
-    padding: 40px 20px;
-    background: #f8d7da;
-    border: 1px solid #f5c6cb;
-    border-radius: 10px;
-    color: #721c24;
-    margin: 20px 0;
-}
-
-.personality-error .btn {
-    margin-top: 15px;
 }
 
 /* Hidden 클래스 */
@@ -1271,56 +1034,6 @@
     color: #555;
 }
 
-.main-trait-section {
-    margin-top: 20px;
-}
-
-.main-trait-section h4 {
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin: 0 0 15px 0;
-    color: #333;
-    text-align: center;
-}
-
-.trait-display-container {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 12px;
-    align-items: center;
-    background: #f8f9fa;
-    border-radius: 12px;
-    padding: 12px !important;
-}
-
-.trait-icon-container {
-    text-align: center;
-}
-
-.trait-icon-large {
-    font-size: 3rem;
-    color: #667eea;
-    margin-bottom: 10px;
-}
-
-.trait-name-large {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: #333;
-    margin: 0;
-}
-
-.trait-description-container {
-    flex: 1;
-}
-
-.trait-description-detailed {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    margin: 0;
-    color: #555;
-}
-
 /* 4개 분석 카드 스타일 개선 */
 .personality-analysis-details {
     display: grid;
@@ -1345,18 +1058,6 @@
     font-size: 1.1rem;
     font-weight: 600;
     text-shadow: 0 1px 3px rgba(0,0,0,0.2);
-}
-
-.analysis-content-box {
-    padding: 12px !important;
-}
-
-.analysis-content-box p {
-    margin: 0;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: #555;
-    min-height: 60px;
 }
 
 /* 수직선 그래프 스타일 */
@@ -1443,69 +1144,8 @@
     margin-bottom: 30px;
 }
 
-.reflection-form-container {
-    padding: 30px;
-}
-
-.reflection-prompt {
-    background: #f8f9fa;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 25px;
-    border-left: 4px solid #667eea;
-}
-
-.reflection-prompt p {
-    margin: 0;
-    font-size: 1rem;
-    line-height: 1.6;
-    color: #555;
-    font-weight: 500;
-}
-
 .reflection-questions {
     margin-bottom: 30px;
-}
-
-.reflection-question-item {
-    margin-bottom: 25px;
-}
-
-.reflection-question-item:last-child {
-    margin-bottom: 0;
-}
-
-.reflection-question-item label {
-    display: block;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #333;
-    margin-bottom: 10px;
-}
-
-.reflection-question-item textarea {
-    width: 100%;
-    min-height: 80px;
-    padding: 12px !important;
-    border: 2px solid #e9ecef;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    resize: vertical;
-    transition: border-color 0.3s ease;
-    box-sizing: border-box;
-    font-family: inherit;
-}
-
-.reflection-question-item textarea:focus {
-    outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-}
-
-.reflection-question-item textarea::placeholder {
-    color: #adb5bd;
-    font-style: italic;
 }
 
 /* 성찰일기 액션 버튼들 (기존과 중복되지 않게 이름 변경) */
@@ -1590,47 +1230,14 @@
         font-size: 1.3rem;
     }
     
-    .trait-display-container {
-        padding: 12px !important;
-    }
-    
-    .trait-description-detailed {
-        font-size: 0.85rem;
-    }
-    
-    .trait-name-large {
-        font-size: 1.2rem;
-    }
-    
     .analysis-section h4 {
         padding: 12px 15px;
         font-size: 1rem;
     }
     
-    .analysis-content-box {
-        padding: 12px !important;
-    }
-    
-    .analysis-content-box p {
-        font-size: 0.9rem;
-    }
-    
     .personality-reflection-section h3 {
         padding: 20px 15px;
         font-size: 1.3rem;
-    }
-    
-    .reflection-form-container {
-        padding: 20px 15px;
-    }
-    
-    .reflection-prompt {
-        padding: 12px !important;
-    }
-    
-    .reflection-question-item textarea {
-        min-height: 70px;
-        padding: 12px;
     }
     
     .personality-reflection-section .reflection-actions {
@@ -2336,11 +1943,6 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
 .personality-learning {
     background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
     border-color: #91d5ff;
-}
-
-.learning-content {
-    border-left-color: #1890ff;
-    background: #f0f9ff;
 }
 
 /* 반응형 디자인 - 헤더 및 추천/조언 섹션 */
