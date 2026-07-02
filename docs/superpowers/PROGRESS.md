@@ -1,5 +1,22 @@
 # 진행 로그 (PROGRESS)
 
+- **로그인 화면 v3 확정 + `!important` 제거 착수 (2026-07-03, 세션 14 계속):** 사용자가
+  "리디자인을 쉽게 하려고 React로 전환한 것이지 지금 새 디자인을 실행하라는 게 아니다"를
+  재차 명확히 하면서도, 로그인 화면만은 예외로 명시적 승인(원래 레이아웃/파란 색감 유지 +
+  마스코트 움직임/카드 점선 테두리/부드러운 제목 서체 3가지만 추가)했고 완성(커밋 `2e0d22a`).
+  이어서 사용자가 반복 강조한 핵심 목표 재확인: **"important!를 없애는 작업"이 이 프로젝트
+  전체의 존재 이유**(memory: `feedback_important_reduction_goal`). 첫 실전 사례로
+  `#student-dashboard .modules-grid`/`.module-card` 계열 착수 —
+  `css/13-responsive.css`의 tablet(768-1024px)/mobile(≤768px) `.module-card`/`.module-icon`/
+  `.modules-grid` 미디어쿼리 블록 3개가 라이브 멀티뷰포트 테스트(375px, 800x1024, 1280px)로
+  전부 죽은 코드임을 증명(ID 스코프 베이스 규칙이 특이도로 항상 이김) → 삭제. 경쟁자가 사라진
+  `css/02-dashboards-s.css`의 `.modules-grid`/`.module-card`/`.module-card.is-hidden`/
+  `.module-card:hover` 4개 규칙에서 `!important` 제거. `.is-hidden`(교사 모듈 숨김 토글) 동작도
+  라이브로 재확인, 정상. check-syntax(180파일)/vitest(350파일·2998테스트) 전부 통과.
+  **`!important` 개수: 7,179 → 7,124 (55개 감소)**. 커밋 `b1f5faf`. 다음: 같은 방법론(그 화면
+  전용 CSS 블록 grep 배타성 확인 → 라이브 멀티뷰포트로 경쟁 규칙 사망 증명 → 삭제/제거)으로
+  나머지 7,124개를 화면 단위로 계속 줄여나간다.
+
 - **"오늘 마음 날씨" 헤더 겹침 버그 수정 (2026-07-01, 세션 14, 백그라운드 task 병합):**
   Phase R3 #4에서 발견해 분리해 둔 버그(제목/부제/다운로드 버튼/날짜 네비게이터가 겹쳐 보임)를
   근본 원인까지 추적해 수정. 라이브(teacher/1006, 1024px·1280px)에서 `preview_inspect`로
