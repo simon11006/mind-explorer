@@ -854,3 +854,173 @@
   --mte-legacy-rgba-0-106-108-0p18: rgba(0, 106, 108, 0.18); /* 1x */
   --mte-legacy-rgba-0-106-108-0p28: rgba(0, 106, 108, 0.28); /* 1x */
 }
+
+/*
+ * Phase T 타이포 (2026-07-03): font-size 레거시 토큰 — 값은 원본과
+ * 100% 동일(시각 변화 0). 나중에 이 값들을 정돈된 타이포 스케일로
+ * 리매핑하면 전 화면 글자 크기 체계를 한번에 정리할 수 있다.
+ */
+:root {
+  --mte-legacy-fs-0p9rem: 0.9rem; /* 329x */
+  --mte-legacy-fs-1rem: 1rem; /* 220x */
+  --mte-legacy-fs-0p8rem: 0.8rem; /* 192x */
+  --mte-legacy-fs-1p1rem: 1.1rem; /* 181x */
+  --mte-legacy-fs-0p85rem: 0.85rem; /* 169x */
+  --mte-legacy-fs-0p95rem: 0.95rem; /* 132x */
+  --mte-legacy-fs-1p2rem: 1.2rem; /* 122x */
+  --mte-legacy-fs-1p3rem: 1.3rem; /* 120x */
+  --mte-legacy-fs-1p5rem: 1.5rem; /* 108x */
+  --mte-legacy-fs-0p75rem: 0.75rem; /* 93x */
+  --mte-legacy-fs-14px: 14px; /* 60x */
+  --mte-legacy-fs-0p875rem: 0.875rem; /* 57x */
+  --mte-legacy-fs-0p7rem: 0.7rem; /* 54x */
+  --mte-legacy-fs-1p4rem: 1.4rem; /* 50x */
+  --mte-legacy-fs-2rem: 2rem; /* 49x */
+  --mte-legacy-fs-1p8rem: 1.8rem; /* 45x */
+  --mte-legacy-fs-3rem: 3rem; /* 39x */
+  --mte-legacy-fs-2p5rem: 2.5rem; /* 28x */
+  --mte-legacy-fs-16px: 16px; /* 28x */
+  --mte-legacy-fs-12px: 12px; /* 25x */
+  --mte-legacy-fs-18px: 18px; /* 23x */
+  --mte-legacy-fs-1p6rem: 1.6rem; /* 22x */
+  --mte-legacy-fs-20px: 20px; /* 18x */
+  --mte-legacy-fs-4rem: 4rem; /* 17x */
+  --mte-legacy-fs-1p25rem: 1.25rem; /* 16x */
+  --mte-legacy-fs-24px: 24px; /* 14x */
+  --mte-legacy-fs-1p05rem: 1.05rem; /* 13x */
+  --mte-legacy-fs-13px: 13px; /* 12x */
+  --mte-legacy-fs-11px: 11px; /* 11x */
+  --mte-legacy-fs-0p82rem: 0.82rem; /* 9x */
+  --mte-legacy-fs-32px: 32px; /* 8x */
+  --mte-legacy-fs-10px: 10px; /* 8x */
+  --mte-legacy-fs-15px: 15px; /* 8x */
+  --mte-legacy-fs-1p0rem: 1.0rem; /* 8x */
+  --mte-legacy-fs-0p65rem: 0.65rem; /* 7x */
+  --mte-legacy-fs-28px: 28px; /* 6x */
+  --mte-legacy-fs-2p2rem: 2.2rem; /* 5x */
+  --mte-legacy-fs-0p6rem: 0.6rem; /* 5x */
+  --mte-legacy-fs-1p15rem: 1.15rem; /* 4x */
+  --mte-legacy-fs-0p85em: 0.85em; /* 4x */
+  --mte-legacy-fs-22px: 22px; /* 4x */
+  --mte-legacy-fs-1p125rem: 1.125rem; /* 4x */
+  --mte-legacy-fs-1p7rem: 1.7rem; /* 3x */
+  --mte-legacy-fs-30px: 30px; /* 3x */
+  --mte-legacy-fs-3p15rem: 3.15rem; /* 3x */
+  --mte-legacy-fs-3p6rem: 3.6rem; /* 3x */
+  --mte-legacy-fs-2p7rem: 2.7rem; /* 3x */
+  --mte-legacy-fs-17px: 17px; /* 3x */
+  --mte-legacy-fs-40px: 40px; /* 3x */
+  --mte-legacy-fs-1em: 1em; /* 3x */
+  --mte-legacy-fs-0p78rem: 0.78rem; /* 3x */
+  --mte-legacy-fs-60px: 60px; /* 2x */
+  --mte-legacy-fs-0p5rem: 0.5rem; /* 2x */
+  --mte-legacy-fs-1p44rem: 1.44rem; /* 2x */
+  --mte-legacy-fs-9px: 9px; /* 2x */
+  --mte-legacy-fs-3em: 3em; /* 2x */
+  --mte-legacy-fs-0p8em: 0.8em; /* 2x */
+  --mte-legacy-fs-0p9em: 0.9em; /* 2x */
+  --mte-legacy-fs-1p05em: 1.05em; /* 2x */
+  --mte-legacy-fs-1p9rem: 1.9rem; /* 2x */
+  --mte-legacy-fs-1p875rem: 1.875rem; /* 2x */
+  --mte-legacy-fs-0p92rem: 0.92rem; /* 2x */
+  --mte-legacy-fs-0p98rem: 0.98rem; /* 2x */
+  --mte-legacy-fs-0p88rem: 0.88rem; /* 2x */
+  --mte-legacy-fs-1p35rem: 1.35rem; /* 1x */
+  --mte-legacy-fs-2p4rem: 2.4rem; /* 1x */
+  --mte-legacy-fs-2p8rem: 2.8rem; /* 1x */
+  --mte-legacy-fs-42px: 42px; /* 1x */
+  --mte-legacy-fs-0p72rem: 0.72rem; /* 1x */
+  --mte-legacy-fs-4p05rem: 4.05rem; /* 1x */
+  --mte-legacy-fs-3p5rem: 3.5rem; /* 1x */
+  --mte-legacy-fs-0p96rem: 0.96rem; /* 1x */
+  --mte-legacy-fs-2p25rem: 2.25rem; /* 1x */
+  --mte-legacy-fs-35px: 35px; /* 1x */
+  --mte-legacy-fs-56px: 56px; /* 1x */
+  --mte-legacy-fs-1p8em: 1.8em; /* 1x */
+  --mte-legacy-fs-0p95em: 0.95em; /* 1x */
+  --mte-legacy-fs-1p4em: 1.4em; /* 1x */
+  --mte-legacy-fs-1p1em: 1.1em; /* 1x */
+  --mte-legacy-fs-1p3em: 1.3em; /* 1x */
+  --mte-legacy-fs-1p2em: 1.2em; /* 1x */
+  --mte-legacy-fs-0p78em: 0.78em; /* 1x */
+  --mte-legacy-fs-1p5em: 1.5em; /* 1x */
+  --mte-legacy-fs-5rem: 5rem; /* 1x */
+  --mte-legacy-fs-50px: 50px; /* 1x */
+  --mte-legacy-fs-45px: 45px; /* 1x */
+  --mte-legacy-fs-0p82em: 0.82em; /* 1x */
+  --mte-legacy-fs-2p0rem: 2.0rem; /* 1x */
+  --mte-legacy-fs-19px: 19px; /* 1x */
+}
+
+/*
+ * Phase T 간격 (2026-07-03): margin/padding/gap 레거시 토큰 — 값은
+ * 원본과 100% 동일(시각 변화 0). 나중에 정돈된 간격 스케일로 리매핑하면
+ * 전 화면 여백 체계를 한번에 정리할 수 있다.
+ */
+:root {
+  --mte-legacy-space-20px: 20px; /* 896x */
+  --mte-legacy-space-15px: 15px; /* 746x */
+  --mte-legacy-space-8px: 8px; /* 683x */
+  --mte-legacy-space-10px: 10px; /* 633x */
+  --mte-legacy-space-12px: 12px; /* 590x */
+  --mte-legacy-space-6px: 6px; /* 266x */
+  --mte-legacy-space-16px: 16px; /* 253x */
+  --mte-legacy-space-25px: 25px; /* 251x */
+  --mte-legacy-space-4px: 4px; /* 224x */
+  --mte-legacy-space-30px: 30px; /* 191x */
+  --mte-legacy-space-5px: 5px; /* 174x */
+  --mte-legacy-space-24px: 24px; /* 119x */
+  --mte-legacy-space-1rem: 1rem; /* 112x */
+  --mte-legacy-space-2px: 2px; /* 108x */
+  --mte-legacy-space-0p5rem: 0.5rem; /* 89x */
+  --mte-legacy-space-3px: 3px; /* 54x */
+  --mte-legacy-space-14px: 14px; /* 49x */
+  --mte-legacy-space-40px: 40px; /* 48x */
+  --mte-legacy-space-18px: 18px; /* 43x */
+  --mte-legacy-space-0p75rem: 0.75rem; /* 41x */
+  --mte-legacy-space-0px: 0px; /* 33x */
+  --mte-legacy-space-1p5rem: 1.5rem; /* 32x */
+  --mte-legacy-space-32px: 32px; /* 26x */
+  --mte-legacy-space-60px: 60px; /* 25x */
+  --mte-legacy-space-1px: 1px; /* 23x */
+  --mte-legacy-space-neg5px: -5px; /* 18x */
+  --mte-legacy-space-0p25rem: 0.25rem; /* 17x */
+  --mte-legacy-space-neg10px: -10px; /* 11x */
+  --mte-legacy-space-0p6rem: 0.6rem; /* 10x */
+  --mte-legacy-space-50px: 50px; /* 9x */
+  --mte-legacy-space-neg25px: -25px; /* 9x */
+  --mte-legacy-space-0p8rem: 0.8rem; /* 9x */
+  --mte-legacy-space-22px: 22px; /* 7x */
+  --mte-legacy-space-28px: 28px; /* 7x */
+  --mte-legacy-space-2rem: 2rem; /* 7x */
+  --mte-legacy-space-neg30px: -30px; /* 6x */
+  --mte-legacy-space-0p3rem: 0.3rem; /* 5x */
+  --mte-legacy-space-9px: 9px; /* 5x */
+  --mte-legacy-space-neg24px: -24px; /* 4x */
+  --mte-legacy-space-7px: 7px; /* 4x */
+  --mte-legacy-space-1p25rem: 1.25rem; /* 4x */
+  --mte-legacy-space-35px: 35px; /* 3x */
+  --mte-legacy-space-neg3px: -3px; /* 3x */
+  --mte-legacy-space-0p2rem: 0.2rem; /* 3x */
+  --mte-legacy-space-neg20px: -20px; /* 2x */
+  --mte-legacy-space-neg15px: -15px; /* 2x */
+  --mte-legacy-space-neg8px: -8px; /* 2x */
+  --mte-legacy-space-1p2rem: 1.2rem; /* 2x */
+  --mte-legacy-space-3rem: 3rem; /* 2x */
+  --mte-legacy-space-neg50px: -50px; /* 2x */
+  --mte-legacy-space-neg12px: -12px; /* 2x */
+  --mte-legacy-space-80px: 80px; /* 2x */
+  --mte-legacy-space-58px: 58px; /* 1x */
+  --mte-legacy-space-72px: 72px; /* 1x */
+  --mte-legacy-space-neg16px: -16px; /* 1x */
+  --mte-legacy-space-13px: 13px; /* 1x */
+  --mte-legacy-space-42px: 42px; /* 1x */
+  --mte-legacy-space-neg40px: -40px; /* 1x */
+  --mte-legacy-space-0p15rem: 0.15rem; /* 1x */
+  --mte-legacy-space-0p4rem: 0.4rem; /* 1x */
+  --mte-legacy-space-4rem: 4rem; /* 1x */
+  --mte-legacy-space-0p625rem: 0.625rem; /* 1x */
+  --mte-legacy-space-neg100px: -100px; /* 1x */
+  --mte-legacy-space-100px: 100px; /* 1x */
+  --mte-legacy-space-36px: 36px; /* 1x */
+}

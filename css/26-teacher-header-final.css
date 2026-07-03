@@ -29,7 +29,7 @@
     padding: 0 !important;
     margin: 0 !important;
     box-sizing: border-box !important;
-    gap: 20px !important;
+    gap: var(--mte-legacy-space-20px) !important;
 }
 
 /* 더 강력한 규칙 - 모든 헤더 콘텐츠에 적용 */
@@ -72,10 +72,10 @@ html body div.teacher-header-unified .header-content {
 .teacher-header-unified .page-subtitle,
 .teacher-header-unified .module-description {
     font-family: 'Noto Sans KR', sans-serif !important;
-    font-size: 1rem !important;
+    font-size: var(--mte-legacy-fs-1rem) !important;
     font-weight: 400 !important;
     color: var(--mte-legacy-rgba-255-255-255-0p9) !important;
-    margin: 4px 0 0 0 !important;
+    margin: var(--mte-legacy-space-4px) 0 0 0 !important;
     padding: 0 !important;
     line-height: 1.4 !important;
 }
@@ -90,7 +90,7 @@ html body div.teacher-header-unified .header-content {
     flex-shrink: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    gap: 12px !important;
+    gap: var(--mte-legacy-space-12px) !important;
 }
 
 /* 통계 아이템 */
@@ -99,7 +99,7 @@ html body div.teacher-header-unified .header-content {
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
     border-radius: 8px !important;
-    padding: 12px 16px !important;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
     text-align: center !important;
     min-width: 80px !important;
 }
@@ -108,7 +108,7 @@ html body div.teacher-header-unified .header-content {
     color: var(--mte-legacy-ffffff) !important;
     text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p5) !important;
     font-weight: 700 !important;
-    font-size: 1.5rem !important;
+    font-size: var(--mte-legacy-fs-1p5rem) !important;
     margin: 0 !important;
     padding: 0 !important;
 }
@@ -117,8 +117,8 @@ html body div.teacher-header-unified .header-content {
     color: var(--mte-legacy-ffffff) !important;
     text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p4) !important;
     font-weight: 600 !important;
-    font-size: 0.9rem !important;
-    margin: 4px 0 0 0 !important;
+    font-size: var(--mte-legacy-fs-0p9rem) !important;
+    margin: var(--mte-legacy-space-4px) 0 0 0 !important;
     padding: 0 !important;
 }
 
@@ -127,9 +127,9 @@ html body div.teacher-header-unified .header-content {
     background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
     color: white !important;
-    padding: 8px 12px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
     border-radius: 6px !important;
-    font-size: 0.9rem !important;
+    font-size: var(--mte-legacy-fs-0p9rem) !important;
     cursor: pointer !important;
     transition: all 0.3s ease !important;
 }
@@ -146,14 +146,14 @@ html body div.teacher-header-unified .header-content {
     background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
     color: white !important;
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    padding: 8px 16px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
     border-radius: 6px !important;
-    font-size: 0.875rem !important;
+    font-size: var(--mte-legacy-fs-0p875rem) !important;
     font-weight: 500 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
+    gap: var(--mte-legacy-space-6px) !important;
     transition: all 0.2s ease !important;
     cursor: pointer !important;
     text-decoration: none !important;
@@ -174,14 +174,14 @@ html body .analysis-header.teacher-header-unified .header-actions .btn {
     background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
     color: white !important;
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    padding: 8px 16px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
     border-radius: 6px !important;
-    font-size: 0.875rem !important;
+    font-size: var(--mte-legacy-fs-0p875rem) !important;
     font-weight: 500 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
+    gap: var(--mte-legacy-space-6px) !important;
     transition: all 0.2s ease !important;
     cursor: pointer !important;
     text-decoration: none !important;
@@ -204,7 +204,7 @@ html body .analysis-header.teacher-header-unified .header-actions .btn:hover {
 }
 
 .teacher-header-unified .header-actions .btn i {
-    font-size: 1rem !important;
+    font-size: var(--mte-legacy-fs-1rem) !important;
     margin-right: 0 !important;
 }
 
@@ -218,13 +218,13 @@ html body .analysis-header.teacher-header-unified .header-actions .btn:hover {
 /* 아이콘 보호 */
 .teacher-header-unified i {
     font-family: 'boxicons' !important;
-    margin-right: 8px !important;
+    margin-right: var(--mte-legacy-space-8px) !important;
 }
 
 /* 반응형 */
 @media (max-width: 768px) {
     .teacher-header-unified {
-        padding: 20px 12px !important;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-12px) !important;
         min-height: 100px !important;
         max-height: 100px !important;
         height: 100px !important;
@@ -238,20 +238,20 @@ html body .analysis-header.teacher-header-unified .header-actions .btn:hover {
     .teacher-header-unified .dashboard-title,
     .teacher-header-unified .page-title,
     .teacher-header-unified .section-main-title {
-        font-size: 1.5rem !important;
+        font-size: var(--mte-legacy-fs-1p5rem) !important;
     }
     
     .teacher-header-unified p,
     .teacher-header-unified .header-subtitle,
     .teacher-header-unified .page-subtitle,
     .teacher-header-unified .module-description {
-        font-size: 0.9rem !important;
+        font-size: var(--mte-legacy-fs-0p9rem) !important;
     }
 }
 
 @media (max-width: 480px) {
     .teacher-header-unified {
-        padding: 16px 10px !important;
+        padding: var(--mte-legacy-space-16px) var(--mte-legacy-space-10px) !important;
         flex-direction: column !important;
         align-items: flex-start !important;
         min-height: auto !important;
@@ -263,7 +263,7 @@ html body .analysis-header.teacher-header-unified .header-actions .btn:hover {
         padding: 0 !important;
         flex-direction: column !important;
         align-items: flex-start !important;
-        gap: 12px !important;
+        gap: var(--mte-legacy-space-12px) !important;
     }
     
     .teacher-header-unified .header-actions,

@@ -3,11 +3,11 @@
  */
 
 .language-selector {
-    padding: 4px 8px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
     border: 1px solid var(--mte-legacy-ddd);
     border-radius: 4px;
     background: white;
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     min-width: 80px;
     cursor: pointer;
     transition: border-color 0.2s ease;
@@ -33,7 +33,7 @@
     .language-selector-container {
         justify-content: center;
         margin-right: 0;
-        margin-bottom: 10px;
+        margin-bottom: var(--mte-legacy-space-10px);
     }
     
     .language-selector {
@@ -44,8 +44,8 @@
 /* 태블릿 대응 */
 @media (min-width: 769px) and (max-width: 1024px) {
     .language-selector {
-        font-size: 0.95rem;
-        padding: 5px 10px;
+        font-size: var(--mte-legacy-fs-0p95rem);
+        padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-10px);
     }
 }
 

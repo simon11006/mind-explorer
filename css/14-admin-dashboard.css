@@ -58,12 +58,12 @@
 .admin-title {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--mte-legacy-space-0p75rem);
 }
 
 .admin-title h2 {
   color: var(--admin-primary);
-  font-size: 1.5rem;
+  font-size: var(--mte-legacy-fs-1p5rem);
   font-weight: 700;
   margin: 0;
 }
@@ -71,9 +71,9 @@
 .admin-badge {
   background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
   color: white;
-  padding: 0.25rem 0.75rem;
+  padding: var(--mte-legacy-space-0p25rem) var(--mte-legacy-space-0p75rem);
   border-radius: 1rem;
-  font-size: 0.75rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -82,17 +82,17 @@
 .control-selectors {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--mte-legacy-space-1rem);
 }
 
 .selector-group {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--mte-legacy-space-0p25rem);
 }
 
 .selector-group label {
-  font-size: 0.75rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
   font-weight: 600;
   color: var(--admin-text-secondary);
   text-transform: uppercase;
@@ -100,12 +100,12 @@
 }
 
 .selector-group select {
-  padding: 0.5rem 0.75rem;
+  padding: var(--mte-legacy-space-0p5rem) var(--mte-legacy-space-0p75rem);
   border: 1px solid var(--admin-border);
   border-radius: 0.5rem;
   background: var(--admin-bg-secondary);
   color: var(--admin-text-primary);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   min-width: 120px;
   transition: all 0.2s ease;
 }
@@ -129,28 +129,28 @@
 /* 교사 관리 및 학교/학급 관리 탭의 메인 콘텐츠 여백 추가 */
 .teacher-management-container .tab-main-content,
 .school-management-container .tab-main-content {
-  padding: 0 20px; /* 다시 20px로 복원하여 헤더와 동일한 좌우 여백 */
+  padding: 0 var(--mte-legacy-space-20px); /* 다시 20px로 복원하여 헤더와 동일한 좌우 여백 */
 }
 
 /* 🔧 기존 teacher-management-header는 제거되고 analysis-header로 통일됨 */
 
 .header-left h3 {
   color: var(--admin-text-primary);
-  font-size: 1.5rem;
+  font-size: var(--mte-legacy-fs-1p5rem);
   font-weight: 700;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 var(--mte-legacy-space-0p5rem) 0;
 }
 
 .teacher-count {
   color: var(--admin-text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   margin: 0;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--mte-legacy-space-1rem);
 }
 
 /* 검색 컨테이너 */
@@ -162,13 +162,13 @@
 }
 
 .search-container input {
-  padding: 0.75rem 1rem;
-  padding-right: 3rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
+  padding-right: var(--mte-legacy-space-3rem);
   border: 1px solid var(--admin-border);
   border-radius: 0.5rem;
   background: var(--admin-bg-secondary);
   color: var(--admin-text-primary);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   width: 250px;
   height: 44px; /* 명시적 높이 설정 */
   box-sizing: border-box;
@@ -186,9 +186,9 @@
   right: 0.5rem;
   background: none;
   border: none;
-  padding: 0.5rem;
+  padding: var(--mte-legacy-space-0p5rem);
   cursor: pointer;
-  font-size: 1rem;
+  font-size: var(--mte-legacy-fs-1rem);
   opacity: 0.6;
   transition: opacity 0.2s ease;
 }
@@ -205,12 +205,12 @@
 }
 
 .filter-container select {
-  padding: 0.75rem 1rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   border: 1px solid var(--admin-border);
   border-radius: 0.5rem;
   background: var(--admin-bg-secondary);
   color: var(--admin-text-primary);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   min-width: 150px;
   height: 44px; /* 명시적 높이 설정 */
   box-sizing: border-box;
@@ -228,15 +228,15 @@
   background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
   color: white;
   border: none;
-  padding: 0.75rem 1.5rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1p5rem);
   border-radius: 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
   white-space: nowrap;
   height: 44px; /* 명시적 높이 설정 */
   box-sizing: border-box;
@@ -257,11 +257,11 @@
   box-shadow: var(--admin-shadow);
   border: 1px solid var(--admin-border);
   overflow: hidden;
-  margin-bottom: 2rem; /* 좌우 마진 제거 - tab-main-content에서 처리 */
+  margin-bottom: var(--mte-legacy-space-2rem); /* 좌우 마진 제거 - tab-main-content에서 처리 */
 }
 
 .table-header {
-  padding: 1.5rem 2rem; /* 패딩 증가 */
+  padding: var(--mte-legacy-space-1p5rem) var(--mte-legacy-space-2rem); /* 패딩 증가 */
   border-bottom: 2px solid var(--admin-border-light); /* 테두리 강화 */
   background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%); /* 그라데이션 배경 */
   position: relative;
@@ -280,22 +280,22 @@
 .table-header p {
   margin: 0;
   color: var(--admin-text-primary); /* 더 진한 색상 */
-  font-size: 1rem; /* 크기 증가 */
+  font-size: var(--mte-legacy-fs-1rem); /* 크기 증가 */
   font-weight: 600; /* 더 굵게 */
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--mte-legacy-space-8px);
 }
 
 .table-header p::before {
   content: '👥';
-  font-size: 1.2rem;
+  font-size: var(--mte-legacy-fs-1p2rem);
 }
 
 .teacher-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 .teacher-table thead {
@@ -303,18 +303,18 @@
 }
 
 .teacher-table thead th {
-  padding: 1rem;
+  padding: var(--mte-legacy-space-1rem);
   text-align: left;
   font-weight: 600;
   color: var(--admin-text-primary);
   border-bottom: 1px solid var(--admin-border);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  font-size: 0.75rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
 }
 
 .teacher-table tbody td {
-  padding: 1rem;
+  padding: var(--mte-legacy-space-1rem);
   border-bottom: 1px solid var(--admin-border-light);
   color: var(--admin-text-primary);
   vertical-align: middle;
@@ -334,8 +334,8 @@
   background: var(--mte-legacy-e6f7f7);
   color: var(--mte-legacy-0d9488);
   font-weight: 700;
-  font-size: 0.85rem;
-  padding: 2px 10px;
+  font-size: var(--mte-legacy-fs-0p85rem);
+  padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-10px);
   border-radius: 9999px;
   border: 1px solid var(--mte-legacy-b2e4e0);
 }
@@ -354,8 +354,8 @@
 
 .sort-icon {
   display: inline-block;
-  margin-left: 4px;
-  font-size: 0.75rem;
+  margin-left: var(--mte-legacy-space-4px);
+  font-size: var(--mte-legacy-fs-0p75rem);
   color: var(--admin-text-muted);
   vertical-align: middle;
   transition: color 0.15s;
@@ -370,7 +370,7 @@
 .teacher-info {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--mte-legacy-space-0p25rem);
 }
 
 .teacher-name {
@@ -380,14 +380,14 @@
 
 .teacher-id {
   color: var(--admin-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
 }
 
 /* 상태 배지 */
 .status-badge {
-  padding: 0.25rem 0.75rem;
+  padding: var(--mte-legacy-space-0p25rem) var(--mte-legacy-space-0p75rem);
   border-radius: 1rem;
-  font-size: 0.75rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -405,9 +405,9 @@
 
 /* 로그인 배지 스타일 */
 .login-badge {
-  padding: 0.25rem 0.75rem;
+  padding: var(--mte-legacy-space-0p25rem) var(--mte-legacy-space-0p75rem);
   border-radius: 1rem;
-  font-size: 0.75rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -452,7 +452,7 @@
 
 /* 교사 수정 모달의 로그인 정보 표시 */
 .login-info-display {
-  padding: 0.75rem;
+  padding: var(--mte-legacy-space-0p75rem);
   background: var(--admin-bg-hover);
   border: 1px solid var(--admin-border);
   border-radius: 0.5rem;
@@ -469,15 +469,15 @@
 /* 액션 버튼들 */
 .action-buttons {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 .btn-edit, .btn-delete {
-  padding: 0.5rem;
+  padding: var(--mte-legacy-space-0p5rem);
   border: none;
   border-radius: 0.375rem;
   cursor: pointer;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   transition: all 0.2s ease;
 }
 
@@ -504,7 +504,7 @@
 /* 로딩 및 빈 데이터 행 */
 .loading-row td, .no-data-row td {
   text-align: center;
-  padding: 3rem 1rem;
+  padding: var(--mte-legacy-space-3rem) var(--mte-legacy-space-1rem);
   color: var(--admin-text-muted);
   font-style: italic;
 }
@@ -512,7 +512,7 @@
 .loading {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 .loading::before {
@@ -535,19 +535,19 @@
 .teacher-stats-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  margin-bottom: 2rem;
-  /* padding: 0 20px; 제거 - tab-main-content에서 처리 */
+  gap: var(--mte-legacy-space-1p5rem);
+  margin-bottom: var(--mte-legacy-space-2rem);
+  /* padding: 0 var(--mte-legacy-space-20px); 제거 - tab-main-content에서 처리 */
 }
 
 .stat-card {
   background: var(--admin-bg-card);
   border: 1px solid var(--admin-border);
   border-radius: 1rem;
-  padding: 1.5rem;
+  padding: var(--mte-legacy-space-1p5rem);
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--mte-legacy-space-1rem);
   box-shadow: var(--admin-shadow);
   transition: all 0.2s ease;
 }
@@ -565,24 +565,24 @@
   justify-content: center;
   background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
   border-radius: 0.75rem;
-  font-size: 1.25rem;
+  font-size: var(--mte-legacy-fs-1p25rem);
   color: white;
 }
 
 .stat-info {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--mte-legacy-space-0p25rem);
 }
 
 .stat-number {
-  font-size: 1.875rem;
+  font-size: var(--mte-legacy-fs-1p875rem);
   font-weight: 700;
   color: var(--admin-text-primary);
 }
 
 .stat-label {
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   color: var(--admin-text-secondary);
   font-weight: 500;
   margin: 0;
@@ -628,7 +628,7 @@ body.modal-open {
 
 .modal-content {
   background: var(--admin-bg-card);
-  margin: 20px; /* 뷰포트 가장자리에서 여백 확보 */
+  margin: var(--mte-legacy-space-20px); /* 뷰포트 가장자리에서 여백 확보 */
   padding: 0;
   border-radius: 1rem;
   box-shadow: var(--admin-shadow-lg);
@@ -660,7 +660,7 @@ body.modal-open {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem;
+  padding: var(--mte-legacy-space-1p5rem);
   border-bottom: 1px solid var(--admin-border);
   background: var(--admin-bg-hover);
 }
@@ -668,18 +668,18 @@ body.modal-open {
 .modal-header h3 {
   margin: 0;
   color: var(--admin-text-primary);
-  font-size: 1.25rem;
+  font-size: var(--mte-legacy-fs-1p25rem);
   font-weight: 700;
 }
 
 .close {
   color: var(--admin-text-muted);
-  font-size: 1.5rem;
+  font-size: var(--mte-legacy-fs-1p5rem);
   font-weight: bold;
   cursor: pointer;
   transition: color 0.2s ease;
   line-height: 1;
-  padding: 0.25rem;
+  padding: var(--mte-legacy-space-0p25rem);
 }
 
 .close:hover {
@@ -687,19 +687,19 @@ body.modal-open {
 }
 
 .modal-body {
-  padding: 1.5rem;
+  padding: var(--mte-legacy-space-1p5rem);
 }
 
 .edit-modal .modal-body {
-  padding: 1.2rem;
+  padding: var(--mte-legacy-space-1p2rem);
 }
 
 .modal-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  padding: 1.5rem;
+  gap: var(--mte-legacy-space-1rem);
+  padding: var(--mte-legacy-space-1p5rem);
   border-top: 1px solid var(--admin-border);
   background: var(--admin-bg-hover);
 }
@@ -710,7 +710,7 @@ body.modal-open {
 
 .modal-footer .footer-right {
   display: flex;
-  gap: 1rem;
+  gap: var(--mte-legacy-space-1rem);
 }
 
 /* 기본 모달 footer (추가/삭제 확인 모달용) */
@@ -723,26 +723,26 @@ body.modal-open {
 ============================================ */
 .edit-tabs {
   display: flex;
-  margin-bottom: 1rem;
+  margin-bottom: var(--mte-legacy-space-1rem);
   border-bottom: 2px solid var(--admin-border-light);
   gap: 0;
 }
 
 .edit-tab-btn {
   flex: 1;
-  padding: 0.75rem 1rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   background: var(--admin-bg-secondary);
   border: none;
   border-bottom: 3px solid transparent;
   color: var(--admin-text-secondary);
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--mte-legacy-fs-0p9rem);
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 .edit-tab-btn:first-child {
@@ -778,17 +778,17 @@ body.modal-open {
 .password-section {
   background: var(--admin-bg-hover);
   border-radius: 0.75rem;
-  padding: 1.5rem;
-  margin-bottom: 1rem;
+  padding: var(--mte-legacy-space-1p5rem);
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .password-section h4 {
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--mte-legacy-space-1rem) 0;
   color: var(--admin-text-primary);
-  font-size: 1.1rem;
+  font-size: var(--mte-legacy-fs-1p1rem);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 .password-section h4 i {
@@ -797,7 +797,7 @@ body.modal-open {
 
 .password-btn {
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   border: none;
   border-radius: 0.5rem;
   font-weight: 600;
@@ -806,14 +806,14 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  gap: var(--mte-legacy-space-0p5rem);
+  margin-top: var(--mte-legacy-space-1rem);
 }
 
 .password-btn.compact {
   margin-top: 0;
-  padding: 0.6rem 0.8rem;
-  font-size: 0.85rem;
+  padding: var(--mte-legacy-space-0p6rem) var(--mte-legacy-space-0p8rem);
+  font-size: var(--mte-legacy-fs-0p85rem);
   height: 2.4rem;
 }
 
@@ -823,54 +823,54 @@ body.modal-open {
 }
 
 .reset-info {
-  margin-bottom: 1rem;
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .reset-description {
   color: var(--admin-text-primary);
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 var(--mte-legacy-space-0p5rem) 0;
   font-weight: 500;
 }
 
 .reset-warning {
   color: var(--admin-warning);
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--mte-legacy-fs-0p85rem);
   font-style: italic;
 }
 
 .password-divider {
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--admin-border), transparent);
-  margin: 1.5rem 0;
+  margin: var(--mte-legacy-space-1p5rem) 0;
 }
 
 /* ============================================
  컴팩트 폼 스타일 (수정 모달용)
 ============================================ */
 .edit-modal .form-group {
-  margin-bottom: 1rem;
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .edit-modal .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--mte-legacy-space-1rem);
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .edit-modal .security-question-group.compact {
   background: var(--mte-legacy-rgba-37-99-235-0p03);
   border: 1px solid var(--mte-legacy-rgba-37-99-235-0p15);
   border-radius: 0.5rem;
-  padding: 1rem;
-  margin: 1rem 0;
+  padding: var(--mte-legacy-space-1rem);
+  margin: var(--mte-legacy-space-1rem) 0;
 }
 
 .edit-modal .security-question-group.compact label {
   color: var(--admin-primary);
   font-weight: 600;
-  font-size: 0.85rem;
+  font-size: var(--mte-legacy-fs-0p85rem);
 }
 
 .edit-modal textarea {
@@ -884,22 +884,22 @@ body.modal-open {
 ============================================ */
 .delete-warning {
   text-align: center;
-  padding: 1rem;
+  padding: var(--mte-legacy-space-1rem);
 }
 
 .warning-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
+  font-size: var(--mte-legacy-fs-3rem);
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .delete-warning p {
-  margin: 0.5rem 0;
+  margin: var(--mte-legacy-space-0p5rem) 0;
   color: var(--admin-text-primary);
 }
 
 .warning-text {
   color: var(--admin-error);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 500;
 }
 
@@ -907,34 +907,34 @@ body.modal-open {
   color: var(--admin-error);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 /* ============================================
    폼 스타일
 ============================================ */
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--mte-legacy-space-1p5rem);
 }
 
 .form-group label {
   display: block;
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--mte-legacy-space-0p5rem);
   font-weight: 600;
   color: var(--admin-text-primary);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 0.75rem;
+  padding: var(--mte-legacy-space-0p75rem);
   border: 1px solid var(--admin-border);
   border-radius: 0.5rem;
   background: var(--admin-bg-secondary);
   color: var(--admin-text-primary);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   transition: all 0.2s ease;
   box-sizing: border-box;
 }
@@ -955,15 +955,15 @@ body.modal-open {
 
 .form-group small {
   display: block;
-  margin-top: 0.25rem;
+  margin-top: var(--mte-legacy-space-0p25rem);
   color: var(--admin-text-muted);
-  font-size: 0.75rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
 }
 
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: var(--mte-legacy-space-1rem);
 }
 
 /* ============================================
@@ -972,20 +972,20 @@ body.modal-open {
 
 /* 컴팩트 폼 그룹 (수정 모달용) */
 .edit-modal .form-group {
-  margin-bottom: 0.6rem;
+  margin-bottom: var(--mte-legacy-space-0p6rem);
 }
 
 .edit-modal .form-group label {
-  font-size: 0.8rem;
-  margin-bottom: 0.3rem;
+  font-size: var(--mte-legacy-fs-0p8rem);
+  margin-bottom: var(--mte-legacy-space-0p3rem);
   font-weight: 600;
 }
 
 .edit-modal .form-group input,
 .edit-modal .form-group select,
 .edit-modal .form-group textarea {
-  padding: 0.5rem;
-  font-size: 0.85rem;
+  padding: var(--mte-legacy-space-0p5rem);
+  font-size: var(--mte-legacy-fs-0p85rem);
   height: 2.4rem;
 }
 
@@ -999,8 +999,8 @@ body.modal-open {
 .edit-modal .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  gap: 0.75rem;
-  margin-bottom: 0.6rem;
+  gap: var(--mte-legacy-space-0p75rem);
+  margin-bottom: var(--mte-legacy-space-0p6rem);
 }
 
 /* 2열 그리드 레이아웃 (이름/아이디) */
@@ -1011,19 +1011,19 @@ body.modal-open {
 /* 3열 레이아웃 */
 .edit-modal .form-row.three-columns {
   grid-template-columns: 1fr 1fr 1.2fr;
-  gap: 1rem;
+  gap: var(--mte-legacy-space-1rem);
 }
 
 /* 컴팩트한 로그인 정보 표시 */
 .login-info-display.compact {
-  padding: 0.5rem;
+  padding: var(--mte-legacy-space-0p5rem);
   min-height: 2.5rem;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 .login-info-display.compact .login-badge {
-  font-size: 0.7rem;
-  padding: 0.2rem 0.5rem;
+  font-size: var(--mte-legacy-fs-0p7rem);
+  padding: var(--mte-legacy-space-0p2rem) var(--mte-legacy-space-0p5rem);
 }
 
 /* 보안질문 컴팩트 스타일 */
@@ -1031,20 +1031,20 @@ body.modal-open {
   background: var(--mte-legacy-rgba-37-99-235-0p03);
   border: 1px solid var(--mte-legacy-rgba-37-99-235-0p15);
   border-radius: 0.5rem;
-  padding: 1rem;
-  margin: 0.75rem 0;
+  padding: var(--mte-legacy-space-1rem);
+  margin: var(--mte-legacy-space-0p75rem) 0;
 }
 
 .security-question-group.compact label {
   color: var(--admin-primary);
   font-weight: 600;
-  font-size: 0.8rem;
+  font-size: var(--mte-legacy-fs-0p8rem);
 }
 
 .security-question-group.compact .form-hint {
   color: var(--admin-text-muted);
-  font-size: 0.75rem;
-  margin-top: 0.25rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
+  margin-top: var(--mte-legacy-space-0p25rem);
   font-style: italic;
 }
 
@@ -1059,7 +1059,7 @@ body.modal-open {
  비밀번호 관리 폼 스타일
 ============================================ */
 .password-section .form-group {
-  margin-bottom: 1rem;
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .password-section .form-group:last-of-type {
@@ -1081,8 +1081,8 @@ body.modal-open {
 ============================================ */
 .form-hint {
   color: var(--admin-text-muted);
-  font-size: 0.75rem;
-  margin-top: 0.25rem;
+  font-size: var(--mte-legacy-fs-0p75rem);
+  margin-top: var(--mte-legacy-space-0p25rem);
   font-style: italic;
 }
 
@@ -1096,8 +1096,8 @@ body.modal-open {
 .form-group.inline {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
+  gap: var(--mte-legacy-space-1rem);
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .form-group.inline label {
@@ -1116,8 +1116,8 @@ body.modal-open {
 .form-group.radio {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: var(--mte-legacy-space-0p5rem);
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .form-group.checkbox input[type="checkbox"],
@@ -1140,22 +1140,22 @@ body.modal-open {
   .form-row,
   .edit-modal .form-row {
       grid-template-columns: 1fr;
-      gap: 0.5rem;
+      gap: var(--mte-legacy-space-0p5rem);
   }
   
   .edit-modal .form-group {
-      margin-bottom: 0.75rem;
+      margin-bottom: var(--mte-legacy-space-0p75rem);
   }
   
   .security-question-group.compact {
-      padding: 0.75rem;
-      margin: 0.5rem 0;
+      padding: var(--mte-legacy-space-0p75rem);
+      margin: var(--mte-legacy-space-0p5rem) 0;
   }
   
   .form-group.inline {
       flex-direction: column;
       align-items: flex-start;
-      gap: 0.5rem;
+      gap: var(--mte-legacy-space-0p5rem);
   }
   
   .form-group.inline label {
@@ -1167,12 +1167,12 @@ body.modal-open {
   .edit-modal .form-group input,
   .edit-modal .form-group select,
   .edit-modal .form-group textarea {
-      padding: 0.5rem;
-      font-size: 0.8rem;
+      padding: var(--mte-legacy-space-0p5rem);
+      font-size: var(--mte-legacy-fs-0p8rem);
   }
   
   .edit-modal .form-group label {
-      font-size: 0.75rem;
+      font-size: var(--mte-legacy-fs-0p75rem);
   }
 }
 
@@ -1184,9 +1184,9 @@ body.modal-open {
     background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
     color: white;
     border: none;
-    padding: 0.75rem 1.5rem;
+    padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1p5rem);
     border-radius: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--mte-legacy-fs-0p875rem);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1204,9 +1204,9 @@ body.modal-open {
     background: var(--admin-bg-secondary);
     color: var(--admin-text-secondary);
     border: 1px solid var(--admin-border);
-    padding: 0.75rem 1.5rem;
+    padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1p5rem);
     border-radius: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--mte-legacy-fs-0p875rem);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1223,9 +1223,9 @@ body.modal-open {
     background: linear-gradient(135deg, var(--admin-error), var(--mte-legacy-dc2626));
     color: white;
     border: none;
-    padding: 0.75rem 1.5rem;
+    padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1p5rem);
     border-radius: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--mte-legacy-fs-0p875rem);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1244,9 +1244,9 @@ body.modal-open {
     background: linear-gradient(135deg, var(--admin-warning), var(--mte-legacy-d97706));
     color: white;
     border: none;
-    padding: 0.75rem 1.5rem;
+    padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1p5rem);
     border-radius: 0.5rem;
-    font-size: 0.875rem;
+    font-size: var(--mte-legacy-fs-0p875rem);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1262,17 +1262,17 @@ body.modal-open {
 /* 액션 버튼들 (테이블 내 수정/삭제 버튼) */
 .action-buttons {
     display: flex;
-    gap: 0.5rem;
+    gap: var(--mte-legacy-space-0p5rem);
     align-items: center;
     justify-content: center;
 }
 
 .btn-edit, .btn-delete {
-    padding: 0.4rem 0.6rem;
+    padding: var(--mte-legacy-space-0p4rem) var(--mte-legacy-space-0p6rem);
     border: none;
     border-radius: 0.375rem;
     cursor: pointer;
-    font-size: 0.875rem;
+    font-size: var(--mte-legacy-fs-0p875rem);
     transition: all 0.2s ease;
     min-width: 2rem;
     height: 2rem;
@@ -1326,13 +1326,13 @@ body.modal-open {
 
 /* 탭 내 폼 버튼 정렬 */
 .edit-tab-content .password-btn {
-    margin-top: 0.5rem;
+    margin-top: var(--mte-legacy-space-0p5rem);
 }
 
 /* 소형 버튼들 (아이콘 버튼) */
 .btn-sm {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8rem;
+    padding: var(--mte-legacy-space-0p5rem) var(--mte-legacy-space-0p75rem);
+    font-size: var(--mte-legacy-fs-0p8rem);
     border-radius: 0.375rem;
 }
 
@@ -1343,7 +1343,7 @@ body.modal-open {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     border: none;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -1376,22 +1376,22 @@ body.modal-open {
 ============================================ */
 .delete-warning {
   text-align: center;
-  padding: 1rem;
+  padding: var(--mte-legacy-space-1rem);
 }
 
 .warning-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
+  font-size: var(--mte-legacy-fs-3rem);
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .delete-warning p {
-  margin: 0.5rem 0;
+  margin: var(--mte-legacy-space-0p5rem) 0;
   color: var(--admin-text-primary);
 }
 
 .warning-text {
   color: var(--admin-error);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 500;
 }
 
@@ -1403,11 +1403,11 @@ body.modal-open {
   top: 2rem;
   right: 2rem;
   z-index: 1100;
-  padding: 1rem 1.5rem;
+  padding: var(--mte-legacy-space-1rem) var(--mte-legacy-space-1p5rem);
   border-radius: 0.5rem;
   color: white;
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   box-shadow: var(--admin-shadow-lg);
   animation: slideIn 0.3s ease;
 }
@@ -1445,14 +1445,14 @@ body.modal-open {
 
 /* 교사 로그인 화면의 찾기 링크 */
 .find-account-links {
-  margin-top: 1rem;
+  margin-top: var(--mte-legacy-space-1rem);
   text-align: center;
-  padding-top: 1rem;
+  padding-top: var(--mte-legacy-space-1rem);
   border-top: 1px solid var(--mte-legacy-e2e8f0);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 /* 버튼 크기 최적화 */
@@ -1460,10 +1460,10 @@ body.modal-open {
   background: none;
   border: none;
   color: var(--admin-primary, var(--mte-legacy-2563eb));
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 500;
   cursor: pointer;
-  padding: 0.5rem 0.75rem;
+  padding: var(--mte-legacy-space-0p5rem) var(--mte-legacy-space-0p75rem);
   transition: color 0.2s ease;
   text-decoration: none;
   white-space: nowrap;
@@ -1477,15 +1477,15 @@ body.modal-open {
 }
 
 .find-account-links .separator {
-  margin: 0 0.25rem;
+  margin: 0 var(--mte-legacy-space-0p25rem);
   color: var(--mte-legacy-94a3b8);
   font-weight: 300;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 /* 아이디/비밀번호 찾기 모달 스타일 */
 .find-result {
-  margin-top: 1.5rem;
+  margin-top: var(--mte-legacy-space-1p5rem);
   animation: slideDown 0.3s ease;
 }
 
@@ -1508,14 +1508,14 @@ body.modal-open {
 .modal-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 1.5rem;
+  gap: var(--mte-legacy-space-1rem);
+  margin-top: var(--mte-legacy-space-1p5rem);
 }
 
 .modal-actions .btn {
-  padding: 0.75rem 1.5rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1p5rem);
   border-radius: 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -1553,8 +1553,8 @@ body.modal-open {
   background: var(--mte-legacy-rgba-37-99-235-0p05);
   border: 1px solid var(--mte-legacy-rgba-37-99-235-0p2);
   border-radius: 0.75rem;
-  padding: 1.5rem;
-  margin: 1rem 0;
+  padding: var(--mte-legacy-space-1p5rem);
+  margin: var(--mte-legacy-space-1rem) 0;
 }
 
 .security-question-group label {
@@ -1564,8 +1564,8 @@ body.modal-open {
 
 .security-question-group .form-hint {
   color: var(--admin-text-muted, var(--mte-legacy-94a3b8));
-  font-size: 0.8rem;
-  margin-top: 0.5rem;
+  font-size: var(--mte-legacy-fs-0p8rem);
+  margin-top: var(--mte-legacy-space-0p5rem);
   font-style: italic;
 }
 
@@ -1573,8 +1573,8 @@ body.modal-open {
 .security-info {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
+  gap: var(--mte-legacy-space-0p5rem);
+  font-size: var(--mte-legacy-fs-0p75rem);
   color: var(--admin-text-muted, var(--mte-legacy-94a3b8));
 }
 
@@ -1602,7 +1602,7 @@ body.modal-open {
     align-items: center;
     justify-content: center;
     min-height: 200px;
-    padding: 2rem;
+    padding: var(--mte-legacy-space-2rem);
 }
 
 .teacher-loading-spinner {
@@ -1612,21 +1612,21 @@ body.modal-open {
     border-top: 4px solid var(--mte-legacy-2563eb);
     border-radius: 50%;
     animation: spin 1s linear infinite;
-    margin-bottom: 1rem;
+    margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .teacher-loading-text {
     color: var(--mte-legacy-333);
     font-weight: 600;
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--mte-legacy-space-0p5rem);
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--mte-legacy-space-0p5rem);
 }
 
 .teacher-loading-dots {
     display: flex;
-    gap: 0.25rem;
+    gap: var(--mte-legacy-space-0p25rem);
 }
 
 .teacher-loading-dots .dot {
@@ -1656,8 +1656,8 @@ body.modal-open {
 
 .teacher-loading-subtext {
     color: var(--mte-legacy-666);
-    font-size: 0.9rem;
-    margin-top: 0.5rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    margin-top: var(--mte-legacy-space-0p5rem);
 }
 
 /* ============================================
@@ -1692,16 +1692,16 @@ body.modal-open {
 .modal-container.small {
   max-width: 450px;
   width: 90%;
-  margin: 2rem auto;
+  margin: var(--mte-legacy-space-2rem) auto;
 }
 
 .modal-close {
     background: none;
     border: none;
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
     cursor: pointer;
     color: var(--mte-legacy-64748b);
-    padding: 0.25rem;
+    padding: var(--mte-legacy-space-0p25rem);
     line-height: 1;
     transition: color 0.2s ease;
 }
@@ -1716,7 +1716,7 @@ body.modal-open {
 @media (max-width: 1200px) {
   .control-panel-container {
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--mte-legacy-space-1rem);
     align-items: stretch;
   }
   
@@ -1728,7 +1728,7 @@ body.modal-open {
   .teacher-stats-container,
   .teacher-stats-cards {
     grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
+    gap: var(--mte-legacy-space-1rem);
   }
 }
 
@@ -1737,22 +1737,22 @@ body.modal-open {
   .modal-container.small {
     max-width: 95vw;
     width: 95%;
-    margin: 1rem auto;
+    margin: var(--mte-legacy-space-1rem) auto;
   }
 
   .teacher-management-container {
-    padding: 0 1rem;
+    padding: 0 var(--mte-legacy-space-1rem);
   }
   
   .teacher-management-header {
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--mte-legacy-space-1rem);
     align-items: stretch;
   }
   
   .header-right {
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--mte-legacy-space-0p75rem);
   }
   
   .search-container input {
@@ -1776,7 +1776,7 @@ body.modal-open {
   }
   
   .modal-content {
-    margin: 1rem;
+    margin: var(--mte-legacy-space-1rem);
     width: calc(100% - 2rem);
   }
   
@@ -1788,7 +1788,7 @@ body.modal-open {
 
   .find-account-links {
     flex-direction: row;
-    gap: 0.5rem;
+    gap: var(--mte-legacy-space-0p5rem);
     flex-wrap: wrap;
   }
   
@@ -1798,7 +1798,7 @@ body.modal-open {
   
   .modal-actions {
     flex-direction: column-reverse;
-    gap: 0.75rem;
+    gap: var(--mte-legacy-space-0p75rem);
   }
   
   .modal-actions .btn {
@@ -1807,8 +1807,8 @@ body.modal-open {
   }
   
   .security-question-group {
-    padding: 1rem;
-    margin: 0.5rem 0;
+    padding: var(--mte-legacy-space-1rem);
+    margin: var(--mte-legacy-space-0p5rem) 0;
   }
 }
 
@@ -1821,7 +1821,7 @@ body.modal-open {
   .modal-container.small {
     max-width: 100vw;
     width: 100%;
-    margin: 0.5rem auto;
+    margin: var(--mte-legacy-space-0p5rem) auto;
     border-radius: 0.5rem;
   }
   
@@ -1836,28 +1836,28 @@ body.modal-open {
   .find-link-btn {
     display: inline-block;
     margin: 0;
-    padding: 0.5rem 1rem;
+    padding: var(--mte-legacy-space-0p5rem) var(--mte-legacy-space-1rem);
     background: var(--mte-legacy-rgba-37-99-235-0p05);
     border-radius: 0.5rem;
     border: 1px solid var(--mte-legacy-rgba-37-99-235-0p2);
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     white-space: nowrap;
   }
   
   .find-account-links {
     border-top: 1px solid var(--mte-legacy-e2e8f0);
     background: transparent;
-    margin: 1rem 0 0 0;
-    padding: 1rem 0 0 0;
+    margin: var(--mte-legacy-space-1rem) 0 0 0;
+    padding: var(--mte-legacy-space-1rem) 0 0 0;
     border-radius: 0;
     flex-direction: row;
     justify-content: center;
-    gap: 0.75rem;
+    gap: var(--mte-legacy-space-0p75rem);
   }
   
   .find-account-links .separator {
     display: inline;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
   }
 }
 
@@ -1869,12 +1869,12 @@ body.modal-open {
 .admin-mode .tab-nav {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 .admin-mode .tab-btn {
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
+  font-size: var(--mte-legacy-fs-0p875rem);
   border-radius: 0.5rem;
   border: 1px solid var(--admin-border);
   background: var(--admin-bg-secondary);
@@ -2008,19 +2008,19 @@ body.modal-open {
 /* 접근 거부 스타일 */
 .access-denied {
     text-align: center;
-    padding: 4rem 2rem;
+    padding: var(--mte-legacy-space-4rem) var(--mte-legacy-space-2rem);
     color: var(--mte-legacy-666);
 }
 
 .access-denied i {
-    font-size: 4rem;
+    font-size: var(--mte-legacy-fs-4rem);
     color: var(--mte-legacy-ef4444);
-    margin-bottom: 1rem;
+    margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .access-denied h3 {
     color: var(--mte-legacy-ef4444);
-    margin-bottom: 0.5rem;
+    margin-bottom: var(--mte-legacy-space-0p5rem);
 }
 
 /* 반응형 디자인 - 다른 탭과 통일 */
@@ -2031,7 +2031,7 @@ body.modal-open {
     
     .section-header {
         flex-direction: column;
-        gap: 1rem;
+        gap: var(--mte-legacy-space-1rem);
         align-items: flex-start;
     }
     
@@ -2073,42 +2073,42 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
+  font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 .data-status-report {
   background: var(--admin-bg-secondary);
   border: 1px solid var(--admin-border);
   border-radius: 0.75rem;
-  padding: 1.5rem;
-  margin-top: 1rem;
+  padding: var(--mte-legacy-space-1p5rem);
+  margin-top: var(--mte-legacy-space-1rem);
 }
 
 .data-status-report h4 {
   color: var(--admin-text-primary);
-  font-size: 1.1rem;
+  font-size: var(--mte-legacy-fs-1p1rem);
   font-weight: 600;
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--mte-legacy-space-1rem) 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 .status-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  margin-bottom: 1rem;
+  gap: var(--mte-legacy-space-1p5rem);
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .status-item h5 {
   color: var(--admin-text-primary);
-  font-size: 0.95rem;
+  font-size: var(--mte-legacy-fs-0p95rem);
   font-weight: 600;
-  margin: 0 0 0.75rem 0;
+  margin: 0 0 var(--mte-legacy-space-0p75rem) 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 .status-item ul {
@@ -2119,8 +2119,8 @@ body.modal-open {
 
 .status-item li {
   color: var(--admin-text-secondary);
-  font-size: 0.875rem;
-  padding: 0.25rem 0;
+  font-size: var(--mte-legacy-fs-0p875rem);
+  padding: var(--mte-legacy-space-0p25rem) 0;
   border-bottom: 1px solid var(--admin-border-light);
   display: flex;
   justify-content: space-between;
@@ -2134,10 +2134,10 @@ body.modal-open {
 .warning-text {
   background: var(--mte-legacy-rgba-245-158-11-0p1);
   color: var(--mte-legacy-d97706);
-  padding: 0.75rem 1rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   border-radius: 0.5rem;
   border: 1px solid var(--mte-legacy-rgba-245-158-11-0p2);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 500;
   margin: 0;
 }
@@ -2145,10 +2145,10 @@ body.modal-open {
 .success-text {
   background: var(--mte-legacy-rgba-16-185-129-0p1);
   color: var(--mte-legacy-059669);
-  padding: 0.75rem 1rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   border-radius: 0.5rem;
   border: 1px solid var(--mte-legacy-rgba-16-185-129-0p2);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 500;
   margin: 0;
 }
@@ -2156,10 +2156,10 @@ body.modal-open {
 .error-text {
   background: var(--mte-legacy-rgba-239-68-68-0p1);
   color: var(--mte-legacy-dc2626);
-  padding: 0.75rem 1rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   border-radius: 0.5rem;
   border: 1px solid var(--mte-legacy-rgba-239-68-68-0p2);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 500;
   margin: 0;
 }
@@ -2167,10 +2167,10 @@ body.modal-open {
 .info-text {
   background: var(--mte-legacy-rgba-6-182-212-0p1);
   color: var(--mte-legacy-0891b2);
-  padding: 0.75rem 1rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   border-radius: 0.5rem;
   border: 1px solid var(--mte-legacy-rgba-6-182-212-0p2);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   font-weight: 500;
   margin: 0;
 }
@@ -2179,31 +2179,31 @@ body.modal-open {
   background: var(--mte-legacy-rgba-16-185-129-0p05);
   border: 1px solid var(--mte-legacy-rgba-16-185-129-0p2);
   border-radius: 0.75rem;
-  padding: 1.5rem;
-  margin-top: 1rem;
+  padding: var(--mte-legacy-space-1p5rem);
+  margin-top: var(--mte-legacy-space-1rem);
 }
 
 .success-report h4 {
   color: var(--mte-legacy-059669);
-  font-size: 1.1rem;
+  font-size: var(--mte-legacy-fs-1p1rem);
   font-weight: 600;
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--mte-legacy-space-1rem) 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 .success-report ul {
   list-style: none;
   padding: 0;
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--mte-legacy-space-1rem) 0;
 }
 
 .success-report li {
   color: var(--mte-legacy-065f46);
-  font-size: 0.875rem;
-  padding: 0.25rem 0;
-  padding-left: 1.25rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
+  padding: var(--mte-legacy-space-0p25rem) 0;
+  padding-left: var(--mte-legacy-space-1p25rem);
   position: relative;
 }
 
@@ -2218,10 +2218,10 @@ body.modal-open {
 .loading-mini {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--mte-legacy-space-0p75rem);
   color: var(--admin-text-secondary);
-  font-size: 0.875rem;
-  padding: 1rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
+  padding: var(--mte-legacy-space-1rem);
   background: var(--admin-bg-hover);
   border-radius: 0.5rem;
 }
@@ -2268,15 +2268,15 @@ body.modal-open {
 @media (max-width: 768px) {
   .status-grid {
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: var(--mte-legacy-space-1rem);
   }
   
   .data-status-report {
-    padding: 1rem;
+    padding: var(--mte-legacy-space-1rem);
   }
   
   .success-report {
-    padding: 1rem;
+    padding: var(--mte-legacy-space-1rem);
   }
 }
 
@@ -2288,9 +2288,9 @@ body.modal-open {
 
 .transfer-modal .modal-description {
   color: var(--admin-text-secondary);
-  font-size: 0.9rem;
-  margin-bottom: 1.5rem;
-  padding: 0.75rem 1rem;
+  font-size: var(--mte-legacy-fs-0p9rem);
+  margin-bottom: var(--mte-legacy-space-1p5rem);
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   background: var(--admin-bg-hover);
   border-radius: 0.5rem;
   border-left: 4px solid var(--admin-primary);
@@ -2301,18 +2301,18 @@ body.modal-open {
   background: var(--mte-legacy-rgba-59-130-246-0p05);
   border: 1px solid var(--mte-legacy-rgba-59-130-246-0p15);
   border-radius: 0.75rem;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: var(--mte-legacy-space-1p25rem);
+  margin-bottom: var(--mte-legacy-space-1p5rem);
 }
 
 .filter-section h4 {
   color: var(--admin-primary);
-  font-size: 1rem;
+  font-size: var(--mte-legacy-fs-1rem);
   font-weight: 600;
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--mte-legacy-space-1rem) 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 /* 새 소속 정보 섹션 스타일 */
@@ -2320,25 +2320,25 @@ body.modal-open {
   background: var(--mte-legacy-rgba-16-185-129-0p05);
   border: 1px solid var(--mte-legacy-rgba-16-185-129-0p15);
   border-radius: 0.75rem;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+  padding: var(--mte-legacy-space-1p25rem);
+  margin-bottom: var(--mte-legacy-space-1p5rem);
 }
 
 .destination-section h4 {
   color: var(--mte-legacy-059669);
-  font-size: 1rem;
+  font-size: var(--mte-legacy-fs-1rem);
   font-weight: 600;
-  margin: 0 0 1rem 0;
+  margin: 0 0 var(--mte-legacy-space-1rem) 0;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--mte-legacy-space-0p5rem);
 }
 
 /* 폼 행 레이아웃 (가로 배치) */
 .transfer-modal .form-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 1rem;
+  gap: var(--mte-legacy-space-1rem);
   align-items: end;
 }
 
@@ -2348,24 +2348,24 @@ body.modal-open {
 
 /* 폼 그룹 스타일 개선 */
 .transfer-modal .form-group {
-  margin-bottom: 1rem;
+  margin-bottom: var(--mte-legacy-space-1rem);
 }
 
 .transfer-modal .form-group label {
   display: block;
   font-weight: 600;
   color: var(--admin-text-primary);
-  font-size: 0.875rem;
-  margin-bottom: 0.5rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
+  margin-bottom: var(--mte-legacy-space-0p5rem);
 }
 
 .transfer-modal .form-group select,
 .transfer-modal .form-group input {
   width: 100%;
-  padding: 0.75rem;
+  padding: var(--mte-legacy-space-0p75rem);
   border: 1px solid var(--admin-border);
   border-radius: 0.5rem;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
   background: white;
   transition: all 0.2s ease;
 }
@@ -2388,47 +2388,47 @@ body.modal-open {
   background: var(--mte-legacy-rgba-245-158-11-0p1);
   border: 1px solid var(--mte-legacy-rgba-245-158-11-0p3);
   border-radius: 0.75rem;
-  padding: 1rem;
-  margin: 1rem 0;
+  padding: var(--mte-legacy-space-1rem);
+  margin: var(--mte-legacy-space-1rem) 0;
 }
 
 .warning-box i {
   color: var(--mte-legacy-f59e0b);
-  font-size: 1.25rem;
-  margin-right: 0.5rem;
+  font-size: var(--mte-legacy-fs-1p25rem);
+  margin-right: var(--mte-legacy-space-0p5rem);
 }
 
 .warning-box p {
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 var(--mte-legacy-space-0p5rem) 0;
   color: var(--mte-legacy-92400e);
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 .warning-box ul {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: var(--mte-legacy-space-1p25rem);
   color: var(--mte-legacy-92400e);
-  font-size: 0.875rem;
+  font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 .warning-box li {
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--mte-legacy-space-0p25rem);
 }
 
 /* 모달 액션 버튼 개선 */
 .transfer-modal .modal-actions {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--mte-legacy-space-0p75rem);
   justify-content: flex-end;
-  margin-top: 2rem;
-  padding-top: 1.5rem;
+  margin-top: var(--mte-legacy-space-2rem);
+  padding-top: var(--mte-legacy-space-1p5rem);
   border-top: 1px solid var(--admin-border-light);
 }
 
 .transfer-modal .modal-actions .btn {
   min-width: 120px;
-  padding: 0.75rem 1.5rem;
+  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1p5rem);
   font-weight: 600;
   border-radius: 0.5rem;
   transition: all 0.2s ease;
@@ -2467,12 +2467,12 @@ body.modal-open {
   
   .transfer-modal .form-row {
     grid-template-columns: 1fr;
-    gap: 0.75rem;
+    gap: var(--mte-legacy-space-0p75rem);
   }
   
   .filter-section,
   .destination-section {
-    padding: 1rem;
+    padding: var(--mte-legacy-space-1rem);
   }
   
   .transfer-modal .modal-actions {
@@ -2488,13 +2488,13 @@ body.modal-open {
 @media (max-width: 480px) {
   .transfer-modal .form-group select,
   .transfer-modal .form-group input {
-    padding: 0.625rem;
-    font-size: 0.8rem;
+    padding: var(--mte-legacy-space-0p625rem);
+    font-size: var(--mte-legacy-fs-0p8rem);
   }
   
   .filter-section h4,
   .destination-section h4 {
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
   }
 }
 
@@ -2546,7 +2546,7 @@ body.modal-open {
 .analysis-header .header-actions {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: var(--mte-legacy-space-15px);
   flex-wrap: wrap;
 }
 
@@ -2554,7 +2554,7 @@ body.modal-open {
 @media (max-width: 768px) {
   .analysis-header .header-actions {
     flex-direction: column;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
     align-items: stretch;
   }
   
@@ -2577,8 +2577,8 @@ body.modal-open {
 .analysis-header {
   background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
   color: white !important;
-  padding: 24px 10px !important;
-  margin: 0 0 25px 0 !important;
+  padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-10px) !important;
+  margin: 0 0 var(--mte-legacy-space-25px) 0 !important;
   border-radius: 12px !important;
   border: none !important;
   box-shadow: none !important;
@@ -2594,7 +2594,7 @@ body.modal-open {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 15px;
+  gap: var(--mte-legacy-space-15px);
 }
 
 .analysis-header .title-section {
@@ -2602,13 +2602,13 @@ body.modal-open {
 }
 
 .analysis-header .page-title {
-  margin: 0 0 8px 0 !important;
-  font-size: 1.8rem !important;
+  margin: 0 0 var(--mte-legacy-space-8px) 0 !important;
+  font-size: var(--mte-legacy-fs-1p8rem) !important;
   font-weight: 700 !important;
   color: white !important;
   display: flex !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: var(--mte-legacy-space-12px) !important;
   line-height: 1.3 !important;
   font-family: 'Noto Sans KR', sans-serif !important;
 }
@@ -2616,7 +2616,7 @@ body.modal-open {
 .analysis-header .page-subtitle {
   margin: 0 !important;
   color: var(--mte-legacy-rgba-255-255-255-0p9) !important;
-  font-size: 1rem !important;
+  font-size: var(--mte-legacy-fs-1rem) !important;
   font-weight: 400 !important;
   line-height: 1.5 !important;
   opacity: 0.9 !important;
@@ -2626,7 +2626,7 @@ body.modal-open {
 .analysis-header .header-actions {
   display: flex !important;
   align-items: center !important;
-  gap: 15px !important;
+  gap: var(--mte-legacy-space-15px) !important;
   flex-wrap: wrap;
   flex-shrink: 0;
 }
@@ -2673,8 +2673,8 @@ body.modal-open {
   border-radius: 8px;
   background: var(--mte-legacy-rgba-255-255-255-0p15);
   color: white;
-  padding: 0 16px;
-  font-size: 14px;
+  padding: 0 var(--mte-legacy-space-16px);
+  font-size: var(--mte-legacy-fs-14px);
   display: flex;
   align-items: center;
 }
@@ -2714,10 +2714,10 @@ body.modal-open {
 /* 버튼 스타일 */
 .analysis-header .header-actions .btn {
   height: 44px;
-  padding: 0 20px;
+  padding: 0 var(--mte-legacy-space-20px);
   border: none;
   border-radius: 8px;
-  font-size: 14px;
+  font-size: var(--mte-legacy-fs-14px);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -2725,7 +2725,7 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: var(--mte-legacy-space-8px);
 }
 
 .analysis-header .header-actions .btn.btn-primary {

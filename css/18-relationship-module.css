@@ -11,13 +11,13 @@
 .relationship-container {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 4px 20px 20px 20px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-20px) var(--mte-legacy-space-20px) var(--mte-legacy-space-20px);
 }
 
 /* ========== 안내 화면 (성격돋보기와 100% 동일한 하얀 배경 스타일) ========== */
 #relationship-intro {
     text-align: center;
-    padding: 40px 20px;
+    padding: var(--mte-legacy-space-40px) var(--mte-legacy-space-20px);
     color: var(--mte-legacy-333);
     max-width: 1200px;
     margin: 0 auto;
@@ -31,21 +31,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 30px;
-    font-size: 60px;
+    margin: 0 auto var(--mte-legacy-space-30px);
+    font-size: var(--mte-legacy-fs-60px);
     animation: bounce 2s infinite;
 }
 
 #relationship-intro h2 {
-    font-size: 2rem;
-    margin-bottom: 15px;
+    font-size: var(--mte-legacy-fs-2rem);
+    margin-bottom: var(--mte-legacy-space-15px);
     color: var(--mte-legacy-333);
     font-weight: 700;
 }
 
 #relationship-intro p {
-    font-size: 1.2rem;
-    margin-bottom: 30px;
+    font-size: var(--mte-legacy-fs-1p2rem);
+    margin-bottom: var(--mte-legacy-space-30px);
     opacity: 0.8;
     line-height: 1.6;
     color: var(--mte-legacy-555);
@@ -55,21 +55,21 @@
 #relationship-intro .example-box {
     background: var(--mte-legacy-rgba-102-126-234-0p05);
     border-radius: 15px;
-    padding: 25px;
-    margin: 30px 0;
+    padding: var(--mte-legacy-space-25px);
+    margin: var(--mte-legacy-space-30px) 0;
     border: 1px solid var(--mte-legacy-rgba-102-126-234-0p1);
 }
 
 #relationship-intro .example-box h3 {
-    font-size: 1.3rem;
-    margin-bottom: 15px;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    margin-bottom: var(--mte-legacy-space-15px);
     font-weight: 600;
     color: var(--mte-legacy-667eea);
 }
 
 #relationship-intro .example-box p {
-    font-size: 1rem;
-    margin-bottom: 12px;
+    font-size: var(--mte-legacy-fs-1rem);
+    margin-bottom: var(--mte-legacy-space-12px);
     opacity: 0.8;
     color: var(--mte-legacy-555);
 }
@@ -79,8 +79,8 @@
     background: var(--mte-legacy-ffffff);
     border: 2px solid var(--mte-legacy-e9ecef);
     border-radius: 15px;
-    padding: 24px 16px !important;
-    font-size: 1rem !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-16px) !important;
+    font-size: var(--mte-legacy-fs-1rem) !important;
     font-weight: 600;
     color: var(--mte-legacy-333);
     cursor: pointer;
@@ -97,14 +97,14 @@
 }
 
 #relationship-intro .personality-option-btn .option-emoji {
-    font-size: 2.2rem;
+    font-size: var(--mte-legacy-fs-2p2rem);
     line-height: 1;
-    margin-top: 8px;
+    margin-top: var(--mte-legacy-space-8px);
 }
 
 #relationship-intro .personality-option-btn .option-text {
-    font-size: 1.1rem !important;
-    margin-bottom: 6px;
+    font-size: var(--mte-legacy-fs-1p1rem) !important;
+    margin-bottom: var(--mte-legacy-space-6px);
     font-weight: 600;
 }
 
@@ -117,24 +117,24 @@
 /* 모바일에서도 카드 크기 유지 */
 @media (max-width: 768px) {
     #relationship-intro .personality-option-btn {
-        padding: 20px 12px !important;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-12px) !important;
         min-height: 80px !important;
-        font-size: 0.95rem !important;
+        font-size: var(--mte-legacy-fs-0p95rem) !important;
     }
     
     #relationship-intro .personality-option-btn .option-text {
-        font-size: 1rem !important;
+        font-size: var(--mte-legacy-fs-1rem) !important;
     }
     
     #relationship-intro .personality-option-btn .option-emoji {
-        font-size: 2rem;
+        font-size: var(--mte-legacy-fs-2rem);
     }
 }
 
 /* 버튼 스타일 (성격돋보기와 동일한 민트색) */
 #relationship-intro .btn {
-    font-size: 1.1rem;
-    padding: 15px 30px;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-30px);
     background: linear-gradient(135deg, var(--mte-legacy-4ecdc4), var(--mte-legacy-44a08d));
     border: none;
     border-radius: 25px;
@@ -155,8 +155,8 @@
 .relationship-progress-container {
     background: var(--mte-legacy-rgba-102-126-234-0p1);
     border-radius: 15px;
-    padding: 20px;
-    margin-bottom: 10px;
+    padding: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-10px);
     border: 1px solid var(--mte-legacy-rgba-102-126-234-0p2);
 }
 
@@ -166,7 +166,7 @@
     background: var(--mte-legacy-rgba-102-126-234-0p2);
     border-radius: 4px;
     overflow: hidden;
-    margin-bottom: 10px;
+    margin-bottom: var(--mte-legacy-space-10px);
 }
 
 .relationship-progress-fill {
@@ -181,8 +181,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 8px;
-    font-size: 0.9rem;
+    gap: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p9rem);
     color: var(--mte-legacy-333);
 }
 
@@ -200,26 +200,26 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 30px;
-    padding: 20px 0;
+    margin-top: var(--mte-legacy-space-30px);
+    padding: var(--mte-legacy-space-20px) 0;
 }
 
 /* ========== 문항 화면 ========== */
 .relationship-question-header {
     text-align: center;
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
 }
 
 .relationship-question-title {
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
     font-weight: 700;
-    margin-bottom: 4px;
+    margin-bottom: var(--mte-legacy-space-4px);
     line-height: 1.1;
     color: var(--mte-legacy-333);
 }
 
 .relationship-question-description {
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
     margin: 0;
     opacity: 0.9;
     color: var(--mte-legacy-555);
@@ -227,7 +227,7 @@
 }
 
 .relationship-question-instruction {
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     opacity: 0.8;
     font-style: italic;
     color: var(--mte-legacy-666);
@@ -239,8 +239,8 @@
 .friends-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    gap: 10px;
-    margin: 20px 0;
+    gap: var(--mte-legacy-space-10px);
+    margin: var(--mte-legacy-space-20px) 0;
     max-width: 800px;
     margin-left: auto;
     margin-right: auto;
@@ -250,7 +250,7 @@
     background: var(--mte-legacy-rgba-102-126-234-0p1);
     border: 2px solid var(--mte-legacy-rgba-102-126-234-0p2);
     border-radius: 15px;
-    padding: 10px 8px;
+    padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-8px);
     text-align: center;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -275,16 +275,16 @@
 }
 
 .friend-number {
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
     font-weight: 700;
-    margin-bottom: 3px;
+    margin-bottom: var(--mte-legacy-space-3px);
     color: var(--mte-legacy-667eea);
 }
 
 .friend-name {
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     opacity: 0.9;
-    margin-bottom: 5px;
+    margin-bottom: var(--mte-legacy-space-5px);
     color: var(--mte-legacy-333);
     font-weight: 500;
     line-height: 1.2;
@@ -294,7 +294,7 @@
     position: absolute;
     top: 8px;
     right: 8px;
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     opacity: 0;
     transition: opacity 0.3s ease;
 }
@@ -306,15 +306,15 @@
 /* ========== "없음" 옵션 버튼 ========== */
 .none-option-container {
     text-align: center;
-    margin: 20px 0;
+    margin: var(--mte-legacy-space-20px) 0;
 }
 
 .none-option-btn {
     background: var(--mte-legacy-f8f9fa);
     border: 2px solid var(--mte-legacy-dee2e6);
     border-radius: 12px;
-    padding: 15px 30px;
-    font-size: 1rem;
+    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-30px);
+    font-size: var(--mte-legacy-fs-1rem);
     color: var(--mte-legacy-6c757d);
     cursor: pointer;
     transition: all 0.3s ease;
@@ -342,18 +342,18 @@
 /* ========== 선택 상태 표시 ========== */
 .selection-status {
     text-align: center;
-    margin: 20px 0;
-    padding: 15px;
+    margin: var(--mte-legacy-space-20px) 0;
+    padding: var(--mte-legacy-space-15px);
     background: var(--mte-legacy-rgba-102-126-234-0p1);
     border-radius: 10px;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     color: var(--mte-legacy-333);
 }
 
 .selection-count {
     font-weight: 700;
     color: var(--mte-legacy-4caf50);
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
 }
 
 /* ========== 네비게이션 버튼 ========== */
@@ -361,31 +361,31 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 40px;
-    gap: 15px;
+    margin-top: var(--mte-legacy-space-40px);
+    gap: var(--mte-legacy-space-15px);
 }
 
 /* ========== 완료 화면 ========== */
 .relationship-complete {
     text-align: center;
-    padding: 60px 20px;
+    padding: var(--mte-legacy-space-60px) var(--mte-legacy-space-20px);
 }
 
 .complete-icon {
-    font-size: 5rem;
-    margin-bottom: 30px;
+    font-size: var(--mte-legacy-fs-5rem);
+    margin-bottom: var(--mte-legacy-space-30px);
     animation: bounce 1s ease-in-out;
 }
 
 .relationship-complete h2 {
-    font-size: 2.5rem;
-    margin-bottom: 20px;
+    font-size: var(--mte-legacy-fs-2p5rem);
+    margin-bottom: var(--mte-legacy-space-20px);
     font-weight: 700;
 }
 
 .relationship-complete p {
-    font-size: 1.2rem;
-    margin-bottom: 15px;
+    font-size: var(--mte-legacy-fs-1p2rem);
+    margin-bottom: var(--mte-legacy-space-15px);
     opacity: 0.9;
     line-height: 1.6;
 }
@@ -394,13 +394,13 @@
 .participation-status {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 15px;
-    padding: 25px;
-    margin: 25px 0;
+    padding: var(--mte-legacy-space-25px);
+    margin: var(--mte-legacy-space-25px) 0;
     border: 2px solid var(--mte-legacy-e9ecef);
 }
 
 .participation-status p {
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
     color: var(--mte-legacy-495057);
 }
 
@@ -410,7 +410,7 @@
     background-color: var(--mte-legacy-e9ecef);
     border-radius: 10px;
     overflow: hidden;
-    margin: 15px 0;
+    margin: var(--mte-legacy-space-15px) 0;
     position: relative;
 }
 
@@ -447,19 +447,19 @@
 .progress-text {
     font-weight: 600;
     color: var(--mte-legacy-28a745);
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
 }
 
 /* 완료 화면 액션 버튼 */
 .complete-actions {
-    margin-top: 25px;
+    margin-top: var(--mte-legacy-space-25px);
     text-align: center;
 }
 
 .complete-actions .btn {
-    margin: 5px;
-    padding: 12px 24px;
-    font-size: 1rem;
+    margin: var(--mte-legacy-space-5px);
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-24px);
+    font-size: var(--mte-legacy-fs-1rem);
     border-radius: 25px;
     border: none;
     cursor: pointer;
@@ -484,8 +484,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
-    margin-top: 30px;
+    gap: var(--mte-legacy-space-20px);
+    margin-top: var(--mte-legacy-space-30px);
     max-width: 400px;
     margin-left: auto;
     margin-right: auto;
@@ -493,8 +493,8 @@
 
 .complete-button-row .btn {
     flex: 1;
-    padding: 12px 20px;
-    font-size: 1rem;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-20px);
+    font-size: var(--mte-legacy-fs-1rem);
     border-radius: 25px;
     border: none;
     cursor: pointer;
@@ -537,7 +537,7 @@
 /* ========== 결과 화면 ========== */
 .relationship-result-container {
     max-width: 1200px;
-    margin: 20px auto;
+    margin: var(--mte-legacy-space-20px) auto;
     background: transparent;
     border-radius: 0;
     box-shadow: none;
@@ -552,36 +552,36 @@
 /* ========== 헤더 스타일 (첨부파일과 동일한 녹색 디자인) ========== */
 .relationship-result-container .sct-title-container {
     background: linear-gradient(135deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-66bb6a) 100%) !important;
-    padding: 20px !important;
+    padding: var(--mte-legacy-space-20px) !important;
     border-radius: 15px !important;
     color: white !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 20px !important;
-    margin-bottom: 20px !important;
+    gap: var(--mte-legacy-space-20px) !important;
+    margin-bottom: var(--mte-legacy-space-20px) !important;
     box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p2) !important;
     position: relative !important;
     max-width: 1200px !important;
 }
 
 .relationship-result-container .sct-title-icon {
-    font-size: 2rem !important;
+    font-size: var(--mte-legacy-fs-2rem) !important;
     flex-shrink: 0 !important;
     color: white !important;
     margin-bottom: 0 !important;
-    margin-right: 15px !important;
+    margin-right: var(--mte-legacy-space-15px) !important;
 }
 
 .relationship-result-container .sct-title-content {
     flex: 1 !important;
     text-align: left !important;
     min-width: 0 !important;
-    margin-left: 15px !important;
+    margin-left: var(--mte-legacy-space-15px) !important;
     margin-right: 0 !important;
     display: flex !important;
     align-items: center !important;
-    gap: 15px !important;
+    gap: var(--mte-legacy-space-15px) !important;
     flex-wrap: wrap !important;
 }
 
@@ -592,7 +592,7 @@ div.relationship-result-container div.sct-title-content h2,
 div.relationship-result-container div.sct-title-content h2 *,
 .explorer-result.relationship-result-container .sct-title-content h2,
 .explorer-result.relationship-result-container .sct-title-content h2 * {
-    font-size: 1.4rem !important;
+    font-size: var(--mte-legacy-fs-1p4rem) !important;
     font-weight: 600 !important;
     margin: 0 !important;
     color: white !important;
@@ -608,11 +608,11 @@ div.relationship-result-container div.sct-title-date,
 div.relationship-result-container div.sct-title-date *,
 .explorer-result.relationship-result-container .sct-title-date,
 .explorer-result.relationship-result-container .sct-title-date * {
-    font-size: 0.9rem !important;
+    font-size: var(--mte-legacy-fs-0p9rem) !important;
     opacity: 0.9 !important;
     margin: 0 !important;
     background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    padding: 8px 16px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
     border-radius: 20px !important;
     display: inline-block !important;
     font-weight: 600 !important;
@@ -637,14 +637,14 @@ div.relationship-result-container button.reanalyze-btn *,
     background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p4) !important;
     color: white !important;
-    padding: 8px 16px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
     border-radius: 20px !important;
-    font-size: 0.85rem !important;
+    font-size: var(--mte-legacy-fs-0p85rem) !important;
     cursor: pointer !important;
     transition: all 0.3s ease !important;
     display: flex !important;
     align-items: center !important;
-    gap: 6px !important;
+    gap: var(--mte-legacy-space-6px) !important;
     font-weight: 900 !important; /* 최대한 굵게 */
     font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
@@ -657,15 +657,15 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .relationship-result-container .reanalyze-btn i {
-    font-size: 0.9rem !important;
+    font-size: var(--mte-legacy-fs-0p9rem) !important;
 }
 
 /* ========== 관계 스타일 발견 섹션 (컨테이너 외곽선 스타일) ========== */
 .relationship-style-section {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 20px;
-    padding: 20px;
-    margin: 0 auto 15px auto;
+    padding: var(--mte-legacy-space-20px);
+    margin: 0 auto var(--mte-legacy-space-15px) auto;
     border: 2px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     position: relative;
@@ -681,13 +681,13 @@ div.relationship-result-container button.reanalyze-btn *,
 /* 섹션 제목 스타일 (첨부파일과 동일) */
 .relationship-style-section .section-title {
     text-align: left;
-    font-size: 1.6rem;
+    font-size: var(--mte-legacy-fs-1p6rem);
     font-weight: 700;
     color: var(--mte-legacy-5a67d8);
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
     padding-left: 0;
 }
 
@@ -695,17 +695,17 @@ div.relationship-result-container button.reanalyze-btn *,
 .character-header {
     background: linear-gradient(135deg, var(--mte-legacy-e8f5e8) 0%, var(--mte-legacy-c8e6c9) 100%);
     border-radius: 20px;
-    padding: 25px;
-    margin-bottom: 30px;
+    padding: var(--mte-legacy-space-25px);
+    margin-bottom: var(--mte-legacy-space-30px);
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: var(--mte-legacy-space-20px);
     box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p15);
     border: 1px solid var(--mte-legacy-rgba-76-175-80-0p2);
 }
 
 .character-icon {
-    font-size: 3rem;
+    font-size: var(--mte-legacy-fs-3rem);
     flex-shrink: 0;
     background: var(--mte-legacy-rgba-255-255-255-0p3);
     border-radius: 15px;
@@ -722,14 +722,14 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .character-type {
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
     font-weight: 700;
     color: var(--mte-legacy-2e7d32);
-    margin-bottom: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 .character-description {
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     color: var(--mte-legacy-555);
     line-height: 1.6;
     margin-bottom: 0;
@@ -741,7 +741,7 @@ div.relationship-result-container button.reanalyze-btn *,
 .character-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 20px;
+    gap: var(--mte-legacy-space-20px);
     margin-top: 0;
 }
 
@@ -750,7 +750,7 @@ div.relationship-result-container button.reanalyze-btn *,
 .activities-section {
     background: var(--mte-legacy-f1f3f4);
     border-radius: 15px;
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
     text-align: left;
     border: 1px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p04);
@@ -760,13 +760,13 @@ div.relationship-result-container button.reanalyze-btn *,
 
 .abilities-section h5,
 .activities-section h5 {
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     font-weight: 700;
     color: var(--mte-legacy-495057);
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
     font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -782,16 +782,16 @@ div.relationship-result-container button.reanalyze-btn *,
 .ability-list li,
 .activity-list li {
     background: var(--mte-legacy-ffffff);
-    margin-bottom: 8px;
-    padding: 12px 15px;
+    margin-bottom: var(--mte-legacy-space-8px);
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-15px);
     border-radius: 8px;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     line-height: 1.6;
     color: var(--mte-legacy-555);
     border: 1px solid var(--mte-legacy-e8eaed);
     transition: all 0.2s ease;
     position: relative;
-    padding-left: 25px;
+    padding-left: var(--mte-legacy-space-25px);
     font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
@@ -802,7 +802,7 @@ div.relationship-result-container button.reanalyze-btn *,
     position: absolute;
     left: 10px;
     top: 12px;
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
 }
 
 .activity-list li::before {
@@ -812,7 +812,7 @@ div.relationship-result-container button.reanalyze-btn *,
     position: absolute;
     left: 10px;
     top: 12px;
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
 }
 
 .ability-list li:hover,
@@ -827,8 +827,8 @@ div.relationship-result-container button.reanalyze-btn *,
 .friendship-tips-section {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 20px;
-    padding: 20px;
-    margin: 0 auto 15px auto;
+    padding: var(--mte-legacy-space-20px);
+    margin: 0 auto var(--mte-legacy-space-15px) auto;
     border: 2px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     max-width: 1200px;
@@ -842,23 +842,23 @@ div.relationship-result-container button.reanalyze-btn *,
 
 .practice-methods,
 .growth-suggestions {
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
     background: var(--mte-legacy-ffffff);
     border-radius: 15px;
-    padding: 15px;
+    padding: var(--mte-legacy-space-15px);
     border: 1px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .practice-methods h5,
 .growth-suggestions h5 {
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 600;
     color: var(--mte-legacy-2d7d7d);
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 
@@ -873,10 +873,10 @@ div.relationship-result-container button.reanalyze-btn *,
 .practice-list li,
 .growth-list li {
     background: transparent;
-    margin-bottom: 4px;
-    padding: 4px 0;
+    margin-bottom: var(--mte-legacy-space-4px);
+    padding: var(--mte-legacy-space-4px) 0;
     border-radius: 0;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     line-height: 1.4;
     color: var(--mte-legacy-4a5568);
     border: none;
@@ -894,51 +894,51 @@ div.relationship-result-container button.reanalyze-btn *,
 
 .practice-list li::before {
     content: "☀️";
-    margin-right: 8px;
-    font-size: 1rem;
+    margin-right: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-1rem);
     flex-shrink: 0;
 }
 
 .growth-list li::before {
     content: "☀️";
-    margin-right: 8px;
-    font-size: 1rem;
+    margin-right: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-1rem);
     flex-shrink: 0;
 }
 
 .relationship-result-container .relationship-goal {
     background: var(--mte-legacy-f8f9fa) !important;
     border-radius: 20px !important;
-    padding: 20px !important;
+    padding: var(--mte-legacy-space-20px) !important;
     text-align: center;
     border: 2px solid var(--mte-legacy-e8eaed) !important;
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08) !important;
-    margin: 0 auto 15px auto !important;
+    margin: 0 auto var(--mte-legacy-space-15px) auto !important;
     max-width: 1200px !important;
 }
 
 .relationship-result-container .relationship-goal h5 {
-    font-size: 1.2rem !important;
+    font-size: var(--mte-legacy-fs-1p2rem) !important;
     font-weight: 600 !important;
     color: var(--mte-legacy-2d7d7d) !important;
-    margin-bottom: 15px !important;
+    margin-bottom: var(--mte-legacy-space-15px) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-start !important;
-    gap: 8px !important;
+    gap: var(--mte-legacy-space-8px) !important;
     text-align: left !important;
 }
 
 .relationship-result-container .goal-box {
     background: var(--mte-legacy-ffffff) !important;
     border-radius: 15px !important;
-    padding: 20px !important;
+    padding: var(--mte-legacy-space-20px) !important;
     border: 1px solid var(--mte-legacy-e8eaed) !important;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
 }
 
 .relationship-result-container .goal-box p {
-    font-size: 1.1rem !important;
+    font-size: var(--mte-legacy-fs-1p1rem) !important;
     font-weight: 500 !important;
     color: var(--mte-legacy-4a5568) !important;
     line-height: 1.6 !important;
@@ -949,8 +949,8 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-goal-section {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 20px;
-    padding: 20px;
-    margin: 0 auto 15px auto;
+    padding: var(--mte-legacy-space-20px);
+    margin: 0 auto var(--mte-legacy-space-15px) auto;
     border: 2px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     max-width: 1200px;
@@ -964,7 +964,7 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-goal-section .goal-box {
     background: var(--mte-legacy-ffffff);
     border-radius: 15px;
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
     border: 1px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
     margin: 0 auto;
@@ -972,7 +972,7 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .relationship-goal-section .goal-box p {
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     font-weight: 600;
     color: var(--mte-legacy-4a5568);
     line-height: 1.6;
@@ -984,8 +984,8 @@ div.relationship-result-container button.reanalyze-btn *,
 .encouragement-section {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 20px;
-    padding: 20px;
-    margin: 0 auto 15px auto;
+    padding: var(--mte-legacy-space-20px);
+    margin: 0 auto var(--mte-legacy-space-15px) auto;
     border: 2px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     max-width: 1200px;
@@ -999,7 +999,7 @@ div.relationship-result-container button.reanalyze-btn *,
 .encouragement-section .message-box {
     background: var(--mte-legacy-ffffff);
     border-radius: 15px;
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
     border: 1px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
     margin: 0 auto;
@@ -1007,7 +1007,7 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .encouragement-section .message-box p {
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 500;
     color: var(--mte-legacy-4a5568);
     line-height: 1.6;
@@ -1019,18 +1019,18 @@ div.relationship-result-container button.reanalyze-btn *,
 .personality-prompt-section {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 20px;
-    padding: 20px;
-    margin: 0 auto 15px auto;
+    padding: var(--mte-legacy-space-20px);
+    margin: 0 auto var(--mte-legacy-space-15px) auto;
     border: 2px solid var(--mte-legacy-e8eaed);
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     max-width: 1200px;
 }
 
 .personality-prompt-section h3 {
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     font-weight: 600;
     color: var(--mte-legacy-2d7d7d);
-    margin-bottom: 20px;
+    margin-bottom: var(--mte-legacy-space-20px);
     text-align: left;
 }
 
@@ -1039,43 +1039,43 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .prompt-icon {
-    font-size: 3rem;
-    margin-bottom: 15px;
+    font-size: var(--mte-legacy-fs-3rem);
+    margin-bottom: var(--mte-legacy-space-15px);
 }
 
 .prompt-content p {
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     line-height: 1.6;
     color: var(--mte-legacy-4a5568);
-    margin-bottom: 12px;
+    margin-bottom: var(--mte-legacy-space-12px);
 }
 
 .prompt-content .btn {
-    margin-top: 15px;
+    margin-top: var(--mte-legacy-space-15px);
 }
 
 .story-text {
     background: linear-gradient(135deg, var(--mte-legacy-rgba-173-216-230-0p15), var(--mte-legacy-rgba-221-160-221-0p12));
     border-radius: 12px;
-    padding: 22px;
+    padding: var(--mte-legacy-space-22px);
     border: 1px solid var(--mte-legacy-rgba-173-216-230-0p3);
 }
 
 .story-text p {
-    font-size: 1.0rem;
+    font-size: var(--mte-legacy-fs-1p0rem);
     line-height: 1.6;
     color: var(--mte-legacy-4a5568);
     margin: 0;
 }
 
 .encouragement-message h4 {
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 600;
     color: var(--mte-legacy-2d7d7d);
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
     text-align: left;
     justify-content: flex-start;
 }
@@ -1083,13 +1083,13 @@ div.relationship-result-container button.reanalyze-btn *,
 .message-box {
     background: linear-gradient(135deg, var(--mte-legacy-rgba-255-193-7-0p08), var(--mte-legacy-rgba-255-152-0-0p08));
     border-radius: 12px;
-    padding: 22px;
+    padding: var(--mte-legacy-space-22px);
     border: 1px solid var(--mte-legacy-rgba-255-193-7-0p2);
     text-align: justify;
 }
 
 .message-box p {
-    font-size: 1.0rem;
+    font-size: var(--mte-legacy-fs-1p0rem);
     line-height: 1.6;
     color: var(--mte-legacy-4a5568);
     margin: 0;
@@ -1101,164 +1101,164 @@ div.relationship-result-container button.reanalyze-btn *,
 @media (max-width: 768px) {
     .character-details {
         grid-template-columns: 1fr;
-        gap: 15px;
+        gap: var(--mte-legacy-space-15px);
     }
     
     .character-header {
         flex-direction: column;
         text-align: center;
-        gap: 15px;
+        gap: var(--mte-legacy-space-15px);
     }
     
     .character-icon {
-        font-size: 2.5rem;
+        font-size: var(--mte-legacy-fs-2p5rem);
         width: 55px;
         height: 55px;
     }
     
     .character-type {
-        font-size: 1.1rem;
+        font-size: var(--mte-legacy-fs-1p1rem);
     }
     
     .character-description {
-        font-size: 0.9rem;
+        font-size: var(--mte-legacy-fs-0p9rem);
     }
     
     .abilities-section,
     .activities-section {
-        padding: 20px;
+        padding: var(--mte-legacy-space-20px);
     }
     
     .relationship-style-section {
-        padding: 20px;
-        margin: 0 auto 15px auto;
+        padding: var(--mte-legacy-space-20px);
+        margin: 0 auto var(--mte-legacy-space-15px) auto;
         max-width: 1200px;
     }
     
     .friendship-tips-section,
     .growth-story-section {
-        padding: 20px;
-        margin: 0 auto 15px auto;
+        padding: var(--mte-legacy-space-20px);
+        margin: 0 auto var(--mte-legacy-space-15px) auto;
         border-radius: 20px;
         max-width: 1200px;
     }
     
     .relationship-goal-section {
-        padding: 20px;
-        margin: 0 auto 15px auto;
+        padding: var(--mte-legacy-space-20px);
+        margin: 0 auto var(--mte-legacy-space-15px) auto;
         max-width: 1200px;
     }
     
     .personality-prompt-section {
-        padding: 20px;
-        margin: 0 auto 15px auto;
+        padding: var(--mte-legacy-space-20px);
+        margin: 0 auto var(--mte-legacy-space-15px) auto;
         max-width: 1200px;
     }
     
     .character-header {
-        padding: 20px;
+        padding: var(--mte-legacy-space-20px);
     }
     
     .relationship-result-container .sct-title-container {
         flex-direction: column !important;
-        padding: 20px !important;
+        padding: var(--mte-legacy-space-20px) !important;
         text-align: center !important;
-        gap: 15px !important;
-        margin-bottom: 20px !important;
+        gap: var(--mte-legacy-space-15px) !important;
+        margin-bottom: var(--mte-legacy-space-20px) !important;
     }
     
     .relationship-result-container .sct-title-content {
         flex-direction: column !important;
         align-items: center !important;
-        gap: 10px !important;
+        gap: var(--mte-legacy-space-10px) !important;
         text-align: center !important;
     }
     
     .relationship-result-container .sct-title-content h2 {
-        font-size: 1.1rem !important;
+        font-size: var(--mte-legacy-fs-1p1rem) !important;
         white-space: normal !important;
         font-weight: 800 !important; /* 모바일에서도 굵게 */
     }
     
     .relationship-result-container .sct-title-date {
-        font-size: 0.8rem !important;
-        padding: 6px 12px !important;
+        font-size: var(--mte-legacy-fs-0p8rem) !important;
+        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
     }
     
     .relationship-result-container .sct-title-icon {
-        font-size: 2.5rem !important;
+        font-size: var(--mte-legacy-fs-2p5rem) !important;
     }
     
     .relationship-result-container .sct-title-content h2 {
-        font-size: 1.5rem !important;
+        font-size: var(--mte-legacy-fs-1p5rem) !important;
         font-weight: 700 !important;
     }
     
     .relationship-result-container .sct-title-date {
-        font-size: 0.8rem !important;
+        font-size: var(--mte-legacy-fs-0p8rem) !important;
         font-weight: 700 !important; /* 모바일에서도 굵게 */
     }
     
     .relationship-result-container .reanalyze-btn {
-        padding: 6px 12px !important;
-        font-size: 0.8rem !important;
+        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
+        font-size: var(--mte-legacy-fs-0p8rem) !important;
     }
 }
 
 /* ========== 공통 섹션 제목 스타일 ========== */
 .section-title {
-    font-size: 1.8rem;
+    font-size: var(--mte-legacy-fs-1p8rem);
     font-weight: 700;
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
     text-align: center;
 }
 
 .title-icon {
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 /* 성장 조언 */
 .growth-tip {
     background: var(--mte-legacy-rgba-255-193-7-0p2);
     border-radius: 15px;
-    padding: 20px;
-    margin-bottom: 20px;
+    padding: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-20px);
     border-left: 4px solid var(--mte-legacy-ffc107);
 }
 
 .growth-tip h4 {
-    font-size: 1.4rem;
-    margin-bottom: 10px;
+    font-size: var(--mte-legacy-fs-1p4rem);
+    margin-bottom: var(--mte-legacy-space-10px);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
     color: var(--mte-legacy-ffc107);
 }
 
 .growth-tip p {
     line-height: 1.6;
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
 }
 
 /* ========== 결과 액션 버튼 ========== */
 .result-actions {
     display: flex;
     justify-content: center;
-    gap: 20px;
-    margin-top: 40px;
+    gap: var(--mte-legacy-space-20px);
+    margin-top: var(--mte-legacy-space-40px);
     flex-wrap: wrap;
 }
 
 .result-actions .btn {
-    padding: 15px 30px;
+    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-30px);
     border: none;
     border-radius: 25px;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -1266,7 +1266,7 @@ div.relationship-result-container button.reanalyze-btn *,
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .result-actions .btn-primary {
@@ -1288,68 +1288,68 @@ div.relationship-result-container button.reanalyze-btn *,
 /* ========== 반응형 디자인 ========== */
 @media (max-width: 768px) {
     .relationship-container {
-        padding: 3px 15px 15px 15px;
+        padding: var(--mte-legacy-space-3px) var(--mte-legacy-space-15px) var(--mte-legacy-space-15px) var(--mte-legacy-space-15px);
     }
     
     #relationship-intro {
-        padding: 30px 15px;
+        padding: var(--mte-legacy-space-30px) var(--mte-legacy-space-15px);
     }
     
     #relationship-intro h2 {
-        font-size: 1.7rem;
+        font-size: var(--mte-legacy-fs-1p7rem);
     }
     
     #relationship-intro p {
-        font-size: 1.1rem;
+        font-size: var(--mte-legacy-fs-1p1rem);
     }
     
     #relationship-intro .character-circle {
         width: 100px;
         height: 100px;
-        font-size: 50px;
-        margin: 0 auto 20px;
+        font-size: var(--mte-legacy-fs-50px);
+        margin: 0 auto var(--mte-legacy-space-20px);
     }
     
     #relationship-intro .example-box {
-        padding: 20px;
-        margin: 20px 0;
+        padding: var(--mte-legacy-space-20px);
+        margin: var(--mte-legacy-space-20px) 0;
     }
     
     #relationship-intro .example-box h3 {
-        font-size: 1.2rem;
+        font-size: var(--mte-legacy-fs-1p2rem);
     }
     
     #relationship-intro .example-box p {
-        font-size: 0.95rem;
+        font-size: var(--mte-legacy-fs-0p95rem);
     }
     
     #relationship-intro .btn {
-        padding: 12px 30px;
-        font-size: 1rem;
+        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-30px);
+        font-size: var(--mte-legacy-fs-1rem);
     }
     
     .relationship-question-title {
-        font-size: 1.5rem;
+        font-size: var(--mte-legacy-fs-1p5rem);
     }
     
     .friends-grid {
         grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-        gap: 8px;
-        margin: 15px 0;
+        gap: var(--mte-legacy-space-8px);
+        margin: var(--mte-legacy-space-15px) 0;
     }
     
     .friend-card {
-        padding: 12px 8px;
+        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-8px);
         min-height: 75px;
     }
     
     .friend-number {
-        font-size: 1.3rem;
+        font-size: var(--mte-legacy-fs-1p3rem);
     }
     
     .relationship-navigation {
         flex-direction: column;
-        gap: 10px;
+        gap: var(--mte-legacy-space-10px);
     }
     
     .relationship-nav-btn {
@@ -1359,7 +1359,7 @@ div.relationship-result-container button.reanalyze-btn *,
     
     .complete-button-row {
         flex-direction: column;
-        gap: 15px;
+        gap: var(--mte-legacy-space-15px);
         max-width: 280px;
     }
     
@@ -1383,42 +1383,42 @@ div.relationship-result-container button.reanalyze-btn *,
     #relationship-intro .character-circle {
         width: 90px;
         height: 90px;
-        font-size: 45px;
+        font-size: var(--mte-legacy-fs-45px);
     }
     
     #relationship-intro h2 {
-        font-size: 1.5rem;
+        font-size: var(--mte-legacy-fs-1p5rem);
     }
     
     #relationship-intro p {
-        font-size: 1rem;
+        font-size: var(--mte-legacy-fs-1rem);
     }
     
     .relationship-question-title {
-        font-size: 1.3rem;
+        font-size: var(--mte-legacy-fs-1p3rem);
     }
     
     .friends-grid {
         grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-        gap: 6px;
-        margin: 10px 0;
+        gap: var(--mte-legacy-space-6px);
+        margin: var(--mte-legacy-space-10px) 0;
     }
     
     .friend-card {
-        padding: 10px 6px;
+        padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-6px);
         min-height: 65px;
     }
     
     .friend-number {
-        font-size: 1.1rem;
+        font-size: var(--mte-legacy-fs-1p1rem);
     }
     
     .style-character {
-        font-size: 3rem;
+        font-size: var(--mte-legacy-fs-3rem);
     }
     
     .relationship-style-section {
-        padding: 20px 15px;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-15px);
     }
 }
 
@@ -1469,8 +1469,8 @@ div.relationship-result-container button.reanalyze-btn *,
     background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
     border: none !important;
     color: white !important;
-    padding: 15px 30px !important;
-    font-size: 1.1rem !important;
+    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-30px) !important;
+    font-size: var(--mte-legacy-fs-1p1rem) !important;
     font-weight: 600 !important;
     border-radius: 25px !important;
     box-shadow: 0 4px 15px var(--mte-legacy-rgba-102-126-234-0p3) !important;
@@ -1478,7 +1478,7 @@ div.relationship-result-container button.reanalyze-btn *,
     min-width: 200px !important;
     cursor: pointer !important;
     text-decoration: none !important;
-    margin: 20px auto !important;
+    margin: var(--mte-legacy-space-20px) auto !important;
     display: block !important;
 }
 
@@ -1497,8 +1497,8 @@ div.relationship-result-container button.reanalyze-btn *,
 @media (max-width: 768px) {
     .btn-back-dashboard {
         min-width: 250px !important;
-        padding: 12px 25px !important;
-        font-size: 1rem !important;
+        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-25px) !important;
+        font-size: var(--mte-legacy-fs-1rem) !important;
     }
 }
 
@@ -1511,14 +1511,14 @@ div.relationship-result-container button.reanalyze-btn *,
 /* 안내 섹션 */
 .relationship-result-container .map-guide {
     background: white;
-    padding: 20px 30px;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-30px);
     margin: 0;
     border-bottom: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .relationship-result-container .map-guide p {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     line-height: 1.6;
     color: var(--mte-legacy-555);
 }
@@ -1526,29 +1526,29 @@ div.relationship-result-container button.reanalyze-btn *,
 /* 요약 섹션 */
 .relationship-result-container .explorer-summary {
     background: white;
-    padding: 30px;
+    padding: var(--mte-legacy-space-30px);
     margin: 0;
     border-bottom: 1px solid var(--mte-legacy-f0f0f0);
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: var(--mte-legacy-space-20px);
 }
 
 .relationship-result-container .explorer-icon {
-    font-size: 4rem;
+    font-size: var(--mte-legacy-fs-4rem);
     flex-shrink: 0;
 }
 
 .relationship-result-container .summary-content h3 {
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
     font-weight: 700;
-    margin: 0 0 10px 0;
+    margin: 0 0 var(--mte-legacy-space-10px) 0;
     color: var(--mte-legacy-333);
 }
 
 .relationship-result-container .summary-content p {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     line-height: 1.6;
     color: var(--mte-legacy-555);
 }
@@ -1557,7 +1557,7 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-result-container .comprehensive-analysis-section {
     background: white;
     border-bottom: 1px solid var(--mte-legacy-f0f0f0);
-    padding: 30px;
+    padding: var(--mte-legacy-space-30px);
     margin: 0;
 }
 
@@ -1567,19 +1567,19 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .relationship-result-container .section-title {
-    font-size: 1.4rem;
+    font-size: var(--mte-legacy-fs-1p4rem);
     font-weight: 700;
-    margin: 0 0 20px 0;
+    margin: 0 0 var(--mte-legacy-space-20px) 0;
     text-align: center;
     color: var(--mte-legacy-333);
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .relationship-result-container .title-icon {
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 .relationship-result-container .analysis-content {
@@ -1589,7 +1589,7 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-result-container .analysis-content p {
     margin: 0;
     color: var(--mte-legacy-555);
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     line-height: 1.6;
 }
 
@@ -1597,17 +1597,17 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-result-container .strengths-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
 }
 
 .relationship-result-container .strength-card {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     border: 2px solid var(--mte-legacy-e9ecef);
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
     transition: all 0.3s ease;
 }
 
@@ -1627,12 +1627,12 @@ div.relationship-result-container button.reanalyze-btn *,
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     flex-shrink: 0;
 }
 
 .relationship-result-container .strength-text {
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     line-height: 1.5;
     color: var(--mte-legacy-333);
 }
@@ -1641,17 +1641,17 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-result-container .missions-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--mte-legacy-space-12px);
 }
 
 .relationship-result-container .mission-item {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
-    padding: 15px 20px;
+    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-20px);
     border: 2px solid var(--mte-legacy-e9ecef);
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
     transition: all 0.3s ease;
 }
 
@@ -1671,12 +1671,12 @@ div.relationship-result-container button.reanalyze-btn *,
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     flex-shrink: 0;
 }
 
 .relationship-result-container .mission-text {
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     line-height: 1.5;
     color: var(--mte-legacy-333);
 }
@@ -1686,12 +1686,12 @@ div.relationship-result-container button.reanalyze-btn *,
     background: linear-gradient(135deg, var(--mte-legacy-fff3cd) 0%, var(--mte-legacy-ffeaa7) 100%);
     border: 2px solid var(--mte-legacy-ffeaa7);
     border-radius: 15px;
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
     text-align: center;
 }
 
 .relationship-result-container .special-message-content p {
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 600;
     color: var(--mte-legacy-856404);
     margin: 0;
@@ -1701,31 +1701,31 @@ div.relationship-result-container button.reanalyze-btn *,
 /* 반응형 디자인 */
 @media (max-width: 768px) {
     .relationship-result-container .sct-title-container {
-        padding: 20px;
+        padding: var(--mte-legacy-space-20px);
     }
     
     .relationship-result-container .sct-title-content h2 {
-        font-size: 1.5rem;
+        font-size: var(--mte-legacy-fs-1p5rem);
         font-weight: 800 !important; /* 더 굵게 */
     }
     
     .relationship-result-container .sct-reanalyze-container {
         position: static;
-        margin-top: 15px;
+        margin-top: var(--mte-legacy-space-15px);
     }
     
     .relationship-result-container .explorer-summary {
         flex-direction: column;
         text-align: center;
-        padding: 20px;
+        padding: var(--mte-legacy-space-20px);
     }
     
     .relationship-result-container .explorer-icon {
-        font-size: 3rem;
+        font-size: var(--mte-legacy-fs-3rem);
     }
     
     .relationship-result-container .comprehensive-analysis-section {
-        padding: 20px 15px;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-15px);
     }
     
     .relationship-result-container .strengths-grid {
@@ -1733,13 +1733,13 @@ div.relationship-result-container button.reanalyze-btn *,
     }
     
     .relationship-result-container .strength-card {
-        padding: 15px;
+        padding: var(--mte-legacy-space-15px);
     }
     
     /* 모바일에서 최외곽 컨테이너 패딩 조정 */
     .relationship-result-container {
         padding: 0;
-        margin: 15px auto;
+        margin: var(--mte-legacy-space-15px) auto;
         max-width: 100%;
     }
 }
@@ -1753,14 +1753,14 @@ div.relationship-result-container button.reanalyze-btn *,
 div.relationship-result-container div.sct-title-container,
 .explorer-result.relationship-result-container .sct-title-container {
     background: linear-gradient(135deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-66bb6a) 100%) !important;
-    padding: 20px !important;
+    padding: var(--mte-legacy-space-20px) !important;
     border-radius: 15px !important;
     color: white !important;
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 20px !important;
-    margin-bottom: 20px !important;
+    gap: var(--mte-legacy-space-20px) !important;
+    margin-bottom: var(--mte-legacy-space-20px) !important;
     box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p2) !important;
     position: relative !important;
     max-width: 1200px !important;
@@ -1773,11 +1773,11 @@ div.relationship-result-container div.sct-title-container div.sct-title-content,
     flex: 1 !important;
     text-align: left !important;
     min-width: 0 !important;
-    margin-left: 15px !important;
+    margin-left: var(--mte-legacy-space-15px) !important;
     margin-right: 0 !important;
     display: flex !important;
     align-items: center !important;
-    gap: 15px !important;
+    gap: var(--mte-legacy-space-15px) !important;
     flex-wrap: wrap !important;
     order: 2 !important;
     flex-grow: 1 !important;
@@ -1787,11 +1787,11 @@ div.relationship-result-container div.sct-title-container div.sct-title-content,
 .relationship-result-container .sct-title-container .sct-title-icon,
 div.relationship-result-container div.sct-title-container div.sct-title-icon,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-icon {
-    font-size: 2rem !important;
+    font-size: var(--mte-legacy-fs-2rem) !important;
     flex-shrink: 0 !important;
     color: white !important;
     margin-bottom: 0 !important;
-    margin-right: 15px !important;
+    margin-right: var(--mte-legacy-space-15px) !important;
     order: 1 !important;
 }
 
@@ -1802,7 +1802,7 @@ div.relationship-result-container div.sct-title-container div.sct-title-content 
 div.relationship-result-container div.sct-title-container div.sct-title-content h2 span,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-content h2,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-content h2 span {
-    font-size: 1.4rem !important;
+    font-size: var(--mte-legacy-fs-1p4rem) !important;
     font-weight: 600 !important;
     margin: 0 !important;
     color: white !important;
@@ -1818,11 +1818,11 @@ div.relationship-result-container div.sct-title-container div.sct-title-date,
 div.relationship-result-container div.sct-title-container div.sct-title-date span,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-date,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-date span {
-    font-size: 0.9rem !important;
+    font-size: var(--mte-legacy-fs-0p9rem) !important;
     opacity: 0.9 !important;
     margin: 0 !important;
     background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    padding: 8px 16px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
     border-radius: 20px !important;
     display: inline-block !important;
     font-weight: 600 !important;

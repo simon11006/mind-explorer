@@ -35,7 +35,7 @@
     overflow-x: hidden;
     overflow-y: auto;
     overflow-scrolling: touch;
-    padding: 12px 0;
+    padding: var(--mte-legacy-space-12px) 0;
     /* 스크롤 없이 뷰포트 높이에 고정 */
     position: sticky;
     top: 0;
@@ -46,27 +46,27 @@
 #teacher-dashboard > .teacher-tabs > .teacher-tabs-container {
     flex-direction: column !important;
     align-items: stretch !important;
-    gap: 2px;
+    gap: var(--mte-legacy-space-2px);
 }
 
 /* 3. 탭 버튼 ----------------------------------------------- */
 #teacher-dashboard > .teacher-tabs .tab-btn {
     width: 100% !important;
     flex: none !important;
-    padding: 12px 18px !important;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-18px) !important;
     justify-content: flex-start !important;
     border-left: 3px solid transparent;
     border-bottom: none !important;  /* 기존 하단 밑줄 제거 */
     border-radius: 0 !important;
-    font-size: 0.88rem !important;
+    font-size: var(--mte-legacy-fs-0p88rem) !important;
     white-space: normal;
     text-align: left;
-    gap: 10px !important;
+    gap: var(--mte-legacy-space-10px) !important;
     color: var(--mte-legacy-555);
 }
 
 #teacher-dashboard > .teacher-tabs .tab-btn i {
-    font-size: 1.15rem !important;
+    font-size: var(--mte-legacy-fs-1p15rem) !important;
     flex-shrink: 0;
     width: 20px;
     text-align: center;
@@ -97,7 +97,7 @@
 
 /* 5. 콘텐츠 영역 ------------------------------------------- */
 #teacher-dashboard > .teacher-content {
-    padding: 24px !important;
+    padding: var(--mte-legacy-space-24px) !important;
     min-height: 0;
     overflow-y: auto;
 }
@@ -120,7 +120,7 @@
         max-height: none !important;
         overflow-x: auto !important;
         overflow-y: hidden !important;
-        padding: 0 10px !important;
+        padding: 0 var(--mte-legacy-space-10px) !important;
         border-right: none !important;
         border-bottom: 1px solid var(--mte-legacy-e0e6ed);
         box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p05) !important;
@@ -133,7 +133,7 @@
     #teacher-dashboard > .teacher-tabs .tab-btn {
         flex: 0 0 auto !important;
         width: auto !important;
-        padding: 12px 16px !important;
+        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
         border-left: none !important;
         border-bottom: 3px solid transparent !important;
     }
@@ -148,6 +148,6 @@
     }
 
     #teacher-dashboard > .teacher-content {
-        padding: 16px !important;
+        padding: var(--mte-legacy-space-16px) !important;
     }
 }

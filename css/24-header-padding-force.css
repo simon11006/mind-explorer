@@ -21,8 +21,8 @@ html body div.worry-board-header,
 html body div.counseling-header,
 html body div.resource-share-header,
 html body div.settings-header {
-    padding: 24px 20px !important;
-    margin-bottom: 32px !important; /* 헤더 아래쪽 여백 추가 */
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
+    margin-bottom: var(--mte-legacy-space-32px) !important; /* 헤더 아래쪽 여백 추가 */
     box-sizing: border-box !important;
 }
 
@@ -66,7 +66,7 @@ html body .page-title,
 html body .section-main-title,
 html body .counseling-header h2,
 html body .worry-board-header h2 {
-    margin: 0 0 8px 0 !important;
+    margin: 0 0 var(--mte-legacy-space-8px) 0 !important;
     padding: 0 !important;
 }
 
@@ -86,11 +86,11 @@ html body .worry-board-header p {
 
 /* 검사결과 탭의 조회기간 선택기를 더 왼쪽으로 이동 */
 html body .quarter-selector {
-    margin-left: -50px !important; /* -30px에서 -50px로 변경 (20px 더 왼쪽) */
-    padding-left: 50px !important; /* 30px에서 50px로 변경 */
+    margin-left: var(--mte-legacy-space-neg50px) !important; /* -30px에서 -50px로 변경 (20px 더 왼쪽) */
+    padding-left: var(--mte-legacy-space-50px) !important; /* 30px에서 50px로 변경 */
     margin-right: 0 !important;
     padding-right: 0 !important;
-    gap: 8px !important;
+    gap: var(--mte-legacy-space-8px) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: flex-end !important;
@@ -104,7 +104,7 @@ html body .quarter-selector {
 
 /* 특별히 오늘 마음 날씨 탭 강제 적용 */
 html body .today-dashboard .dashboard-header {
-    padding: 24px 20px 24px 20px !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
     box-sizing: border-box !important;
 }
 
@@ -120,7 +120,7 @@ html body .today-dashboard .dashboard-header .header-content {
 
 /* 상담 관리 탭 특별 적용 */
 html body .counseling-main-container .counseling-header {
-    padding: 24px 20px !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
 }
 
 html body .counseling-main-container .counseling-header .header-content {
@@ -132,25 +132,25 @@ html body .counseling-main-container .counseling-header .header-content {
 
 /* 상담 관리 탭 통계 카드들 왼쪽으로 이동 */
 html body .counseling-main-container .counseling-header .header-stats {
-    margin-left: -30px !important;
-    padding-left: 30px !important;
+    margin-left: var(--mte-legacy-space-neg30px) !important;
+    padding-left: var(--mte-legacy-space-30px) !important;
     margin-right: 0 !important;
     padding-right: 0 !important;
 }
 
 /* 리소스 공유 탭 특별 적용 */
 html body .resource-share-container .resource-share-header {
-    padding: 24px 20px !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
 }
 
 /* 고민망원경 탭 특별 적용 */
 html body .worry-board-header {
-    padding: 24px 20px !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
 }
 
 /* 교우관계 탭 특별 적용 */
 html body #teacher-dashboard .section-header-main {
-    padding: 24px 20px !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
 }
 
 /* 모든 탭의 날짜 네비게이션을 왼쪽으로 조금 이동 */
@@ -158,7 +158,7 @@ html body .dashboard-header .date-navigation {
     margin-left: auto !important;
     padding-left: 0 !important;
     margin-right: auto !important;
-    padding-right: 20px !important; /* 오른쪽 패딩 추가로 왼쪽으로 이동 */
+    padding-right: var(--mte-legacy-space-20px) !important; /* 오른쪽 패딩 추가로 왼쪽으로 이동 */
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -171,12 +171,12 @@ html body .dashboard-header .date-navigation {
 /* 날짜 네비게이션 버튼들 간격 조정 - 오른쪽 끝에 맞춤 */
 html body .date-navigation .date-nav-btn {
     margin: 0 !important;
-    padding: 8px 8px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-8px) !important;
 }
 
 html body .date-navigation .date-display {
     margin: 0 !important;
-    padding: 8px 12px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
     white-space: nowrap !important;
     text-align: center !important;
 }
@@ -184,7 +184,7 @@ html body .date-navigation .date-display {
 /* 마지막 날짜 네비게이션 버튼 (오른쪽 화살표)의 오른쪽 패딩 제거 */
 html body .date-navigation .date-nav-btn:last-child {
     padding-right: 0 !important;
-    margin-right: -8px !important;
+    margin-right: var(--mte-legacy-space-neg8px) !important;
 }
 
 /* 오늘 마음 날씨 탭도 안전하게 가운데 정렬 */

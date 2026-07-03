@@ -4,10 +4,10 @@
 
 /* 🔒 읽기 전용 필드 스타일 */
 .readonly-notice {
-    font-size: 0.75rem;
+    font-size: var(--mte-legacy-fs-0p75rem);
     color: var(--mte-legacy-ef4444);
     font-weight: normal;
-    margin-left: 0.5rem;
+    margin-left: var(--mte-legacy-space-0p5rem);
 }
 
 input[readonly], select[disabled] {
@@ -223,8 +223,8 @@ button, input, select, textarea {
 /* 계정 찾기 링크 스타일 */
 .find-account-links {
     text-align: center;
-    margin-top: 15px;
-    padding-top: 15px;
+    margin-top: var(--mte-legacy-space-15px);
+    padding-top: var(--mte-legacy-space-15px);
     border-top: 1px solid var(--mte-legacy-e0e0e0);
 }
 
@@ -232,10 +232,10 @@ button, input, select, textarea {
     background: none;
     border: none;
     color: var(--mte-legacy-666);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     cursor: pointer;
     text-decoration: underline;
-    padding: 5px;
+    padding: var(--mte-legacy-space-5px);
 }
 
 .find-link-btn:hover {
@@ -244,13 +244,13 @@ button, input, select, textarea {
 
 .find-account-links .separator {
     color: var(--mte-legacy-ccc);
-    margin: 0 10px;
+    margin: 0 var(--mte-legacy-space-10px);
 }
 
 /* 결과 표시 영역 */
 .find-result {
-    margin-top: 15px;
-    padding: 15px;
+    margin-top: var(--mte-legacy-space-15px);
+    padding: var(--mte-legacy-space-15px);
     border-radius: 5px;
     text-align: center;
 }
@@ -270,7 +270,7 @@ button, input, select, textarea {
 /* 버튼 스타일 */
 .btn {
     display: inline-block;
-    padding: 0.75rem 1.5rem;
+    padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1p5rem);
     background-color: var(--primary);
     color: white;
     border: none;
@@ -337,8 +337,8 @@ button, input, select, textarea {
 }
 
 .btn-sm {
-    padding: 4px 8px;
-    font-size: 0.85rem;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p85rem);
 }
 
 /* 로딩 오버레이 */
@@ -359,7 +359,7 @@ button, input, select, textarea {
 
 .loading-content {
     text-align: center;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     background-color: white;
     border-radius: 12px;
     box-shadow: 0 10px 30px var(--mte-legacy-rgba-0-0-0-0p3);
@@ -452,10 +452,10 @@ input[type="number"],
 select, 
 textarea {
     width: 100%;
-    padding: 0.75rem;
+    padding: var(--mte-legacy-space-0p75rem);
     border: 2px solid var(--primary-light);
     border-radius: var(--radius-small);
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     transition: border var(--transition-fast);
     min-height: 48px; /* 최소 높이 통일 */
     box-sizing: border-box; /* 패딩과 보더 포함한 크기 계산 */
@@ -483,14 +483,14 @@ select {
     background-repeat: no-repeat;
     background-position: right 12px center;
     background-size: 16px;
-    padding-right: 40px; /* 화살표 공간 확보 */
+    padding-right: var(--mte-legacy-space-40px); /* 화살표 공간 확보 */
 }
 
 /* 로그인 폼 전용 스타일 개선 */
 #login-screen .form-row {
     display: flex;
-    gap: 12px;
-    margin-bottom: 16px;
+    gap: var(--mte-legacy-space-12px);
+    margin-bottom: var(--mte-legacy-space-16px);
 }
 
 #login-screen .form-row .form-group {
@@ -500,20 +500,20 @@ select {
 
 #login-screen .form-group label {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: var(--mte-legacy-space-6px);
     font-weight: 600;
     color: var(--text-dark);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 #login-screen .form-group input,
 #login-screen .form-group select {
     width: 100%;
     height: 48px; /* 고정 높이로 통일 */
-    padding: 12px;
+    padding: var(--mte-legacy-space-12px);
     border: 2px solid var(--mte-legacy-e0e0e0);
     border-radius: 8px;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     background-color: white;
     box-sizing: border-box;
     transition: all 0.3s ease;
@@ -536,14 +536,14 @@ select {
 #student-login input,
 #student-login select {
     font-family: 'Noto Sans KR', sans-serif;
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
     color: var(--mte-legacy-333);
     text-align: center; /* 텍스트 가운데 정렬 */
 }
 
 #student-login select option {
     text-align: left; /* 옵션은 왼쪽 정렬 */
-    padding: 8px;
+    padding: var(--mte-legacy-space-8px);
 }
 
 textarea {
@@ -559,7 +559,7 @@ textarea {
 
 .required {
     color: var(--mte-legacy-ff6b6b);
-    margin-left: 2px;
+    margin-left: var(--mte-legacy-space-2px);
 }
 
 /* 입력 필드 포커스 스타일 개선 */
@@ -577,14 +577,14 @@ textarea {
     margin-bottom: var(--spacing-lg);
     background-color: var(--mte-legacy-f0f0f0);
     border-radius: 50px;
-    padding: 0.25rem;
+    padding: var(--mte-legacy-space-0p25rem);
     position: relative;
     z-index: 2;
 }
 
 .tab-btn {
     flex: 1;
-    padding: 0.75rem 1rem;
+    padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
     text-align: center;
     border: none;
     background: none;
@@ -602,7 +602,7 @@ textarea {
 }
 
 .tab-content {
-    padding: 1px 0;
+    padding: var(--mte-legacy-space-1px) 0;
     display: none !important;
     visibility: hidden;
     opacity: 0;
@@ -660,7 +660,7 @@ textarea {
 }
 
 .character-circle span {
-    font-size: 60px;
+    font-size: var(--mte-legacy-fs-60px);
 }
 
 .bounce {
@@ -701,7 +701,7 @@ textarea {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 16px;
+    padding: var(--mte-legacy-space-16px);
     border-bottom: 1px solid var(--mte-legacy-eee);
 }
 
@@ -710,21 +710,21 @@ textarea {
 }
 
 .modal-body {
-    padding: 16px;
+    padding: var(--mte-legacy-space-16px);
 }
 
 .modal-footer {
-    padding: 16px;
+    padding: var(--mte-legacy-space-16px);
     border-top: 1px solid var(--mte-legacy-eee);
     display: flex;
     justify-content: flex-end;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .close-modal {
     background: none;
     border: none;
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
     cursor: pointer;
     color: var(--mte-legacy-666);
 }
@@ -754,7 +754,7 @@ header p {
 .module-content {
     background-color: var(--bg-white);
     border-radius: var(--radius-medium);
-    padding: 24px; /* var(--spacing-xl)에서 20% 줄임 (30px -> 24px) */
+    padding: var(--mte-legacy-space-24px); /* var(--spacing-xl)에서 20% 줄임 (30px -> 24px) */
     margin-bottom: var(--spacing-lg);
     box-shadow: var(--shadow-light);
 }
@@ -768,11 +768,11 @@ header p {
 /* 섹션 타이틀 스타일 */
 .section-title {
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
     color: var(--primary-dark);
-    margin-top: 20px;
-    margin-bottom: 15px;
-    padding-bottom: 8px;
+    margin-top: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-15px);
+    padding-bottom: var(--mte-legacy-space-8px);
     border-bottom: 2px solid var(--primary-light);
     text-align: center;
 }
@@ -780,9 +780,9 @@ header p {
 .section-container {
     background-color: white;
     border-radius: var(--radius-medium);
-    padding: 20px;
-    margin-bottom: 15px;
-    margin-top: 10px;
+    padding: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-15px);
+    margin-top: var(--mte-legacy-space-10px);
     box-shadow: var(--shadow-light);
 }
 
@@ -794,19 +794,19 @@ header p {
 
 .placeholder-message {
     text-align: center;
-    padding: 50px 20px;
+    padding: var(--mte-legacy-space-50px) var(--mte-legacy-space-20px);
     background-color: var(--mte-legacy-f9f9f9);
     border-radius: 10px;
-    margin: 20px;
+    margin: var(--mte-legacy-space-20px);
     color: var(--mte-legacy-666);
 }
 
 .placeholder-message p {
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
 }
 
 .placeholder-message button {
-    margin-top: 10px;
+    margin-top: var(--mte-legacy-space-10px);
 }
 
 .placeholder-message.positive {
@@ -867,7 +867,7 @@ body.theme-orange {
     background: var(--mte-legacy-rgba-255-255-255-0p88);
     backdrop-filter: blur(16px);
     box-shadow: 0 4px 24px var(--mte-legacy-rgba-0-106-108-0p07);
-    padding: 14px 24px;
+    padding: var(--mte-legacy-space-14px) var(--mte-legacy-space-24px);
 }
 .login-top-bar-inner {
     max-width: 960px;
@@ -879,33 +879,33 @@ body.theme-orange {
 .login-top-logo {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
     font-family: 'Jua', sans-serif;
-    font-size: 1.35rem;
+    font-size: var(--mte-legacy-fs-1p35rem);
     font-weight: 900;
     color: var(--mte-legacy-0d9488);
 }
 .login-top-icon {
-    font-size: 1.7rem;
+    font-size: var(--mte-legacy-fs-1p7rem);
     color: var(--mte-legacy-0d9488);
 }
 .login-top-actions {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--mte-legacy-space-16px);
 }
 .login-lang-wrap {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--mte-legacy-space-6px);
     color: var(--mte-legacy-888);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
-.login-lang-wrap i { font-size: 1.1rem; }
+.login-lang-wrap i { font-size: var(--mte-legacy-fs-1p1rem); }
 .login-lang-select {
     border: none;
     background: transparent;
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     color: var(--mte-legacy-555);
     font-weight: 500;
     cursor: pointer;
@@ -914,10 +914,10 @@ body.theme-orange {
 .login-top-btn {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: var(--mte-legacy-space-5px);
     border: none;
     background: transparent;
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     color: var(--mte-legacy-777);
     font-weight: 500;
     cursor: pointer;
@@ -925,7 +925,7 @@ body.theme-orange {
     padding: 0;
 }
 .login-top-btn:hover { color: var(--mte-legacy-4dbabc); }
-.login-top-btn i { font-size: 1.1rem; }
+.login-top-btn i { font-size: var(--mte-legacy-fs-1p1rem); }
 
 /* 메인 */
 .login-main {
@@ -933,7 +933,7 @@ body.theme-orange {
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 58px 24px 72px;
+    padding: var(--mte-legacy-space-58px) var(--mte-legacy-space-24px) var(--mte-legacy-space-72px);
     box-sizing: border-box;
     background:
         radial-gradient(ellipse 60% 40% at 15% 80%, var(--mte-legacy-rgba-132-238-239-0p13) 0%, transparent 70%),
@@ -947,7 +947,7 @@ body.theme-orange {
 /* 히어로 */
 .login-hero {
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: var(--mte-legacy-space-20px);
     padding-top: 0;
 }
 
@@ -964,8 +964,8 @@ body.theme-orange {
     object-fit: contain;
     mix-blend-mode: multiply;
     flex-shrink: 0;
-    margin-right: -20px;
-    margin-bottom: -24px;
+    margin-right: var(--mte-legacy-space-neg20px);
+    margin-bottom: var(--mte-legacy-space-neg24px);
     z-index: 3;
     filter: drop-shadow(4px -2px 12px var(--mte-legacy-rgba-0-0-0-0p1));
 }
@@ -975,8 +975,8 @@ body.theme-orange {
     object-fit: contain;
     mix-blend-mode: multiply;
     flex-shrink: 0;
-    margin-left: -20px;
-    margin-bottom: -16px;
+    margin-left: var(--mte-legacy-space-neg20px);
+    margin-bottom: var(--mte-legacy-space-neg16px);
     z-index: 3;
     filter: drop-shadow(-4px -2px 12px var(--mte-legacy-rgba-0-106-108-0p14));
 }
@@ -984,21 +984,21 @@ body.theme-orange {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    margin-bottom: 10px;
+    gap: var(--mte-legacy-space-4px);
+    margin-bottom: var(--mte-legacy-space-10px);
 }
 .login-hero-deco {
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     color: var(--mte-legacy-4dbabc);
     opacity: 0.6;
     line-height: 1;
-    margin-top: 6px;
-    padding: 0 8px;
+    margin-top: var(--mte-legacy-space-6px);
+    padding: 0 var(--mte-legacy-space-8px);
 }
 .login-hero-compass {
-    font-size: 2.4rem;
+    font-size: var(--mte-legacy-fs-2p4rem);
     vertical-align: middle;
-    margin-right: 2px;
+    margin-right: var(--mte-legacy-space-2px);
     background: linear-gradient(135deg, var(--mte-legacy-0a7a70) 0%, var(--mte-legacy-2dd4bf) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1006,7 +1006,7 @@ body.theme-orange {
 }
 .login-hero-title {
     font-family: 'Jua', sans-serif;
-    font-size: 2.8rem;
+    font-size: var(--mte-legacy-fs-2p8rem);
     font-weight: 900;
     background: linear-gradient(135deg, var(--mte-legacy-0a7a70) 0%, var(--mte-legacy-0d9488) 45%, var(--mte-legacy-2dd4bf) 100%);
     -webkit-background-clip: text;
@@ -1017,9 +1017,9 @@ body.theme-orange {
     line-height: 1.1;
 }
 .login-hero-heart {
-    font-size: 2.2rem;
+    font-size: var(--mte-legacy-fs-2p2rem);
     vertical-align: middle;
-    margin-left: 2px;
+    margin-left: var(--mte-legacy-space-2px);
     background: linear-gradient(135deg, var(--mte-legacy-f472b6) 0%, var(--mte-legacy-ec4899) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1031,10 +1031,10 @@ body.theme-orange {
     background: var(--mte-legacy-rgba-13-148-136-0p07);
     border: 1px solid var(--mte-legacy-rgba-13-148-136-0p18);
     border-radius: 9999px;
-    padding: 5px 18px;
+    padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-18px);
 }
 .login-hero-sub {
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     color: var(--mte-legacy-0d9488);
     opacity: 0.8;
     font-weight: 500;
@@ -1048,7 +1048,7 @@ body.theme-orange {
     background: var(--mte-legacy-rgba-255-255-255-0p88);
     backdrop-filter: blur(16px);
     border-radius: 20px;
-    padding: 22px 28px 20px;
+    padding: var(--mte-legacy-space-22px) var(--mte-legacy-space-28px) var(--mte-legacy-space-20px);
     box-shadow: 0 12px 40px var(--mte-legacy-rgba-0-106-108-0p1);
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p6);
     position: relative;
@@ -1060,16 +1060,16 @@ body.theme-orange {
     display: flex;
     background: var(--mte-legacy-e5e9eb);
     border-radius: 9999px;
-    padding: 5px;
-    margin-bottom: 24px;
-    gap: 4px;
+    padding: var(--mte-legacy-space-5px);
+    margin-bottom: var(--mte-legacy-space-24px);
+    gap: var(--mte-legacy-space-4px);
 }
 .login-toggle-btn {
     flex: 1;
-    padding: 10px;
+    padding: var(--mte-legacy-space-10px);
     border: none;
     border-radius: 9999px;
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
     font-weight: 700;
     cursor: pointer;
     transition: all 0.25s;
@@ -1092,10 +1092,10 @@ body.theme-orange {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
+    margin-bottom: var(--mte-legacy-space-18px);
 }
 .login-form-header h3 {
-    font-size: 1.15rem;
+    font-size: var(--mte-legacy-fs-1p15rem);
     font-weight: 800;
     color: var(--mte-legacy-2e3335);
     margin: 0;
@@ -1104,12 +1104,12 @@ body.theme-orange {
 .login-manual-btn {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 6px 12px;
+    gap: var(--mte-legacy-space-5px);
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
     border: none;
     border-radius: 8px;
     background: var(--mte-legacy-f2f4f5);
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     color: var(--mte-legacy-555);
     font-weight: 600;
     cursor: pointer;
@@ -1122,31 +1122,31 @@ body.theme-orange {
 /* 입력 필드 */
 .login-field-icon-wrap {
     position: relative;
-    margin-bottom: 12px;
+    margin-bottom: var(--mte-legacy-space-12px);
 }
 .login-field-icon {
     position: absolute;
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     color: var(--mte-legacy-aeb3b5);
     pointer-events: none;
 }
 .login-input {
     width: 100%;
-    padding: 13px 14px;
+    padding: var(--mte-legacy-space-13px) var(--mte-legacy-space-14px);
     background: var(--mte-legacy-f2f4f5);
     border: none;
     border-radius: 10px;
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
     color: var(--mte-legacy-2e3335);
     box-sizing: border-box;
     outline: none;
     transition: box-shadow 0.2s, background 0.2s;
     font-family: 'Noto Sans KR', sans-serif;
 }
-.login-input.login-input-icon { padding-left: 42px; }
+.login-input.login-input-icon { padding-left: var(--mte-legacy-space-42px); }
 .login-input:focus {
     box-shadow: 0 0 0 2.5px var(--mte-legacy-76dfe1);
     background: var(--mte-legacy-fff);
@@ -1157,19 +1157,19 @@ body.theme-orange {
 .login-row3 {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: var(--mte-legacy-space-8px);
+    margin-bottom: var(--mte-legacy-space-12px);
 }
 .login-row3-item {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--mte-legacy-space-4px);
 }
 .login-row3-label {
-    font-size: 11px;
+    font-size: var(--mte-legacy-fs-11px);
     font-weight: 600;
     color: var(--mte-legacy-6b7280);
-    padding-left: 2px;
+    padding-left: var(--mte-legacy-space-2px);
     letter-spacing: 0.03em;
 }
 .login-select-wrap { position: relative; }
@@ -1181,7 +1181,7 @@ body.theme-orange {
     background-repeat: no-repeat;
     background-position: right 10px center;
     background-size: 18px;
-    padding-right: 30px;
+    padding-right: var(--mte-legacy-space-30px);
     cursor: pointer;
 }
 .login-select::-ms-expand { display: none; }
@@ -1189,13 +1189,13 @@ body.theme-orange {
 /* 로그인 버튼 */
 .login-submit-btn {
     width: 100%;
-    padding: 14px;
-    margin-top: 6px;
+    padding: var(--mte-legacy-space-14px);
+    margin-top: var(--mte-legacy-space-6px);
     background: linear-gradient(135deg, var(--mte-legacy-006a6c) 0%, var(--mte-legacy-005d5e) 100%);
     color: white;
     border: none;
     border-radius: 9999px;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-106-108-0p22);
@@ -1211,18 +1211,18 @@ body.theme-orange {
 /* 선생님 버튼 행 */
 .login-teacher-btns {
     display: flex;
-    gap: 10px;
-    margin-top: 6px;
+    gap: var(--mte-legacy-space-10px);
+    margin-top: var(--mte-legacy-space-6px);
 }
 .login-teacher-btns .login-submit-btn { flex: 1; margin-top: 0; }
 .login-secondary-btn {
     flex: 1;
-    padding: 14px;
+    padding: var(--mte-legacy-space-14px);
     background: var(--mte-legacy-f2f4f5);
     color: var(--mte-legacy-555);
     border: none;
     border-radius: 9999px;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 700;
     cursor: pointer;
     transition: background 0.2s;
@@ -1233,7 +1233,7 @@ body.theme-orange {
 /* 하단 푸터 */
 .login-footer {
     background: var(--mte-legacy-f2f4f5);
-    padding: 16px 24px;
+    padding: var(--mte-legacy-space-16px) var(--mte-legacy-space-24px);
     position: fixed;
     bottom: 0;
     left: 0;
@@ -1246,13 +1246,13 @@ body.theme-orange {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: var(--mte-legacy-space-6px);
 }
 .login-footer-mail {
     display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.85rem;
+    gap: var(--mte-legacy-space-6px);
+    font-size: var(--mte-legacy-fs-0p85rem);
     color: var(--mte-legacy-777);
     text-decoration: none;
     font-weight: 500;
@@ -1260,22 +1260,22 @@ body.theme-orange {
 }
 .login-footer-mail:hover { color: var(--mte-legacy-4dbabc); }
 .login-footer-copy {
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     color: var(--mte-legacy-aaa);
     margin: 0;
 }
 
 /* 반응형 */
 @media (max-width: 480px) {
-    .login-top-bar { padding: 12px 16px; }
-    .login-card { padding: 22px 18px 20px; }
-    .login-hero-title { font-size: 2rem; }
+    .login-top-bar { padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px); }
+    .login-card { padding: var(--mte-legacy-space-22px) var(--mte-legacy-space-18px) var(--mte-legacy-space-20px); }
+    .login-hero-title { font-size: var(--mte-legacy-fs-2rem); }
     .login-row3 { grid-template-columns: 1fr 1fr; }
 }
 
 .app-title {
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: 2.5rem;
+    font-size: var(--mte-legacy-fs-2p5rem);
     color: var(--primary-dark);
     margin-bottom: var(--spacing-xs);
 }
@@ -1291,7 +1291,7 @@ body.theme-orange {
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     background-color: var(--bg-light);
 }
 
@@ -1331,42 +1331,42 @@ body.theme-orange {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     border-bottom: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .modal-header h3 {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     font-weight: 600;
     color: var(--mte-legacy-333);
 }
 
 .modal-body {
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
 }
 
 /* 폼 그룹 개선 */
 .form-group {
-    margin-bottom: 20px;
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
     font-weight: 500;
     color: var(--mte-legacy-333);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 .form-group input,
 .form-group select,
 .form-group textarea {
     width: 100%;
-    padding: 10px 15px;
+    padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-15px);
     border: 1px solid var(--mte-legacy-ddd);
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
 }
 
 .form-group input:focus,
@@ -1379,23 +1379,23 @@ body.theme-orange {
 
 .form-actions {
     display: flex;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
     justify-content: flex-end;
-    margin-top: 25px;
+    margin-top: var(--mte-legacy-space-25px);
 }
 
 /* 버튼 스타일 개선 */
 .btn {
-    padding: 10px 20px;
+    padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-20px);
     border: none;
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
     font-weight: 500;
     cursor: pointer;
     transition: all 0.3s ease;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .btn:hover {
@@ -1426,12 +1426,12 @@ body.theme-orange {
 }
 
 .btn-sm {
-    padding: 6px 12px;
-    font-size: 0.85rem;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-0p85rem);
 }
 
 .btn-icon {
-    padding: 8px;
+    padding: var(--mte-legacy-space-8px);
     width: 36px;
     height: 36px;
     display: flex;
@@ -1458,25 +1458,25 @@ body.theme-orange {
 }
 
 .loading-container p {
-    margin-top: 15px;
+    margin-top: var(--mte-legacy-space-15px);
     color: var(--mte-legacy-666);
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
 }
 
 .error-container {
     text-align: center;
-    padding: 60px;
+    padding: var(--mte-legacy-space-60px);
     color: var(--mte-legacy-f44336);
 }
 
 .error-container i {
-    font-size: 4rem;
-    margin-bottom: 20px;
+    font-size: var(--mte-legacy-fs-4rem);
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 .error-container p {
-    font-size: 1.1rem;
-    margin-bottom: 20px;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 /* 프린트 스타일 */
@@ -1503,7 +1503,7 @@ body.theme-orange {
 /* 학생 로그인 제목 */
 .student-login-header h2 {
     color: var(--mte-legacy-333);
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
     margin: 0;
     flex: 1;
@@ -1512,30 +1512,30 @@ body.theme-orange {
 #student-login .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr; /* 2열 균등 분할 */
-    gap: 12px;
-    margin-bottom: 14px; /* 적당한 줄간격 */
+    gap: var(--mte-legacy-space-12px);
+    margin-bottom: var(--mte-legacy-space-14px); /* 적당한 줄간격 */
 }
 
 #student-login .form-group {
-    margin-bottom: 15px; /* 개별 폼 그룹 간격 */
+    margin-bottom: var(--mte-legacy-space-15px); /* 개별 폼 그룹 간격 */
 }
 
 /* 학교 입력 필드 특별 스타일 (단독 필드) */
 #student-login .form-group:first-of-type {
-    margin-bottom: 10px; /* 학교 필드 아래 적당한 간격 */
+    margin-bottom: var(--mte-legacy-space-10px); /* 학교 필드 아래 적당한 간격 */
 }
 
 /* 마지막 행(번호/비밀번호) 아래 간격 조정 */
 #student-login .form-row:last-of-type {
-    margin-bottom: 6px; /* 로그인 버튼과의 간격 */
+    margin-bottom: var(--mte-legacy-space-6px); /* 로그인 버튼과의 간격 */
 }
 
 #student-login .form-group label {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: var(--mte-legacy-space-6px);
     font-weight: 600;
     color: var(--mte-legacy-333);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     text-align: left;
 }
 
@@ -1544,10 +1544,10 @@ body.theme-orange {
 #student-login select {
     width: 100% !important;
     height: 48px !important;
-    padding: 0 12px !important;
+    padding: 0 var(--mte-legacy-space-12px) !important;
     border: 2px solid var(--mte-legacy-e0e0e0) !important;
     border-radius: 8px !important;
-    font-size: 0.95rem !important;
+    font-size: var(--mte-legacy-fs-0p95rem) !important;
     background-color: white !important;
     box-sizing: border-box !important;
     appearance: none !important;
@@ -1570,14 +1570,14 @@ body.theme-orange {
     background-repeat: no-repeat !important;
     background-position: right 12px center !important;
     background-size: 16px !important;
-    padding-right: 35px !important;
+    padding-right: var(--mte-legacy-space-35px) !important;
     cursor: pointer !important;
 }
 
 #student-login select option {
     text-align: left !important;
-    padding: 8px 12px !important;
-    font-size: 0.9rem !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
+    font-size: var(--mte-legacy-fs-0p9rem) !important;
 }
 
 /* 플레이스홀더 스타일 */
@@ -1590,13 +1590,13 @@ body.theme-orange {
 @media (max-width: 480px) {
     #student-login .form-row {
         grid-template-columns: 1fr; /* 모바일에서는 1열로 */
-        gap: 12px;
+        gap: var(--mte-legacy-space-12px);
     }
 
     #student-login input,
     #student-login select {
         height: 44px !important;
-        font-size: 0.9rem !important;
+        font-size: var(--mte-legacy-fs-0p9rem) !important;
     }
 }
 
@@ -1604,7 +1604,7 @@ body.theme-orange {
 @media (max-width: 480px) {
     .teacher-login-buttons {
         flex-direction: column;
-        gap: 10px;
+        gap: var(--mte-legacy-space-10px);
     }
 
     .teacher-login-buttons .btn {
@@ -1622,29 +1622,29 @@ body.theme-orange {
 #teacher-login h2 {
     text-align: center;
     color: var(--mte-legacy-333);
-    margin-bottom: 25px;
-    font-size: 1.5rem;
+    margin-bottom: var(--mte-legacy-space-25px);
+    font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 #teacher-login .form-group {
-    margin-bottom: 20px;
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 #teacher-login .form-group label {
     display: block;
-    margin-bottom: 6px;
+    margin-bottom: var(--mte-legacy-space-6px);
     font-weight: 600;
     color: var(--mte-legacy-333);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 #teacher-login .form-group input {
     width: 100%;
     height: 48px;
-    padding: 0 15px;
+    padding: 0 var(--mte-legacy-space-15px);
     border: 2px solid var(--mte-legacy-e0e0e0);
     border-radius: 8px;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     background-color: white;
     box-sizing: border-box;
     transition: all 0.3s ease;
@@ -1670,7 +1670,7 @@ body.theme-orange {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 20px !important;
+    padding: var(--mte-legacy-space-20px) !important;
     box-sizing: border-box !important;
 }
 
@@ -1692,20 +1692,20 @@ body.theme-orange {
     background-color: var(--mte-legacy-f5f5f5) !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 20px !important;
+    padding: var(--mte-legacy-space-20px) !important;
     box-sizing: border-box !important;
 }
 
 /* 폼 그룹 스타일 */
 .register-container .form-group {
-    margin-bottom: 20px !important;
+    margin-bottom: var(--mte-legacy-space-20px) !important;
 }
 
 /* 폼 힌트 */
 .register-container .form-hint {
-    font-size: 0.8rem !important;
+    font-size: var(--mte-legacy-fs-0p8rem) !important;
     color: var(--mte-legacy-666) !important;
-    margin-top: 4px !important;
+    margin-top: var(--mte-legacy-space-4px) !important;
     margin-bottom: 0 !important;
 }
 
@@ -1717,8 +1717,8 @@ body.theme-orange {
 /* 폼 행 (학년/반) */
 .register-container .form-row {
     display: flex !important;
-    gap: 12px !important;
-    margin-bottom: 20px !important;
+    gap: var(--mte-legacy-space-12px) !important;
+    margin-bottom: var(--mte-legacy-space-20px) !important;
 }
 
 /* 학교/학년/반 행의 특별한 크기 조정 */
@@ -1729,16 +1729,16 @@ body.theme-orange {
 /* 버튼 액션 */
 .register-container .form-actions {
     display: flex !important;
-    gap: 12px !important;
+    gap: var(--mte-legacy-space-12px) !important;
     justify-content: center !important;
-    margin-top: 30px !important;
+    margin-top: var(--mte-legacy-space-30px) !important;
 }
 
 /* 모바일 반응형 */
 @media (max-width: 480px) {
     .register-container {
-        padding: 30px 20px !important;
-        margin: 10px !important;
+        padding: var(--mte-legacy-space-30px) var(--mte-legacy-space-20px) !important;
+        margin: var(--mte-legacy-space-10px) !important;
     }
 
     .register-container .form-actions {
@@ -1751,7 +1751,7 @@ body.theme-orange {
 
     .register-container .form-row {
         flex-direction: column !important;
-        gap: 16px !important;
+        gap: var(--mte-legacy-space-16px) !important;
     }
 }
 
@@ -1764,8 +1764,8 @@ body.theme-orange {
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
     border: 2px solid var(--mte-legacy-e5e7eb);
     border-radius: 8px;
-    padding: 12px;
-    font-size: 14px;
+    padding: var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-14px);
     line-height: 1.5;
 }
 
@@ -1816,7 +1816,7 @@ body.theme-orange {
 .score-info-modal .modal-header {
     background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
     color: white;
-    padding: 20px 25px;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-25px);
     border-radius: 15px 15px 0 0;
     display: flex;
     justify-content: space-between;
@@ -1825,7 +1825,7 @@ body.theme-orange {
 
 .score-info-modal .modal-header h3 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
     font-weight: 600;
 }
 
@@ -1833,9 +1833,9 @@ body.theme-orange {
     background: none;
     border: none;
     color: white;
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
     cursor: pointer;
-    padding: 5px;
+    padding: var(--mte-legacy-space-5px);
     border-radius: 50%;
     transition: background-color 0.2s ease;
 }
@@ -1845,14 +1845,14 @@ body.theme-orange {
 }
 
 .score-info-modal .modal-body {
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
     line-height: 1.6;
 }
 
 .score-calculation h4 {
     color: var(--mte-legacy-333);
-    font-size: 1.1rem;
-    margin: 20px 0 10px 0;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    margin: var(--mte-legacy-space-20px) 0 var(--mte-legacy-space-10px) 0;
     font-weight: 600;
 }
 
@@ -1861,29 +1861,29 @@ body.theme-orange {
 }
 
 .score-calculation p {
-    margin: 10px 0;
+    margin: var(--mte-legacy-space-10px) 0;
     color: var(--mte-legacy-555);
 }
 
 .score-calculation ul {
-    margin: 10px 0 20px 20px;
+    margin: var(--mte-legacy-space-10px) 0 var(--mte-legacy-space-20px) var(--mte-legacy-space-20px);
     color: var(--mte-legacy-555);
 }
 
 .score-calculation li {
-    margin: 8px 0;
+    margin: var(--mte-legacy-space-8px) 0;
 }
 
 .score-scale-mini {
     background: var(--mte-legacy-f8f9fa);
-    padding: 15px;
+    padding: var(--mte-legacy-space-15px);
     border-radius: 10px;
-    margin-top: 10px;
+    margin-top: var(--mte-legacy-space-10px);
 }
 
 .score-scale-mini div {
-    padding: 5px 0;
-    font-size: 0.95rem;
+    padding: var(--mte-legacy-space-5px) 0;
+    font-size: var(--mte-legacy-fs-0p95rem);
     font-weight: 500;
 }
 
@@ -1901,10 +1901,10 @@ body.theme-orange {
     left: 0;
     background-color: var(--mte-legacy-2c3e50);
     color: white;
-    padding: 12px 16px;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px);
     border-radius: 8px;
     white-space: pre-line;
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     font-weight: 500;
     z-index: 9999;
     opacity: 0;

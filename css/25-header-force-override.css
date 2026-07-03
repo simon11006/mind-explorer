@@ -17,7 +17,7 @@ html body .counseling-header,
 html body .worry-board-header,
 html body .section-header-main,
 html body .resource-share-header {
-    padding: 24px 20px !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
     box-sizing: border-box !important;
     display: flex !important;
     align-items: center !important;
@@ -70,12 +70,12 @@ html body .date-navigation {
     flex-shrink: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    gap: 12px !important;
+    gap: var(--mte-legacy-space-12px) !important;
 }
 
 /* 특별 적용 - 설정 탭 */
 html body .analysis-header {
-    padding: 24px 20px !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
 }
 
 html body .analysis-header .header-content {
@@ -87,8 +87,8 @@ html body .analysis-header .header-content {
 
 /* 교사 대시보드 내부 헤더만 타겟팅 */
 #teacher-dashboard [class*="header"] {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
+    padding-left: var(--mte-legacy-space-20px) !important;
+    padding-right: var(--mte-legacy-space-20px) !important;
 }
 
 /* 인라인 스타일과 동일한 우선순위 - 교사 대시보드만 */
@@ -96,17 +96,17 @@ html body .analysis-header .header-content {
 #teacher-dashboard .analysis-header[style*="padding"],
 #teacher-dashboard .settings-header[style*="padding"],
 #teacher-dashboard .counseling-header[style*="padding"] {
-    padding: 24px 20px !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
 }
 
 /* 교사 대시보드 내부 헤더 클래스만 */
 #teacher-dashboard div[class$="header"],
 #teacher-dashboard div[class*="header-"],
 #teacher-dashboard div[class*="-header"] {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
-    padding-top: 24px !important;
-    padding-bottom: 24px !important;
+    padding-left: var(--mte-legacy-space-20px) !important;
+    padding-right: var(--mte-legacy-space-20px) !important;
+    padding-top: var(--mte-legacy-space-24px) !important;
+    padding-bottom: var(--mte-legacy-space-24px) !important;
 }
 
 /* 학생 관리 탭 헤더 버튼 강제 스타일 적용 */
@@ -117,14 +117,14 @@ html body .analysis-header.teacher-header-unified .header-actions .btn {
     background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
     color: white !important;
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    padding: 8px 16px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
     border-radius: 6px !important;
-    font-size: 0.875rem !important;
+    font-size: var(--mte-legacy-fs-0p875rem) !important;
     font-weight: 500 !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 6px !important;
+    gap: var(--mte-legacy-space-6px) !important;
     transition: all 0.2s ease !important;
     cursor: pointer !important;
     text-decoration: none !important;
@@ -145,13 +145,13 @@ html body .analysis-header.teacher-header-unified .header-actions .btn:hover {
 
 /* 교사 대시보드 헤더 아래쪽 여백 강제 적용 */
 html body .teacher-header-unified {
-    margin-bottom: 32px !important; /* 헤더 아래쪽 여백 추가 */
+    margin-bottom: var(--mte-legacy-space-32px) !important; /* 헤더 아래쪽 여백 추가 */
 }
 
 /* 모든 탭의 헤더 액션 섹션을 더 왼쪽으로 이동 */
 html body .teacher-header-unified .header-actions {
-    margin-left: -100px !important; /* -80px에서 -100px로 변경 (20px 더 왼쪽) */
-    padding-left: 100px !important; /* 80px에서 100px로 변경 */
+    margin-left: var(--mte-legacy-space-neg100px) !important; /* -80px에서 -100px로 변경 (20px 더 왼쪽) */
+    padding-left: var(--mte-legacy-space-100px) !important; /* 80px에서 100px로 변경 */
     margin-right: 0 !important;
     padding-right: 0 !important;
     justify-content: flex-end !important;
@@ -160,15 +160,15 @@ html body .teacher-header-unified .header-actions {
 /* 제목 섹션 왼쪽으로 더 이동 */
 html body .teacher-header-unified .title-section,
 html body .teacher-header-unified .header-text {
-    margin-left: -10px !important;
-    padding-left: 10px !important;
+    margin-left: var(--mte-legacy-space-neg10px) !important;
+    padding-left: var(--mte-legacy-space-10px) !important;
 }
 
 /* 상담 관리 탭 통계 카드들 특별 처리 - 왼쪽으로 더 이동 */
 html body .counseling-header.teacher-header-unified .header-stats,
 html body .counseling-main-container .counseling-header.teacher-header-unified .header-stats {
-    margin-left: -30px !important;
-    padding-left: 30px !important;
+    margin-left: var(--mte-legacy-space-neg30px) !important;
+    padding-left: var(--mte-legacy-space-30px) !important;
     margin-right: 0 !important;
     padding-right: 0 !important;
     justify-content: flex-end !important;

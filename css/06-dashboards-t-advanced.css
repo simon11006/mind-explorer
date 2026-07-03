@@ -16,7 +16,7 @@
 .test-status-table th.personality-separator,
 .test-status-table td.personality-separator {
     border-left: 3px solid var(--mte-legacy-4caf50);
-    padding-left: 20px;
+    padding-left: var(--mte-legacy-space-20px);
     background: linear-gradient(135deg, var(--mte-legacy-f0f9f0) 0%, var(--mte-legacy-e8f5e8) 100%);
     position: relative;
 }
@@ -50,13 +50,13 @@
 /* 성격돋보기 버튼 그룹 스타일 */
 .personality-buttons {
     display: flex;
-    gap: 5px;
+    gap: var(--mte-legacy-space-5px);
     flex-direction: column;
 }
 
 .personality-buttons .btn {
-    padding: 4px 8px;
-    font-size: 0.75rem;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p75rem);
     min-width: auto;
     white-space: nowrap;
 }
@@ -109,7 +109,7 @@
 .header-content {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 var(--mte-legacy-space-20px);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -119,13 +119,13 @@
     background: var(--mte-legacy-rgba-255-255-255-0p2);
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
     color: white;
-    padding: 8px 16px;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
     border-radius: 6px;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 0.9rem;
+    gap: var(--mte-legacy-space-5px);
+    font-size: var(--mte-legacy-fs-0p9rem);
     transition: all 0.3s ease;
 }
 
@@ -139,19 +139,19 @@
 .header-center {
     flex: 1;
     text-align: center;
-    margin: 0 30px;
+    margin: 0 var(--mte-legacy-space-30px);
 }
 
 .report-title {
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
     font-weight: 600;
     margin: 0;
-    margin-bottom: 6px;
+    margin-bottom: var(--mte-legacy-space-6px);
     line-height: 1.2;
 }
 
 .student-info .student-name {
-    font-size: 1.3rem !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     font-weight: 700 !important;
     opacity: 1 !important;
     color: var(--mte-legacy-ffffff) !important;
@@ -161,7 +161,7 @@
 /* HTP 보고서 전용 학생 정보 스타일 강화 */
 .htp-professional-report .header-center .student-info,
 .htp-professional-report .professional-header .student-info {
-    font-size: 1.3rem !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     font-weight: 600 !important;
     color: var(--mte-legacy-ffffff) !important;
 }
@@ -170,14 +170,14 @@
 .htp-professional-report .professional-header .student-name {
     color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
-    font-size: 1.3rem !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 /* 종합분석 보고서 전용 학생 정보 스타일 강화 */
 .comprehensive-report-enhanced .header-center .student-info,
 .comprehensive-report-enhanced .professional-header .student-info {
-    font-size: 1.3rem !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     font-weight: 600 !important;
     color: var(--mte-legacy-ffffff) !important;
 }
@@ -186,21 +186,21 @@
 .comprehensive-report-enhanced .professional-header .student-name {
     color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
-    font-size: 1.3rem !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 .test-dates {
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     opacity: 0.9;
-    margin-top: 5px;
+    margin-top: var(--mte-legacy-space-5px);
 }
 
 /* 메인 콘텐츠 */
 .report-content {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 30px 40px;
+    padding: var(--mte-legacy-space-30px) var(--mte-legacy-space-40px);
     background: white;
     min-height: calc(100vh - 120px);
 }
@@ -210,14 +210,14 @@
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 10px var(--mte-legacy-rgba-0-0-0-0p08);
-    margin-bottom: 25px;
+    margin-bottom: var(--mte-legacy-space-25px);
     overflow: hidden;
     border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .section-header {
     background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
-    padding: 8px 15px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-15px) !important;
     border-bottom: 1px solid var(--mte-legacy-dee2e6);
     display: flex;
     align-items: center;
@@ -225,32 +225,32 @@
 }
 
 .section-title {
-    font-size: 1.25rem;
+    font-size: var(--mte-legacy-fs-1p25rem);
     font-weight: 600;
     color: var(--mte-legacy-2e7d32);
     margin: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .ai-indicator .ai-badge {
     background: var(--mte-legacy-1976d2);
     color: white;
-    padding: 4px 12px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px);
     border-radius: 12px;
-    font-size: 0.75rem;
+    font-size: var(--mte-legacy-fs-0p75rem);
     font-weight: 600;
 }
 
 .section-content {
-    padding: 12px !important;
+    padding: var(--mte-legacy-space-12px) !important;
 }
 
 /* 프로필 그리드 - 5개 영역을 위한 최적화 (2줄 고정 레이아웃) */
 .analysis-section .section-content .profile-grid {
     display: grid !important;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
     /* 2줄 고정 레이아웃: 첫 줄 3개, 둘째 줄 2개 (정확히 1:1 비율을 위해 6컬럼 사용) */
     grid-template-columns: repeat(6, 1fr) !important;
     grid-template-rows: repeat(2, auto) !important;
@@ -311,7 +311,7 @@
     background: linear-gradient(135deg, var(--mte-legacy-f0f8f0) 0%, var(--mte-legacy-e8f5e8) 100%);
     border: 2px solid var(--mte-legacy-c8e6c9);
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     text-align: left;
     transition: all 0.3s ease;
     /* 가로 배치에서 균일한 높이 유지 */
@@ -327,46 +327,46 @@
 
 .profile-details {
     margin-top: auto;
-    padding-top: 15px;
+    padding-top: var(--mte-legacy-space-15px);
     border-top: 1px solid var(--mte-legacy-c8e6c9);
     flex-grow: 1;
 }
 
 .profile-description {
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     color: var(--mte-legacy-2e7d32);
-    margin-bottom: 12px;
+    margin-bottom: var(--mte-legacy-space-12px);
     line-height: 1.5;
 }
 
 .profile-characteristics {
-    margin-bottom: 12px;
+    margin-bottom: var(--mte-legacy-space-12px);
 }
 
 .profile-characteristics strong {
     color: var(--mte-legacy-1b5e20);
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     display: block;
-    margin-bottom: 5px;
+    margin-bottom: var(--mte-legacy-space-5px);
 }
 
 .profile-characteristics ul {
     margin: 0;
     padding: 0;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     color: var(--mte-legacy-424242);
     list-style: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .profile-characteristics li {
     background: var(--mte-legacy-f5f5f5);
     border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 12px;
-    padding: 4px 8px;
-    font-size: 0.75rem;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p75rem);
     color: var(--mte-legacy-555);
     white-space: nowrap;
     flex: 0 0 auto;
@@ -377,50 +377,50 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
 }
 
 .profile-title-section {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .profile-icon {
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
 }
 
 .profile-name {
     font-weight: 600;
     color: var(--mte-legacy-2e7d32);
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
 }
 
 .profile-score {
-    font-size: 1.8rem;
+    font-size: var(--mte-legacy-fs-1p8rem);
     font-weight: 700;
     color: var(--mte-legacy-1b5e20);
-    margin-bottom: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
     text-align: center;
 }
 
 .profile-score-small {
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 600;
     color: var(--mte-legacy-1b5e20);
     background: var(--mte-legacy-rgba-27-94-32-0p1);
-    padding: 4px 8px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
     border-radius: 12px;
     border: 1px solid var(--mte-legacy-rgba-27-94-32-0p2);
 }
 
 .profile-level-badge {
     display: inline-block;
-    padding: 4px 12px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px);
     border-radius: 15px;
-    font-size: 0.75rem;
+    font-size: var(--mte-legacy-fs-0p75rem);
     font-weight: 600;
-    margin-bottom: 12px;
+    margin-bottom: var(--mte-legacy-space-12px);
 }
 
 .profile-level-badge.very_high { background: var(--mte-legacy-c8e6c9); color: var(--mte-legacy-1b5e20); }
@@ -450,13 +450,13 @@
     background: var(--mte-legacy-fafafa);
     border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 8px;
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
 }
 
 .analysis-text {
     color: var(--mte-legacy-424242);
     line-height: 1.8;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     white-space: pre-line;
 }
 
@@ -465,13 +465,13 @@
 .support-content {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
 }
 
 .support-item {
     display: flex;
-    gap: 15px;
-    padding: 20px;
+    gap: var(--mte-legacy-space-15px);
+    padding: var(--mte-legacy-space-20px);
     background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
     border-left: 4px solid var(--mte-legacy-4caf50);
@@ -487,14 +487,14 @@
     flex: 1;
     color: var(--mte-legacy-424242);
     line-height: 1.6;
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
 }
 
 /* 반응형 */
 @media (max-width: 768px) {
     .header-content {
         flex-direction: column;
-        gap: 15px;
+        gap: var(--mte-legacy-space-15px);
         text-align: center;
     }
     
@@ -505,7 +505,7 @@
     .profile-grid {
         grid-template-columns: repeat(2, 1fr);
         grid-template-rows: repeat(3, auto);
-        gap: 12px;
+        gap: var(--mte-legacy-space-12px);
     }
     
     /* 태블릿에서는 2x3 배치 */
@@ -521,21 +521,21 @@
     
     .profile-card {
         min-height: 280px;
-        padding: 15px;
+        padding: var(--mte-legacy-space-15px);
     }
     
     .report-content {
-        padding: 20px 15px;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-15px);
     }
     
     .section-content {
-        padding: 20px;
+        padding: var(--mte-legacy-space-20px);
     }
     
     .strategy-item, .support-item, .observation-item {
         flex-direction: column;
         text-align: center;
-        gap: 10px;
+        gap: var(--mte-legacy-space-10px);
     }
 }
 
@@ -556,11 +556,11 @@
     
     .profile-card {
         min-height: 260px;
-        padding: 15px;
+        padding: var(--mte-legacy-space-15px);
     }
     
     .section-content {
-        padding: 15px;
+        padding: var(--mte-legacy-space-15px);
     }
 }
 
@@ -570,9 +570,9 @@
 }
 
 .personality-teacher-report .student-name {
-    font-size: 1.3rem !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     font-weight: 700 !important;
-    margin-bottom: 5px;
+    margin-bottom: var(--mte-legacy-space-5px);
     color: var(--mte-legacy-ffffff) !important;
     text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
@@ -580,7 +580,7 @@
 /* 성격검사 보고서 전용 학생 정보 스타일 강화 */
 .personality-teacher-report .header-center .student-info,
 .personality-teacher-report .professional-header .student-info {
-    font-size: 1.3rem !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     font-weight: 600 !important;
     color: var(--mte-legacy-ffffff) !important;
 }
@@ -589,15 +589,15 @@
 .personality-teacher-report .professional-header .student-name {
     color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
-    font-size: 1.3rem !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 .personality-teacher-report .student-details,
 .personality-teacher-report .test-date {
     opacity: 0.9;
-    font-size: 0.9rem;
-    margin-bottom: 3px;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    margin-bottom: var(--mte-legacy-space-3px);
 }
 
 .personality-teacher-report .header-right {
@@ -606,60 +606,60 @@
 
 .personality-teacher-report .header-badge {
     background: var(--mte-legacy-rgba-255-255-255-0p2);
-    padding: 8px 16px;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
     border-radius: 20px;
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
     display: inline-block;
 }
 
 .personality-teacher-report .header-subtitle {
-    font-size: 0.9rem;
-    margin-bottom: 5px;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    margin-bottom: var(--mte-legacy-space-5px);
 }
 
 .personality-teacher-report .header-subtext {
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     opacity: 0.8;
 }
 
 /* 섹션 공통 스타일 */
 .personality-teacher-report .report-section {
     background: white;
-    margin-bottom: 30px;
+    margin-bottom: var(--mte-legacy-space-30px);
     border-radius: 15px;
-    padding: 30px;
+    padding: var(--mte-legacy-space-30px);
     box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
     border: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .personality-teacher-report .report-section h2 {
     color: var(--mte-legacy-2e7d32);
-    margin: 0 0 25px 0;
-    font-size: 1.4rem;
+    margin: 0 0 var(--mte-legacy-space-25px) 0;
+    font-size: var(--mte-legacy-fs-1p4rem);
     font-weight: 600;
     border-bottom: 2px solid var(--mte-legacy-4caf50);
-    padding-bottom: 10px;
+    padding-bottom: var(--mte-legacy-space-10px);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .personality-teacher-report .section-icon {
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
 }
 
 /* 1. 프로필 대시보드 */
 .personality-teacher-report .profile-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 20px;
+    gap: var(--mte-legacy-space-20px);
 }
 
 .personality-teacher-report .profile-card {
     background: linear-gradient(135deg, var(--mte-legacy-f0f8f0) 0%, var(--mte-legacy-e8f5e8) 100%);
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     text-align: center;
     border: 2px solid var(--mte-legacy-c8e6c9);
     transition: all 0.3s ease;
@@ -675,34 +675,34 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    margin-bottom: 15px;
+    gap: var(--mte-legacy-space-8px);
+    margin-bottom: var(--mte-legacy-space-15px);
 }
 
 .personality-teacher-report .profile-icon {
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
 }
 
 .personality-teacher-report .profile-name {
     font-weight: 600;
     color: var(--mte-legacy-2e7d32);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 .personality-teacher-report .profile-score {
-    font-size: 1.8rem;
+    font-size: var(--mte-legacy-fs-1p8rem);
     font-weight: 700;
     color: var(--mte-legacy-1b5e20);
-    margin-bottom: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 .personality-teacher-report .profile-level-badge {
     display: inline-block;
-    padding: 4px 12px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px);
     border-radius: 15px;
-    font-size: 0.75rem;
+    font-size: var(--mte-legacy-fs-0p75rem);
     font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: var(--mte-legacy-space-10px);
 }
 
 .personality-teacher-report .profile-level-badge.very_high { background: var(--mte-legacy-c8e6c9); color: var(--mte-legacy-1b5e20); }
@@ -732,30 +732,30 @@
     background: var(--mte-legacy-fafafa);
     border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 12px;
-    margin-bottom: 20px;
+    margin-bottom: var(--mte-legacy-space-20px);
     overflow: hidden;
 }
 
 .personality-teacher-report .domain-header {
     background: linear-gradient(135deg, var(--mte-legacy-e8f5e9) 0%, var(--mte-legacy-c8e6c9) 100%);
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     border-bottom: 1px solid var(--mte-legacy-c8e6c9);
 }
 
 .personality-teacher-report .domain-title {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--mte-legacy-space-12px);
 }
 
 .personality-teacher-report .domain-icon {
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 .personality-teacher-report .domain-title h3 {
     margin: 0;
     color: var(--mte-legacy-1b5e20);
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 600;
     flex: 1;
 }
@@ -763,32 +763,32 @@
 .personality-teacher-report .domain-score {
     background: var(--mte-legacy-4caf50);
     color: white;
-    padding: 6px 12px;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
     border-radius: 15px;
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 .personality-teacher-report .domain-level {
-    padding: 4px 10px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-10px);
     border-radius: 12px;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     font-weight: 600;
-    margin-left: 8px;
+    margin-left: var(--mte-legacy-space-8px);
 }
 
 .personality-teacher-report .domain-content {
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
 }
 
 .personality-teacher-report .domain-description {
-    margin-bottom: 20px;
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 .personality-teacher-report .domain-description h4 {
     color: var(--mte-legacy-2e7d32);
-    margin: 0 0 10px 0;
-    font-size: 1rem;
+    margin: 0 0 var(--mte-legacy-space-10px) 0;
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 600;
 }
 
@@ -801,27 +801,27 @@
 .personality-teacher-report .domain-details {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 25px;
+    gap: var(--mte-legacy-space-25px);
 }
 
 .personality-teacher-report .domain-characteristics h4,
 .personality-teacher-report .classroom-behavior h4 {
     color: var(--mte-legacy-2e7d32);
-    margin: 0 0 12px 0;
-    font-size: 0.95rem;
+    margin: 0 0 var(--mte-legacy-space-12px) 0;
+    font-size: var(--mte-legacy-fs-0p95rem);
     font-weight: 600;
 }
 
 .personality-teacher-report .domain-characteristics ul,
 .personality-teacher-report .classroom-behavior ul {
     margin: 0;
-    padding-left: 18px;
+    padding-left: var(--mte-legacy-space-18px);
     color: var(--mte-legacy-424242);
 }
 
 .personality-teacher-report .domain-characteristics li,
 .personality-teacher-report .classroom-behavior li {
-    margin-bottom: 6px;
+    margin-bottom: var(--mte-legacy-space-6px);
     line-height: 1.5;
 }
 
@@ -829,41 +829,41 @@
 .personality-teacher-report .pattern-analysis-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
+    gap: var(--mte-legacy-space-20px);
 }
 
 .personality-teacher-report .pattern-card {
     background: linear-gradient(135deg, var(--mte-legacy-f3f4f6) 0%, var(--mte-legacy-e5e7eb) 100%);
     border: 1px solid var(--mte-legacy-d1d5db);
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
 }
 
 .personality-teacher-report .pattern-card h4 {
     color: var(--mte-legacy-374151);
-    margin: 0 0 15px 0;
-    font-size: 1rem;
+    margin: 0 0 var(--mte-legacy-space-15px) 0;
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .personality-teacher-report .pattern-stat {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    margin-bottom: var(--mte-legacy-space-10px);
 }
 
 .personality-teacher-report .pattern-label {
     color: var(--mte-legacy-6b7280);
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
 }
 
 .personality-teacher-report .pattern-value {
     font-weight: 600;
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 .personality-teacher-report .pattern-value.high { color: var(--mte-legacy-16a34a); }
@@ -875,25 +875,25 @@
     background: linear-gradient(135deg, var(--mte-legacy-e3f2fd) 0%, var(--mte-legacy-bbdefb) 100%);
     border: 1px solid var(--mte-legacy-90caf9);
     border-radius: 10px;
-    padding: 15px;
-    margin-bottom: 20px;
+    padding: var(--mte-legacy-space-15px);
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 .personality-teacher-report .ai-badge {
     background: var(--mte-legacy-1976d2);
     color: white;
-    padding: 4px 12px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px);
     border-radius: 12px;
-    font-size: 0.75rem;
+    font-size: var(--mte-legacy-fs-0p75rem);
     font-weight: 600;
     display: inline-block;
-    margin-bottom: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 .personality-teacher-report .ai-description {
     color: var(--mte-legacy-0d47a1);
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
 }
 
 .personality-teacher-report .strategy-list,
@@ -901,13 +901,13 @@
 .personality-teacher-report .observation-list {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
 }
 
 .personality-teacher-report .support-item {
     display: flex;
-    gap: 15px;
-    padding: 20px;
+    gap: var(--mte-legacy-space-15px);
+    padding: var(--mte-legacy-space-20px);
     background: var(--mte-legacy-f8f9fa);
     border-radius: 10px;
     border-left: 4px solid var(--mte-legacy-4caf50);
@@ -931,7 +931,7 @@
     align-items: center;
     justify-content: center;
     font-weight: 600;
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     flex-shrink: 0;
 }
 
@@ -940,23 +940,23 @@
     flex: 1;
     color: var(--mte-legacy-424242);
     line-height: 1.6;
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 /* 보고서 하단 버튼 */
 .personality-teacher-report .report-footer {
     text-align: center;
-    margin-top: 40px;
-    padding: 30px;
+    margin-top: var(--mte-legacy-space-40px);
+    padding: var(--mte-legacy-space-30px);
     background: white;
     border-radius: 15px;
     box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .personality-teacher-report .report-footer .btn {
-    margin: 0 10px;
-    padding: 12px 30px;
-    font-size: 1rem;
+    margin: 0 var(--mte-legacy-space-10px);
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-30px);
+    font-size: var(--mte-legacy-fs-1rem);
     border-radius: 8px;
     font-weight: 600;
     transition: all 0.3s ease;
@@ -978,12 +978,12 @@
 
 @media (max-width: 768px) {
     .personality-teacher-report {
-        padding: 10px;
+        padding: var(--mte-legacy-space-10px);
     }
     
     .personality-teacher-report .header-content {
         flex-direction: column;
-        gap: 20px;
+        gap: var(--mte-legacy-space-20px);
     }
     
     .personality-teacher-report .profile-grid {
@@ -1001,28 +1001,28 @@
     .personality-teacher-report .support-item {
         flex-direction: column;
         text-align: center;
-        gap: 10px;
+        gap: var(--mte-legacy-space-10px);
     }
 }
 
 .test-summary-cards {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-30px);
 }
 
 /* 검사 현황 요약 카드 스타일 오버라이드 */
 .test-summary-cards .summary-card {
-    padding: 12px 16px;
-    gap: 12px;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px);
+    gap: var(--mte-legacy-space-12px);
     min-height: auto;
 }
 
 .test-summary-cards .summary-card .card-icon {
     width: 40px;
     height: 40px;
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
     box-shadow: 0 2px 6px var(--mte-legacy-rgba-0-0-0-0p1);
     flex-shrink: 0;
 }
@@ -1039,23 +1039,23 @@
 }
 
 .test-summary-cards .summary-card .card-content h3 {
-    margin: 0 0 3px 0;
-    font-size: 1.0rem; /* 제목 크기 조정 */
+    margin: 0 0 var(--mte-legacy-space-3px) 0;
+    font-size: var(--mte-legacy-fs-1p0rem); /* 제목 크기 조정 */
     color: var(--mte-legacy-333);
     font-weight: 600;
     line-height: 1.2;
 }
 
 .test-summary-cards .summary-card .card-value {
-    font-size: 2rem; /* 굵은 숫자 원래대로 */
+    font-size: var(--mte-legacy-fs-2rem); /* 굵은 숫자 원래대로 */
     font-weight: 700;
     line-height: 1;
-    margin: 2px 0;
+    margin: var(--mte-legacy-space-2px) 0;
 }
 
 .test-summary-cards .summary-card .card-subtext {
-    font-size: 0.95rem; /* 서브텍스트 확대 */
-    margin-top: 2px;
+    font-size: var(--mte-legacy-fs-0p95rem); /* 서브텍스트 확대 */
+    margin-top: var(--mte-legacy-space-2px);
     line-height: 1.2;
 }
 
@@ -1063,11 +1063,11 @@
 .test-summary-cards .value-unit-container {
     display: flex;
     align-items: baseline;
-    gap: 4px;
+    gap: var(--mte-legacy-space-4px);
 }
 
 .test-summary-cards .value-unit-container .card-subtext {
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
     font-weight: 700;
     color: var(--mte-legacy-333);
 }
@@ -1088,14 +1088,14 @@
 .test-status-section {
     background: white;
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
-    margin-bottom: 30px;
+    margin-bottom: var(--mte-legacy-space-30px);
 }
 
 .test-status-table {
     width: 100%;
-    margin-top: 20px;
+    margin-top: var(--mte-legacy-space-20px);
     border-collapse: collapse;
 }
 
@@ -1104,11 +1104,11 @@
 }
 
 .test-status-table th {
-    padding: 12px;
+    padding: var(--mte-legacy-space-12px);
     text-align: center;
     font-weight: 600;
     color: var(--mte-legacy-666);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     vertical-align: middle;
     border-bottom: 2px solid var(--mte-legacy-e0e0e0);
 }
@@ -1122,7 +1122,7 @@
 }
 
 .test-status-table td {
-    padding: 12px 8px;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-8px);
     text-align: center;
     vertical-align: middle;
 }
@@ -1178,8 +1178,8 @@
 }
 
 .status-icon {
-    font-size: 1.2rem;
-    margin-right: 8px;
+    font-size: var(--mte-legacy-fs-1p2rem);
+    margin-right: var(--mte-legacy-space-8px);
 }
 
 .status-icon.completed {
@@ -1191,21 +1191,21 @@
 }
 
 .btn-xs {
-    padding: 4px 8px;
-    font-size: 0.8rem;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p8rem);
 }
 
 .status-pending {
     color: var(--mte-legacy-ff9800);
     font-weight: 500;
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 /* 일괄 생성 버튼 스타일 */
 .section-title .btn {
-    margin-left: 15px;
-    font-size: 0.9rem;
-    padding: 8px 16px;
+    margin-left: var(--mte-legacy-space-15px);
+    font-size: var(--mte-legacy-fs-0p9rem);
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
 }
 
 .section-title .btn:disabled {
@@ -1217,32 +1217,32 @@
 .risk-detection-section {
     background: white;
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
-    margin-bottom: 30px;
+    margin-bottom: var(--mte-legacy-space-30px);
 }
 
 .risk-count {
     background-color: var(--mte-legacy-f44336);
     color: white;
-    padding: 2px 10px;
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-10px);
     border-radius: 15px;
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
 }
 
 .risk-list {
     display: grid;
-    gap: 15px;
-    margin-top: 20px;
+    gap: var(--mte-legacy-space-15px);
+    margin-top: var(--mte-legacy-space-20px);
 }
 
 .risk-item {
     background-color: var(--mte-legacy-fff8e1);
     border-radius: 10px;
-    padding: 15px;
+    padding: var(--mte-legacy-space-15px);
     display: grid;
     grid-template-columns: 1fr auto auto;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
     align-items: center;
     border-left: 4px solid;
 }
@@ -1271,19 +1271,19 @@
 .risk-student-info {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: var(--mte-legacy-space-5px);
 }
 
 .ai-risk-summary {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.9rem;
+    gap: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p9rem);
     font-weight: 500;
 }
 
 .risk-icon {
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
 }
 
 .risk-text {
@@ -1293,48 +1293,48 @@
 .risk-score {
     background: var(--mte-legacy-rgba-102-126-234-0p1);
     color: var(--mte-legacy-667eea);
-    padding: 2px 6px;
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px);
     border-radius: 8px;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     font-weight: 600;
 }
 
 .ai-recommendation-preview {
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     color: var(--mte-legacy-666);
     font-style: italic;
-    margin-top: 5px;
+    margin-top: var(--mte-legacy-space-5px);
     line-height: 1.3;
 }
 
 .ai-confidence {
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     color: var(--mte-legacy-4caf50);
     font-weight: 500;
-    margin-top: 5px;
+    margin-top: var(--mte-legacy-space-5px);
 }
 
 .test-type {
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     color: var(--mte-legacy-666);
 }
 
 .no-risk {
     text-align: center;
     color: var(--mte-legacy-4caf50);
-    font-size: 1.1rem;
-    padding: 40px;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    padding: var(--mte-legacy-space-40px);
 }
 
 /* 위험도 배지 스타일 (AI 강화) */
 .urgency-badge {
-    padding: 4px 10px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-10px);
     border-radius: 12px;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     font-weight: 600;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--mte-legacy-space-4px);
 }
 
 .urgency-badge.high {
@@ -1414,8 +1414,8 @@
 }
 
 .urgency-badge.large {
-    padding: 8px 16px;
-    font-size: 1rem;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 700;
 }
 
@@ -1431,7 +1431,7 @@
     position: absolute;
     bottom: -25px;
     left: 0;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     color: var(--mte-legacy-666);
     font-style: italic;
 }
@@ -1457,7 +1457,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: var(--mte-legacy-space-20px);
 }
 
 .header-left .btn-back,
@@ -1465,13 +1465,13 @@
     background: var(--mte-legacy-rgba-255-255-255-0p2);
     border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
     color: white;
-    padding: 10px 16px;
+    padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-16px);
     border-radius: 8px;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    font-size: 0.9rem;
+    gap: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p9rem);
     font-weight: 500;
     transition: all 0.3s ease;
 }
@@ -1491,27 +1491,27 @@
 
 .report-title {
     margin: 0;
-    font-size: 1.6rem;
+    font-size: var(--mte-legacy-fs-1p6rem);
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
     color: var(--mte-legacy-rgba-255-255-255-0p95) !important; /* 🎯 부드러운 하얀색 */
     text-shadow: 0 1px 2px var(--mte-legacy-rgba-0-0-0-0p1); /* 미세한 그림자로 가독성 향상 */
 }
 
 .student-info {
-    margin: 10px 0 0 0;
-    font-size: 1.3rem;
+    margin: var(--mte-legacy-space-10px) 0 0 0;
+    font-size: var(--mte-legacy-fs-1p3rem);
     font-weight: 600;
     opacity: 1 !important; /* 🔧 기존 opacity 제거 */
     color: var(--mte-legacy-rgba-255-255-255-0p75) !important; /* 📚 학생 정보 - 옅은 하얀색으로 변경 */
 }
 
 .test-dates {
-    margin: 5px 0 0 0;
-    font-size: 0.9rem;
+    margin: var(--mte-legacy-space-5px) 0 0 0;
+    font-size: var(--mte-legacy-fs-0p9rem);
     opacity: 1 !important; /* 🔧 기존 opacity 제거 */
     color: var(--mte-legacy-rgba-255-255-255-0p65) !important; /* 📅 검사일 정보 - 더 옅은 하얀색 */
     letter-spacing: 0.3px; /* 📏 글자 간격 약간 조정 */
@@ -1520,7 +1520,7 @@
 /* 검사일과 분석일 사이 간격 조정을 위한 새로운 스타일 */
 .test-dates span {
     display: inline-block;
-    margin-right: 20px; /* 검사일과 분석일 사이 간격 20px로 조정 */
+    margin-right: var(--mte-legacy-space-20px); /* 검사일과 분석일 사이 간격 20px로 조정 */
 }
 
 .test-dates span:last-child {
@@ -1529,14 +1529,14 @@
 
 .header-right {
     display: flex;
-    gap: 6px;
+    gap: var(--mte-legacy-space-6px);
     flex-wrap: wrap;
 }
 
 .header-right .btn {
-    padding: 8px 12px;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
     border-radius: 8px;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     font-weight: 500;
     border: none;
     transition: all 0.3s ease;
@@ -1574,7 +1574,7 @@
    ================================================================= */
 
 .risk-assessment-section {
-    margin: 25px 30px;
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
@@ -1584,27 +1584,27 @@
 
 .section-header {
     background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
-    padding: 8px 15px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-15px) !important;
     border-bottom: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .section-header h2,
 .section-header h3 {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     font-weight: 700;
     color: var(--mte-legacy-333);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
 }
 
 /* 점수 표시 레이아웃 - 세로 가운데 정렬 추가 */
 .risk-content {
-    padding: 30px;
+    padding: var(--mte-legacy-space-30px);
     display: grid;
     grid-template-columns: 300px 1fr;
-    gap: 40px;
+    gap: var(--mte-legacy-space-40px);
     align-items: center; /* 🎯 세로 가운데 정렬 추가 */
 }
 
@@ -1612,7 +1612,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: var(--mte-legacy-space-20px);
 }
 
 /* 원형 점수 표시 */
@@ -1628,21 +1628,21 @@
     background: white;
     box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-0-0-0p15);
     position: relative;
-    margin-bottom: 10px;
+    margin-bottom: var(--mte-legacy-space-10px);
 }
 
 .score-number {
-    font-size: 3.15rem; /* 3.5rem의 90% */
+    font-size: var(--mte-legacy-fs-3p15rem); /* 3.5rem의 90% */
     font-weight: 900;
     line-height: 1;
     color: var(--mte-legacy-ff9800);
 }
 
 .score-denominator {
-    font-size: 0.96rem; /* 1.2rem의 80% */
+    font-size: var(--mte-legacy-fs-0p96rem); /* 1.2rem의 80% */
     color: var(--mte-legacy-666);
     font-weight: 600;
-    margin-top: 4px;
+    margin-top: var(--mte-legacy-space-4px);
 }
 
 .risk-info,
@@ -1650,14 +1650,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
     text-align: center;
 }
 
 .risk-level-badge {
-    padding: 12px 24px;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-24px);
     border-radius: 25px;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 700;
     color: white;
     box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15);
@@ -1665,7 +1665,7 @@
 }
 
 .risk-description {
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     color: var(--mte-legacy-555);
     line-height: 1.6;
     max-width: 280px;
@@ -1676,7 +1676,7 @@
 .risk-scale {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
     border: 1px solid var(--mte-legacy-e9ecef);
     width: 100%;
@@ -1685,15 +1685,15 @@
 .scale-items {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--mte-legacy-space-12px);
 }
 
 .scale-item,
 .legend-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px;
+    gap: var(--mte-legacy-space-12px);
+    padding: var(--mte-legacy-space-10px);
     background: white;
     border-radius: 8px;
     box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p1);
@@ -1718,7 +1718,7 @@
 .scale-item span,
 .legend-item span {
     color: var(--mte-legacy-495057);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     font-weight: 500;
 }
 
@@ -1728,7 +1728,7 @@
 
 /* 종합 분석 섹션 */
 .comprehensive-analysis-section {
-    margin: 25px 30px;
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
@@ -1738,7 +1738,7 @@
 
 /* HTP 보고서에서 comprehensive-analysis-section의 너비 조정으로 여백 효과 */
 .htp-professional-report .comprehensive-analysis-section {
-    margin: 25px auto !important;
+    margin: var(--mte-legacy-space-25px) auto !important;
     width: calc(100% - 60px) !important;
     max-width: calc(100% - 60px) !important;
     background: white;
@@ -1749,20 +1749,20 @@
 }
 
 .analysis-content {
-    padding: 12px !important;
+    padding: var(--mte-legacy-space-12px) !important;
 }
 
 .overall-assessment {
     background: linear-gradient(135deg, var(--mte-legacy-f8fbff) 0%, var(--mte-legacy-ffffff) 100%);
     border-radius: 10px;
-    padding: 12px !important;
+    padding: var(--mte-legacy-space-12px) !important;
     border-left: 4px solid var(--mte-legacy-4a90e2);
-    margin-bottom: 25px;
+    margin-bottom: var(--mte-legacy-space-25px);
 }
 
 /* 영역별 심리적 특성 */
 .psychological-characteristics {
-    margin-top: 30px;
+    margin-top: var(--mte-legacy-space-30px);
 }
 
 /* HTP 보고서에서 psychological-characteristics의 마진 조정 */
@@ -1772,25 +1772,25 @@
 }
 
 .psychological-characteristics h3 {
-    margin: 0 0 20px 0;
-    font-size: 1.2rem;
+    margin: 0 0 var(--mte-legacy-space-20px) 0;
+    font-size: var(--mte-legacy-fs-1p2rem);
     color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .characteristics-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
+    gap: var(--mte-legacy-space-20px);
 }
 
 .characteristic-card {
     background: white;
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     transition: all 0.3s ease;
 }
@@ -1824,25 +1824,25 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
+    margin-bottom: var(--mte-legacy-space-15px);
+    padding-bottom: var(--mte-legacy-space-10px);
     border-bottom: 2px solid var(--mte-legacy-f0f0f0);
 }
 
 .card-header h4 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .domain-score {
-    padding: 6px 14px;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-14px);
     border-radius: 20px;
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     font-weight: 700;
     color: white;
     min-width: 60px;
@@ -1852,7 +1852,7 @@
 
 .analysis-content p,
 .guidance-content p {
-    margin: 0 0 10px 0;
+    margin: 0 0 var(--mte-legacy-space-10px) 0;
     line-height: 1.6;
     color: var(--mte-legacy-555);
 }
@@ -1868,60 +1868,60 @@
    ================================================================= */
 
 .personality-professional-report .analysis-section {
-    margin-bottom: 5px !important;
+    margin-bottom: var(--mte-legacy-space-5px) !important;
 }
 
 .personality-professional-report .section-content {
-    padding: 0px 12px 12px 12px !important;
+    padding: var(--mte-legacy-space-0px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) !important;
 }
 
 .personality-professional-report .analysis-content {
-    padding: 0px 12px 12px 12px !important;
+    padding: var(--mte-legacy-space-0px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) !important;
 }
 
 .personality-professional-report .overall-assessment {
-    padding: 0px 12px 12px 12px !important;
-    margin-bottom: 5px !important;
+    padding: var(--mte-legacy-space-0px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) !important;
+    margin-bottom: var(--mte-legacy-space-5px) !important;
 }
 
 .personality-professional-report .comprehensive-analysis {
-    padding: 0px 12px 12px 12px !important;
+    padding: var(--mte-legacy-space-0px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) !important;
     margin: 0 !important;
 }
 
 .personality-professional-report .analysis-text {
-    padding: 0px 12px 12px 12px !important;
+    padding: var(--mte-legacy-space-0px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) var(--mte-legacy-space-12px) !important;
     margin: 0 !important;
 }
 
 .personality-professional-report .comprehensive-analysis-section {
-    padding: 8px !important;
-    margin: 10px 0 !important;
+    padding: var(--mte-legacy-space-8px) !important;
+    margin: var(--mte-legacy-space-10px) 0 !important;
 }
 
 /* SCT 보고서 전용 스타일 - 다른 스타일의 영향 차단 */
 .sct-result-report .comprehensive-analysis-section {
-    margin: 25px auto !important;
+    margin: var(--mte-legacy-space-25px) auto !important;
     width: calc(100% - 60px) !important;
     max-width: calc(100% - 60px) !important;
     padding: 0 !important;
 }
 
 .sct-result-report .analysis-content {
-    padding: 30px !important;
+    padding: var(--mte-legacy-space-30px) !important;
 }
 
 .personality-professional-report .ai-analysis-content {
-    padding: 8px !important;
-    margin-bottom: 10px !important;
+    padding: var(--mte-legacy-space-8px) !important;
+    margin-bottom: var(--mte-legacy-space-10px) !important;
 }
 
 .personality-professional-report .section-header {
-    padding: 6px 12px !important;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
 }
 
 .personality-professional-report .section-title {
-    font-size: 1.1rem !important;
+    font-size: var(--mte-legacy-fs-1p1rem) !important;
     margin: 0 !important;
     font-weight: 600 !important;
     color: var(--mte-legacy-333) !important;
@@ -1929,12 +1929,12 @@
 
 
 .personality-professional-report .report-content {
-    padding: 10px !important;
+    padding: var(--mte-legacy-space-10px) !important;
 }
 
 /* 그림 분석 섹션 */
 .drawings-section {
-    margin: 25px 30px;
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
@@ -1944,7 +1944,7 @@
 
 /* HTP 보고서에서 drawings-section의 너비 조정 */
 .htp-professional-report .drawings-section {
-    margin: 25px auto !important;
+    margin: var(--mte-legacy-space-25px) auto !important;
     width: calc(100% - 60px) !important;
     max-width: calc(100% - 60px) !important;
 }
@@ -1952,7 +1952,7 @@
 .drawing-analysis-card {
     background: linear-gradient(135deg, var(--mte-legacy-ffffff) 0%, var(--mte-legacy-f8f9ff) 100%);
     border-radius: 12px;
-    margin: 20px;
+    margin: var(--mte-legacy-space-20px);
     overflow: hidden;
     border-left: 5px solid var(--mte-legacy-4a90e2);
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
@@ -1984,32 +1984,32 @@
 
 .drawing-header {
     background: var(--mte-legacy-rgba-255-255-255-0p9);
-    padding: 20px 25px;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-25px);
     border-bottom: 2px solid var(--mte-legacy-f0f0f0);
 }
 
 .drawing-header h3 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
     color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .drawing-content {
     display: grid;
     grid-template-columns: 300px 1fr;
-    gap: 25px;
-    padding: 25px;
+    gap: var(--mte-legacy-space-25px);
+    padding: var(--mte-legacy-space-25px);
 }
 
 .drawing-display {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .drawing-image-container {
@@ -2042,9 +2042,9 @@
     right: 0;
     background: var(--mte-legacy-rgba-0-0-0-0p7);
     color: white;
-    padding: 8px;
+    padding: var(--mte-legacy-space-8px);
     border-radius: 0 0 6px 6px;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     text-align: center;
     opacity: 0;
     transition: opacity 0.3s ease;
@@ -2068,19 +2068,19 @@
 }
 
 .no-drawing i {
-    font-size: 3rem;
-    margin-bottom: 10px;
+    font-size: var(--mte-legacy-fs-3rem);
+    margin-bottom: var(--mte-legacy-space-10px);
 }
 
 .drawing-analysis {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
 }
 
 .analysis-item {
     background: var(--mte-legacy-rgba-255-255-255-0p8);
-    padding: 15px;
+    padding: var(--mte-legacy-space-15px);
     border-radius: 8px;
     box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p1);
 }
@@ -2093,7 +2093,7 @@
 
 /* 지원방안 섹션 */
 .support-recommendations-section {
-    margin: 25px 30px;
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
@@ -2103,25 +2103,25 @@
 
 /* HTP 보고서에서 support-recommendations-section의 너비 조정 */
 .htp-professional-report .support-recommendations-section {
-    margin: 25px auto !important;
+    margin: var(--mte-legacy-space-25px) auto !important;
     width: calc(100% - 60px) !important;
     max-width: calc(100% - 60px) !important;
 }
 
 .support-content {
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
 }
 
 .support-plans-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 25px;
+    gap: var(--mte-legacy-space-25px);
 }
 
 .support-plan-card {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     border-left: 4px solid var(--mte-legacy-4a90e2);
     transition: all 0.3s ease;
 }
@@ -2142,9 +2142,9 @@
 }
 
 .support-plan-card h3 {
-    margin: 0 0 15px 0;
+    margin: 0 0 var(--mte-legacy-space-15px) 0;
     color: var(--mte-legacy-333);
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 700;
 }
 
@@ -2154,8 +2154,8 @@
     align-items: center !important;
     justify-content: center !important;
     text-align: center !important;
-    margin-bottom: 15px;
-    padding: 15px 20px !important;
+    margin-bottom: var(--mte-legacy-space-15px);
+    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-20px) !important;
     background: var(--mte-legacy-rgba-255-255-255-0p9) !important;
     border-bottom: 2px solid var(--mte-legacy-f0f0f0);
     border-radius: 8px 8px 0 0 !important;
@@ -2165,13 +2165,13 @@
     margin: 0 !important;
     text-align: center !important;
     color: var(--mte-legacy-333);
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 700;
 }
 
 .support-card-header i {
-    margin-right: 8px !important;
-    font-size: 1.3rem !important;
+    margin-right: var(--mte-legacy-space-8px) !important;
+    font-size: var(--mte-legacy-fs-1p3rem) !important;
     color: inherit !important;
 }
 
@@ -2186,11 +2186,11 @@
 }
 
 .support-list li {
-    padding: 8px 0;
+    padding: var(--mte-legacy-space-8px) 0;
     position: relative;
-    padding-left: 25px;
+    padding-left: var(--mte-legacy-space-25px);
     color: var(--mte-legacy-555);
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
 }
 
 .support-list li:before {
@@ -2199,7 +2199,7 @@
     left: 0;
     color: var(--mte-legacy-4a90e2);
     font-weight: bold;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
 }
 
 .support-plan-card.home-support .support-list li:before {
@@ -2216,7 +2216,7 @@
 
 /* 영역별 분석 섹션 */
 .domain-analysis-section {
-    margin: 25px 30px;
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
@@ -2227,14 +2227,14 @@
 .domain-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    padding: 25px;
+    gap: var(--mte-legacy-space-20px);
+    padding: var(--mte-legacy-space-25px);
 }
 
 .domain-card {
     background: linear-gradient(135deg, var(--mte-legacy-ffffff) 0%, var(--mte-legacy-f8f9ff) 100%);
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     border-left: 5px solid var(--mte-legacy-8b7ed8);
     box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     transition: all 0.3s ease;
@@ -2269,58 +2269,58 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 15px;
-    padding-bottom: 10px;
+    margin-bottom: var(--mte-legacy-space-15px);
+    padding-bottom: var(--mte-legacy-space-10px);
     border-bottom: 2px solid var(--mte-legacy-f0f0f0);
 }
 
 .domain-header h4 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .domain-content {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
 }
 
 .domain-analysis {
     line-height: 1.6;
     color: var(--mte-legacy-555);
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
     margin: 0;
 }
 
 .domain-recommendations {
     background: var(--mte-legacy-rgba-139-126-216-0p05);
-    padding: 15px;
+    padding: var(--mte-legacy-space-15px);
     border-radius: 8px;
     border-left: 3px solid var(--mte-legacy-8b7ed8);
 }
 
 .domain-recommendations strong {
     color: var(--mte-legacy-333);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 .domain-recommendations p {
     margin: 0;
     color: var(--mte-legacy-555);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     line-height: 1.5;
 }
 
 /* 주목할 반응들 섹션 */
 .notable-responses-section {
-    margin: 25px 30px;
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
@@ -2329,18 +2329,18 @@
 }
 
 .comprehensive-content {
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
 }
 
 .response-highlights {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
 }
 
 .response-highlight {
     background: white;
-    padding: 15px;
+    padding: var(--mte-legacy-space-15px);
     border-radius: 10px;
     border: 1px solid var(--mte-legacy-e0e0e0);
     border-left: 4px solid var(--mte-legacy-ddd);
@@ -2371,25 +2371,25 @@
 
 .response-question {
     font-weight: 600;
-    margin-bottom: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
     color: var(--mte-legacy-333);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     line-height: 1.3;
 }
 
 .response-answer {
     font-style: italic;
     color: var(--mte-legacy-666);
-    margin-bottom: 8px;
-    font-size: 0.85rem;
+    margin-bottom: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p85rem);
     line-height: 1.4;
     background: var(--mte-legacy-rgba-0-0-0-0p02);
-    padding: 8px;
+    padding: var(--mte-legacy-space-8px);
     border-radius: 4px;
 }
 
 .response-reason {
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     color: var(--mte-legacy-555);
     font-weight: 500;
 }
@@ -2402,7 +2402,7 @@
     position: absolute;
     top: 15px;
     right: 15px;
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
 }
 
 /* 가정 지원방안 섹션 */
@@ -2410,8 +2410,8 @@
     background: linear-gradient(135deg, var(--mte-legacy-fff8e1) 0%, var(--mte-legacy-ffffff) 100%);
     border: 2px solid var(--mte-legacy-ffc107);
     border-radius: 12px;
-    padding: 25px;
-    margin: 25px 30px;
+    padding: var(--mte-legacy-space-25px);
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
     box-shadow: 0 4px 20px var(--mte-legacy-rgba-255-193-7-0p1);
     position: relative;
 }
@@ -2422,9 +2422,9 @@
     top: 20px;
     background: var(--mte-legacy-ff9800);
     color: white;
-    padding: 6px 12px;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
     border-radius: 15px;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
     font-weight: 600;
 }
 
@@ -2432,35 +2432,35 @@
     background: white;
     border-radius: 10px;
     border: 1px solid var(--mte-legacy-e0e0e0);
-    padding: 20px;
-    margin-top: 15px;
+    padding: var(--mte-legacy-space-20px);
+    margin-top: var(--mte-legacy-space-15px);
 }
 
 .support-intro p {
-    margin: 0 0 15px 0;
-    font-size: 1rem;
+    margin: 0 0 var(--mte-legacy-space-15px) 0;
+    font-size: var(--mte-legacy-fs-1rem);
     color: var(--mte-legacy-333);
     font-weight: 500;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .support-suggestions {
-    margin-top: 15px;
+    margin-top: var(--mte-legacy-space-15px);
 }
 
 .support-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--mte-legacy-space-12px);
 }
 
 .support-item {
     display: flex;
-    gap: 12px;
+    gap: var(--mte-legacy-space-12px);
     align-items: flex-start;
-    padding: 12px;
+    padding: var(--mte-legacy-space-12px);
     background: var(--mte-legacy-fffbf0);
     border-radius: 8px;
     border-left: none !important;
@@ -2476,12 +2476,12 @@
     flex: 1;
     line-height: 1.5;
     color: var(--mte-legacy-333);
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
 }
 
 /* 권고사항 섹션 */
 .recommendations-section {
-    margin: 25px 30px;
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
@@ -2492,14 +2492,14 @@
 .recommendations-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    padding: 25px;
+    gap: var(--mte-legacy-space-20px);
+    padding: var(--mte-legacy-space-25px);
 }
 
 .recommendation-card {
     background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     border-left: 4px solid var(--mte-legacy-8b7ed8);
     transition: all 0.3s ease;
 }
@@ -2520,13 +2520,13 @@
 }
 
 .recommendation-card h4 {
-    margin: 0 0 15px 0;
+    margin: 0 0 var(--mte-legacy-space-15px) 0;
     color: var(--mte-legacy-333);
-    font-size: 1.05rem;
+    font-size: var(--mte-legacy-fs-1p05rem);
     font-weight: 700;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .recommendation-card ul {
@@ -2536,12 +2536,12 @@
 }
 
 .recommendation-card li {
-    padding: 8px 0;
+    padding: var(--mte-legacy-space-8px) 0;
     position: relative;
-    padding-left: 25px;
+    padding-left: var(--mte-legacy-space-25px);
     line-height: 1.5;
     color: var(--mte-legacy-555);
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
 }
 
 .recommendation-card li:before {
@@ -2550,7 +2550,7 @@
     left: 0;
     color: var(--mte-legacy-8b7ed8);
     font-weight: bold;
-    font-size: 0.8rem;
+    font-size: var(--mte-legacy-fs-0p8rem);
 }
 
 .recommendation-card.immediate li:before {
@@ -2563,7 +2563,7 @@
 
 /* 실용 가이드 */
 .practical-guides {
-    margin: 25px 30px;
+    margin: var(--mte-legacy-space-25px) var(--mte-legacy-space-30px);
 }
 
 .guide-section {
@@ -2572,12 +2572,12 @@
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-e0e6ed);
-    margin-bottom: 25px;
+    margin-bottom: var(--mte-legacy-space-25px);
 }
 
 .guide-header {
     background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
-    padding: 18px 25px;
+    padding: var(--mte-legacy-space-18px) var(--mte-legacy-space-25px);
     border-bottom: 1px solid var(--mte-legacy-e9ecef);
     display: flex;
     justify-content: space-between;
@@ -2586,18 +2586,18 @@
 
 .guide-header h3 {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     font-weight: 700;
     color: var(--mte-legacy-333);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .priority-badge {
-    padding: 6px 12px;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
     border-radius: 15px;
-    font-size: 0.75rem;
+    font-size: var(--mte-legacy-fs-0p75rem);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -2609,7 +2609,7 @@
 }
 
 .guide-content {
-    padding: 25px;
+    padding: var(--mte-legacy-space-25px);
 }
 
 /* 프로필 섹션 - 4개 카드 간격 추가 */
@@ -2618,19 +2618,19 @@
 }
 
 .profile-content {
-    padding: 20px; /* 🎯 패딩 추가로 외부 컨테이너와 간격 생성 */
+    padding: var(--mte-legacy-space-20px); /* 🎯 패딩 추가로 외부 컨테이너와 간격 생성 */
 }
 
 .profile-areas-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 20px; /* 🎯 카드 간격 20px로 설정 */
+    gap: var(--mte-legacy-space-20px); /* 🎯 카드 간격 20px로 설정 */
 }
 
 .profile-area-card {
     background: white;
     border-radius: 10px;
-    padding: 20px;
+    padding: var(--mte-legacy-space-20px);
     border-left: 4px solid var(--mte-legacy-ddd);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
     transition: all 0.3s ease;
@@ -2644,19 +2644,19 @@
 .area-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
+    gap: var(--mte-legacy-space-10px);
+    margin-bottom: var(--mte-legacy-space-12px);
+    padding-bottom: var(--mte-legacy-space-8px);
     border-bottom: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .area-icon {
-    font-size: 1.5rem;
+    font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 .area-header h4 {
     margin: 0;
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 600;
 }
 
@@ -2664,7 +2664,7 @@
     margin: 0;
     line-height: 1.6;
     color: var(--mte-legacy-555);
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 /* 교실 섹션 */
@@ -2674,14 +2674,14 @@
 
 /* 가이드 아이템 - 왼쪽 보더 제거, 그림자 추가 */
 .guide-item {
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
 }
 
 .guide-item.numbered {
     display: flex;
-    gap: 15px;
+    gap: var(--mte-legacy-space-15px);
     align-items: flex-start;
-    padding: 15px;
+    padding: var(--mte-legacy-space-15px);
     background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
     border-left: none; /* 🎯 왼쪽 보더 제거 */
@@ -2704,7 +2704,7 @@
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 0.9rem;
+    font-size: var(--mte-legacy-fs-0p9rem);
     flex-shrink: 0;
     box-shadow: 0 2px 6px var(--mte-legacy-rgba-78-205-196-0p3); /* 🎯 번호 원에도 그림자 */
 }
@@ -2713,11 +2713,11 @@
     flex: 1;
     line-height: 1.6;
     color: var(--mte-legacy-333);
-    font-size: 0.95rem;
+    font-size: var(--mte-legacy-fs-0p95rem);
 }
 
 .guide-item.text p {
-    margin: 0 0 10px 0;
+    margin: 0 0 var(--mte-legacy-space-10px) 0;
     line-height: 1.6;
     color: var(--mte-legacy-555);
 }
@@ -2725,13 +2725,13 @@
 /* 콘텐츠 로딩 */
 .content-loading {
     text-align: center;
-    padding: 40px;
+    padding: var(--mte-legacy-space-40px);
     color: var(--mte-legacy-666);
 }
 
 .content-loading i {
-    font-size: 2rem;
-    margin-bottom: 10px;
+    font-size: var(--mte-legacy-fs-2rem);
+    margin-bottom: var(--mte-legacy-space-10px);
     color: var(--mte-legacy-8b7ed8);
 }
 
@@ -2743,7 +2743,7 @@
     .risk-content,
     .score-summary-layout {
         grid-template-columns: 1fr;
-        gap: 25px;
+        gap: var(--mte-legacy-space-25px);
     }
 
     .characteristics-grid,
@@ -2756,48 +2756,48 @@
 
     .drawing-content {
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: var(--mte-legacy-space-20px);
     }
 }
 
 @media (max-width: 768px) {
     /* 검사 현황 개요 반응형 */
     .tests-overview {
-        margin: 10px;
+        margin: var(--mte-legacy-space-10px);
     }
 
     .test-summary-cards {
         grid-template-columns: repeat(2, 1fr);
-        gap: 15px;
+        gap: var(--mte-legacy-space-15px);
     }
 
     .test-dates span {
-        margin-right: 15px;
-        font-size: 0.85rem;
+        margin-right: var(--mte-legacy-space-15px);
+        font-size: var(--mte-legacy-fs-0p85rem);
     }
 
     .test-status-table {
-        font-size: 0.85rem;
+        font-size: var(--mte-legacy-fs-0p85rem);
     }
 
     .test-status-table th,
     .test-status-table td {
-        padding: 8px 4px;
+        padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-4px);
     }
 
     .btn-xs {
-        padding: 3px 6px;
-        font-size: 0.75rem;
+        padding: var(--mte-legacy-space-3px) var(--mte-legacy-space-6px);
+        font-size: var(--mte-legacy-fs-0p75rem);
     }
 
     .urgency-badge {
-        padding: 3px 8px;
-        font-size: 0.75rem;
+        padding: var(--mte-legacy-space-3px) var(--mte-legacy-space-8px);
+        font-size: var(--mte-legacy-fs-0p75rem);
     }
 
     .urgency-badge.large {
-        padding: 6px 12px;
-        font-size: 0.9rem;
+        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
+        font-size: var(--mte-legacy-fs-0p9rem);
     }
 
     .test-status-table-container::after {
@@ -2806,7 +2806,7 @@
 
     .risk-item {
         grid-template-columns: 1fr;
-        gap: 10px;
+        gap: var(--mte-legacy-space-10px);
         text-align: center;
     }
 
@@ -2814,13 +2814,13 @@
     .htp-professional-report,
     .sct-result-report,
     .comprehensive-report-enhanced {
-        margin: 10px;
+        margin: var(--mte-legacy-space-10px);
         border-radius: 8px;
     }
 
     .header-content {
         flex-direction: column;
-        gap: 15px;
+        gap: var(--mte-legacy-space-15px);
         text-align: center;
     }
 
@@ -2830,7 +2830,7 @@
     }
 
     .report-title {
-        font-size: 1.3rem;
+        font-size: var(--mte-legacy-fs-1p3rem);
     }
 
     .risk-assessment-section,
@@ -2843,13 +2843,13 @@
     .recommendations-section,
     .test-status-section,
     .risk-detection-section {
-        margin: 15px 20px;
+        margin: var(--mte-legacy-space-15px) var(--mte-legacy-space-20px);
     }
 
     .risk-content {
-        padding: 20px;
+        padding: var(--mte-legacy-space-20px);
         grid-template-columns: 1fr;
-        gap: 20px;
+        gap: var(--mte-legacy-space-20px);
     }
 
     .score-circle {
@@ -2859,11 +2859,11 @@
     }
 
     .score-number {
-        font-size: 2.7rem; /* 3rem의 90% */
+        font-size: var(--mte-legacy-fs-2p7rem); /* 3rem의 90% */
     }
 
     .practical-guides {
-        margin: 15px 20px;
+        margin: var(--mte-legacy-space-15px) var(--mte-legacy-space-20px);
     }
 
     .response-highlights {
@@ -2875,12 +2875,12 @@
     .htp-professional-report,
     .sct-result-report,
     .comprehensive-report-enhanced {
-        margin: 5px;
+        margin: var(--mte-legacy-space-5px);
         border-radius: 6px;
     }
 
     .report-title {
-        font-size: 1.1rem;
+        font-size: var(--mte-legacy-fs-1p1rem);
     }
 
     .score-circle {
@@ -2890,21 +2890,21 @@
     }
 
     .score-number {
-        font-size: 2.25rem; /* 2.5rem의 90% */
+        font-size: var(--mte-legacy-fs-2p25rem); /* 2.5rem의 90% */
     }
 
     .risk-level-badge {
-        padding: 8px 16px;
-        font-size: 0.9rem;
+        padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+        font-size: var(--mte-legacy-fs-0p9rem);
     }
 
     .section-header {
-        padding: 12px 15px;
+        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-15px);
     }
 
     .section-header h2,
     .section-header h3 {
-        font-size: 1rem;
+        font-size: var(--mte-legacy-fs-1rem);
     }
 }
 
@@ -2916,8 +2916,8 @@
 .risk-list {
     display: grid !important;
     grid-template-columns: repeat(3, 1fr) !important;
-    gap: 20px !important;
-    margin-top: 20px !important;
+    gap: var(--mte-legacy-space-20px) !important;
+    margin-top: var(--mte-legacy-space-20px) !important;
 }
 
 /* 🎨 카드 레이아웃 수정 (세로 배치로 변경) */
@@ -2926,7 +2926,7 @@
     flex-direction: column !important;
     grid-template-columns: none !important; /* 기존 grid 무력화 */
     align-items: stretch !important;
-    gap: 12px !important;
+    gap: var(--mte-legacy-space-12px) !important;
     min-height: 120px !important;
 }
 
@@ -2950,14 +2950,14 @@
 }
 
 .tests-overview .analysis-header .title-section .page-title {
-    margin: 0 0 8px 0;
-    font-size: 1.8rem;
+    margin: 0 0 var(--mte-legacy-space-8px) 0;
+    font-size: var(--mte-legacy-fs-1p8rem);
 }
 
 .tests-overview .analysis-header .title-section .page-subtitle {
     margin: 0;
     color: var(--mte-legacy-rgba-255-255-255-0p6);
-    font-size: 1rem;
+    font-size: var(--mte-legacy-fs-1rem);
     line-height: 1.5;
 }
 
@@ -3010,7 +3010,7 @@
 .test-analysis-loading .loading-container {
     background: var(--mte-legacy-rgba-255-255-255-0p98) !important;
     border-radius: 20px !important;
-    padding: 50px !important;
+    padding: var(--mte-legacy-space-50px) !important;
     box-shadow: 0 20px 60px var(--mte-legacy-rgba-0-0-0-0p15) !important;
     text-align: center !important;
     max-width: 600px !important;
@@ -3072,9 +3072,9 @@
 /* 검사/뇌 아이콘 회전 애니메이션 */
 .test-icon.rotating,
 .ai-brain-icon.rotating {
-    font-size: 4rem;
+    font-size: var(--mte-legacy-fs-4rem);
     display: inline-block;
-    margin-bottom: 20px;
+    margin-bottom: var(--mte-legacy-space-20px);
     animation: testIconRotate 3s ease-in-out infinite;
 }
 
@@ -3110,8 +3110,8 @@
 
 /* 제목 스타일 */
 .test-analysis-loading h3 {
-    margin: 20px 0;
-    font-size: 1.8rem;
+    margin: var(--mte-legacy-space-20px) 0;
+    font-size: var(--mte-legacy-fs-1p8rem);
     font-weight: 700;
     color: var(--mte-legacy-333);
     text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p1);
@@ -3134,15 +3134,15 @@
 
 /* 설명 텍스트 */
 .test-analysis-loading p {
-    margin: 0 0 20px 0;
+    margin: 0 0 var(--mte-legacy-space-20px) 0;
     color: var(--mte-legacy-666);
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     line-height: 1.6;
 }
 
 /* 진행 바 공통 스타일 */
 .test-analysis-loading .loading-progress {
-    margin: 30px 0;
+    margin: var(--mte-legacy-space-30px) 0;
     position: relative;
 }
 
@@ -3202,9 +3202,9 @@
 
 /* 진행률 표시 */
 .test-analysis-loading .progress-percentage {
-    margin-top: 10px;
+    margin-top: var(--mte-legacy-space-10px);
     font-weight: 600;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     animation: fadeInOut 2s ease-in-out infinite;
 }
 
@@ -3222,17 +3222,17 @@
 
 /* 로딩 단계 공통 스타일 */
 .test-analysis-loading .loading-steps {
-    margin: 30px 0;
+    margin: var(--mte-legacy-space-30px) 0;
     text-align: left;
 }
 
 .test-analysis-loading .loading-steps .step {
-    padding: 12px 0;
-    font-size: 1rem;
+    padding: var(--mte-legacy-space-12px) 0;
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 500;
     transition: all 0.5s ease;
     position: relative;
-    padding-left: 30px;
+    padding-left: var(--mte-legacy-space-30px);
 }
 
 .test-analysis-loading .loading-steps .step::before {
@@ -3386,17 +3386,17 @@
 
 /* 로딩 점들 애니메이션 */
 .test-analysis-loading .loading-dots {
-    margin-top: 30px;
+    margin-top: var(--mte-legacy-space-30px);
     display: flex;
     justify-content: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .loading-dots {
-    margin-top: 30px;
+    margin-top: var(--mte-legacy-space-30px);
     display: flex;
     justify-content: center;
-    gap: 8px;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .test-analysis-loading .loading-dots .dot,
@@ -3457,23 +3457,23 @@
 /* 반응형 디자인 */
 @media (max-width: 768px) {
     .test-analysis-loading .loading-container {
-        padding: 30px 20px;
-        margin: 10px;
+        padding: var(--mte-legacy-space-30px) var(--mte-legacy-space-20px);
+        margin: var(--mte-legacy-space-10px);
     }
 
     .test-icon.rotating,
     .ai-brain-icon.rotating {
-        font-size: 3rem;
+        font-size: var(--mte-legacy-fs-3rem);
     }
 
     .test-analysis-loading h3 {
-        font-size: 1.5rem;
+        font-size: var(--mte-legacy-fs-1p5rem);
     }
 
     .test-analysis-loading .loading-steps .step {
-        font-size: 0.9rem;
-        padding: 10px 0;
-        padding-left: 25px;
+        font-size: var(--mte-legacy-fs-0p9rem);
+        padding: var(--mte-legacy-space-10px) 0;
+        padding-left: var(--mte-legacy-space-25px);
     }
 
     .test-analysis-loading .loading-steps .step::before {
@@ -3484,20 +3484,20 @@
 
 @media (max-width: 480px) {
     .test-analysis-loading .loading-container {
-        padding: 20px 15px;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-15px);
     }
 
     .test-icon.rotating,
     .ai-brain-icon.rotating {
-        font-size: 2.5rem;
+        font-size: var(--mte-legacy-fs-2p5rem);
     }
 
     .test-analysis-loading h3 {
-        font-size: 1.3rem;
+        font-size: var(--mte-legacy-fs-1p3rem);
     }
 
     .test-analysis-loading .progress-percentage {
-        font-size: 1rem;
+        font-size: var(--mte-legacy-fs-1rem);
     }
 }
 
@@ -3509,8 +3509,8 @@
 .family-support-cards {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 20px;
-    padding: 20px 0;
+    gap: var(--mte-legacy-space-20px);
+    padding: var(--mte-legacy-space-20px) 0;
     max-width: 100%;
 }
 
@@ -3519,7 +3519,7 @@
     background: var(--mte-legacy-ffffff);
     border: 2px solid var(--mte-legacy-e2e8f0);
     border-radius: 12px;
-    padding: 14px;
+    padding: var(--mte-legacy-space-14px);
     box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p05);
     transition: all 0.3s ease;
     position: relative;
@@ -3537,8 +3537,8 @@
 .family-support-card .card-header {
     display: flex;
     align-items: center;
-    margin-bottom: 6px;
-    padding-bottom: 4px;
+    margin-bottom: var(--mte-legacy-space-6px);
+    padding-bottom: var(--mte-legacy-space-4px);
     border-bottom: 1px solid var(--mte-legacy-e2e8f0);
 }
 
@@ -3552,15 +3552,15 @@
     align-items: center;
     justify-content: center;
     font-weight: bold;
-    font-size: 14px;
-    margin-right: 12px;
+    font-size: var(--mte-legacy-fs-14px);
+    margin-right: var(--mte-legacy-space-12px);
     flex-shrink: 0;
     box-shadow: 0 2px 6px var(--mte-legacy-rgba-76-175-80-0p3);
 }
 
 /* 가정연계 지원방안 카드 제목 전용 스타일 */
 .family-card-title {
-    font-size: 1.1rem !important;
+    font-size: var(--mte-legacy-fs-1p1rem) !important;
     font-weight: 600 !important;
     color: var(--mte-legacy-333) !important;
     margin: 0 !important;
@@ -3575,7 +3575,7 @@
 
 /* 기존 card-title 스타일 유지 (다른 곳에서 사용) */
 .family-support-card .card-title {
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 600;
     color: var(--mte-legacy-333);
     margin: 0;
@@ -3590,12 +3590,12 @@
 .family-support-card .card-content {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--mte-legacy-space-4px);
 }
 
 .family-support-card .reason-section,
 .family-support-card .method-section {
-    padding: 4px 0;
+    padding: var(--mte-legacy-space-4px) 0;
 }
 
 .family-support-card .reason-section {
@@ -3603,20 +3603,20 @@
 }
 
 .family-support-card .section-label {
-    font-size: 13px;
+    font-size: var(--mte-legacy-fs-13px);
     font-weight: 600;
     color: var(--mte-legacy-4caf50);
-    margin-bottom: 3px;
+    margin-bottom: var(--mte-legacy-space-3px);
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--mte-legacy-space-4px);
 }
 
 .family-support-card .section-text {
-    font-size: 15px;
+    font-size: var(--mte-legacy-fs-15px);
     color: var(--mte-legacy-4a5568);
     line-height: 1.6;
-    padding-left: 16px;
+    padding-left: var(--mte-legacy-space-16px);
     position: relative;
     margin: 0;
 }
@@ -3634,9 +3634,9 @@
 
 /* 단순 콘텐츠 (이유/실행방법이 파싱되지 않은 경우) */
 .family-support-card .simple-content .section-text {
-    padding-left: 8px;
+    padding-left: var(--mte-legacy-space-8px);
     color: var(--mte-legacy-2d3748);
-    font-size: 14px;
+    font-size: var(--mte-legacy-fs-14px);
 }
 
 .family-support-card .simple-content .section-text::before {
@@ -3647,38 +3647,38 @@
 @media (max-width: 1200px) {
     .family-support-cards {
         grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 16px;
+        gap: var(--mte-legacy-space-16px);
     }
 }
 
 @media (max-width: 768px) {
     .family-support-cards {
         grid-template-columns: 1fr;
-        gap: 16px;
-        padding: 16px 0;
+        gap: var(--mte-legacy-space-16px);
+        padding: var(--mte-legacy-space-16px) 0;
     }
     
     .family-support-card {
-        padding: 16px;
+        padding: var(--mte-legacy-space-16px);
     }
     
     .family-card-title {
-        font-size: 1rem !important;
+        font-size: var(--mte-legacy-fs-1rem) !important;
     }
     
     .family-support-card .card-title {
-        font-size: 1rem;
+        font-size: var(--mte-legacy-fs-1rem);
     }
     
     .family-support-card .section-text {
-        font-size: 13px;
-        padding-left: 12px;
+        font-size: var(--mte-legacy-fs-13px);
+        padding-left: var(--mte-legacy-space-12px);
     }
     
     .family-support-card .card-number {
         width: 28px;
         height: 28px;
-        font-size: 12px;
+        font-size: var(--mte-legacy-fs-12px);
     }
 }
 
@@ -3688,8 +3688,8 @@
 
 /* 성격돋보기 보고서 내 교사용 주의사항 */
 .personality-professional-report .teacher-disclaimer {
-    margin: 25px 0 !important;
-    padding: 25px;
+    margin: var(--mte-legacy-space-25px) 0 !important;
+    padding: var(--mte-legacy-space-25px);
     background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
     border: 2px solid var(--mte-legacy-6c757d);
     border-radius: 12px;
@@ -3703,10 +3703,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 15px;
+    margin-bottom: var(--mte-legacy-space-15px);
     color: var(--mte-legacy-495057);
     font-weight: 700;
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
 }
 
 .personality-professional-report .teacher-disclaimer .disclaimer-content {
@@ -3716,23 +3716,23 @@
 
 .personality-professional-report .teacher-disclaimer .disclaimer-content ul {
     margin: 0;
-    padding-left: 20px;
+    padding-left: var(--mte-legacy-space-20px);
     list-style-type: none;
 }
 
 .personality-professional-report .teacher-disclaimer .disclaimer-content li {
-    margin: 8px 0;
-    font-size: 0.95rem;
+    margin: var(--mte-legacy-space-8px) 0;
+    font-size: var(--mte-legacy-fs-0p95rem);
     font-weight: 500;
     position: relative;
-    padding-left: 20px;
+    padding-left: var(--mte-legacy-space-20px);
 }
 
 .personality-professional-report .teacher-disclaimer .disclaimer-content li::before {
     content: "•";
     color: var(--mte-legacy-6c757d);
     font-weight: bold;
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     position: absolute;
     left: 0;
     top: -2px;

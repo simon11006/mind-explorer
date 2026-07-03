@@ -51,7 +51,7 @@
     height: 72px !important;
     min-height: 72px !important;
     max-height: 72px !important;
-    padding: 0 28px !important;
+    padding: 0 var(--mte-legacy-space-28px) !important;
     box-sizing: border-box !important;
 }
 
@@ -67,14 +67,14 @@
     display: flex !important;
     flex-direction: row !important;
     align-items: baseline !important;
-    gap: 10px !important;
+    gap: var(--mte-legacy-space-10px) !important;
 }
 
 /* 헤더 오른쪽 영역 (소속정보 + 로그아웃) */
 #teacher-dashboard > .teacher-header .teacher-right-section {
     display: flex !important;
     align-items: center !important;
-    gap: 16px !important;
+    gap: var(--mte-legacy-space-16px) !important;
     margin-left: auto !important;
 }
 
@@ -83,8 +83,8 @@
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-end !important;
-    gap: 2px !important;
-    font-size: 0.95rem !important;
+    gap: var(--mte-legacy-space-2px) !important;
+    font-size: var(--mte-legacy-fs-0p95rem) !important;
     line-height: 1.45 !important;
     color: var(--t-ink-soft) !important;
     opacity: 0.9 !important;
@@ -103,7 +103,7 @@
     background: none !important;
     -webkit-text-fill-color: initial !important;
     color: initial !important;
-    font-size: 1.6rem !important;
+    font-size: var(--mte-legacy-fs-1p6rem) !important;
     font-weight: 800 !important;
     white-space: nowrap !important;
     line-height: 1.1 !important;
@@ -127,7 +127,7 @@
     color: var(--t-teal-dark) !important;
     border: 1px solid var(--mte-legacy-rgba-13-148-136-0p25) !important;
     border-radius: 9999px !important;
-    padding: 9px 18px !important;
+    padding: var(--mte-legacy-space-9px) var(--mte-legacy-space-18px) !important;
     font-weight: 700 !important;
     box-shadow: none !important;
     transition: all 0.2s ease !important;
@@ -165,8 +165,8 @@
     min-height: 117px !important;
     height: 117px !important;
     max-height: 117px !important;
-    padding: 0 36px !important;
-    margin: 0 0 22px 0 !important;
+    padding: 0 var(--mte-legacy-space-36px) !important;
+    margin: 0 0 var(--mte-legacy-space-22px) 0 !important;
 }
 
 /* 4. 카드 — 부드러운 흰 카드 + 틸 그림자, 둥근 모서리 ------- */
@@ -247,7 +247,7 @@
 #teacher-dashboard .growth-trend-header h2,
 #teacher-dashboard .settings-header h2,
 #teacher-dashboard .section-main-title {
-    font-size: 2.0rem !important;
+    font-size: var(--mte-legacy-fs-2p0rem) !important;
     font-weight: 700 !important;
     color: var(--mte-legacy-ffffff) !important;
     -webkit-text-fill-color: var(--mte-legacy-ffffff) !important;
@@ -276,9 +276,9 @@
 #teacher-dashboard .section-description {
     color: var(--mte-legacy-rgba-255-255-255-0p88) !important;
     -webkit-text-fill-color: var(--mte-legacy-rgba-255-255-255-0p88) !important;
-    font-size: 1.05rem !important;
+    font-size: var(--mte-legacy-fs-1p05rem) !important;
     font-weight: 400 !important;
-    margin-top: 6px !important;
+    margin-top: var(--mte-legacy-space-6px) !important;
     margin-bottom: 0 !important;
     padding: 0 !important;
 }
@@ -295,7 +295,7 @@
     font-family: inherit !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: var(--mte-legacy-space-8px) !important;
     transition: opacity 0.2s ease !important;
     text-decoration: none !important;
 }
@@ -305,7 +305,7 @@
 }
 
 #teacher-dashboard > .teacher-header .brand-icon {
-    font-size: 1.9rem !important;
+    font-size: var(--mte-legacy-fs-1p9rem) !important;
     color: var(--mte-legacy-0d9488) !important;
     -webkit-text-fill-color: var(--mte-legacy-0d9488) !important;
     flex-shrink: 0 !important;
@@ -316,24 +316,24 @@
 #teacher-dashboard > .teacher-header .dashboard-mode-label {
     color: var(--t-ink-soft) !important;
     font-weight: 500 !important;
-    font-size: 0.95rem !important;
+    font-size: var(--mte-legacy-fs-0p95rem) !important;
     opacity: 0.65 !important;
     letter-spacing: 0.3px !important;
-    padding-left: 2px !important;
+    padding-left: var(--mte-legacy-space-2px) !important;
 }
 
 /* 헤더 내 통계칩·날짜버튼 살짝 컴팩트하게 */
 #teacher-dashboard .teacher-header-unified .stat-item {
-    padding: 8px 12px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
     min-width: 64px !important;
 }
 
 #teacher-dashboard .teacher-header-unified .stat-number {
-    font-size: 1.25rem !important;
+    font-size: var(--mte-legacy-fs-1p25rem) !important;
 }
 
 #teacher-dashboard .teacher-header-unified .stat-label {
-    font-size: 0.78rem !important;
+    font-size: var(--mte-legacy-fs-0p78rem) !important;
 }
 
 /* (상단 헤더 제목은 섹션 2에서 통합 관리) */
@@ -348,7 +348,7 @@
 /* 콘텐츠 영역 상단 패딩 축소 — 탭 헤더를 위로 */
 /* 탭 전환 시 opacity 2단계 전환 제거 — 즉시 표시 */
 #teacher-dashboard > .teacher-content {
-    padding: 10px 24px 24px !important;
+    padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-24px) var(--mte-legacy-space-24px) !important;
     transition: none !important;
 }
 
@@ -372,7 +372,7 @@
 #teacher-dashboard .analysis-grid,
 #teacher-dashboard .action-grid {
     padding: 0 !important;
-    gap: 18px !important;
+    gap: var(--mte-legacy-space-18px) !important;
 }
 
 /* 9. 모바일 — 헤더 패딩 축소 + 배너는 내용에 맞게 높이 허용 --
@@ -382,7 +382,7 @@
         height: 60px !important;
         min-height: 60px !important;
         max-height: 60px !important;
-        padding: 0 16px !important;
+        padding: 0 var(--mte-legacy-space-16px) !important;
     }
 
     #teacher-dashboard .teacher-header-unified,
@@ -401,8 +401,8 @@
         min-height: 56px !important;
         max-height: none !important;
         flex-wrap: wrap !important;
-        gap: 8px !important;
-        padding: 12px 16px !important;
-        margin-bottom: 16px !important;
+        gap: var(--mte-legacy-space-8px) !important;
+        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
+        margin-bottom: var(--mte-legacy-space-16px) !important;
     }
 }

@@ -1,33 +1,33 @@
 /* 학기초/말 비교 화면 (성장추이 > 학기 비교 탭) — .gt-semester-compare 하위로만 스코프, !important 없음 */
 
 .gt-semester-compare {
-    padding: 4px 2px 20px;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-2px) var(--mte-legacy-space-20px);
 }
 
 .gt-semester-compare .sc-picker {
     display: flex;
     align-items: flex-end;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--mte-legacy-space-12px);
     background: var(--mte-legacy-fff);
     border: 1px solid var(--mte-legacy-e3e8ef);
     border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 14px;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-14px);
+    margin-bottom: var(--mte-legacy-space-14px);
 }
 
 .gt-semester-compare .sc-picker-field {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    font-size: 0.85rem;
+    gap: var(--mte-legacy-space-4px);
+    font-size: var(--mte-legacy-fs-0p85rem);
     font-weight: 600;
     color: var(--mte-legacy-5d6d7e);
 }
 
 .gt-semester-compare .sc-picker-select {
-    font-size: 0.95rem;
-    padding: 7px 10px;
+    font-size: var(--mte-legacy-fs-0p95rem);
+    padding: var(--mte-legacy-space-7px) var(--mte-legacy-space-10px);
     border: 1px solid var(--mte-legacy-cfd8e3);
     border-radius: 8px;
     background: var(--mte-legacy-fff);
@@ -41,31 +41,31 @@
 }
 
 .gt-semester-compare .sc-picker-arrow {
-    font-size: 1.2rem;
+    font-size: var(--mte-legacy-fs-1p2rem);
     color: var(--mte-legacy-95a5a6);
-    padding-bottom: 8px;
+    padding-bottom: var(--mte-legacy-space-8px);
 }
 
 .gt-semester-compare .sc-period-note {
     background: var(--mte-legacy-f0f7ff);
     border: 1px solid var(--mte-legacy-cfe3ff);
     border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 0.95rem;
+    padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-14px);
+    font-size: var(--mte-legacy-fs-0p95rem);
     color: var(--mte-legacy-2c3e50);
-    margin-bottom: 18px;
+    margin-bottom: var(--mte-legacy-space-18px);
 }
 
 .gt-semester-compare .sc-section-title {
-    font-size: 1.1rem;
+    font-size: var(--mte-legacy-fs-1p1rem);
     color: var(--mte-legacy-34495e);
-    margin: 22px 0 10px;
+    margin: var(--mte-legacy-space-22px) 0 var(--mte-legacy-space-10px);
 }
 
 .gt-semester-compare .sc-summary-cards {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .gt-semester-compare .sc-card {
@@ -73,21 +73,21 @@
     background: var(--mte-legacy-ffffff);
     border: 1px solid var(--mte-legacy-e3e8ef);
     border-radius: 12px;
-    padding: 14px 16px;
+    padding: var(--mte-legacy-space-14px) var(--mte-legacy-space-16px);
     text-align: center;
     box-shadow: 0 1px 4px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .gt-semester-compare .sc-card-num {
-    font-size: 1.3rem;
+    font-size: var(--mte-legacy-fs-1p3rem);
     font-weight: 700;
     color: var(--mte-legacy-2c3e50);
 }
 
 .gt-semester-compare .sc-card-label {
-    font-size: 0.85rem;
+    font-size: var(--mte-legacy-fs-0p85rem);
     color: var(--mte-legacy-7f8c8d);
-    margin-top: 4px;
+    margin-top: var(--mte-legacy-space-4px);
 }
 
 .gt-semester-compare .sc-card.sc-improved .sc-card-num { color: var(--mte-legacy-27ae60); }
@@ -102,7 +102,7 @@
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 1px 4px var(--mte-legacy-rgba-0-0-0-0p05);
-    font-size: 0.92rem;
+    font-size: var(--mte-legacy-fs-0p92rem);
 }
 
 .gt-semester-compare .sc-table-narrow { max-width: 520px; }
@@ -110,24 +110,24 @@
 .gt-semester-compare .sc-table th {
     background: var(--mte-legacy-667eea);
     color: var(--mte-legacy-fff);
-    padding: 9px 12px;
+    padding: var(--mte-legacy-space-9px) var(--mte-legacy-space-12px);
     text-align: left;
     font-weight: 600;
 }
 
 .gt-semester-compare .sc-table td {
-    padding: 8px 12px;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
     border-bottom: 1px solid var(--mte-legacy-f0f2f7);
     color: var(--mte-legacy-2c3e50);
 }
 
-.gt-semester-compare .sc-n { color: var(--mte-legacy-95a5a6); font-size: 0.82em; }
+.gt-semester-compare .sc-n { color: var(--mte-legacy-95a5a6); font-size: var(--mte-legacy-fs-0p82em); }
 
 .gt-semester-compare .sc-dir {
     display: inline-block;
-    padding: 2px 10px;
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-10px);
     border-radius: 12px;
-    font-size: 0.85em;
+    font-size: var(--mte-legacy-fs-0p85em);
     font-weight: 600;
 }
 
@@ -141,9 +141,9 @@
     display: inline-block;
     min-width: 44px;
     text-align: center;
-    padding: 2px 10px;
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-10px);
     border-radius: 12px;
-    font-size: 0.85em;
+    font-size: var(--mte-legacy-fs-0p85em);
     font-weight: 700;
 }
 .gt-semester-compare .sc-delta-up { background: var(--mte-legacy-eaf2fb); color: var(--mte-legacy-2e86de); }
@@ -153,8 +153,8 @@
 
 /* 그림검사 관심도 변화(완화/유지/심화) — sc-dir 배지 재사용 */
 .gt-semester-compare .sc-draw-subtitle {
-    margin: 16px 0 6px;
-    font-size: 0.98rem;
+    margin: var(--mte-legacy-space-16px) 0 var(--mte-legacy-space-6px);
+    font-size: var(--mte-legacy-fs-0p98rem);
     color: var(--mte-legacy-2c3e50);
 }
 .gt-semester-compare .sc-dir.sc-draw-improved { background: var(--mte-legacy-eafaf1); color: var(--mte-legacy-27ae60); }
@@ -163,13 +163,13 @@
 .gt-semester-compare .sc-dir.sc-draw-null { background: var(--mte-legacy-f2f4f4); color: var(--mte-legacy-95a5a6); }
 
 .gt-semester-compare .sc-footnote {
-    margin-top: 14px;
-    font-size: 0.82rem;
+    margin-top: var(--mte-legacy-space-14px);
+    font-size: var(--mte-legacy-fs-0p82rem);
     color: var(--mte-legacy-95a5a6);
     line-height: 1.5;
 }
 
 @media (max-width: 768px) {
     .gt-semester-compare .sc-summary-cards { flex-direction: column; }
-    .gt-semester-compare .sc-table { font-size: 0.85rem; }
+    .gt-semester-compare .sc-table { font-size: var(--mte-legacy-fs-0p85rem); }
 }
