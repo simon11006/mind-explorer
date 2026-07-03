@@ -48,21 +48,57 @@
   "교사 관리" 화면에 필요할 수 있어 보존)은 남겨둠. `!important` 58개 추가 감소
   (`c65af88`).
 
-  **최종 결과**: `!important` **7,179 → 6,532** (647개 감소, 9.0%), 죽은 CSS
-  **약 7,550줄 삭제**, 총 15개 커밋. 매 커밋마다 `check-syntax`(180파일)+
-  `vitest`(350파일·2998테스트) 통과,
+  **★ admin 계정 확보 후 헤더 트리오 재조사 (2026-07-03 계속)**: 사용자가 admin
+  계정(`admin`/`admin1006`)을 제공해 그동안 라이브 검증이 막혀있던 관리자 전용
+  "교사 관리" 화면(순수 `.analysis-header`, `teacher-header-unified` 없음)을
+  처음으로 확인 가능해짐. 헤더 강제 파일들(24/25/26/27)과
+  `css/33-teacher-theme-login.css`의 실제 캐스케이드를 `document.styleSheets`
+  순회 + `getComputedStyle`로 직접 조사한 결과, **33번 파일이 `#teacher-dashboard`
+  ID 특이도로 24/26/27의 주요 시각 속성(배경/높이/테두리반경/그림자/margin/
+  padding 일부)을 이미 완전히 재정의하고 있었음**을 발견 — 33번 파일 자체
+  주석에 "여러 force 파일이 탭마다 다른 height/padding을 강제 → 한 곳에서
+  통일"이라 명시돼 있어 의도된 통합이었으나 옛 force 파일들을 정리하지 않고
+  남겨둔 것으로 확인됨.
+
+  **★★ 중요 교훈 — 이 클러스터는 특이도 계산만으로 안전하다고 판단하면 안 됨
+  ★★**: 예를 들어 `header-actions`의 `margin-left`는 33번이 아니라 25번 파일의
+  `-100px` 힌트를 27번 파일이 "동일 특이도 + 더 늦은 로드 순서"로 이기는 식으로
+  해소되고 있었음(같은 파일 안에서도 속성마다 승자 메커니즘이 다름). 이번 세션
+  중 실제로 `document.styleSheets` 순회 스크립트가 Vite HMR의 스타일 태그 캐시
+  이슈로 잘못된 값을 반환해 한 번 혼란을 겪었다가, `getComputedStyle`(실제
+  렌더링 엔진의 캐스케이드 결과)로 재확인해서 바로잡았음 — **앞으로 이 트리오를
+  더 정리할 때는 반드시 속성 하나하나를 `getComputedStyle`로 라이브 확인한
+  뒤에만 제거할 것.**
+
+  이번엔 확인 가능했던 만큼만 안전하게 제거: `css/26-teacher-header-final.css`의
+  `.teacher-header-unified` 베이스 규칙에서 display/align-items/
+  justify-content/min-height/max-height/height/padding/margin/box-sizing/
+  background/border-radius/box-shadow, h2 규칙에서 font-size/color 삭제 —
+  데스크톱(1280px)/태블릿(900px)/모바일(375px) 3개 뷰포트 전부에서
+  `getComputedStyle` 실측값이 33번 파일 값과 정확히 일치함을 확인 후 제거.
+  header-content/title-section/header-actions/stat-item/date-nav-btn/.btn 등
+  33번이 건드리지 않는 하위 규칙은 그대로 보존. `!important` 14개 추가 감소
+  (`293d1e9`).
+
+  **최종 결과 (이 시점까지)**: `!important` **7,179 → 6,518** (661개 감소,
+  9.2%), 죽은 CSS **약 7,550줄 삭제**, 총 16개 커밋. 매 커밋마다
+  `check-syntax`(180파일)+`vitest`(350파일·2998테스트) 통과,
   라이브로 로그인/학생 대시보드/감정나침반/생각탐험수첩(SCT)/마음그림여행(HTP)/
   고민망원경/교우관계지도(학생)/교사 학생관리·감정분석·오늘마음날씨·상담관리·
-  교우관계분석·검사결과(SCT AI 보고서) 전부 확인, 콘솔 에러 0. 관리자 전용
-  화면(교사관리)만 계정이 없어 grep+테스트로 대체.
+  교우관계분석·검사결과(SCT AI 보고서)·**관리자 교사관리(admin 계정으로 신규
+  확인)** 전부 확인, 콘솔 에러 0.
 
   **다음 세션 계속할 것**:
   - `css/13-responsive.css`(677개 남음)의 나머지 반응형 미디어쿼리들은 모듈별로
     실제 기능성 responsive 코드일 수 있어(감정나침반 모바일 그리드 등 실제 값이
     바뀌는 진짜 반응형) — module-card 때처럼 "항상 죽음"이 아니라 화면별로 개별
     라이브 멀티뷰포트 검증이 필요. 성급하게 일괄 삭제 금지.
-  - 헤더 강제 트리오(`24-header-padding-force.css`/`26-teacher-header-final.css`/
-    `27-header-content-force.css`, 합계 ~329개)는 이전 조사에서 얽혀있음을 확인
+  - 헤더 강제 트리오(`24-header-padding-force.css`/`25-header-force-override.css`/
+    `26-teacher-header-final.css`/`27-header-content-force.css`, 합계 ~300개
+    남음)는 admin 계정으로 이제 전 화면 라이브 검증이 가능해졌으니 계속 진행
+    가능 — 단, 위 교훈대로 속성 하나하나 `getComputedStyle`로 확인 후에만
+    제거할 것(header-actions margin-left의 -100px/27번 로드순서 승리 사례처럼
+    특이도 계산만으론 못 잡는 함정이 있음). 이전 조사에서 얽혀있음을 확인
     (파일 26의 `.teacher-header-unified`가 11개 교사 뷰의 표준 클래스지만, 관리자
     전용 "교사 관리" 화면은 이 클래스 없이 구식 `.analysis-header`만 사용 — 24가
     이 화면에서 유일하게 살아있음). 관리자 계정이 없어 그 화면은 라이브 검증
