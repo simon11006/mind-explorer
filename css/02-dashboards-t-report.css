@@ -80,7 +80,7 @@
 
 .step {
     padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.5);
+    background: var(--mte-legacy-rgba-255-255-255-0p5);
     border-radius: 20px;
     font-size: 0.9rem;
     color: var(--mte-legacy-666);
@@ -93,11 +93,11 @@
     color: white;
     font-weight: 600;
     transform: scale(1.05);
-    box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 2px 10px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 .loading-info {
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--mte-legacy-rgba-255-255-255-0p7);
     padding: 15px;
     border-radius: 10px;
     border-left: 4px solid var(--mte-legacy-667eea);
@@ -169,7 +169,7 @@
     max-width: 1200px;
     margin: 0 auto;
     background: white;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p1);
     border-radius: 12px;
     overflow: hidden;
 }
@@ -251,7 +251,7 @@
 }
 
 .loading-steps .step {
-    background: rgba(102, 126, 234, 0.1);
+    background: var(--mte-legacy-rgba-102-126-234-0p1);
     color: var(--mte-legacy-667eea);
     padding: 8px 16px;
     border-radius: 20px;
@@ -265,8 +265,8 @@
     background: linear-gradient(135deg, var(--mte-legacy-667eea), var(--mte-legacy-764ba2));
     color: white;
     transform: scale(1.05);
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-102-126-234-0p3);
+    border-color: var(--mte-legacy-rgba-255-255-255-0p3);
 }
 
 /* HTP 전문 보고서 컨테이너 */
@@ -276,7 +276,7 @@
     background: white;
     border-radius: 15px;
     overflow: hidden;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 8px 32px var(--mte-legacy-rgba-0-0-0-0p12);
     border: 2px solid var(--mte-legacy-f0f4ff);
 }
 
@@ -322,8 +322,8 @@
 }
 
 .header-left .btn-back {
-    background: rgba(255, 255, 255, 0.2);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    border: 2px solid var(--mte-legacy-rgba-255-255-255-0p3);
     color: white;
     padding: 10px 16px;
     border-radius: 8px;
@@ -337,10 +337,10 @@
 }
 
 .header-left .btn-back:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
     transform: translateX(-2px);
     color: white;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .header-center {
@@ -369,7 +369,7 @@
 .header-center .student-name {
     color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 /* SCT 보고서 전용 학생 정보 스타일 강화 */
@@ -385,7 +385,7 @@
     color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
     font-size: 1.3rem !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 /* 모든 교사용 보고서의 학생 정보 스타일 강제 적용 */
@@ -397,7 +397,7 @@ span.student-name,
     color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
     font-size: 1.3rem !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 /* 브라우저 캐시 우회를 위한 추가 스타일 */
@@ -405,7 +405,7 @@ span.student-name,
     color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
     font-size: 1.3rem !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 /* 모든 헤더 내 학생 정보 강제 적용 */
@@ -414,7 +414,7 @@ div[class*="header"] span[class*="student"] {
     color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
     font-size: 1.3rem !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 .header-center .class-info {
@@ -451,7 +451,7 @@ div[class*="header"] span[class*="student"] {
 
 .header-right .btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 /* 위험도 평가 섹션 */
@@ -459,7 +459,7 @@ div[class*="header"] span[class*="student"] {
     margin: 25px 30px;
     background: white;
     border-radius: 15px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-f0f4ff);
 }
@@ -505,7 +505,7 @@ div[class*="header"] span[class*="student"] {
     justify-content: center;
     align-items: center;
     background: white;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-0-0-0p15);
     position: relative;
 }
 
@@ -566,7 +566,7 @@ div[class*="header"] span[class*="student"] {
     font-size: 1.2rem;
     font-weight: 700;
     color: white;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15);
     text-transform: uppercase;
     letter-spacing: 1px;
 }
@@ -613,7 +613,7 @@ div[class*="header"] span[class*="student"] {
 
 .scale-item:hover {
     transform: translateX(5px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .scale-color {
@@ -621,7 +621,7 @@ div[class*="header"] span[class*="student"] {
     height: 16px;
     border-radius: 4px;
     flex-shrink: 0;
-    border: 2px solid rgba(255, 255, 255, 0.5);
+    border: 2px solid var(--mte-legacy-rgba-255-255-255-0p5);
 }
 
 /* 종합 분석 섹션 */
@@ -629,7 +629,7 @@ div[class*="header"] span[class*="student"] {
     margin: 25px 30px;
     background: white;
     border-radius: 15px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-f0f4ff);
 }
@@ -641,7 +641,7 @@ div[class*="header"] span[class*="student"] {
     max-width: calc(100% - 60px) !important;
     background: white;
     border-radius: 15px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-f0f4ff);
 }
@@ -702,14 +702,14 @@ div[class*="header"] span[class*="student"] {
     background: white;
     padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     border-left: 5px solid var(--mte-legacy-667eea);
     transition: all 0.3s ease;
 }
 
 .characteristic-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-0-0-0p12);
 }
 
 .characteristic-card.emotional {
@@ -778,11 +778,11 @@ div[class*="header"] span[class*="student"] {
 .characteristic-card .analysis-content {
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .characteristic-card .guidance-content {
-    background: rgba(255, 255, 255, 0.5);
+    background: var(--mte-legacy-rgba-255-255-255-0p5);
     padding: 12px;
     border-radius: 6px;
     border-left: 3px solid var(--mte-legacy-667eea);
@@ -827,7 +827,7 @@ div[class*="header"] span[class*="student"] {
     color: white;
     min-width: 60px;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .strengths-list {
@@ -859,7 +859,7 @@ div[class*="header"] span[class*="student"] {
     margin: 25px 30px;
     background: white;
     border-radius: 15px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-f0f4ff);
 }
@@ -875,13 +875,13 @@ div[class*="header"] span[class*="student"] {
     border-radius: 15px;
     overflow: hidden;
     border-left: 6px solid var(--mte-legacy-667eea);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p1);
     transition: all 0.3s ease;
 }
 
 .drawing-analysis-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 12px 32px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .drawing-analysis-card:last-child {
@@ -904,7 +904,7 @@ div[class*="header"] span[class*="student"] {
 }
 
 .drawing-header {
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--mte-legacy-rgba-255-255-255-0p9);
     padding: 20px 25px;
     border-bottom: 2px solid var(--mte-legacy-f0f0f0);
 }
@@ -952,7 +952,7 @@ div[class*="header"] span[class*="student"] {
 .drawing-image:hover {
     border-color: var(--mte-legacy-667eea);
     transform: scale(1.02);
-    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-102-126-234-0p2);
 }
 
 .image-overlay {
@@ -960,7 +960,7 @@ div[class*="header"] span[class*="student"] {
     bottom: 10px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.8);
+    background: var(--mte-legacy-rgba-0-0-0-0p8);
     color: white;
     padding: 6px 12px;
     border-radius: 20px;
@@ -1007,11 +1007,11 @@ div[class*="header"] span[class*="student"] {
 }
 
 .analysis-item {
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--mte-legacy-rgba-255-255-255-0p8);
     padding: 18px;
     border-radius: 10px;
     border-left: 4px solid var(--mte-legacy-667eea);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .analysis-item.formal {
@@ -1048,7 +1048,7 @@ div[class*="header"] span[class*="student"] {
     margin: 25px 30px;
     background: white;
     border-radius: 15px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-f0f4ff);
 }
@@ -1073,7 +1073,7 @@ div[class*="header"] span[class*="student"] {
 
 .support-plan-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 20px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .support-plan-card.home-support {
@@ -1171,7 +1171,7 @@ div[class*="header"] span[class*="student"] {
     background: white;
     border-radius: 8px;
     border-left: 4px solid var(--mte-legacy-667eea);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .info-item label {
@@ -1192,7 +1192,7 @@ div[class*="header"] span[class*="student"] {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.85);
+    background-color: var(--mte-legacy-rgba-0-0-0-0p85);
     display: flex;
     justify-content: center;
     align-items: center;
@@ -1220,7 +1220,7 @@ div[class*="header"] span[class*="student"] {
     max-width: 90vw;
     max-height: 90vh;
     overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 20px 60px var(--mte-legacy-rgba-0-0-0-0p3);
     animation: scaleIn 0.3s ease;
 }
 
@@ -1252,8 +1252,8 @@ div[class*="header"] span[class*="student"] {
 }
 
 .drawing-modal .close-btn {
-    background: rgba(255, 255, 255, 0.2);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    border: 2px solid var(--mte-legacy-rgba-255-255-255-0p3);
     color: white;
     padding: 8px;
     border-radius: 8px;
@@ -1268,7 +1268,7 @@ div[class*="header"] span[class*="student"] {
 }
 
 .drawing-modal .close-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
     transform: scale(1.1);
 }
 
@@ -1283,7 +1283,7 @@ div[class*="header"] span[class*="student"] {
     max-width: 100%;
     max-height: 100%;
     border-radius: 10px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .loading-container {
@@ -1309,7 +1309,7 @@ div[class*="header"] span[class*="student"] {
     50% {
         transform: scale(1.1);
         opacity: 0.8;
-        filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.8));
+        filter: drop-shadow(0 0 30px var(--mte-legacy-rgba-255-255-255-0p8));
     }
 }
 
@@ -1318,15 +1318,15 @@ div[class*="header"] span[class*="student"] {
     font-weight: 700;
     color: white;
     margin-bottom: 20px;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 2px 10px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 .loading-container p {
     font-size: 1.1rem;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--mte-legacy-rgba-255-255-255-0p9);
     line-height: 1.6;
     margin-bottom: 40px;
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 1px 5px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 .loading-progress {
@@ -1336,10 +1336,10 @@ div[class*="header"] span[class*="student"] {
 .progress-bar {
     width: 100%;
     height: 12px;
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: var(--mte-legacy-rgba-255-255-255-0p2);
     border-radius: 6px;
     overflow: hidden;
-    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 2px 5px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .progress-fill {
@@ -1348,7 +1348,7 @@ div[class*="header"] span[class*="student"] {
     width: 0;
     animation: progressFlow 15s ease-in-out infinite;
     border-radius: 6px;
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+    box-shadow: 0 0 15px var(--mte-legacy-rgba-255-215-0-0p6);
 }
 
 @keyframes progressFlow {
@@ -1386,10 +1386,10 @@ div[class*="header"] span[class*="student"] {
 
 .step {
     padding: 12px 20px;
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--mte-legacy-rgba-255-255-255-0p1);
     border-radius: 25px;
     font-size: 1rem;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--mte-legacy-rgba-255-255-255-0p8);
     transition: all 0.5s ease;
     text-align: left;
     border: 2px solid transparent;
@@ -1397,25 +1397,25 @@ div[class*="header"] span[class*="student"] {
 }
 
 .step.active {
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--mte-legacy-rgba-255-255-255-0p25);
     color: white;
     font-weight: 600;
     transform: scale(1.02);
-    border-color: rgba(255, 255, 255, 0.3);
-    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+    border-color: var(--mte-legacy-rgba-255-255-255-0p3);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-255-255-255-0p2);
 }
 
 .loading-info {
-    background: rgba(255, 255, 255, 0.15);
+    background: var(--mte-legacy-rgba-255-255-255-0p15);
     padding: 20px;
     border-radius: 15px;
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    border: 2px solid var(--mte-legacy-rgba-255-255-255-0p2);
     backdrop-filter: blur(15px);
 }
 
 .loading-info p {
     margin: 0;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--mte-legacy-rgba-255-255-255-0p9);
     font-size: 1rem;
     display: flex;
     align-items: center;
@@ -1434,7 +1434,7 @@ div[class*="header"] span[class*="student"] {
     background: white;
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 12px 40px var(--mte-legacy-rgba-0-0-0-0p15);
     border: 3px solid var(--mte-legacy-f0f4ff);
 }
 
@@ -1443,7 +1443,7 @@ div[class*="header"] span[class*="student"] {
     font-weight: 700;
     margin-right: 15px;
     color: var(--mte-legacy-ffd700);
-    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 1px 5px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 .student-details {
@@ -1482,7 +1482,7 @@ div[class*="header"] span[class*="student"] {
     justify-content: center;
     align-items: center;
     background: white;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 12px 35px var(--mte-legacy-rgba-0-0-0-0p2);
     position: relative;
     margin-bottom: 10px;
 }
@@ -1516,7 +1516,7 @@ div[class*="header"] span[class*="student"] {
     margin: 30px 40px;
     background: white;
     border-radius: 15px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-f0f4ff);
 }
@@ -1547,7 +1547,7 @@ div[class*="header"] span[class*="student"] {
 .guide-section {
     background: white;
     border-radius: 15px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     margin-bottom: 25px;
     overflow: hidden;
     border: 2px solid var(--mte-legacy-e0e6ed);
@@ -1556,7 +1556,7 @@ div[class*="header"] span[class*="student"] {
 
 .guide-section:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 12px 35px var(--mte-legacy-rgba-0-0-0-0p12);
 }
 
 .guide-header {
@@ -1587,7 +1587,7 @@ div[class*="header"] span[class*="student"] {
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .priority-badge.critical {
@@ -1677,7 +1677,7 @@ div[class*="header"] span[class*="student"] {
 
 .guide-item.text {
     padding: 15px;
-    background: rgba(102, 126, 234, 0.05);
+    background: var(--mte-legacy-rgba-102-126-234-0p05);
     border-radius: 10px;
     border-left: 3px solid var(--mte-legacy-667eea);
 }
@@ -1746,7 +1746,7 @@ div[class*="header"] span[class*="student"] {
     margin: 30px 40px;
     background: white;
     border-radius: 15px;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-f0f4ff);
 }
@@ -1764,7 +1764,7 @@ div[class*="header"] span[class*="student"] {
 
 .action-item:hover {
     transform: translateX(5px);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .action-item.urgent {
@@ -1811,7 +1811,7 @@ div[class*="header"] span[class*="student"] {
 .sct-result-report.enhanced-ui {
     background: linear-gradient(135deg, var(--mte-legacy-f8f9ff) 0%, var(--mte-legacy-ffffff) 100%);
     border-radius: 15px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 8px 32px var(--mte-legacy-rgba-0-0-0-0p12);
     overflow: hidden;
     border: 2px solid var(--mte-legacy-e3f2fd);
     max-width: 1200px;
@@ -1830,7 +1830,7 @@ div[class*="header"] span[class*="student"] {
     padding: 8px 12px;
     background: white;
     border-radius: 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p1);
     border: 1px solid var(--mte-legacy-e9ecef);
     transition: all 0.3s ease;
     justify-content: center;
@@ -1838,7 +1838,7 @@ div[class*="header"] span[class*="student"] {
 
 .legend-item:hover {
     transform: translateY(-1px);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .legend-color {
@@ -1846,8 +1846,8 @@ div[class*="header"] span[class*="student"] {
     height: 12px;
     border-radius: 3px;
     flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
+    box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .legend-item span {
@@ -1862,7 +1862,7 @@ div[class*="header"] span[class*="student"] {
     margin: 25px 30px;
     background: white;
     border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 1px solid var(--mte-legacy-f0f0f0);
 }
@@ -1879,13 +1879,13 @@ div[class*="header"] span[class*="student"] {
     border-radius: 12px;
     padding: 20px;
     border-left: 5px solid var(--mte-legacy-667eea);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     transition: all 0.3s ease;
 }
 
 .domain-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-0-0-0p12);
 }
 
 .domain-card.family-domain {
@@ -1939,7 +1939,7 @@ div[class*="header"] span[class*="student"] {
     color: white;
     min-width: 60px;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .domain-content {
@@ -1956,7 +1956,7 @@ div[class*="header"] span[class*="student"] {
 }
 
 .domain-recommendations {
-    background: rgba(102, 126, 234, 0.05);
+    background: var(--mte-legacy-rgba-102-126-234-0p05);
     padding: 15px;
     border-radius: 8px;
     border-left: 3px solid var(--mte-legacy-667eea);
@@ -1981,7 +1981,7 @@ div[class*="header"] span[class*="student"] {
     margin: 25px 30px;
     background: white;
     border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 1px solid var(--mte-legacy-f0f0f0);
 }
@@ -2002,14 +2002,14 @@ div[class*="header"] span[class*="student"] {
     border-radius: 10px;
     border: 1px solid var(--mte-legacy-e0e0e0);
     border-left: 4px solid var(--mte-legacy-ddd);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-0-0-0-0p05);
     position: relative;
     transition: all 0.3s ease;
 }
 
 .response-highlight:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .response-highlight.positive {
@@ -2063,7 +2063,7 @@ div[class*="header"] span[class*="student"] {
     border-radius: 12px;
     padding: 25px;
     margin: 25px 30px;
-    box-shadow: 0 4px 20px rgba(255, 193, 7, 0.1);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-255-193-7-0p1);
 }
 
 .section-badge {
@@ -2119,7 +2119,7 @@ div[class*="header"] span[class*="student"] {
 
 .support-item:hover {
     transform: translateX(5px);
-    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.15);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-255-193-7-0p15);
 }
 
 .support-text {
@@ -2151,7 +2151,7 @@ div[class*="header"] span[class*="student"] {
     margin: 25px 30px;
     background: white;
     border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
     overflow: hidden;
     border: 1px solid var(--mte-legacy-f0f0f0);
 }
@@ -2173,7 +2173,7 @@ div[class*="header"] span[class*="student"] {
 
 .recommendation-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .recommendation-card.immediate {
@@ -2247,7 +2247,7 @@ div[class*="header"] span[class*="student"] {
     min-height: 150px;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p1);
     border: 2px solid var(--mte-legacy-e0e0e0);
     transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     position: relative;
@@ -2255,7 +2255,7 @@ div[class*="header"] span[class*="student"] {
 
 .profile-area-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 8px var(--mte-legacy-rgba-0-0-0-0p15);
     border-color: var(--mte-legacy-c0c0c0);
 }
 
@@ -2322,7 +2322,7 @@ div[class*="header"] span[class*="student"] {
     background: white;
     padding: 25px;
     border-radius: 12px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 10px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .key-insights h3 {
@@ -2394,7 +2394,7 @@ div[class*="header"] span[class*="student"] {
 
 .btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 .btn-primary {
@@ -3056,7 +3056,7 @@ div[class*="header"] span[class*="student"] {
     }
 
     .drawing-modal {
-        background-color: rgba(0, 0, 0, 0.9);
+        background-color: var(--mte-legacy-rgba-0-0-0-0p9);
     }
 
     .score-circle,
@@ -3148,7 +3148,7 @@ textarea:focus {
 /* 호버 효과 개선 */
 .guide-section:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.15);
+    box-shadow: 0 12px 35px var(--mte-legacy-rgba-102-126-234-0p15);
 }
 
 /* 그라데이션 버튼 호버 효과 */
@@ -3159,7 +3159,7 @@ textarea:focus {
 .btn-info:hover,
 .btn-secondary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 /* 최종 마무리 스타일 */

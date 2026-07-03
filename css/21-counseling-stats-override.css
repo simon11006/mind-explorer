@@ -9,7 +9,7 @@ div[class*="header"] .stat-number,
 .stat-item .stat-number,
 .stat-number {
     color: var(--mte-legacy-ffffff) !important;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+    text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p5) !important;
     font-weight: 700 !important;
 }
 
@@ -22,7 +22,7 @@ div[class*="header"] .stat-label,
 .stat-item .stat-label,
 .stat-label {
     color: var(--mte-legacy-ffffff) !important;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p4) !important;
     font-weight: 600 !important;
     opacity: 1 !important;
 }

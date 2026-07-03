@@ -26,7 +26,7 @@
 #relationship-intro .character-circle {
     width: 120px;
     height: 120px;
-    background: rgba(102, 126, 234, 0.1);
+    background: var(--mte-legacy-rgba-102-126-234-0p1);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -53,11 +53,11 @@
 
 /* example-box 스타일 (성격돋보기와 동일한 하얀 배경) */
 #relationship-intro .example-box {
-    background: rgba(102, 126, 234, 0.05);
+    background: var(--mte-legacy-rgba-102-126-234-0p05);
     border-radius: 15px;
     padding: 25px;
     margin: 30px 0;
-    border: 1px solid rgba(102, 126, 234, 0.1);
+    border: 1px solid var(--mte-legacy-rgba-102-126-234-0p1);
 }
 
 #relationship-intro .example-box h3 {
@@ -91,7 +91,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    box-shadow: 0 2px 10px var(--mte-legacy-rgba-0-0-0-0p06);
     flex: 1;
     min-width: 0;
 }
@@ -110,7 +110,7 @@
 
 #relationship-intro .personality-option-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+    box-shadow: 0 6px 16px var(--mte-legacy-rgba-0-0-0-0p1);
     border-color: var(--mte-legacy-bcd3ff);
 }
 
@@ -142,28 +142,28 @@
     cursor: pointer;
     transition: all 0.3s ease;
     font-weight: 600;
-    box-shadow: 0 4px 15px rgba(78, 205, 196, 0.3);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-78-205-196-0p3);
 }
 
 #relationship-intro .btn:hover {
     background: linear-gradient(135deg, var(--mte-legacy-45b7aa), var(--mte-legacy-3e8e7e));
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(78, 205, 196, 0.4);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-78-205-196-0p4);
 }
 
 /* ========== 진행률 표시 ========== */
 .relationship-progress-container {
-    background: rgba(102, 126, 234, 0.1);
+    background: var(--mte-legacy-rgba-102-126-234-0p1);
     border-radius: 15px;
     padding: 20px;
     margin-bottom: 10px;
-    border: 1px solid rgba(102, 126, 234, 0.2);
+    border: 1px solid var(--mte-legacy-rgba-102-126-234-0p2);
 }
 
 .relationship-progress-track {
     width: 100%;
     height: 8px;
-    background: rgba(102, 126, 234, 0.2);
+    background: var(--mte-legacy-rgba-102-126-234-0p2);
     border-radius: 4px;
     overflow: hidden;
     margin-bottom: 10px;
@@ -247,8 +247,8 @@
 }
 
 .friend-card {
-    background: rgba(102, 126, 234, 0.1);
-    border: 2px solid rgba(102, 126, 234, 0.2);
+    background: var(--mte-legacy-rgba-102-126-234-0p1);
+    border: 2px solid var(--mte-legacy-rgba-102-126-234-0p2);
     border-radius: 15px;
     padding: 10px 8px;
     text-align: center;
@@ -264,14 +264,14 @@
 
 .friend-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
-    border-color: rgba(102, 126, 234, 0.4);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-102-126-234-0p3);
+    border-color: var(--mte-legacy-rgba-102-126-234-0p4);
 }
 
 .friend-card.selected {
-    background: rgba(76, 175, 80, 0.3);
+    background: var(--mte-legacy-rgba-76-175-80-0p3);
     border-color: var(--mte-legacy-4caf50);
-    box-shadow: 0 0 20px rgba(76, 175, 80, 0.4);
+    box-shadow: 0 0 20px var(--mte-legacy-rgba-76-175-80-0p4);
 }
 
 .friend-number {
@@ -331,7 +331,7 @@
     background: var(--mte-legacy-dc3545);
     border-color: var(--mte-legacy-dc3545);
     color: white;
-    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-220-53-69-0p3);
 }
 
 .none-option-btn.selected:hover {
@@ -344,7 +344,7 @@
     text-align: center;
     margin: 20px 0;
     padding: 15px;
-    background: rgba(102, 126, 234, 0.1);
+    background: var(--mte-legacy-rgba-102-126-234-0p1);
     border-radius: 10px;
     font-size: 1.1rem;
     color: var(--mte-legacy-333);
@@ -439,7 +439,7 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    background: linear-gradient(90deg, transparent, var(--mte-legacy-rgba-255-255-255-0p3), transparent);
     animation: shine 1.5s ease-in-out forwards;
     animation-delay: 0.5s;
 }
@@ -476,7 +476,7 @@
 .complete-actions .btn-secondary:hover {
     background: var(--mte-legacy-5a6268);
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 8px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 /* 완료 화면 버튼 행 (두 버튼을 같은 줄에 배치) */
@@ -515,7 +515,7 @@
 .complete-button-row .btn-secondary:hover {
     background: var(--mte-legacy-5a6268);
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 8px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .complete-button-row .btn-primary {
@@ -526,7 +526,7 @@
 .complete-button-row .btn-primary:hover {
     background: linear-gradient(135deg, var(--mte-legacy-45a049), var(--mte-legacy-3d8b40));
     transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    box-shadow: 0 4px 8px var(--mte-legacy-rgba-76-175-80-0p3);
 }
 
 @keyframes shine {
@@ -560,7 +560,7 @@
     justify-content: space-between !important;
     gap: 20px !important;
     margin-bottom: 20px !important;
-    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.2) !important;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p2) !important;
     position: relative !important;
     max-width: 1200px !important;
 }
@@ -611,7 +611,7 @@ div.relationship-result-container div.sct-title-date *,
     font-size: 0.9rem !important;
     opacity: 0.9 !important;
     margin: 0 !important;
-    background: rgba(255,255,255,0.2) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
     padding: 8px 16px !important;
     border-radius: 20px !important;
     display: inline-block !important;
@@ -634,8 +634,8 @@ div.relationship-result-container button.reanalyze-btn,
 div.relationship-result-container button.reanalyze-btn *,
 .explorer-result.relationship-result-container .reanalyze-btn,
 .explorer-result.relationship-result-container .reanalyze-btn * {
-    background: rgba(255,255,255,0.2) !important;
-    border: 1px solid rgba(255,255,255,0.4) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p4) !important;
     color: white !important;
     padding: 8px 16px !important;
     border-radius: 20px !important;
@@ -650,10 +650,10 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .relationship-result-container .reanalyze-btn:hover {
-    background: rgba(255,255,255,0.3) !important;
-    border-color: rgba(255,255,255,0.6) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p3) !important;
+    border-color: var(--mte-legacy-rgba-255-255-255-0p6) !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 .relationship-result-container .reanalyze-btn i {
@@ -667,7 +667,7 @@ div.relationship-result-container button.reanalyze-btn *,
     padding: 20px;
     margin: 0 auto 15px auto;
     border: 2px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     position: relative;
     max-width: 1200px;
     font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -700,21 +700,21 @@ div.relationship-result-container button.reanalyze-btn *,
     display: flex;
     align-items: center;
     gap: 20px;
-    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.15);
-    border: 1px solid rgba(76, 175, 80, 0.2);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p15);
+    border: 1px solid var(--mte-legacy-rgba-76-175-80-0p2);
 }
 
 .character-icon {
     font-size: 3rem;
     flex-shrink: 0;
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
     border-radius: 15px;
     width: 65px;
     height: 65px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid rgba(255, 255, 255, 0.5);
+    border: 2px solid var(--mte-legacy-rgba-255-255-255-0p5);
 }
 
 .character-info {
@@ -753,7 +753,7 @@ div.relationship-result-container button.reanalyze-btn *,
     padding: 25px;
     text-align: left;
     border: 1px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p04);
     font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     line-height: 1.6;
 }
@@ -820,7 +820,7 @@ div.relationship-result-container button.reanalyze-btn *,
     background: var(--mte-legacy-f1f3f4);
     border-color: var(--mte-legacy-dee2e6);
     transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 /* ========== 맞춤형 친구 사귀기 팁 섹션 ========== */
@@ -830,7 +830,7 @@ div.relationship-result-container button.reanalyze-btn *,
     padding: 20px;
     margin: 0 auto 15px auto;
     border: 2px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     max-width: 1200px;
     font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     line-height: 1.6;
@@ -847,7 +847,7 @@ div.relationship-result-container button.reanalyze-btn *,
     border-radius: 15px;
     padding: 15px;
     border: 1px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .practice-methods h5,
@@ -912,7 +912,7 @@ div.relationship-result-container button.reanalyze-btn *,
     padding: 20px !important;
     text-align: center;
     border: 2px solid var(--mte-legacy-e8eaed) !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08) !important;
     margin: 0 auto 15px auto !important;
     max-width: 1200px !important;
 }
@@ -934,7 +934,7 @@ div.relationship-result-container button.reanalyze-btn *,
     border-radius: 15px !important;
     padding: 20px !important;
     border: 1px solid var(--mte-legacy-e8eaed) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
 }
 
 .relationship-result-container .goal-box p {
@@ -952,7 +952,7 @@ div.relationship-result-container button.reanalyze-btn *,
     padding: 20px;
     margin: 0 auto 15px auto;
     border: 2px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     max-width: 1200px;
     text-align: center;
 }
@@ -966,7 +966,7 @@ div.relationship-result-container button.reanalyze-btn *,
     border-radius: 15px;
     padding: 25px;
     border: 1px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
     margin: 0 auto;
     max-width: 100%;
 }
@@ -987,7 +987,7 @@ div.relationship-result-container button.reanalyze-btn *,
     padding: 20px;
     margin: 0 auto 15px auto;
     border: 2px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     max-width: 1200px;
     text-align: center;
 }
@@ -1001,7 +1001,7 @@ div.relationship-result-container button.reanalyze-btn *,
     border-radius: 15px;
     padding: 25px;
     border: 1px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
     margin: 0 auto;
     max-width: 100%;
 }
@@ -1022,7 +1022,7 @@ div.relationship-result-container button.reanalyze-btn *,
     padding: 20px;
     margin: 0 auto 15px auto;
     border: 2px solid var(--mte-legacy-e8eaed);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
     max-width: 1200px;
 }
 
@@ -1055,10 +1055,10 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .story-text {
-    background: linear-gradient(135deg, rgba(173, 216, 230, 0.15), rgba(221, 160, 221, 0.12));
+    background: linear-gradient(135deg, var(--mte-legacy-rgba-173-216-230-0p15), var(--mte-legacy-rgba-221-160-221-0p12));
     border-radius: 12px;
     padding: 22px;
-    border: 1px solid rgba(173, 216, 230, 0.3);
+    border: 1px solid var(--mte-legacy-rgba-173-216-230-0p3);
 }
 
 .story-text p {
@@ -1081,10 +1081,10 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .message-box {
-    background: linear-gradient(135deg, rgba(255, 193, 7, 0.08), rgba(255, 152, 0, 0.08));
+    background: linear-gradient(135deg, var(--mte-legacy-rgba-255-193-7-0p08), var(--mte-legacy-rgba-255-152-0-0p08));
     border-radius: 12px;
     padding: 22px;
-    border: 1px solid rgba(255, 193, 7, 0.2);
+    border: 1px solid var(--mte-legacy-rgba-255-193-7-0p2);
     text-align: justify;
 }
 
@@ -1223,7 +1223,7 @@ div.relationship-result-container button.reanalyze-btn *,
 
 /* 성장 조언 */
 .growth-tip {
-    background: rgba(255, 193, 7, 0.2);
+    background: var(--mte-legacy-rgba-255-193-7-0p2);
     border-radius: 15px;
     padding: 20px;
     margin-bottom: 20px;
@@ -1275,14 +1275,14 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .result-actions .btn-secondary {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
 }
 
 .result-actions .btn:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 /* ========== 반응형 디자인 ========== */
@@ -1473,7 +1473,7 @@ div.relationship-result-container button.reanalyze-btn *,
     font-size: 1.1rem !important;
     font-weight: 600 !important;
     border-radius: 25px !important;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3) !important;
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-102-126-234-0p3) !important;
     transition: all 0.3s ease !important;
     min-width: 200px !important;
     cursor: pointer !important;
@@ -1485,13 +1485,13 @@ div.relationship-result-container button.reanalyze-btn *,
 .btn-back-dashboard:hover {
     background: linear-gradient(135deg, var(--mte-legacy-5a67d8) 0%, var(--mte-legacy-6b46c1) 100%) !important;
     transform: translateY(-2px) !important;
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-102-126-234-0p4) !important;
     color: white !important;
 }
 
 .btn-back-dashboard:active {
     transform: translateY(0) !important;
-    box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3) !important;
+    box-shadow: 0 2px 10px var(--mte-legacy-rgba-102-126-234-0p3) !important;
 }
 
 @media (max-width: 768px) {
@@ -1614,7 +1614,7 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-result-container .strength-card:hover {
     border-color: var(--mte-legacy-667eea);
     transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-102-126-234-0p1);
 }
 
 .relationship-result-container .strength-number {
@@ -1658,7 +1658,7 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-result-container .mission-item:hover {
     border-color: var(--mte-legacy-28a745);
     transform: translateY(-1px);
-    box-shadow: 0 2px 10px rgba(40, 167, 69, 0.1);
+    box-shadow: 0 2px 10px var(--mte-legacy-rgba-40-167-69-0p1);
 }
 
 .relationship-result-container .mission-number {
@@ -1761,7 +1761,7 @@ div.relationship-result-container div.sct-title-container,
     justify-content: space-between !important;
     gap: 20px !important;
     margin-bottom: 20px !important;
-    box-shadow: 0 4px 20px rgba(76, 175, 80, 0.2) !important;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p2) !important;
     position: relative !important;
     max-width: 1200px !important;
 }
@@ -1821,7 +1821,7 @@ div.relationship-result-container div.sct-title-container div.sct-title-date spa
     font-size: 0.9rem !important;
     opacity: 0.9 !important;
     margin: 0 !important;
-    background: rgba(255,255,255,0.2) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
     padding: 8px 16px !important;
     border-radius: 20px !important;
     display: inline-block !important;

@@ -25,7 +25,7 @@
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 25px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .analysis-header .header-content {
@@ -52,7 +52,7 @@
 
 .analysis-header .page-subtitle {
     margin: 0;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--mte-legacy-rgba-255-255-255-0p9);
     font-size: 1rem;
     line-height: 1.5;
 }
@@ -64,9 +64,9 @@
 }
 
 .analysis-header .quarter-selector select {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
     border-radius: 8px;
     padding: 8px 12px;
     font-size: 0.9rem;
@@ -74,8 +74,8 @@
 
 .analysis-header .quarter-selector select:focus {
     outline: none;
-    border-color: rgba(255, 255, 255, 0.5);
-    background: rgba(255, 255, 255, 0.25);
+    border-color: var(--mte-legacy-rgba-255-255-255-0p5);
+    background: var(--mte-legacy-rgba-255-255-255-0p25);
 }
 
 .analysis-header .quarter-selector select option {
@@ -98,7 +98,7 @@
     border-radius: 12px;
     padding: 20px; /* 패딩 5px 줄임 */
     margin-bottom: 20px; /* 하단 여백 5px 줄임 */
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
     /* 초기 크기부터 올바르게 설정 */
     width: 100%;
     box-sizing: border-box;
@@ -131,7 +131,7 @@
 
 .metric-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .metric-icon {
@@ -181,7 +181,7 @@
 }
 
 .health-info-btn:hover {
-    background-color: rgba(76, 175, 80, 0.1);
+    background-color: var(--mte-legacy-rgba-76-175-80-0p1);
     color: var(--mte-legacy-4caf50);
     transform: scale(1.1);
 }
@@ -1026,8 +1026,8 @@ canvas#emotion-distribution-chart {
 
 /* 분류 기준 설명 버튼 (span으로 변경) */
 .criteria-btn {
-    background: rgba(255, 255, 255, 0.8);
-    border: 1px solid rgba(0, 0, 0, 0.2);
+    background: var(--mte-legacy-rgba-255-255-255-0p8);
+    border: 1px solid var(--mte-legacy-rgba-0-0-0-0p2);
     border-radius: 50%;
     width: 18px;
     height: 18px;
@@ -1042,15 +1042,15 @@ canvas#emotion-distribution-chart {
 }
 
 .criteria-btn:hover {
-    background: rgba(255, 255, 255, 1);
+    background: var(--mte-legacy-rgba-255-255-255-1);
     border-color: var(--mte-legacy-1976d2);
     color: var(--mte-legacy-1976d2);
     transform: scale(1.1);
 }
 
 .profile-tab-btn.active .criteria-btn {
-    background: rgba(255, 255, 255, 0.9);
-    border-color: rgba(255, 255, 255, 0.5);
+    background: var(--mte-legacy-rgba-255-255-255-0p9);
+    border-color: var(--mte-legacy-rgba-255-255-255-0p5);
     color: var(--mte-legacy-1976d2);
 }
 
@@ -1337,7 +1337,7 @@ canvas#emotion-distribution-chart {
 }
 
 .student-tag {
-    background: rgba(25, 118, 210, 0.1);
+    background: var(--mte-legacy-rgba-25-118-210-0p1);
     color: var(--mte-legacy-1976d2);
     padding: 2px 8px;
     border-radius: 12px;
@@ -1388,7 +1388,7 @@ canvas#emotion-distribution-chart {
     justify-content: center;
     color: white;
     flex-shrink: 0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 /* =================================================================
@@ -1417,7 +1417,7 @@ canvas#emotion-distribution-chart {
 
 .student-stats-dashboard .stat-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1);
     border-color: var(--mte-legacy-1976d2);
 }
 
@@ -1455,7 +1455,7 @@ canvas#emotion-distribution-chart {
     border-radius: 12px;
     padding: 25px;
     margin: 20px 0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
     border: 1px solid var(--mte-legacy-e9ecef);
 }
 
@@ -1539,7 +1539,7 @@ canvas#emotion-distribution-chart {
     border-radius: 12px;
     padding: 25px;
     margin: 20px 0;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
     border: 1px solid var(--mte-legacy-e9ecef);
 }
 
@@ -1942,13 +1942,13 @@ canvas#emotion-distribution-chart {
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    box-shadow: 0 2px 4px rgba(76, 175, 80, 0.2);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-76-175-80-0p2);
 }
 
 .btn-refresh:hover {
     background: linear-gradient(135deg, var(--mte-legacy-45a049) 0%, var(--mte-legacy-4caf50) 100%);
     transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
+    box-shadow: 0 4px 8px var(--mte-legacy-rgba-76-175-80-0p3);
 }
 
 .btn-refresh:active {
@@ -2031,7 +2031,7 @@ canvas#emotion-distribution-chart {
     background: linear-gradient(135deg, var(--mte-legacy-f8f9ff) 0%, var(--mte-legacy-e8eeff) 100%);
     border-radius: 12px;
     padding: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p08);
     min-height: 160px;
     display: flex;
     flex-direction: column;
@@ -2040,7 +2040,7 @@ canvas#emotion-distribution-chart {
 
 .current-situation-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p12);
 }
 
 .current-situation-card h4 {
@@ -2064,14 +2064,14 @@ canvas#emotion-distribution-chart {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--mte-legacy-rgba-255-255-255-0p7);
     padding: 12px 15px;
     border-radius: 8px;
     transition: all 0.3s ease;
 }
 
 .situation-stats .stat-item:hover {
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--mte-legacy-rgba-255-255-255-0p9);
     transform: translateY(-2px);
 }
 
@@ -2091,7 +2091,7 @@ canvas#emotion-distribution-chart {
     background: linear-gradient(135deg, var(--mte-legacy-f0f9ff) 0%, var(--mte-legacy-e0f7fa) 100%);
     border-radius: 12px;
     padding: 25px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p08);
     min-height: 200px;
     max-height: none !important;
     display: flex;
@@ -2103,7 +2103,7 @@ canvas#emotion-distribution-chart {
 
 .next-month-prediction-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p12);
 }
 
 .next-month-prediction-card h4 {
@@ -2116,7 +2116,7 @@ canvas#emotion-distribution-chart {
 }
 
 .prediction-content {
-    background: rgba(255, 255, 255, 0.7);
+    background: var(--mte-legacy-rgba-255-255-255-0p7);
     padding: 20px;
     border-radius: 10px;
     line-height: 1.6;
@@ -2185,7 +2185,7 @@ canvas#emotion-distribution-chart {
     background: white;
     border-radius: 12px;
     padding: 0;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p08);
     border: 2px solid var(--mte-legacy-e0e0e0);
     transition: all 0.3s ease;
     overflow: hidden;
@@ -2195,7 +2195,7 @@ canvas#emotion-distribution-chart {
 
 .activity-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p12);
     border-color: var(--mte-legacy-4caf50);
 }
 
@@ -2273,7 +2273,7 @@ canvas#emotion-distribution-chart {
     border-radius: 50% !important;
     animation: enhanced-spin 1.2s linear infinite !important;
     margin: 0 auto 25px auto !important;
-    box-shadow: 0 4px 15px rgba(66, 133, 244, 0.2) !important;
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-66-133-244-0p2) !important;
     display: block !important;
     position: relative !important;
 }
@@ -2281,15 +2281,15 @@ canvas#emotion-distribution-chart {
 @keyframes enhanced-spin {
     0% { 
         transform: rotate(0deg);
-        box-shadow: 0 4px 15px rgba(66, 133, 244, 0.2);
+        box-shadow: 0 4px 15px var(--mte-legacy-rgba-66-133-244-0p2);
     }
     50% { 
         transform: rotate(180deg);
-        box-shadow: 0 6px 20px rgba(52, 168, 83, 0.3);
+        box-shadow: 0 6px 20px var(--mte-legacy-rgba-52-168-83-0p3);
     }
     100% { 
         transform: rotate(360deg);
-        box-shadow: 0 4px 15px rgba(66, 133, 244, 0.2);
+        box-shadow: 0 4px 15px var(--mte-legacy-rgba-66-133-244-0p2);
     }
 }
 
@@ -2343,7 +2343,7 @@ canvas#emotion-distribution-chart {
     left: -50%;
     width: 200%;
     height: 200%;
-    background: radial-gradient(circle, rgba(99, 102, 241, 0.03) 0%, transparent 70%);
+    background: radial-gradient(circle, var(--mte-legacy-rgba-99-102-241-0p03) 0%, transparent 70%);
     animation: subtle-pulse 4s ease-in-out infinite;
 }
 
@@ -2363,7 +2363,7 @@ canvas#emotion-distribution-chart {
 .pattern-status-icon {
     font-size: 3.5rem;
     opacity: 0.8;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+    filter: drop-shadow(0 4px 8px var(--mte-legacy-rgba-0-0-0-0p1));
     animation: gentle-bounce 3s ease-in-out infinite;
 }
 
@@ -2398,7 +2398,7 @@ canvas#emotion-distribution-chart {
     border: 2px solid var(--mte-legacy-e2e8f0);
     border-radius: 25px;
     padding: 8px 20px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
     z-index: 1;
     position: relative;
 }
@@ -2992,7 +2992,7 @@ canvas#emotion-distribution-chart {
     font-family: 'Noto Sans KR', sans-serif;
     border-radius: 16px;
     overflow: hidden;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 20px 40px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .criteria-modal-header {
@@ -3036,7 +3036,7 @@ canvas#emotion-distribution-chart {
 
 .criteria-modal-title .pattern-icon {
     font-size: 2rem;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    filter: drop-shadow(0 2px 4px var(--mte-legacy-rgba-0-0-0-0p3));
 }
 
 .criteria-description {
@@ -3060,7 +3060,7 @@ canvas#emotion-distribution-chart {
     align-items: center;
     justify-content: center;
     font-size: 1rem;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .criteria-description p {
@@ -3168,19 +3168,19 @@ canvas#emotion-distribution-chart {
     font-size: 1rem;
     cursor: pointer;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.25);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-102-126-234-0p25);
     min-width: 140px;
 }
 
 .criteria-modal-actions .btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-102-126-234-0p35);
     background: linear-gradient(135deg, var(--mte-legacy-7c8fec) 0%, var(--mte-legacy-8558a4) 100%);
 }
 
 /* 모달 배경 오버레이 개선 */
 .modal-backdrop {
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 /* 반응형 디자인 */
@@ -3251,7 +3251,7 @@ canvas#emotion-distribution-chart {
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(244, 67, 54, 0.4);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-244-67-54-0p4);
     border: 2px solid white;
 }
 
@@ -3268,7 +3268,7 @@ canvas#emotion-distribution-chart {
 
 .emotion-analysis-student-card:hover {
     transform: translateY(-3px) !important;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 .emotion-analysis-student-card.at-risk {

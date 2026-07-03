@@ -75,7 +75,7 @@
     border-radius: 12px;
     padding: 14px 16px;
     text-align: center;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 4px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .gt-semester-compare .sc-card-num {
@@ -101,7 +101,7 @@
     background: var(--mte-legacy-fff);
     border-radius: 10px;
     overflow: hidden;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 1px 4px var(--mte-legacy-rgba-0-0-0-0p05);
     font-size: 0.92rem;
 }
 

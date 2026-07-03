@@ -35,10 +35,10 @@
   --admin-info: var(--mte-legacy-06b6d4);
   
   /* 그림자 */
-  --admin-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --admin-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-  --admin-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --admin-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --admin-shadow-sm: 0 1px 2px 0 var(--mte-legacy-rgba-0-0-0-0p05);
+  --admin-shadow: 0 1px 3px 0 var(--mte-legacy-rgba-0-0-0-0p1), 0 1px 2px 0 var(--mte-legacy-rgba-0-0-0-0p06);
+  --admin-shadow-md: 0 4px 6px -1px var(--mte-legacy-rgba-0-0-0-0p1), 0 2px 4px -1px var(--mte-legacy-rgba-0-0-0-0p06);
+  --admin-shadow-lg: 0 10px 15px -3px var(--mte-legacy-rgba-0-0-0-0p1), 0 4px 6px -2px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 /* ============================================
@@ -113,7 +113,7 @@
 .selector-group select:focus {
   outline: none;
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-37-99-235-0p1);
 }
 
 /* ============================================
@@ -178,7 +178,7 @@
 .search-container input:focus {
   outline: none;
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-37-99-235-0p1);
 }
 
 .search-btn {
@@ -220,7 +220,7 @@
 .filter-container select:focus {
   outline: none;
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-37-99-235-0p1);
 }
 
 /* 교사 추가 버튼 */
@@ -349,7 +349,7 @@
 }
 
 .sortable-th:hover {
-  background: rgba(37, 99, 235, 0.06);
+  background: var(--mte-legacy-rgba-37-99-235-0p06);
 }
 
 .sort-icon {
@@ -394,12 +394,12 @@
 }
 
 .status-badge.active {
-  background: rgba(16, 185, 129, 0.1);
+  background: var(--mte-legacy-rgba-16-185-129-0p1);
   color: var(--admin-success);
 }
 
 .status-badge.inactive {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--mte-legacy-rgba-239-68-68-0p1);
   color: var(--admin-error);
 }
 
@@ -416,31 +416,31 @@
 
 /* 오늘 로그인 */
 .login-badge.today {
-  background: rgba(34, 197, 94, 0.1);
+  background: var(--mte-legacy-rgba-34-197-94-0p1);
   color: var(--mte-legacy-16a34a);
 }
 
 /* 최근 7일 내 로그인 */
 .login-badge.recent {
-  background: rgba(59, 130, 246, 0.1);
+  background: var(--mte-legacy-rgba-59-130-246-0p1);
   color: var(--mte-legacy-2563eb);
 }
 
 /* 이번 달 로그인 */
 .login-badge.month {
-  background: rgba(245, 158, 11, 0.1);
+  background: var(--mte-legacy-rgba-245-158-11-0p1);
   color: var(--mte-legacy-d97706);
 }
 
 /* 오래된 로그인 */
 .login-badge.old {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--mte-legacy-rgba-239-68-68-0p1);
   color: var(--mte-legacy-dc2626);
 }
 
 /* 로그인 기록 없음 */
 .login-badge.never {
-  background: rgba(107, 114, 128, 0.1);
+  background: var(--mte-legacy-rgba-107-114-128-0p1);
   color: var(--mte-legacy-6b7280);
 }
 
@@ -482,22 +482,22 @@
 }
 
 .btn-edit {
-  background: rgba(6, 182, 212, 0.1);
+  background: var(--mte-legacy-rgba-6-182-212-0p1);
   color: var(--admin-info);
 }
 
 .btn-edit:hover {
-  background: rgba(6, 182, 212, 0.2);
+  background: var(--mte-legacy-rgba-6-182-212-0p2);
   transform: scale(1.05);
 }
 
 .btn-delete {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--mte-legacy-rgba-239-68-68-0p1);
   color: var(--admin-error);
 }
 
 .btn-delete:hover {
-  background: rgba(239, 68, 68, 0.2);
+  background: var(--mte-legacy-rgba-239-68-68-0p2);
   transform: scale(1.05);
 }
 
@@ -602,7 +602,7 @@
   bottom: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--mte-legacy-rgba-0-0-0-0p2);
   /* 완전한 중앙 정렬을 위한 flexbox */
   justify-content: center;
   align-items: center;
@@ -860,8 +860,8 @@ body.modal-open {
 }
 
 .edit-modal .security-question-group.compact {
-  background: rgba(37, 99, 235, 0.03);
-  border: 1px solid rgba(37, 99, 235, 0.15);
+  background: var(--mte-legacy-rgba-37-99-235-0p03);
+  border: 1px solid var(--mte-legacy-rgba-37-99-235-0p15);
   border-radius: 0.5rem;
   padding: 1rem;
   margin: 1rem 0;
@@ -944,7 +944,7 @@ body.modal-open {
 .form-group textarea:focus {
   outline: none;
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-37-99-235-0p1);
 }
 
 .form-group input:read-only {
@@ -1028,8 +1028,8 @@ body.modal-open {
 
 /* 보안질문 컴팩트 스타일 */
 .security-question-group.compact {
-  background: rgba(37, 99, 235, 0.03);
-  border: 1px solid rgba(37, 99, 235, 0.15);
+  background: var(--mte-legacy-rgba-37-99-235-0p03);
+  border: 1px solid var(--mte-legacy-rgba-37-99-235-0p15);
   border-radius: 0.5rem;
   padding: 1rem;
   margin: 0.75rem 0;
@@ -1073,7 +1073,7 @@ body.modal-open {
 
 .password-section input[type="password"]:focus {
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-37-99-235-0p1);
 }
 
 /* ============================================
@@ -1282,27 +1282,27 @@ body.modal-open {
 }
 
 .btn-edit {
-    background: rgba(6, 182, 212, 0.1);
+    background: var(--mte-legacy-rgba-6-182-212-0p1);
     color: var(--admin-info);
-    border: 1px solid rgba(6, 182, 212, 0.2);
+    border: 1px solid var(--mte-legacy-rgba-6-182-212-0p2);
 }
 
 .btn-edit:hover {
-    background: rgba(6, 182, 212, 0.2);
+    background: var(--mte-legacy-rgba-6-182-212-0p2);
     transform: scale(1.05);
-    box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-6-182-212-0p3);
 }
 
 .btn-delete {
-    background: rgba(239, 68, 68, 0.1);
+    background: var(--mte-legacy-rgba-239-68-68-0p1);
     color: var(--admin-error);
-    border: 1px solid rgba(239, 68, 68, 0.2);
+    border: 1px solid var(--mte-legacy-rgba-239-68-68-0p2);
 }
 
 .btn-delete:hover {
-    background: rgba(239, 68, 68, 0.2);
+    background: var(--mte-legacy-rgba-239-68-68-0p2);
     transform: scale(1.05);
-    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-239-68-68-0p3);
 }
 
 /* 비밀번호 관리 전용 버튼 스타일 */
@@ -1473,7 +1473,7 @@ body.modal-open {
 .find-link-btn:hover {
   color: var(--admin-primary-dark, var(--mte-legacy-1d4ed8));
   text-decoration: underline;
-  background: rgba(37, 99, 235, 0.05);
+  background: var(--mte-legacy-rgba-37-99-235-0p05);
 }
 
 .find-account-links .separator {
@@ -1530,7 +1530,7 @@ body.modal-open {
 .modal-actions .btn-primary:hover {
   background: linear-gradient(135deg, var(--admin-primary-dark, var(--mte-legacy-1d4ed8)), var(--admin-primary, var(--mte-legacy-2563eb)));
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 4px 12px var(--mte-legacy-rgba-37-99-235-0p3);
 }
 
 .modal-actions .btn-secondary {
@@ -1550,8 +1550,8 @@ body.modal-open {
 
 /* 보안질문 필드 강조 */
 .security-question-group {
-  background: rgba(37, 99, 235, 0.05);
-  border: 1px solid rgba(37, 99, 235, 0.2);
+  background: var(--mte-legacy-rgba-37-99-235-0p05);
+  border: 1px solid var(--mte-legacy-rgba-37-99-235-0p2);
   border-radius: 0.75rem;
   padding: 1.5rem;
   margin: 1rem 0;
@@ -1669,7 +1669,7 @@ body.modal-open {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.2);
+    background: var(--mte-legacy-rgba-0-0-0-0p2);
     z-index: 1000;
     display: flex;
     align-items: center;
@@ -1683,7 +1683,7 @@ body.modal-open {
 .modal-container {
     background: white;
     border-radius: 1rem;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 10px 25px var(--mte-legacy-rgba-0-0-0-0p2);
     max-width: 90vw;
     max-height: 90vh;
     overflow-y: auto;
@@ -1837,9 +1837,9 @@ body.modal-open {
     display: inline-block;
     margin: 0;
     padding: 0.5rem 1rem;
-    background: rgba(37, 99, 235, 0.05);
+    background: var(--mte-legacy-rgba-37-99-235-0p05);
     border-radius: 0.5rem;
-    border: 1px solid rgba(37, 99, 235, 0.2);
+    border: 1px solid var(--mte-legacy-rgba-37-99-235-0p2);
     font-size: 0.8rem;
     white-space: nowrap;
   }
@@ -1927,7 +1927,7 @@ body.modal-open {
 .modal-actions .btn:focus {
   outline: 2px solid var(--admin-primary, var(--mte-legacy-2563eb));
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 0 0 4px var(--mte-legacy-rgba-37-99-235-0p1);
 }
 
 /* 고대비 모드 지원 */
@@ -2132,52 +2132,52 @@ body.modal-open {
 }
 
 .warning-text {
-  background: rgba(245, 158, 11, 0.1);
+  background: var(--mte-legacy-rgba-245-158-11-0p1);
   color: var(--mte-legacy-d97706);
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  border: 1px solid rgba(245, 158, 11, 0.2);
+  border: 1px solid var(--mte-legacy-rgba-245-158-11-0p2);
   font-size: 0.875rem;
   font-weight: 500;
   margin: 0;
 }
 
 .success-text {
-  background: rgba(16, 185, 129, 0.1);
+  background: var(--mte-legacy-rgba-16-185-129-0p1);
   color: var(--mte-legacy-059669);
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  border: 1px solid var(--mte-legacy-rgba-16-185-129-0p2);
   font-size: 0.875rem;
   font-weight: 500;
   margin: 0;
 }
 
 .error-text {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--mte-legacy-rgba-239-68-68-0p1);
   color: var(--mte-legacy-dc2626);
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid var(--mte-legacy-rgba-239-68-68-0p2);
   font-size: 0.875rem;
   font-weight: 500;
   margin: 0;
 }
 
 .info-text {
-  background: rgba(6, 182, 212, 0.1);
+  background: var(--mte-legacy-rgba-6-182-212-0p1);
   color: var(--mte-legacy-0891b2);
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  border: 1px solid rgba(6, 182, 212, 0.2);
+  border: 1px solid var(--mte-legacy-rgba-6-182-212-0p2);
   font-size: 0.875rem;
   font-weight: 500;
   margin: 0;
 }
 
 .success-report {
-  background: rgba(16, 185, 129, 0.05);
-  border: 1px solid rgba(16, 185, 129, 0.2);
+  background: var(--mte-legacy-rgba-16-185-129-0p05);
+  border: 1px solid var(--mte-legacy-rgba-16-185-129-0p2);
   border-radius: 0.75rem;
   padding: 1.5rem;
   margin-top: 1rem;
@@ -2298,8 +2298,8 @@ body.modal-open {
 
 /* 필터링 섹션 스타일 */
 .filter-section {
-  background: rgba(59, 130, 246, 0.05);
-  border: 1px solid rgba(59, 130, 246, 0.15);
+  background: var(--mte-legacy-rgba-59-130-246-0p05);
+  border: 1px solid var(--mte-legacy-rgba-59-130-246-0p15);
   border-radius: 0.75rem;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
@@ -2317,8 +2317,8 @@ body.modal-open {
 
 /* 새 소속 정보 섹션 스타일 */
 .destination-section {
-  background: rgba(16, 185, 129, 0.05);
-  border: 1px solid rgba(16, 185, 129, 0.15);
+  background: var(--mte-legacy-rgba-16-185-129-0p05);
+  border: 1px solid var(--mte-legacy-rgba-16-185-129-0p15);
   border-radius: 0.75rem;
   padding: 1.25rem;
   margin-bottom: 1.5rem;
@@ -2374,7 +2374,7 @@ body.modal-open {
 .transfer-modal .form-group input:focus {
   outline: none;
   border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-59-130-246-0p1);
 }
 
 .transfer-modal .form-group select:disabled {
@@ -2385,8 +2385,8 @@ body.modal-open {
 
 /* 경고 박스 스타일 */
 .warning-box {
-  background: rgba(245, 158, 11, 0.1);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  background: var(--mte-legacy-rgba-245-158-11-0p1);
+  border: 1px solid var(--mte-legacy-rgba-245-158-11-0p3);
   border-radius: 0.75rem;
   padding: 1rem;
   margin: 1rem 0;
@@ -2443,7 +2443,7 @@ body.modal-open {
 .transfer-modal .modal-actions .btn-primary:hover {
   background: linear-gradient(135deg, var(--mte-legacy-4338ca), var(--mte-legacy-3730a3));
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 12px var(--mte-legacy-rgba-59-130-246-0p3);
 }
 
 .transfer-modal .modal-actions .btn-secondary {
@@ -2500,24 +2500,24 @@ body.modal-open {
 
 /* 📋 analysis-header 내의 검색 및 필터 컨테이너 스타일 조정 */
 .analysis-header .search-container input {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--mte-legacy-rgba-255-255-255-0p2);
+  border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
   color: white;
   backdrop-filter: blur(10px);
 }
 
 .analysis-header .search-container input::placeholder {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--mte-legacy-rgba-255-255-255-0p8);
 }
 
 .analysis-header .search-container input:focus {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+  background: var(--mte-legacy-rgba-255-255-255-0p25);
+  border-color: var(--mte-legacy-rgba-255-255-255-0p5);
+  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-255-255-255-0p2);
 }
 
 .analysis-header .search-btn {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--mte-legacy-rgba-255-255-255-0p8);
 }
 
 .analysis-header .search-btn:hover {
@@ -2525,16 +2525,16 @@ body.modal-open {
 }
 
 .analysis-header .filter-container select {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--mte-legacy-rgba-255-255-255-0p2);
+  border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
   color: white;
   backdrop-filter: blur(10px);
 }
 
 .analysis-header .filter-container select:focus {
-  background: rgba(255, 255, 255, 0.25);
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+  background: var(--mte-legacy-rgba-255-255-255-0p25);
+  border-color: var(--mte-legacy-rgba-255-255-255-0p5);
+  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-255-255-255-0p2);
 }
 
 .analysis-header .filter-container select option {
@@ -2615,7 +2615,7 @@ body.modal-open {
 
 .analysis-header .page-subtitle {
   margin: 0 !important;
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: var(--mte-legacy-rgba-255-255-255-0p9) !important;
   font-size: 1rem !important;
   font-weight: 400 !important;
   line-height: 1.5 !important;
@@ -2669,9 +2669,9 @@ body.modal-open {
 .analysis-header .header-actions .filter-container select {
   height: 44px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--mte-legacy-rgba-255-255-255-0p15);
   color: white;
   padding: 0 16px;
   font-size: 14px;
@@ -2685,13 +2685,13 @@ body.modal-open {
 }
 
 .analysis-header .header-actions .search-container input::placeholder {
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--mte-legacy-rgba-255-255-255-0p7);
 }
 
 .analysis-header .header-actions .search-container input:focus {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.25);
+  border-color: var(--mte-legacy-rgba-255-255-255-0p6);
+  background: var(--mte-legacy-rgba-255-255-255-0p25);
 }
 
 /* 필터 선택창 스타일 */
@@ -2702,8 +2702,8 @@ body.modal-open {
 
 .analysis-header .header-actions .filter-container select:focus {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.25);
+  border-color: var(--mte-legacy-rgba-255-255-255-0p6);
+  background: var(--mte-legacy-rgba-255-255-255-0p25);
 }
 
 .analysis-header .header-actions .filter-container select option {
@@ -2729,14 +2729,14 @@ body.modal-open {
 }
 
 .analysis-header .header-actions .btn.btn-primary {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--mte-legacy-rgba-255-255-255-0p2);
   color: white;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
 }
 
 .analysis-header .header-actions .btn.btn-primary:hover {
-  background: rgba(255, 255, 255, 0.3);
-  border-color: rgba(255, 255, 255, 0.5);
+  background: var(--mte-legacy-rgba-255-255-255-0p3);
+  border-color: var(--mte-legacy-rgba-255-255-255-0p5);
   transform: translateY(-1px);
 }
 

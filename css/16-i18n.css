@@ -16,7 +16,7 @@
 .language-selector:focus {
     outline: none;
     border-color: var(--primary, var(--mte-legacy-4db6ac));
-    box-shadow: 0 0 0 2px rgba(77, 182, 172, 0.2);
+    box-shadow: 0 0 0 2px var(--mte-legacy-rgba-77-182-172-0p2);
 }
 
 .language-selector:hover {

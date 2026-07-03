@@ -73,7 +73,7 @@
     font-family: 'Noto Sans KR', sans-serif !important;
     font-size: 1rem !important;
     font-weight: 400 !important;
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: var(--mte-legacy-rgba-255-255-255-0p9) !important;
     margin: 0 !important;
     line-height: 1.5 !important;
     opacity: 0.9 !important;
@@ -86,9 +86,9 @@
 .dashboard-header.teacher-header-unified button,
 .analysis-header.teacher-header-unified .btn,
 .analysis-header.teacher-header-unified button {
-    background: rgba(255, 255, 255, 0.2) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
     color: white !important;
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
     padding: 8px 16px !important;
     border-radius: 6px !important;
     font-size: 0.9rem !important;
@@ -100,7 +100,7 @@
 .dashboard-header.teacher-header-unified button:hover,
 .analysis-header.teacher-header-unified .btn:hover,
 .analysis-header.teacher-header-unified button:hover {
-    background: rgba(255, 255, 255, 0.3) !important;
-    border-color: rgba(255, 255, 255, 0.5) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p3) !important;
+    border-color: var(--mte-legacy-rgba-255-255-255-0p5) !important;
     transform: translateY(-1px) !important;
 }

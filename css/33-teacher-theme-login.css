@@ -19,17 +19,17 @@
     --t-teal-glow:   var(--mte-legacy-76dfe1);
     --t-ink:         var(--mte-legacy-2e3335);
     --t-ink-soft:    var(--mte-legacy-5a6b6b);
-    --t-glass:       rgba(255, 255, 255, 0.88);
-    --t-shadow-soft: 0 12px 40px rgba(0, 106, 108, 0.10);
-    --t-shadow-card: 0 4px 18px rgba(0, 106, 108, 0.07);
+    --t-glass:       var(--mte-legacy-rgba-255-255-255-0p88);
+    --t-shadow-soft: 0 12px 40px var(--mte-legacy-rgba-0-106-108-0p1);
+    --t-shadow-card: 0 4px 18px var(--mte-legacy-rgba-0-106-108-0p07);
 }
 
 /* 1. 대시보드 배경 — 오프화이트 + 라디얼 틸 그라데이션 ------- */
 #teacher-dashboard:not(.hidden) {
     background-color: var(--mte-legacy-f8f9fa) !important;
     background-image:
-        radial-gradient(ellipse 55% 40% at 12% 8%,  rgba(132, 238, 239, 0.12) 0%, transparent 70%),
-        radial-gradient(ellipse 50% 38% at 88% 92%, rgba(77, 186, 188, 0.10) 0%, transparent 70%) !important;
+        radial-gradient(ellipse 55% 40% at 12% 8%,  var(--mte-legacy-rgba-132-238-239-0p12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 38% at 88% 92%, var(--mte-legacy-rgba-77-186-188-0p1) 0%, transparent 70%) !important;
     background-attachment: fixed !important;
 }
 
@@ -37,13 +37,13 @@
    사이드바 앱에서 상단 바는 브랜드+로그아웃만 담는 얇은 네비바.
    높이를 flex + 고정 48px로 강제해 세로를 최소화한다. */
 #teacher-dashboard > .teacher-header {
-    background: rgba(255, 255, 255, 0.92) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p92) !important;
     -webkit-backdrop-filter: blur(12px) !important;
     backdrop-filter: blur(12px) !important;
     color: var(--t-ink) !important;
     border: none !important;
-    border-bottom: 1px solid rgba(0, 106, 108, 0.08) !important;
-    box-shadow: 0 1px 8px rgba(0, 106, 108, 0.06) !important;
+    border-bottom: 1px solid var(--mte-legacy-rgba-0-106-108-0p08) !important;
+    box-shadow: 0 1px 8px var(--mte-legacy-rgba-0-106-108-0p06) !important;
     /* 글로벌 네비바 (72px) — 페이지 헤더와 위계 대비 */
     display: flex !important;
     align-items: center !important;
@@ -123,9 +123,9 @@
 
 /* 로그아웃 버튼 — 틸 알약 아웃라인 */
 #teacher-dashboard > .teacher-header #teacher-logout-btn {
-    background: rgba(13, 148, 136, 0.08) !important;
+    background: var(--mte-legacy-rgba-13-148-136-0p08) !important;
     color: var(--t-teal-dark) !important;
-    border: 1px solid rgba(13, 148, 136, 0.25) !important;
+    border: 1px solid var(--mte-legacy-rgba-13-148-136-0p25) !important;
     border-radius: 9999px !important;
     padding: 9px 18px !important;
     font-weight: 700 !important;
@@ -138,7 +138,7 @@
     color: var(--mte-legacy-fff) !important;
     border-color: var(--t-teal-dark) !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 6px 16px rgba(0, 106, 108, 0.22) !important;
+    box-shadow: 0 6px 16px var(--mte-legacy-rgba-0-106-108-0p22) !important;
 }
 
 /* 3. 탭 내부 섹션 헤더 — 보라 → 틸 그라데이션 + 전 탭 동일 슬림 높이
@@ -155,7 +155,7 @@
 #teacher-dashboard .resource-share-header,
 #teacher-dashboard .growth-trend-header {
     background: linear-gradient(135deg, var(--mte-legacy-006a6c) 0%, var(--mte-legacy-0a7a70) 50%, var(--mte-legacy-0d9488) 100%) !important;
-    box-shadow: 0 8px 24px rgba(0, 106, 108, 0.18) !important;
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-106-108-0p18) !important;
     border-radius: 16px !important;
     /* 전 탭 동일 크기 — 존재감 있는 페이지 헤더(90px) + 내용 세로 중앙 정렬 */
     display: flex !important;
@@ -173,7 +173,7 @@
 #teacher-dashboard .analysis-card,
 #teacher-dashboard .action-card {
     background: var(--mte-legacy-ffffff) !important;
-    border: 1px solid rgba(0, 106, 108, 0.08) !important;
+    border: 1px solid var(--mte-legacy-rgba-0-106-108-0p08) !important;
     border-radius: 16px !important;
     box-shadow: var(--t-shadow-card) !important;
 }
@@ -182,7 +182,7 @@
 #teacher-dashboard .action-card:hover {
     box-shadow: var(--t-shadow-soft) !important;
     transform: translateY(-3px) !important;
-    border-color: rgba(13, 148, 136, 0.18) !important;
+    border-color: var(--mte-legacy-rgba-13-148-136-0p18) !important;
 }
 
 /* 카드 아이콘 액센트 — 보라 → 틸 */
@@ -192,7 +192,7 @@
 
 /* 카드 헤더 보더 */
 #teacher-dashboard .card-header {
-    border-bottom: 1px solid rgba(0, 106, 108, 0.08) !important;
+    border-bottom: 1px solid var(--mte-legacy-rgba-0-106-108-0p08) !important;
 }
 
 /* 아이콘 버튼 hover — 보라 → 틸 */
@@ -207,7 +207,7 @@
     background: var(--t-glass) !important;
     -webkit-backdrop-filter: blur(12px) !important;
     backdrop-filter: blur(12px) !important;
-    border-bottom: 1px solid rgba(0, 106, 108, 0.08) !important;
+    border-bottom: 1px solid var(--mte-legacy-rgba-0-106-108-0p08) !important;
 }
 
 #teacher-dashboard .admin-badge {
@@ -226,12 +226,12 @@
     border: none !important;
     border-radius: 9999px !important;
     font-weight: 700 !important;
-    box-shadow: 0 6px 16px rgba(0, 106, 108, 0.20) !important;
+    box-shadow: 0 6px 16px var(--mte-legacy-rgba-0-106-108-0p2) !important;
 }
 
 #teacher-dashboard #apply-admin-filters:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 8px 20px rgba(0, 106, 108, 0.28) !important;
+    box-shadow: 0 8px 20px var(--mte-legacy-rgba-0-106-108-0p28) !important;
 }
 
 /* 6. 페이지 헤더(117px) 제목/부제 — 모든 탭 헤더 통일 */
@@ -274,8 +274,8 @@
 #teacher-dashboard .analysis-header .section-description,
 #teacher-dashboard .unified-tab-header .tab-subtitle,
 #teacher-dashboard .section-description {
-    color: rgba(255, 255, 255, 0.88) !important;
-    -webkit-text-fill-color: rgba(255, 255, 255, 0.88) !important;
+    color: var(--mte-legacy-rgba-255-255-255-0p88) !important;
+    -webkit-text-fill-color: var(--mte-legacy-rgba-255-255-255-0p88) !important;
     font-size: 1.05rem !important;
     font-weight: 400 !important;
     margin-top: 6px !important;

@@ -110,24 +110,24 @@ html body .today-dashboard .date-navigation {
     margin: 0 auto !important;
     width: auto !important;
     gap: 0px !important; /* 간격 제거 */
-    background-color: rgba(255, 255, 255, 0.15) !important;
+    background-color: var(--mte-legacy-rgba-255-255-255-0p15) !important;
     border-radius: 35px !important;
     padding: 6px 12px !important; /* 8px 16px에서 6px 12px로 축소 */
-    border: 1px solid rgba(255, 255, 255, 0.3) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
     position: relative !important;
     margin-right: 20px !important; /* 오른쪽 마진 추가로 왼쪽으로 이동 */
 }
 
 /* 날짜 네비게이션 버튼 강제 스타일 적용 - 컴팩트한 크기 */
 html body .today-dashboard .date-nav-btn {
-    background: rgba(255, 255, 255, 0.9) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p9) !important;
     border: none !important;
     border-radius: 10px !important; /* 12px에서 10px로 축소 */
     width: 32px !important; /* 36px에서 32px로 축소 */
     height: 32px !important; /* 36px에서 32px로 축소 */
     color: var(--mte-legacy-667eea) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
     margin: 0 3px !important; /* 4px에서 3px로 축소 */
 }
 

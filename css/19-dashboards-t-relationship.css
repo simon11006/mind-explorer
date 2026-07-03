@@ -27,7 +27,7 @@
 #save-learning-levels:hover {
     background-color: var(--mte-legacy-059669) !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3) !important;
+    box-shadow: 0 4px 8px var(--mte-legacy-rgba-16-185-129-0p3) !important;
 }
 
 #save-learning-levels:disabled {
@@ -61,7 +61,7 @@
 }
 
 .student-role-card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
     transform: translateY(-2px) !important;
 }
 
@@ -115,7 +115,7 @@
 .month-selector select:focus {
     outline: none !important;
     border-color: var(--mte-legacy-3b82f6) !important;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1) !important;
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-59-130-246-0p1) !important;
 }
 
 /* 전체 페이지 스타일 강제 적용 */
@@ -137,7 +137,7 @@
 #teacher-dashboard .action-section {
     background: white !important;
     border-radius: 16px !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
     overflow: hidden !important;
     border: 1px solid var(--mte-legacy-e5e7eb) !important;
     margin-bottom: 0 !important;
@@ -163,7 +163,7 @@
     background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
     color: white !important;
     padding: 24px 10px !important;
-    border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+    border-bottom: 1px solid var(--mte-legacy-rgba-255-255-255-0p1) !important;
     border-radius: 12px !important;
     margin: 0 !important;
     cursor: default !important;
@@ -228,12 +228,12 @@
     border-radius: 12px !important;
     overflow: hidden !important;
     transition: all 0.3s ease !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
 }
 
 #teacher-dashboard .analysis-card:hover,
 #teacher-dashboard .action-card:hover {
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1) !important;
     transform: translateY(-2px) !important;
 }
 
@@ -323,12 +323,12 @@
     gap: 8px !important;
     text-decoration: none !important;
     color: var(--mte-legacy-475569) !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p05) !important;
 }
 
 #teacher-dashboard .quick-action-btn:hover {
     transform: translateY(-3px) !important;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 #teacher-dashboard .quick-action-btn i {
@@ -386,7 +386,7 @@
 }
 
 #teacher-dashboard .priority-card .card-header {
-    background: rgba(255,255,255,0.8) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p8) !important;
 }
 
 /* 버튼 아이콘 스타일 */
@@ -473,7 +473,7 @@
     border-radius: 12px !important;
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
     overflow: hidden !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
 }
 
 .student-list-container.hidden {
@@ -581,7 +581,7 @@
     padding: 16px !important;
     text-align: center !important;
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 .metric-value {
@@ -624,39 +624,39 @@
     background: var(--mte-legacy-10b981) !important;
     color: white !important;
     border-color: var(--mte-legacy-10b981) !important;
-    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-16-185-129-0p2) !important;
 }
 
 /* 각 관계 타입별 버튼 색상 */
 .filter-btn[data-filter="study"].active {
     background: var(--mte-legacy-3b82f6) !important;
     border-color: var(--mte-legacy-3b82f6) !important;
-    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-59-130-246-0p2) !important;
 }
 
 .filter-btn[data-filter="play"].active {
     background: var(--mte-legacy-10b981) !important;
     border-color: var(--mte-legacy-10b981) !important;
-    box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-16-185-129-0p2) !important;
 }
 
 .filter-btn[data-filter="trust"].active,
 .filter-btn[data-filter="trust,support"].active {
     background: var(--mte-legacy-8b5cf6) !important;
     border-color: var(--mte-legacy-8b5cf6) !important;
-    box-shadow: 0 2px 4px rgba(139, 92, 246, 0.2) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-139-92-246-0p2) !important;
 }
 
 .filter-btn[data-filter="avoid"].active {
     background: var(--mte-legacy-ef4444) !important;
     border-color: var(--mte-legacy-ef4444) !important;
-    box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-239-68-68-0p2) !important;
 }
 
 .filter-btn[data-filter="all"].active {
     background: var(--mte-legacy-6b7280) !important;
     border-color: var(--mte-legacy-6b7280) !important;
-    box-shadow: 0 2px 4px rgba(107, 114, 128, 0.2) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-107-114-128-0p2) !important;
 }
 
 /* 소시오그램 범례 */
@@ -678,7 +678,7 @@
     padding: 24px !important;
     border-radius: 12px !important;
     text-align: center !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
     border: 1px solid var(--mte-legacy-e5e7eb) !important;
 }
 
@@ -1018,7 +1018,7 @@
 }
 
 .modal-close:hover {
-    background: rgba(255,255,255,0.2) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
 }
 
 .warning-icon {
@@ -1224,7 +1224,7 @@
 
 #teacher-dashboard .btn-small:hover {
     transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 #teacher-dashboard .btn-small.btn-success {
@@ -1369,7 +1369,7 @@
     margin-top: 20px !important;
     overflow-x: auto !important;
     border-radius: 8px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
     background: white !important;
 }
 
@@ -1407,7 +1407,7 @@
 .participation-table tbody tr:hover {
     background-color: var(--mte-legacy-f8f9ff) !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-102-126-234-0p15) !important;
 }
 
 .participation-table tbody tr.completed {
@@ -1465,9 +1465,9 @@
     text-align: center !important;
     background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
     color: white !important;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.1) !important;
-    box-shadow: 0 2px 4px rgba(102, 126, 234, 0.2) !important;
-    border: 1px solid rgba(255,255,255,0.2) !important;
+    text-shadow: 0 1px 2px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-102-126-234-0p2) !important;
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p2) !important;
     white-space: nowrap !important;
     max-width: 140px !important;
     overflow: hidden !important;
@@ -1548,7 +1548,7 @@
     width: 12px !important;
     height: 12px !important;
     border-radius: 50% !important;
-    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p8) !important;
 }
 
 .legend-color.leader {
@@ -1682,7 +1682,7 @@
     border-radius: 12px !important;
     padding: 20px !important;
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
 }
 
 .balance-score {
@@ -1791,7 +1791,7 @@
     left: 0 !important;
     right: 0 !important;
     bottom: 0 !important;
-    background: rgba(0, 0, 0, 0.5) !important;
+    background: var(--mte-legacy-rgba-0-0-0-0p5) !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -1806,7 +1806,7 @@
     width: 100% !important;
     max-height: 80vh !important;
     overflow-y: auto !important;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3) !important;
+    box-shadow: 0 20px 60px var(--mte-legacy-rgba-0-0-0-0p3) !important;
 }
 
 .student-detail-modal .modal-header {
@@ -1841,7 +1841,7 @@
 }
 
 .student-detail-modal .modal-close:hover {
-    background: rgba(255, 255, 255, 0.2) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
 }
 
 .student-detail-modal .modal-body {
@@ -1869,7 +1869,7 @@
     color: white !important;
     font-weight: 700 !important;
     font-size: 2rem !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15) !important;
 }
 
 .student-info-detail h4 {
@@ -2022,7 +2022,7 @@
     background: var(--mte-legacy-f3f4f6) !important;
     border-color: var(--mte-legacy-9ca3af) !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 /* 헤더 필터 버튼 활성화 상태 - 기본 */
@@ -2030,38 +2030,38 @@
     background: var(--primary-color) !important;
     color: white !important;
     border-color: var(--primary-color) !important;
-    box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3) !important;
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-102-126-234-0p3) !important;
 }
 
 /* 헤더 필터 버튼 활성화 상태 - 개별 타입별 */
 #teacher-dashboard .header-filters .filter-btn[data-filter="study"].active {
     background: var(--study-color) !important;
     border-color: var(--study-color) !important;
-    box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3) !important;
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-59-130-246-0p3) !important;
 }
 
 #teacher-dashboard .header-filters .filter-btn[data-filter="play"].active {
     background: var(--play-color) !important;
     border-color: var(--play-color) !important;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3) !important;
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-16-185-129-0p3) !important;
 }
 
 #teacher-dashboard .header-filters .filter-btn[data-filter="trust,support"].active {
     background: var(--trust-color) !important;
     border-color: var(--trust-color) !important;
-    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3) !important;
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-16-185-129-0p3) !important;
 }
 
 #teacher-dashboard .header-filters .filter-btn[data-filter="avoid"].active {
     background: var(--avoid-color) !important;
     border-color: var(--avoid-color) !important;
-    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3) !important;
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-239-68-68-0p3) !important;
 }
 
 #teacher-dashboard .header-filters .filter-btn[data-filter="all"].active {
     background: var(--primary-color) !important;
     border-color: var(--primary-color) !important;
-    box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3) !important;
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-102-126-234-0p3) !important;
 }
 
 /* 카드 액션 영역 레이아웃 조정 */
@@ -2094,7 +2094,7 @@
 #teacher-dashboard .controls-card {
     background: white !important;
     border-radius: 16px !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
     border: 1px solid var(--mte-legacy-e5e7eb) !important;
     overflow: hidden !important;
 }
@@ -2157,7 +2157,7 @@
     background: var(--mte-legacy-f1f5f9) !important;
     border-color: var(--mte-legacy-cbd5e1) !important;
     transform: translateY(-1px) !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 /* 유형별 색상 */
@@ -2185,27 +2185,27 @@
     width: 36px !important;
     height: 36px !important;
     border-radius: 50% !important;
-    background: rgba(255,255,255,0.8) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p8) !important;
     flex-shrink: 0 !important;
 }
 
 #teacher-dashboard .type-item.popular .type-icon {
-    background: rgba(59, 130, 246, 0.1) !important;
+    background: var(--mte-legacy-rgba-59-130-246-0p1) !important;
     color: var(--mte-legacy-3b82f6) !important;
 }
 
 #teacher-dashboard .type-item.bridge .type-icon {
-    background: rgba(16, 185, 129, 0.1) !important;
+    background: var(--mte-legacy-rgba-16-185-129-0p1) !important;
     color: var(--mte-legacy-10b981) !important;
 }
 
 #teacher-dashboard .type-item.regular .type-icon {
-    background: rgba(245, 158, 11, 0.1) !important;
+    background: var(--mte-legacy-rgba-245-158-11-0p1) !important;
     color: var(--mte-legacy-f59e0b) !important;
 }
 
 #teacher-dashboard .type-item.attention .type-icon {
-    background: rgba(239, 68, 68, 0.1) !important;
+    background: var(--mte-legacy-rgba-239-68-68-0p1) !important;
     color: var(--mte-legacy-ef4444) !important;
 }
 
@@ -2276,7 +2276,7 @@
 #teacher-dashboard .detailed-analysis-section .section {
     background: white !important;
     border-radius: 16px !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
     overflow: hidden !important;
     border: 1px solid var(--mte-legacy-e5e7eb) !important;
     padding: 30px !important;
@@ -2457,7 +2457,7 @@
 #teacher-dashboard .guide-tab.active {
     background: white !important;
     color: var(--mte-legacy-3b82f6) !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 #teacher-dashboard .guide-content {
@@ -2465,7 +2465,7 @@
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
     border-radius: 16px !important;
     padding: 30px !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05) !important;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p05) !important;
     min-height: 400px !important;
 }
 
@@ -2516,7 +2516,7 @@
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
     border-radius: 16px !important;
     padding: 30px !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05) !important;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p05) !important;
 }
 
 #teacher-dashboard .summary-grid {
@@ -2604,12 +2604,12 @@
     border-radius: 12px !important;
     padding: 20px 16px !important;
     text-align: center !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06) !important;
     transition: none !important;
 }
 
 #teacher-dashboard .stats-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
 }
 
 #teacher-dashboard .stats-number {
@@ -2805,7 +2805,7 @@
     font-weight: 400 !important;
     line-height: 1.5 !important;
     opacity: 0.9 !important;
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: var(--mte-legacy-rgba-255-255-255-0p9) !important;
 }
 
 /* 교우관계 탭 애니메이션 지연 제거 - 모든 섹션이 동시에 나타나도록 */
@@ -2839,14 +2839,14 @@
 
 #teacher-dashboard .relationship-stats-container .attention-card:hover {
     transform: translateY(-2px) !important;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p15) !important;
 }
 
 /* ========== 새로운 순위 섹션 스타일 ========== */
 #teacher-dashboard .rankings-section {
     background: white !important;
     border-radius: 16px !important;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
     overflow: hidden !important;
     border: 1px solid var(--mte-legacy-e5e7eb) !important;
     margin-bottom: 32px !important;
@@ -2883,7 +2883,7 @@
     background: white !important;
     border-radius: 12px !important;
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06) !important;
     overflow: hidden !important;
     display: flex !important;
     align-items: stretch !important;
@@ -2891,7 +2891,7 @@
 }
 
 #teacher-dashboard .attention-analysis-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
     transform: translateY(-1px) !important;
 }
 
@@ -3014,7 +3014,7 @@
     background: white !important;
     border-radius: 12px !important;
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06) !important;
     overflow: hidden !important;
     width: 100% !important;
     max-width: none !important;
@@ -3142,7 +3142,7 @@
 }
 
 #teacher-dashboard .group-card:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
     transform: translateY(-2px) !important;
 }
 
@@ -3427,7 +3427,7 @@
     background: white !important;
     border-radius: 12px !important;
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.06) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06) !important;
     overflow: hidden !important;
     width: 100% !important;
     max-width: none !important;
@@ -3479,7 +3479,7 @@
     padding: 20px !important;
     margin-bottom: 16px !important;
     border-left: 4px solid var(--mte-legacy-667eea) !important;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05) !important;
+    box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p05) !important;
     min-height: 150px !important;
     display: flex !important;
     flex-direction: column !important;
@@ -3598,7 +3598,7 @@
     border: 1px solid var(--mte-legacy-e2e8f0) !important;
     border-radius: 12px !important;
     padding: 20px !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05) !important;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
 }
 
 #teacher-dashboard .attention-summary-card.high-priority {
@@ -3656,7 +3656,7 @@
 /* 감정분석탭과 같은 통계 카드 호버 효과 */
 #teacher-dashboard .monthly-test-status-bottom .stat-card:hover {
     transform: translateY(-4px) !important;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p15) !important;
 }
 
 

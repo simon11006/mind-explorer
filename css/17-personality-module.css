@@ -43,13 +43,13 @@
     border-radius: 20px;
     color: white;
     margin-bottom: 30px;
-    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 8px 32px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 .personality-intro h2 {
     font-size: 2.5rem;
     margin-bottom: 15px;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 .personality-intro p {
@@ -62,16 +62,16 @@
 .personality-intro .btn {
     font-size: 1.1rem;
     padding: 15px 30px;
-    background: rgba(255,255,255,0.2);
-    border: 2px solid rgba(255,255,255,0.3);
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    border: 2px solid var(--mte-legacy-rgba-255-255-255-0p3);
     backdrop-filter: blur(10px);
     transition: all 0.3s ease;
 }
 
 .personality-intro .btn:hover {
-    background: rgba(255,255,255,0.3);
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 /* =================================================================
@@ -81,7 +81,7 @@
 .personality-test {
     background: white;
     border-radius: 15px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 32px var(--mte-legacy-rgba-0-0-0-0p12);
     overflow: hidden;
     margin-bottom: 30px;
 }
@@ -91,7 +91,7 @@
     height: 100%;
     border-radius: 12px;
     transition: width 0.5s ease;
-    box-shadow: 0 2px 8px rgba(79, 172, 254, 0.4);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-79-172-254-0p4);
 }
 
 .personality-progress-percent {
@@ -138,7 +138,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    box-shadow: 0 2px 10px var(--mte-legacy-rgba-0-0-0-0p06);
 }
 
 /* 옵션 카드 내부 이모지(아이콘) 확대 */
@@ -156,7 +156,7 @@
 
 .personality-option-btn:hover {
     transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 20px var(--mte-legacy-rgba-0-0-0-0p12);
     border-color: var(--mte-legacy-bcd3ff);
     background: var(--mte-legacy-ffffff);
     color: var(--mte-legacy-333);
@@ -167,7 +167,7 @@
     color: var(--mte-legacy-333);
     border-color: var(--mte-legacy-667eea);
     transform: translateY(-3px);
-    box-shadow: 0 10px 24px rgba(102, 126, 234, 0.25);
+    box-shadow: 0 10px 24px var(--mte-legacy-rgba-102-126-234-0p25);
 }
 
 /* =================================================================
@@ -208,26 +208,26 @@
 }
 
 .personality-result-header-new .header-content h2 {
-    color: rgba(255, 255, 255, 1.0) !important;
+    color: var(--mte-legacy-rgba-255-255-255-1) !important;
     font-size: 1.8rem;
     font-weight: 700;
     margin: 0 0 8px 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .personality-result-header-new .result-date {
     font-size: 1rem;
     opacity: 0.9;
-    background: rgba(255,255,255,0.2);
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
     padding: 4px 12px;
     border-radius: 15px;
     display: inline-block;
-    color: rgba(255, 255, 255, 1.0) !important;
+    color: var(--mte-legacy-rgba-255-255-255-1) !important;
 }
 
 .personality-result-header-new .header-icon {
     font-size: 3rem;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 .personality-result-header h2 {
@@ -251,7 +251,7 @@
     color: var(--mte-legacy-00695c);  /* 청녹색 톤의 짙은 색 */
     text-align: center;
     margin-bottom: 15px;  /* 아래쪽 마진 추가 */
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .sct-title-icon {
@@ -265,7 +265,7 @@
     font-size: 1.8rem;
     font-weight: 700;
     margin: 0 0 8px 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .sct-title-date {
@@ -284,7 +284,7 @@
     border-radius: 15px;
     padding: 12px !important;
     margin: 15px 0 !important;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .personality-result .personality-result .comprehensive-analysis-section h3 {
@@ -312,15 +312,15 @@
     background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
     border-radius: 20px;
     border: 3px solid var(--mte-legacy-dee2e6);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .vertical-chart-item {
     margin-bottom: 30px;
     padding: 15px;
-    background: rgba(255,255,255,0.7);
+    background: var(--mte-legacy-rgba-255-255-255-0p7);
     border-radius: 15px;
-    border: 2px solid rgba(102, 126, 234, 0.1);
+    border: 2px solid var(--mte-legacy-rgba-102-126-234-0p1);
 }
 
 .vertical-chart-item:last-child {
@@ -387,14 +387,14 @@
     font-size: 0.8rem;
     font-weight: 600;
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 .ai-message-content h4 {
     font-size: 1.3rem;
     font-weight: 600;
     margin: 0 0 10px 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .ai-message-content p {
@@ -418,7 +418,7 @@
     border-radius: 20px;
     padding: 30px 25px;
     text-align: center;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1);
     border: 3px solid var(--mte-legacy-f8f9fa);
     transition: all 0.3s ease;
     position: relative;
@@ -442,7 +442,7 @@
 
 .trait-card:hover {
     transform: translateY(-5px);
-    box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+    box-shadow: 0 12px 35px var(--mte-legacy-rgba-0-0-0-0p15);
     border-color: var(--mte-legacy-667eea);
 }
 
@@ -450,7 +450,7 @@
     font-size: 4rem;
     margin-bottom: 20px;
     display: block;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 @keyframes fadeIn {
@@ -499,7 +499,7 @@
     font-weight: 700;
     color: var(--mte-legacy-667eea);
     margin: 0;
-    text-shadow: 0 1px 3px rgba(102, 126, 234, 0.2);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-102-126-234-0p2);
 }
 
 /* =================================================================
@@ -512,7 +512,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0,0,0,0.5);
+    background: var(--mte-legacy-rgba-0-0-0-0p5);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -527,7 +527,7 @@
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    box-shadow: 0 20px 60px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 /* 성찰일기 헤더 */
@@ -551,7 +551,7 @@
     font-size: 1.5rem;
     font-weight: 700;
     margin: 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 /* SCT 모듈의 성찰일기 헤더 제목만 텍스트 그림자 제거 */
@@ -593,7 +593,7 @@
 .reflection-item textarea:focus {
     outline: none;
     border-color: var(--mte-legacy-4facfe);
-    box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-79-172-254-0p1);
 }
 
 .reflection-item textarea::placeholder {
@@ -622,12 +622,12 @@
 .reflection-actions .btn-primary {
     background: linear-gradient(135deg, var(--mte-legacy-4facfe) 0%, var(--mte-legacy-00f2fe) 100%);
     border: none;
-    box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-79-172-254-0p3);
 }
 
 .reflection-actions .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-79-172-254-0p4);
 }
 
 .reflection-actions .btn-secondary {
@@ -640,7 +640,7 @@
     border: 2px solid var(--mte-legacy-e9ecef);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .analysis-section h4 {
@@ -650,7 +650,7 @@
     padding: 10px 15px !important;
     font-size: 1.1rem;
     font-weight: 600;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .completion-message h3 {
@@ -843,7 +843,7 @@
     border-radius: 15px;
     padding: 12px !important;
     margin: 15px 0 !important;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-0-0-0p08);
     width: 100%;
     box-sizing: border-box;
 }
@@ -892,7 +892,7 @@
     border: 2px solid var(--mte-legacy-e9ecef);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .analysis-section h4 {
@@ -902,7 +902,7 @@
     padding: 10px 15px !important;
     font-size: 1.1rem;
     font-weight: 600;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 /* 수직선 그래프 스타일 */
@@ -981,7 +981,7 @@
     font-size: 0.8rem;
     font-weight: 600;
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 /* 성격돋보기 소감일기 섹션 - 기본 스타일만 유지 */
@@ -1014,12 +1014,12 @@
 .personality-reflection-section .reflection-actions .btn-primary {
     background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
     border: none;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 .personality-reflection-section .reflection-actions .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-102-126-234-0p4);
 }
 
 .personality-reflection-section .reflection-actions .btn-secondary {
@@ -1101,7 +1101,7 @@
     border-radius: 15px;
     padding: 25px;
     margin: 25px 0;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    box-shadow: 0 8px 24px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .personality-traits-detail h3 {
@@ -1123,13 +1123,13 @@
     border: 2px solid var(--mte-legacy-e9ecef);
     border-radius: 15px;
     padding: 20px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p08);
     transition: all 0.3s ease;
 }
 
 .trait-card-single:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p12);
     border-color: var(--mte-legacy-667eea);
 }
 
@@ -1208,7 +1208,7 @@
     border-radius: 20px;
     padding: 30px;
     margin: 30px 0;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    box-shadow: 0 12px 40px var(--mte-legacy-rgba-0-0-0-0p12);
     position: relative;
     overflow: hidden;
 }
@@ -1239,7 +1239,7 @@
     border-radius: 16px;
     padding: 20px;
     border: none;
-    box-shadow: inset 0 2px 8px rgba(0,0,0,0.06);
+    box-shadow: inset 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06);
     position: relative;
 }
 
@@ -1271,7 +1271,7 @@
     border-radius: 20px;
     padding: 30px;
     margin: 30px 0 20px 0;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    box-shadow: 0 12px 40px var(--mte-legacy-rgba-0-0-0-0p12);
 }
 
 .personality-recommendations-header h3 {
@@ -1311,7 +1311,7 @@
     border-radius: 20px;
     padding: 0;
     margin: 0;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+    box-shadow: 0 12px 40px var(--mte-legacy-rgba-0-0-0-0p12);
     overflow: hidden;
     transition: all 0.3s ease;
     position: relative;
@@ -1326,7 +1326,7 @@
 
 .recommendations-cards-container .personality-activity-card:hover {
     transform: translateY(-4px);
-    box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+    box-shadow: 0 16px 48px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .recommendations-cards-container .personality-activity-card.theme-creative {
@@ -1359,7 +1359,7 @@ div.personality-activity-card div.no-border-header,
     border-left: none !important;
     border-right: none !important;
     border: none !important; /* 모든 테두리 제거 */
-    background: rgba(255,255,255,0.5) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p5) !important;
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important; /* 헤더 전체 요소들을 세로 중앙 정렬 */
@@ -1540,17 +1540,17 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
 }
 
 .recommendations-cards-container .personality-activity-card.theme-creative .activity-category {
-    background: rgba(186, 104, 200, 0.2);
+    background: var(--mte-legacy-rgba-186-104-200-0p2);
     color: var(--mte-legacy-8e24aa);
 }
 
 .recommendations-cards-container .personality-activity-card.theme-emotion .activity-category {
-    background: rgba(255, 107, 157, 0.2);
+    background: var(--mte-legacy-rgba-255-107-157-0p2);
     color: var(--mte-legacy-d63384);
 }
 
 .recommendations-cards-container .personality-activity-card.theme-communication .activity-category {
-    background: rgba(78, 205, 196, 0.2);
+    background: var(--mte-legacy-rgba-78-205-196-0p2);
     color: var(--mte-legacy-0d7377);
 }
 
@@ -1584,7 +1584,7 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
 .ai-content p {
     margin-bottom: 15px;
     padding: 12px 0;
-    border-bottom: 1px solid rgba(0,0,0,0.05);
+    border-bottom: 1px solid var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .ai-content p:last-child {
@@ -1600,7 +1600,7 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
     left: -10px;
     right: -10px;
     bottom: -5px;
-    background: rgba(255,255,255,0.5);
+    background: var(--mte-legacy-rgba-255-255-255-0p5);
     border-radius: 12px;
     z-index: -1;
 }
@@ -1608,11 +1608,11 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
 /* 🎨 또래 관계 개선 조언 - 새로운 깔끔한 디자인 */
 .personality-advice .advice-content {
     background: linear-gradient(135deg, var(--mte-legacy-ffffff) 0%, var(--mte-legacy-f8faff) 100%) !important;
-    border: 1px solid rgba(79, 172, 254, 0.15) !important;
+    border: 1px solid var(--mte-legacy-rgba-79-172-254-0p15) !important;
     border-radius: 16px !important;
     padding: 25px !important;
     margin: 15px 0 !important;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.08) !important;
+    box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08) !important;
     display: block !important; /* 컨테이너 복원 */
     position: relative !important;
 }
@@ -1634,7 +1634,7 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
     margin-bottom: 12px !important; /* 항목별 간격 줄이기 */
     padding: 8px 0 !important; /* 패딩도 줄이기 */
     border: none !important;
-    border-bottom: 1px solid rgba(79, 172, 254, 0.1) !important; /* 구분선 추가 */
+    border-bottom: 1px solid var(--mte-legacy-rgba-79-172-254-0p1) !important; /* 구분선 추가 */
 }
 
 .personality-advice .clean-text-content:last-child,
@@ -1649,7 +1649,7 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
     font-size: 1.05rem !important; /* 강조 텍스트도 조금 더 작게 */
     display: inline-block !important;
     margin-right: 8px !important;
-    text-shadow: 0 1px 2px rgba(79, 172, 254, 0.1) !important;
+    text-shadow: 0 1px 2px var(--mte-legacy-rgba-79-172-254-0p1) !important;
 }
 
 /* 🆕 또래 관계 개선 조언에서 모든 삼각형 마커 완전 제거 - 최강 버전 */
@@ -1733,7 +1733,7 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
 .personality-recommendations:hover,
 .personality-advice:hover {
     transform: translateY(-2px);
-    box-shadow: 0 16px 48px rgba(0,0,0,0.15);
+    box-shadow: 0 16px 48px var(--mte-legacy-rgba-0-0-0-0p15);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -1751,26 +1751,26 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
 
 /* 텍스트 선택 시 하이라이트 색상 */
 .ai-content::selection {
-    background: rgba(102, 126, 234, 0.2);
+    background: var(--mte-legacy-rgba-102-126-234-0p2);
     color: var(--mte-legacy-2c3e50);
 }
 
 .personality-advice .ai-content::selection {
-    background: rgba(255, 152, 0, 0.2);
+    background: var(--mte-legacy-rgba-255-152-0-0p2);
     color: var(--mte-legacy-2c3e50);
 }
 
 /* 🎨 친구 관계 조언 외부 컨테이너 스타일 - 새로운 디자인 */
 .personality-advice {
     background: linear-gradient(135deg, var(--mte-legacy-f0f8ff) 0%, var(--mte-legacy-e6f3ff) 100%);
-    border: 1px solid rgba(79, 172, 254, 0.1);
+    border: 1px solid var(--mte-legacy-rgba-79-172-254-0p1);
 }
 
 /* 🎨 또래 관계 개선 조언 호버 효과 */
 .personality-advice .advice-content:hover {
     transform: translateY(-2px) !important;
-    box-shadow: 0 8px 32px rgba(79, 172, 254, 0.15) !important;
-    border-color: rgba(79, 172, 254, 0.25) !important;
+    box-shadow: 0 8px 32px var(--mte-legacy-rgba-79-172-254-0p15) !important;
+    border-color: var(--mte-legacy-rgba-79-172-254-0p25) !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
@@ -1824,11 +1824,11 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
     /* 🎨 모바일에서도 또래 관계 개선 조언 새로운 디자인 적용 */
     .personality-advice .advice-content {
         background: linear-gradient(135deg, var(--mte-legacy-ffffff) 0%, var(--mte-legacy-f8faff) 100%) !important;
-        border: 1px solid rgba(79, 172, 254, 0.15) !important;
+        border: 1px solid var(--mte-legacy-rgba-79-172-254-0p15) !important;
         border-radius: 12px !important; /* 모바일에서는 조금 더 작은 radius */
         padding: 20px !important; /* 모바일에서는 조금 더 작은 패딩 */
         margin: 10px 0 !important;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.06) !important; /* 모바일에서는 조금 더 작은 그림자 */
+        box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p06) !important; /* 모바일에서는 조금 더 작은 그림자 */
         display: block !important;
         position: relative !important;
     }

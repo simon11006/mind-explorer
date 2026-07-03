@@ -8,7 +8,7 @@
     margin: 0 auto 15px auto;
     max-width: 1200px;
     color: var(--mte-legacy-333);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .recommendation-header {
@@ -135,7 +135,7 @@
     border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 8px;
     padding: 15px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .friend-header {

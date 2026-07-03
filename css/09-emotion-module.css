@@ -24,32 +24,32 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.9);
+    background: var(--mte-legacy-rgba-255-255-255-0p9);
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 18px;
     backdrop-filter: blur(10px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p15);
+    border: 2px solid var(--mte-legacy-rgba-255-255-255-0p3);
 }
 
 .counselor-details h3 {
     margin: 0;
     font-size: 18px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.95);
+    color: var(--mte-legacy-rgba-255-255-255-0p95);
 }
 
 .counselor-details p {
     margin: 5px 0 0 0;
     font-size: 14px;
     opacity: 0.95;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--mte-legacy-rgba-255-255-255-0p9);
 }
 
 .btn-close {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
     border: none;
     color: white;
     width: 40px;
@@ -64,7 +64,7 @@
 }
 
 .btn-close:hover {
-    background: rgba(255, 255, 255, 0.3);
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
 }
 
 .chat-container {
@@ -112,7 +112,7 @@
     line-height: 1.5;
     word-wrap: break-word;
     max-width: 320px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 12px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 /* chat-message 클래스 스타일 (etc 폴더 호환성) */
@@ -141,7 +141,7 @@
     line-height: 1.5;
     word-wrap: break-word;
     max-width: 320px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 12px var(--mte-legacy-rgba-0-0-0-0p1);
     position: relative;
 }
 
@@ -211,7 +211,7 @@
     margin-top: 4px;
     background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
     color: white;
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-102-126-234-0p3);
     border: 2px solid white;
 }
 
@@ -398,7 +398,7 @@
 @media (max-width: 600px) {
     #emotion-buttons.emotion-family-panels { grid-template-columns: 1fr !important; }
 }
-.emotion-family-panel { border: 1px solid rgba(0,0,0,0.06); border-radius: 14px; padding: 10px; }
+.emotion-family-panel { border: 1px solid var(--mte-legacy-rgba-0-0-0-0p06); border-radius: 14px; padding: 10px; }
 .emotion-family-label { font-size: 0.9rem; font-weight: 800; color: var(--mte-legacy-37474f); margin: 0 2px 8px; }
 .emotion-family-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--fam-card-min, 72px), 1fr)); gap: 6px; }
 /* 밀도: 감정 많을수록 카드 작게 → 태블릿 한 화면 */
@@ -435,7 +435,7 @@
 
 .emotion-button:hover {
    transform: translateY(-5px) scale(1.05);
-   box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+   box-shadow: 0 8px 15px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .emotion-button:active {
@@ -491,7 +491,7 @@
 /* 감정 버튼 선택 효과 */
 .emotion-button.selected {
     transform: scale(0.95);
-    box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+    box-shadow: inset 0 2px 5px var(--mte-legacy-rgba-0-0-0-0p2);
     border: 3px solid white;
 }
 
@@ -502,7 +502,7 @@
    left: 0;
    width: 100%;
    height: 100%;
-   background-color: rgba(255,255,255,0);
+   background-color: var(--mte-legacy-rgba-255-255-255-0);
    pointer-events: none;
    z-index: 9999;
    opacity: 0;
@@ -516,7 +516,7 @@
 /* 감정 설명 툴팁 */
 #emotion-tooltip {
    position: absolute;
-   background-color: rgba(0,0,0,0.8);
+   background-color: var(--mte-legacy-rgba-0-0-0-0p8);
    color: white;
    padding: 8px 12px;
    border-radius: 6px;
@@ -536,7 +536,7 @@
    margin-left: -8px;
    border-width: 0 8px 8px;
    border-style: solid;
-   border-color: rgba(0,0,0,0.8) transparent;
+   border-color: var(--mte-legacy-rgba-0-0-0-0p8) transparent;
 }
 
 /* 감정 선택 UI */
@@ -609,7 +609,7 @@
     background: white;
     border: 2px solid var(--primary);
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 5px var(--mte-legacy-rgba-0-0-0-0p2);
     z-index: 10;
 }
 
@@ -620,7 +620,7 @@
     background: white;
     border: 2px solid var(--primary);
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 5px var(--mte-legacy-rgba-0-0-0-0p2);
     z-index: 10;
 }
 
@@ -759,7 +759,7 @@
     position: relative;
     background-color: var(--mte-legacy-fff9e6);
     border-radius: 15px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 5px 15px var(--mte-legacy-rgba-0-0-0-0p1);
     padding: 25px;
     margin: 10px auto;
     max-width: 90%;
@@ -826,13 +826,13 @@
     color: var(--mte-legacy-33261d);
     margin-bottom: 15px;
     padding: 15px;
-    background-color: rgba(255, 255, 255, 0.75);
+    background-color: var(--mte-legacy-rgba-255-255-255-0p75);
     border-radius: 10px;
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
     text-align: center;
     border-left: 4px solid var(--mte-legacy-4db6ac);
     font-weight: 500;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 5px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .letter-footer {
@@ -898,7 +898,7 @@
    background-color: var(--mte-legacy-fff);
    border-radius: 10px;
    padding: 15px;
-   box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+   box-shadow: 0 3px 6px var(--mte-legacy-rgba-0-0-0-0p1);
    display: flex;
    flex-direction: column;
    align-items: center;
@@ -907,7 +907,7 @@
 
 .activity-card:hover {
    transform: translateY(-5px);
-   box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+   box-shadow: 0 5px 10px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .activity-title {
@@ -945,7 +945,7 @@
     background: white;
     border: 2px solid var(--mte-legacy-e9ecef);
     border-radius: 16px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 12px var(--mte-legacy-rgba-0-0-0-0p08);
     transition: all 0.3s ease;
     cursor: pointer;
     text-align: center;
@@ -954,7 +954,7 @@
 
 .counseling-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p12);
     border-color: var(--primary);
 }
 
@@ -1058,7 +1058,7 @@
     padding: 25px;
     background: white;
     border-radius: 16px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 12px var(--mte-legacy-rgba-0-0-0-0p08);
     border: 2px solid var(--mte-legacy-e9ecef);
     animation: fadeInScale 0.3s ease-out;
 }
@@ -1096,7 +1096,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
     color: var(--mte-legacy-333);
 }
 
@@ -1114,7 +1114,7 @@
 
 .topic-btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 3px 12px var(--mte-legacy-rgba-0-0-0-0p1);
     border-color: var(--primary);
 }
 
@@ -1123,7 +1123,7 @@
     color: white;
     border-color: var(--primary);
     transform: translateY(-1px);
-    box-shadow: 0 3px 12px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 3px 12px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 /* 상담 신청 버튼 스타일 개선 */
@@ -1146,7 +1146,7 @@
 #submit-counseling:hover {
     background: var(--mte-legacy-5a6fd8);
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 /* 애니메이션 */
@@ -1175,7 +1175,7 @@
     background: linear-gradient(135deg, var(--mte-legacy-f8f9ff), var(--mte-legacy-e8f4fd));
     border-radius: 20px;
     border-left: 5px solid var(--primary-color);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .reflection-header {
@@ -1243,7 +1243,7 @@
 .reflection-question-group textarea:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-74-144-226-0p1);
     background: var(--mte-legacy-fcfdff);
 }
 
@@ -1446,7 +1446,7 @@
     border-radius: 12px;
     overflow: hidden;
     border: 1px solid var(--mte-legacy-e9ecef);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p08);
 }
 
 .meal-header-with-school {
@@ -1460,7 +1460,7 @@
     font-size: 1.4em;
     font-weight: 700;
     margin-bottom: 6px;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .meal-date-in-header {
