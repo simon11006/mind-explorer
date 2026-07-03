@@ -358,10 +358,6 @@
     line-height: 1.4;
 }
 
-.request-topic {
-    color: #555;
-}
-
 /* =================================================================
    6. 월간 캘린더 스타일
    ================================================================= */
@@ -3187,14 +3183,6 @@ div[class*="counseling-header"] .stat-label,
 /* 새로운 깔끔한 레이아웃 */
 .report-card.full-width {
     margin-bottom: 20px;
-}
-
-.result-badge-simple {
-    padding: 8px 16px;
-    border-radius: 20px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    border: 1px solid transparent;
 }
 
 .result-badge-simple.resolved,

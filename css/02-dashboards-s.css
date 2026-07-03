@@ -1592,20 +1592,6 @@
     white-space: nowrap;
 }
 
-.new-badge-tag {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    background: linear-gradient(45deg, #FF6B6B, #FF8E53);
-    color: white;
-    padding: 3px 8px;
-    border-radius: 10px;
-    font-size: 0.65rem;
-    font-weight: bold;
-    box-shadow: 0 2px 6px rgba(255, 107, 107, 0.3);
-    z-index: 10;
-}
-
 .badge-hint {
     background: #e3f2fd;
     border-radius: 6px;

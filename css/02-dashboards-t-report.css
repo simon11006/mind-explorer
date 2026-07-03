@@ -830,23 +830,6 @@ div[class*="header"] span[class*="student"] {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-.strengths-section {
-    background: #f8f9fa;
-    padding: 20px;
-    border-radius: 12px;
-    border-left: 5px solid #4CAF50;
-}
-
-.strengths-section h3 {
-    margin: 0 0 15px 0;
-    font-size: 1.1rem;
-    color: #333;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
 .strengths-list {
     list-style: none;
     padding: 0;
