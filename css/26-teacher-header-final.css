@@ -4,34 +4,17 @@
  */
 
 /* 새로운 헤더 클래스 - 완전 독립적 */
+/* (레이아웃/크기/여백/배경/테두리/그림자 속성은 css/33-teacher-theme-login.css의
+   `#teacher-dashboard .teacher-header-unified` 규칙이 ID 특이도로 항상 이겨서
+   여기 있던 값은 죽은 코드였음 — 라이브로 실제 렌더링 값(민트-틸 그라데이션,
+   117px, padding 0 36px 등)이 33번 파일 값과 일치함을 확인 후 제거.
+   2026-07-03 죽은 CSS 정리) */
 .teacher-header-unified {
-    /* 레이아웃 */
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    
-    /* 크기 */
-    min-height: 120px !important;
-    max-height: 120px !important;
-    height: 120px !important;
-    
-    /* 여백 */
-    padding: 24px 20px !important;
-    margin: 0 0 32px 0 !important; /* 20px에서 32px로 증가 */
-    
-    /* 박스 모델 */
-    box-sizing: border-box !important;
-    
-    /* 스타일 */
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-    color: white !important;
-    border-radius: 12px !important;
-    border: none !important;
-    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3) !important;
-    
     /* 폰트 */
     font-family: 'Noto Sans KR', sans-serif !important;
-    
+    color: white !important;
+    border: none !important;
+
     /* 위치 */
     position: relative !important;
     z-index: 1 !important;
@@ -70,15 +53,14 @@ html body div.teacher-header-unified .header-content {
     padding: 0 !important;
 }
 
-/* 제목 스타일 */
+/* 제목 스타일 (font-size/color는 css/33이 항상 이겨서 삭제 — 라이브로 h2
+   실렌더 값이 33번 파일의 2.0rem/#fff와 일치함을 확인. 2026-07-03 정리) */
 .teacher-header-unified h2,
 .teacher-header-unified .dashboard-title,
 .teacher-header-unified .page-title,
 .teacher-header-unified .section-main-title {
     font-family: 'Noto Sans KR', sans-serif !important;
-    font-size: 1.8rem !important;
     font-weight: 700 !important;
-    color: white !important;
     margin: 0 !important;
     padding: 0 !important;
     line-height: 1.2 !important;
