@@ -2804,8 +2804,7 @@ div[class*="counseling-header"] .stat-label,
     width: fit-content;
 }
 
-.reason-box,
-.preparation-box {
+.reason-box {
     background: #f8f9fa;
     padding: 15px;
     border-radius: 8px;

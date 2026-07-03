@@ -1769,24 +1769,8 @@
     margin-bottom: 20px;
 }
 
-.student-class-notice,
-.teacher-class-notice {
-    display: flex;
-    align-items: center;
-    font-size: 16px;
-    color: #333;
-}
-
-.student-class-notice i,
-.teacher-class-notice i {
-    margin-right: 10px;
-    font-size: 18px;
-}
-
-.student-class-notice span,
-.teacher-class-notice span {
-    font-weight: 500;
-}
+/* (.student-class-notice, .teacher-class-notice 관련 규칙 3개 전부 제거 —
+   둘 다 마크업 참조 0. 2026-07-03 죽은 CSS 정리) */
 
 /* 관리자 모드 필터 컨테이너 */
 .filter-container {
