@@ -1054,17 +1054,6 @@ div.relationship-result-container button.reanalyze-btn *,
     margin-top: 15px;
 }
 
-/* ========== 관계 성장 스토리 섹션 ========== */
-.growth-story-section {
-    background: #F8F9FA;
-    border-radius: 20px;
-    padding: 20px;
-    margin: 0 auto 15px auto;
-    border: 2px solid #E8EAED;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-    max-width: 1200px;
-}
-
 .story-text {
     background: linear-gradient(135deg, rgba(173, 216, 230, 0.15), rgba(221, 160, 221, 0.12));
     border-radius: 12px;
@@ -1254,14 +1243,6 @@ div.relationship-result-container button.reanalyze-btn *,
     line-height: 1.6;
     margin: 0;
     font-size: 1.1rem;
-}
-
-/* 특별 메시지 */
-.special-message {
-    background: rgba(233, 30, 99, 0.2);
-    border-radius: 15px;
-    padding: 20px;
-    border-left: 4px solid #E91E63;
 }
 
 /* ========== 결과 액션 버튼 ========== */

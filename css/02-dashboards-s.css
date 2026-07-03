@@ -841,18 +841,6 @@
     display: block !important;
 }
 
-/* AI 인사이트 섹션 */
-.ai-insights-section {
-    width: 100% !important;
-    max-width: 900px !important;
-    margin: 30px auto !important;
-    background-color: white !important;
-    border-radius: var(--radius-medium) !important;
-    padding: 25px !important;
-    box-shadow: var(--shadow-light) !important;
-    display: block !important;
-}
-
 /* AI 분석 제목 여백 */
 .emotion-section-title.ai-analysis {
     margin-top: 25px;
@@ -1481,14 +1469,6 @@
     justify-content: start;
 }
 
-/* 배지 래퍼 - NEW 태그를 위한 컨테이너 */
-.badge-wrapper {
-    position: relative;
-    display: block;
-    width: 280px !important;
-    max-width: 280px !important;
-}
-
 /* NEW 태그 - 플로팅 스타일 */
 .new-badge-floating {
     position: absolute;
@@ -1913,24 +1893,6 @@
     border-bottom: none;
 }
 
-/* =================================================================
-   10. 통합된 검사 기록 스타일 (탭 제거)
-   ================================================================= */
-
-/* 기존 탭 스타일 숨기기 */
-.test-history-tabs {
-    display: none !important;
-}
-
-/* 통합된 검사 기록 컨테이너 */
-.unified-test-history-container {
-    background: white;
-    border-radius: 15px;
-    padding: 25px;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.08);
-    margin-bottom: 20px;
-}
-
 .test-type-summary {
     background: #f8f9fa;
     padding: 10px 20px;
@@ -1981,15 +1943,6 @@
     color: #558B2F;
 }
 
-/* 통합된 검사 섹션 스타일 */
-.unified-test-section {
-    margin-bottom: 40px;
-    background: #fafafa;
-    border-radius: 12px;
-    padding: 20px;
-    border-left: 5px solid #ddd;
-}
-
 .section-icon {
     font-size: 1.5rem;
 }
@@ -2004,15 +1957,6 @@
 #htp-history.unified-test-section {
     border-left-color: #8BC34A;
     background: linear-gradient(135deg, #F9FDF7 0%, #F1F8E9 100%);
-}
-
-/* 통합 검사 기록 컨테이너 */
-.unified-test-records-container {
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    margin-top: 15px;
 }
 
 /* 검사 카드 그리드 */
@@ -2682,16 +2626,6 @@
         font-size: 0.75rem;
         padding: 5px 10px;
     }
-}
-
-/* =================================================================
-   성격돋보기 검사 기록 섹션 스타일
-   ================================================================= */
-
-.personality-test-section {
-    margin-top: 30px;
-    padding-top: 25px;
-    border-top: 2px solid #f0f0f0;
 }
 
 /* 성격돋보기 요약 스타일 - 초록 계열이지만 구분되는 디자인 */

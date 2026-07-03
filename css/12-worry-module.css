@@ -846,14 +846,6 @@
     text-align: center;
 }
 
-/* 글쓰기 화면 */
-.write-container {
-    background-color: white;
-    border-radius: 15px;
-    padding: 20px;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-}
-
 .write-title {
     font-size: 1.8rem;
     color: var(--primary-dark);
@@ -1737,19 +1729,6 @@
     color: #999;
 }
 
-/* 입력 카운터 */
-.input-counter {
-    color: var(--text-light);
-    font-size: 0.8rem;
-    text-align: right;
-    margin-top: 5px;
-}
-
-/* 수정 화면 */
-.edit-post-container {
-    margin-bottom: 15px;
-}
-
 .edit-textarea {
     width: 100%;
     padding: 15px;
@@ -1819,20 +1798,6 @@
 /* 관리자 모드 필터 컨테이너 */
 .filter-container {
     margin-bottom: 20px;
-}
-
-/* 관리자 모드 관측 중 표시 */
-.current-filter-display {
-    background: linear-gradient(135deg, #E8F5E8 0%, #F0F8F0 100%);
-    border: 2px solid #4db6ac;
-    border-radius: 12px;
-    padding: 12px 16px;
-    text-align: center;
-    font-weight: 600;
-    font-size: 16px;
-    color: #2E7D32;
-    box-shadow: 0 2px 8px rgba(77, 182, 172, 0.15);
-    margin-bottom: 12px;
 }
 
 /* 관리자 선택기 컨테이너 */

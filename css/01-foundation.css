@@ -729,17 +729,6 @@ textarea {
     color: #666;
 }
 
-/* 교사 대시보드 탭 메뉴 */
-.tab-menu {
-    display: flex;
-    gap: 1px;
-    margin-bottom: var(--spacing-lg);
-    background-color: #E0E0E0;
-    border-radius: var(--radius-small);
-    overflow: hidden;
-    flex-wrap: wrap;
-}
-
 /* 상단 헤더 */
 header {
     text-align: center;
@@ -776,15 +765,6 @@ header p {
     margin-top: var(--spacing-lg);
 }
 
-/* 성공/실패 알림 스타일 */
-.alert-success {
-    padding: 10px 15px;
-    background-color: #d4edda;
-    color: #155724;
-    border-radius: 5px;
-    margin-bottom: 15px;
-}
-
 /* 섹션 타이틀 스타일 */
 .section-title {
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
@@ -806,43 +786,10 @@ header p {
     box-shadow: var(--shadow-light);
 }
 
-/* 초등학생 친화적 UI */
-.student-hint {
-    background-color: #FFF9C4;
-    border-left: 4px solid #FBC02D;
-    padding: 10px 15px;
-    margin: 15px 0;
-    border-radius: var(--radius-small);
-    font-size: 0.95rem;
-    color: #5D4037;
-}
-
-/* 성공 메시지 애니메이션 */
-.success-message {
-    animation: success-popup 0.5s ease forwards;
-    text-align: center;
-    background-color: #E8F5E9;
-    color: #2E7D32;
-    padding: 15px;
-    border-radius: var(--radius-medium);
-    margin: 15px 0;
-    box-shadow: var(--shadow-light);
-}
-
 @keyframes success-popup {
     0% { transform: scale(0.8); opacity: 0; }
     50% { transform: scale(1.1); }
     100% { transform: scale(1); opacity: 1; }
-}
-
-/* 로딩 스피너와 플레이스홀더 스타일 */
-.loading-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 50px;
-    text-align: center;
 }
 
 .placeholder-message {
@@ -893,20 +840,6 @@ body.theme-orange {
     --primary: #FFB74D;
     --primary-light: #FFF8E1;
     --primary-dark: #F57C00;
-}
-
-/* =================================================================
-   로그인 화면 공통 스타일 (02-dashboards.css에서 이동)
-   ================================================================= */
-
-/* 로그인 화면 스타일 */
-.login-container {
-    max-width: 500px;
-    margin: 0 auto;
-    padding: var(--spacing-xl);
-    background-color: var(--bg-white);
-    border-radius: var(--radius-large);
-    box-shadow: var(--shadow-medium);
 }
 
 /* ==============================================
@@ -1297,17 +1230,6 @@ body.theme-orange {
 }
 .login-secondary-btn:hover { background: #e0e4e6; }
 
-/* 장식 */
-.login-deco {
-    text-align: center;
-    margin-top: 16px;
-    opacity: 0.25;
-    font-size: 1.8rem;
-    display: flex;
-    justify-content: center;
-    gap: 22px;
-}
-
 /* 하단 푸터 */
 .login-footer {
     background: #f2f4f5;
@@ -1517,9 +1439,6 @@ body.theme-orange {
     justify-content: center;
 }
 
-/* 교사용 추가 유틸리티 클래스 */
-.text-primary { color: var(--primary) !important; }
-
 /* 로딩 및 에러 컨테이너 */
 .loading-container {
     display: flex;
@@ -1581,15 +1500,6 @@ body.theme-orange {
     margin: 0 auto;
 }
 
-/* 학생 로그인 헤더 */
-.student-login-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 25px;
-    gap: 15px;
-}
-
 /* 학생 로그인 제목 */
 .student-login-header h2 {
     color: #333;
@@ -1597,67 +1507,6 @@ body.theme-orange {
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
     margin: 0;
     flex: 1;
-}
-
-/* 학생용 설명서 버튼 */
-.btn-manual {
-    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-    color: white;
-    border: none;
-    padding: 4px 5px;
-    border-radius: 6px;
-    font-size: 0.75rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    display: inline-flex;
-    align-items: center;
-    vertical-align: baseline;
-    gap: 2px;
-    white-space: nowrap;
-    line-height: 1.3;
-}
-
-/* 교사 로그인 헤더 */
-.teacher-login-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    margin-bottom: 6px;
-    gap: 12px;
-}
-
-/* 교사용 설명서 버튼들 */
-.teacher-manual-buttons {
-    display: flex;
-    flex-direction: row;
-    gap: 4px;
-    align-items: baseline;
-    flex-shrink: 0;
-}
-
-/* 교사용 설명서 버튼 (녹색) */
-.btn-manual-teacher {
-    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
-    font-size: 0.75rem;
-    padding: 4px 5px;
-    white-space: nowrap;
-    line-height: 1.3;
-    border-radius: 6px;
-    vertical-align: baseline;
-    display: inline-block;
-}
-
-/* 관리자용 설명서 버튼 (파란색) */
-.btn-manual-admin {
-    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
-    font-size: 0.75rem;
-    padding: 4px 5px;
-    white-space: nowrap;
-    line-height: 1.3;
-    border-radius: 6px;
-    vertical-align: baseline;
-    display: inline-block;
 }
 
 #student-login .form-row {
@@ -1749,17 +1598,6 @@ body.theme-orange {
         height: 44px !important;
         font-size: 0.9rem !important;
     }
-}
-/* =================================================================
-   교사 로그인 버튼 스타일
-   ================================================================= */
-
-/* 교사 로그인 버튼 나란히 배치 */
-.teacher-login-buttons {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-    margin-top: 20px;
 }
 
 /* 모바일 반응형 */
@@ -1855,18 +1693,6 @@ body.theme-orange {
     align-items: center !important;
     justify-content: center !important;
     padding: 20px !important;
-    box-sizing: border-box !important;
-}
-
-/* 회원가입 컨테이너 */
-.register-container {
-    background-color: white !important;
-    max-width: 500px !important;
-    width: 100% !important;
-    padding: 40px !important;
-    border-radius: 16px !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
-    margin: 0 auto !important;
     box-sizing: border-box !important;
 }
 
@@ -1981,14 +1807,6 @@ body.theme-orange {
 .reflection-textarea.reflection-incomplete:focus {
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2) !important;
-}
-/* 캐릭터 섹션 스타일 */
-.character-section {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 20px 0;
 }
 
 /* ================================================

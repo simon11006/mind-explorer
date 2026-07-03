@@ -86,14 +86,6 @@
     margin-bottom: 30px;
 }
 
-/* 진행률 헤더 (SCT와 동일) */
-.personality-progress-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    padding: 20px 30px;
-    color: white;
-    text-align: center;
-}
-
 .personality-progress-bar {
     background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
     height: 100%;
@@ -108,20 +100,6 @@
     align-items: center;
     font-size: 0.9rem;
     opacity: 0.9;
-}
-
-/* 검사 제목 */
-.personality-test-title {
-    font-size: 1.5rem;
-    font-weight: 700;
-    margin: 0;
-    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
-}
-
-/* 문항 영역 */
-.personality-question-area {
-    padding: 40px 30px;
-    text-align: center;
 }
 
 .personality-question-text {
@@ -190,15 +168,6 @@
     border-color: #667eea;
     transform: translateY(-3px);
     box-shadow: 0 10px 24px rgba(102, 126, 234, 0.25);
-}
-
-/* 네비게이션 버튼들 */
-.personality-navigation {
-    padding: 20px 30px;
-    background: #f8f9fa;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
 }
 
 /* =================================================================
@@ -303,15 +272,6 @@
     font-size: 1rem;
     opacity: 0.9;
     margin: 0;
-}
-
-/* 메인 결과 영역 */
-.personality-result-main {
-    background: white;
-    border-radius: 0 0 15px 15px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
-    padding: 30px;
-    margin-bottom: 30px;
 }
 
 /* =================================================================
@@ -430,18 +390,6 @@
     box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 
-/* =================================================================
-   6. AI 메시지 박스 개선
-   ================================================================= */
-
-.personality-main-result {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-    padding: 20px;
-    margin-bottom: 20px;
-}
-
 .ai-message-content h4 {
     font-size: 1.3rem;
     font-weight: 600;
@@ -457,30 +405,11 @@
 }
 .chart-container { position: relative; height: 320px; }
 
-/* 요약 카드 */
-.result-summary-card {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-    border-radius: 15px;
-    padding: 25px;
-    text-align: center;
-    color: white;
-    margin-bottom: 30px;
-    box-shadow: 0 8px 25px rgba(240, 147, 251, 0.3);
-}
-
 .summary-text {
     font-size: 1.1rem;
     line-height: 1.6;
     margin: 0;
     opacity: 0.95;
-}
-
-/* 성격 특성 그리드 */
-.personality-traits-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
 }
 
 /* 특성 카드들 (초등학생 친화적 + 태블릿 최적화) */
@@ -571,17 +500,6 @@
     color: #667eea;
     margin: 0;
     text-shadow: 0 1px 3px rgba(102, 126, 234, 0.2);
-}
-
-/* 격려 카드 */
-.encouragement-card {
-    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-    border-radius: 15px;
-    padding: 25px;
-    text-align: center;
-    color: white;
-    margin-bottom: 30px;
-    box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
 }
 
 /* =================================================================
@@ -717,17 +635,6 @@
     border-color: #6c757d;
 }
 
-/* =================================================================
-   8. 성격 분석 상세 섹션 (새로 추가)
-   ================================================================= */
-
-.personality-analysis-details {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 20px;
-    margin-bottom: 30px;
-}
-
 .analysis-section {
     background: white;
     border: 2px solid #e9ecef;
@@ -744,19 +651,6 @@
     font-size: 1.1rem;
     font-weight: 600;
     text-shadow: 0 1px 3px rgba(0,0,0,0.2);
-}
-
-/* =================================================================
-   9. 완료 섹션
-   ================================================================= */
-
-.completion-section {
-    background: white;
-    border-radius: 15px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
-    text-align: center;
-    padding: 40px 30px;
-    margin-bottom: 30px;
 }
 
 .completion-message h3 {
@@ -932,27 +826,6 @@
     }
 }
 
-/* =================================================================
-   10. 로딩 및 상태 표시
-   ================================================================= */
-
-.personality-loading {
-    text-align: center;
-    padding: 60px 20px;
-    color: #666;
-}
-
-/* 새로운 스피너 */
-.personality-loading-spinner {
-    width: 48px;
-    height: 48px;
-    border: 4px solid #e9ecef;
-    border-top-color: #667eea;
-    border-radius: 50%;
-    margin: 0 auto 12px auto;
-    animation: personality-spin 0.9s linear infinite;
-}
-
 @keyframes personality-spin {
     from { transform: rotate(0deg); }
     to { transform: rotate(360deg); }
@@ -991,12 +864,6 @@
     margin-right: 0;
 }
 
-/* 내부 분석 카드들도 전체 너비 사용 */
-.personality-analysis-details {
-    width: 100%;
-    box-sizing: border-box;
-}
-
 .personality-result .comprehensive-analysis-section h3 {
     font-size: 1.5rem;
     font-weight: 700;
@@ -1018,14 +885,6 @@
     font-size: 1rem;
     line-height: 1.6;
     color: #555;
-}
-
-/* 4개 분석 카드 스타일 개선 */
-.personality-analysis-details {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 20px;
-    margin-bottom: 30px;
 }
 
 .analysis-section {
@@ -1913,18 +1772,6 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
     box-shadow: 0 8px 32px rgba(79, 172, 254, 0.15) !important;
     border-color: rgba(79, 172, 254, 0.25) !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-/* 위쪽 보더라인 제거됨 */
-
-/* CSS에서 아이콘 제거 - HTML에서 이미 제공됨 */
-
-/* 왼쪽 보더라인 제거됨 */
-
-/* 학습 방법 스타일 */
-.personality-learning {
-    background: linear-gradient(135deg, #f0f9ff 0%, #e6f7ff 100%);
-    border-color: #91d5ff;
 }
 
 /* 반응형 디자인 - 헤더 및 추천/조언 섹션 */

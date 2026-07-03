@@ -43,13 +43,6 @@
     text-align-last: center !important;
 }
 
-/* AI 역할분담가이드 4열 그리드 레이아웃 */
-.role-grid {
-    display: grid !important;
-    grid-template-columns: repeat(4, 1fr) !important;
-    gap: 16px !important;
-}
-
 /* 반응형 그리드 */
 @media (max-width: 1200px) {
     .role-grid {
@@ -276,11 +269,6 @@
     padding: 24px !important;
 }
 
-/* 소시오그램 카드 */
-#teacher-dashboard .sociogram-card {
-    min-height: 500px !important;
-}
-
 #teacher-dashboard .sociogram-card .card-content {
     padding: 0 !important;
     height: 450px !important;
@@ -290,11 +278,6 @@
     width: 100% !important;
     height: 100% !important;
     background: white !important;
-}
-
-/* 메트릭스 카드 */
-#teacher-dashboard .metrics-card {
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%) !important;
 }
 
 /* 우선순위 배지 */
@@ -441,16 +424,6 @@
     padding: 32px !important;
 }
 
-/* 검사 완료 컨테이너 */
-.complete-test-container {
-    margin-top: 32px !important;
-    padding: 24px !important;
-    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%) !important;
-    border-radius: 12px !important;
-    border: 1px solid #bae6fd !important;
-    text-align: center !important;
-}
-
 /* 섹션 헤더 스타일 */
 .section-header {
     display: flex !important;
@@ -568,17 +541,6 @@
     overflow: visible !important;
 }
 
-/* 소시오그램 SVG */
-.sociogram-svg {
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 800px !important;
-    background: #ffffff !important;
-    border-radius: 8px !important;
-    border: 1px solid #e5e7eb !important;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
-}
-
 #sociogram-svg {
     width: 100% !important;
     height: 100% !important;
@@ -613,15 +575,6 @@
     user-select: none !important;
 }
 
-/* 소시오그램 메트릭스 카드 */
-.sociogram-metrics {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
-    gap: 16px !important;
-    margin-bottom: 24px !important;
-    padding: 20px !important;
-}
-
 .metric-card {
     background: white !important;
     border-radius: 8px !important;
@@ -643,34 +596,6 @@
     font-weight: 500 !important;
     color: #374151 !important;
     margin-bottom: 4px !important;
-}
-
-/* 소시오그램 툴팁 */
-.sociogram-tooltip {
-    position: absolute !important;
-    background: rgba(0, 0, 0, 0.9) !important;
-    color: white !important;
-    padding: 12px 16px !important;
-    border-radius: 8px !important;
-    font-size: 13px !important;
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    pointer-events: none !important;
-    z-index: 1000 !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    line-height: 1.4 !important;
-}
-
-/* 관계 필터 버튼들 */
-.relationship-filters {
-    display: flex !important;
-    gap: 8px !important;
-    margin-bottom: 16px !important;
-    padding: 16px !important;
-    background: #f8fafc !important;
-    border-radius: 8px !important;
-    border: 1px solid #e2e8f0 !important;
-    flex-wrap: wrap !important;
 }
 
 .filter-btn {
@@ -880,22 +805,6 @@
     gap: 12px !important;
 }
 
-/* 개선된 학생 카드 스타일 */
-#teacher-dashboard .student-participation-card {
-    background: white !important;
-    border: 1px solid #e2e8f0 !important;
-    border-radius: 12px !important;
-    padding: 20px !important;
-    transition: all 0.3s ease !important;
-    position: relative !important;
-    overflow: hidden !important;
-}
-
-#teacher-dashboard .student-participation-card:hover {
-    box-shadow: 0 8px 25px rgba(0,0,0,0.1) !important;
-    transform: translateY(-2px) !important;
-}
-
 #teacher-dashboard .student-participation-card.completed {
     border-left: 4px solid #10b981 !important;
 }
@@ -1070,20 +979,6 @@
     color: #1e293b !important;
 }
 
-/* 삭제 확인 모달 스타일 */
-.custom-modal-overlay {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    background: rgba(0,0,0,0.5) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    z-index: 10000 !important;
-}
-
 .modal-header.danger {
     background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
     color: white !important;
@@ -1154,11 +1049,6 @@
     display: flex !important;
     justify-content: flex-end !important;
     gap: 12px !important;
-}
-
-/* 알림 모달 스타일 */
-.reminder-modal {
-    max-width: 600px !important;
 }
 
 .option-content h5 {
@@ -1370,14 +1260,6 @@
     color: white !important;
 }
 
-/* 진행상황 모달 스타일 */
-.test-progress-grid {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
-    margin-bottom: 20px !important;
-}
-
 .progress-text {
     flex: 1 !important;
 }
@@ -1390,20 +1272,6 @@
 
 .progress-text small {
     color: #6b7280 !important;
-}
-
-/* 성공/오류 모달 스타일 */
-.success-modal-overlay {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    background: rgba(0,0,0,0.5) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    z-index: 10000 !important;
 }
 
 .error-details {
@@ -1559,15 +1427,6 @@
     font-size: 13px !important;
 }
 
-/* 테이블 액션 버튼들 */
-.table-actions {
-    display: flex !important;
-    gap: 4px !important;
-    justify-content: center !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-}
-
 /* 버튼 색상 */
 .table-actions .btn-info {
     background-color: #3b82f6 !important;
@@ -1615,25 +1474,6 @@
     text-overflow: ellipsis !important;
 }
 
-/* 역할 배지 */
-.role-badge {
-    display: inline-block !important;
-    padding: 4px 8px !important;
-    border-radius: 12px !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    text-align: center !important;
-    margin-right: 4px !important;
-    white-space: nowrap !important;
-}
-
-/* 빈 데이터 셀 */
-.no-data-cell {
-    padding: 40px 20px !important;
-    text-align: center !important;
-    background-color: #f9fafb !important;
-}
-
 /* 폰트 굵기 */
 .font-weight-bold {
     font-weight: 600 !important;
@@ -1665,29 +1505,6 @@
     }
 }
 
-/* =================================================================
-   교우관계 종합분석 대시보드 전용 스타일
-   ================================================================= */
-
-/* 분석 대시보드 컨테이너 */
-.relationship-analysis-dashboard {
-    margin-top: 40px !important;
-    padding: 0 !important;
-    background: transparent !important;
-}
-
-/* 소시오그램 컨트롤 */
-.sociogram-controls {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    margin-bottom: 20px !important;
-    padding: 16px !important;
-    background: #f8fafc !important;
-    border-radius: 8px !important;
-    border: 1px solid #e2e8f0 !important;
-}
-
 .filter-controls {
     display: flex !important;
     gap: 8px !important;
@@ -1714,18 +1531,6 @@
     border-color: #667eea !important;
     background: #667eea !important;
     color: white !important;
-}
-
-/* 소시오그램 범례 */
-.sociogram-legend {
-    position: absolute !important;
-    top: 10px !important;
-    right: 10px !important;
-    background: rgba(255, 255, 255, 0.95) !important;
-    border-radius: 8px !important;
-    padding: 12px !important;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
-    border: 1px solid #e2e8f0 !important;
 }
 
 .legend-item {
@@ -1770,14 +1575,6 @@
     font-size: 0.8rem !important;
     color: #374151 !important;
     font-weight: 500 !important;
-}
-
-/* 메트릭 그리드 */
-.metrics-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 16px !important;
-    margin-bottom: 24px !important;
 }
 
 .metric-value {
@@ -1858,14 +1655,6 @@
 
 .recommendations li:last-child {
     margin-bottom: 0 !important;
-}
-
-/* 교육적 활용 가이드 탭 */
-.guide-tabs {
-    display: flex !important;
-    gap: 8px !important;
-    margin-bottom: 24px !important;
-    border-bottom: 2px solid #e2e8f0 !important;
 }
 
 .guide-content {
@@ -1956,13 +1745,6 @@
     color: #0c4a6e !important;
 }
 
-/* 역할 분담 */
-.roles-grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
-    gap: 20px !important;
-}
-
 .role-category {
     background: #f8fafc !important;
     border-radius: 12px !important;
@@ -1978,13 +1760,6 @@
     display: flex !important;
     align-items: center !important;
     gap: 8px !important;
-}
-
-/* 관계 개선 활동 */
-.activities-timeline {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 24px !important;
 }
 
 .week-header h5 {
@@ -2007,13 +1782,6 @@
     color: #374151 !important;
     margin-bottom: 8px !important;
     font-size: 1rem !important;
-}
-
-/* 학급 경영 팁 */
-.tips-categories {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
-    gap: 20px !important;
 }
 
 /* 학생 상세 모달 */
@@ -2673,15 +2441,6 @@
     line-height: 1.4 !important;
 }
 
-/* 교육적 가이드 */
-#teacher-dashboard .guide-tabs {
-    display: flex !important;
-    background: #f8fafc !important;
-    border-radius: 12px !important;
-    padding: 4px !important;
-    margin-bottom: 24px !important;
-}
-
 #teacher-dashboard .guide-tab {
     flex: 1 !important;
     padding: 12px 20px !important;
@@ -2744,15 +2503,6 @@
     justify-content: space-between !important;
     padding: 8px 0 !important;
     font-size: 0.9rem !important;
-}
-
-#teacher-dashboard .role-badge {
-    background: #dbeafe !important;
-    color: #1d4ed8 !important;
-    padding: 4px 8px !important;
-    border-radius: 12px !important;
-    font-size: 0.75rem !important;
-    font-weight: 600 !important;
 }
 
 #teacher-dashboard .role-badge.leader { background: #dbeafe !important; color: #1d4ed8 !important; }
@@ -2836,10 +2586,6 @@
 @media (max-width: 768px) {
     #teacher-dashboard .attention-grid {
         grid-template-columns: 1fr !important;
-    }
-    
-    #teacher-dashboard .guide-tabs {
-        flex-wrap: wrap !important;
     }
 }
 
@@ -3495,15 +3241,6 @@
     line-height: 1.4 !important;
 }
 
-/* 역할 분담 그리드 */
-#teacher-dashboard .roles-grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
-    gap: 16px !important;
-    width: 100% !important;
-    max-width: none !important;
-}
-
 #teacher-dashboard .role-category {
     background: #f8fafc !important;
     border-radius: 12px !important;
@@ -3937,20 +3674,6 @@
 
 #teacher-dashboard .ai-retry-btn:hover {
     background: #b91c1c !important;
-}
-
-/* 교우관계 검사 미완료 상태 스타일 */
-.incomplete-student {
-    display: inline-block;
-    background: #fee2e2;
-    color: #dc2626;
-    padding: 4px 8px;
-    border-radius: 12px;
-    font-size: 13px;
-    font-weight: 500;
-    margin: 2px 4px;
-    border: 1px solid #fecaca;
-    transition: all 0.2s ease;
 }
 
 /* 주의깊게 살펴볼 영역 텍스트 스타일 통일 (빨간색 제거) */

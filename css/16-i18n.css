@@ -2,14 +2,6 @@
  * 다국어 지원 시스템 CSS
  */
 
-/* 언어 선택기 컨테이너 */
-.language-selector-container {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    margin-right: 10px;
-}
-
 .language-selector {
     padding: 4px 8px;
     border: 1px solid #ddd;
@@ -29,15 +21,6 @@
 
 .language-selector:hover {
     border-color: var(--primary, #4DB6AC);
-}
-
-/* 학생 로그인 제어 버튼들 */
-.student-login-controls {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
 }
 
 /* 모바일 대응 */
@@ -91,9 +74,4 @@
 
 [dir="ltr"] {
     text-align: left;
-}
-
-/* 로딩 중 언어 변경 표시 */
-.i18n-loading {
-    position: relative;
 } 

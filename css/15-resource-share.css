@@ -451,20 +451,6 @@
     box-shadow: 0 0 0 3px rgba(156, 39, 176, 0.1);
 }
 
-/* ===== 태그 조합 스타일 ===== */
-.resource-post-tags {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-}
-
-/* 게시글 카드에서 태그들이 어우러지도록 */
-.resource-post-card .resource-post-tags {
-    margin-bottom: 12px;
-}
-
 /* 상세보기에서 태그들 */
 .resource-view .post-tags {
     margin-bottom: 16px;
@@ -1894,16 +1880,6 @@
 .resource-share-container .comments-section h4 i {
     color: #667eea;
     font-size: 1.3rem;
-}
-
-/* ===== 글쓰기 폼 개선 ===== */
-.resource-share-container .write-container {
-    max-width: 1400px; /* 외부 컨테이너와 동일한 너비로 확장 */
-    margin: 0 auto;
-    background: white;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
 }
 
 .resource-share-container .write-header-section {

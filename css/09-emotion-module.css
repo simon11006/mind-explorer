@@ -844,30 +844,6 @@
     font-weight: 500;
 }
 
-/* 감정 원형 아이콘 스타일 - 수정 버전 */
-.emotion-circle-icon {
-    position: absolute;
-    top: 10px;
-    right: 20px;
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(255, 255, 255, 0.8);
-    border: 2px dashed #ffcc66;
-    font-size: 40px;
-    z-index: 15;
-    transform: rotate(10deg);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-/* 대시보드에서는 감정 원형 아이콘 숨기기 */
-#student-dashboard .emotion-circle-icon {
-    display: none !important;
-}
-
 /* 편지 헤더 컨테이너에 상대 위치 설정 */
 .letter-header {
     position: relative;
@@ -878,26 +854,6 @@
     0% { transform: rotate(5deg) scale(1); }
     50% { transform: rotate(5deg) scale(1.05); }
     100% { transform: rotate(5deg) scale(1); }
-}
-
-/* 미니 편지 스타일 */
-.mini-letter-container {
-    width: 100%;
-    max-width: 600px;
-    margin: 15px auto 5px auto;
-    padding: 0 10px;
-}
-
-/* 감정 기록 성공 메시지 중앙 정렬 */
-.emotion-success-title {
-    text-align: center;
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: #00796B;
-    margin: 20px 0;
-    font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    padding: 10px;
-    animation: fade-in 0.5s ease;
 }
 
 /* 모듈 내용 중앙 정렬 */
@@ -965,19 +921,6 @@
    color: var(--text-medium);
    text-align: center;
    margin-bottom: 15px;
-}
-
-/* 호흡 운동 스타일 */
-.breathing-exercise {
-   display: flex;
-   flex-direction: column;
-   align-items: center;
-   margin: 20px 0;
-}
-
-/* 감사 활동 스타일 */
-.gratitude-exercise {
-   margin: 20px 0;
 }
 
 /* 상담 옵션 스타일 - 2x2 레이아웃 */

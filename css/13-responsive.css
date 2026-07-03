@@ -319,12 +319,6 @@
     margin-top: 0 !important;
 }
 
-/* 인사이트 문단 스타일 개선 */
-.insight-paragraph {
-    margin-bottom: 20px;
-    line-height: 1.5;
-}
-
 /* =================================================================
    2. 애니메이션 및 효과
    ================================================================= */
@@ -565,14 +559,6 @@
         display: block;
     }
     
-    /* 달력 네비게이션 버튼 */
-    .month-nav-btn {
-        width: 28px !important;
-        height: 28px !important;
-        font-size: 1rem !important;
-        flex-shrink: 0;
-    }
-    
     /* 학생 프로필 관련 버튼들 */
     .save-theme-btn {
         padding: 8px 12px !important;
@@ -737,10 +723,6 @@
     }
 
     .drawings-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .insights-grid {
         grid-template-columns: 1fr;
     }
 
@@ -939,25 +921,6 @@
         padding: 6px 10px;
     }
 
-    .tab-menu {
-        flex-wrap: wrap;
-    }
-
-    .tab-menu .tab-btn {
-        flex-basis: calc(50% - 1px);
-    }
-
-    /* 탭 스타일 */
-    .test-history-tabs {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .test-tab {
-        width: 90%;
-        max-width: 300px;
-    }
-
     .test-card-grid {
         grid-template-columns: 1fr;
     }
@@ -1106,13 +1069,6 @@
         max-width: 180px;
     }
     
-    /* 달력 네비게이션 버튼 - 매우 작은 화면 */
-    .month-nav-btn {
-        width: 24px !important;
-        height: 24px !important;
-        font-size: 0.9rem !important;
-    }
-    
     /* 학생 프로필 관련 버튼들 - 매우 작은 화면 */
     .save-theme-btn {
         padding: 6px 10px !important;
@@ -1168,10 +1124,6 @@
     .donut-legend {
         flex-direction: column;
         align-items: flex-start;
-    }
-
-    .tab-menu .tab-btn {
-        flex-basis: 100%;
     }
 
     .mind-map {
@@ -1275,28 +1227,6 @@
         flex-direction: row;
         gap: 6px;
         align-items: center;
-    }
-}
-
-@media screen and (max-width: 480px) {
-    .teacher-login-header {
-        gap: 10px;
-        margin-bottom: 15px;
-    }
-    
-    .teacher-manual-buttons {
-        flex-direction: row;
-        gap: 4px;
-    }
-}
-
-@media screen and (max-width: 360px) {
-    .btn-manual-teacher::after {
-        content: "교사용";
-    }
-    
-    .btn-manual-admin::after {
-        content: "관리자용";
     }
 }
 

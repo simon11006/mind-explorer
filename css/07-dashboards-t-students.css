@@ -10,19 +10,6 @@
     max-width: 1400px;
     margin: 0 auto;
 }
-
-/* 학급관리 헤더 - 다른 탭들과 동일한 스타일로 통일 */
-.management-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 25px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
 /* 헤더 액션 버튼들 스타일 - 호버 효과 개선 */
 .header-actions {
     display: flex !important;
@@ -707,12 +694,6 @@ td.actions .btn-action,
     border: 1px solid #ffcdd2;
 }
 
-/* 테이블 컨테이너 스크롤 대신 자동 높이 */
-.students-table-wrapper {
-    max-height: none;
-    overflow-y: visible;
-}
-
 /* 반응형 - 모바일에서는 세로 배치 유지 */
 @media (max-width: 768px) {
     .actions {
@@ -1259,24 +1240,6 @@ td.actions .btn-action,
     display: block;
 }
 
-/* 상담 소통 탭 래퍼 스타일 */
-.counseling-tab-wrapper {
-    width: 100%;
-    max-width: 100%;
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    margin: 0;
-    position: relative;
-    z-index: 1;
-    min-height: auto;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-
 .tab-section {
     margin-bottom: 35px;
 }
@@ -1418,13 +1381,6 @@ td.actions .btn-action,
     }
 }
 
-/* 검사 목록 */
-.test-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
 /* 활동 통계 */
 .activity-stats {
     display: grid;
@@ -1509,17 +1465,6 @@ td.actions .btn-action,
     bottom: 2px;
     left: 50%;
     transform: translateX(-50%);
-}
-
-/* 감정 통계 카드 */
-.top-emotion-card {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    padding: 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    border-radius: 12px;
 }
 
 .emotion-details h4 {
@@ -1886,18 +1831,6 @@ td.actions .btn-action,
     padding: 10px 0;
 }
 
-/* SVG 차트 스타일 */
-.flow-chart-svg {
-    max-width: 100%;
-    height: auto;
-}
-
-/* 차트 포인트 호버 효과 */
-.chart-point {
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-
 /* 차트 범례 */
 .chart-legend {
     display: flex;
@@ -1951,20 +1884,6 @@ td.actions .btn-action,
 .empty-state .empty-chart-icon {
     font-size: 3rem;
     margin-bottom: 15px;
-}
-
-/* 차트 툴팁 (추후 추가용) */
-.chart-tooltip {
-    position: absolute;
-    background: rgba(0, 0, 0, 0.8);
-    color: white;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 0.85rem;
-    pointer-events: none;
-    z-index: 1000;
-    opacity: 0;
-    transition: opacity 0.2s ease;
 }
 
 /* =================================================================
@@ -2275,11 +2194,6 @@ td.actions .btn-action,
     text-align: center;
 }
 
-/* 월별 활동 헤더 */
-.monthly-activity-header {
-    margin-bottom: 20px;
-}
-
 /* 상담 기록 리스트 */
 .counseling-records-list {
     display: flex;
@@ -2368,14 +2282,6 @@ td.actions .btn-action,
     padding-bottom: 10px;
 }
 
-/* 상담 이력 통계카드 - 오늘 마음 날씨 탭과 완전히 동일한 컴팩트 가로형 레이아웃 */
-.counseling-summary-cards {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    margin-bottom: 30px;
-}
-
 /* 카드별 배경색 - 오늘 마음 날씨 탭 스타일 */
 .counseling-summary-card.requested {
     background: linear-gradient(135deg, #F3E5F5 0%, #E1BEE7 100%);
@@ -2435,14 +2341,6 @@ td.actions .btn-action,
     color: #666;
     margin: 5px 0;
     line-height: 1.5;
-}
-
-/* 고민게시판 활동 카드 - 오늘 마음 날씨 탭과 완전히 동일한 컴팩트 가로형 레이아웃 */
-.worry-activity-cards {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 15px;
-    margin-bottom: 20px;
 }
 
 /* 카드별 배경색 - 오늘 마음 날씨 탭 스타일 */
@@ -4691,18 +4589,6 @@ table .actions {
         flex-direction: row !important;
         flex-wrap: nowrap !important;
     }
-}
-
-/* =================================================================
-   학교 선택 안내 스타일 (관리자 모드)
-   ================================================================= */
-
-.school-selection-guide {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 400px;
-    padding: 40px 20px;
 }
 
 .guide-container {

@@ -47,11 +47,6 @@
     display: none;
 }
 
-/* 참여 그룹 스타일 */
-.participation-group {
-    margin-bottom: 24px;
-}
-
 .group-title {
     display: flex;
     align-items: center;
@@ -67,15 +62,6 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 16px;
-}
-
-/* 학생 참여 카드 */
-.student-participation-card {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 16px;
-    transition: all 0.2s ease;
 }
 
 .student-info {
@@ -174,23 +160,6 @@
     background: #1d4ed8;
 }
 
-/* 보고서 관리 섹션 */
-.reports-section {
-    margin: 20px 0;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    overflow: hidden;
-}
-
-/* 완료 노트 스타일 */
-.complete-note {
-    margin: 12px 0 0 0;
-    padding: 12px 16px;
-    border-radius: 6px;
-    font-size: 0.9rem;
-}
-
 /* 모달 스타일 개선 */
 .modal-overlay {
     position: fixed;
@@ -273,19 +242,6 @@
     display: flex;
     gap: 12px;
     justify-content: flex-end;
-}
-
-/* 학생 결과 모달 스타일 */
-.student-result-content {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-/* 교우관계 보고서 모달 스타일 */
-.relationship-report-modal {
-    max-width: 800px;
-    width: 95%;
 }
 
 .modal-close-btn {
@@ -389,11 +345,6 @@
     transform: translateY(0);
 }
 
-/* 학생 교우관계 보고서 스타일 */
-.student-relationship-report {
-    padding: 0;
-}
-
 .selected-friends-section h3,
 .relationship-style-section h3,
 .recommendations-section h3 {
@@ -466,13 +417,6 @@
     display: flex;
     align-items: center;
     gap: 6px;
-}
-
-/* 개별 보고서 모달 스타일 */
-.student-reports-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
 }
 
 .report-actions {
@@ -625,16 +569,6 @@
 /* 카드 콘텐츠 */
 .card-content {
     padding: 24px;
-}
-
-/* 소시오그램 카드 특별 스타일 */
-.sociogram-card {
-    min-height: 500px;
-}
-
-/* 메트릭스 카드 */
-.metrics-card {
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
 }
 
 /* 우선순위 배지 - 강제 적용 */
@@ -1423,10 +1357,6 @@
         grid-template-columns: 1fr;
     }
 
-    .form-grid {
-        grid-template-columns: 1fr;
-    }
-
     .info-grid {
         grid-template-columns: 1fr;
     }
@@ -1455,12 +1385,6 @@
         max-width: 200px;
     }
 }
-
-/* =================================================================
-   5. 유틸리티 클래스
-   ================================================================= */
-
-.text-primary { color: var(--primary) !important; }
 .text-center { text-align: center !important; }
 
 /* 프린트 스타일 */
@@ -1475,26 +1399,8 @@
     }
 }
 
-/* =================================================================
-   6. 감정상태 분석 컨테이너 스타일
-   ================================================================= */
-
-/* 감정상태 분석 섹션 */
-.class-emotion-analysis-section {
-    margin-bottom: 30px;
-}
-
 .class-emotion-analysis-content {
     padding: 20px;
-}
-
-/* 분석 로딩 상태 */
-.loading-analysis {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 20px;
-    color: #666;
 }
 
 /* 분석 오류 상태 */
@@ -1690,15 +1596,6 @@
     background: linear-gradient(90deg, #f44336 0%, #ef5350 100%);
 }
 
-/* 분석 인사이트 */
-.analysis-insights {
-    margin-top: 25px;
-    padding: 20px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border-radius: 12px;
-    border: 1px solid #e0e0e0;
-}
-
 .insights-content {
     display: flex;
     flex-direction: column;
@@ -1791,17 +1688,6 @@ body {
     opacity: 0 !important;
 }
 
-/* AI 전략 생성 전용 로딩 스타일 */
-.ai-strategy-loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 200px;
-    background: linear-gradient(135deg, #f8f9ff 0%, #e8eeff 100%);
-    border-radius: 12px;
-    margin: 20px 0;
-}
-
 @keyframes strategy-spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
@@ -1892,19 +1778,6 @@ body {
     40% {
         transform: scale(1);
     }
-}
-
-/* 빠른 로딩 표시 (최소 로딩 상태) */
-.teacher-quick-loading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    font-size: 0.95rem;
-    color: #666;
-    background: rgba(255, 255, 255, 0.9);
-    border-radius: 8px;
-    margin: 10px 0;
 }
 
 /* 탭 전환 시 부드러운 전환 효과 */

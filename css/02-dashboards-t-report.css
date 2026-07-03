@@ -3,20 +3,6 @@
    AI 보고서, HTP 결과지, SCT 보고서 전용 (기존 기능 유지 버전)
    ================================================================= */
 
-/* =================================================================
-   1. AI 전문 보고서 스타일 (기존 유지)
-   ================================================================= */
-
-/* 개선된 로딩 애니메이션 */
-.professional-report-loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 60vh;
-    background: linear-gradient(135deg, #f8f9ff 0%, #e8eeff 100%);
-    border-radius: 12px;
-}
-
 .loading-animation {
     text-align: center;
     max-width: 500px;
@@ -232,22 +218,6 @@
     text-align: right;
 }
 
-/* =================================================================
-   2. ★ HTP 교사용 결과지 스타일 (완전한 기존 시스템 유지)
-   ================================================================= */
-
-/* HTP 로딩 화면 */
-.htp-analysis-loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 70vh;
-    background: linear-gradient(135deg, #f8f9ff 0%, #e8eeff 100%);
-    border-radius: 15px;
-    margin: 20px 0;
-    border: 2px solid #e3f2fd;
-}
-
 .loading-container {
     text-align: center;
     max-width: 600px;
@@ -342,13 +312,6 @@
 
 .print-student-info strong {
     color: #333;
-}
-
-/* 화면 헤더 */
-.professional-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 15px 30px;
 }
 
 .header-content {
@@ -867,13 +830,6 @@ div[class*="header"] span[class*="student"] {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-/* 주요 강점 및 관심 영역 */
-.strengths-attention-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 25px;
-}
-
 .strengths-section {
     background: #f8f9fa;
     padding: 20px;
@@ -1347,23 +1303,6 @@ div[class*="header"] span[class*="student"] {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
 
-/* =================================================================
-   3. 종합 보고서 스타일 (새로 추가된 개선된 버전)
-   ================================================================= */
-
-/* 종합 분석 로딩 화면 */
-.comprehensive-analysis-loading {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 80vh;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    border-radius: 20px;
-    margin: 20px 0;
-    position: relative;
-    overflow: hidden;
-}
-
 .loading-container {
     text-align: center;
     max-width: 700px;
@@ -1516,15 +1455,6 @@ div[class*="header"] span[class*="student"] {
     border: 3px solid #f0f4ff;
 }
 
-/* 개선된 헤더 */
-.enhanced-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 30px 40px;
-    position: relative;
-    overflow: hidden;
-}
-
 .student-name {
     font-size: 1.6rem;
     font-weight: 700;
@@ -1542,16 +1472,6 @@ div[class*="header"] span[class*="student"] {
     text-align: center;
     opacity: 0.85;
     font-size: 1rem;
-}
-
-/* 위험도 대시보드 */
-.risk-dashboard-section {
-    margin: 30px 40px;
-    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
-    border-radius: 20px;
-    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.15);
-    overflow: hidden;
-    border: 3px solid #e8eeff;
 }
 
 .dashboard-header {
@@ -1606,24 +1526,6 @@ div[class*="header"] span[class*="student"] {
     line-height: 1.6;
     margin: 0 0 25px 0;
     text-align: center;
-}
-
-/* 신뢰도 지표 */
-.reliability-indicators {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    background: #f8f9fa;
-    padding: 20px;
-    border-radius: 15px;
-    border: 2px solid #e9ecef;
-}
-
-/* 컴포넌트 점수 */
-.component-scores {
-    display: flex;
-    flex-direction: column;
-    gap: 25px;
 }
 
 /* 핵심 인사이트 섹션 */
@@ -1931,27 +1833,6 @@ div[class*="header"] span[class*="student"] {
     border: 2px solid #e3f2fd;
     max-width: 1200px;
     margin: 0 auto;
-}
-
-/* 점수 요약 섹션 */
-.score-summary-section {
-    margin: 25px 30px;
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    overflow: hidden;
-    border: 1px solid #f0f0f0;
-}
-
-/* 점수 범례 스타일 - 가로 레이아웃 */
-.score-legend {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 12px 20px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
-    border: 1px solid #e9ecef;
-    width: 100%;
-    margin-top: 20px;
 }
 
 .legend-item {
@@ -2447,17 +2328,6 @@ div[class*="header"] span[class*="student"] {
     border-color: #BA68C8;
 }
 
-/* =================================================================
-   5. 공통 스타일 및 유틸리티
-   ================================================================= */
-
-/* 핵심 요약 대시보드 */
-.executive-summary {
-    padding: 30px;
-    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
-    border-bottom: 1px solid #e0e0e0;
-}
-
 .score-value {
     font-size: 2rem;
     font-weight: 700;
@@ -2481,11 +2351,6 @@ div[class*="header"] span[class*="student"] {
 .insights-content {
     line-height: 1.6;
     color: #555;
-}
-
-/* 상세 섹션들 */
-.detailed-sections {
-    padding: 0 30px 30px 30px;
 }
 
 .section-header {
@@ -3351,16 +3216,4 @@ textarea:focus {
 .professional-report th {
     background-color: #f8f9fa;
     font-weight: 600;
-}
-
-/* ==========================================================================
-   AI 분석 보고서 하단 주의 문구
-   ========================================================================== */
-.report-notice {
-    margin: 30px 20px;
-    padding: 20px;
-    background-color: #f8f9fa;
-    border-radius: 8px;
-    border: 1px solid #e9ecef;
-    text-align: left;
 }

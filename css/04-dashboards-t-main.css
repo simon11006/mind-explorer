@@ -3,11 +3,6 @@
    기본 교사 대시보드 기능들 - 분할 완성
    ================================================================= */
 
-/* AI 상담 섹션 스타일 */
-.ai-chat-section {
-    margin-bottom: 30px;
-}
-
 .ai-chat-students-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
@@ -963,17 +958,6 @@ div.simple-summary-section .section-content p:first-child,
     gap: 15px;
 }
 
-/* 새로운 알림 카드 래퍼 스타일 */
-.alert-card-wrapper {
-    background: white;
-    border-radius: 12px;
-    padding: 0;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    border-left: 4px solid;
-    overflow: hidden;
-    margin-bottom: 15px;
-}
-
 /* 기존 alert-card 스타일 (호환성을 위해 유지) */
 .alert-card {
     background: white;
@@ -1070,11 +1054,6 @@ div.simple-summary-section .section-content p:first-child,
     text-overflow: ellipsis;
 }
 
-/* 학생 작성 내용 표시 스타일 */
-.alert-reason-content {
-    width: 100%;
-}
-
 .no-reason {
     color: #999;
     font-size: 0.85rem;
@@ -1092,58 +1071,6 @@ div.simple-summary-section .section-content p:first-child,
     background-color: rgba(255, 152, 0, 0.1);
     border-color: #ff9800;
     color: #ef6c00;
-}
-
-
-
-/* 새로운 알림 카드 헤더 */
-.alert-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px 12px 20px;
-    background: transparent;
-}
-
-/* 메시지 박스 스타일 */
-.alert-message-box {
-    margin: 8px 20px 16px 20px;
-    background: white;
-    border-radius: 8px;
-    border: 1px solid #e0e0e0;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-}
-
-/* 새로운 알림 카드 헤더 */
-.alert-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px 12px 20px;
-    background: transparent;
-}
-
-/* 메시지 박스 스타일 */
-.alert-message-box {
-    margin: 8px 20px 16px 20px;
-    background: white;
-    border-radius: 8px;
-    border: 1px solid #e8ecef;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-}
-
-/* 3단계 알림 구조 */
-.alert-wrapper {
-    margin-bottom: 20px;
-}
-
-/* 학생의 이야기 박스 */
-.student-story-box {
-    margin: 10px 0;
-    background: white;
-    border-radius: 8px;
-    border: 1px solid #e8ecef;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
 }
 
 /* 학생 이야기 텍스트 (컨테이너 없음) */
@@ -1268,14 +1195,6 @@ div.simple-summary-section .section-content p:first-child,
     font-weight: 600;
 }
 
-/* 감정별 학생 섹션 */
-.emotion-students-section {
-    background: white;
-    border-radius: 12px;
-    padding: 25px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-}
-
 .emotion-icon {
     font-size: 1.2rem;
 }
@@ -1289,13 +1208,6 @@ div.simple-summary-section .section-content p:first-child,
     padding: 2px 8px;
     border-radius: 12px;
     font-size: 0.85rem;
-}
-
-/* 감정별 학생 그리드 */
-.emotion-students-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 15px;
 }
 
 .student-info {
@@ -2613,64 +2525,10 @@ textarea:focus {
     }
 }
 
-/* AI 카드 하단 영역 스타일 */
-.ai-card-bottom {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    margin-top: 10px;
-    flex-wrap: wrap;
-}
-
-/* 상세보기 버튼 스타일 */
-.btn-detail {
-    background: #667eea;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 0.75rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    transition: all 0.2s ease;
-}
-
-/* =================================================================
-   새로운 AI 마음돌봄 카드 스타일 (개선된 시인성)
-   ================================================================= */
-
-.ai-chat-card-new {
-    background: white;
-    border: 2px solid #e8f0fe;
-    border-radius: 12px;
-    padding: 16px;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-}
-
-/* 카드 헤더 */
-.ai-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-}
-
 @keyframes pulse {
     0% { opacity: 1; }
     50% { opacity: 0.7; }
     100% { opacity: 1; }
-}
-
-/* 카드 콘텐츠 */
-.ai-card-content {
-    text-align: center;
-    margin-bottom: 16px;
 }
 
 .student-info {
@@ -2688,15 +2546,6 @@ textarea:focus {
     font-size: 11px;
     color: #7f8c8d;
     margin-bottom: 8px;
-}
-
-/* 카드 액션 영역 */
-.ai-card-actions {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
 }
 
 .emotion-tag {
@@ -2725,36 +2574,6 @@ textarea:focus {
     background: #f5f5f5;
     color: #616161;
     border: 1px solid #e0e0e0;
-}
-
-/* =================================================================
-   컴팩트한 AI 마음돌봄 카드 스타일 (공간 효율성 최적화)
-   ================================================================= */
-
-.ai-chat-card-compact {
-    background: white;
-    border: 1px solid #e8f0fe;
-    border-radius: 8px;
-    padding: 10px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    min-height: auto;
-}
-
-/* 첫 번째 행: 아바타 + 학생정보 + 긴급표시 */
-.ai-card-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-/* 두 번째 행: 감정태그 + 상세보기 버튼 */
-.ai-card-bottom-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
 }
 
 /* =================================================================
@@ -3666,23 +3485,6 @@ textarea:focus {
     max-width: 1400px;
     margin: 0 auto;
     padding: 0;
-}
-
-/* 설정 탭 헤더 - 통일된 스타일 */
-.settings-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
-    color: white !important;
-    padding: 24px 10px !important;
-    margin: 0 0 25px 0 !important;
-    border-radius: 12px !important;
-    border: none !important;
-    box-shadow: none !important;
-    min-height: 120px !important;
-    max-height: 120px !important;
-    height: 120px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
 }
 
 /* 2x1 그리드 레이아웃 (관리자 모드용) */

@@ -344,24 +344,6 @@
     color: white;
 }
 
-/* ===== 학생 변화 추적 ===== */
-.student-tracking-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-/* 학생 카드 목록 */
-.student-change-cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-}
-
 .change-tag.positive {
     background: #dcfce7;
     color: #16a34a;
@@ -375,13 +357,6 @@
 .change-tag.neutral {
     background: #f3f4f6;
     color: #6b7280;
-}
-
-/* 학생 없음 메시지 */
-.no-students-message {
-    text-align: center;
-    padding: 60px 20px;
-    color: #999;
 }
 
 /* ===== 학생 상세 모달 ===== */
@@ -528,30 +503,6 @@
 
 .gt-modal-footer .modal-btn-primary:hover {
     background: #5a6fd6;
-}
-
-/* ===== 개별 학생 상세 화면 ===== */
-.student-detail-view {
-    animation: gt-fadeIn 0.3s;
-}
-
-/* 감정 히트맵 */
-.emotion-heatmap-container {
-    overflow-x: auto;
-}
-
-/* ===== 감지 기준 설정 모달 ===== */
-.sensitivity-modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10001;
 }
 
 /* ===== 로딩 상태 ===== */
