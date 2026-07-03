@@ -18,7 +18,7 @@
     padding: 0;          /* .screen의 padding 해제 */
     margin: 0;
     width: 100%;
-    background-color: #f5f7fa;
+    background-color: var(--mte-legacy-f5f7fa);
     box-sizing: border-box;
 }
 
@@ -29,8 +29,8 @@
 
 /* 2. 사이드바 ---------------------------------------------- */
 #teacher-dashboard > .teacher-tabs {
-    background-color: #ffffff;
-    border-right: 1px solid #e0e6ed;
+    background-color: var(--mte-legacy-ffffff);
+    border-right: 1px solid var(--mte-legacy-e0e6ed);
     box-shadow: 2px 0 6px rgba(0, 0, 0, 0.04);
     overflow-x: hidden;
     overflow-y: auto;
@@ -62,7 +62,7 @@
     white-space: normal;
     text-align: left;
     gap: 10px !important;
-    color: #555;
+    color: var(--mte-legacy-555);
 }
 
 #teacher-dashboard > .teacher-tabs .tab-btn i {
@@ -79,14 +79,14 @@
 #teacher-dashboard > .teacher-tabs .tab-btn:hover {
     background-color: rgba(13, 148, 136, 0.06) !important;
     border-left-color: rgba(13, 148, 136, 0.35);
-    color: #0D9488;
+    color: var(--mte-legacy-0d9488);
 }
 
 /* 4. 활성 탭: 아래 밑줄 → 왼쪽 강조선 --------------------- */
 #teacher-dashboard > .teacher-tabs .tab-btn.active {
-    border-left-color: #0D9488 !important;
+    border-left-color: var(--mte-legacy-0d9488) !important;
     background-color: rgba(13, 148, 136, 0.1) !important;
-    color: #006a6c !important;
+    color: var(--mte-legacy-006a6c) !important;
     font-weight: 600;
 }
 
@@ -122,7 +122,7 @@
         overflow-y: hidden !important;
         padding: 0 10px !important;
         border-right: none !important;
-        border-bottom: 1px solid #e0e6ed;
+        border-bottom: 1px solid var(--mte-legacy-e0e6ed);
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
     }
 
@@ -144,7 +144,7 @@
 
     #teacher-dashboard > .teacher-tabs .tab-btn.active {
         border-left-color: transparent !important;
-        border-bottom-color: #0D9488 !important;
+        border-bottom-color: var(--mte-legacy-0d9488) !important;
     }
 
     #teacher-dashboard > .teacher-content {

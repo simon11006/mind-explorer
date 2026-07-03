@@ -8,7 +8,7 @@
 
 /* 예시 상자 */
 .example-box {
-    background-color: #F9F9F9;
+    background-color: var(--mte-legacy-f9f9f9);
     border-radius: var(--radius-medium);
     padding: var(--spacing-lg);
     margin: var(--spacing-lg) 0;
@@ -61,17 +61,17 @@
 .sct-progress-track {
     width: 100%;
     height: 20px;
-    background-color: #E0F2F1;
+    background-color: var(--mte-legacy-e0f2f1);
     border-radius: 10px;
     overflow: hidden;
     position: relative;
-    border: 2px solid #B2DFDB;
+    border: 2px solid var(--mte-legacy-b2dfdb);
     box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
 }
 
 .sct-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #4DB6AC 0%, #26A69A 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-4db6ac) 0%, var(--mte-legacy-26a69a) 100%);
     width: 0%;
     transition: width 0.4s ease-out;
     position: relative;
@@ -94,7 +94,7 @@
     text-align: center;
     margin-top: 8px;
     font-size: 0.9rem;
-    color: #00796B;
+    color: var(--mte-legacy-00796b);
     font-weight: 600;
     white-space: nowrap; /* 줄바꿈 방지 */
     display: flex; /* 플렉스박스로 한 줄 정렬 */
@@ -107,26 +107,26 @@
 }
 
 #sct-progress-percent {
-    color: #00695C;
+    color: var(--mte-legacy-00695c);
     font-weight: bold;
 }
 
 /* 진행률별 색상 변화 (간단 버전) */
 .sct-progress-fill[data-progress="low"] {
-    background: linear-gradient(90deg, #FF7043 0%, #FF5722 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-ff7043) 0%, var(--mte-legacy-ff5722) 100%);
 }
 
 .sct-progress-fill[data-progress="medium"] {
-    background: linear-gradient(90deg, #FFB74D 0%, #FF9800 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-ffb74d) 0%, var(--mte-legacy-ff9800) 100%);
 }
 
 .sct-progress-fill[data-progress="high"] {
-    background: linear-gradient(90deg, #4DB6AC 0%, #26A69A 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-4db6ac) 0%, var(--mte-legacy-26a69a) 100%);
 }
 
 /* 완료 시 특별 효과 */
 .sct-progress-fill[data-progress="complete"] {
-    background: linear-gradient(90deg, #4CAF50 0%, #66BB6A 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-66bb6a) 100%);
     box-shadow: 0 0 8px rgba(76, 175, 80, 0.4);
 }
 
@@ -140,7 +140,7 @@
    ================================================================= */
 
 .explorer-result {
-    background-color: #4DB6AC;
+    background-color: var(--mte-legacy-4db6ac);
     border-radius: 15px;
     padding: 20px;
     margin: 1px -10px;  /* 좌우 음수 마진으로 부모 컨테이너 밖으로 확장 */
@@ -152,7 +152,7 @@
     position: relative;
     overflow: hidden;
     margin-bottom: 10px;
-    color: #333333;
+    color: var(--mte-legacy-333333);
 }
 
 /* 배경 패턴 제거 */
@@ -171,14 +171,14 @@
 .explorer-result h4, 
 .explorer-result h5, 
 .explorer-result h6 {
-    color: #00796B;
+    color: var(--mte-legacy-00796b);
     font-weight: bold;
 }
 
 .explorer-result p, 
 .explorer-result li, 
 .explorer-result span {
-    color: #333333;
+    color: var(--mte-legacy-333333);
     font-weight: 500;
 }
 
@@ -216,7 +216,7 @@
 
 .sct-title-icon {
     font-size: 2.5rem;
-    background-color: #4DB6AC;  /* 외부 컨테이너와 같은 청녹색 */
+    background-color: var(--mte-legacy-4db6ac);  /* 외부 컨테이너와 같은 청녹색 */
     width: 60px;
     height: 60px;
     border-radius: 50%;
@@ -237,14 +237,14 @@
     font-family: 'Noto Sans KR', sans-serif;
     font-size: 1.6rem;
     font-weight: bold;
-    color: #00695C;  /* 청녹색 톤의 짙은 색 */
+    color: var(--mte-legacy-00695c);  /* 청녹색 톤의 짙은 색 */
     letter-spacing: 0;
 }
 
 .sct-title-date {
     margin: 0;
     font-size: 0.9rem;
-    color: #757575;
+    color: var(--mte-legacy-757575);
     font-weight: normal;
 }
 
@@ -260,14 +260,14 @@
     box-shadow: none;
     position: relative;
     z-index: 1;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     border: none;
 }
 
 .map-guide p {
     margin: 0 0 8px 0;
     line-height: 1.5;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     font-weight: normal;
     font-size: 0.9rem;
 }
@@ -294,10 +294,10 @@
     display: flex;
     align-items: center;
     font-size: 0.9rem;
-    background-color: #f9f9f9;
+    background-color: var(--mte-legacy-f9f9f9);
     padding: 5px 10px;
     border-radius: 15px;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     font-weight: 500;
 }
 
@@ -313,21 +313,21 @@
 }
 
 .legend-icon.treasure {
-    background-color: #FFD700;
+    background-color: var(--mte-legacy-ffd700);
 }
 
 .legend-icon.explore {
-    background-color: #4DB6AC;
+    background-color: var(--mte-legacy-4db6ac);
     color: white;
 }
 
 .legend-icon.adventure {
-    background-color: #FF6347;
+    background-color: var(--mte-legacy-ff6347);
     color: white;
 }
 
 .legend-icon.unknown {
-    background-color: #E0E0E0;
+    background-color: var(--mte-legacy-e0e0e0);
 }
 
 .explorer-summary {
@@ -340,7 +340,7 @@
     box-shadow: none;
     position: relative;
     z-index: 1;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     border: none;
 }
 
@@ -354,7 +354,7 @@
     margin: 0;
     font-size: 0.9rem;
     line-height: 1.5;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     font-weight: normal;
 }
 
@@ -405,7 +405,7 @@ path {
 .region-name {
     font-size: 0.95rem;
     font-weight: bold;
-    color: #37474F;
+    color: var(--mte-legacy-37474f);
     line-height: 1.2;
     margin: 0;
 }
@@ -416,7 +416,7 @@ path {
     justify-content: center;
     gap: 4px;
     font-size: 0.85rem;
-    color: #546E7A;
+    color: var(--mte-legacy-546e7a);
     font-weight: 600;
     line-height: 1.2;
     overflow: visible !important;
@@ -479,12 +479,12 @@ path {
     position: relative;
     width: 100%;
     height: 350px;
-    background-color: #e8f5f0;
+    background-color: var(--mte-legacy-e8f5f0);
     border-radius: 15px;
     overflow: hidden;
     margin-bottom: 20px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    border: 3px solid #c19a6b;
+    border: 3px solid var(--mte-legacy-c19a6b);
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
@@ -562,7 +562,7 @@ path {
 .region-name {
     font-size: 1.1rem;
     font-weight: bold;
-    color: #37474F;
+    color: var(--mte-legacy-37474f);
     line-height: 1.2;
     margin: 0 0 12px 0;
 }
@@ -573,7 +573,7 @@ path {
     justify-content: center;
     gap: 4px;
     font-size: 0.85rem;
-    color: #546E7A;
+    color: var(--mte-legacy-546e7a);
     font-weight: 600;
     line-height: 1.2;
 }
@@ -601,16 +601,16 @@ path {
     box-shadow: none;
     position: relative;
     z-index: 1;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     border: none;
 }
 
 .explorer-journal h3 {
     text-align: center;
-    color: #00796B;
+    color: var(--mte-legacy-00796b);
     margin-top: 0;
     padding-bottom: 10px;
-    border-bottom: 2px solid #E0E0E0;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
     font-weight: bold;
 }
 
@@ -622,13 +622,13 @@ path {
 }
 
 .journal-entry {
-    background-color: #f8f9fa;
+    background-color: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
     padding: 12px;
     box-shadow: none;
     transition: all 0.3s ease;
     border-left: 4px solid transparent;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     margin-bottom: 10px;
 }
 
@@ -638,13 +638,13 @@ path {
 }
 
 .journal-treasure {
-    background-color: #FFF8E1;
-    border-left: 4px solid #FFD700;
+    background-color: var(--mte-legacy-fff8e1);
+    border-left: 4px solid var(--mte-legacy-ffd700);
 }
 
 /* 하이라이트된 항목 스타일 */
 .journal-highlighted {
-    box-shadow: 0 0 0 2px #4DB6AC, 0 5px 15px rgba(0,0,0,0.1);
+    box-shadow: 0 0 0 2px var(--mte-legacy-4db6ac), 0 5px 15px rgba(0,0,0,0.1);
     transform: translateY(-3px);
 }
 
@@ -669,7 +669,7 @@ path {
     font-size: 0.8rem;
     margin: 0;
     line-height: 1.4;
-    color: #666666;
+    color: var(--mte-legacy-666666);
     font-weight: normal;
 }
 
@@ -681,12 +681,12 @@ path {
     box-shadow: none;
     position: relative;
     z-index: 1;
-    color: #333333;
+    color: var(--mte-legacy-333333);
 }
 
 .explorer-strengths h3, .explorer-quests h3 {
     text-align: center;
-    color: #00796B;
+    color: var(--mte-legacy-00796b);
     margin-top: 0;
     margin-bottom: 15px;
     font-weight: bold;
@@ -702,10 +702,10 @@ path {
     display: flex;
     align-items: flex-start;
     margin-bottom: 10px;
-    background-color: #E0F2F1;
+    background-color: var(--mte-legacy-e0f2f1);
     padding: 10px 15px;
     border-radius: 8px;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     font-weight: 500;
     font-size: 0.85rem;
     line-height: 1.4;
@@ -734,17 +734,17 @@ path {
 .quests-list li {
     display: flex;
     margin-bottom: 10px;
-    background-color: #FFF8E1;
+    background-color: var(--mte-legacy-fff8e1);
     padding: 10px;
     border-radius: 8px;
     align-items: center;
-    color: #333333;
+    color: var(--mte-legacy-333333);
 }
 
 .quest-number {
     width: 25px;
     height: 25px;
-    background-color: #4DB6AC;
+    background-color: var(--mte-legacy-4db6ac);
     color: white;
     border-radius: 50%;
     display: flex;
@@ -758,7 +758,7 @@ path {
 .quest-content {
     flex-grow: 1;
     font-size: 0.85rem;
-    color: #333333;
+    color: var(--mte-legacy-333333);
     font-weight: normal;
     line-height: 1.4;
 }
@@ -766,7 +766,7 @@ path {
 .explorer-footer {
     text-align: center;
     margin-top: 20px;
-    color: #666666;
+    color: var(--mte-legacy-666666);
     font-style: italic;
     position: relative;
     z-index: 1;
@@ -786,7 +786,7 @@ path {
     display: flex;
     align-items: center;
     gap: 6px;
-    background: linear-gradient(135deg, #4DB6AC 0%, #26A69A 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-4db6ac) 0%, var(--mte-legacy-26a69a) 100%);
     color: white;
     border: none;
     border-radius: 20px;
@@ -801,7 +801,7 @@ path {
 }
 
 .reanalyze-btn:hover {
-    background: linear-gradient(135deg, #26A69A 0%, #00897B 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-26a69a) 0%, var(--mte-legacy-00897b) 100%);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(77, 182, 172, 0.4);
 }
@@ -1033,14 +1033,14 @@ path {
 .compass-inner {
     width: 100%;
     height: 100%;
-    background-color: #fff;
+    background-color: var(--mte-legacy-fff);
     border-radius: 50%;
     box-shadow: 0 4px 8px rgba(0,0,0,0.2);
     position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
-    border: 3px solid #8d6e63;
+    border: 3px solid var(--mte-legacy-8d6e63);
     overflow: hidden;
 }
 
@@ -1057,7 +1057,7 @@ path {
 .compass-center-text {
     font-size: 13px;
     text-align: center;
-    color: #8d6e63;
+    color: var(--mte-legacy-8d6e63);
     font-weight: bold;
     z-index: 2;
     line-height: 1.2;
@@ -1103,14 +1103,14 @@ path {
 }
 
 .sct-validation-content {
-    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-fff) 0%, var(--mte-legacy-f8f9fa) 100%);
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     max-width: 600px;
     width: 100%;
     max-height: 80vh;
     overflow-y: auto;
-    border: 3px solid #4CAF50;
+    border: 3px solid var(--mte-legacy-4caf50);
     position: relative;
     animation: modalSlideIn 0.3s ease-out;
 }
@@ -1129,8 +1129,8 @@ path {
 .sct-validation-content .validation-header {
     text-align: center;
     padding: 25px 25px 15px 25px;
-    border-bottom: 2px solid #e0e0e0;
-    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
+    background: linear-gradient(135deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-45a049) 100%);
     color: white;
     border-radius: 17px 17px 0 0;
     margin: -3px -3px 0 -3px;
@@ -1157,8 +1157,8 @@ path {
     text-align: center;
     margin-bottom: 25px;
     padding: 20px;
-    background: #fff3cd;
-    border: 2px solid #ffeaa7;
+    background: var(--mte-legacy-fff3cd);
+    border: 2px solid var(--mte-legacy-ffeaa7);
     border-radius: 12px;
 }
 
@@ -1166,7 +1166,7 @@ path {
     margin: 0 0 10px 0;
     font-size: 1rem;
     line-height: 1.5;
-    color: #856404;
+    color: var(--mte-legacy-856404);
 }
 
 .sct-validation-content .validation-main-message p:last-child {
@@ -1174,15 +1174,15 @@ path {
 }
 
 .sct-validation-content .validation-suggestions {
-    background: #f8f9fa;
-    border: 2px solid #dee2e6;
+    background: var(--mte-legacy-f8f9fa);
+    border: 2px solid var(--mte-legacy-dee2e6);
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 20px;
 }
 
 .sct-validation-content .validation-suggestions h4 {
-    color: #495057;
+    color: var(--mte-legacy-495057);
     font-size: 1.1rem;
     font-weight: 600;
     margin: 0 0 15px 0;
@@ -1202,8 +1202,8 @@ path {
     padding: 8px 0 8px 25px;
     font-size: 0.95rem;
     line-height: 1.5;
-    color: #6c757d;
-    border-bottom: 1px solid #e9ecef;
+    color: var(--mte-legacy-6c757d);
+    border-bottom: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .sct-validation-content .validation-suggestions li:last-child {
@@ -1241,7 +1241,7 @@ path {
 }
 
 .sct-validation-content .btn-retry {
-    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-007bff) 0%, var(--mte-legacy-0056b3) 100%);
     color: white;
     box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
 }
@@ -1249,11 +1249,11 @@ path {
 .sct-validation-content .btn-retry:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
-    background: linear-gradient(135deg, #0056b3 0%, #004085 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-0056b3) 0%, var(--mte-legacy-004085) 100%);
 }
 
 .sct-validation-content .btn-continue {
-    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-6c757d) 0%, var(--mte-legacy-495057) 100%);
     color: white;
     box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
 }
@@ -1261,7 +1261,7 @@ path {
 .sct-validation-content .btn-continue:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
-    background: linear-gradient(135deg, #495057 0%, #343a40 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-495057) 0%, var(--mte-legacy-343a40) 100%);
 }
 
 /* 반응형 디자인 */
@@ -1312,8 +1312,8 @@ path {
     margin: 30px auto;
     padding: 20px;
     max-width: 1200px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border: 2px solid #6c757d;
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
+    border: 2px solid var(--mte-legacy-6c757d);
     border-radius: 12px;
     font-family: 'Noto Sans KR', sans-serif;
     box-shadow: 0 4px 12px rgba(108, 117, 125, 0.1);
@@ -1324,13 +1324,13 @@ path {
     align-items: center;
     justify-content: center;
     margin-bottom: 15px;
-    color: #495057;
+    color: var(--mte-legacy-495057);
     font-weight: 700;
     font-size: 1.1rem;
 }
 
 .test-disclaimer .disclaimer-content {
-    color: #495057;
+    color: var(--mte-legacy-495057);
     line-height: 1.6;
 }
 
@@ -1350,7 +1350,7 @@ path {
 
 .test-disclaimer .disclaimer-content li::before {
     content: "•";
-    color: #6c757d;
+    color: var(--mte-legacy-6c757d);
     font-weight: bold;
     font-size: 1.2rem;
     position: absolute;
@@ -1362,8 +1362,8 @@ path {
 .teacher-disclaimer {
     margin: 25px 30px;
     padding: 25px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border: 2px solid #6c757d;
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
+    border: 2px solid var(--mte-legacy-6c757d);
     border-radius: 12px;
     font-family: 'Noto Sans KR', sans-serif;
     box-shadow: 0 4px 12px rgba(108, 117, 125, 0.1);
@@ -1374,13 +1374,13 @@ path {
     align-items: center;
     justify-content: center;
     margin-bottom: 15px;
-    color: #495057;
+    color: var(--mte-legacy-495057);
     font-weight: 700;
     font-size: 1.1rem;
 }
 
 .teacher-disclaimer .disclaimer-content {
-    color: #495057;
+    color: var(--mte-legacy-495057);
     line-height: 1.6;
 }
 
@@ -1400,7 +1400,7 @@ path {
 
 .teacher-disclaimer .disclaimer-content li::before {
     content: "•";
-    color: #6c757d;
+    color: var(--mte-legacy-6c757d);
     font-weight: bold;
     font-size: 1.2rem;
     position: absolute;

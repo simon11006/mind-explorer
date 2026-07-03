@@ -4,7 +4,7 @@
 
 .language-selector {
     padding: 4px 8px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--mte-legacy-ddd);
     border-radius: 4px;
     background: white;
     font-size: 0.9rem;
@@ -15,12 +15,12 @@
 
 .language-selector:focus {
     outline: none;
-    border-color: var(--primary, #4DB6AC);
+    border-color: var(--primary, var(--mte-legacy-4db6ac));
     box-shadow: 0 0 0 2px rgba(77, 182, 172, 0.2);
 }
 
 .language-selector:hover {
-    border-color: var(--primary, #4DB6AC);
+    border-color: var(--primary, var(--mte-legacy-4db6ac));
 }
 
 /* 모바일 대응 */

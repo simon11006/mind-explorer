@@ -10,7 +10,7 @@
 /* 학생용 고민망원경만을 위한 독립적인 스타일 */
 #worry-module:not(.teacher-worry-module) .worry-module-header,
 .module-screen:not(.teacher-worry-module) .worry-module-header {
-    background: linear-gradient(135deg, #4DB6AC 0%, #26A69A 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-4db6ac) 0%, var(--mte-legacy-26a69a) 100%);
     border-radius: 15px;
     padding: 20px;
     margin-bottom: 25px;
@@ -38,7 +38,7 @@
     justify-content: center;
     margin-right: 20px;
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    border: 3px solid #B2DFDB;
+    border: 3px solid var(--mte-legacy-b2dfdb);
 }
 
 .header-icon {
@@ -57,7 +57,7 @@
 }
 
 .worry-module-header .module-description {
-    color: #E0F2F1;
+    color: var(--mte-legacy-e0f2f1);
     font-size: 16px;
     margin: 0;
     line-height: 1.4;
@@ -128,7 +128,7 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 15px;
-    background-color: #f8f9fa;
+    background-color: var(--mte-legacy-f8f9fa);
     padding: 15px;
     border-radius: 10px;
 }
@@ -161,7 +161,7 @@
     justify-content: space-between;
     align-items: center;
     margin-bottom: 20px;
-    background-color: #f8f9fa;
+    background-color: var(--mte-legacy-f8f9fa);
     padding: 15px;
     border-radius: 10px;
 }
@@ -174,7 +174,7 @@
 
 /* 감정 태그 필터 */
 .emotion-tag-filter-container {
-    background-color: #f5f8fa;
+    background-color: var(--mte-legacy-f5f8fa);
     border-radius: 10px;
     padding: 8px 10px;
     margin-bottom: 10px;
@@ -205,7 +205,7 @@
     flex-direction: column;
     align-items: center;
     padding: 6px 8px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 15px;
     background-color: white;
     cursor: pointer;
@@ -244,7 +244,7 @@
 }
 
 .emotion-tag-btn[data-tag="all"] {
-    background-color: #e5f6f4;
+    background-color: var(--mte-legacy-e5f6f4);
     border-color: var(--primary-light);
 }
 
@@ -285,18 +285,18 @@
     text-align: center;
     font-size: 0.95rem;
     padding: 12px 8px;
-    background-color: #e0f2f1;
-    color: #00796b;
-    border-bottom: 2px solid #b2dfdb;
+    background-color: var(--mte-legacy-e0f2f1);
+    color: var(--mte-legacy-00796b);
+    border-bottom: 2px solid var(--mte-legacy-b2dfdb);
 }
 
 #worry-module:not(.teacher-worry-module) .board-table td,
 .module-screen:not(.teacher-worry-module) .board-table td {
     padding: 12px 15px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--mte-legacy-eee);
     transition: all 0.2s;
     padding: 10px 8px;
-    border-bottom: 1px solid #e0f2f1;
+    border-bottom: 1px solid var(--mte-legacy-e0f2f1);
 }
 
 .board-table th.text-center,
@@ -316,8 +316,8 @@
 }
 
 .post-row:hover {
-    background-color: #f0f8ff;
-    background-color: #f5f5f5;
+    background-color: var(--mte-legacy-f0f8ff);
+    background-color: var(--mte-legacy-f5f5f5);
 }
 
 .post-row:last-child td {
@@ -325,11 +325,11 @@
 }
 
 .solved-post {
-    background-color: #f3f9f7;
+    background-color: var(--mte-legacy-f3f9f7);
 }
 
 .solved-post:hover {
-    background-color: #e6f3f0;
+    background-color: var(--mte-legacy-e6f3f0);
 }
 
 .post-number {
@@ -369,7 +369,7 @@
 }
 
 .solved-badge {
-    background-color: #4CAF50;
+    background-color: var(--mte-legacy-4caf50);
     color: white;
     padding: 2px 6px;
     border-radius: 8px;
@@ -396,7 +396,7 @@
 }
 
 .my-post-badge {
-    background-color: #4DB6AC;
+    background-color: var(--mte-legacy-4db6ac);
     color: white;
     font-size: 0.8rem;
     padding: 2px 6px;
@@ -428,7 +428,7 @@
     margin: 20px 0;
     visibility: visible !important;
     opacity: 1 !important;
-    background-color: #f9f9f9;
+    background-color: var(--mte-legacy-f9f9f9);
     padding: 15px;
     border-radius: 10px;
     border: none;
@@ -437,7 +437,7 @@
 .pagination-btn {
     padding: 8px 15px;
     background-color: white;
-    border: 1px solid #ddd;
+    border: 1px solid var(--mte-legacy-ddd);
     border-radius: 20px;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -468,7 +468,7 @@
 
 .post-info-container {
     padding: 15px;
-    background-color: #f9f9f9;
+    background-color: var(--mte-legacy-f9f9f9);
     border-radius: 10px;
 }
 
@@ -494,7 +494,7 @@
     padding: 20px;
     border-radius: 10px;
     margin-bottom: 20px;
-    border: 1px solid #eee;
+    border: 1px solid var(--mte-legacy-eee);
     min-height: 150px;
 }
 
@@ -516,15 +516,15 @@
     gap: 5px;
     padding: 8px 15px;
     border-radius: 20px;
-    background-color: #f5f5f5;
-    border: 1px solid #e0e0e0;
+    background-color: var(--mte-legacy-f5f5f5);
+    border: 1px solid var(--mte-legacy-e0e0e0);
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .reaction-btn:hover {
-    background-color: #e9e9e9;
+    background-color: var(--mte-legacy-e9e9e9);
     transform: translateY(-2px);
 }
 
@@ -556,7 +556,7 @@
     padding: 10px 15px;
     border-radius: 10px;
     background-color: white;
-    border: 1px solid #ddd;
+    border: 1px solid var(--mte-legacy-ddd);
     font-size: 0.9rem;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -568,42 +568,42 @@
 }
 
 .like-btn {
-    background-color: #FFE4E1;
-    border-color: #FF6B6B;
-    color: #E53935;
+    background-color: var(--mte-legacy-ffe4e1);
+    border-color: var(--mte-legacy-ff6b6b);
+    color: var(--mte-legacy-e53935);
 }
 
 .like-btn:hover {
-    background-color: #FFD1D1;
+    background-color: var(--mte-legacy-ffd1d1);
 }
 
 .edit-btn {
-    background-color: #E3F2FD;
-    border-color: #2196F3;
-    color: #1976D2;
+    background-color: var(--mte-legacy-e3f2fd);
+    border-color: var(--mte-legacy-2196f3);
+    color: var(--mte-legacy-1976d2);
 }
 
 .delete-btn {
-    background-color: #FFEBEE;
-    border-color: #F44336;
-    color: #D32F2F;
+    background-color: var(--mte-legacy-ffebee);
+    border-color: var(--mte-legacy-f44336);
+    color: var(--mte-legacy-d32f2f);
 }
 
 .solve-btn {
-    background-color: #E8F5E9;
-    border-color: #4CAF50;
-    color: #388E3C;
+    background-color: var(--mte-legacy-e8f5e9);
+    border-color: var(--mte-legacy-4caf50);
+    color: var(--mte-legacy-388e3c);
 }
 
 .list-btn {
-    background-color: #F5F5F5;
-    border-color: #9E9E9E;
-    color: #616161;
+    background-color: var(--mte-legacy-f5f5f5);
+    border-color: var(--mte-legacy-9e9e9e);
+    color: var(--mte-legacy-616161);
 }
 
 /* 댓글 섹션 */
 .comments-section {
-    background-color: #f9f9f9;
+    background-color: var(--mte-legacy-f9f9f9);
     border-radius: 15px;
     padding: 20px;
     margin-top: 30px;
@@ -617,7 +617,7 @@
     gap: 8px;
     font-size: 1.2rem;
     padding-bottom: 10px;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .comments-list {
@@ -640,7 +640,7 @@
     padding: 15px;
     margin-bottom: 15px;
     box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    border-left: 3px solid #ddd;
+    border-left: 3px solid var(--mte-legacy-ddd);
 }
 
 .comment-header {
@@ -662,7 +662,7 @@
     width: 25px;
     height: 25px;
     border-radius: 50%;
-    background-color: #f0f0f0;
+    background-color: var(--mte-legacy-f0f0f0);
 }
 
 .teacher-icon {
@@ -670,7 +670,7 @@
 }
 
 .student-icon {
-    background-color: #E8EAF6;
+    background-color: var(--mte-legacy-e8eaf6);
 }
 
 .author-name {
@@ -708,20 +708,20 @@
 }
 
 .like-comment-btn:hover {
-    background-color: #FFEBEE;
-    color: #E53935;
+    background-color: var(--mte-legacy-ffebee);
+    color: var(--mte-legacy-e53935);
 }
 
 .like-comment-btn.active {
-    background-color: #FFEBEE;
-    color: #E53935;
+    background-color: var(--mte-legacy-ffebee);
+    color: var(--mte-legacy-e53935);
 }
 
 .helped-badge {
     display: inline-block;
     padding: 5px 10px;
-    background-color: #FFEBEE;
-    color: #E53935;
+    background-color: var(--mte-legacy-ffebee);
+    color: var(--mte-legacy-e53935);
     border-radius: 20px;
     font-size: 0.9rem;
 }
@@ -731,9 +731,9 @@
 }
 
 .highlighted-comment {
-    background-color: #FFF3E0; /* Warm highlight color */
+    background-color: var(--mte-legacy-fff3e0); /* Warm highlight color */
     border-left: none; /* Remove left border */
-    border: 1px solid #FFE0B2; /* Add a soft full border instead */
+    border: 1px solid var(--mte-legacy-ffe0b2); /* Add a soft full border instead */
 }
 
 .manage-buttons {
@@ -755,19 +755,19 @@
 }
 
 .edit-comment-btn {
-    color: #1976D2;
+    color: var(--mte-legacy-1976d2);
 }
 
 .edit-comment-btn:hover {
-    background-color: #E3F2FD;
+    background-color: var(--mte-legacy-e3f2fd);
 }
 
 .delete-comment-btn {
-    color: #D32F2F;
+    color: var(--mte-legacy-d32f2f);
 }
 
 .delete-comment-btn:hover {
-    background-color: #FFEBEE;
+    background-color: var(--mte-legacy-ffebee);
 }
 
 .edit-comment-form {
@@ -777,7 +777,7 @@
 .edit-comment-textarea {
     width: 100%;
     padding: 10px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--mte-legacy-ddd);
     border-radius: 5px;
     min-height: 100px;
     margin-bottom: 10px;
@@ -858,7 +858,7 @@
 .write-description {
     color: var(--text-medium);
     margin-bottom: 20px;
-    background-color: #E0F7FA;
+    background-color: var(--mte-legacy-e0f7fa);
     padding: 15px;
     border-radius: 10px;
     border-left: 4px solid var(--primary);
@@ -879,7 +879,7 @@
     align-items: center;
     justify-content: center;
     padding: 6px 8px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 15px;
     background-color: white;
     cursor: pointer;
@@ -1007,7 +1007,7 @@
     box-sizing: border-box;
     margin-bottom: 20px;
     padding: 15px;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
 }
 
@@ -1037,25 +1037,25 @@
 
 /* 교사용 고민망원경 테이블 헤더와 셀 스타일 */
 .teacher-worry-module .board-table thead {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
 }
 
 .teacher-worry-module .board-table th {
     padding: 15px 12px;
     text-align: center;
     font-weight: 600;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-size: 0.9rem;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
 }
 
 .teacher-worry-module .board-table tbody tr {
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--mte-legacy-f0f0f0);
     transition: background-color 0.2s;
 }
 
 .teacher-worry-module .board-table tbody tr:hover {
-    background-color: #f8f9fa;
+    background-color: var(--mte-legacy-f8f9fa);
 }
 
 .teacher-worry-module .board-table td {
@@ -1075,7 +1075,7 @@
 
 /* 교사용 고민망원경 헤더 - 통일된 스타일 */
 .worry-board-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
     color: white !important;
     padding: 24px 10px !important;
     margin: 0 0 25px 0 !important;
@@ -1157,7 +1157,7 @@
     align-items: center;
     gap: 15px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--mte-legacy-e9ecef);
     transition: all 0.3s ease;
     min-height: 70px;
 }
@@ -1170,13 +1170,13 @@
 .worry-stats-cards .stat-card .card-icon {
     width: 60px;
     height: 60px;
-    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+    background: linear-gradient(135deg, var(--mte-legacy-e3f2fd), var(--mte-legacy-bbdefb));
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 1.8rem;
-    color: #1976d2;
+    color: var(--mte-legacy-1976d2);
     flex-shrink: 0;
 }
 
@@ -1187,7 +1187,7 @@
 .worry-stats-cards .stat-card .card-value {
     font-size: 2.2rem;
     font-weight: 700;
-    color: #333;
+    color: var(--mte-legacy-333);
     line-height: 1;
     margin-bottom: 5px;
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
@@ -1195,30 +1195,30 @@
 
 .worry-stats-cards .stat-card .card-label {
     font-size: 0.9rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-weight: 500;
     line-height: 1.2;
 }
 
 /* 개별 카드 색상 테마 */
 .worry-stats-cards .stat-card:nth-child(1) .card-icon {
-    background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-    color: #1976d2;
+    background: linear-gradient(135deg, var(--mte-legacy-e3f2fd), var(--mte-legacy-bbdefb));
+    color: var(--mte-legacy-1976d2);
 }
 
 .worry-stats-cards .stat-card:nth-child(2) .card-icon {
-    background: linear-gradient(135deg, #fff3e0, #ffe0b2);
-    color: #f57c00;
+    background: linear-gradient(135deg, var(--mte-legacy-fff3e0), var(--mte-legacy-ffe0b2));
+    color: var(--mte-legacy-f57c00);
 }
 
 .worry-stats-cards .stat-card:nth-child(3) .card-icon {
-    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
-    color: #388e3c;
+    background: linear-gradient(135deg, var(--mte-legacy-e8f5e9), var(--mte-legacy-c8e6c9));
+    color: var(--mte-legacy-388e3c);
 }
 
 .worry-stats-cards .stat-card:nth-child(4) .card-icon {
-    background: linear-gradient(135deg, #f3e5f5, #e1bee7);
-    color: #7b1fa2;
+    background: linear-gradient(135deg, var(--mte-legacy-f3e5f5), var(--mte-legacy-e1bee7));
+    color: var(--mte-legacy-7b1fa2);
 }
 
 /* 교사용 고민게시판 콘텐츠 영역 - 확장 */
@@ -1227,7 +1227,7 @@
     border-radius: 12px;
     padding: 30px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--mte-legacy-e9ecef);
     min-height: 500px;
     width: 100%;
     max-width: none;
@@ -1246,8 +1246,8 @@
 .worry-board-content .loading-spinner {
     width: 40px;
     height: 40px;
-    border: 4px solid #f3f3f3;
-    border-top: 4px solid #667eea;
+    border: 4px solid var(--mte-legacy-f3f3f3);
+    border-top: 4px solid var(--mte-legacy-667eea);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: 15px;
@@ -1256,7 +1256,7 @@
 .worry-board-content .error-message {
     text-align: center;
     padding: 60px 20px;
-    color: #666;
+    color: var(--mte-legacy-666);
 }
 
 .worry-board-content .error-message p {
@@ -1283,7 +1283,7 @@
 .worry-list-container .board-top-controls {
     margin-bottom: 20px;
     padding: 15px;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
 }
 
@@ -1295,7 +1295,7 @@
 
 .worry-list-container .search-input-group select {
     padding: 8px 12px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--mte-legacy-ddd);
     border-radius: 6px;
     background: white;
     font-size: 0.9rem;
@@ -1305,7 +1305,7 @@
 .worry-list-container .search-input-group input {
     flex: 1;
     padding: 8px 12px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--mte-legacy-ddd);
     border-radius: 6px;
     font-size: 0.9rem;
 }
@@ -1320,7 +1320,7 @@
 .worry-list-container .emotion-tag-filter-container {
     margin-bottom: 20px;
     padding: 15px;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
 }
 
@@ -1330,7 +1330,7 @@
     gap: 8px;
     margin-bottom: 10px;
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .worry-list-container .emotion-tag-buttons {
@@ -1342,7 +1342,7 @@
 
 .worry-list-container .emotion-tag-btn {
     background: white;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--mte-legacy-e0e0e0);
     border-radius: 16px;
     padding: 6px 12px;
     cursor: pointer;
@@ -1352,13 +1352,13 @@
 }
 
 .worry-list-container .emotion-tag-btn:hover {
-    border-color: #667eea;
-    background: #f0f4ff;
+    border-color: var(--mte-legacy-667eea);
+    background: var(--mte-legacy-f0f4ff);
 }
 
 .worry-list-container .emotion-tag-btn.active {
-    background: #667eea;
-    border-color: #667eea;
+    background: var(--mte-legacy-667eea);
+    border-color: var(--mte-legacy-667eea);
     color: white;
 }
 
@@ -1395,33 +1395,33 @@
 }
 
 .worry-list-container .board-table thead {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
 }
 
 .worry-list-container .board-table th {
     padding: 15px 12px;
     text-align: center;
     font-weight: 600;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-size: 0.9rem;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
 }
 
 .worry-list-container .board-table tbody tr {
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--mte-legacy-f0f0f0);
     transition: background-color 0.2s;
 }
 
 .worry-list-container .board-table tbody tr:hover {
-    background-color: #f8f9fa;
+    background-color: var(--mte-legacy-f8f9fa);
 }
 
 .worry-list-container .board-table tbody tr.my-post {
-    background-color: #fff3e0;
+    background-color: var(--mte-legacy-fff3e0);
 }
 
 .worry-list-container .board-table tbody tr.my-post:hover {
-    background-color: #ffe0b2;
+    background-color: var(--mte-legacy-ffe0b2);
 }
 
 .worry-list-container .board-table td {
@@ -1432,16 +1432,16 @@
 
 .worry-list-container .post-title-text {
     font-weight: 500;
-    color: #333;
+    color: var(--mte-legacy-333);
     cursor: pointer;
 }
 
 .worry-list-container .post-title-text:hover {
-    color: #667eea;
+    color: var(--mte-legacy-667eea);
 }
 
 .worry-list-container .solved-badge {
-    background: #4caf50;
+    background: var(--mte-legacy-4caf50);
     color: white;
     padding: 2px 8px;
     border-radius: 10px;
@@ -1451,7 +1451,7 @@
 }
 
 .worry-list-container .my-post-badge {
-    background: #2196f3;
+    background: var(--mte-legacy-2196f3);
     color: white;
     padding: 2px 8px;
     border-radius: 10px;
@@ -1461,7 +1461,7 @@
 
 .worry-list-container .comment-count {
     margin-left: 8px;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.8rem;
 }
 
@@ -1496,7 +1496,7 @@
 
 .worry-list-container .pagination-btn {
     padding: 8px 16px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--mte-legacy-ddd);
     background: white;
     border-radius: 6px;
     cursor: pointer;
@@ -1508,9 +1508,9 @@
 }
 
 .worry-list-container .pagination-btn:hover {
-    background: #f0f4ff;
-    border-color: #667eea;
-    color: #667eea;
+    background: var(--mte-legacy-f0f4ff);
+    border-color: var(--mte-legacy-667eea);
+    color: var(--mte-legacy-667eea);
 }
 
 .worry-list-container .pagination-btn:disabled {
@@ -1521,7 +1521,7 @@
 .worry-list-container .page-info {
     padding: 8px 16px;
     font-size: 0.9rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-weight: 500;
 }
 
@@ -1529,7 +1529,7 @@
 .worry-list-container .no-posts-message {
     text-align: center;
     padding: 60px 20px;
-    color: #666;
+    color: var(--mte-legacy-666);
 }
 
 .worry-list-container .no-posts-icon {
@@ -1698,9 +1698,9 @@
 .custom-emotion-container {
     margin-top: 15px;
     padding: 15px;
-    background-color: #f8f9fa;
+    background-color: var(--mte-legacy-f8f9fa);
     border-radius: 10px;
-    border: 2px dashed #A0A0A0;
+    border: 2px dashed var(--mte-legacy-a0a0a0);
     transition: all 0.3s ease;
 }
 
@@ -1711,7 +1711,7 @@
 .custom-emotion-container input {
     width: 100%;
     padding: 10px 12px;
-    border: 2px solid #ddd;
+    border: 2px solid var(--mte-legacy-ddd);
     border-radius: 8px;
     font-size: 0.9rem;
     background-color: white;
@@ -1721,12 +1721,12 @@
 
 .custom-emotion-container input:focus {
     outline: none;
-    border-color: #4DB6AC;
+    border-color: var(--mte-legacy-4db6ac);
     box-shadow: 0 0 0 3px rgba(77, 182, 172, 0.1);
 }
 
 .custom-emotion-container input::placeholder {
-    color: #999;
+    color: var(--mte-legacy-999);
 }
 
 .edit-textarea {
@@ -1779,8 +1779,8 @@
 
 /* 관리자 선택기 컨테이너 */
 .admin-controls-container {
-    background: #f8f9fa;
-    border: 1px solid #e9ecef;
+    background: var(--mte-legacy-f8f9fa);
+    border: 1px solid var(--mte-legacy-e9ecef);
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 20px;
@@ -1795,7 +1795,7 @@
 
 .admin-selectors select {
     padding: 10px 14px;
-    border: 2px solid #ddd;
+    border: 2px solid var(--mte-legacy-ddd);
     border-radius: 8px;
     background: white;
     font-size: 14px;
@@ -1806,13 +1806,13 @@
 
 .admin-selectors select:focus {
     outline: none;
-    border-color: #4db6ac;
+    border-color: var(--mte-legacy-4db6ac);
     box-shadow: 0 0 0 3px rgba(77, 182, 172, 0.1);
 }
 
 .admin-selectors select:hover {
-    border-color: #4db6ac;
-    background-color: #fafafa;
+    border-color: var(--mte-legacy-4db6ac);
+    background-color: var(--mte-legacy-fafafa);
 }
 
 /* 반응형 디자인 개선 */
@@ -1858,12 +1858,12 @@
 
 .admin-observation-badge {
     background: rgba(255, 255, 255, 0.95);
-    border: 2px solid #1976d2;
+    border: 2px solid var(--mte-legacy-1976d2);
     border-radius: 25px;
     padding: 10px 18px;
     font-size: 14px;
     font-weight: 600;
-    color: #1976d2;
+    color: var(--mte-legacy-1976d2);
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
     backdrop-filter: blur(10px);
     white-space: nowrap;

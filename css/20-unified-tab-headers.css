@@ -16,7 +16,7 @@
 .worry-board-header,
 .counseling-header,
 .resource-share-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
     color: white !important;
     padding: 24px 10px !important;
     margin: 0 !important;

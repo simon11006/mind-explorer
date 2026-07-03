@@ -1167,7 +1167,7 @@
 
     .teacher-content {
         box-shadow: none;
-        border: 1px solid #E0E0E0;
+        border: 1px solid var(--mte-legacy-e0e0e0);
     }
 
     @page {
@@ -1796,7 +1796,7 @@
     .board-table td::before {
         content: attr(data-label) ": " !important;
         font-weight: bold !important;
-        color: #666 !important;
+        color: var(--mte-legacy-666) !important;
         display: inline-block !important;
         width: 80px !important;
     }

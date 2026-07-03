@@ -9,8 +9,8 @@
     align-items: flex-end;
     flex-wrap: wrap;
     gap: 12px;
-    background: #fff;
-    border: 1px solid #e3e8ef;
+    background: var(--mte-legacy-fff);
+    border: 1px solid var(--mte-legacy-e3e8ef);
     border-radius: 10px;
     padding: 12px 14px;
     margin-bottom: 14px;
@@ -22,43 +22,43 @@
     gap: 4px;
     font-size: 0.85rem;
     font-weight: 600;
-    color: #5d6d7e;
+    color: var(--mte-legacy-5d6d7e);
 }
 
 .gt-semester-compare .sc-picker-select {
     font-size: 0.95rem;
     padding: 7px 10px;
-    border: 1px solid #cfd8e3;
+    border: 1px solid var(--mte-legacy-cfd8e3);
     border-radius: 8px;
-    background: #fff;
-    color: #2c3e50;
+    background: var(--mte-legacy-fff);
+    color: var(--mte-legacy-2c3e50);
     cursor: pointer;
 }
 
 .gt-semester-compare .sc-picker-select:focus {
-    outline: 2px solid #aecbfa;
-    border-color: #4a90d9;
+    outline: 2px solid var(--mte-legacy-aecbfa);
+    border-color: var(--mte-legacy-4a90d9);
 }
 
 .gt-semester-compare .sc-picker-arrow {
     font-size: 1.2rem;
-    color: #95a5a6;
+    color: var(--mte-legacy-95a5a6);
     padding-bottom: 8px;
 }
 
 .gt-semester-compare .sc-period-note {
-    background: #f0f7ff;
-    border: 1px solid #cfe3ff;
+    background: var(--mte-legacy-f0f7ff);
+    border: 1px solid var(--mte-legacy-cfe3ff);
     border-radius: 10px;
     padding: 10px 14px;
     font-size: 0.95rem;
-    color: #2c3e50;
+    color: var(--mte-legacy-2c3e50);
     margin-bottom: 18px;
 }
 
 .gt-semester-compare .sc-section-title {
     font-size: 1.1rem;
-    color: #34495e;
+    color: var(--mte-legacy-34495e);
     margin: 22px 0 10px;
 }
 
@@ -70,8 +70,8 @@
 
 .gt-semester-compare .sc-card {
     flex: 1 1 150px;
-    background: #ffffff;
-    border: 1px solid #e3e8ef;
+    background: var(--mte-legacy-ffffff);
+    border: 1px solid var(--mte-legacy-e3e8ef);
     border-radius: 12px;
     padding: 14px 16px;
     text-align: center;
@@ -81,24 +81,24 @@
 .gt-semester-compare .sc-card-num {
     font-size: 1.3rem;
     font-weight: 700;
-    color: #2c3e50;
+    color: var(--mte-legacy-2c3e50);
 }
 
 .gt-semester-compare .sc-card-label {
     font-size: 0.85rem;
-    color: #7f8c8d;
+    color: var(--mte-legacy-7f8c8d);
     margin-top: 4px;
 }
 
-.gt-semester-compare .sc-card.sc-improved .sc-card-num { color: #27ae60; }
-.gt-semester-compare .sc-card.sc-worsened .sc-card-num { color: #e74c3c; }
-.gt-semester-compare .sc-card.sc-maintained .sc-card-num { color: #f39c12; }
-.gt-semester-compare .sc-card.sc-na .sc-card-num { color: #95a5a6; }
+.gt-semester-compare .sc-card.sc-improved .sc-card-num { color: var(--mte-legacy-27ae60); }
+.gt-semester-compare .sc-card.sc-worsened .sc-card-num { color: var(--mte-legacy-e74c3c); }
+.gt-semester-compare .sc-card.sc-maintained .sc-card-num { color: var(--mte-legacy-f39c12); }
+.gt-semester-compare .sc-card.sc-na .sc-card-num { color: var(--mte-legacy-95a5a6); }
 
 .gt-semester-compare .sc-table {
     width: 100%;
     border-collapse: collapse;
-    background: #fff;
+    background: var(--mte-legacy-fff);
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
@@ -108,8 +108,8 @@
 .gt-semester-compare .sc-table-narrow { max-width: 520px; }
 
 .gt-semester-compare .sc-table th {
-    background: #667eea;
-    color: #fff;
+    background: var(--mte-legacy-667eea);
+    color: var(--mte-legacy-fff);
     padding: 9px 12px;
     text-align: left;
     font-weight: 600;
@@ -117,11 +117,11 @@
 
 .gt-semester-compare .sc-table td {
     padding: 8px 12px;
-    border-bottom: 1px solid #f0f2f7;
-    color: #2c3e50;
+    border-bottom: 1px solid var(--mte-legacy-f0f2f7);
+    color: var(--mte-legacy-2c3e50);
 }
 
-.gt-semester-compare .sc-n { color: #95a5a6; font-size: 0.82em; }
+.gt-semester-compare .sc-n { color: var(--mte-legacy-95a5a6); font-size: 0.82em; }
 
 .gt-semester-compare .sc-dir {
     display: inline-block;
@@ -131,10 +131,10 @@
     font-weight: 600;
 }
 
-.gt-semester-compare .sc-dir.sc-improved { background: #eafaf1; color: #27ae60; }
-.gt-semester-compare .sc-dir.sc-worsened { background: #fdecea; color: #e74c3c; }
-.gt-semester-compare .sc-dir.sc-maintained { background: #fef5e7; color: #f39c12; }
-.gt-semester-compare .sc-dir.sc-na { background: #f2f4f4; color: #95a5a6; }
+.gt-semester-compare .sc-dir.sc-improved { background: var(--mte-legacy-eafaf1); color: var(--mte-legacy-27ae60); }
+.gt-semester-compare .sc-dir.sc-worsened { background: var(--mte-legacy-fdecea); color: var(--mte-legacy-e74c3c); }
+.gt-semester-compare .sc-dir.sc-maintained { background: var(--mte-legacy-fef5e7); color: var(--mte-legacy-f39c12); }
+.gt-semester-compare .sc-dir.sc-na { background: var(--mte-legacy-f2f4f4); color: var(--mte-legacy-95a5a6); }
 
 /* Big5 변화량 부호 배지(방향 판정 아님 — 증가/감소만) */
 .gt-semester-compare .sc-delta {
@@ -146,26 +146,26 @@
     font-size: 0.85em;
     font-weight: 700;
 }
-.gt-semester-compare .sc-delta-up { background: #eaf2fb; color: #2e86de; }
-.gt-semester-compare .sc-delta-down { background: #fbeeea; color: #d35400; }
-.gt-semester-compare .sc-delta-flat { background: #f2f4f4; color: #7f8c8d; }
-.gt-semester-compare .sc-delta-na { background: #f2f4f4; color: #95a5a6; }
+.gt-semester-compare .sc-delta-up { background: var(--mte-legacy-eaf2fb); color: var(--mte-legacy-2e86de); }
+.gt-semester-compare .sc-delta-down { background: var(--mte-legacy-fbeeea); color: var(--mte-legacy-d35400); }
+.gt-semester-compare .sc-delta-flat { background: var(--mte-legacy-f2f4f4); color: var(--mte-legacy-7f8c8d); }
+.gt-semester-compare .sc-delta-na { background: var(--mte-legacy-f2f4f4); color: var(--mte-legacy-95a5a6); }
 
 /* 그림검사 관심도 변화(완화/유지/심화) — sc-dir 배지 재사용 */
 .gt-semester-compare .sc-draw-subtitle {
     margin: 16px 0 6px;
     font-size: 0.98rem;
-    color: #2c3e50;
+    color: var(--mte-legacy-2c3e50);
 }
-.gt-semester-compare .sc-dir.sc-draw-improved { background: #eafaf1; color: #27ae60; }
-.gt-semester-compare .sc-dir.sc-draw-worsened { background: #fdecea; color: #e74c3c; }
-.gt-semester-compare .sc-dir.sc-draw-maintained { background: #fef5e7; color: #f39c12; }
-.gt-semester-compare .sc-dir.sc-draw-null { background: #f2f4f4; color: #95a5a6; }
+.gt-semester-compare .sc-dir.sc-draw-improved { background: var(--mte-legacy-eafaf1); color: var(--mte-legacy-27ae60); }
+.gt-semester-compare .sc-dir.sc-draw-worsened { background: var(--mte-legacy-fdecea); color: var(--mte-legacy-e74c3c); }
+.gt-semester-compare .sc-dir.sc-draw-maintained { background: var(--mte-legacy-fef5e7); color: var(--mte-legacy-f39c12); }
+.gt-semester-compare .sc-dir.sc-draw-null { background: var(--mte-legacy-f2f4f4); color: var(--mte-legacy-95a5a6); }
 
 .gt-semester-compare .sc-footnote {
     margin-top: 14px;
     font-size: 0.82rem;
-    color: #95a5a6;
+    color: var(--mte-legacy-95a5a6);
     line-height: 1.5;
 }
 

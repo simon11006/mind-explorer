@@ -1,7 +1,7 @@
 /* 마음 지표 (과제 B, 비병리화) — 성장추이 "마음 지표(새 모델)" 하위 탭. ?measure=new 뒤에서만 노출. */
 .measurement-view { padding: 4px 2px; }
 .measurement-view .mm-disclaimer {
-  background: #E8F5E9; color: #2E7D32; border-radius: 10px;
+  background: var(--mte-legacy-e8f5e9); color: var(--mte-legacy-2e7d32); border-radius: 10px;
   padding: 10px 14px; font-size: 0.92rem; margin: 0 0 14px;
 }
 
@@ -9,43 +9,43 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px;
 }
 .measurement-view .mm-card {
-  background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 14px; text-align: center;
+  background: var(--mte-legacy-fff); border: 1px solid var(--mte-legacy-eee); border-radius: 12px; padding: 14px; text-align: center;
 }
-.measurement-view .mm-card-num { font-size: 1.6rem; font-weight: 800; color: #37474F; }
-.measurement-view .mm-card-label { font-size: 0.82rem; color: #78909C; margin-top: 4px; }
+.measurement-view .mm-card-num { font-size: 1.6rem; font-weight: 800; color: var(--mte-legacy-37474f); }
+.measurement-view .mm-card-label { font-size: 0.82rem; color: var(--mte-legacy-78909c); margin-top: 4px; }
 
 .measurement-view .mm-section { margin: 18px 0; }
-.measurement-view .mm-section h4 { font-size: 0.98rem; color: #455A64; margin: 0 0 10px; }
+.measurement-view .mm-section h4 { font-size: 0.98rem; color: var(--mte-legacy-455a64); margin: 0 0 10px; }
 
 .measurement-view .mm-fam-bars { display: flex; flex-direction: column; gap: 6px; }
 .measurement-view .mm-fam-row { display: flex; align-items: center; gap: 8px; }
-.measurement-view .mm-fam-label { width: 44px; font-size: 0.85rem; color: #546E7A; }
-.measurement-view .mm-fam-bar { flex: 1; background: #F1F3F4; border-radius: 6px; height: 14px; overflow: hidden; }
+.measurement-view .mm-fam-label { width: 44px; font-size: 0.85rem; color: var(--mte-legacy-546e7a); }
+.measurement-view .mm-fam-bar { flex: 1; background: var(--mte-legacy-f1f3f4); border-radius: 6px; height: 14px; overflow: hidden; }
 .measurement-view .mm-fam-fill { display: block; height: 100%; border-radius: 6px; }
-.measurement-view .mm-fam-n { width: 28px; text-align: right; font-size: 0.82rem; color: #607D8B; }
-.measurement-view .mm-fam-joy { background: #FFCA28; }
-.measurement-view .mm-fam-calm { background: #66BB6A; }
-.measurement-view .mm-fam-sad { background: #42A5F5; }
-.measurement-view .mm-fam-anger { background: #EF5350; }
-.measurement-view .mm-fam-worry { background: #7E57C2; }
-.measurement-view .mm-fam-neutral { background: #B0BEC5; }
+.measurement-view .mm-fam-n { width: 28px; text-align: right; font-size: 0.82rem; color: var(--mte-legacy-607d8b); }
+.measurement-view .mm-fam-joy { background: var(--mte-legacy-ffca28); }
+.measurement-view .mm-fam-calm { background: var(--mte-legacy-66bb6a); }
+.measurement-view .mm-fam-sad { background: var(--mte-legacy-42a5f5); }
+.measurement-view .mm-fam-anger { background: var(--mte-legacy-ef5350); }
+.measurement-view .mm-fam-worry { background: var(--mte-legacy-7e57c2); }
+.measurement-view .mm-fam-neutral { background: var(--mte-legacy-b0bec5); }
 
 .measurement-view .mm-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .measurement-view .mm-table th, .measurement-view .mm-table td {
-  padding: 8px 10px; border-bottom: 1px solid #eee; text-align: left; vertical-align: top;
+  padding: 8px 10px; border-bottom: 1px solid var(--mte-legacy-eee); text-align: left; vertical-align: top;
 }
-.measurement-view .mm-table th { color: #607D8B; font-weight: 700; background: #FAFAFA; }
-.measurement-view .mm-sub { font-size: 0.75rem; color: #90A4AE; margin-left: 2px; }
-.measurement-view .mm-none { color: #CFD8DC; }
+.measurement-view .mm-table th { color: var(--mte-legacy-607d8b); font-weight: 700; background: var(--mte-legacy-fafafa); }
+.measurement-view .mm-sub { font-size: 0.75rem; color: var(--mte-legacy-90a4ae); margin-left: 2px; }
+.measurement-view .mm-none { color: var(--mte-legacy-cfd8dc); }
 
 .measurement-view .mm-trend { padding: 2px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; }
-.measurement-view .mm-eased { background: #E3F2FD; color: #1565C0; }
-.measurement-view .mm-same { background: #F5F5F5; color: #757575; }
-.measurement-view .mm-worsened { background: #FFF3E0; color: #E65100; }
-.measurement-view .mm-na { background: #FAFAFA; color: #B0BEC5; }
+.measurement-view .mm-eased { background: var(--mte-legacy-e3f2fd); color: var(--mte-legacy-1565c0); }
+.measurement-view .mm-same { background: var(--mte-legacy-f5f5f5); color: var(--mte-legacy-757575); }
+.measurement-view .mm-worsened { background: var(--mte-legacy-fff3e0); color: var(--mte-legacy-e65100); }
+.measurement-view .mm-na { background: var(--mte-legacy-fafafa); color: var(--mte-legacy-b0bec5); }
 
 .measurement-view .mm-sig {
-  display: inline-block; background: #FFF8E1; color: #8D6E63;
+  display: inline-block; background: var(--mte-legacy-fff8e1); color: var(--mte-legacy-8d6e63);
   border-radius: 8px; padding: 3px 8px; margin: 2px 4px 2px 0; font-size: 0.8rem;
 }
-.measurement-view .mm-empty { text-align: center; color: #B0BEC5; padding: 18px; }
+.measurement-view .mm-empty { text-align: center; color: var(--mte-legacy-b0bec5); padding: 18px; }

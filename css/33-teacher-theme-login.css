@@ -3,7 +3,7 @@
    (refero.design "Clean SaaS / Minimal" + 로그인 글래스모피즘)
 
    원칙
-   - 강조색은 틸 하나로 통일: 파랑(#1976d2)·보라(#667eea) 전면 제거
+   - 강조색은 틸 하나로 통일: 파랑(var(--mte-legacy-1976d2))·보라(var(--mte-legacy-667eea)) 전면 제거
    - 오프화이트 배경 + 은은한 라디얼 틸 그라데이션
    - 글래스모피즘 헤더(반투명 흰색 + blur), 절제된 틸 그림자
    - 둥근 모서리, 알약형 버튼 (로그인과 동일)
@@ -13,12 +13,12 @@
    ============================================================ */
 
 :root {
-    --t-teal-dark:   #006a6c;
-    --t-teal:        #0D9488;
-    --t-teal-bright: #2DD4BF;
-    --t-teal-glow:   #76dfe1;
-    --t-ink:         #2e3335;
-    --t-ink-soft:    #5a6b6b;
+    --t-teal-dark:   var(--mte-legacy-006a6c);
+    --t-teal:        var(--mte-legacy-0d9488);
+    --t-teal-bright: var(--mte-legacy-2dd4bf);
+    --t-teal-glow:   var(--mte-legacy-76dfe1);
+    --t-ink:         var(--mte-legacy-2e3335);
+    --t-ink-soft:    var(--mte-legacy-5a6b6b);
     --t-glass:       rgba(255, 255, 255, 0.88);
     --t-shadow-soft: 0 12px 40px rgba(0, 106, 108, 0.10);
     --t-shadow-card: 0 4px 18px rgba(0, 106, 108, 0.07);
@@ -26,7 +26,7 @@
 
 /* 1. 대시보드 배경 — 오프화이트 + 라디얼 틸 그라데이션 ------- */
 #teacher-dashboard:not(.hidden) {
-    background-color: #f8f9fa !important;
+    background-color: var(--mte-legacy-f8f9fa) !important;
     background-image:
         radial-gradient(ellipse 55% 40% at 12% 8%,  rgba(132, 238, 239, 0.12) 0%, transparent 70%),
         radial-gradient(ellipse 50% 38% at 88% 92%, rgba(77, 186, 188, 0.10) 0%, transparent 70%) !important;
@@ -111,7 +111,7 @@
 
 /* 브랜드 텍스트에만 틸 그라데이션 */
 #teacher-dashboard > .teacher-header .brand-text {
-    background: linear-gradient(135deg, #0A7A70 0%, #0D9488 45%, #2DD4BF 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-0a7a70) 0%, var(--mte-legacy-0d9488) 45%, var(--mte-legacy-2dd4bf) 100%) !important;
     -webkit-background-clip: text !important;
     background-clip: text !important;
     -webkit-text-fill-color: transparent !important;
@@ -135,7 +135,7 @@
 
 #teacher-dashboard > .teacher-header #teacher-logout-btn:hover {
     background: var(--t-teal-dark) !important;
-    color: #fff !important;
+    color: var(--mte-legacy-fff) !important;
     border-color: var(--t-teal-dark) !important;
     transform: translateY(-1px) !important;
     box-shadow: 0 6px 16px rgba(0, 106, 108, 0.22) !important;
@@ -154,7 +154,7 @@
 #teacher-dashboard .counseling-header,
 #teacher-dashboard .resource-share-header,
 #teacher-dashboard .growth-trend-header {
-    background: linear-gradient(135deg, #006a6c 0%, #0A7A70 50%, #0D9488 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-006a6c) 0%, var(--mte-legacy-0a7a70) 50%, var(--mte-legacy-0d9488) 100%) !important;
     box-shadow: 0 8px 24px rgba(0, 106, 108, 0.18) !important;
     border-radius: 16px !important;
     /* 전 탭 동일 크기 — 존재감 있는 페이지 헤더(90px) + 내용 세로 중앙 정렬 */
@@ -172,7 +172,7 @@
 /* 4. 카드 — 부드러운 흰 카드 + 틸 그림자, 둥근 모서리 ------- */
 #teacher-dashboard .analysis-card,
 #teacher-dashboard .action-card {
-    background: #ffffff !important;
+    background: var(--mte-legacy-ffffff) !important;
     border: 1px solid rgba(0, 106, 108, 0.08) !important;
     border-radius: 16px !important;
     box-shadow: var(--t-shadow-card) !important;
@@ -198,7 +198,7 @@
 /* 아이콘 버튼 hover — 보라 → 틸 */
 #teacher-dashboard .btn-icon:hover {
     background: var(--t-teal) !important;
-    color: #fff !important;
+    color: var(--mte-legacy-fff) !important;
     border-color: var(--t-teal) !important;
 }
 
@@ -211,7 +211,7 @@
 }
 
 #teacher-dashboard .admin-badge {
-    background: linear-gradient(135deg, #006a6c 0%, #0D9488 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-006a6c) 0%, var(--mte-legacy-0d9488) 100%) !important;
 }
 
 #teacher-dashboard .admin-filters select:focus {
@@ -221,8 +221,8 @@
 }
 
 #teacher-dashboard #apply-admin-filters {
-    background: linear-gradient(135deg, #006a6c 0%, #005d5e 100%) !important;
-    color: #fff !important;
+    background: linear-gradient(135deg, var(--mte-legacy-006a6c) 0%, var(--mte-legacy-005d5e) 100%) !important;
+    color: var(--mte-legacy-fff) !important;
     border: none !important;
     border-radius: 9999px !important;
     font-weight: 700 !important;
@@ -249,8 +249,8 @@
 #teacher-dashboard .section-main-title {
     font-size: 2.0rem !important;
     font-weight: 700 !important;
-    color: #ffffff !important;
-    -webkit-text-fill-color: #ffffff !important;
+    color: var(--mte-legacy-ffffff) !important;
+    -webkit-text-fill-color: var(--mte-legacy-ffffff) !important;
     text-shadow: none !important;
     line-height: 1.2 !important;
     margin: 0 !important;
@@ -306,8 +306,8 @@
 
 #teacher-dashboard > .teacher-header .brand-icon {
     font-size: 1.9rem !important;
-    color: #0D9488 !important;
-    -webkit-text-fill-color: #0D9488 !important;
+    color: var(--mte-legacy-0d9488) !important;
+    -webkit-text-fill-color: var(--mte-legacy-0d9488) !important;
     flex-shrink: 0 !important;
     line-height: 1 !important;
     vertical-align: middle !important;

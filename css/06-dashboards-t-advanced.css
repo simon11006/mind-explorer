@@ -15,9 +15,9 @@
 /* 성격돋보기 열 분리 스타일 */
 .test-status-table th.personality-separator,
 .test-status-table td.personality-separator {
-    border-left: 3px solid #4caf50;
+    border-left: 3px solid var(--mte-legacy-4caf50);
     padding-left: 20px;
-    background: linear-gradient(135deg, #f0f9f0 0%, #e8f5e8 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f0f9f0) 0%, var(--mte-legacy-e8f5e8) 100%);
     position: relative;
 }
 
@@ -33,18 +33,18 @@
 }
 
 .test-status-table th.personality-separator {
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
     font-weight: 600;
 }
 
 .test-status-table td.personality-separator .btn {
-    background: #4caf50;
-    border-color: #4caf50;
+    background: var(--mte-legacy-4caf50);
+    border-color: var(--mte-legacy-4caf50);
 }
 
 .test-status-table td.personality-separator .btn:hover {
-    background: #45a049;
-    border-color: #45a049;
+    background: var(--mte-legacy-45a049);
+    border-color: var(--mte-legacy-45a049);
 }
 
 /* 성격돋보기 버튼 그룹 스타일 */
@@ -62,44 +62,44 @@
 }
 
 .personality-buttons .btn.btn-primary {
-    background: #2196F3;
-    border-color: #2196F3;
+    background: var(--mte-legacy-2196f3);
+    border-color: var(--mte-legacy-2196f3);
     color: white;
 }
 
 .personality-buttons .btn.btn-primary:hover {
-    background: #1976D2;
-    border-color: #1976D2;
+    background: var(--mte-legacy-1976d2);
+    border-color: var(--mte-legacy-1976d2);
 }
 
 .personality-buttons .btn.btn-success {
-    background: #4caf50;
-    border-color: #4caf50;
+    background: var(--mte-legacy-4caf50);
+    border-color: var(--mte-legacy-4caf50);
     color: white;
 }
 
 .personality-buttons .btn.btn-success:hover {
-    background: #45a049;
-    border-color: #45a049;
+    background: var(--mte-legacy-45a049);
+    border-color: var(--mte-legacy-45a049);
 }
 
 .personality-buttons .btn.btn-info {
-    background: #17a2b8;
-    border-color: #17a2b8;
+    background: var(--mte-legacy-17a2b8);
+    border-color: var(--mte-legacy-17a2b8);
     color: white;
 }
 
 .personality-buttons .btn.btn-info:hover {
-    background: #138496;
-    border-color: #117a8b;
+    background: var(--mte-legacy-138496);
+    border-color: var(--mte-legacy-117a8b);
 }
 
 /* HTP 스타일 성격돋보기 교사용 보고서 */
 .personality-professional-report {
     font-family: 'Noto Sans KR', sans-serif;
     line-height: 1.6;
-    color: #333;
-    background: #f8f9fa;
+    color: var(--mte-legacy-333);
+    background: var(--mte-legacy-f8f9fa);
     min-height: 100vh;
     max-width: 1200px;
     margin: 0 auto;
@@ -154,7 +154,7 @@
     font-size: 1.3rem !important;
     font-weight: 700 !important;
     opacity: 1 !important;
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
     text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
 }
 
@@ -163,12 +163,12 @@
 .htp-professional-report .professional-header .student-info {
     font-size: 1.3rem !important;
     font-weight: 600 !important;
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
 }
 
 .htp-professional-report .header-center .student-name,
 .htp-professional-report .professional-header .student-name {
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
     font-size: 1.3rem !important;
     text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
@@ -179,12 +179,12 @@
 .comprehensive-report-enhanced .professional-header .student-info {
     font-size: 1.3rem !important;
     font-weight: 600 !important;
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
 }
 
 .comprehensive-report-enhanced .header-center .student-name,
 .comprehensive-report-enhanced .professional-header .student-name {
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
     font-size: 1.3rem !important;
     text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
@@ -212,13 +212,13 @@
     box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     margin-bottom: 25px;
     overflow: hidden;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .section-header {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
     padding: 8px 15px !important;
-    border-bottom: 1px solid #dee2e6;
+    border-bottom: 1px solid var(--mte-legacy-dee2e6);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -227,7 +227,7 @@
 .section-title {
     font-size: 1.25rem;
     font-weight: 600;
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
     margin: 0;
     display: flex;
     align-items: center;
@@ -235,7 +235,7 @@
 }
 
 .ai-indicator .ai-badge {
-    background: #1976d2;
+    background: var(--mte-legacy-1976d2);
     color: white;
     padding: 4px 12px;
     border-radius: 12px;
@@ -308,8 +308,8 @@
 }
 
 .profile-card {
-    background: linear-gradient(135deg, #f0f8f0 0%, #e8f5e8 100%);
-    border: 2px solid #c8e6c9;
+    background: linear-gradient(135deg, var(--mte-legacy-f0f8f0) 0%, var(--mte-legacy-e8f5e8) 100%);
+    border: 2px solid var(--mte-legacy-c8e6c9);
     border-radius: 12px;
     padding: 20px;
     text-align: left;
@@ -328,13 +328,13 @@
 .profile-details {
     margin-top: auto;
     padding-top: 15px;
-    border-top: 1px solid #c8e6c9;
+    border-top: 1px solid var(--mte-legacy-c8e6c9);
     flex-grow: 1;
 }
 
 .profile-description {
     font-size: 0.9rem;
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
     margin-bottom: 12px;
     line-height: 1.5;
 }
@@ -344,7 +344,7 @@
 }
 
 .profile-characteristics strong {
-    color: #1b5e20;
+    color: var(--mte-legacy-1b5e20);
     font-size: 0.85rem;
     display: block;
     margin-bottom: 5px;
@@ -354,7 +354,7 @@
     margin: 0;
     padding: 0;
     font-size: 0.8rem;
-    color: #424242;
+    color: var(--mte-legacy-424242);
     list-style: none;
     display: flex;
     flex-wrap: wrap;
@@ -362,12 +362,12 @@
 }
 
 .profile-characteristics li {
-    background: #f5f5f5;
-    border: 1px solid #e0e0e0;
+    background: var(--mte-legacy-f5f5f5);
+    border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 12px;
     padding: 4px 8px;
     font-size: 0.75rem;
-    color: #555;
+    color: var(--mte-legacy-555);
     white-space: nowrap;
     flex: 0 0 auto;
     line-height: 1.2;
@@ -392,14 +392,14 @@
 
 .profile-name {
     font-weight: 600;
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
     font-size: 0.95rem;
 }
 
 .profile-score {
     font-size: 1.8rem;
     font-weight: 700;
-    color: #1b5e20;
+    color: var(--mte-legacy-1b5e20);
     margin-bottom: 8px;
     text-align: center;
 }
@@ -407,7 +407,7 @@
 .profile-score-small {
     font-size: 1rem;
     font-weight: 600;
-    color: #1b5e20;
+    color: var(--mte-legacy-1b5e20);
     background: rgba(27, 94, 32, 0.1);
     padding: 4px 8px;
     border-radius: 12px;
@@ -423,23 +423,23 @@
     margin-bottom: 12px;
 }
 
-.profile-level-badge.very_high { background: #c8e6c9; color: #1b5e20; }
-.profile-level-badge.high { background: #dcedc8; color: #2e7d32; }
-.profile-level-badge.somewhat_high { background: #f1f8e9; color: #388e3c; }
-.profile-level-badge.average { background: #fff3e0; color: #f57c00; }
-.profile-level-badge.somewhat_low { background: #fce4ec; color: #c2185b; }
-.profile-level-badge.low { background: #ffebee; color: #d32f2f; }
-.profile-level-badge.very_low { background: #ffcdd2; color: #b71c1c; }
+.profile-level-badge.very_high { background: var(--mte-legacy-c8e6c9); color: var(--mte-legacy-1b5e20); }
+.profile-level-badge.high { background: var(--mte-legacy-dcedc8); color: var(--mte-legacy-2e7d32); }
+.profile-level-badge.somewhat_high { background: var(--mte-legacy-f1f8e9); color: var(--mte-legacy-388e3c); }
+.profile-level-badge.average { background: var(--mte-legacy-fff3e0); color: var(--mte-legacy-f57c00); }
+.profile-level-badge.somewhat_low { background: var(--mte-legacy-fce4ec); color: var(--mte-legacy-c2185b); }
+.profile-level-badge.low { background: var(--mte-legacy-ffebee); color: var(--mte-legacy-d32f2f); }
+.profile-level-badge.very_low { background: var(--mte-legacy-ffcdd2); color: var(--mte-legacy-b71c1c); }
 
 .profile-bar {
-    background: #e0e0e0;
+    background: var(--mte-legacy-e0e0e0);
     border-radius: 10px;
     height: 6px;
     overflow: hidden;
 }
 
 .profile-fill {
-    background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-81c784) 100%);
     height: 100%;
     border-radius: 10px;
     transition: width 0.8s ease;
@@ -447,14 +447,14 @@
 
 /* AI 종합 분석 */
 .comprehensive-analysis {
-    background: #fafafa;
-    border: 1px solid #e0e0e0;
+    background: var(--mte-legacy-fafafa);
+    border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 8px;
     padding: 25px;
 }
 
 .analysis-text {
-    color: #424242;
+    color: var(--mte-legacy-424242);
     line-height: 1.8;
     font-size: 1rem;
     white-space: pre-line;
@@ -472,20 +472,20 @@
     display: flex;
     gap: 15px;
     padding: 20px;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
-    border-left: 4px solid #4caf50;
+    border-left: 4px solid var(--mte-legacy-4caf50);
     transition: all 0.3s ease;
 }
 
 .support-item:hover {
-    background: #e8f5e9;
+    background: var(--mte-legacy-e8f5e9);
     transform: translateX(5px);
 }
 
 .support-text {
     flex: 1;
-    color: #424242;
+    color: var(--mte-legacy-424242);
     line-height: 1.6;
     font-size: 0.95rem;
 }
@@ -573,7 +573,7 @@
     font-size: 1.3rem !important;
     font-weight: 700 !important;
     margin-bottom: 5px;
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
     text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
 }
 
@@ -582,12 +582,12 @@
 .personality-teacher-report .professional-header .student-info {
     font-size: 1.3rem !important;
     font-weight: 600 !important;
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
 }
 
 .personality-teacher-report .header-center .student-name,
 .personality-teacher-report .professional-header .student-name {
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
     font-weight: 700 !important;
     font-size: 1.3rem !important;
     text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
@@ -630,15 +630,15 @@
     border-radius: 15px;
     padding: 30px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .personality-teacher-report .report-section h2 {
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
     margin: 0 0 25px 0;
     font-size: 1.4rem;
     font-weight: 600;
-    border-bottom: 2px solid #4caf50;
+    border-bottom: 2px solid var(--mte-legacy-4caf50);
     padding-bottom: 10px;
     display: flex;
     align-items: center;
@@ -657,11 +657,11 @@
 }
 
 .personality-teacher-report .profile-card {
-    background: linear-gradient(135deg, #f0f8f0 0%, #e8f5e8 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f0f8f0) 0%, var(--mte-legacy-e8f5e8) 100%);
     border-radius: 12px;
     padding: 20px;
     text-align: center;
-    border: 2px solid #c8e6c9;
+    border: 2px solid var(--mte-legacy-c8e6c9);
     transition: all 0.3s ease;
     position: relative;
 }
@@ -685,14 +685,14 @@
 
 .personality-teacher-report .profile-name {
     font-weight: 600;
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
     font-size: 0.9rem;
 }
 
 .personality-teacher-report .profile-score {
     font-size: 1.8rem;
     font-weight: 700;
-    color: #1b5e20;
+    color: var(--mte-legacy-1b5e20);
     margin-bottom: 8px;
 }
 
@@ -705,23 +705,23 @@
     margin-bottom: 10px;
 }
 
-.personality-teacher-report .profile-level-badge.very_high { background: #c8e6c9; color: #1b5e20; }
-.personality-teacher-report .profile-level-badge.high { background: #dcedc8; color: #2e7d32; }
-.personality-teacher-report .profile-level-badge.somewhat_high { background: #f1f8e9; color: #388e3c; }
-.personality-teacher-report .profile-level-badge.average { background: #fff3e0; color: #f57c00; }
-.personality-teacher-report .profile-level-badge.somewhat_low { background: #fce4ec; color: #c2185b; }
-.personality-teacher-report .profile-level-badge.low { background: #ffebee; color: #d32f2f; }
-.personality-teacher-report .profile-level-badge.very_low { background: #ffcdd2; color: #b71c1c; }
+.personality-teacher-report .profile-level-badge.very_high { background: var(--mte-legacy-c8e6c9); color: var(--mte-legacy-1b5e20); }
+.personality-teacher-report .profile-level-badge.high { background: var(--mte-legacy-dcedc8); color: var(--mte-legacy-2e7d32); }
+.personality-teacher-report .profile-level-badge.somewhat_high { background: var(--mte-legacy-f1f8e9); color: var(--mte-legacy-388e3c); }
+.personality-teacher-report .profile-level-badge.average { background: var(--mte-legacy-fff3e0); color: var(--mte-legacy-f57c00); }
+.personality-teacher-report .profile-level-badge.somewhat_low { background: var(--mte-legacy-fce4ec); color: var(--mte-legacy-c2185b); }
+.personality-teacher-report .profile-level-badge.low { background: var(--mte-legacy-ffebee); color: var(--mte-legacy-d32f2f); }
+.personality-teacher-report .profile-level-badge.very_low { background: var(--mte-legacy-ffcdd2); color: var(--mte-legacy-b71c1c); }
 
 .personality-teacher-report .profile-bar {
-    background: #e0e0e0;
+    background: var(--mte-legacy-e0e0e0);
     border-radius: 10px;
     height: 6px;
     overflow: hidden;
 }
 
 .personality-teacher-report .profile-fill {
-    background: linear-gradient(90deg, #4caf50 0%, #81c784 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-81c784) 100%);
     height: 100%;
     border-radius: 10px;
     transition: width 0.8s ease;
@@ -729,17 +729,17 @@
 
 /* 2. 영역별 상세 분석 */
 .personality-teacher-report .domain-analysis-card {
-    background: #fafafa;
-    border: 1px solid #e0e0e0;
+    background: var(--mte-legacy-fafafa);
+    border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 12px;
     margin-bottom: 20px;
     overflow: hidden;
 }
 
 .personality-teacher-report .domain-header {
-    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-e8f5e9) 0%, var(--mte-legacy-c8e6c9) 100%);
     padding: 20px;
-    border-bottom: 1px solid #c8e6c9;
+    border-bottom: 1px solid var(--mte-legacy-c8e6c9);
 }
 
 .personality-teacher-report .domain-title {
@@ -754,14 +754,14 @@
 
 .personality-teacher-report .domain-title h3 {
     margin: 0;
-    color: #1b5e20;
+    color: var(--mte-legacy-1b5e20);
     font-size: 1.1rem;
     font-weight: 600;
     flex: 1;
 }
 
 .personality-teacher-report .domain-score {
-    background: #4caf50;
+    background: var(--mte-legacy-4caf50);
     color: white;
     padding: 6px 12px;
     border-radius: 15px;
@@ -786,14 +786,14 @@
 }
 
 .personality-teacher-report .domain-description h4 {
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
     margin: 0 0 10px 0;
     font-size: 1rem;
     font-weight: 600;
 }
 
 .personality-teacher-report .domain-description p {
-    color: #424242;
+    color: var(--mte-legacy-424242);
     line-height: 1.6;
     margin: 0;
 }
@@ -806,7 +806,7 @@
 
 .personality-teacher-report .domain-characteristics h4,
 .personality-teacher-report .classroom-behavior h4 {
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
     margin: 0 0 12px 0;
     font-size: 0.95rem;
     font-weight: 600;
@@ -816,7 +816,7 @@
 .personality-teacher-report .classroom-behavior ul {
     margin: 0;
     padding-left: 18px;
-    color: #424242;
+    color: var(--mte-legacy-424242);
 }
 
 .personality-teacher-report .domain-characteristics li,
@@ -833,14 +833,14 @@
 }
 
 .personality-teacher-report .pattern-card {
-    background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
-    border: 1px solid #d1d5db;
+    background: linear-gradient(135deg, var(--mte-legacy-f3f4f6) 0%, var(--mte-legacy-e5e7eb) 100%);
+    border: 1px solid var(--mte-legacy-d1d5db);
     border-radius: 12px;
     padding: 20px;
 }
 
 .personality-teacher-report .pattern-card h4 {
-    color: #374151;
+    color: var(--mte-legacy-374151);
     margin: 0 0 15px 0;
     font-size: 1rem;
     font-weight: 600;
@@ -857,7 +857,7 @@
 }
 
 .personality-teacher-report .pattern-label {
-    color: #6b7280;
+    color: var(--mte-legacy-6b7280);
     font-size: 0.85rem;
 }
 
@@ -866,21 +866,21 @@
     font-size: 0.9rem;
 }
 
-.personality-teacher-report .pattern-value.high { color: #16a34a; }
-.personality-teacher-report .pattern-value.medium { color: #ca8a04; }
-.personality-teacher-report .pattern-value.low { color: #dc2626; }
+.personality-teacher-report .pattern-value.high { color: var(--mte-legacy-16a34a); }
+.personality-teacher-report .pattern-value.medium { color: var(--mte-legacy-ca8a04); }
+.personality-teacher-report .pattern-value.low { color: var(--mte-legacy-dc2626); }
 
 /* AI 생성 섹션들 (4, 5, 6) */
 .personality-teacher-report .ai-content-box {
-    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
-    border: 1px solid #90caf9;
+    background: linear-gradient(135deg, var(--mte-legacy-e3f2fd) 0%, var(--mte-legacy-bbdefb) 100%);
+    border: 1px solid var(--mte-legacy-90caf9);
     border-radius: 10px;
     padding: 15px;
     margin-bottom: 20px;
 }
 
 .personality-teacher-report .ai-badge {
-    background: #1976d2;
+    background: var(--mte-legacy-1976d2);
     color: white;
     padding: 4px 12px;
     border-radius: 12px;
@@ -891,7 +891,7 @@
 }
 
 .personality-teacher-report .ai-description {
-    color: #0d47a1;
+    color: var(--mte-legacy-0d47a1);
     margin: 0;
     font-size: 0.85rem;
 }
@@ -908,21 +908,21 @@
     display: flex;
     gap: 15px;
     padding: 20px;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 10px;
-    border-left: 4px solid #4caf50;
+    border-left: 4px solid var(--mte-legacy-4caf50);
     transition: all 0.3s ease;
 }
 
 .personality-teacher-report .support-item:hover {
-    background: #e8f5e9;
+    background: var(--mte-legacy-e8f5e9);
     transform: translateX(5px);
 }
 
 .personality-teacher-report .strategy-number,
 .personality-teacher-report .support-number,
 .personality-teacher-report .observation-number {
-    background: #4caf50;
+    background: var(--mte-legacy-4caf50);
     color: white;
     width: 28px;
     height: 28px;
@@ -938,7 +938,7 @@
 .personality-teacher-report .strategy-content,
 .personality-teacher-report .support-content {
     flex: 1;
-    color: #424242;
+    color: var(--mte-legacy-424242);
     line-height: 1.6;
     font-size: 0.9rem;
 }
@@ -967,12 +967,12 @@
 
 
 .personality-teacher-report .close-btn {
-    background: #6c757d;
+    background: var(--mte-legacy-6c757d);
     color: white;
 }
 
 .personality-teacher-report .close-btn:hover {
-    background: #5a6268;
+    background: var(--mte-legacy-5a6268);
     transform: translateY(-2px);
 }
 
@@ -1041,7 +1041,7 @@
 .test-summary-cards .summary-card .card-content h3 {
     margin: 0 0 3px 0;
     font-size: 1.0rem; /* 제목 크기 조정 */
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 600;
     line-height: 1.2;
 }
@@ -1069,7 +1069,7 @@
 .test-summary-cards .value-unit-container .card-subtext {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 /* 카드 보더 제거 */
@@ -1080,7 +1080,7 @@
 
 /* AI 위험도 분석 카드 특별 스타일 */
 .test-summary-cards .summary-card.attention {
-    border-right: 4px solid #ff9800;
+    border-right: 4px solid var(--mte-legacy-ff9800);
     border-left: none; /* 왼쪽 보더 명시적 제거 */
 }
 
@@ -1100,25 +1100,25 @@
 }
 
 .test-status-table thead {
-    background-color: #f8f9fa;
+    background-color: var(--mte-legacy-f8f9fa);
 }
 
 .test-status-table th {
     padding: 12px;
     text-align: center;
     font-weight: 600;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.9rem;
     vertical-align: middle;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
 }
 
 .test-status-table tbody tr {
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .test-status-table tbody tr:hover {
-    background-color: #f8f9fa;
+    background-color: var(--mte-legacy-f8f9fa);
 }
 
 .test-status-table td {
@@ -1130,50 +1130,50 @@
 /* SCT 검사 관련 컬럼 배경색 (4번째, 5번째 컬럼) - 체크박스 컬럼 고려 */
 .test-status-table td:nth-child(4),
 .test-status-table td:nth-child(5) {
-    background-color: #f1f8e9; /* 연한 초록색 */
+    background-color: var(--mte-legacy-f1f8e9); /* 연한 초록색 */
 }
 
 /* HTP 검사 관련 컬럼 배경색 (6번째, 7번째 컬럼) - 체크박스 컬럼 고려 */
 .test-status-table td:nth-child(6),
 .test-status-table td:nth-child(7) {
-    background-color: #fff3e0; /* 연한 주황색 */
+    background-color: var(--mte-legacy-fff3e0); /* 연한 주황색 */
 }
 
 /* 종합분석 관련 컬럼 배경색 (8번째, 9번째 컬럼) - 체크박스 컬럼 고려 */
 .test-status-table td:nth-child(8),
 .test-status-table td:nth-child(9) {
-    background-color: #f3e5f5; /* 연한 보라색 */
+    background-color: var(--mte-legacy-f3e5f5); /* 연한 보라색 */
 }
 
 /* 테이블 행 hover 효과 수정 (체크박스 컬럼 고려) */
 .test-status-table tbody tr:hover td:nth-child(1),
 .test-status-table tbody tr:hover td:nth-child(2),
 .test-status-table tbody tr:hover td:nth-child(3) {
-    background-color: #f8f9fa; /* 기본 컬럼 hover (체크박스, 번호, 이름) */
+    background-color: var(--mte-legacy-f8f9fa); /* 기본 컬럼 hover (체크박스, 번호, 이름) */
 }
 
 .test-status-table tbody tr:hover td:nth-child(4),
 .test-status-table tbody tr:hover td:nth-child(5) {
-    background-color: #e8f5e8; /* SCT 컬럼 hover (조금 더 진한 초록) */
+    background-color: var(--mte-legacy-e8f5e8); /* SCT 컬럼 hover (조금 더 진한 초록) */
 }
 
 .test-status-table tbody tr:hover td:nth-child(6),
 .test-status-table tbody tr:hover td:nth-child(7) {
-    background-color: #ffecb3; /* HTP 컬럼 hover (조금 더 진한 주황) */
+    background-color: var(--mte-legacy-ffecb3); /* HTP 컬럼 hover (조금 더 진한 주황) */
 }
 
 .test-status-table tbody tr:hover td:nth-child(8),
 .test-status-table tbody tr:hover td:nth-child(9) {
-    background-color: #e1bee7; /* 종합분석 컬럼 hover (조금 더 진한 보라) */
+    background-color: var(--mte-legacy-e1bee7); /* 종합분석 컬럼 hover (조금 더 진한 보라) */
 }
 
 .not-available {
-    color: #999;
+    color: var(--mte-legacy-999);
     font-style: italic;
 }
 
 .incomplete-status {
-    color: #ff9800;
+    color: var(--mte-legacy-ff9800);
     font-weight: 500;
 }
 
@@ -1183,11 +1183,11 @@
 }
 
 .status-icon.completed {
-    color: #4caf50;
+    color: var(--mte-legacy-4caf50);
 }
 
 .status-icon.pending {
-    color: #ff9800;
+    color: var(--mte-legacy-ff9800);
 }
 
 .btn-xs {
@@ -1196,7 +1196,7 @@
 }
 
 .status-pending {
-    color: #ff9800;
+    color: var(--mte-legacy-ff9800);
     font-weight: 500;
     font-size: 0.9rem;
 }
@@ -1223,7 +1223,7 @@
 }
 
 .risk-count {
-    background-color: #f44336;
+    background-color: var(--mte-legacy-f44336);
     color: white;
     padding: 2px 10px;
     border-radius: 15px;
@@ -1237,7 +1237,7 @@
 }
 
 .risk-item {
-    background-color: #fff8e1;
+    background-color: var(--mte-legacy-fff8e1);
     border-radius: 10px;
     padding: 15px;
     display: grid;
@@ -1248,24 +1248,24 @@
 }
 
 .risk-item.high {
-    border-left-color: #f44336;
-    background-color: #ffebee;
+    border-left-color: var(--mte-legacy-f44336);
+    background-color: var(--mte-legacy-ffebee);
 }
 
 .risk-item.medium {
-    border-left-color: #ff9800;
+    border-left-color: var(--mte-legacy-ff9800);
 }
 
 /* AI 강화 위험 아이템 스타일 */
 .risk-item.ai-enhanced {
-    background: linear-gradient(135deg, #fff8e1 0%, #fff3e0 100%);
-    border-left: 5px solid #667eea;
+    background: linear-gradient(135deg, var(--mte-legacy-fff8e1) 0%, var(--mte-legacy-fff3e0) 100%);
+    border-left: 5px solid var(--mte-legacy-667eea);
     box-shadow: 0 3px 10px rgba(102, 126, 234, 0.1);
 }
 
 .risk-item.ai-enhanced.high {
-    background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
-    border-left-color: #f44336;
+    background: linear-gradient(135deg, var(--mte-legacy-ffebee) 0%, var(--mte-legacy-ffcdd2) 100%);
+    border-left-color: var(--mte-legacy-f44336);
 }
 
 .risk-student-info {
@@ -1287,12 +1287,12 @@
 }
 
 .risk-text {
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .risk-score {
     background: rgba(102, 126, 234, 0.1);
-    color: #667eea;
+    color: var(--mte-legacy-667eea);
     padding: 2px 6px;
     border-radius: 8px;
     font-size: 0.8rem;
@@ -1301,7 +1301,7 @@
 
 .ai-recommendation-preview {
     font-size: 0.85rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-style: italic;
     margin-top: 5px;
     line-height: 1.3;
@@ -1309,19 +1309,19 @@
 
 .ai-confidence {
     font-size: 0.85rem;
-    color: #4caf50;
+    color: var(--mte-legacy-4caf50);
     font-weight: 500;
     margin-top: 5px;
 }
 
 .test-type {
     font-size: 0.85rem;
-    color: #666;
+    color: var(--mte-legacy-666);
 }
 
 .no-risk {
     text-align: center;
-    color: #4caf50;
+    color: var(--mte-legacy-4caf50);
     font-size: 1.1rem;
     padding: 40px;
 }
@@ -1338,51 +1338,51 @@
 }
 
 .urgency-badge.high {
-    background-color: #ffebee;
-    color: #c62828;
-    border: 1px solid #ffcdd2;
+    background-color: var(--mte-legacy-ffebee);
+    color: var(--mte-legacy-c62828);
+    border: 1px solid var(--mte-legacy-ffcdd2);
 }
 
 .urgency-badge.medium {
-    background-color: #fff3e0;
-    color: #ef6c00;
-    border: 1px solid #ffe0b2;
+    background-color: var(--mte-legacy-fff3e0);
+    color: var(--mte-legacy-ef6c00);
+    border: 1px solid var(--mte-legacy-ffe0b2);
 }
 
 .urgency-badge.low {
-    background-color: #e8f5e9;
-    color: #2e7d32;
-    border: 1px solid #c8e6c9;
+    background-color: var(--mte-legacy-e8f5e9);
+    color: var(--mte-legacy-2e7d32);
+    border: 1px solid var(--mte-legacy-c8e6c9);
 }
 
 .urgency-badge.excellent {
-    background-color: #e8f5e9;
-    color: #2e7d32;
-    border: 1px solid #c8e6c9;
+    background-color: var(--mte-legacy-e8f5e9);
+    color: var(--mte-legacy-2e7d32);
+    border: 1px solid var(--mte-legacy-c8e6c9);
 }
 
 .urgency-badge.good {
-    background-color: #f1f8e9;
-    color: #388e3c;
-    border: 1px solid #aed581;
+    background-color: var(--mte-legacy-f1f8e9);
+    color: var(--mte-legacy-388e3c);
+    border: 1px solid var(--mte-legacy-aed581);
 }
 
 .urgency-badge.normal {
-    background-color: #fff3e0;
-    color: #ef6c00;
-    border: 1px solid #ffe0b2;
+    background-color: var(--mte-legacy-fff3e0);
+    color: var(--mte-legacy-ef6c00);
+    border: 1px solid var(--mte-legacy-ffe0b2);
 }
 
 .urgency-badge.attention {
-    background-color: #fff3e0;
-    color: #F57C00;
-    border: 1px solid #ffe0b2;
+    background-color: var(--mte-legacy-fff3e0);
+    color: var(--mte-legacy-f57c00);
+    border: 1px solid var(--mte-legacy-ffe0b2);
 }
 
 .urgency-badge.danger {
-    background-color: #ffebee;
-    color: #c62828;
-    border: 1px solid #ffcdd2;
+    background-color: var(--mte-legacy-ffebee);
+    color: var(--mte-legacy-c62828);
+    border: 1px solid var(--mte-legacy-ffcdd2);
 }
 
 /* 종합 위험도 배지 (특별 스타일) */
@@ -1432,7 +1432,7 @@
     bottom: -25px;
     left: 0;
     font-size: 0.8rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-style: italic;
 }
 
@@ -1543,30 +1543,30 @@
 }
 
 .btn-success {
-    background: #28a745;
+    background: var(--mte-legacy-28a745);
     color: white;
 }
 
 .btn-success:hover {
-    background: #218838;
+    background: var(--mte-legacy-218838);
 }
 
 .btn-warning {
-    background: #ffc107;
-    color: #212529;
+    background: var(--mte-legacy-ffc107);
+    color: var(--mte-legacy-212529);
 }
 
 .btn-warning:hover {
-    background: #e0a800;
+    background: var(--mte-legacy-e0a800);
 }
 
 .btn-info {
-    background: #E1BEE7;
-    color: #4A148C;
+    background: var(--mte-legacy-e1bee7);
+    color: var(--mte-legacy-4a148c);
 }
 
 .btn-info:hover {
-    background: #d1a9d7;
+    background: var(--mte-legacy-d1a9d7);
 }
 
 /* =================================================================
@@ -1579,13 +1579,13 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .section-header {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
     padding: 8px 15px !important;
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .section-header h2,
@@ -1593,7 +1593,7 @@
     margin: 0;
     font-size: 1.2rem;
     font-weight: 700;
-    color: #333;
+    color: var(--mte-legacy-333);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1619,7 +1619,7 @@
 .score-circle {
     width: 140px;
     height: 140px;
-    border: 8px solid #FF9800;
+    border: 8px solid var(--mte-legacy-ff9800);
     border-radius: 50%;
     display: flex;
     flex-direction: column;
@@ -1635,12 +1635,12 @@
     font-size: 3.15rem; /* 3.5rem의 90% */
     font-weight: 900;
     line-height: 1;
-    color: #FF9800;
+    color: var(--mte-legacy-ff9800);
 }
 
 .score-denominator {
     font-size: 0.96rem; /* 1.2rem의 80% */
-    color: #666;
+    color: var(--mte-legacy-666);
     font-weight: 600;
     margin-top: 4px;
 }
@@ -1661,12 +1661,12 @@
     font-weight: 700;
     color: white;
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    background: #FF9800;
+    background: var(--mte-legacy-ff9800);
 }
 
 .risk-description {
     font-size: 1rem;
-    color: #555;
+    color: var(--mte-legacy-555);
     line-height: 1.6;
     max-width: 280px;
     margin: 0;
@@ -1674,11 +1674,11 @@
 
 /* 점수 범례 */
 .risk-scale {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
     padding: 20px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--mte-legacy-e9ecef);
     width: 100%;
 }
 
@@ -1717,7 +1717,7 @@
 
 .scale-item span,
 .legend-item span {
-    color: #495057;
+    color: var(--mte-legacy-495057);
     font-size: 0.9rem;
     font-weight: 500;
 }
@@ -1733,7 +1733,7 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 /* HTP 보고서에서 comprehensive-analysis-section의 너비 조정으로 여백 효과 */
@@ -1745,7 +1745,7 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .analysis-content {
@@ -1753,10 +1753,10 @@
 }
 
 .overall-assessment {
-    background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f8fbff) 0%, var(--mte-legacy-ffffff) 100%);
     border-radius: 10px;
     padding: 12px !important;
-    border-left: 4px solid #4A90E2;
+    border-left: 4px solid var(--mte-legacy-4a90e2);
     margin-bottom: 25px;
 }
 
@@ -1774,7 +1774,7 @@
 .psychological-characteristics h3 {
     margin: 0 0 20px 0;
     font-size: 1.2rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -1801,23 +1801,23 @@
 }
 
 .characteristic-card.emotional {
-    background: linear-gradient(135deg, #fff5f8 0%, #ffffff 100%);
-    border: 2px solid #FF6B9D;
+    background: linear-gradient(135deg, var(--mte-legacy-fff5f8) 0%, var(--mte-legacy-ffffff) 100%);
+    border: 2px solid var(--mte-legacy-ff6b9d);
 }
 
 .characteristic-card.cognitive {
-    background: linear-gradient(135deg, #f0fffe 0%, #ffffff 100%);
-    border: 2px solid #4ECDC4;
+    background: linear-gradient(135deg, var(--mte-legacy-f0fffe) 0%, var(--mte-legacy-ffffff) 100%);
+    border: 2px solid var(--mte-legacy-4ecdc4);
 }
 
 .characteristic-card.social {
-    background: linear-gradient(135deg, #fff8f0 0%, #ffffff 100%);
-    border: 2px solid #FFA726;
+    background: linear-gradient(135deg, var(--mte-legacy-fff8f0) 0%, var(--mte-legacy-ffffff) 100%);
+    border: 2px solid var(--mte-legacy-ffa726);
 }
 
 .characteristic-card.self-concept {
-    background: linear-gradient(135deg, #f8f0ff 0%, #ffffff 100%);
-    border: 2px solid #BA68C8;
+    background: linear-gradient(135deg, var(--mte-legacy-f8f0ff) 0%, var(--mte-legacy-ffffff) 100%);
+    border: 2px solid var(--mte-legacy-ba68c8);
 }
 
 .card-header {
@@ -1826,13 +1826,13 @@
     align-items: center;
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 2px solid var(--mte-legacy-f0f0f0);
 }
 
 .card-header h4 {
     margin: 0;
     font-size: 1.1rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -1854,12 +1854,12 @@
 .guidance-content p {
     margin: 0 0 10px 0;
     line-height: 1.6;
-    color: #555;
+    color: var(--mte-legacy-555);
 }
 
 .analysis-content strong,
 .guidance-content strong {
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 600;
 }
 
@@ -1924,7 +1924,7 @@
     font-size: 1.1rem !important;
     margin: 0 !important;
     font-weight: 600 !important;
-    color: #333 !important;
+    color: var(--mte-legacy-333) !important;
 }
 
 
@@ -1939,7 +1939,7 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 /* HTP 보고서에서 drawings-section의 너비 조정 */
@@ -1950,11 +1950,11 @@
 }
 
 .drawing-analysis-card {
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-ffffff) 0%, var(--mte-legacy-f8f9ff) 100%);
     border-radius: 12px;
     margin: 20px;
     overflow: hidden;
-    border-left: 5px solid #4A90E2;
+    border-left: 5px solid var(--mte-legacy-4a90e2);
     box-shadow: 0 4px 16px rgba(0,0,0,0.08);
     transition: all 0.3s ease;
 }
@@ -1965,33 +1965,33 @@
 }
 
 .drawing-analysis-card.house-card {
-    border-left-color: #FF6B9D;
-    border: 2px solid #FF6B9D;
-    background: linear-gradient(135deg, #fff5f8 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-ff6b9d);
+    border: 2px solid var(--mte-legacy-ff6b9d);
+    background: linear-gradient(135deg, var(--mte-legacy-fff5f8) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .drawing-analysis-card.tree-card {
-    border-left-color: #4ECDC4;
-    border: 2px solid #4ECDC4;
-    background: linear-gradient(135deg, #f0fffe 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-4ecdc4);
+    border: 2px solid var(--mte-legacy-4ecdc4);
+    background: linear-gradient(135deg, var(--mte-legacy-f0fffe) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .drawing-analysis-card.person-card {
-    border-left-color: #BA68C8;
-    border: 2px solid #BA68C8;
-    background: linear-gradient(135deg, #f8f0ff 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-ba68c8);
+    border: 2px solid var(--mte-legacy-ba68c8);
+    background: linear-gradient(135deg, var(--mte-legacy-f8f0ff) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .drawing-header {
     background: rgba(255, 255, 255, 0.9);
     padding: 20px 25px;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 2px solid var(--mte-legacy-f0f0f0);
 }
 
 .drawing-header h3 {
     margin: 0;
     font-size: 1.3rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -2022,7 +2022,7 @@
     width: 100%;
     height: 200px;
     object-fit: contain;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--mte-legacy-e0e0e0);
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -2030,7 +2030,7 @@
 }
 
 .drawing-image:hover {
-    border-color: #4A90E2;
+    border-color: var(--mte-legacy-4a90e2);
     transform: scale(1.02);
     box-shadow: 0 4px 15px rgba(74, 144, 226, 0.2);
 }
@@ -2057,14 +2057,14 @@
 .no-drawing {
     width: 100%;
     height: 200px;
-    border: 2px dashed #ccc;
+    border: 2px dashed var(--mte-legacy-ccc);
     border-radius: 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: #999;
-    background: #f9f9f9;
+    color: var(--mte-legacy-999);
+    background: var(--mte-legacy-f9f9f9);
 }
 
 .no-drawing i {
@@ -2088,7 +2088,7 @@
 .analysis-item p {
     margin: 0;
     line-height: 1.6;
-    color: #555;
+    color: var(--mte-legacy-555);
 }
 
 /* 지원방안 섹션 */
@@ -2098,7 +2098,7 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 /* HTP 보고서에서 support-recommendations-section의 너비 조정 */
@@ -2119,10 +2119,10 @@
 }
 
 .support-plan-card {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
     padding: 20px;
-    border-left: 4px solid #4A90E2;
+    border-left: 4px solid var(--mte-legacy-4a90e2);
     transition: all 0.3s ease;
 }
 
@@ -2132,18 +2132,18 @@
 }
 
 .support-plan-card.home-support {
-    border-left-color: #FF6B9D;
-    background: linear-gradient(135deg, #fff5f8 0%, #f8f9fa 100%);
+    border-left-color: var(--mte-legacy-ff6b9d);
+    background: linear-gradient(135deg, var(--mte-legacy-fff5f8) 0%, var(--mte-legacy-f8f9fa) 100%);
 }
 
 .support-plan-card.school-support {
-    border-left-color: #4ECDC4;
-    background: linear-gradient(135deg, #f0fffe 0%, #f8f9fa 100%);
+    border-left-color: var(--mte-legacy-4ecdc4);
+    background: linear-gradient(135deg, var(--mte-legacy-f0fffe) 0%, var(--mte-legacy-f8f9fa) 100%);
 }
 
 .support-plan-card h3 {
     margin: 0 0 15px 0;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 1.1rem;
     font-weight: 700;
 }
@@ -2157,14 +2157,14 @@
     margin-bottom: 15px;
     padding: 15px 20px !important;
     background: rgba(255, 255, 255, 0.9) !important;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 2px solid var(--mte-legacy-f0f0f0);
     border-radius: 8px 8px 0 0 !important;
 }
 
 .support-card-header h3 {
     margin: 0 !important;
     text-align: center !important;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 1.1rem;
     font-weight: 700;
 }
@@ -2189,7 +2189,7 @@
     padding: 8px 0;
     position: relative;
     padding-left: 25px;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-size: 0.95rem;
 }
 
@@ -2197,17 +2197,17 @@
     content: "▶";
     position: absolute;
     left: 0;
-    color: #4A90E2;
+    color: var(--mte-legacy-4a90e2);
     font-weight: bold;
     font-size: 0.8rem;
 }
 
 .support-plan-card.home-support .support-list li:before {
-    color: #FF6B9D;
+    color: var(--mte-legacy-ff6b9d);
 }
 
 .support-plan-card.school-support .support-list li:before {
-    color: #4ECDC4;
+    color: var(--mte-legacy-4ecdc4);
 }
 
 /* =================================================================
@@ -2221,7 +2221,7 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .domain-grid {
@@ -2232,10 +2232,10 @@
 }
 
 .domain-card {
-    background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-ffffff) 0%, var(--mte-legacy-f8f9ff) 100%);
     border-radius: 12px;
     padding: 20px;
-    border-left: 5px solid #8B7ED8;
+    border-left: 5px solid var(--mte-legacy-8b7ed8);
     box-shadow: 0 4px 16px rgba(0,0,0,0.08);
     transition: all 0.3s ease;
 }
@@ -2246,23 +2246,23 @@
 }
 
 .domain-card.family-domain {
-    border-left-color: #FF6B9D;
-    background: linear-gradient(135deg, #fff5f8 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-ff6b9d);
+    background: linear-gradient(135deg, var(--mte-legacy-fff5f8) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .domain-card.social-domain {
-    border-left-color: #4ECDC4;
-    background: linear-gradient(135deg, #f0fffe 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-4ecdc4);
+    background: linear-gradient(135deg, var(--mte-legacy-f0fffe) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .domain-card.school-domain {
-    border-left-color: #FFA726;
-    background: linear-gradient(135deg, #fff8f0 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-ffa726);
+    background: linear-gradient(135deg, var(--mte-legacy-fff8f0) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .domain-card.self-domain {
-    border-left-color: #BA68C8;
-    background: linear-gradient(135deg, #f8f0ff 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-ba68c8);
+    background: linear-gradient(135deg, var(--mte-legacy-f8f0ff) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .domain-header {
@@ -2271,13 +2271,13 @@
     align-items: center;
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 2px solid var(--mte-legacy-f0f0f0);
 }
 
 .domain-header h4 {
     margin: 0;
     font-size: 1.1rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -2292,7 +2292,7 @@
 
 .domain-analysis {
     line-height: 1.6;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-size: 0.95rem;
     margin: 0;
 }
@@ -2301,11 +2301,11 @@
     background: rgba(139, 126, 216, 0.05);
     padding: 15px;
     border-radius: 8px;
-    border-left: 3px solid #8B7ED8;
+    border-left: 3px solid var(--mte-legacy-8b7ed8);
 }
 
 .domain-recommendations strong {
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 0.9rem;
     display: block;
     margin-bottom: 8px;
@@ -2313,7 +2313,7 @@
 
 .domain-recommendations p {
     margin: 0;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-size: 0.9rem;
     line-height: 1.5;
 }
@@ -2325,7 +2325,7 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .comprehensive-content {
@@ -2342,8 +2342,8 @@
     background: white;
     padding: 15px;
     border-radius: 10px;
-    border: 1px solid #e0e0e0;
-    border-left: 4px solid #ddd;
+    border: 1px solid var(--mte-legacy-e0e0e0);
+    border-left: 4px solid var(--mte-legacy-ddd);
     box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     position: relative;
     transition: all 0.3s ease;
@@ -2355,31 +2355,31 @@
 }
 
 .response-highlight.positive {
-    border-left-color: #4CAF50;
-    background: linear-gradient(135deg, #f8fff8 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-4caf50);
+    background: linear-gradient(135deg, var(--mte-legacy-f8fff8) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .response-highlight.negative {
-    border-left-color: #F44336;
-    background: linear-gradient(135deg, #fff8f8 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-f44336);
+    background: linear-gradient(135deg, var(--mte-legacy-fff8f8) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .response-highlight.attention {
-    border-left-color: #FF9800;
-    background: linear-gradient(135deg, #fff8f0 0%, #ffffff 100%);
+    border-left-color: var(--mte-legacy-ff9800);
+    background: linear-gradient(135deg, var(--mte-legacy-fff8f0) 0%, var(--mte-legacy-ffffff) 100%);
 }
 
 .response-question {
     font-weight: 600;
     margin-bottom: 8px;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 0.9rem;
     line-height: 1.3;
 }
 
 .response-answer {
     font-style: italic;
-    color: #666;
+    color: var(--mte-legacy-666);
     margin-bottom: 8px;
     font-size: 0.85rem;
     line-height: 1.4;
@@ -2390,12 +2390,12 @@
 
 .response-reason {
     font-size: 0.85rem;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-weight: 500;
 }
 
 .response-reason strong {
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .sentiment-indicator {
@@ -2407,8 +2407,8 @@
 
 /* 가정 지원방안 섹션 */
 .home-support-section {
-    background: linear-gradient(135deg, #fff8e1 0%, #ffffff 100%);
-    border: 2px solid #ffc107;
+    background: linear-gradient(135deg, var(--mte-legacy-fff8e1) 0%, var(--mte-legacy-ffffff) 100%);
+    border: 2px solid var(--mte-legacy-ffc107);
     border-radius: 12px;
     padding: 25px;
     margin: 25px 30px;
@@ -2420,7 +2420,7 @@
     position: absolute;
     right: 20px;
     top: 20px;
-    background: #ff9800;
+    background: var(--mte-legacy-ff9800);
     color: white;
     padding: 6px 12px;
     border-radius: 15px;
@@ -2431,7 +2431,7 @@
 .home-support-content {
     background: white;
     border-radius: 10px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
     padding: 20px;
     margin-top: 15px;
 }
@@ -2439,7 +2439,7 @@
 .support-intro p {
     margin: 0 0 15px 0;
     font-size: 1rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 500;
     display: flex;
     align-items: center;
@@ -2461,7 +2461,7 @@
     gap: 12px;
     align-items: flex-start;
     padding: 12px;
-    background: #fffbf0;
+    background: var(--mte-legacy-fffbf0);
     border-radius: 8px;
     border-left: none !important;
     transition: all 0.3s ease;
@@ -2475,7 +2475,7 @@
 .support-text {
     flex: 1;
     line-height: 1.5;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 0.95rem;
 }
 
@@ -2486,7 +2486,7 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .recommendations-grid {
@@ -2497,10 +2497,10 @@
 }
 
 .recommendation-card {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
     padding: 20px;
-    border-left: 4px solid #8B7ED8;
+    border-left: 4px solid var(--mte-legacy-8b7ed8);
     transition: all 0.3s ease;
 }
 
@@ -2510,18 +2510,18 @@
 }
 
 .recommendation-card.immediate {
-    border-left-color: #f44336;
-    background: linear-gradient(135deg, #ffebee 0%, #f8f9fa 100%);
+    border-left-color: var(--mte-legacy-f44336);
+    background: linear-gradient(135deg, var(--mte-legacy-ffebee) 0%, var(--mte-legacy-f8f9fa) 100%);
 }
 
 .recommendation-card.longterm {
-    border-left-color: #4caf50;
-    background: linear-gradient(135deg, #e8f5e9 0%, #f8f9fa 100%);
+    border-left-color: var(--mte-legacy-4caf50);
+    background: linear-gradient(135deg, var(--mte-legacy-e8f5e9) 0%, var(--mte-legacy-f8f9fa) 100%);
 }
 
 .recommendation-card h4 {
     margin: 0 0 15px 0;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 1.05rem;
     font-weight: 700;
     display: flex;
@@ -2540,7 +2540,7 @@
     position: relative;
     padding-left: 25px;
     line-height: 1.5;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-size: 0.95rem;
 }
 
@@ -2548,17 +2548,17 @@
     content: "▶";
     position: absolute;
     left: 0;
-    color: #8B7ED8;
+    color: var(--mte-legacy-8b7ed8);
     font-weight: bold;
     font-size: 0.8rem;
 }
 
 .recommendation-card.immediate li:before {
-    color: #f44336;
+    color: var(--mte-legacy-f44336);
 }
 
 .recommendation-card.longterm li:before {
-    color: #4caf50;
+    color: var(--mte-legacy-4caf50);
 }
 
 /* 실용 가이드 */
@@ -2571,14 +2571,14 @@
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     overflow: hidden;
-    border: 2px solid #e0e6ed;
+    border: 2px solid var(--mte-legacy-e0e6ed);
     margin-bottom: 25px;
 }
 
 .guide-header {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
     padding: 18px 25px;
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: 1px solid var(--mte-legacy-e9ecef);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -2588,7 +2588,7 @@
     margin: 0;
     font-size: 1.2rem;
     font-weight: 700;
-    color: #333;
+    color: var(--mte-legacy-333);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -2604,8 +2604,8 @@
 }
 
 .priority-badge.high {
-    background: #ffebee;
-    color: #c62828;
+    background: var(--mte-legacy-ffebee);
+    color: var(--mte-legacy-c62828);
 }
 
 .guide-content {
@@ -2614,7 +2614,7 @@
 
 /* 프로필 섹션 - 4개 카드 간격 추가 */
 .profile-section {
-    border-left: 2px solid #e0e6ed;
+    border-left: 2px solid var(--mte-legacy-e0e6ed);
 }
 
 .profile-content {
@@ -2631,7 +2631,7 @@
     background: white;
     border-radius: 10px;
     padding: 20px;
-    border-left: 4px solid #ddd;
+    border-left: 4px solid var(--mte-legacy-ddd);
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     transition: all 0.3s ease;
 }
@@ -2647,7 +2647,7 @@
     gap: 10px;
     margin-bottom: 12px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .area-icon {
@@ -2663,13 +2663,13 @@
 .area-content p {
     margin: 0;
     line-height: 1.6;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-size: 0.9rem;
 }
 
 /* 교실 섹션 */
 .classroom-section {
-    border-left: 2px solid #e0e6ed;
+    border-left: 2px solid var(--mte-legacy-e0e6ed);
 }
 
 /* 가이드 아이템 - 왼쪽 보더 제거, 그림자 추가 */
@@ -2682,7 +2682,7 @@
     gap: 15px;
     align-items: flex-start;
     padding: 15px;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
     border-left: none; /* 🎯 왼쪽 보더 제거 */
     box-shadow: 0 2px 8px rgba(0,0,0,0.1); /* 🎯 그림자 효과 추가 */
@@ -2695,7 +2695,7 @@
 }
 
 .guide-number {
-    background: #4ECDC4;
+    background: var(--mte-legacy-4ecdc4);
     color: white;
     width: 30px;
     height: 30px;
@@ -2712,27 +2712,27 @@
 .guide-text {
     flex: 1;
     line-height: 1.6;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 0.95rem;
 }
 
 .guide-item.text p {
     margin: 0 0 10px 0;
     line-height: 1.6;
-    color: #555;
+    color: var(--mte-legacy-555);
 }
 
 /* 콘텐츠 로딩 */
 .content-loading {
     text-align: center;
     padding: 40px;
-    color: #666;
+    color: var(--mte-legacy-666);
 }
 
 .content-loading i {
     font-size: 2rem;
     margin-bottom: 10px;
-    color: #8B7ED8;
+    color: var(--mte-legacy-8b7ed8);
 }
 
 /* =================================================================
@@ -2994,17 +2994,17 @@
 
 /* SCT 로딩 (파란색 계열) */
 .test-analysis-loading.sct-loading {
-    background: linear-gradient(135deg, #e3f2fd 0%, #1976d2 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-e3f2fd) 0%, var(--mte-legacy-1976d2) 100%) !important;
 }
 
 /* HTP 로딩 (주황색 계열) */  
 .test-analysis-loading.htp-loading {
-    background: linear-gradient(135deg, #fff3e0 0%, #f57c00 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-fff3e0) 0%, var(--mte-legacy-f57c00) 100%) !important;
 }
 
 /* 종합분석 로딩 (보라색 계열) */
 .test-analysis-loading.comprehensive-loading {
-    background: linear-gradient(135deg, #f3e5f5 0%, #7b1fa2 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f3e5f5) 0%, var(--mte-legacy-7b1fa2) 100%) !important;
 }
 
 .test-analysis-loading .loading-container {
@@ -3113,29 +3113,29 @@
     margin: 20px 0;
     font-size: 1.8rem;
     font-weight: 700;
-    color: #333;
+    color: var(--mte-legacy-333);
     text-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .sct-loading h3 {
-    color: #0d47a1;
+    color: var(--mte-legacy-0d47a1);
     text-shadow: 0 2px 4px rgba(13, 71, 161, 0.3);
 }
 
 .htp-loading h3 {
-    color: #e65100;
+    color: var(--mte-legacy-e65100);
     text-shadow: 0 2px 4px rgba(230, 81, 0, 0.3);
 }
 
 .comprehensive-loading h3 {
-    color: #4a148c;
+    color: var(--mte-legacy-4a148c);
     text-shadow: 0 2px 4px rgba(74, 20, 140, 0.3);
 }
 
 /* 설명 텍스트 */
 .test-analysis-loading p {
     margin: 0 0 20px 0;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 1.1rem;
     line-height: 1.6;
 }
@@ -3149,7 +3149,7 @@
 .test-analysis-loading .progress-bar {
     width: 100%;
     height: 12px;
-    background: #e0e0e0;
+    background: var(--mte-legacy-e0e0e0);
     border-radius: 6px;
     overflow: hidden;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
@@ -3177,17 +3177,17 @@
 
 /* SCT 진행 바 색상 */
 .sct-loading .progress-fill.animated {
-    background: linear-gradient(90deg, #2196f3 0%, #1976d2 50%, #2196f3 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-2196f3) 0%, var(--mte-legacy-1976d2) 50%, var(--mte-legacy-2196f3) 100%);
 }
 
 /* HTP 진행 바 색상 */
 .htp-loading .progress-fill.animated {
-    background: linear-gradient(90deg, #ff9800 0%, #f57c00 50%, #ff9800 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-ff9800) 0%, var(--mte-legacy-f57c00) 50%, var(--mte-legacy-ff9800) 100%);
 }
 
 /* 종합분석 진행 바 색상 */
 .comprehensive-loading .progress-fill.animated {
-    background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+    background: linear-gradient(90deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 50%, var(--mte-legacy-667eea) 100%);
 }
 
 @keyframes progressShine {
@@ -3209,15 +3209,15 @@
 }
 
 .sct-loading .progress-percentage {
-    color: #2196f3;
+    color: var(--mte-legacy-2196f3);
 }
 
 .htp-loading .progress-percentage {
-    color: #ff9800;
+    color: var(--mte-legacy-ff9800);
 }
 
 .comprehensive-loading .progress-percentage {
-    color: #667eea;
+    color: var(--mte-legacy-667eea);
 }
 
 /* 로딩 단계 공통 스타일 */
@@ -3248,12 +3248,12 @@
 }
 
 .test-analysis-loading .loading-steps .step.pending {
-    color: #999;
+    color: var(--mte-legacy-999);
     opacity: 0.6;
 }
 
 .test-analysis-loading .loading-steps .step.pending::before {
-    background: #ddd;
+    background: var(--mte-legacy-ddd);
 }
 
 .test-analysis-loading .loading-steps .step.active {
@@ -3261,42 +3261,42 @@
 }
 
 .test-analysis-loading .loading-steps .step.completed {
-    color: #4caf50;
+    color: var(--mte-legacy-4caf50);
     font-weight: 600;
 }
 
 .test-analysis-loading .loading-steps .step.completed::before {
-    background: #4caf50;
+    background: var(--mte-legacy-4caf50);
     animation: checkmark 0.5s ease-in-out;
 }
 
 /* SCT 활성 단계 색상 */
 .sct-loading .loading-steps .step.active {
-    color: #2196f3;
+    color: var(--mte-legacy-2196f3);
 }
 
 .sct-loading .loading-steps .step.active::before {
-    background: #2196f3;
+    background: var(--mte-legacy-2196f3);
     animation: pulse 1.5s ease-in-out infinite;
 }
 
 /* HTP 활성 단계 색상 */
 .htp-loading .loading-steps .step.active {
-    color: #ff9800;
+    color: var(--mte-legacy-ff9800);
 }
 
 .htp-loading .loading-steps .step.active::before {
-    background: #ff9800;
+    background: var(--mte-legacy-ff9800);
     animation: pulse 1.5s ease-in-out infinite;
 }
 
 /* 종합분석 활성 단계 색상 */
 .comprehensive-loading .loading-steps .step.active {
-    color: #667eea;
+    color: var(--mte-legacy-667eea);
 }
 
 .comprehensive-loading .loading-steps .step.active::before {
-    background: #667eea;
+    background: var(--mte-legacy-667eea);
     animation: pulse 1.5s ease-in-out infinite;
 }
 
@@ -3409,17 +3409,17 @@
 
 /* SCT 점들 색상 */
 .sct-loading .loading-dots .dot {
-    background: #2196f3;
+    background: var(--mte-legacy-2196f3);
 }
 
 /* HTP 점들 색상 */
 .htp-loading .loading-dots .dot {
-    background: #ff9800;
+    background: var(--mte-legacy-ff9800);
 }
 
 /* 종합분석 점들 색상 */
 .comprehensive-loading .loading-dots .dot {
-    background: #667eea;
+    background: var(--mte-legacy-667eea);
 }
 
 .test-analysis-loading .loading-dots .dot:nth-child(1),
@@ -3516,8 +3516,8 @@
 
 /* 개별 카드 스타일 */
 .family-support-card {
-    background: #ffffff;
-    border: 2px solid #e2e8f0;
+    background: var(--mte-legacy-ffffff);
+    border: 2px solid var(--mte-legacy-e2e8f0);
     border-radius: 12px;
     padding: 14px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
@@ -3530,7 +3530,7 @@
 .family-support-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-    border-color: #4caf50;
+    border-color: var(--mte-legacy-4caf50);
 }
 
 /* 카드 헤더 */
@@ -3539,11 +3539,11 @@
     align-items: center;
     margin-bottom: 6px;
     padding-bottom: 4px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 .family-support-card .card-number {
-    background: linear-gradient(135deg, #4caf50, #66bb6a);
+    background: linear-gradient(135deg, var(--mte-legacy-4caf50), var(--mte-legacy-66bb6a));
     color: white;
     width: 32px;
     height: 32px;
@@ -3562,7 +3562,7 @@
 .family-card-title {
     font-size: 1.1rem !important;
     font-weight: 600 !important;
-    color: #333 !important;
+    color: var(--mte-legacy-333) !important;
     margin: 0 !important;
     line-height: 1.4 !important;
     flex: 1 !important;
@@ -3577,7 +3577,7 @@
 .family-support-card .card-title {
     font-size: 1.1rem;
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
     margin: 0;
     line-height: 1.4;
     flex: 1;
@@ -3599,13 +3599,13 @@
 }
 
 .family-support-card .reason-section {
-    border-bottom: 1px solid #f0f9f0;
+    border-bottom: 1px solid var(--mte-legacy-f0f9f0);
 }
 
 .family-support-card .section-label {
     font-size: 13px;
     font-weight: 600;
-    color: #4caf50;
+    color: var(--mte-legacy-4caf50);
     margin-bottom: 3px;
     display: flex;
     align-items: center;
@@ -3614,7 +3614,7 @@
 
 .family-support-card .section-text {
     font-size: 15px;
-    color: #4a5568;
+    color: var(--mte-legacy-4a5568);
     line-height: 1.6;
     padding-left: 16px;
     position: relative;
@@ -3628,14 +3628,14 @@
     top: 4px;
     width: 3px;
     height: calc(100% - 8px);
-    background: linear-gradient(to bottom, #4caf50, #e8f5e9);
+    background: linear-gradient(to bottom, var(--mte-legacy-4caf50), var(--mte-legacy-e8f5e9));
     border-radius: 2px;
 }
 
 /* 단순 콘텐츠 (이유/실행방법이 파싱되지 않은 경우) */
 .family-support-card .simple-content .section-text {
     padding-left: 8px;
-    color: #2d3748;
+    color: var(--mte-legacy-2d3748);
     font-size: 14px;
 }
 
@@ -3690,8 +3690,8 @@
 .personality-professional-report .teacher-disclaimer {
     margin: 25px 0 !important;
     padding: 25px;
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border: 2px solid #6c757d;
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
+    border: 2px solid var(--mte-legacy-6c757d);
     border-radius: 12px;
     font-family: 'Noto Sans KR', sans-serif;
     box-shadow: 0 4px 12px rgba(108, 117, 125, 0.1);
@@ -3704,13 +3704,13 @@
     align-items: center;
     justify-content: center;
     margin-bottom: 15px;
-    color: #495057;
+    color: var(--mte-legacy-495057);
     font-weight: 700;
     font-size: 1.1rem;
 }
 
 .personality-professional-report .teacher-disclaimer .disclaimer-content {
-    color: #495057;
+    color: var(--mte-legacy-495057);
     line-height: 1.6;
 }
 
@@ -3730,7 +3730,7 @@
 
 .personality-professional-report .teacher-disclaimer .disclaimer-content li::before {
     content: "•";
-    color: #6c757d;
+    color: var(--mte-legacy-6c757d);
     font-weight: bold;
     font-size: 1.2rem;
     position: absolute;

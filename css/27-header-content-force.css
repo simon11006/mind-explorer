@@ -126,7 +126,7 @@ html body .today-dashboard .date-nav-btn {
     border-radius: 10px !important; /* 12px에서 10px로 축소 */
     width: 32px !important; /* 36px에서 32px로 축소 */
     height: 32px !important; /* 36px에서 32px로 축소 */
-    color: #667eea !important;
+    color: var(--mte-legacy-667eea) !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
     margin: 0 3px !important; /* 4px에서 3px로 축소 */
 }

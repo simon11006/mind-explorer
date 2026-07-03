@@ -20,7 +20,7 @@
 }
 
 .analysis-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
     color: white;
     border-radius: 12px;
     padding: 20px;
@@ -79,7 +79,7 @@
 }
 
 .analysis-header .quarter-selector select option {
-    background: #667eea;
+    background: var(--mte-legacy-667eea);
     color: white;
 }
 
@@ -119,14 +119,14 @@
 }
 
 .metric-card {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9fa) 0%, var(--mte-legacy-e9ecef) 100%);
     border-radius: 12px;
     padding: 20px;
     display: flex;
     align-items: center;
     gap: 15px;
     transition: all 0.3s ease;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .metric-card:hover {
@@ -152,14 +152,14 @@
 
 .metric-label {
     font-size: 0.9rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     margin: 0;
     font-weight: 500;
 }
 
 .metric-sub {
     font-size: 0.8rem;
-    color: #999;
+    color: var(--mte-legacy-999);
     margin-top: 3px;
 }
 
@@ -167,7 +167,7 @@
 .health-info-btn {
     background: none;
     border: none;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.8rem;
     margin-left: 5px;
     padding: 2px 4px;
@@ -182,7 +182,7 @@
 
 .health-info-btn:hover {
     background-color: rgba(76, 175, 80, 0.1);
-    color: #4CAF50;
+    color: var(--mte-legacy-4caf50);
     transform: scale(1.1);
 }
 
@@ -194,15 +194,15 @@
 .health-info-content {
     font-family: 'Noto Sans KR', sans-serif;
     line-height: 1.6;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .health-info-content .info-section {
     margin-bottom: 25px;
     padding: 20px;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
-    border-left: 4px solid #4CAF50;
+    border-left: 4px solid var(--mte-legacy-4caf50);
 }
 
 .health-info-content .info-section:last-child {
@@ -211,7 +211,7 @@
 
 .health-info-content h4 {
     margin: 0 0 15px 0;
-    color: #2c3e50;
+    color: var(--mte-legacy-2c3e50);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -219,13 +219,13 @@
 }
 
 .health-info-content h4 i {
-    color: #4CAF50;
+    color: var(--mte-legacy-4caf50);
     font-size: 1.2rem;
 }
 
 .health-info-content p {
     margin: 0 0 10px 0;
-    color: #555;
+    color: var(--mte-legacy-555);
 }
 
 /* 계산 방법 세부사항 */
@@ -240,7 +240,7 @@
     margin-bottom: 8px;
     background: white;
     border-radius: 6px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
     gap: 15px;
 }
 
@@ -250,17 +250,17 @@
 
 .calc-label {
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
     min-width: 100px;
     flex-shrink: 0;
 }
 
 .calc-points {
     font-weight: 600;
-    color: #4CAF50;
+    color: var(--mte-legacy-4caf50);
     min-width: 60px;
     text-align: center;
-    background: #e8f5e8;
+    background: var(--mte-legacy-e8f5e8);
     padding: 2px 8px;
     border-radius: 4px;
     font-size: 0.9rem;
@@ -268,7 +268,7 @@
 }
 
 .calc-desc {
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.9rem;
     flex: 1;
 }
@@ -285,7 +285,7 @@
     margin-bottom: 8px;
     background: white;
     border-radius: 6px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
     gap: 15px;
 }
 
@@ -310,55 +310,55 @@
 }
 
 .range-desc {
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.9rem;
     flex: 1;
 }
 
 /* 점수 범위별 색상 */
 .score-range.excellent .range-score {
-    background: #e8f5e8;
-    color: #2e7d32;
+    background: var(--mte-legacy-e8f5e8);
+    color: var(--mte-legacy-2e7d32);
 }
 
 .score-range.excellent .range-label {
-    color: #2e7d32;
+    color: var(--mte-legacy-2e7d32);
 }
 
 .score-range.very-good .range-score {
-    background: #f1f8e9;
-    color: #558b2f;
+    background: var(--mte-legacy-f1f8e9);
+    color: var(--mte-legacy-558b2f);
 }
 
 .score-range.very-good .range-label {
-    color: #558b2f;
+    color: var(--mte-legacy-558b2f);
 }
 
 .score-range.good .range-score {
-    background: #f9fbe7;
-    color: #689f38;
+    background: var(--mte-legacy-f9fbe7);
+    color: var(--mte-legacy-689f38);
 }
 
 .score-range.good .range-label {
-    color: #689f38;
+    color: var(--mte-legacy-689f38);
 }
 
 .score-range.normal .range-score {
-    background: #fff8e1;
-    color: #f57c00;
+    background: var(--mte-legacy-fff8e1);
+    color: var(--mte-legacy-f57c00);
 }
 
 .score-range.normal .range-label {
-    color: #f57c00;
+    color: var(--mte-legacy-f57c00);
 }
 
 .score-range.attention .range-score {
-    background: #ffebee;
-    color: #d32f2f;
+    background: var(--mte-legacy-ffebee);
+    color: var(--mte-legacy-d32f2f);
 }
 
 .score-range.attention .range-label {
-    color: #d32f2f;
+    color: var(--mte-legacy-d32f2f);
 }
 
 /* 활용 방법 목록 */
@@ -369,7 +369,7 @@
 
 .usage-tips li {
     margin-bottom: 8px;
-    color: #555;
+    color: var(--mte-legacy-555);
     line-height: 1.5;
 }
 
@@ -379,8 +379,8 @@
 
 /* 🆕 추가: 기간 강조 표시 스타일 */
 .period-highlight {
-    background: linear-gradient(135deg, #e8f5e8 0%, #f1f8e9 100%);
-    border: 1px solid #c8e6c9;
+    background: linear-gradient(135deg, var(--mte-legacy-e8f5e8) 0%, var(--mte-legacy-f1f8e9) 100%);
+    border: 1px solid var(--mte-legacy-c8e6c9);
     border-radius: 6px;
     padding: 12px 15px;
     margin-top: 15px;
@@ -391,42 +391,42 @@
 }
 
 .period-highlight i {
-    color: #4CAF50;
+    color: var(--mte-legacy-4caf50);
     font-size: 1.1rem;
 }
 
 /* 🆕 추가: 계산 요약 스타일 */
 .calc-summary {
-    background: #fff3e0;
-    border: 1px solid #ffcc02;
+    background: var(--mte-legacy-fff3e0);
+    border: 1px solid var(--mte-legacy-ffcc02);
     border-radius: 6px;
     padding: 15px;
     margin-top: 15px;
     text-align: center;
-    color: #e65100;
+    color: var(--mte-legacy-e65100);
     font-size: 1rem;
 }
 
 .calc-summary strong {
-    color: #bf360c;
+    color: var(--mte-legacy-bf360c);
 }
 
 /* 🆕 추가: 업데이트 주기 안내 스타일 */
 .calculation-note {
-    background: linear-gradient(135deg, #f3e5f5 0%, #fce4ec 100%) !important;
-    border-left: 4px solid #9c27b0 !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f3e5f5) 0%, var(--mte-legacy-fce4ec) 100%) !important;
+    border-left: 4px solid var(--mte-legacy-9c27b0) !important;
 }
 
 .calculation-note h4 {
-    color: #7b1fa2 !important;
+    color: var(--mte-legacy-7b1fa2) !important;
 }
 
 .calculation-note h4 i {
-    color: #9c27b0 !important;
+    color: var(--mte-legacy-9c27b0) !important;
 }
 
 .calculation-note p {
-    color: #6a1b9a;
+    color: var(--mte-legacy-6a1b9a);
     font-size: 0.95rem;
     line-height: 1.6;
     margin: 0;
@@ -439,9 +439,9 @@
 .no-data-message {
     text-align: center;
     padding: 60px 20px;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
-    border: 2px dashed #ddd;
+    border: 2px dashed var(--mte-legacy-ddd);
 }
 
 .no-data-icon {
@@ -452,13 +452,13 @@
 
 .no-data-message h3 {
     margin: 0 0 10px 0;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-size: 1.4rem;
 }
 
 .no-data-message p {
     margin: 0 0 20px 0;
-    color: #777;
+    color: var(--mte-legacy-777);
     font-size: 1rem;
     line-height: 1.5;
 }
@@ -469,12 +469,12 @@
     padding: 20px;
     margin-top: 20px;
     text-align: left;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .activity-preview h4 {
     margin: 0 0 15px 0;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 1.1rem;
 }
 
@@ -484,7 +484,7 @@
 }
 
 .progress-bar {
-    background: #e2e8f0;
+    background: var(--mte-legacy-e2e8f0);
     border-radius: 10px;
     height: 8px;
     overflow: hidden;
@@ -492,7 +492,7 @@
 }
 
 .progress-fill {
-    background: linear-gradient(90deg, #3182ce, #63b3ed);
+    background: linear-gradient(90deg, var(--mte-legacy-3182ce), var(--mte-legacy-63b3ed));
     height: 100%;
     width: 0%;
     animation: progressAnimation 2s ease-in-out infinite;
@@ -500,7 +500,7 @@
 
 .progress-text {
     font-size: 0.9rem;
-    color: #718096;
+    color: var(--mte-legacy-718096);
     margin: 0;
 }
 
@@ -519,7 +519,7 @@
 .activity-preview li {
     margin-bottom: 8px;
     padding: 5px 0;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .activity-preview li:last-child {
@@ -555,9 +555,9 @@
 
 /* 감정분포 차트 컨테이너 특별 처리 - 요일별 감정패턴과 완전히 동일하게 */
 .chart-container:has(#emotion-distribution-chart) {
-    background: #f8f9fa !important; /* 요일별 감정패턴과 동일한 배경색 */
+    background: var(--mte-legacy-f8f9fa) !important; /* 요일별 감정패턴과 동일한 배경색 */
     border-radius: 10px !important; /* 요일별 감정패턴과 동일한 테두리 */
-    border: 1px solid #e0e0e0 !important; /* 요일별 감정패턴과 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 요일별 감정패턴과 동일한 테두리 */
     height: 320px !important; /* 크기를 늘려서 조정 */
     min-height: 320px !important; /* 크기를 늘려서 조정 */
     overflow: hidden !important; /* 요일별 감정패턴과 동일하게 hidden으로 설정 */
@@ -582,9 +582,9 @@
 
 /* 감정분포 차트 컨테이너 - 더 구체적인 선택자 */
 .trend-charts .chart-container:has(#emotion-distribution-chart) {
-    background: #f8f9fa !important; /* 요일별 감정패턴과 동일한 배경색 */
+    background: var(--mte-legacy-f8f9fa) !important; /* 요일별 감정패턴과 동일한 배경색 */
     border-radius: 10px !important; /* 요일별 감정패턴과 동일한 테두리 */
-    border: 1px solid #e0e0e0 !important; /* 요일별 감정패턴과 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 요일별 감정패턴과 동일한 테두리 */
     height: 320px !important; /* 크기를 늘려서 조정 */
     min-height: 320px !important; /* 크기를 늘려서 조정 */
     overflow: hidden !important; /* 요일별 감정패턴과 동일하게 hidden으로 설정 */
@@ -609,9 +609,9 @@
 
 /* 요일별 감정패턴 차트 컨테이너도 같은 높이로 설정 */
 .chart-container:has(#weekday-pattern-chart) {
-    background: #f8f9fa !important; /* 감정분포 차트와 동일한 배경색 */
+    background: var(--mte-legacy-f8f9fa) !important; /* 감정분포 차트와 동일한 배경색 */
     border-radius: 10px !important; /* 감정분포 차트와 동일한 테두리 */
-    border: 1px solid #e0e0e0 !important; /* 감정분포 차트와 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 감정분포 차트와 동일한 테두리 */
     height: 320px !important; /* 감정분포 차트와 동일한 높이로 조정 */
     min-height: 320px !important; /* 감정분포 차트와 동일한 최소 높이 */
     overflow: hidden !important; /* 감정분포 차트와 동일하게 hidden */
@@ -669,9 +669,9 @@
 
 /* 감정분포 차트 전용 강제 스타일 */
 .trend-charts .chart-container:nth-child(4) {
-    background: #f8f9fa !important; /* 요일별 감정패턴과 동일한 배경색 */
+    background: var(--mte-legacy-f8f9fa) !important; /* 요일별 감정패턴과 동일한 배경색 */
     border-radius: 10px !important; /* 요일별 감정패턴과 동일한 테두리 */
-    border: 1px solid #e0e0e0 !important; /* 요일별 감정패턴과 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 요일별 감정패턴과 동일한 테두리 */
     height: 320px !important; /* 크기를 늘려서 조정 */
     min-height: 320px !important; /* 크기를 늘려서 조정 */
     padding: 12px !important; /* 요일별 감정패턴과 동일한 패딩 */
@@ -716,9 +716,9 @@
 
 /* 감정분포 차트 전용 클래스 스타일 */
 .emotion-distribution-container {
-    background: #f8f9fa !important; /* 요일별 감정패턴과 동일한 배경색 */
+    background: var(--mte-legacy-f8f9fa) !important; /* 요일별 감정패턴과 동일한 배경색 */
     border-radius: 10px !important; /* 요일별 감정패턴과 동일한 테두리 */
-    border: 1px solid #e0e0e0 !important; /* 요일별 감정패턴과 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 요일별 감정패턴과 동일한 테두리 */
     height: 320px !important; /* 크기를 늘려서 조정 */
     min-height: 320px !important; /* 크기를 늘려서 조정 */
     padding: 12px !important; /* 요일별 감정패턴과 동일한 패딩 */
@@ -773,9 +773,9 @@
 
 /* 요일별 감정패턴 차트 전용 강제 스타일 (nth-child 선택자) - 감정분포 차트와만 동일하게 */
 .trend-charts .chart-container:nth-child(3) {
-    background: #f8f9fa !important; /* 감정분포 차트와 동일한 배경색 */
+    background: var(--mte-legacy-f8f9fa) !important; /* 감정분포 차트와 동일한 배경색 */
     border-radius: 10px !important; /* 감정분포 차트와 동일한 테두리 */
-    border: 1px solid #e0e0e0 !important; /* 감정분포 차트와 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 감정분포 차트와 동일한 테두리 */
     height: 320px !important; /* 감정분포 차트와 동일한 높이로 조정 */
     min-height: 320px !important; /* 감정분포 차트와 동일한 최소 높이 */
     padding: 12px !important; /* 감정분포 차트와 동일한 패딩 */
@@ -839,10 +839,10 @@ canvas#emotion-distribution-chart {
 }
 
 .chart-container {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 10px;
     padding: 12px; /* 원래 패딩으로 복원 */
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
     display: flex;
     flex-direction: column;
     overflow: hidden; /* 원래대로 hidden으로 복원 */
@@ -854,7 +854,7 @@ canvas#emotion-distribution-chart {
 .chart-title {
     margin: 0 0 10px 0; /* 하단 여백 5px 줄임 */
     font-size: 1.25rem; /* 폰트 크기를 1.05rem에서 1.25rem으로 증가 */
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 600;
     text-align: left;
     order: 1;
@@ -873,7 +873,7 @@ canvas#emotion-distribution-chart {
 .chart-header h4 {
     margin: 0;
     font-size: 1.1rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -881,18 +881,18 @@ canvas#emotion-distribution-chart {
 
 .chart-controls select {
     padding: 6px 12px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
     border-radius: 6px;
     font-size: 0.9rem;
     cursor: pointer;
     background: white;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .chart-controls select:focus {
-    outline: 2px solid #667eea;
+    outline: 2px solid var(--mte-legacy-667eea);
     outline-offset: 2px;
-    border-color: #1976d2;
+    border-color: var(--mte-legacy-1976d2);
 }
 
 /* 감정분포 차트 헤더 스타일 */
@@ -914,7 +914,7 @@ canvas#emotion-distribution-chart {
 .emotion-chart-header h4.chart-title {
     margin: 0;
     font-size: 1.25rem; /* 폰트 크기를 1.1rem에서 1.25rem으로 증가 */
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 600;
     display: flex;
     align-items: center;
@@ -936,10 +936,10 @@ canvas#emotion-distribution-chart {
 .nav-btn {
     width: 32px;
     height: 32px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--mte-legacy-e0e0e0);
     border-radius: 6px;
     background: white;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
@@ -951,28 +951,28 @@ canvas#emotion-distribution-chart {
 }
 
 .nav-btn:hover:not(:disabled) {
-    border-color: #1976d2;
-    background-color: #e3f2fd;
-    color: #1976d2;
+    border-color: var(--mte-legacy-1976d2);
+    background-color: var(--mte-legacy-e3f2fd);
+    color: var(--mte-legacy-1976d2);
     transform: scale(1.05);
 }
 
 .nav-btn:disabled {
     opacity: 0.3;
     cursor: not-allowed;
-    background-color: #f5f5f5;
+    background-color: var(--mte-legacy-f5f5f5);
 }
 
 .current-month {
     font-size: 1rem;
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
     min-width: 45px;
     text-align: center;
     padding: 6px 12px;
-    background: linear-gradient(135deg, #e3f2fd 0%, #f8f9fa 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-e3f2fd) 0%, var(--mte-legacy-f8f9fa) 100%);
     border-radius: 6px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--mte-legacy-e0e0e0);
 }
 
 /* =================================================================
@@ -982,8 +982,8 @@ canvas#emotion-distribution-chart {
 .student-profiles .section-title {
     font-size: 1.3rem !important; /* 통일된 크기 */
     font-weight: 600;
-    color: #333;
-    border-bottom: 2px solid #e0e0e0;
+    color: var(--mte-legacy-333);
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
     padding-bottom: 15px;
     margin-bottom: 25px;
     display: flex;
@@ -1000,7 +1000,7 @@ canvas#emotion-distribution-chart {
 
 .profile-tab-btn {
     padding: 12px 20px;
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--mte-legacy-e0e0e0);
     background: white;
     border-radius: 25px;
     cursor: pointer;
@@ -1014,13 +1014,13 @@ canvas#emotion-distribution-chart {
 }
 
 .profile-tab-btn:hover {
-    border-color: #1976d2;
-    background-color: #e3f2fd;
+    border-color: var(--mte-legacy-1976d2);
+    background-color: var(--mte-legacy-e3f2fd);
 }
 
 .profile-tab-btn.active {
-    border-color: #1976d2;
-    background-color: #1976d2;
+    border-color: var(--mte-legacy-1976d2);
+    background-color: var(--mte-legacy-1976d2);
     color: white;
 }
 
@@ -1043,20 +1043,20 @@ canvas#emotion-distribution-chart {
 
 .criteria-btn:hover {
     background: rgba(255, 255, 255, 1);
-    border-color: #1976d2;
-    color: #1976d2;
+    border-color: var(--mte-legacy-1976d2);
+    color: var(--mte-legacy-1976d2);
     transform: scale(1.1);
 }
 
 .profile-tab-btn.active .criteria-btn {
     background: rgba(255, 255, 255, 0.9);
     border-color: rgba(255, 255, 255, 0.5);
-    color: #1976d2;
+    color: var(--mte-legacy-1976d2);
 }
 
 .profile-tab-btn.active .criteria-btn:hover {
     background: white;
-    color: #1976d2;
+    color: var(--mte-legacy-1976d2);
 }
 
 .profile-content {
@@ -1067,20 +1067,20 @@ canvas#emotion-distribution-chart {
 .risk-explanation {
     margin-top: 15px;
     padding: 15px;
-    background: #fff5f5;
+    background: var(--mte-legacy-fff5f5);
     border-radius: 8px;
-    border-left: 4px solid #f44336;
+    border-left: 4px solid var(--mte-legacy-f44336);
 }
 
 .risk-explanation p {
     margin: 0;
     font-size: 0.9rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     line-height: 1.5;
 }
 
 .risk-explanation strong {
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 /* =================================================================
@@ -1090,21 +1090,21 @@ canvas#emotion-distribution-chart {
 .attention-students .section-header {
     margin-bottom: 25px;
     text-align: center;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     padding: 20px;
     border-radius: 10px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .attention-students .section-header h4 {
     margin: 0 0 8px 0;
     font-size: 1.2rem;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .attention-students .section-header p {
     margin: 0;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.95rem;
 }
 
@@ -1112,22 +1112,22 @@ canvas#emotion-distribution-chart {
 .pattern-students .section-header {
     margin-bottom: 25px;
     text-align: center;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     padding: 20px;
     border-radius: 10px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .pattern-students .section-header h4 {
     margin: 0 0 8px 0;
     font-size: 1.2rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 600;
 }
 
 .pattern-students .section-header p {
     margin: 0;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.95rem;
     line-height: 1.4;
 }
@@ -1144,7 +1144,7 @@ canvas#emotion-distribution-chart {
 }
 
 .risk-count {
-    background: #f44336;
+    background: var(--mte-legacy-f44336);
     color: white;
     padding: 2px 8px;
     border-radius: 12px;
@@ -1167,18 +1167,18 @@ canvas#emotion-distribution-chart {
 
 .stat-label {
     font-size: 0.8rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-weight: 500;
 }
 
 .stat-value {
     font-size: 0.9rem;
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .stat-value.low {
-    color: #f44336;
+    color: var(--mte-legacy-f44336);
 }
 
 /* 새로운 1행 통계 스타일 */
@@ -1198,18 +1198,18 @@ canvas#emotion-distribution-chart {
 }
 
 .stat-separator {
-    color: #ddd;
+    color: var(--mte-legacy-ddd);
     font-weight: 300;
     margin: 0 1px;
 }
 
 .stat-compact strong {
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 600;
 }
 
 .stat-compact strong.low {
-    color: #f44336;
+    color: var(--mte-legacy-f44336);
 }
 
 .emotion-ratio {
@@ -1218,19 +1218,19 @@ canvas#emotion-distribution-chart {
 
 .ratio-bar {
     height: 8px;
-    background: #e0e0e0;
+    background: var(--mte-legacy-e0e0e0);
     border-radius: 4px;
     overflow: hidden;
     display: flex;
 }
 
 .positive-bar {
-    background: #4caf50;
+    background: var(--mte-legacy-4caf50);
     transition: width 0.3s ease;
 }
 
 .negative-bar {
-    background: #f44336;
+    background: var(--mte-legacy-f44336);
     transition: width 0.3s ease;
 }
 
@@ -1242,12 +1242,12 @@ canvas#emotion-distribution-chart {
 }
 
 .positive-label {
-    color: #4caf50;
+    color: var(--mte-legacy-4caf50);
     font-weight: 500;
 }
 
 .negative-label {
-    color: #f44336;
+    color: var(--mte-legacy-f44336);
     font-weight: 500;
 }
 
@@ -1265,21 +1265,21 @@ canvas#emotion-distribution-chart {
 .improving-students .section-header {
     margin-bottom: 25px;
     text-align: center;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     padding: 20px;
     border-radius: 10px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .improving-students .section-header h4 {
     margin: 0 0 8px 0;
     font-size: 1.2rem;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .improving-students .section-header p {
     margin: 0;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.95rem;
 }
 
@@ -1287,7 +1287,7 @@ canvas#emotion-distribution-chart {
 .recent-progress h6 {
     margin: 0 0 10px 0;
     font-size: 0.9rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-weight: 600;
 }
 
@@ -1299,7 +1299,7 @@ canvas#emotion-distribution-chart {
 
 .status-label {
     font-size: 0.8rem;
-    color: #666;
+    color: var(--mte-legacy-666);
 }
 
 /* =================================================================
@@ -1309,26 +1309,26 @@ canvas#emotion-distribution-chart {
 .pattern-classification .section-header {
     margin-bottom: 25px;
     text-align: center;
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     padding: 20px;
     border-radius: 10px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .pattern-classification .section-header h4 {
     margin: 0 0 8px 0;
     font-size: 1.2rem;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .pattern-classification .section-header p {
     margin: 0;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-size: 0.95rem;
 }
 
 .student-count {
-    background: #1976d2;
+    background: var(--mte-legacy-1976d2);
     color: white;
     padding: 4px 12px;
     border-radius: 20px;
@@ -1338,7 +1338,7 @@ canvas#emotion-distribution-chart {
 
 .student-tag {
     background: rgba(25, 118, 210, 0.1);
-    color: #1976d2;
+    color: var(--mte-legacy-1976d2);
     padding: 2px 8px;
     border-radius: 12px;
     font-size: 0.8rem;
@@ -1354,12 +1354,12 @@ canvas#emotion-distribution-chart {
 
 .student-name {
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .student-records {
     font-size: 0.8rem;
-    color: #666;
+    color: var(--mte-legacy-666);
 }
 
 /* =================================================================
@@ -1372,7 +1372,7 @@ canvas#emotion-distribution-chart {
     align-items: center;
     justify-content: space-between;
     padding: 20px 0;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--mte-legacy-e0e0e0);
     margin-bottom: 20px;
     gap: 20px;
 }
@@ -1381,7 +1381,7 @@ canvas#emotion-distribution-chart {
     font-size: 3rem;
     width: 80px;
     height: 80px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -1402,29 +1402,29 @@ canvas#emotion-distribution-chart {
     gap: 15px;
     margin: 20px 0;
     padding: 20px 0;
-    border-top: 1px solid #e0e0e0;
-    border-bottom: 1px solid #e0e0e0;
+    border-top: 1px solid var(--mte-legacy-e0e0e0);
+    border-bottom: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .student-stats-dashboard .stat-card {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
     padding: 20px;
     text-align: center;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
     transition: all 0.3s ease;
 }
 
 .student-stats-dashboard .stat-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    border-color: #1976d2;
+    border-color: var(--mte-legacy-1976d2);
 }
 
 .student-stats-dashboard .stat-icon {
     font-size: 2rem;
     margin-bottom: 10px;
-    color: #1976d2;
+    color: var(--mte-legacy-1976d2);
 }
 
 .student-stats-dashboard .stat-content {
@@ -1434,14 +1434,14 @@ canvas#emotion-distribution-chart {
 .student-stats-dashboard .stat-number {
     font-size: 1.8rem;
     font-weight: 700;
-    color: #333;
+    color: var(--mte-legacy-333);
     margin-bottom: 5px;
     line-height: 1;
 }
 
 .student-stats-dashboard .stat-label {
     font-size: 0.9rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-weight: 500;
 }
 
@@ -1456,16 +1456,16 @@ canvas#emotion-distribution-chart {
     padding: 25px;
     margin: 20px 0;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .emotion-distribution-section h4 {
     font-size: 1.2rem;
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
     margin: 0 0 20px 0;
     padding-bottom: 10px;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 2px solid var(--mte-legacy-f0f0f0);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1478,7 +1478,7 @@ canvas#emotion-distribution-chart {
     align-items: center;
     gap: 12px;
     padding: 8px 0;
-    border-bottom: 1px solid #f5f5f5;
+    border-bottom: 1px solid var(--mte-legacy-f5f5f5);
 }
 
 .emotion-bar-item:last-child {
@@ -1500,13 +1500,13 @@ canvas#emotion-distribution-chart {
 .emotion-label .emotion-name {
     font-size: 0.9rem; /* 감정 이름 크기 조정 */
     font-weight: 500;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .emotion-label .emotion-count {
     font-size: 0.8rem;
-    color: #666;
-    background: #f8f9fa;
+    color: var(--mte-legacy-666);
+    background: var(--mte-legacy-f8f9fa);
     padding: 2px 8px;
     border-radius: 12px;
     margin-left: auto;
@@ -1514,7 +1514,7 @@ canvas#emotion-distribution-chart {
 
 .emotion-bar {
     height: 8px;
-    background: #f0f0f0;
+    background: var(--mte-legacy-f0f0f0);
     border-radius: 4px;
     overflow: hidden;
 }
@@ -1528,7 +1528,7 @@ canvas#emotion-distribution-chart {
 .emotion-percentage {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #666;
+    color: var(--mte-legacy-666);
     text-align: right;
     min-width: 40px;
 }
@@ -1540,16 +1540,16 @@ canvas#emotion-distribution-chart {
     padding: 25px;
     margin: 20px 0;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .recent-records-section h4 {
     font-size: 1.2rem;
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
     margin: 0 0 20px 0;
     padding-bottom: 10px;
-    border-bottom: 2px solid #f0f0f0;
+    border-bottom: 2px solid var(--mte-legacy-f0f0f0);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1567,32 +1567,32 @@ canvas#emotion-distribution-chart {
 }
 
 .timeline-items::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--mte-legacy-f1f1f1);
     border-radius: 3px;
 }
 
 .timeline-items::-webkit-scrollbar-thumb {
-    background: #c1c1c1;
+    background: var(--mte-legacy-c1c1c1);
     border-radius: 3px;
 }
 
 .timeline-item {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
     padding: 15px;
     margin-bottom: 10px;
-    border-left: 4px solid #e0e0e0;
+    border-left: 4px solid var(--mte-legacy-e0e0e0);
     transition: all 0.3s ease;
 }
 
 .timeline-item:hover {
-    background: #f0f0f0;
+    background: var(--mte-legacy-f0f0f0);
     transform: translateX(3px);
 }
 
 .timeline-item.risk {
-    border-left-color: #dc3545;
-    background: #fff5f5;
+    border-left-color: var(--mte-legacy-dc3545);
+    background: var(--mte-legacy-fff5f5);
 }
 
 /* 반응형 디자인 */
@@ -1724,7 +1724,7 @@ canvas#emotion-distribution-chart {
         grid-template-columns: 1fr;
         gap: 8px;
         padding: 10px 0;
-        border-bottom: 1px solid #f0f0f0;
+        border-bottom: 1px solid var(--mte-legacy-f0f0f0);
     }
 
     .emotion-label {
@@ -1747,36 +1747,36 @@ canvas#emotion-distribution-chart {
 /* 고대비 모드 */
 @media (prefers-contrast: high) {
     .student-stats-dashboard .stat-card {
-        border: 2px solid #333;
-        background: #fff;
+        border: 2px solid var(--mte-legacy-333);
+        background: var(--mte-legacy-fff);
     }
     
     .student-stats-dashboard .stat-card:hover {
-        border-color: #000;
+        border-color: var(--mte-legacy-000);
     }
 
     .emotion-distribution-container,
     .recent-records-container {
-        border: 2px solid #333;
-        background: #fff;
+        border: 2px solid var(--mte-legacy-333);
+        background: var(--mte-legacy-fff);
     }
 
     .timeline-item {
-        border: 1px solid #666;
+        border: 1px solid var(--mte-legacy-666);
     }
 }
 
 .insight-card {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 12px;
     overflow: hidden;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .insight-card .card-header {
     background: white;
     padding: 20px;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--mte-legacy-e0e0e0);
     margin: 0;
     border: none;
 }
@@ -1784,7 +1784,7 @@ canvas#emotion-distribution-chart {
 .insight-card .card-header h4 {
     margin: 0;
     font-size: 1.1rem;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .insight-card .card-content {
@@ -1817,7 +1817,7 @@ canvas#emotion-distribution-chart {
 .health-recommendations h6 {
     margin: 0 0 10px 0;
     font-size: 0.9rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-weight: 600;
 }
 
@@ -1829,9 +1829,9 @@ canvas#emotion-distribution-chart {
 
 .recommendations-list li {
     padding: 8px 0;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid var(--mte-legacy-e0e0e0);
     font-size: 0.9rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     line-height: 1.4;
 }
 
@@ -1859,7 +1859,7 @@ canvas#emotion-distribution-chart {
     margin: 0;
     flex: 1;
     font-size: 1rem;
-    color: #333;
+    color: var(--mte-legacy-333);
 }
 
 .priority-badge {
@@ -1871,23 +1871,23 @@ canvas#emotion-distribution-chart {
 }
 
 .priority-badge.high {
-    background: #f44336;
+    background: var(--mte-legacy-f44336);
     color: white;
 }
 
 .priority-badge.medium {
-    background: #ff9800;
+    background: var(--mte-legacy-ff9800);
     color: white;
 }
 
 .priority-badge.low {
-    background: #4caf50;
+    background: var(--mte-legacy-4caf50);
     color: white;
 }
 
 .action-btn {
     padding: 6px 12px;
-    background: #1976d2;
+    background: var(--mte-legacy-1976d2);
     color: white;
     border: none;
     border-radius: 6px;
@@ -1897,7 +1897,7 @@ canvas#emotion-distribution-chart {
 }
 
 .action-btn:hover {
-    background: #1565c0;
+    background: var(--mte-legacy-1565c0);
 }
 
 /* =================================================================
@@ -1908,7 +1908,7 @@ canvas#emotion-distribution-chart {
 /* 맞춤형 활동 제안 헤더 - 다른 section-title들과 완전히 동일한 스타일 */
 .activity-header {
     /* 다른 section-title들과 동일한 컨테이너 스타일 */
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
     padding-bottom: 15px;
     margin-bottom: 25px; /* 다른 section-title들과 동일한 간격 */
     display: flex;
@@ -1922,7 +1922,7 @@ canvas#emotion-distribution-chart {
     margin-bottom: 0 !important; /* section-title의 기본 margin-bottom 제거 */
     font-size: 1.3rem !important; /* 다른 section-title들과 동일한 크기 */
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -1930,7 +1930,7 @@ canvas#emotion-distribution-chart {
 
 /* 새로고침 버튼 스타일 */
 .btn-refresh {
-    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-45a049) 100%);
     color: white;
     border: none;
     padding: 8px 16px;
@@ -1946,7 +1946,7 @@ canvas#emotion-distribution-chart {
 }
 
 .btn-refresh:hover {
-    background: linear-gradient(135deg, #45a049 0%, #4CAF50 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-45a049) 0%, var(--mte-legacy-4caf50) 100%);
     transform: translateY(-1px);
     box-shadow: 0 4px 8px rgba(76, 175, 80, 0.3);
 }
@@ -1963,7 +1963,7 @@ canvas#emotion-distribution-chart {
 .section-title {
     font-size: 1.3rem !important; /* !important로 확실히 통일 */
     font-weight: 600;
-    color: #333;
+    color: var(--mte-legacy-333);
     margin-bottom: 20px;
     display: flex;
     align-items: center;
@@ -1972,7 +1972,7 @@ canvas#emotion-distribution-chart {
 
 /* 활동 제안 컨테이너를 다른 섹션들과 정확히 동일하게 강제 적용 */
 .analysis-container .activity-header {
-    border-bottom: 2px solid #e0e0e0 !important;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0) !important;
     padding-bottom: 15px !important;
     margin-bottom: 25px !important;
     display: flex !important;
@@ -1986,24 +1986,24 @@ canvas#emotion-distribution-chart {
     margin-bottom: 0 !important;
     font-size: 1.3rem !important;
     font-weight: 600 !important;
-    color: #333 !important;
+    color: var(--mte-legacy-333) !important;
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
 }
 
 .activity-intro {
-    background: linear-gradient(135deg, #f0f9ff 0%, #e0f7fa 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f0f9ff) 0%, var(--mte-legacy-e0f7fa) 100%);
     border-radius: 10px;
     padding: 20px;
     margin-bottom: 25px;
-    border-left: 4px solid #4CAF50;
+    border-left: 4px solid var(--mte-legacy-4caf50);
 }
 
 .activity-description {
     margin: 0;
     font-size: 0.95rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     line-height: 1.6;
     display: flex;
     align-items: center;
@@ -2011,7 +2011,7 @@ canvas#emotion-distribution-chart {
 }
 
 .activity-description i {
-    color: #4CAF50;
+    color: var(--mte-legacy-4caf50);
     font-size: 1.2rem;
 }
 
@@ -2028,7 +2028,7 @@ canvas#emotion-distribution-chart {
 }
 
 .current-situation-card {
-    background: linear-gradient(135deg, #f8f9ff 0%, #e8eeff 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9ff) 0%, var(--mte-legacy-e8eeff) 100%);
     border-radius: 12px;
     padding: 20px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
@@ -2046,7 +2046,7 @@ canvas#emotion-distribution-chart {
 .current-situation-card h4 {
     margin: 0 0 15px 0;
     font-size: 1.2rem;
-    color: #1976d2;
+    color: var(--mte-legacy-1976d2);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -2077,18 +2077,18 @@ canvas#emotion-distribution-chart {
 
 .situation-stats .stat-label {
     font-size: 0.9rem;
-    color: #555;
+    color: var(--mte-legacy-555);
     font-weight: 500;
 }
 
 .situation-stats .stat-value {
     font-size: 1.1rem;
     font-weight: 700;
-    color: #1976d2;
+    color: var(--mte-legacy-1976d2);
 }
 
 .next-month-prediction-card {
-    background: linear-gradient(135deg, #f0f9ff 0%, #e0f7fa 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f0f9ff) 0%, var(--mte-legacy-e0f7fa) 100%);
     border-radius: 12px;
     padding: 25px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
@@ -2109,7 +2109,7 @@ canvas#emotion-distribution-chart {
 .next-month-prediction-card h4 {
     margin: 0 0 15px 0;
     font-size: 1.2rem;
-    color: #4CAF50;
+    color: var(--mte-legacy-4caf50);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -2132,7 +2132,7 @@ canvas#emotion-distribution-chart {
 
 .prediction-content p {
     margin: 0;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 1rem;
     word-wrap: break-word;
     word-break: keep-all;
@@ -2148,7 +2148,7 @@ canvas#emotion-distribution-chart {
 
 .prediction-content div {
     margin: 0;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-size: 1rem;
     word-wrap: break-word;
     word-break: keep-all;
@@ -2166,11 +2166,11 @@ canvas#emotion-distribution-chart {
 .activities-title {
     margin: 0 0 25px 0;
     font-size: 1.3rem;
-    color: #4CAF50;
+    color: var(--mte-legacy-4caf50);
     display: flex;
     align-items: center;
     gap: 10px;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
     padding-bottom: 15px;
 }
 
@@ -2186,7 +2186,7 @@ canvas#emotion-distribution-chart {
     border-radius: 12px;
     padding: 0;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    border: 2px solid #e0e0e0;
+    border: 2px solid var(--mte-legacy-e0e0e0);
     transition: all 0.3s ease;
     overflow: hidden;
     display: flex;
@@ -2196,7 +2196,7 @@ canvas#emotion-distribution-chart {
 .activity-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-    border-color: #4CAF50;
+    border-color: var(--mte-legacy-4caf50);
 }
 
 .activity-body {
@@ -2209,7 +2209,7 @@ canvas#emotion-distribution-chart {
 .activity-title {
     margin: 0 0 15px 0;
     font-size: 1.8rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 700;
     display: flex;
     flex-direction: row;
@@ -2217,7 +2217,7 @@ canvas#emotion-distribution-chart {
     justify-content: flex-start;
     gap: 15px;
     padding-bottom: 15px;
-    border-bottom: 2px solid #e0e0e0;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
     text-align: left;
     min-height: 60px;
 }
@@ -2245,9 +2245,9 @@ canvas#emotion-distribution-chart {
     text-align: center !important;
     min-height: 250px !important;
     padding: 50px 20px !important;
-    background: linear-gradient(135deg, #f8f9ff 0%, #e8f4fd 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9ff) 0%, var(--mte-legacy-e8f4fd) 100%) !important;
     border-radius: 15px !important;
-    border: 2px dashed #c3d9ff !important;
+    border: 2px dashed var(--mte-legacy-c3d9ff) !important;
     margin: 20px auto !important;
     width: 100% !important;
     max-width: 800px !important;
@@ -2267,9 +2267,9 @@ canvas#emotion-distribution-chart {
 .activity-content .loading-spinner {
     width: 50px !important;
     height: 50px !important;
-    border: 4px solid #e8f0fe !important;
-    border-top: 4px solid #4285f4 !important;
-    border-right: 4px solid #34a853 !important;
+    border: 4px solid var(--mte-legacy-e8f0fe) !important;
+    border-top: 4px solid var(--mte-legacy-4285f4) !important;
+    border-right: 4px solid var(--mte-legacy-34a853) !important;
     border-radius: 50% !important;
     animation: enhanced-spin 1.2s linear infinite !important;
     margin: 0 auto 25px auto !important;
@@ -2297,7 +2297,7 @@ canvas#emotion-distribution-chart {
 .activity-recommendation .loading-container p,
 .activity-content .loading-container p {
     margin: 0 !important;
-    color: #1a73e8 !important;
+    color: var(--mte-legacy-1a73e8) !important;
     font-weight: 500 !important;
     line-height: 1.5 !important;
     text-align: center !important;
@@ -2315,14 +2315,14 @@ canvas#emotion-distribution-chart {
 .activity-recommendation .loading-container p:last-of-type,
 .activity-content .loading-container p:last-of-type {
     font-size: 0.9rem !important;
-    color: #5f6368 !important;
+    color: var(--mte-legacy-5f6368) !important;
     font-weight: 400 !important;
 }
 
 /* 감정 패턴별 학생 분류 - 빈 상태 디자인 개선 */
 .no-pattern-students {
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-    border: 2px solid #e2e8f0;
+    background: linear-gradient(135deg, var(--mte-legacy-f8fafc) 0%, var(--mte-legacy-f1f5f9) 100%);
+    border: 2px solid var(--mte-legacy-e2e8f0);
     border-radius: 16px;
     padding: 40px 30px;
     text-align: center;
@@ -2381,21 +2381,21 @@ canvas#emotion-distribution-chart {
     margin: 0 0 8px 0;
     font-size: 1.25rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--mte-legacy-334155);
     line-height: 1.3;
 }
 
 .pattern-status-desc {
     margin: 0;
     font-size: 0.95rem;
-    color: #64748b;
+    color: var(--mte-legacy-64748b);
     line-height: 1.5;
     opacity: 0.9;
 }
 
 .pattern-status-badge {
-    background: #ffffff;
-    border: 2px solid #e2e8f0;
+    background: var(--mte-legacy-ffffff);
+    border: 2px solid var(--mte-legacy-e2e8f0);
     border-radius: 25px;
     padding: 8px 20px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -2404,54 +2404,54 @@ canvas#emotion-distribution-chart {
 }
 
 .pattern-status-badge.at-risk {
-    border-color: #fecaca;
-    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: var(--mte-legacy-fecaca);
+    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%);
 }
 
 .pattern-status-badge.attention {
-    border-color: #fed7aa;
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: var(--mte-legacy-fed7aa);
+    background: linear-gradient(135deg, var(--mte-legacy-fffbeb) 0%, var(--mte-legacy-fef3c7) 100%);
 }
 
 .pattern-status-badge.improving {
-    border-color: #bbf7d0;
-    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border-color: var(--mte-legacy-bbf7d0);
+    background: linear-gradient(135deg, var(--mte-legacy-f0fdf4) 0%, var(--mte-legacy-dcfce7) 100%);
 }
 
 .pattern-status-badge.stable {
-    border-color: #a7f3d0;
-    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: var(--mte-legacy-a7f3d0);
+    background: linear-gradient(135deg, var(--mte-legacy-ecfdf5) 0%, var(--mte-legacy-d1fae5) 100%);
 }
 
 .pattern-status-badge.normal {
-    border-color: #e5e7eb;
-    background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+    border-color: var(--mte-legacy-e5e7eb);
+    background: linear-gradient(135deg, var(--mte-legacy-f9fafb) 0%, var(--mte-legacy-f3f4f6) 100%);
 }
 
 .badge-text {
     font-size: 0.9rem;
     font-weight: 600;
-    color: #374151;
+    color: var(--mte-legacy-374151);
 }
 
 .pattern-status-badge.at-risk .badge-text {
-    color: #dc2626;
+    color: var(--mte-legacy-dc2626);
 }
 
 .pattern-status-badge.attention .badge-text {
-    color: #d97706;
+    color: var(--mte-legacy-d97706);
 }
 
 .pattern-status-badge.improving .badge-text {
-    color: #059669;
+    color: var(--mte-legacy-059669);
 }
 
 .pattern-status-badge.stable .badge-text {
-    color: #047857;
+    color: var(--mte-legacy-047857);
 }
 
 .pattern-status-badge.normal .badge-text {
-    color: #6b7280;
+    color: var(--mte-legacy-6b7280);
 }
 
 /* 반응형 디자인 */
@@ -2478,7 +2478,7 @@ canvas#emotion-distribution-chart {
 
 .activity-card .activity-description {
     margin-bottom: 20px;
-    color: #555;
+    color: var(--mte-legacy-555);
     line-height: 1.5;
     font-size: 0.9rem;
     font-style: italic;
@@ -2492,26 +2492,26 @@ canvas#emotion-distribution-chart {
 
 .activity-steps h6 {
     margin: 0 0 12px 0;
-    color: #333;
+    color: var(--mte-legacy-333);
     font-weight: 600;
     font-size: 0.95rem;
 }
 
 .step-item {
-    background: linear-gradient(135deg, #f0f9ff 0%, #e8f4f8 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-f0f9ff) 0%, var(--mte-legacy-e8f4f8) 100%);
     padding: 12px 15px;
     margin: 8px 0;
     border-radius: 8px;
-    border-left: 3px solid #4CAF50;
+    border-left: 3px solid var(--mte-legacy-4caf50);
     font-size: 0.9rem;
-    color: #333;
+    color: var(--mte-legacy-333);
     line-height: 1.4;
     transition: all 0.3s ease;
     text-align: justify;
 }
 
 .step-item:hover {
-    background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-e8f5e9) 0%, var(--mte-legacy-f1f8e9) 100%);
     transform: translateX(3px);
 }
 
@@ -2520,23 +2520,23 @@ canvas#emotion-distribution-chart {
     align-items: center;
     gap: 5px;
     font-size: 0.85rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-weight: 500;
 }
 
 .activity-footer-note {
-    background: #f8f9fa;
+    background: var(--mte-legacy-f8f9fa);
     border-radius: 8px;
     padding: 15px;
     text-align: center;
     margin-top: 20px;
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--mte-legacy-e0e0e0);
 }
 
 .activity-footer-note p {
     margin: 0;
     font-size: 0.85rem;
-    color: #666;
+    color: var(--mte-legacy-666);
     font-style: italic;
     display: flex;
     align-items: center;
@@ -2545,7 +2545,7 @@ canvas#emotion-distribution-chart {
 }
 
 .activity-footer-note i {
-    color: #4CAF50;
+    color: var(--mte-legacy-4caf50);
     font-size: 1rem;
 }
 
@@ -2717,7 +2717,7 @@ canvas#emotion-distribution-chart {
     /* 활동 제안 반응형 */
     .activity-header {
         /* 반응형에서도 다른 section-title들과 동일한 컨테이너 스타일 유지 */
-        border-bottom: 2px solid #e0e0e0;
+        border-bottom: 2px solid var(--mte-legacy-e0e0e0);
         padding-bottom: 15px;
         margin-bottom: 25px;
         display: flex;
@@ -2929,7 +2929,7 @@ canvas#emotion-distribution-chart {
     /* 모바일 활동 제안 헤더 */
     .activity-header {
         /* 모바일에서도 다른 section-title들과 동일한 컨테이너 스타일 유지 */
-        border-bottom: 2px solid #e0e0e0;
+        border-bottom: 2px solid var(--mte-legacy-e0e0e0);
         padding-bottom: 15px;
         margin-bottom: 25px;
         display: flex;
@@ -2996,7 +2996,7 @@ canvas#emotion-distribution-chart {
 }
 
 .criteria-modal-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
     color: white;
     padding: 32px 24px;
     text-align: center;
@@ -3005,23 +3005,23 @@ canvas#emotion-distribution-chart {
 }
 
 .criteria-modal-header.at-risk {
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-ff6b6b) 0%, var(--mte-legacy-ee5a52) 100%);
 }
 
 .criteria-modal-header.attention {
-    background: linear-gradient(135deg, #feca57 0%, #ff9ff3 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-feca57) 0%, var(--mte-legacy-ff9ff3) 100%);
 }
 
 .criteria-modal-header.improving {
-    background: linear-gradient(135deg, #48cae4 0%, #0077b6 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-48cae4) 0%, var(--mte-legacy-0077b6) 100%);
 }
 
 .criteria-modal-header.stable {
-    background: linear-gradient(135deg, #06d6a0 0%, #118ab2 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-06d6a0) 0%, var(--mte-legacy-118ab2) 100%);
 }
 
 .criteria-modal-header.normal {
-    background: linear-gradient(135deg, #8e9aaf 0%, #cbc0d3 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-8e9aaf) 0%, var(--mte-legacy-cbc0d3) 100%);
 }
 
 .criteria-modal-title {
@@ -3040,10 +3040,10 @@ canvas#emotion-distribution-chart {
 }
 
 .criteria-description {
-    background: #f8f9fb;
+    background: var(--mte-legacy-f8f9fb);
     padding: 24px;
     margin: 0;
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: 1px solid var(--mte-legacy-e9ecef);
     position: relative;
 }
 
@@ -3066,7 +3066,7 @@ canvas#emotion-distribution-chart {
 .criteria-description p {
     margin: 0 0 0 40px;
     font-size: 1rem;
-    color: #495057;
+    color: var(--mte-legacy-495057);
     line-height: 1.6;
     font-weight: 500;
 }
@@ -3078,7 +3078,7 @@ canvas#emotion-distribution-chart {
 }
 
 .criteria-list h4 {
-    color: #343a40;
+    color: var(--mte-legacy-343a40);
     font-size: 1.1rem;
     font-weight: 600;
     margin: 0 0 16px 0;
@@ -3094,21 +3094,21 @@ canvas#emotion-distribution-chart {
 }
 
 .criteria-list li {
-    background: #f8f9fb;
+    background: var(--mte-legacy-f8f9fb);
     margin: 10px 0;
     padding: 16px 20px 16px 50px;
     border-radius: 8px;
     font-size: 0.95rem;
-    color: #495057;
+    color: var(--mte-legacy-495057);
     line-height: 1.5;
     position: relative;
     transition: all 0.2s ease;
-    border: 1px solid #e9ecef;
+    border: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .criteria-list li:hover {
-    background: #e8eaf6;
-    border-color: var(--pattern-color, #667eea);
+    background: var(--mte-legacy-e8eaf6);
+    border-color: var(--pattern-color, var(--mte-legacy-667eea));
     transform: translateX(2px);
 }
 
@@ -3118,7 +3118,7 @@ canvas#emotion-distribution-chart {
     left: 16px;
     top: 50%;
     transform: translateY(-50%);
-    background: var(--pattern-color, #667eea);
+    background: var(--pattern-color, var(--mte-legacy-667eea));
     color: white;
     width: 18px;
     height: 18px;
@@ -3132,34 +3132,34 @@ canvas#emotion-distribution-chart {
 
 /* 패턴별 색상 변수 설정 */
 .criteria-modal-content[data-pattern="at-risk"] {
-    --pattern-color: #ff6b6b;
+    --pattern-color: var(--mte-legacy-ff6b6b);
 }
 
 .criteria-modal-content[data-pattern="attention"] {
-    --pattern-color: #feca57;
+    --pattern-color: var(--mte-legacy-feca57);
 }
 
 .criteria-modal-content[data-pattern="improving"] {
-    --pattern-color: #48cae4;
+    --pattern-color: var(--mte-legacy-48cae4);
 }
 
 .criteria-modal-content[data-pattern="stable"] {
-    --pattern-color: #06d6a0;
+    --pattern-color: var(--mte-legacy-06d6a0);
 }
 
 .criteria-modal-content[data-pattern="normal"] {
-    --pattern-color: #8e9aaf;
+    --pattern-color: var(--mte-legacy-8e9aaf);
 }
 
 .criteria-modal-actions {
     text-align: center;
     padding: 24px;
-    background: #f8f9fb;
-    border-top: 1px solid #e9ecef;
+    background: var(--mte-legacy-f8f9fb);
+    border-top: 1px solid var(--mte-legacy-e9ecef);
 }
 
 .criteria-modal-actions .btn {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
     border: none;
     color: white;
     padding: 14px 40px;
@@ -3175,7 +3175,7 @@ canvas#emotion-distribution-chart {
 .criteria-modal-actions .btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 6px 20px rgba(102, 126, 234, 0.35);
-    background: linear-gradient(135deg, #7c8fec 0%, #8558a4 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-7c8fec) 0%, var(--mte-legacy-8558a4) 100%);
 }
 
 /* 모달 배경 오버레이 개선 */
@@ -3227,7 +3227,7 @@ canvas#emotion-distribution-chart {
 
 /* 분류별 태그 색상 */
 .student-classification-tag.at-risk {
-    background: #f44336;
+    background: var(--mte-legacy-f44336);
     color: white;
 }
 
@@ -3240,7 +3240,7 @@ canvas#emotion-distribution-chart {
 }
 
 .risk-count {
-    background: #f44336;
+    background: var(--mte-legacy-f44336);
     color: white;
     padding: 4px 8px;
     border-radius: 50%;
@@ -3257,7 +3257,7 @@ canvas#emotion-distribution-chart {
 
 /* 감정분석 탭 전용 학생 카드 스타일 - 다른 스타일과 충돌 방지 */
 .emotion-analysis-student-card {
-    background: #f8f9fa !important;
+    background: var(--mte-legacy-f8f9fa) !important;
     border-radius: 12px !important;
     padding: 10px !important;
     border: 2px solid transparent !important;
@@ -3272,28 +3272,28 @@ canvas#emotion-distribution-chart {
 }
 
 .emotion-analysis-student-card.at-risk {
-    border-color: #f44336 !important;
-    background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%) !important;
+    border-color: var(--mte-legacy-f44336) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-ffebee) 0%, var(--mte-legacy-fce4ec) 100%) !important;
 }
 
 .emotion-analysis-student-card.attention {
-    border-color: #ff9800 !important;
-    background: linear-gradient(135deg, #fff3e0 0%, #fef3e2 100%) !important;
+    border-color: var(--mte-legacy-ff9800) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-fff3e0) 0%, var(--mte-legacy-fef3e2) 100%) !important;
 }
 
 .emotion-analysis-student-card.improving {
-    border-color: #4caf50 !important;
-    background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%) !important;
+    border-color: var(--mte-legacy-4caf50) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-e8f5e9) 0%, var(--mte-legacy-f1f8e9) 100%) !important;
 }
 
 .emotion-analysis-student-card.stable {
-    border-color: #2196f3 !important;
-    background: linear-gradient(135deg, #e3f2fd 0%, #f0f9ff 100%) !important;
+    border-color: var(--mte-legacy-2196f3) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-e3f2fd) 0%, var(--mte-legacy-f0f9ff) 100%) !important;
 }
 
 .emotion-analysis-student-card.normal {
-    border-color: #9e9e9e !important;
-    background: linear-gradient(135deg, #f5f5f5 0%, #fafafa 100%) !important;
+    border-color: var(--mte-legacy-9e9e9e) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f5f5f5) 0%, var(--mte-legacy-fafafa) 100%) !important;
 }
 
 /* 감정분석 카드 헤더 */
@@ -3316,7 +3316,7 @@ canvas#emotion-distribution-chart {
 .emotion-analysis-name-text {
     margin: 0 0 6px 0 !important;
     font-size: 1.1rem !important;
-    color: #333 !important;
+    color: var(--mte-legacy-333) !important;
     font-weight: 600 !important;
 }
 
@@ -3329,23 +3329,23 @@ canvas#emotion-distribution-chart {
 }
 
 .emotion-analysis-classification-tag.at-risk {
-    background-color: #f44336 !important;
+    background-color: var(--mte-legacy-f44336) !important;
 }
 
 .emotion-analysis-classification-tag.attention {
-    background-color: #ff9800 !important;
+    background-color: var(--mte-legacy-ff9800) !important;
 }
 
 .emotion-analysis-classification-tag.improving {
-    background-color: #4caf50 !important;
+    background-color: var(--mte-legacy-4caf50) !important;
 }
 
 .emotion-analysis-classification-tag.stable {
-    background-color: #2196f3 !important;
+    background-color: var(--mte-legacy-2196f3) !important;
 }
 
 .emotion-analysis-classification-tag.normal {
-    background-color: #9e9e9e !important;
+    background-color: var(--mte-legacy-9e9e9e) !important;
 }
 
 /* 위험 지표 */
@@ -3357,7 +3357,7 @@ canvas#emotion-distribution-chart {
 }
 
 .emotion-analysis-risk-count {
-    background-color: #f44336 !important;
+    background-color: var(--mte-legacy-f44336) !important;
     color: white !important;
     padding: 4px 8px !important;
     border-radius: 12px !important;
@@ -3367,7 +3367,7 @@ canvas#emotion-distribution-chart {
 
 /* 위험신호가 0건일 때 스타일 */
 .emotion-analysis-risk-count.no-risk {
-    background-color: #4caf50 !important;
+    background-color: var(--mte-legacy-4caf50) !important;
 }
 
 /* 카드 본문 */
@@ -3387,11 +3387,11 @@ canvas#emotion-distribution-chart {
 }
 
 .emotion-analysis-stat-compact {
-    color: #666 !important;
+    color: var(--mte-legacy-666) !important;
 }
 
 .emotion-analysis-stat-separator {
-    color: #ccc !important;
+    color: var(--mte-legacy-ccc) !important;
     margin: 0 4px !important;
 }
 
@@ -3402,7 +3402,7 @@ canvas#emotion-distribution-chart {
 
 .emotion-analysis-ratio-bar {
     height: 6px !important;
-    background-color: #e0e0e0 !important;
+    background-color: var(--mte-legacy-e0e0e0) !important;
     border-radius: 3px !important;
     overflow: hidden !important;
     display: flex !important;
@@ -3410,12 +3410,12 @@ canvas#emotion-distribution-chart {
 }
 
 .emotion-analysis-positive-bar {
-    background-color: #4caf50 !important;
+    background-color: var(--mte-legacy-4caf50) !important;
     height: 100% !important;
 }
 
 .emotion-analysis-negative-bar {
-    background-color: #f44336 !important;
+    background-color: var(--mte-legacy-f44336) !important;
     height: 100% !important;
 }
 
@@ -3426,12 +3426,12 @@ canvas#emotion-distribution-chart {
 }
 
 .emotion-analysis-positive-label {
-    color: #4caf50 !important;
+    color: var(--mte-legacy-4caf50) !important;
     font-weight: 600 !important;
 }
 
 .emotion-analysis-negative-label {
-    color: #f44336 !important;
+    color: var(--mte-legacy-f44336) !important;
     font-weight: 600 !important;
 }
 
@@ -3451,23 +3451,23 @@ canvas#emotion-distribution-chart {
     padding: 6px 12px !important;
     min-height: auto !important;
     border-radius: 6px !important;
-    border: 1px solid #ddd !important;
+    border: 1px solid var(--mte-legacy-ddd) !important;
     background: white !important;
-    color: #666 !important;
+    color: var(--mte-legacy-666) !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
 }
 
 .emotion-analysis-detail-btn:hover {
-    background-color: #2196f3 !important;
+    background-color: var(--mte-legacy-2196f3) !important;
     color: white !important;
-    border-color: #2196f3 !important;
+    border-color: var(--mte-legacy-2196f3) !important;
 }
 
 .emotion-analysis-schedule-btn:hover {
-    background-color: #4caf50 !important;
+    background-color: var(--mte-legacy-4caf50) !important;
     color: white !important;
-    border-color: #4caf50 !important;
+    border-color: var(--mte-legacy-4caf50) !important;
 }
 
 /* 반응형 디자인 */

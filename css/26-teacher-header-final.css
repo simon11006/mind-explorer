@@ -54,7 +54,7 @@ html body div.teacher-header-unified .header-content {
 }
 
 /* 제목 스타일 (font-size/color는 css/33이 항상 이겨서 삭제 — 라이브로 h2
-   실렌더 값이 33번 파일의 2.0rem/#fff와 일치함을 확인. 2026-07-03 정리) */
+   실렌더 값이 33번 파일의 2.0rem/var(--mte-legacy-fff)와 일치함을 확인. 2026-07-03 정리) */
 .teacher-header-unified h2,
 .teacher-header-unified .dashboard-title,
 .teacher-header-unified .page-title,
@@ -105,7 +105,7 @@ html body div.teacher-header-unified .header-content {
 }
 
 .teacher-header-unified .stat-number {
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
     font-weight: 700 !important;
     font-size: 1.5rem !important;
@@ -114,7 +114,7 @@ html body div.teacher-header-unified .header-content {
 }
 
 .teacher-header-unified .stat-label {
-    color: #FFFFFF !important;
+    color: var(--mte-legacy-ffffff) !important;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
     font-weight: 600 !important;
     font-size: 0.9rem !important;
