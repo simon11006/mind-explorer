@@ -80,19 +80,10 @@ html body .worry-board-header p {
     padding: 0 !important;
 }
 
-/* 모든 탭의 오른쪽 액션 영역을 상담관리 탭처럼 왼쪽으로 이동 */
-html body .date-navigation,
-html body .header-stats {
-    margin-left: -30px !important;
-    padding-left: 30px !important;
-    margin-right: 0 !important;
-    padding-right: 0 !important;
-    gap: 8px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-}
+/* (html body .date-navigation/.header-stats의 -30px 이동 규칙 제거 — 라이브
+   확인 결과 css/26의 `.teacher-header-unified .date-navigation` 규칙(특이도
+   0,2,0 > 이 규칙의 0,1,2)이 항상 이겨서 margin-left가 실제로는 0으로
+   렌더링됨(죽은 코드). 2026-07-03 죽은 CSS 정리) */
 
 /* 검사결과 탭의 조회기간 선택기를 더 왼쪽으로 이동 */
 html body .quarter-selector {
@@ -107,31 +98,10 @@ html body .quarter-selector {
     flex-shrink: 0 !important;
 }
 
-/* 헤더 액션 (다운로드 버튼 등)을 더 왼쪽으로 이동 */
-html body .header-actions {
-    margin-left: -100px !important; /* -80px에서 -100px로 변경 (20px 더 왼쪽) */
-    padding-left: 100px !important; /* 80px에서 100px로 변경 */
-    margin-right: 0 !important;
-    padding-right: 0 !important;
-    gap: 8px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    flex-shrink: 0 !important;
-}
-
-/* 설정 탭의 계정 탈퇴 버튼을 더 오른쪽으로 이동 */
-html body .analysis-header .header-actions {
-    margin-left: -120px !important; /* 더 왼쪽으로 이동하여 상대적으로 오른쪽 효과 */
-    padding-left: 120px !important;
-    margin-right: -20px !important; /* 오른쪽 마진 추가 */
-    padding-right: 20px !important;
-    gap: 8px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    flex-shrink: 0 !important;
-}
+/* (html body .header-actions의 -100px 이동 규칙, html body .analysis-header
+   .header-actions의 -120px 규칙 제거 — 라이브 확인 결과 둘 다 css/27의 동일
+   특이도+더 늦은 로드 순서 리셋 규칙에 밀려 margin-left가 실제로는 0으로
+   렌더링됨(죽은 코드). 2026-07-03 죽은 CSS 정리) */
 
 /* 특별히 오늘 마음 날씨 탭 강제 적용 */
 html body .today-dashboard .dashboard-header {
