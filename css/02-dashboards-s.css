@@ -978,37 +978,6 @@
     gap: 15px;
 }
 
-.month-nav-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: none;
-    background-color: white;
-    color: var(--primary-dark);
-    cursor: pointer;
-    font-size: 1.2rem;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all var(--transition-fast);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    flex-shrink: 0;
-}
-
-.month-nav-btn:hover {
-    background-color: var(--primary-light);
-    transform: scale(1.1);
-}
-
-.month-year {
-    font-weight: bold;
-    font-size: 1.5rem;
-    color: var(--primary-dark);
-    flex: 1;
-    text-align: center;
-}
-
 .weekdays {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -1065,27 +1034,9 @@
     box-shadow: none;
 }
 
-.date-number {
-    position: absolute;
-    top: 2px;
-    left: 3px;
-    font-size: 0.7rem;
-    font-weight: bold;
-    line-height: 1;
-}
-
 .day-emotion {
     font-size: 1.4rem;
     margin-top: 8px;
-    line-height: 1;
-}
-
-.weekend-icon {
-    position: absolute;
-    bottom: 1px;
-    right: 2px;
-    font-size: 0.6rem;
-    opacity: 0.7;
     line-height: 1;
 }
 
@@ -1169,16 +1120,6 @@
         gap: 8px;
     }
     
-    .month-nav-btn {
-        width: 24px;
-        height: 24px;
-        font-size: 0.9rem;
-    }
-    
-    .month-year {
-        font-size: 1rem;
-    }
-    
     .weekday {
         padding: 4px 1px;
         font-size: 0.7rem;
@@ -1195,21 +1136,9 @@
         min-height: 20px;
     }
     
-    .date-number {
-        top: 0px;
-        left: 1px;
-        font-size: 0.55rem;
-    }
-    
     .day-emotion {
         font-size: 0.9rem;
         margin-top: 4px;
-    }
-    
-    .weekend-icon {
-        bottom: 0px;
-        right: 0px;
-        font-size: 0.4rem;
     }
     
     .day:hover {
@@ -1994,18 +1923,6 @@
     display: none !important;
 }
 
-.test-tab {
-    display: none !important;
-}
-
-.test-history-content {
-    margin-top: 0;
-}
-
-.test-tab-content {
-    display: block !important;
-}
-
 /* 통합된 검사 기록 컨테이너 */
 .unified-test-history-container {
     background: white;
@@ -2013,31 +1930,6 @@
     padding: 25px;
     box-shadow: 0 3px 10px rgba(0,0,0,0.08);
     margin-bottom: 20px;
-}
-
-.unified-test-history-header {
-    text-align: center;
-    margin-bottom: 30px;
-    padding-bottom: 20px;
-    border-bottom: 2px solid #f0f0f0;
-}
-
-.unified-test-history-title {
-    font-size: 1.5rem;
-    font-weight: bold;
-    color: #333;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    margin-bottom: 15px;
-}
-
-.unified-test-summary {
-    display: flex;
-    justify-content: center;
-    gap: 30px;
-    margin-top: 15px;
 }
 
 .test-type-summary {
@@ -2099,42 +1991,8 @@
     border-left: 5px solid #ddd;
 }
 
-.unified-test-section:last-child {
-    margin-bottom: 0;
-}
-
-.unified-test-section-header {
-    margin-bottom: 20px;
-    text-align: center;
-}
-
-.unified-section-title {
-    font-size: 1.3rem;
-    font-weight: bold;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-}
-
-.unified-section-title.sct-title {
-    color: #2E7D32;
-}
-
-.unified-section-title.htp-title {
-    color: #558B2F;
-}
-
 .section-icon {
     font-size: 1.5rem;
-}
-
-.unified-section-desc {
-    color: #666;
-    font-size: 1rem;
-    margin: 0;
-    font-style: italic;
 }
 
 /* SCT 섹션 테두리 색상 */
@@ -2326,21 +2184,10 @@
     opacity: 0.7;
 }
 
-.empty-test-records {
-    text-align: center;
-    padding: 50px 20px;
-    color: #666;
-}
-
 .empty-test-icon {
     font-size: 4rem;
     margin-bottom: 20px;
     opacity: 0.7;
-}
-
-.empty-test-records p {
-    margin-bottom: 15px;
-    line-height: 1.6;
 }
 
 .error-simple {
@@ -2600,41 +2447,6 @@
     margin-top: var(--spacing-lg);
 }
 
-.history-item {
-    padding: var(--spacing-md);
-    background-color: white;
-    border-radius: var(--radius-medium);
-    margin-bottom: var(--spacing-sm);
-    box-shadow: var(--shadow-light);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
-.history-item-info {
-    flex: 1;
-}
-
-.history-item-date {
-    font-size: var(--font-small);
-    color: var(--text-light);
-    margin-bottom: var(--spacing-xs);
-}
-
-.history-item-title {
-    font-weight: bold;
-    color: var(--text-dark);
-}
-
-.history-item-details {
-    color: var(--text-medium);
-}
-
-.history-item-current {
-    border-left: 3px solid var(--primary);
-    background-color: rgba(77, 182, 172, 0.05);
-}
-
 .record-emotion-btn {
     margin-top: 15px;
     background-color: var(--primary);
@@ -2883,26 +2695,6 @@
     border-top: 2px solid #f0f0f0;
 }
 
-.personality-section-header {
-    text-align: center;
-    margin-bottom: 20px;
-}
-
-.personality-section-header h3 {
-    color: var(--primary-dark);
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin: 0;
-}
-
-.personality-test-content {
-    background: #f0f9f0;
-    border: 2px solid #4caf50;
-    border-radius: 15px;
-    padding: 25px;
-    min-height: 150px;
-}
-
 /* 성격돋보기 요약 스타일 - 초록 계열이지만 구분되는 디자인 */
 .test-type-summary.personality-summary {
     background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
@@ -2956,15 +2748,6 @@
     transition: all 0.3s ease;
 }
 
-.personality-test-content .test-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
-
-.personality-test-content .test-card:last-child {
-    margin-bottom: 0;
-}
-
 /* 성격돋보기 NEW 배지 스타일 조정 */
 .personality-test-content .new-badge {
     background: #4caf50;
@@ -2979,35 +2762,6 @@
     margin-bottom: 20px;
     padding-bottom: 15px;
     border-bottom: 2px solid #e0e0e0;
-}
-
-.personality-test-content .column-section-title.personality-title {
-    font-size: 1.2rem;
-    font-weight: 600;
-    margin: 0 0 8px 0;
-    color: #333;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.personality-test-content .section-icon {
-    background: none;
-    color: #4caf50;
-    padding: 0;
-    border-radius: 0;
-    font-size: 1.3rem;
-}
-
-.personality-test-content .column-section-desc {
-    color: #666;
-    font-size: 0.9rem;
-    margin: 0;
-    line-height: 1.4;
-}
-
-.personality-test-content .column-test-records-container {
-    margin-top: 0;
 }
 
 /* 성격돋보기와 교우관계지도 섹션 간격 추가 */
@@ -3084,18 +2838,6 @@
     background: #fdf7ff;
     border-radius: 6px;
     border: 1px solid #f093fb20;
-}
-
-.style-label {
-    font-size: 0.85rem;
-    color: #666;
-    font-weight: 500;
-}
-
-.style-value {
-    font-size: 0.9rem;
-    color: #f093fb;
-    font-weight: 600;
 }
 
 /* 호버 효과 */

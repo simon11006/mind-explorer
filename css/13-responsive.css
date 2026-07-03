@@ -287,11 +287,6 @@
     margin-bottom: 5px;
 }
 
-.month-year {
-    margin-bottom: 15px;
-    padding: 5px 0;
-}
-
 /* 감정 기록 탭과 내부 컨테이너 간격 줄이기 */
 #emotion-history {
     padding-top: 0;
@@ -319,16 +314,6 @@
 .insight-paragraph {
     margin-bottom: 20px;
     line-height: 1.5;
-}
-
-.insight-paragraph:last-child {
-    margin-bottom: 0;
-}
-
-.insight-paragraph strong {
-    color: #00897B;
-    display: inline-block;
-    margin-right: 5px;
 }
 
 /* =================================================================
