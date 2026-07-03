@@ -1854,8 +1854,6 @@ body.modal-open {
     min-width: 800px;
   }
   
-  /* 768px 이하에서는 2개씩 배치 */
-  .teacher-stats-container,
   .teacher-stats-cards {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1918,8 +1916,6 @@ body.modal-open {
     min-width: auto;
   }
   
-  /* 480px 이하에서는 1개씩 세로로 배치 */
-  .teacher-stats-container,
   .teacher-stats-cards {
     grid-template-columns: 1fr;
   }
@@ -2015,8 +2011,7 @@ body.modal-open {
 
 /* 포커스 스타일 개선 */
 .find-link-btn:focus,
-.modal-actions .btn:focus,
-.reset-password-btn:focus {
+.modal-actions .btn:focus {
   outline: 2px solid var(--admin-primary, #2563eb);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);

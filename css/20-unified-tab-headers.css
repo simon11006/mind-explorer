@@ -15,8 +15,7 @@
 .worry-telescope-header,
 .worry-board-header,
 .counseling-header,
-.resource-share-header,
-.settings-header {
+.resource-share-header {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
     color: white !important;
     padding: 24px 10px !important;
@@ -38,7 +37,6 @@
 .worry-board-header h2,
 .counseling-header h2,
 .resource-share-header h2,
-.settings-header h2,
 .dashboard-header .header-text h2,
 .section-header-main .header-text h2,
 .analysis-header .header-text h2,
@@ -46,8 +44,7 @@
 .worry-telescope-header .header-text h2,
 .worry-board-header .header-text h2,
 .counseling-header .header-text h2,
-.resource-share-header .header-text h2,
-.settings-header .header-text h2 {
+.resource-share-header .header-text h2 {
     font-family: 'Noto Sans KR', sans-serif !important;
     font-size: 1.8rem !important;
     font-weight: 700 !important;
@@ -65,7 +62,6 @@
 .worry-board-header p,
 .counseling-header p,
 .resource-share-header p,
-.settings-header p,
 .dashboard-header .header-text p,
 .section-header-main .header-text p,
 .analysis-header .header-text p,
@@ -73,8 +69,7 @@
 .worry-telescope-header .header-text p,
 .worry-board-header .header-text p,
 .counseling-header .header-text p,
-.resource-share-header .header-text p,
-.settings-header .header-text p {
+.resource-share-header .header-text p {
     font-family: 'Noto Sans KR', sans-serif !important;
     font-size: 1rem !important;
     font-weight: 400 !important;

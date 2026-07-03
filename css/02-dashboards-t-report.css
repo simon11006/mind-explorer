@@ -300,8 +300,7 @@
 }
 
 /* HTP 전문 보고서 컨테이너 */
-.htp-professional-report,
-.htp-detail-report {
+.htp-professional-report {
     max-width: 1200px;
     margin: 0 auto;
     background: white;
@@ -428,7 +427,6 @@
 
 /* 모든 교사용 보고서의 학생 정보 스타일 강제 적용 */
 .professional-header .student-info .student-name,
-.enhanced-header .student-info .student-name,
 .report-header .student-info .student-name,
 span.student-name,
 .student-name,
@@ -876,16 +874,14 @@ div[class*="header"] span[class*="student"] {
     gap: 25px;
 }
 
-.strengths-section,
-.attention-section {
+.strengths-section {
     background: #f8f9fa;
     padding: 20px;
     border-radius: 12px;
     border-left: 5px solid #4CAF50;
 }
 
-.strengths-section h3,
-.attention-section h3 {
+.strengths-section h3 {
     margin: 0 0 15px 0;
     font-size: 1.1rem;
     color: #333;
@@ -895,15 +891,13 @@ div[class*="header"] span[class*="student"] {
     gap: 8px;
 }
 
-.strengths-list,
-.attention-list {
+.strengths-list {
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
-.strengths-list li,
-.attention-list li {
+.strengths-list li {
     padding: 8px 0;
     position: relative;
     padding-left: 25px;
@@ -2720,14 +2714,11 @@ div[class*="header"] span[class*="student"] {
 
     .professional-report,
     .htp-professional-report,
-    .htp-detail-report,
     .comprehensive-report-enhanced {
         margin: 10px;
     }
 
-    .report-header,
-    .professional-header,
-    .enhanced-header {
+    .report-header {
         padding: 20px;
     }
 
@@ -2743,18 +2734,15 @@ div[class*="header"] span[class*="student"] {
     }
 
     .report-title,
-    .header-center .report-title,
-    .enhanced-header h1 {
+    .header-center .report-title {
         font-size: 1.5rem;
     }
 
-    .executive-summary,
     .risk-assessment-section,
     .comprehensive-analysis-section,
     .drawings-section,
     .support-recommendations-section,
     .test-information-section,
-    .risk-dashboard-section,
     .key-insights-section,
     .action-summary-section,
     .practical-guides .guide-section {
@@ -2851,22 +2839,18 @@ div[class*="header"] span[class*="student"] {
 @media (max-width: 480px) {
 
     .htp-professional-report,
-    .htp-detail-report,
     .professional-report,
     .comprehensive-report-enhanced {
         margin: 5px;
         border-radius: 8px;
     }
 
-    .professional-header,
-    .report-header,
-    .enhanced-header {
+    .report-header {
         padding: 15px;
     }
 
     .header-center .report-title,
-    .report-title,
-    .enhanced-header h1 {
+    .report-title {
         font-size: 1.2rem;
         flex-direction: column;
         gap: 5px;
@@ -2885,8 +2869,6 @@ div[class*="header"] span[class*="student"] {
     .drawings-section,
     .support-recommendations-section,
     .test-information-section,
-    .executive-summary,
-    .risk-dashboard-section,
     .key-insights-section,
     .action-summary-section {
         margin: 10px 15px;

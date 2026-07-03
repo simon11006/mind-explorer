@@ -153,8 +153,7 @@
 #teacher-dashboard .worry-board-header,
 #teacher-dashboard .counseling-header,
 #teacher-dashboard .resource-share-header,
-#teacher-dashboard .growth-trend-header,
-#teacher-dashboard .settings-header {
+#teacher-dashboard .growth-trend-header {
     background: linear-gradient(135deg, #006a6c 0%, #0A7A70 50%, #0D9488 100%) !important;
     box-shadow: 0 8px 24px rgba(0, 106, 108, 0.18) !important;
     border-radius: 16px !important;

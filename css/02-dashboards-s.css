@@ -1612,8 +1612,7 @@
     white-space: nowrap;
 }
 
-.new-badge-tag,
-.new-badge-indicator {
+.new-badge-tag {
     position: absolute;
     top: -8px;
     right: -8px;

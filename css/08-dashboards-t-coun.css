@@ -364,8 +364,7 @@
     line-height: 1.4;
 }
 
-.request-topic,
-.request-emotion {
+.request-topic {
     color: #555;
 }
 
@@ -2889,8 +2888,7 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .reason-box,
-.preparation-box,
-.summary-box {
+.preparation-box {
     background: #f8f9fa;
     padding: 15px;
     border-radius: 8px;
@@ -2900,8 +2898,7 @@ div[class*="counseling-header"] .stat-label,
     font-style: italic;
 }
 
-.result-badge,
-.condition-badge {
+.result-badge {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -3271,8 +3268,7 @@ div[class*="counseling-header"] .stat-label,
     margin-bottom: 20px;
 }
 
-.result-badge-simple,
-.condition-badge-simple {
+.result-badge-simple {
     padding: 8px 16px;
     border-radius: 20px;
     font-size: 0.9rem;

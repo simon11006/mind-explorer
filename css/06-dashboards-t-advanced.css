@@ -348,21 +348,18 @@
     line-height: 1.5;
 }
 
-.profile-characteristics,
-.profile-classroom {
+.profile-characteristics {
     margin-bottom: 12px;
 }
 
-.profile-characteristics strong,
-.profile-classroom strong {
+.profile-characteristics strong {
     color: #1b5e20;
     font-size: 0.85rem;
     display: block;
     margin-bottom: 5px;
 }
 
-.profile-characteristics ul,
-.profile-classroom ul {
+.profile-characteristics ul {
     margin: 0;
     padding: 0;
     font-size: 0.8rem;
@@ -373,8 +370,7 @@
     gap: 8px;
 }
 
-.profile-characteristics li,
-.profile-classroom li {
+.profile-characteristics li {
     background: #f5f5f5;
     border: 1px solid #e0e0e0;
     border-radius: 12px;
@@ -485,13 +481,14 @@
 }
 
 /* 전략/지원/관찰 콘텐츠 */
-.strategy-content, .support-content, .observation-content {
+.strategy-content,
+.support-content {
     display: flex;
     flex-direction: column;
     gap: 15px;
 }
 
-.strategy-item, .support-item, .observation-item {
+.support-item {
     display: flex;
     gap: 15px;
     padding: 20px;
@@ -501,12 +498,12 @@
     transition: all 0.3s ease;
 }
 
-.strategy-item:hover, .support-item:hover, .observation-item:hover {
+.support-item:hover {
     background: #e8f5e9;
     transform: translateX(5px);
 }
 
-.strategy-text, .support-text, .observation-text {
+.support-text {
     flex: 1;
     color: #424242;
     line-height: 1.6;
@@ -946,9 +943,7 @@
     gap: 15px;
 }
 
-.personality-teacher-report .strategy-item,
-.personality-teacher-report .support-item,
-.personality-teacher-report .observation-item {
+.personality-teacher-report .support-item {
     display: flex;
     gap: 15px;
     padding: 20px;
@@ -958,9 +953,7 @@
     transition: all 0.3s ease;
 }
 
-.personality-teacher-report .strategy-item:hover,
-.personality-teacher-report .support-item:hover,
-.personality-teacher-report .observation-item:hover {
+.personality-teacher-report .support-item:hover {
     background: #e8f5e9;
     transform: translateX(5px);
 }
@@ -982,8 +975,7 @@
 }
 
 .personality-teacher-report .strategy-content,
-.personality-teacher-report .support-content,
-.personality-teacher-report .observation-content {
+.personality-teacher-report .support-content {
     flex: 1;
     color: #424242;
     line-height: 1.6;
@@ -1045,9 +1037,7 @@
         grid-template-columns: 1fr;
     }
     
-    .personality-teacher-report .strategy-item,
-    .personality-teacher-report .support-item,
-    .personality-teacher-report .observation-item {
+    .personality-teacher-report .support-item {
         flex-direction: column;
         text-align: center;
         gap: 10px;
@@ -1520,12 +1510,6 @@
     background: linear-gradient(135deg, #4A90E2 0%, #357ABD 100%);
 }
 
-/* SCT와 AI 종합보고서는 보라색 헤더 */
-.sct-result-report .professional-header,
-.comprehensive-report-enhanced .professional-header {
-    background: linear-gradient(135deg, #8B7ED8 0%, #6A5ACD 100%);
-}
-
 .header-content {
     display: flex;
     justify-content: space-between;
@@ -1646,8 +1630,7 @@
    3. 위험도/점수 평가 섹션 (수정됨 - 세로 가운데 정렬)
    ================================================================= */
 
-.risk-assessment-section,
-.score-summary-section {
+.risk-assessment-section {
     margin: 25px 30px;
     background: white;
     border-radius: 12px;
@@ -1674,8 +1657,7 @@
 }
 
 /* 점수 표시 레이아웃 - 세로 가운데 정렬 추가 */
-.risk-content,
-.score-summary-layout {
+.risk-content {
     padding: 30px;
     display: grid;
     grid-template-columns: 300px 1fr;
@@ -1683,8 +1665,7 @@
     align-items: center; /* 🎯 세로 가운데 정렬 추가 */
 }
 
-.risk-score-display,
-.score-display-left {
+.risk-score-display {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1714,8 +1695,7 @@
     color: #FF9800;
 }
 
-.score-denominator,
-.score-total {
+.score-denominator {
     font-size: 0.96rem; /* 1.2rem의 80% */
     color: #666;
     font-weight: 600;
@@ -1731,8 +1711,7 @@
     text-align: center;
 }
 
-.risk-level-badge,
-.score-level {
+.risk-level-badge {
     padding: 12px 24px;
     border-radius: 25px;
     font-size: 1.1rem;
@@ -1742,8 +1721,7 @@
     background: #FF9800;
 }
 
-.risk-description,
-.score-description {
+.risk-description {
     font-size: 1rem;
     color: #555;
     line-height: 1.6;
@@ -1752,8 +1730,7 @@
 }
 
 /* 점수 범례 */
-.risk-scale,
-.score-legend {
+.risk-scale {
     background: #f8f9fa;
     border-radius: 12px;
     padding: 20px;
@@ -1762,8 +1739,7 @@
     width: 100%;
 }
 
-.scale-items,
-.legend-items {
+.scale-items {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -2937,7 +2913,6 @@
     }
 
     .risk-assessment-section,
-    .score-summary-section,
     .comprehensive-analysis-section,
     .drawings-section,
     .support-recommendations-section,
@@ -2950,8 +2925,7 @@
         margin: 15px 20px;
     }
 
-    .risk-content,
-    .score-summary-layout {
+    .risk-content {
         padding: 20px;
         grid-template-columns: 1fr;
         gap: 20px;
@@ -2998,8 +2972,7 @@
         font-size: 2.25rem; /* 2.5rem의 90% */
     }
 
-    .risk-level-badge,
-    .score-level {
+    .risk-level-badge {
         padding: 8px 16px;
         font-size: 0.9rem;
     }

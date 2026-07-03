@@ -973,11 +973,10 @@
    ================================================================= */
 
 /* 카드 스타일 */
-.dashboard-card, 
+.dashboard-card,
 .info-card,
 .summary-card,
-.test-card,
-.counseling-card {
+.test-card {
     background: white;
     border-radius: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.08);

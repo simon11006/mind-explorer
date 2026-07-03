@@ -1790,8 +1790,7 @@
     margin-bottom: 20px;
 }
 
-.student-class-info,
-.teacher-class-info {
+.student-class-info {
     border: 1px solid #e0e0e0;
     border-radius: 8px;
     padding: 15px 20px;
@@ -1799,8 +1798,7 @@
 }
 
 .student-class-notice,
-.teacher-class-notice,
-.class-notice {
+.teacher-class-notice {
     display: flex;
     align-items: center;
     font-size: 16px;
@@ -1808,15 +1806,13 @@
 }
 
 .student-class-notice i,
-.teacher-class-notice i,
-.class-notice i {
+.teacher-class-notice i {
     margin-right: 10px;
     font-size: 18px;
 }
 
 .student-class-notice span,
-.teacher-class-notice span,
-.class-notice span {
+.teacher-class-notice span {
     font-weight: 500;
 }
 
