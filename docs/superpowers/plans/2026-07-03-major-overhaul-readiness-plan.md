@@ -79,7 +79,10 @@
       바꿔 교사 헤더가 실제로 빨간색으로 변하는 것을 라이브로 확인 후 원복. **타이포/간격은
       아직 대상 아님**(이 인수 기준의 "색" 부분만 충족 — 타이포/간격 하드코딩은 상대적으로
       적어 낮은 우선순위, 필요 시 별도 진행).
-- [ ] **B. 전 화면 React 소유**: 11/11 화면이 `data-react-owned`. (남은 것: 감정나침반)
+- [x] **B. 전 화면 React 소유**: 11/11 화면이 `data-react-owned` — **2026-07-03 완료**
+      (커밋 `c5a089e`). 감정나침반은 이미 `EmotionFlowShell.jsx`(8개 하위 컴포넌트)가
+      완전히 구현돼 마운트되고 있었고, index.html에 남아있던 215줄 정적 폴백 마크업만
+      정리하면 되는 상태였음 — 예상보다 훨씬 작은 작업이었음.
 - [ ] **C. 화면별 동작 이전 절차 확립 + 선례 1개**: 클래식 스크립트의 동작을 React로 옮기는
       반복 가능한 절차가 문서화되고, 최소 1개 화면에서 끝까지 실행돼 검증됨.
 - [ ] **D. 기능 수정의 실전 검증**: 사용자가 지정한 첫 "대폭 수정" 대상 화면에서, 디자인+기능
@@ -114,12 +117,21 @@
 - ⚠️ `src/data/emotion-catalog.js`의 감정별 색상은 **데이터 식별자**(과거 기록 호환)라
   토큰화 대상에서 제외한다(2026-07-02 확인된 제약).
 
-### Phase E — 감정나침반 React 소유 이전 (작고 독립적, T와 병행 가능)
+### Phase E — 감정나침반 React 소유 이전 ✅ 완료(2026-07-03)
 
-- index.html의 219줄 레거시 DOM을 React 컴포넌트로 이전. 이미 `EmotionSelectionScreen.jsx` 등
-  React island가 일부 존재하므로 셸만 마저 넘기면 됨.
-- 기존 선례(다른 10개 화면과 동일 패턴): id/클래스 계약 보존, 렌더만 React로.
-- 완료 시 **인수 기준 B 충족**.
+- **실제로 밝혀진 상태**: `src/ui/emotion-flow/EmotionFlowShell.jsx`가 이미 8개 하위
+  컴포넌트(EmotionSelectionScreen/EmotionIntensityScreen/EmotionReasonScreen/
+  EmotionRecommendationScreen/CounselingOptionsScreen/MealCheckScreen/AiChatModal/
+  EmotionModuleFooter)로 정적 HTML의 7개 화면을 전부 1:1로 재현하고 있었고,
+  `emotion-module.js`의 `mountEmotionFlowShellIfAvailable()`이 앱 초기화 시점과 화면
+  진입 시점마다 이 셸을 마운트해서 정적 마크업을 항상 덮어쓰고 있었음(즉 사용자가 실제로
+  본 화면은 이미 오래전부터 React였고, index.html의 215줄은 사용된 적 없는 죽은 폴백
+  마크업이었음).
+- 한 일: `#emotion-module`을 다른 10개 화면과 동일한 빈 div + `data-react-owned` 패턴으로
+  정리(215줄 삭제, 커밋 `c5a089e`).
+- 라이브로 전체 플로우(선택→강도→이유→기록 제출→AI 메시지→상담옵션→AI챗→급식확인→
+  돌아가기) 검증, 교사 쪽 통계 반영까지 확인. 콘솔 에러 0.
+- **완료 — 인수 기준 B 충족.**
 
 ### Phase P — 화면별 동작 이전 (목표 ②의 본체, on-demand)
 
@@ -186,8 +198,8 @@
 
 1. ~~Phase T 착수~~ — **완료(2026-07-03)**: 색상 하드코딩 6,144곳 전량 토큰화, 인수 기준 A
    실전 검증까지 완료. (남은 것: 타이포/간격 토큰화, 낮은 우선순위, on-demand)
-2. **Phase E 착수**: 감정나침반(#emotion-module)을 React 소유로 이전 — 남은 유일한
-   비-React 화면.
-3. Phase E 완료 후 사용자에게 **첫 대폭 수정 대상 화면** 지정받기 → 그 화면으로 Phase P
-   첫 선례 실행.
+2. ~~Phase E 착수~~ — **완료(2026-07-03)**: 감정나침반은 이미 React가 렌더하고 있었고
+   index.html의 죽은 폴백 마크업만 정리하면 됐음.
+3. **인수 기준 A+B 모두 충족** — 사용자에게 **첫 대폭 수정 대상 화면**을 지정받아 그
+   화면으로 Phase P 첫 선례 실행.
 4. 이후 사용자의 대폭 수정 요청을 받을 때마다: P(동작 이전) → 자유로운 디자인/기능 변경 → C(CSS 격리).
