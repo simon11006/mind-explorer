@@ -1,10 +1,14 @@
 import React from 'react';
+import { useRelationshipFlow, t } from './useRelationshipFlow.js';
 
 /*
- * index.html의 정적 #relationship-module 마크업을 그대로 옮긴 셸(PersonalityModuleShell과 동일 패턴).
- * relationship-module.js는 이 안의 id/class를 getElementById로 그대로 찾아 쓰므로 동작은
- * 바꾸지 않고 구조만 React가 그린다. 동적 영역(friends-container, complete-message,
- * result 내용)은 기존처럼 빈 채로 둔다.
+ * Phase P: relationship-intro/relationship-question/relationship-complete 세 화면의 상태와
+ * 이벤트를 이 컴포넌트가 직접 소유한다(useRelationshipFlow 훅). id/class는 css가 그대로
+ * 적용되도록 기존 정적 마크업/생성 HTML과 동일하게 유지한다.
+ *
+ * #relationship-result는 여전히 비운 채로 둔다 — 결과 표시/AI분석/참여현황조회는 지금도
+ * relationship-module.js(classic)가 담당한다. 화면 재진입 시 전체 화면 토글은 app.js의
+ * showRelationshipIntro()가 여전히 DOM class를 직접 토글해서 처리한다(수정하지 않음).
  */
 
 const CATEGORIES = [
@@ -16,11 +20,115 @@ const CATEGORIES = [
   { emoji: '😔', key: 'modules.friendship.categories.avoid', text: '함께 하기 어려운 친구' },
 ];
 
-export function RelationshipModuleShell() {
+function FriendsGrid({ classmates, selectedFriends, onSelect }) {
+  return (
+    <div className="friends-grid">
+      {classmates.map((classmate) => {
+        const isSelected = selectedFriends.includes(classmate.id);
+        return (
+          <div
+            key={classmate.id}
+            className={isSelected ? 'friend-card selected' : 'friend-card'}
+            data-friend-id={classmate.id}
+            onClick={() => onSelect(classmate.id)}
+          >
+            <div className="friend-number">{classmate.studentNumber}</div>
+            <div className="friend-name">{classmate.name}</div>
+            <div className="friend-check-icon">{isSelected ? '✅' : ''}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function AvoidReasons({ question, selectedFriends, classmates, avoidReasons, onChangeReason }) {
+  const friendIds = selectedFriends.filter((id) => id !== 'none');
+  if (question.id !== 'avoid' || friendIds.length === 0) return null;
+
+  return (
+    <div id="avoid-reasons-container" className="avoid-reasons-container" style={{ display: 'block', marginTop: 20 }}>
+      <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, marginBottom: 20 }}>
+        <h4 style={{ margin: '0 0 15px 0', color: '#1e293b', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: '1.2rem' }}>📝</span> 선택한 친구와 함께 하기 어려운 이유를 적어주세요
+        </h4>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {friendIds.map((friendId) => {
+            const classmate = classmates.find((c) => c.id === friendId);
+            if (!classmate) return null;
+            return (
+              <div key={friendId} style={{ background: 'white', border: '1px solid #cbd5e1', borderRadius: 8, padding: 12 }}>
+                <div style={{ fontWeight: 600, color: '#334155', marginBottom: 8 }}>{classmate.studentNumber}번 {classmate.name}</div>
+                <textarea
+                  className="avoid-reason-input"
+                  data-friend-id={friendId}
+                  placeholder="함께 참여하기 어려운 이유를 간단히 적어주세요. (필수 입력)"
+                  style={{ width: '100%', border: '1px solid #e2e8f0', borderRadius: 6, padding: 10, fontSize: 14, minHeight: 60, resize: 'vertical' }}
+                  value={avoidReasons[friendId] || ''}
+                  onChange={(e) => onChangeReason(friendId, e.target.value)}
+                />
+              </div>
+            );
+          })}
+        </div>
+        <p style={{ margin: '10px 0 0 0', fontSize: 12, color: '#64748b' }}>
+          * 입력해주신 내용은 선생님만 확인하실 수 있으며, 학급 환경 개선을 위해 소중하게 사용됩니다.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CompleteAllDone({ onBack, onShowResults }) {
   return (
     <>
-      {/* 교우관계지도 안내 화면 (성격돋보기와 동일한 구조) */}
-      <div id="relationship-intro" className="module-content" style={{ padding: 20 }}>
+      <div className="complete-icon">🎉</div>
+      <h2>{t('modules.relationship.complete.title', '교우관계지도 완성!')}</h2>
+      <p>{t('modules.relationship.complete.description1', '정말 잘했어요! 솔직하게 답해줘서 고마워요.')}</p>
+      <p>{t('modules.relationship.complete.allCompleted', '우리 반 모든 친구들이 참여했어요!')}</p>
+      <p>{t('modules.relationship.complete.description2', '이제 여러분의 관계 스타일과 친구 추천을 확인해보세요!')}</p>
+      <div className="complete-button-row" style={{ display: 'flex', justifyContent: 'center', gap: 15, marginTop: 20 }}>
+        <button type="button" className="btn btn-secondary" style={{ whiteSpace: 'nowrap', padding: '12px 24px', fontSize: 16 }} onClick={onBack}>
+          {t('modules.relationship.complete.backToDashboard', '🏠 첫 화면으로')}
+        </button>
+        <button type="button" className="btn btn-primary" style={{ whiteSpace: 'nowrap', padding: '12px 24px', fontSize: 16 }} onClick={onShowResults}>
+          {t('modules.relationship.complete.analyzeButton', '🔍 결과 분석 보기')}
+        </button>
+      </div>
+    </>
+  );
+}
+
+function CompleteWaiting({ status, onBack }) {
+  return (
+    <>
+      <div className="complete-icon">✅</div>
+      <h2>{t('modules.relationship.complete.title', '검사 완료!')}</h2>
+      <p>{t('modules.relationship.complete.description1', '정말 잘했어요! 솔직하게 답해줘서 고마워요.')}</p>
+      <div className="participation-status">
+        <p><strong>{t('modules.relationship.complete.participationStatus', '현재 {total}명 중 {completed}명이 참여했습니다', { total: status.totalStudents, completed: status.completedCount })}</strong></p>
+        <div className="progress-bar">
+          <div className="progress-fill completed" id="relationship-progress-fill" style={{ width: `${status.percentage}%` }} />
+        </div>
+        <p className="progress-text">{t('modules.relationship.complete.completionRate', '{percent}% 완료', { percent: status.percentage })}</p>
+      </div>
+      <p>🤝 {t('modules.relationship.complete.waitingMessage', '모든 친구들이 참여할 때까지 조금만 기다려주세요!')}</p>
+      <p>{t('modules.relationship.complete.encourageMessage', '친구들에게도 참여하도록 알려주면 더 좋은 결과를 얻을 수 있어요.')}</p>
+      <div className="complete-actions" style={{ display: 'flex', justifyContent: 'center', marginTop: 20 }}>
+        <button type="button" className="btn btn-secondary" style={{ whiteSpace: 'nowrap', padding: '12px 24px', fontSize: 16 }} onClick={onBack}>
+          {t('modules.relationship.complete.backToDashboard', '🏠 첫 화면으로')}
+        </button>
+      </div>
+    </>
+  );
+}
+
+export function RelationshipModuleShell() {
+  const flow = useRelationshipFlow();
+
+  return (
+    <>
+      <div id="relationship-intro" className={`module-content${flow.screen === 'intro' ? '' : ' hidden'}`} style={{ padding: 20 }}>
         <div style={{ textAlign: 'center', margin: '0 0 20px 0' }}>
           <span style={{ fontSize: '3em' }}>🤝</span>
         </div>
@@ -47,62 +155,111 @@ export function RelationshipModuleShell() {
           </div>
         </div>
 
-        <button id="start-relationship-test" className="btn" type="button" style={{ marginTop: 15 }} data-i18n="modules.friendship.intro.startButton">검사 시작하기</button>
+        <button
+          id="start-relationship-test"
+          className="btn"
+          type="button"
+          style={{ marginTop: 15 }}
+          data-i18n="modules.friendship.intro.startButton"
+          disabled={flow.starting}
+          onClick={flow.start}
+        >
+          {flow.starting ? '준비하는 중...' : '검사 시작하기'}
+        </button>
       </div>
 
-      {/* 교우관계지도 문항 화면 */}
-      <div id="relationship-question" className="module-content hidden">
+      <div id="relationship-question" className={`module-content${flow.screen === 'question' ? '' : ' hidden'}`}>
         <div className="relationship-container">
           <div className="relationship-progress-container">
             <div className="relationship-progress-track">
-              <div id="relationship-progress-bar" className="relationship-progress-fill" />
+              <div id="relationship-progress-bar" className="relationship-progress-fill" style={{ width: `${flow.progress}%` }} />
             </div>
             <div className="relationship-progress-text">
               <span className="relationship-progress-label" data-i18n="modules.friendship.progress.label">진행률:</span>
-              <span id="relationship-progress-percent">0% (1단계/6단계)</span>
+              <span id="relationship-progress-percent">
+                {t('modules.friendship.progress.percentFormat', '{percent}% ({stepText})', {
+                  percent: flow.progress,
+                  stepText: t('modules.friendship.progress.stepFormat', '{current}단계/{total}단계', {
+                    current: flow.questionIndex + 1,
+                    total: flow.totalQuestions,
+                  }),
+                })}
+              </span>
             </div>
           </div>
 
-          <div className="relationship-question-header">
-            <h2 id="relationship-question-title">공부할 때 도움이 되는 친구</h2>
-            <p id="relationship-question-description">숙제나 공부를 할 때 도움을 주거나 설명을 잘 해주는 친구를 선택해주세요. (최대 5명)</p>
-            <p id="relationship-question-instruction">공부할 때 도움이 되고 함께 하면 좋을 친구들을 골라보세요!</p>
-          </div>
+          {flow.question && (
+            <div className="relationship-question-header">
+              <h2 id="relationship-question-title">
+                {flow.question.icon} {t(`modules.friendship.questions.${flow.question.id}.title`, flow.question.title)}
+              </h2>
+              <p id="relationship-question-description">{t(`modules.friendship.questions.${flow.question.id}.description`, flow.question.description)}</p>
+              <p id="relationship-question-instruction">{t(`modules.friendship.questions.${flow.question.id}.instruction`, flow.question.instruction)}</p>
+            </div>
+          )}
 
-          <div id="relationship-friends-container" />
+          {flow.question && (
+            <div id="relationship-friends-container">
+              <FriendsGrid classmates={flow.classmates} selectedFriends={flow.selectedFriends} onSelect={flow.selectFriend} />
+              <div className="none-option-container">
+                <button
+                  type="button"
+                  className={`none-option-btn${flow.selectedFriends.includes('none') ? ' selected' : ''}`}
+                  onClick={() => flow.selectFriend('none')}
+                >
+                  {t('modules.friendship.ui.noneOption', '❌ 해당하는 친구가 없어요')}
+                </button>
+              </div>
+              <div className="selection-status">
+                {flow.selectedFriends.includes('none') ? (
+                  <span style={{ color: '#888' }}>{t('modules.friendship.ui.noneSelected', '해당하는 친구가 없다고 선택했습니다.')}</span>
+                ) : (
+                  <>
+                    <span className="selection-count">{flow.selectedFriends.filter((id) => id !== 'none').length}</span>
+                    {' '}/ {flow.question.maxSelections} {t('modules.friendship.ui.selectedCount', '명 선택됨')}
+                  </>
+                )}
+              </div>
+              <AvoidReasons
+                question={flow.question}
+                selectedFriends={flow.selectedFriends}
+                classmates={flow.classmates}
+                avoidReasons={flow.avoidReasons}
+                onChangeReason={flow.setAvoidReason}
+              />
+              <div className="relationship-navigation-inline" style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'center', margin: '15px 0' }}>
+                <button type="button" className="btn btn-secondary" onClick={flow.prev} disabled={flow.questionIndex === 0}>
+                  {t('modules.friendship.ui.previousButton', '이전')}
+                </button>
+                <button type="button" className="btn" onClick={flow.next}>
+                  {t('modules.friendship.ui.nextButton', '다음')}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ backgroundColor: '#6c757d', color: 'white', fontSize: '0.9rem' }}
+                  onClick={flow.backToDashboard}
+                >
+                  {t('modules.friendship.ui.backToDashboard', '🏠 첫 화면으로')}
+                </button>
+              </div>
+            </div>
+          )}
 
-          {/* 네비게이션 버튼 (숨김 - 인라인 버튼으로 대체) */}
-          <div className="relationship-navigation" style={{ display: 'none' }}>
-            <button id="prev-relationship-question" className="btn btn-secondary" type="button" data-i18n="modules.friendship.ui.previousButton">이전</button>
-            <button id="next-relationship-question" className="btn" type="button" data-i18n="modules.friendship.ui.nextButton">다음</button>
-            <button
-              id="relationship-question-back-btn"
-              className="btn btn-secondary"
-              type="button"
-              style={{ marginLeft: 'auto', backgroundColor: '#6c757d', color: 'white', fontSize: '0.9rem' }}
-              data-i18n="modules.friendship.ui.backToDashboard"
-            >
-              대시보드로 돌아가기
-            </button>
-          </div>
+          {/* 원본의 non-inline 네비게이션(항상 숨김, 인라인 버튼으로 대체됨) — 구조만 유지 */}
+          <div className="relationship-navigation" style={{ display: 'none' }} />
         </div>
       </div>
 
-      {/* 교우관계지도 완료 화면 */}
-      <div id="relationship-complete" className="module-content hidden">
+      <div id="relationship-complete" className={`module-content${flow.screen === 'complete' ? '' : ' hidden'}`}>
         <div className="relationship-container" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
           <div className="relationship-complete" style={{ width: '100%', maxWidth: 600 }}>
-            <div id="relationship-complete-message" />
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 20 }}>
-              <button
-                id="show-relationship-result"
-                className="btn"
-                type="button"
-                style={{ whiteSpace: 'nowrap', padding: '12px 24px', fontSize: 16 }}
-                data-i18n="modules.relationship.complete.analyzeButton"
-              >
-                🔍 결과 분석 보기
-              </button>
+            <div id="relationship-complete-message">
+              {!flow.completionLoading && flow.completionStatus && (
+                flow.completionStatus.allCompleted
+                  ? <CompleteAllDone onBack={() => window.goBackToMainDashboard?.()} onShowResults={flow.showResults} />
+                  : <CompleteWaiting status={flow.completionStatus} onBack={() => window.goBackToMainDashboard?.()} />
+              )}
             </div>
           </div>
         </div>

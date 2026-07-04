@@ -8,7 +8,6 @@ const roots = new Map();
 export const LEGACY_TEST_MODULE_IDS = [
   'htp-module',
   'worry-module',
-  'relationship-module',
 ];
 
 export function mountLegacyTestModuleShell(moduleId) {

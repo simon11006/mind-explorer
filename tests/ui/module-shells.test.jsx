@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { HtpModuleShell } from '../../src/ui/htp-module/HtpModuleShell.jsx';
-import { RelationshipModuleShell } from '../../src/ui/relationship-module/RelationshipModuleShell.jsx';
 
 function collectText(node, acc = []) {
   if (node == null) return acc;
@@ -57,21 +56,3 @@ describe('HtpModuleShell', () => {
   });
 });
 
-describe('RelationshipModuleShell', () => {
-  it('renders relationship-intro section', () => {
-    const tree = RelationshipModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'relationship-intro')).toBe(true);
-  });
-
-  it('renders relationship-result section', () => {
-    const tree = RelationshipModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'relationship-result')).toBe(true);
-  });
-
-  it('renders six category buttons/options', () => {
-    const tree = RelationshipModuleShell({});
-    expect(hasText(tree, '교우관계지도')).toBe(true);
-  });
-});

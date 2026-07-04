@@ -17,8 +17,7 @@ describe('RelationshipModuleShell', () => {
     [
       'start-relationship-test', 'relationship-progress-bar', 'relationship-progress-percent',
       'relationship-question-title', 'relationship-question-description', 'relationship-question-instruction',
-      'relationship-friends-container', 'prev-relationship-question', 'next-relationship-question',
-      'relationship-question-back-btn', 'relationship-complete-message', 'show-relationship-result',
+      'relationship-friends-container', 'relationship-complete-message',
     ].forEach((id) => {
       expect(html, id).toContain(`id="${id}"`);
     });
@@ -35,9 +34,15 @@ describe('RelationshipModuleShell', () => {
     });
   });
 
-  it('leaves dynamic containers empty for classic-script rendering', () => {
+  it('leaves #relationship-complete-message empty until completion status loads', () => {
     const html = renderToStaticMarkup(React.createElement(RelationshipModuleShell));
-    expect(html.match(/<div id="relationship-friends-container"[^>]*><\/div>/)).not.toBeNull();
     expect(html.match(/<div id="relationship-complete-message"[^>]*><\/div>/)).not.toBeNull();
+  });
+
+  it('renders the intro screen visible and question/complete hidden by default', () => {
+    const html = renderToStaticMarkup(React.createElement(RelationshipModuleShell));
+    expect(html).toMatch(/id="relationship-intro" class="module-content"/);
+    expect(html).toMatch(/id="relationship-question" class="module-content hidden"/);
+    expect(html).toMatch(/id="relationship-complete" class="module-content hidden"/);
   });
 });
