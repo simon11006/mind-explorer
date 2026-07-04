@@ -1,5 +1,38 @@
 # 진행 로그 (PROGRESS)
 
+- **★★★ Phase P 첫 선례 — 고민망원경 React 전면 이전 (2026-07-04) ★★★**:
+  Phase E/T 완료 후 사용자가 "무엇부터 손댈지 모르겠으니 알아서 정하라"며 Phase P 착수를
+  위임 — 고민망원경(worry-module.js, 2786줄)을 첫 선례로 선정. `worry-module.js`를
+  349줄짜리 얇은 브릿지(사용자/권한 해석 + React 셸 마운트만 담당)로 축소하고, 게시판
+  렌더링/검색·필터·페이지네이션/글·댓글 CRUD/반응 전체를 `src/data/worry-permissions.js`
+  + `src/data/worry-post-actions.js` + `src/ui/worry-board/*.jsx`(WorryBoardApp/List/
+  Detail/Form + useWorryBoardList 훅)로 이전.
+  - 학생/교사/관리자를 `WorryBoardApp` 단일 컴포넌트로 통합(`deriveUserRole(userData)`로
+    분기) — 교사/관리자 대시보드가 이미 필터 해석이 끝난 userData를 넘겨주므로 별도
+    "교사용 게시판" 구현이 불필요함을 확인. `TeacherWorryBoardViewManaged`가 클래식
+    스크립트 브릿지 대신 `WorryBoardApp`을 직접 렌더링하도록 변경.
+  - 마이그레이션 중 확인된 죽은 코드 제거: `isRealAdmin && !fromDashboard` 분기(도달 불가
+    증명), 원래의 `goBackFromWorry`(호출되지 않던 코드 — 실제 동작을 관찰해 재작성).
+  - 중대 버그 발견·수정: `WorryModuleShell.jsx`+구 `mount.js`가 import 시점에
+    자동 마운트되는 부작용이 있어 `showWorryBoard`가 새 셸을 마운트할 때 푸터(돌아가기
+    버튼)가 중복 렌더되는 문제 발생 → 해당 셸/마운트 파일을 완전히 삭제하고 마운트
+    대상을 `#worry-list`(중첩)에서 `#worry-module`(Phase E 감정나침반과 동일하게 화면당
+    하나의 React 루트) 직접 마운트로 수정.
+  검증: 라이브 브라우저로 학생(목록/검색/감정필터/페이지네이션/글보기/댓글 CRUD/반응/
+  글쓰기/수정/삭제) · 교사(통계 카드, 실제 학생 이름, "담임선생님" 표기로 수정/삭제/댓글)
+  · 관리자(학교/학년/반 필터 적용 후 "관측 중: OO초 3학년 2반 고민 구역" 배지 + 필터링된
+  게시판) 3개 역할 전체 플로우를 끝까지 수동 확인, 콘솔 에러 0. `check-syntax.mjs`
+  184개 파일 통과, `vitest` 349개 파일/2992개 테스트 전부 통과. 커밋 `90d1a2a`.
+  **결과: 인수 기준 C(화면별 이전 절차 + 작동하는 선례 1개) 충족.** 이제 다른 화면
+  (SCT/HTP/성격/교우관계 등)에 동일 패턴(permissions.js + post-actions.js + 훅 +
+  컴포넌트 분리 + 얇은 클래식 브릿지)을 반복 적용할 수 있음.
+  **미착수(참고용, 사용자 지시 없이는 손대지 않음)**: `teacher/t-main.js`의 죽은
+  `loadTeacherWorryBoard`/몽키패치, 비-Managed `TeacherWorryBoardView`의 도달 불가 렌더
+  분기, `src/data/index.js`의 이제 orphan인 `mountWorryGeneratedView`/
+  `unmountWorryGeneratedView` window export.
+  **다음**: 사용자에게 다음 화면을 지정받거나 "계속" 지시 시 Phase P를 다른 화면으로
+  확장. 인수 기준 D(실전 기능 수정 검증)는 Phase P가 더 진행된 후 착수.
+
 - **★★★ Phase T 마무리 — 타이포/간격 하드코딩도 전량 토큰화 (2026-07-03) ★★★**:
   Phase E 완료 직후 사용자가 앞서 "낮은 우선순위로 미룬" 타이포/간격 항목을 지금 바로
   처리해달라고 요청 — 색상과 동일한 기계적 스캔+치환 방식으로 진행.
