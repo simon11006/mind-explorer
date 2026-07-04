@@ -1,5 +1,54 @@
 # 진행 로그 (PROGRESS)
 
+- **★★★ Phase P 네 번째 화면 — 교우관계지도(사회측정법) 문항 흐름 React 이전, HTP는 보류
+  (2026-07-05) ★★★**:
+  사용자가 "htp 진행해줘" → 캔버스 드로잉+파일업로드+AI 즉석생성 질문+3단계(집/나무/사람)
+  교차 뒤로가기까지 얽힌 7,636줄 구조를 감안해 범위(인트로만/화면전환만/건너뛰기)를 물었고,
+  사용자가 **"지금은 건너뛰기"** 선택 — HTP는 마스터 플랜에 이미 "캔버스 복잡성으로 인한
+  마지막 순번"으로 명시돼 있었음. 대신 "교우관계지도 해줘"로 다음 대상 지정.
+  - 교우관계지도(4,811줄)는 SCT/성격돋보기와 유사한 정적 셸+classic 이벤트 바인딩 구조였으나,
+    문항 내용이 고정 텍스트가 아니라 **학급 친구 목록(Firestore 조회) 카드 그리드 + "함께
+    하기 어려운 친구" 문항의 동적 이유 입력란**이라는 점이 달랐음. 결과 화면(#relationship-result)은
+    이미 dangerouslySetInnerHTML 방식으로 React 경계가 잡혀있어 그대로 둠.
+  - `src/ui/relationship-module/useRelationshipFlow.js`(신규): screen/questionIndex/
+    answers/avoidReasons/classmates/completionStatus를 React가 소유, `window.RelationshipModule`에
+    미러링해서 그 아래 classic 로직(AI분석/성격연동 추천/Firestore 저장)은 무변경.
+    `window.resetRelationshipFlow`/`relationshipFlowStart`/`relationshipFlowGoToQuestion`/
+    `relationshipFlowShowComplete` 4개 브릿지로 classic의 비동기 준비 함수(학급 친구
+    Firestore 조회, 이번달 완료 여부, 성격돋보기 연동 확인, 최종 검증+AI분석+저장)와 연결.
+    원본의 정확한 검증 로직(필수선택 알림, 최대선택수 알림, "함께하기 어려운 친구" 이유 필수)
+    그대로 재현.
+  - `src/data/relationship-questions-bank.js`(신규, 6개 고정 문항 그대로 이전).
+  - `relationship-module.js`(4811→4696줄): `showRelationshipQuestion/updateProgressBar/
+    updateQuestionDisplay/generateFriendsCards/setupFriendCardEvents/toggleFriendSelection/
+    updateFriendSelectionState/renderAvoidReasons/nextQuestion/prevQuestion` 제거(React가
+    그 DOM을 소유하게 되면서 죽은 코드 — grep으로 참조 0건 확인 후 제거), `initRelationshipModule/
+    resetRelationshipModuleState/showRelationshipComplete`는 classic 전용 책임(사용자/친구목록
+    설정, Firestore 기반 리셋, AppState 관리)만 남기고 브릿지 호출로 단순화.
+  - **마이그레이션 전 계약 조사 중 발견한 무관한 사전 버그 2건(별도 수정 없이 이번 리라이트로
+    자연 소멸)**: (1) `initRelationshipModule()`가 호출하던 `setupRelationshipEventListeners()`는
+    이 파일에 정의된 적이 없고, JS의 전역 스코프 폴백을 통해 `teacher/t-relationship.js`의
+    동명 함수로 우연히 연결되어(확인: `window.setupRelationshipEventListeners` 조회로 증명)
+    조용히 아무 일도 안 하는 상태였음. (2) `showRelationshipQuestion()`이 호출하던
+    `updateNavigationButtons()`는 어디에도 정의돼 있지 않아 문항을 볼 때마다 그리고 친구를
+    선택할 때마다 실제로 `ReferenceError`가 발생하고 있었음(수정 전 앱에서 라이브 콘솔로 확인).
+    두 호출부 모두 이번 리라이트로 제거되는 코드 안에 있었으므로 별도 수정 커밋 불필요.
+  - **Phase E/SCT/성격돋보기에서 이미 2번 겪은 동일 유형 버그도 재발견·수정**: import 시점
+    자동 마운트 때문에 `mountLegacyTestModuleShells()`가 `#relationship-module`을 정적
+    HTML로 얼려버리는 문제 — `LEGACY_TEST_MODULE_IDS`에서 `'relationship-module'` 제거.
+  - 테스트: `tests/ui/module-shells.test.jsx`에서 무효해진 바른-함수-호출 테스트 제거,
+    `tests/data/relationship-module-shell.test.js` id/구조 검증 갱신,
+    `tests/ui/relationship-module-shell.rtl.test.jsx` 신규(RTL, 13개) — 시작/친구선택
+    ("없음" 배타성+최대선택수)/이전·다음+검증/이유필수/완료화면 2종(전원참여·대기중)/
+    RelationshipModule 미러링/리셋 브릿지까지.
+  검증: 라이브로 학생(권율) 6문항 전체(공부 2명 선택+최대선택 알림, 놀이/도움/리더/신뢰
+  "없음", 어려운 친구 1명+이유 필수 검증)→AI분석→Firestore저장→완료화면(실제 학급 참여
+  현황 26명 중 1명·4% 표시)→대시보드복귀→재진입 시 깨끗한 인트로까지 확인. 콘솔 에러 0
+  (사전 버그 2건의 ReferenceError가 사라진 것도 확인). check-syntax(188개 파일)/
+  vitest(352개 파일·3018개 테스트) 통과. 커밋 `536afee`.
+  **결과: Phase P 네 번째 화면 완료(고민망원경/SCT/성격돋보기/교우관계지도). HTP는 캔버스
+  복잡성으로 사용자 판단에 따라 보류 상태로 남김 — 필요 시 별도 세션에서 범위를 좁혀 재검토.**
+
 - **★★★ Phase P 세 번째 화면 — 성격돋보기(Big5) 문항 흐름 React 이전 (2026-07-05) ★★★**:
   사용자가 "성격돋보기도 해줘"로 다음 대상 지정. SCT와 동일한 패턴(3,867줄, 정적 셸+classic
   이벤트 바인딩)이었음 — `#personality-result`(결과 화면)는 이미 `PersonalityResultView.jsx`
