@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { HtpModuleShell } from '../../src/ui/htp-module/HtpModuleShell.jsx';
 import { PersonalityModuleShell } from '../../src/ui/personality-module/PersonalityModuleShell.jsx';
-import { WorryModuleShell } from '../../src/ui/worry-module/WorryModuleShell.jsx';
 import { RelationshipModuleShell } from '../../src/ui/relationship-module/RelationshipModuleShell.jsx';
 
 function collectText(node, acc = []) {
@@ -75,25 +74,6 @@ describe('PersonalityModuleShell', () => {
   it('renders welcome text', () => {
     const tree = PersonalityModuleShell({});
     expect(hasText(tree, '성격돋보기')).toBe(true);
-  });
-});
-
-describe('WorryModuleShell', () => {
-  it('renders worry-list section', () => {
-    const tree = WorryModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'worry-list')).toBe(true);
-  });
-
-  it('renders write-post-btn', () => {
-    const tree = WorryModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'write-post-btn')).toBe(true);
-  });
-
-  it('renders 고민 망원경 heading', () => {
-    const tree = WorryModuleShell({});
-    expect(hasText(tree, '고민 망원경')).toBe(true);
   });
 });
 

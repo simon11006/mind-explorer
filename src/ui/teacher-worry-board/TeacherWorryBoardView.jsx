@@ -1,36 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import { useTeacherWorryBoardData } from './useTeacherWorryBoardData.js';
-
-const BOARD_MODULE_HTML = `
-<div id="worry-module" class="module-screen teacher-worry-module">
-  <div id="worry-list" class="module-content worry-list-container">
-    <div class="loading-container"><div class="loading-spinner"></div><p>게시글을 불러오는 중...</p></div>
-  </div>
-  <div id="worry-view" class="module-content hidden"></div>
-  <div id="worry-write" class="module-content hidden"></div>
-  <div class="module-footer" id="worry-module-footer" style="display:none;">
-    <button id="worry-back-btn" class="btn btn-secondary">돌아가기</button>
-  </div>
-</div>`;
+import { WorryBoardApp } from '../worry-board/WorryBoardApp.jsx';
 
 export function TeacherWorryBoardViewManaged({ teacherInfo, isAdminMode = false }) {
-  const { loading, stats } = useTeacherWorryBoardData(teacherInfo);
-  const boardRef = useRef(null);
-
-  useEffect(() => {
-    if (!boardRef.current || !teacherInfo) return;
-    boardRef.current.innerHTML = BOARD_MODULE_HTML;
-    window.fromTeacherDashboard = true;
-    if (typeof window.initWorryModule === 'function') {
-      window.initWorryModule(window.db, window.auth, teacherInfo, true);
-    }
-    const run = async () => {
-      if (typeof window.showWorryBoard === 'function') {
-        await window.showWorryBoard(teacherInfo.isAdmin, teacherInfo);
-      }
-    };
-    run();
-  }, [teacherInfo]);
+  const { loading, stats, refetch } = useTeacherWorryBoardData(teacherInfo);
 
   const val = (n) => loading ? '-' : n;
 
@@ -89,11 +62,15 @@ export function TeacherWorryBoardViewManaged({ teacherInfo, isAdminMode = false 
         </div>
       </div>
 
-      <div className="worry-board-content" id="teacher-worry-board" ref={boardRef}>
-        <div className="loading-container">
-          <div className="loading-spinner" />
-          <p>고민게시판을 불러오는 중...</p>
-        </div>
+      <div className="worry-board-content" id="teacher-worry-board">
+        {teacherInfo ? (
+          <WorryBoardApp key={`${teacherInfo.school}-${teacherInfo.grade}-${teacherInfo.class}-${teacherInfo.isAdmin}`} userData={teacherInfo} />
+        ) : (
+          <div className="loading-container">
+            <div className="loading-spinner" />
+            <p>고민게시판을 불러오는 중...</p>
+          </div>
+        )}
       </div>
     </div>
   );

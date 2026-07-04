@@ -1,14 +1,14 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { WorryModuleShell } from './WorryModuleShell.jsx';
+import { WorryBoardApp } from './WorryBoardApp.jsx';
 
 const roots = new WeakMap();
 
-export function mountWorryModuleShell(container = 'worry-module') {
+export function mountWorryBoardApp(container, props = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) {
-    console.warn('mountWorryModuleShell: container not found:', container);
+    console.warn('mountWorryBoardApp: container not found:', container);
     return null;
   }
   let root = roots.get(el);
@@ -17,11 +17,7 @@ export function mountWorryModuleShell(container = 'worry-module') {
     roots.set(el, root);
   }
   flushSync(() => {
-    root.render(React.createElement(WorryModuleShell));
+    root.render(React.createElement(WorryBoardApp, props));
   });
   return root;
-}
-
-if (typeof window !== 'undefined' && window.document) {
-  mountWorryModuleShell();
 }

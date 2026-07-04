@@ -74,7 +74,6 @@ import { mountPersonalityModuleShell } from '../ui/personality-module/mount.js';
 import { mountPersonalityResultView, unmountPersonalityResultView } from '../ui/personality-result/mount.js';
 import { mountSctModuleShell } from '../ui/sct-module/mount.js';
 import { mountSctResultView } from '../ui/sct-result/mount.js';
-import { mountWorryModuleShell } from '../ui/worry-module/mount.js';
 import { mountWorryGeneratedView, unmountWorryGeneratedView } from '../ui/worry-generated/mount.js';
 import { mountHtpModuleShell } from '../ui/htp-module/mount.js';
 import { mountHtpResultView, unmountHtpResultView } from '../ui/htp-result/mount.js';
