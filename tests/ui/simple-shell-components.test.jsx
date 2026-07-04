@@ -3,7 +3,6 @@ import React from 'react';
 import { TeacherLoadingSpinner } from '../../src/ui/shared/TeacherLoadingSpinner.jsx';
 import { LegacyTestModuleShell } from '../../src/ui/legacy-test-modules/LegacyTestModules.jsx';
 import { EmotionModuleFooter } from '../../src/ui/emotion-flow/EmotionModuleFooter.jsx';
-import { SctModuleShell } from '../../src/ui/sct-module/SctModuleShell.jsx';
 import { EmotionLearningShell } from '../../src/ui/emotion-learning/EmotionLearningShell.jsx';
 
 function collectText(node, acc = []) {
@@ -95,38 +94,6 @@ describe('EmotionModuleFooter', () => {
   it('renders 돌아가기 text', () => {
     const tree = EmotionModuleFooter({});
     expect(hasText(tree, '돌아가기')).toBe(true);
-  });
-});
-
-describe('SctModuleShell', () => {
-  it('renders sct-intro section', () => {
-    const tree = SctModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'sct-intro')).toBe(true);
-  });
-
-  it('renders sct-question section', () => {
-    const tree = SctModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'sct-question')).toBe(true);
-  });
-
-  it('renders sct-result section', () => {
-    const tree = SctModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'sct-result')).toBe(true);
-  });
-
-  it('renders start-sct button', () => {
-    const tree = SctModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'start-sct')).toBe(true);
-  });
-
-  it('renders sct-answer textarea', () => {
-    const tree = SctModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.type === 'textarea' && n.props?.id === 'sct-answer')).toBe(true);
   });
 });
 

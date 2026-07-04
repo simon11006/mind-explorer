@@ -7,7 +7,7 @@ import { AppState } from './app.js';
 import { getActiveApiKey } from './src/app/legacy-globals.js';
 import { createTestResult, fetchTestResult, queryTestResults } from './src/data/test-results-repository.js';
 import {
-    shuffleArray, isValidSctAnswers as isValidSctAnswersPure, categorizeSctResponses as categorizeSctResponsesPure,
+    isValidSctAnswers as isValidSctAnswersPure, categorizeSctResponses as categorizeSctResponsesPure,
     createFallbackAnalysis, generateBasicAnalysis,
 } from './src/data/sct-analysis-helpers.js';
 import { resolveSctExamDateString } from './src/data/sct-result-date.js';
@@ -238,65 +238,6 @@ function showSctAlert(message, isReflectionAlert = false, emptyFields = [], aler
     });
 }
 
-// SCT 문항 데이터베이스 - 공식 문항지 기반 48문항
-const sctQuestions = [
-    // 가족 영역 (12문항)
-    { id: 1, text: "우리 엄마는", category: "family", interpretKey: ["양육태도", "모성관계", "애착"] },
-    { id: 2, text: "우리 아빠는", category: "family", interpretKey: ["부성관계", "권위인식", "역할모델"] },
-    { id: 3, text: "다른 가정과 비교해서 우리 집은", category: "family", interpretKey: ["가족자긍심", "비교의식", "가족만족도"] },
-    { id: 4, text: "가족들과 함께 있을 때 나는", category: "family", interpretKey: ["가족소속감", "편안함", "가족역동"] },
-    { id: 5, text: "우리 가족에서 가장 좋은 점은", category: "family", interpretKey: ["가족강점", "긍정인식", "가족가치"] },
-    { id: 6, text: "집에서 가장 편안할 때는", category: "family", interpretKey: ["안전감", "휴식", "가정환경"] },
-    { id: 7, text: "부모님이 화를 내실 때 나는", category: "family", interpretKey: ["갈등대처", "권위수용", "감정조절"] },
-    { id: 8, text: "우리 집에서 가장 힘든 일은", category: "family", interpretKey: ["가족스트레스", "문제인식", "대처방식"] },
-    { id: 9, text: "형제자매들과 나는", category: "family", interpretKey: ["형제관계", "경쟁협력", "소속감"] },
-    { id: 10, text: "가족 여행을 갈 때 나는", category: "family", interpretKey: ["가족활동", "기대감", "참여도"] },
-    { id: 11, text: "집안일을 도울 때", category: "family", interpretKey: ["책임감", "참여의식", "가족기여"] },
-    { id: 12, text: "우리 가족의 규칙은", category: "family", interpretKey: ["규범인식", "가족구조", "규칙수용"] },
-
-    // 사회 영역 (12문항)
-    { id: 13, text: "내 친구들은", category: "social", interpretKey: ["또래관계", "사회성", "친구인식"] },
-    { id: 14, text: "다른 사람들은 나를", category: "social", interpretKey: ["타인시선", "사회적자아", "인정욕구"] },
-    { id: 15, text: "새로운 친구를 사귈 때 나는", category: "social", interpretKey: ["사회적접근", "관계형성", "적극성"] },
-    { id: 16, text: "친구들과 싸웠을 때", category: "social", interpretKey: ["갈등해결", "관계회복", "사회적기술"] },
-    { id: 17, text: "혼자 있을 때 나는", category: "social", interpretKey: ["고독감", "자기충족", "독립성"] },
-    { id: 18, text: "다른 아이들이 나를 놀릴 때", category: "social", interpretKey: ["괴롭힘대처", "자아보호", "사회적압박"] },
-    { id: 19, text: "친구들과 놀 때 가장 재미있는 것은", category: "social", interpretKey: ["사회적즐거움", "놀이선호", "관계만족"] },
-    { id: 20, text: "어른들과 이야기할 때 나는", category: "social", interpretKey: ["세대간소통", "예의", "성인관계"] },
-    { id: 21, text: "친구가 도움을 요청하면", category: "social", interpretKey: ["도움행동", "공감능력", "친사회성"] },
-    { id: 22, text: "모르는 사람을 만나면", category: "social", interpretKey: ["낯선상황", "사회불안", "적응력"] },
-    { id: 23, text: "친구들에게 인기가 많은 아이는", category: "social", interpretKey: ["인기요인", "사회적가치", "비교의식"] },
-    { id: 24, text: "단체 활동을 할 때 나는", category: "social", interpretKey: ["집단참여", "협동성", "리더십"] },
-
-    // 학교 영역 (12문항)
-    { id: 25, text: "학교에서 나는", category: "school", interpretKey: ["학교적응", "학교생활", "자아상"] },
-    { id: 26, text: "우리 선생님은", category: "school", interpretKey: ["교사관계", "권위인식", "지지체계"] },
-    { id: 27, text: "수업 시간에 나는", category: "school", interpretKey: ["학습태도", "집중력", "참여도"] },
-    { id: 28, text: "시험을 볼 때", category: "school", interpretKey: ["평가불안", "성취압박", "시험태도"] },
-    { id: 29, text: "숙제를 할 때 나는", category: "school", interpretKey: ["학습습관", "책임감", "자기관리"] },
-    { id: 30, text: "학교에서 가장 좋아하는 시간은", category: "school", interpretKey: ["학교선호", "즐거움", "만족도"] },
-    { id: 31, text: "공부가 어려울 때", category: "school", interpretKey: ["학습어려움", "좌절대처", "학습동기"] },
-    { id: 32, text: "발표를 해야 할 때 나는", category: "school", interpretKey: ["발표불안", "자신감", "표현력"] },
-    { id: 33, text: "성적표를 받을 때", category: "school", interpretKey: ["성적인식", "성취감", "평가수용"] },
-    { id: 34, text: "학교에서 가장 힘든 일은", category: "school", interpretKey: ["학교스트레스", "어려움", "도전과제"] },
-    { id: 35, text: "우리 반 친구들은", category: "school", interpretKey: ["학급분위기", "소속감", "집단인식"] },
-    { id: 36, text: "방학이 되면", category: "school", interpretKey: ["휴식기대", "자유시간", "계획성"] },
-
-    // 자기 영역 (12문항)
-    { id: 37, text: "내가 가장 행복할 때는", category: "self", interpretKey: ["행복조건", "긍정정서", "만족감"] },
-    { id: 38, text: "내가 어려워하는 것은", category: "self", interpretKey: ["어려움인식", "도전영역", "취약점"] },
-    { id: 39, text: "내가 가장 잘하는 것은", category: "self", interpretKey: ["자기효능감", "강점인식", "자신감"] },
-    { id: 40, text: "나의 꿈은", category: "self", interpretKey: ["미래계획", "포부", "희망"] },
-    { id: 41, text: "내가 가장 무서워하는 것은", category: "self", interpretKey: ["두려움", "불안요인", "취약성"] },
-    { id: 42, text: "어른이 되면 나는", category: "self", interpretKey: ["미래자아", "성장기대", "발전계획"] },
-    { id: 43, text: "내가 바꾸고 싶은 것은", category: "self", interpretKey: ["변화욕구", "자기개선", "성장의지"] },
-    { id: 44, text: "나만의 특별한 점은", category: "self", interpretKey: ["독특성", "자아정체성", "자기가치"] },
-    { id: 45, text: "힘들 때 나는", category: "self", interpretKey: ["스트레스대처", "회복력", "지지체계"] },
-    { id: 46, text: "내가 가장 자랑스러울 때는", category: "self", interpretKey: ["자긍심", "성취감", "자아존중"] },
-    { id: 47, text: "밤에 잠자리에 들면서 나는", category: "self", interpretKey: ["내적성찰", "하루정리", "정서상태"] },
-    { id: 48, text: "나는 다른 사람들보다", category: "self", interpretKey: ["비교의식", "상대적평가", "자아비교"] }
-];
-
 // SCT 모듈 상태 관리
 const SCTState = {
     isInitialized: false,
@@ -383,72 +324,9 @@ function setupSctEvents() {
         console.warn('⚠️ SCT 이벤트 설정 시 AppState가 없음, 기본 동작으로 진행');
     }
     
-    // 시작 버튼 (중복 방지 및 안정화)
-    const startSctBtn = document.getElementById('start-sct');
-    if (startSctBtn) {
-        // 기존 이벤트 리스너 제거 (중복 방지)
-        if (startSctBtn.hasAttribute('data-event-bound')) {
-            console.log('🔧 기존 시작 버튼 이벤트 리스너 제거');
-            startSctBtn.removeEventListener('click', startSctTest);
-        }
-        
-        // 새로운 이벤트 리스너 추가
-        startSctBtn.setAttribute('data-event-bound', 'true');
-        startSctBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('🔧 SCT 시작하기 버튼 클릭됨');
-            
-            // 버튼 비활성화 (중복 클릭 방지)
-            startSctBtn.disabled = true;
-            const startingText = typeof window.t === 'function' ? window.t('sct.question.starting') : '시작하는 중...';
-            startSctBtn.textContent = startingText;
-            
-            try {
-                startSctTest();
-            } catch (error) {
-                console.error('SCT 시작 오류:', error);
-                // 오류 발생 시 버튼 복구
-                startSctBtn.disabled = false;
-                const startButtonText = typeof window.t === 'function' ? window.t('sct.intro.startButton') : '시작하기';
-                startSctBtn.textContent = startButtonText;
-                showSctAlert('검사를 시작할 수 없습니다. 페이지를 새로고침 후 다시 시도해주세요.');
-            }
-        });
-        console.log('🔧 SCT 시작 버튼 이벤트 리스너 등록 완료');
-    } else {
-        console.warn('🔧 SCT 시작 버튼을 찾을 수 없습니다');
-    }
-
-    // 이전 버튼
-    const prevQuestionBtn = document.getElementById('prev-question');
-    if (prevQuestionBtn) {
-        prevQuestionBtn.addEventListener('click', showPreviousQuestion);
-    }
-
-    // 다음 버튼
-    const nextQuestionBtn = document.getElementById('next-question');
-    if (nextQuestionBtn) {
-        nextQuestionBtn.addEventListener('click', validateAndShowNextQuestion);
-    }
-
-    // 결과 보기 버튼
-    const showResultBtn = document.getElementById('show-sct-result');
-    if (showResultBtn) {
-        showResultBtn.addEventListener('click', showSctResults);
-    }
-
-    // 🆕 검사 중 대시보드로 돌아가기 버튼 (중복 방지)
-    const sctQuestionBackBtn = document.getElementById('sct-question-back-btn');
-    if (sctQuestionBackBtn && !sctQuestionBackBtn.hasAttribute('data-event-bound')) {
-        sctQuestionBackBtn.setAttribute('data-event-bound', 'true');
-        sctQuestionBackBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation(); // 이벤트 버블링 방지
-            console.log('SCT 검사 중 대시보드로 돌아가기 버튼 클릭');
-            handleSctDuringTest();
-        });
-    }
+    // 🔧 Phase P: start-sct/prev-question/next-question/show-sct-result/
+    // sct-question-back-btn은 이제 React(SctModuleShell + useSctFlow)가 onClick으로 직접
+    // 소유한다 — 여기서 별도 리스너를 붙이지 않는다(이중 바인딩 방지).
 
     // 확인 버튼 (기존 돌아가기 버튼) 설정
     if (typeof setupSctConfirmButton === 'function') {
@@ -481,89 +359,22 @@ function initSctView() {
             initSctModule();
         }
         
-        // SCT 상태 리셋
-        resetSct();
-        
-        // 시작 화면 표시
+        // 🔧 Phase P: intro/question/complete 화면 상태는 React(useSctFlow)가 소유한다.
+        // resetSct()/selectRandomQuestions() 대신 React가 등록한 리셋 브릿지를 호출한다.
+        if (typeof window.resetSctFlow === 'function') {
+            window.resetSctFlow();
+        }
+
+        // 시작 화면 표시(#sct-module 자체를 보이게 하고, sct-result 등 잔여 상태를 방어적으로 정리)
         showSctScreen('sct-intro');
-        
-        // 시작 버튼 상태 확인 및 복구
-        setTimeout(() => {
-            const startSctBtn = document.getElementById('start-sct');
-            if (startSctBtn) {
-                startSctBtn.disabled = false;
-                const startButtonText = typeof window.t === 'function' ? window.t('sct.intro.startButton') : '시작하기';
-                startSctBtn.textContent = startButtonText;
-                console.log('🔧 시작 버튼 상태 복구 완료');
-            }
-        }, 100);
-        
+
         console.log('🔧 SCT 뷰 초기화 완료');
-        
+
     } catch (error) {
         console.error('🔧 SCT 뷰 초기화 오류:', error);
         showSctAlert('생각탐험수첩을 초기화할 수 없습니다. 페이지를 새로고침 해주세요.');
     }
 }
-
-// SCT 초기화
-function resetSct() {
-    SCTState.currentQuestionIndex = 0;
-    SCTState.answers = {};
-    SCTState.alreadySaved = false; // 중복 저장 방지 플래그 초기화
-    SCTState.savedTestId = null; // 저장된 테스트 ID 초기화
-
-    // 번역된 문항 선택
-    SCTState.selectedQuestions = selectRandomQuestions();
-}
-
-// SCT 문항 선택 함수
-function selectRandomQuestions() {
-    // 학년별 문항 수 
-    const questionCounts = {
-        '3': 16,
-        '4': 20,
-        '5': 24,
-        '6': 28
-    };
-
-    const grade = AppState?.currentUser?.grade || '3';
-    const questionCount = questionCounts[grade] || 16;
-
-    // 영역별로 균등하게 문항 선택
-    const categories = ["family", "social", "school", "self"];
-    const baseQuestionsPerCategory = Math.floor(questionCount / categories.length * 0.6);
-    const variableQuestionsPerCategory = Math.ceil(questionCount / categories.length * 0.4);
-
-    let selectedQuestions = [];
-
-    // 현재 언어에 맞는 번역된 문항 가져오기
-    const translatedQuestions = typeof window.getSCTQuestions === 'function' ? window.getSCTQuestions() : sctQuestions;
-
-    categories.forEach(category => {
-        const categoryQuestions = translatedQuestions.filter(q => q.category === category);
-        const shuffledCategoryQuestions = shuffleArray(categoryQuestions);
-        const baseQuestions = shuffledCategoryQuestions.slice(0, baseQuestionsPerCategory);
-        const remainingQuestions = shuffledCategoryQuestions.slice(baseQuestionsPerCategory);
-        const variableQuestions = remainingQuestions.slice(0, variableQuestionsPerCategory);
-        selectedQuestions = [...selectedQuestions, ...baseQuestions, ...variableQuestions];
-    });
-
-    // 부족한 문항 수 채우기
-    const totalSelectedCount = selectedQuestions.length;
-    const remaining = questionCount - totalSelectedCount;
-
-    if (remaining > 0) {
-        const allSelectedIds = selectedQuestions.map(q => q.id);
-        const unusedQuestions = translatedQuestions.filter(q => !allSelectedIds.includes(q.id));
-        const additionalQuestions = shuffleArray(unusedQuestions).slice(0, remaining);
-        selectedQuestions = [...selectedQuestions, ...additionalQuestions];
-    }
-
-    return shuffleArray(selectedQuestions);
-}
-
-// 배열 섞기 함수 (src/data/sct-analysis-helpers.js, 위 import 참고)
 
 // SCT 화면 전환
 function showSctScreen(screenId) {
@@ -608,174 +419,6 @@ function showSctScreen(screenId) {
     } else {
         console.error('선택된 화면을 찾을 수 없습니다:', screenId);
     }
-}
-
-// SCT 테스트 시작
-function startSctTest() {
-    console.log('🔧 SCT 테스트 시작 함수 호출됨');
-    
-    try {
-        // SCT 상태 초기화
-        SCTState.currentQuestionIndex = 0;
-        SCTState.answers = {};
-        
-        // 질문 선택 및 섞기
-        if (!SCTState.selectedQuestions || SCTState.selectedQuestions.length === 0) {
-            SCTState.selectedQuestions = selectRandomQuestions();
-            console.log('🔧 질문 선택 완료:', SCTState.selectedQuestions.length, '개');
-        }
-        
-        // 첫 번째 질문 표시
-        showQuestion(0);
-        
-        // SCT 질문 화면으로 전환
-        showSctScreen('sct-question');
-        
-        // 시작 버튼 복구 (다음 검사를 위해)
-        setTimeout(() => {
-            const startSctBtn = document.getElementById('start-sct');
-            if (startSctBtn) {
-                startSctBtn.disabled = false;
-                const startButtonText = typeof window.t === 'function' ? window.t('sct.intro.startButton') : '시작하기';
-                startSctBtn.textContent = startButtonText;
-            }
-        }, 1000);
-        
-        console.log('🔧 SCT 테스트 시작 완료');
-        
-    } catch (error) {
-        console.error('🔧 SCT 테스트 시작 중 오류:', error);
-        
-        // 시작 버튼 복구
-        const startSctBtn = document.getElementById('start-sct');
-        if (startSctBtn) {
-            startSctBtn.disabled = false;
-            const startButtonText = typeof window.t === 'function' ? window.t('sct.intro.startButton') : '시작하기';
-            startSctBtn.textContent = startButtonText;
-        }
-        
-        throw error; // 오류를 다시 던져서 상위에서 처리할 수 있도록
-    }
-}
-
-// 진행바 업데이트 함수 (상세 정보 표시 버전)
-function updateSctProgress(currentIndex, totalQuestions) {
-    const progressBar = document.getElementById('sct-progress-bar');
-    const progressPercent = document.getElementById('sct-progress-percent');
-    
-    if (progressBar && progressPercent) {
-        const progress = ((currentIndex + 1) / totalQuestions) * 100;
-        const roundedProgress = Math.round(progress);
-        const currentQuestion = currentIndex + 1;
-        
-        // 진행바 업데이트
-        progressBar.style.width = `${progress}%`;
-        
-        // 상세 진행률 텍스트 업데이트 (번역 적용)
-        const questionsOfText = typeof window.t === 'function' ? window.t('sct.question.questionsOf') : '문항/총';
-        const questionsTotalText = typeof window.t === 'function' ? window.t('sct.question.questionsTotal') : '문항)';
-        progressPercent.textContent = `${roundedProgress}% (${currentQuestion}${questionsOfText} ${totalQuestions}${questionsTotalText}`;
-        
-        // 진행률에 따른 색상 변화
-        progressBar.removeAttribute('data-progress');
-        if (progress >= 100) {
-            progressBar.setAttribute('data-progress', 'complete');
-        } else if (progress >= 70) {
-            progressBar.setAttribute('data-progress', 'high');
-        } else if (progress >= 30) {
-            progressBar.setAttribute('data-progress', 'medium');
-        } else {
-            progressBar.setAttribute('data-progress', 'low');
-        }
-        
-        console.log(`SCT 진행률 업데이트: ${roundedProgress}% (${currentQuestion}/${totalQuestions})`);
-    }
-}
-
-// 문제 표시 (진행바 업데이트 로직 개선)
-function showQuestion(index) {
-    if (index < 0 || index >= SCTState.selectedQuestions.length) return;
-
-    SCTState.currentQuestionIndex = index;
-    const question = SCTState.selectedQuestions[index];
-
-    // 현재 언어에 맞는 번역된 질문 가져오기
-    const currentLang = window.I18n ? window.I18n.currentLanguage : 'ko';
-    const translatedQuestions = window.getSCTQuestions ? window.getSCTQuestions(currentLang) : null;
-    
-    let questionText = question.text; // 기본값
-    if (translatedQuestions) {
-        const translatedQuestion = translatedQuestions.find(q => q.id === question.id);
-        if (translatedQuestion) {
-            questionText = translatedQuestion.text;
-        }
-    }
-
-    document.getElementById('sct-question-text').textContent = questionText;
-    document.getElementById('current-question').textContent = index + 1;
-    document.getElementById('total-questions').textContent = SCTState.selectedQuestions.length;
-
-    // 개선된 진행바 업데이트
-    updateSctProgress(index, SCTState.selectedQuestions.length);
-
-    const answerInput = document.getElementById('sct-answer');
-    if (answerInput) {
-        answerInput.value = SCTState.answers[question.id] || '';
-    }
-
-    const prevButton = document.getElementById('prev-question');
-    if (prevButton) {
-        prevButton.disabled = index === 0;
-    }
-
-    const nextButton = document.getElementById('next-question');
-    if (nextButton) {
-        const isLastQuestion = index === SCTState.selectedQuestions.length - 1;
-        const nextText = typeof window.t === 'function' ? 
-            (isLastQuestion ? window.t('sct.question.complete') : window.t('sct.question.next')) : 
-            (isLastQuestion ? '완료' : '다음');
-        nextButton.textContent = nextText;
-    }
-}
-
-// 이전 문항 표시
-function showPreviousQuestion() {
-    saveCurrentAnswer();
-    if (SCTState.currentQuestionIndex > 0) {
-        showQuestion(SCTState.currentQuestionIndex - 1);
-    }
-}
-
-// 다음 문항 표시
-function validateAndShowNextQuestion() {
-    const isValid = saveCurrentAnswer();
-
-    if (!isValid) {
-        showAlert(t('sct.alerts.enterAnswer'));
-        return;
-    }
-
-    if (SCTState.currentQuestionIndex === SCTState.selectedQuestions.length - 1) {
-        showSctScreen('sct-complete');
-        return;
-    }
-
-    showQuestion(SCTState.currentQuestionIndex + 1);
-}
-
-// 현재 답변 저장
-function saveCurrentAnswer() {
-    const question = SCTState.selectedQuestions[SCTState.currentQuestionIndex];
-    const answerInput = document.getElementById('sct-answer');
-
-    if (!answerInput) return false;
-
-    const answer = answerInput.value.trim();
-    if (answer) {
-        SCTState.answers[question.id] = answer;
-        return true;
-    }
-    return false;
 }
 
 /**
@@ -876,10 +519,11 @@ function displaySctInvalidAnswersMessage() {
     // 🔧 "답변 보충하기" 버튼 이벤트만 추가
     modal.querySelector('.btn-retry').addEventListener('click', () => {
         modal.remove();
-        // 질문 화면으로 돌아가서 답변 수정 가능하도록
-        showSctScreen('sct-question');
+        // 질문 화면으로 돌아가서 답변 수정 가능하도록 (React가 소유한 sct-question 화면으로 전환)
         const currentQuestionIndex = Math.max(0, SCTState.currentQuestionIndex - 1);
-        showQuestion(currentQuestionIndex);
+        if (typeof window.sctFlowGoToQuestion === 'function') {
+            window.sctFlowGoToQuestion(currentQuestionIndex);
+        }
         setTimeout(() => {
             const textarea = document.getElementById('sct-answer');
             if (textarea) {
@@ -3444,6 +3088,9 @@ window.prepareStudentResults = prepareStudentResults;
 window.goBackFromSct = goBackFromSct;
 window.displaySctResults = displaySctResults;
 window.makeReflectionReadOnlyForTeacher = makeReflectionReadOnlyForTeacher;
+// 🔧 Phase P: React(useSctFlow)가 sct-complete/sct-question 화면에서 이 두 함수를 호출한다.
+window.showSctResults = showSctResults;
+window.handleSctDuringTest = handleSctDuringTest;
 
 // 교사용 SCT 결과 표시 함수 (간소화)
 window.displayTeacherSctResults = function(analysisResults, testDate = null, isExistingResult = false, testId = null, studentData = null) {

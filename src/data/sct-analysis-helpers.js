@@ -10,6 +10,40 @@ export function shuffleArray(array) {
   return shuffled;
 }
 
+// 학년별 문항 수 규칙 + 영역별 균등 선택. sct-module.js의 selectRandomQuestions()를
+// 그대로 옮긴 것(전역 AppState/window.getSCTQuestions를 직접 읽던 부분은 인자로 주입받는다).
+export function selectSctQuestions(grade, translatedQuestions) {
+  const questionCounts = { '3': 16, '4': 20, '5': 24, '6': 28 };
+  const questionCount = questionCounts[grade] || 16;
+
+  const categories = ['family', 'social', 'school', 'self'];
+  const baseQuestionsPerCategory = Math.floor((questionCount / categories.length) * 0.6);
+  const variableQuestionsPerCategory = Math.ceil((questionCount / categories.length) * 0.4);
+
+  let selectedQuestions = [];
+
+  categories.forEach((category) => {
+    const categoryQuestions = translatedQuestions.filter((q) => q.category === category);
+    const shuffledCategoryQuestions = shuffleArray(categoryQuestions);
+    const baseQuestions = shuffledCategoryQuestions.slice(0, baseQuestionsPerCategory);
+    const remainingQuestions = shuffledCategoryQuestions.slice(baseQuestionsPerCategory);
+    const variableQuestions = remainingQuestions.slice(0, variableQuestionsPerCategory);
+    selectedQuestions = [...selectedQuestions, ...baseQuestions, ...variableQuestions];
+  });
+
+  const totalSelectedCount = selectedQuestions.length;
+  const remaining = questionCount - totalSelectedCount;
+
+  if (remaining > 0) {
+    const allSelectedIds = selectedQuestions.map((q) => q.id);
+    const unusedQuestions = translatedQuestions.filter((q) => !allSelectedIds.includes(q.id));
+    const additionalQuestions = shuffleArray(unusedQuestions).slice(0, remaining);
+    selectedQuestions = [...selectedQuestions, ...additionalQuestions];
+  }
+
+  return shuffleArray(selectedQuestions);
+}
+
 // analysisResults: 분석 결과, answers: SCTState.answers
 export function isValidSctAnswers(analysisResults, answers) {
   if (!analysisResults || !analysisResults.summary) {
