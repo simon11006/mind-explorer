@@ -11,7 +11,7 @@
  */
 
 import { AppState } from './app.js';
-import { getActiveApiKey } from './src/app/legacy-globals.js';
+import { getActiveApiKey, callGeminiAPI } from './src/app/legacy-globals.js';
 import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from './src/data/test-results-repository.js';
 import {
     createPersonalityTeacherReport, deletePersonalityTeacherReportsByResultId,
