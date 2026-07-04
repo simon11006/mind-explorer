@@ -1,5 +1,48 @@
 # 진행 로그 (PROGRESS)
 
+- **★★★ Phase P 두 번째 화면 — SCT(생각탐험수첩) 문항 흐름 React 이전 (2026-07-04) ★★★**:
+  사용자가 "SCT 해줘"로 다음 Phase P 대상 지정. 고민망원경보다 훨씬 큰 모듈(3,498줄, 함수
+  45개+)이었음 — 문항 진행(48문항 은행, 학년별 16~28문항 선택)뿐 아니라 Gemini AI 분석,
+  Firestore 저장, 성찰일기 자동저장, 교사 읽기전용뷰, 상황판단(`determineCurrentSctSituation`)
+  기반 버튼 3종까지 얽혀있었음. 전체 조사 결과 `#sct-result`(결과 화면)는 이미 이전 세션에
+  `SctResultView.jsx` + 명시적 `#sct-result-actions-slot`으로 React/classic 경계가 확립돼
+  있었음(교사뷰/성찰일기/재분석 등 포함) — 이 부분은 건드리지 않고 그대로 둠.
+  **범위: sct-intro/sct-question/sct-complete 세 화면(문항 진행 UI)만 React로 이전.**
+  - `src/ui/sct-module/useSctFlow.js`(신규): screen/currentIndex/answers 상태를 React가
+    소유하되, `window.SCTState`에 그대로 미러링해서 그 아래(Firestore 저장/Gemini 분석/
+    성찰일기) classic 코드는 한 줄도 안 바꾸고 그대로 재사용. `window.resetSctFlow()`/
+    `window.sctFlowGoToQuestion()` 브릿지를 등록해서 `initSctView()`(재입장 리셋)와 답변
+    불충분 재작성 모달(둘 다 classic, 그 외 무변경)이 React 쪽 화면을 제어할 수 있게 함.
+  - `sct-module.js`(3498→3131줄): `resetSct/selectRandomQuestions/showQuestion/
+    startSctTest/showPreviousQuestion/validateAndShowNextQuestion/saveCurrentAnswer/
+    updateSctProgress` 제거(React가 그 DOM을 소유하게 되면서 죽은 코드 — grep으로 참조
+    0건 확인 후 제거) + `setupSctEvents()`에서 해당 5개 버튼 리스너 제거(React onClick으로
+    대체). `window.showSctResults`/`window.handleSctDuringTest` export 추가(새 훅이 기존
+    classic 함수를 호출하기 위함).
+  - `src/data/sct-questions-bank.js`(신규, 48문항 은행 그대로 이전) +
+    `src/data/sct-analysis-helpers.js`에 `selectSctQuestions()` 추가(학년별 문항 선택
+    로직, `selectRandomQuestions()` 그대로 이전).
+  - **이전 세션(Phase E)과 동일한 유형의 진짜 버그 발견·수정**: `src/ui/sct-module/mount.js`가
+    Personality/HTP/Relationship 셸과 동일하게 import 시점 자동 마운트라, `#sct-module`이
+    비어있지 않은 상태로 `mountLegacyTestModuleShells()`(범용 "현재 innerHTML을 스냅샷
+    떠서 dangerouslySetInnerHTML로 얼리는" 구식 마이그레이션 유틸)가 실행되면서 매 부팅마다
+    내 새 인터랙티브 컴포넌트를 정적 HTML로 얼려버림(클릭이 전혀 안 먹힘). `src/ui/
+    legacy-test-modules/mount.js`의 `LEGACY_TEST_MODULE_IDS`에서 `'sct-module'` 제거로
+    해결 — Phase E가 `'emotion-module'`에 적용했던 것과 동일한 수정.
+  - 테스트: `tests/ui/simple-shell-components.test.jsx`에서 이제 무효한(훅 사용으로 순수
+    함수 호출 불가) SctModuleShell 테스트 제거, `tests/ui/sct-module-shell.rtl.test.jsx`
+    신규 작성(RTL) — 시작/검증/이전다음/SCTState 미러링/완료화면/showSctResults·
+    handleSctDuringTest 브릿지/리셋·문항점프 브릿지까지 11개 테스트.
+  검증: 라이브로 학생(권율) 신규 검사 전체(인트로→20문항 답변+검증+이전탐색→완료→AI분석→
+  Firestore저장→결과화면, 전부 무변경 classic 파이프라인 그대로 동작) + 학생-프로필
+  검사기록에서 "기존 결과 조회" 우회 경로(React가 소유한 세 화면은 계속 hidden 유지,
+  `#sct-result`만 classic `showSctScreen`이 직접 제어 — 설계대로 충돌 없음 확인) + 교사
+  대시보드에서 학생 SCT 보고서 조회, 3개 경로 전부 콘솔 에러 0. check-syntax(184개 파일)/
+  vitest(350개 파일·2998개 테스트) 통과. 커밋 `5be10d3`.
+  **결과: Phase P 두 번째 화면 완료.** 결과/성찰일기/교사뷰/AI분석 쪽은 이미 이전 세션에서
+  React 경계가 잡혀있었기 때문에 이번 이전은 문항 진행 UI로 범위를 좁혔음 — 나머지(성찰일기
+  자동저장 상태머신, 상황판단 버튼 3종)는 향후 필요 시 별도 세션에서 다룰 후보로 남김.
+
 - **★★★ 인수 기준 D 검증 완료 — "대폭 수정 가능" 4개 기준 전부 충족 (2026-07-04) ★★★**:
   Phase P 첫 선례(고민망원경) 완료 직후 사용자가 "2번(D 검증)부터 하자"고 지시. 고민망원경에
   실제 기능 하나를 추가해 검증: 교사/관리자 전용 **"미해결만 보기" 필터** — 답변 대기 중인
