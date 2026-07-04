@@ -1,5 +1,56 @@
 # 진행 로그 (PROGRESS)
 
+- **★★★ Phase P 세 번째 화면 — 성격돋보기(Big5) 문항 흐름 React 이전 (2026-07-05) ★★★**:
+  사용자가 "성격돋보기도 해줘"로 다음 대상 지정. SCT와 동일한 패턴(3,867줄, 정적 셸+classic
+  이벤트 바인딩)이었음 — `#personality-result`(결과 화면)는 이미 `PersonalityResultView.jsx`
+  (dangerouslySetInnerHTML 방식)로 React 경계가 잡혀있어 그대로 둠. **범위: personality-intro/
+  personality-question/personality-complete 세 화면(리커트 5지선다 문항 진행 UI)만 이전.**
+  - `src/ui/personality-module/usePersonalityFlow.js`(신규): screen/currentIndex/answers/
+    selectedValue를 React가 소유, `window.PersonalityModule`에 미러링해서 그 아래
+    classic 로직(calculateBig5Scores/AI분석/성찰일지/교사뷰)은 무변경. 원본의 세부 동작을
+    정확히 재현: 옵션 선택 시 500ms 후 자동으로 다음 문항 진행, **앞으로** 이동할 때는 이전
+    선택을 복원하지 않음(복원은 "이전" 버튼 방향에서만 — 원본 restorePreviousAnswer의 범위와
+    동일), "대시보드로 돌아가기"의 확인+리셋은 두 번째 문항부터만 발동(원본과 동일).
+  - `src/data/personality-questions-bank.js`(신규, 44문항+영역/역채점 매핑 그대로 이전).
+  - `personality-module.js`(3867→3538줄): `setupPersonalityEventListeners/
+    startPersonalityTest/showPersonalityQuestion/updatePersonalityProgress/
+    selectPersonalityOption/previousPersonalityQuestion/restorePreviousAnswer/
+    nextPersonalityQuestion/updatePersonalityNavigationButtons/completePersonalityTest/
+    getPersonalityQuestions` 제거(React가 그 DOM을 소유하게 되면서 죽은 코드 — grep으로
+    참조 0건 확인 후 제거). `hideAllPersonalityScreens()`는 유지(showPersonalityResult/
+    viewPersonalityResult가 계속 사용, 무변경).
+  - **이전 세션(Phase E/SCT)과 동일한 유형의 진짜 버그 재발견·수정**: `mount.js`의 import
+    시점 자동 마운트 때문에 `mountLegacyTestModuleShells()`가 `#personality-module`을
+    정적 HTML로 얼려버리는 문제 — `LEGACY_TEST_MODULE_IDS`에서 `'personality-module'` 제거로
+    해결(emotion-module/sct-module에 이미 적용한 것과 동일).
+  - **새로운 유형의 버그 발견·수정**: React는 `setState`가 이전과 "같은 값"이면 리렌더를
+    건너뛴다(bail-out) — 이 때문에 `#personality-result`처럼 JSX가 매번 동일한 className
+    문자열("hidden")을 내는 노드는, classic 코드가 그 클래스를 직접 지운 뒤에는 React가
+    "값이 안 바뀌었다"고 보고 절대 다시 hidden을 적용하지 않는다. 검사 결과를 본 뒤
+    모듈을 재진입하면 결과 화면이 계속 보이는 버그를 라이브 테스트로 발견. 해결: `resetToIntro()`
+    안에서 `#personality-result`를 React state와 무관하게 직접 강제로 숨김 처리. (SCT는
+    영향 없음을 확인 — `initSctView()`가 리셋 브릿지 뒤에도 여전히 classic
+    `showSctScreen('sct-intro')`를 호출해서 네 화면 전부를 직접 DOM으로 강제 처리하기 때문.)
+  - **부수적으로 발견한 무관한 사전 버그(별도 커밋으로 수정, 커밋 `065bdae`)**: `personality-module.js`가
+    전역 `callGeminiAPI(...)`를 bare identifier로 호출하고 있었는데, 2026-07-01 정리에서
+    `window.callGeminiAPI` 브릿지가 제거되며 이 호출부만 빠뜨려짐(grep이 `window.callGeminiAPI`만
+    찾고 bare 호출은 못 찾음) — 이후 모든 성격돋보기 검사가 콘솔 에러와 함께 AI 분석 없이
+    폴백 분석으로만 조용히 대체되고 있었음. `src/app/legacy-globals.js`에서 `callGeminiAPI`
+    직접 import로 해결(시그니처 100% 일치, 래퍼 불필요).
+  - 테스트: `tests/ui/module-shells.test.jsx`에서 무효해진 PersonalityModuleShell 바른-함수-호출
+    테스트 제거, `tests/ui/personality-module-shell.rtl.test.jsx` 신규(RTL, 12개) — 시작/
+    미답변시 다음버튼 비활성/자동전진 타이밍/PersonalityModule 미러링/이전버튼 선택복원/완료/
+    showPersonalityResult·immediateReturnToDashboardFromPersonality 브릿지/확인·취소 분기/
+    리셋 브릿지까지.
+  검증: 라이브로 학생(권율) 44문항 전체(자동전진/이전·다음/미답변시 다음버튼 비활성)→완료→
+  AI분석(콜백 버그 수정 후 실제 AI 응답 확인)→결과화면→성찰일지→저장 후 복귀, 이어서 모듈
+  재진입 시 결과 화면이 안 남고 깨끗한 인트로가 뜨는 것까지 확인. 콘솔 에러 0.
+  check-syntax(188개 파일)/vitest(351개 파일·3007개 테스트) 통과. 커밋 `6d18382`(마이그레이션)
+  + `065bdae`(콜백 버그 수정, 별도 커밋).
+  **결과: Phase P 세 번째 화면 완료.** React state의 "동일값 리렌더 생략" 함정은 향후 다른
+  화면(HTP/교우관계지도) 이전 시에도 결과 화면 강제-숨김 로직에 동일하게 주의해야 할 사항으로
+  기록.
+
 - **★★★ Phase P 두 번째 화면 — SCT(생각탐험수첩) 문항 흐름 React 이전 (2026-07-04) ★★★**:
   사용자가 "SCT 해줘"로 다음 Phase P 대상 지정. 고민망원경보다 훨씬 큰 모듈(3,498줄, 함수
   45개+)이었음 — 문항 진행(48문항 은행, 학년별 16~28문항 선택)뿐 아니라 Gemini AI 분석,
