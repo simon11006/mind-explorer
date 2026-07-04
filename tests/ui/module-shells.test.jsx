@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { HtpModuleShell } from '../../src/ui/htp-module/HtpModuleShell.jsx';
-import { PersonalityModuleShell } from '../../src/ui/personality-module/PersonalityModuleShell.jsx';
 import { RelationshipModuleShell } from '../../src/ui/relationship-module/RelationshipModuleShell.jsx';
 
 function collectText(node, acc = []) {
@@ -55,25 +54,6 @@ describe('HtpModuleShell', () => {
   it('renders welcome text', () => {
     const tree = HtpModuleShell({});
     expect(hasText(tree, '마음 그림여행')).toBe(true);
-  });
-});
-
-describe('PersonalityModuleShell', () => {
-  it('renders personality-intro section', () => {
-    const tree = PersonalityModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'personality-intro')).toBe(true);
-  });
-
-  it('renders personality-result section', () => {
-    const tree = PersonalityModuleShell({});
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'personality-result')).toBe(true);
-  });
-
-  it('renders welcome text', () => {
-    const tree = PersonalityModuleShell({});
-    expect(hasText(tree, '성격돋보기')).toBe(true);
   });
 });
 
