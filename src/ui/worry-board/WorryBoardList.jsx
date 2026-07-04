@@ -137,6 +137,16 @@ export function WorryBoardList({ userData, role, list, onOpenPost, onWrite }) {
             </button>
           </div>
         </div>
+        {showAuthorColumn && (
+          <label className="unsolved-only-toggle" style={{ display: 'flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap' }}>
+            <input
+              type="checkbox"
+              checked={list.unsolvedOnly}
+              onChange={() => list.toggleUnsolvedOnly()}
+            />
+            미해결만 보기
+          </label>
+        )}
         <button type="button" className="btn btn-primary" onClick={onWrite}>
           <i className="bx bx-pencil" /> 고민 글쓰기
         </button>

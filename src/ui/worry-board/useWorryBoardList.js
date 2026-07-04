@@ -23,7 +23,7 @@ function sortPosts(posts) {
   });
 }
 
-function filterPosts(posts, { searchParams, emotionTagId, role }) {
+function filterPosts(posts, { searchParams, emotionTagId, unsolvedOnly, role }) {
   let result = posts;
   if (searchParams && searchParams.searchText) {
     const text = searchParams.searchText.toLowerCase();
@@ -39,6 +39,9 @@ function filterPosts(posts, { searchParams, emotionTagId, role }) {
   if (emotionTagId && emotionTagId !== 'all') {
     result = result.filter((post) => post.emotionTagId === emotionTagId);
   }
+  if (unsolvedOnly && (role.isRealTeacher || role.isRealAdmin)) {
+    result = result.filter((post) => !post.solved);
+  }
   return result;
 }
 
@@ -51,6 +54,7 @@ export function useWorryBoardList({ userData }) {
   const [page, setPage] = useState(1);
   const [searchParams, setSearchParams] = useState(null);
   const [emotionTagId, setEmotionTagId] = useState(null);
+  const [unsolvedOnly, setUnsolvedOnly] = useState(false);
   const [allPosts, setAllPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -96,7 +100,7 @@ export function useWorryBoardList({ userData }) {
 
   useEffect(() => { reload(); }, [reload]);
 
-  const filtered = filterPosts(allPosts, { searchParams, emotionTagId, role });
+  const filtered = filterPosts(allPosts, { searchParams, emotionTagId, unsolvedOnly, role });
   const totalPosts = filtered.length;
   const totalPages = Math.max(1, Math.ceil(totalPosts / POSTS_PER_PAGE));
   const clampedPage = Math.min(page, totalPages);
@@ -111,11 +115,17 @@ export function useWorryBoardList({ userData }) {
   const resetSearch = useCallback(() => {
     setSearchParams(null);
     setEmotionTagId(null);
+    setUnsolvedOnly(false);
     setPage(1);
   }, []);
 
   const filterByEmotionTag = useCallback((tagId) => {
     setEmotionTagId(tagId === 'all' ? null : tagId);
+    setPage(1);
+  }, []);
+
+  const toggleUnsolvedOnly = useCallback(() => {
+    setUnsolvedOnly((prev) => !prev);
     setPage(1);
   }, []);
 
@@ -133,6 +143,8 @@ export function useWorryBoardList({ userData }) {
     resetSearch,
     filterByEmotionTag,
     activeEmotionTag: emotionTagId || 'all',
+    unsolvedOnly,
+    toggleUnsolvedOnly,
     reload,
   };
 }
