@@ -219,6 +219,10 @@
     display: none;
 }
 
+/* 🔧 Phase C: .ai-content는 17-personality-module.css에도 같은 이름으로 정의돼있고
+   (감정 채팅 말풍선 vs 성격검사 AI 카드, 우연한 클래스명 충돌) 그 파일이 나중에 로드되며
+   동일 특이도라 !important 없이는 그쪽 font-size(1.1rem)가 이긴다 — 라이브에서 실제로
+   16px로 바뀌는 걸 확인해 복원함(2026-07-05). */
 .ai-content {
     background: white;
     color: var(--mte-legacy-333);
@@ -698,11 +702,11 @@
     margin-top: var(--mte-legacy-space-15px);
     font-weight: bold;
     color: var(--primary-dark);
-    margin-top: var(--mte-legacy-space-30px) !important;
-    padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-10px) !important;
-    background-color: var(--mte-legacy-f5f5f5) !important;
-    border-radius: 10px !important;
-    text-align: center !important;
+    margin-top: var(--mte-legacy-space-30px);
+    padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-10px);
+    background-color: var(--mte-legacy-f5f5f5);
+    border-radius: 10px;
+    text-align: center;
 }
 
 .intensity-preview-container {
@@ -872,7 +876,7 @@
 
 /* 버튼 컨테이너 여백 조정 */
 .recommendation-actions {
-    margin-top: var(--mte-legacy-space-15px) !important;
+    margin-top: var(--mte-legacy-space-15px);
 }
 
 /* 피드백 메시지 스타일 */
