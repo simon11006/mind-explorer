@@ -1,5 +1,6 @@
 import { emotionCategoryOf } from '../src/data/emotion-catalog.js';
 import { checkSessionEmergency, checkAISeverityLevel, getEmergencyAnalysis } from '../src/data/ai-chat-safety.js';
+import { getStudentRecentEmotion, evaluateStudentStatus } from '../src/data/student-status-legacy.js';
 
 /*
  * 공용 레거시 유틸 (클래식 <script>, index.html에서 "맨 처음" 로드).
@@ -178,6 +179,11 @@ export function parseStudentId(studentId) {
 // teacher/t-today.js (중복 없음). 실제 로직은 src/data/ai-chat-safety.js로 이전.
 export { checkSessionEmergency, checkAISeverityLevel, getEmergencyAnalysis };
 
+// getStudentRecentEmotion/evaluateStudentStatus — 원래 정의처: teacher/t-students-main.js.
+// teacher/t-students-detail.js가 bare 식별자로 참조하므로 그대로 유지, 실제 로직은
+// src/data/student-status-legacy.js로 이전.
+export { getStudentRecentEmotion, evaluateStudentStatus };
+
 // getAvatarIcon — 승자 출처: teacher/t-counseling.js
 function getAvatarIcon(avatarType) {
     const avatarMap = {
@@ -338,6 +344,8 @@ window.parseStudentId = parseStudentId;
 window.checkSessionEmergency = checkSessionEmergency;
 window.checkAISeverityLevel = checkAISeverityLevel;
 window.getEmergencyAnalysis = getEmergencyAnalysis;
+window.getStudentRecentEmotion = getStudentRecentEmotion;
+window.evaluateStudentStatus = evaluateStudentStatus;
 window.getAvatarIcon = getAvatarIcon;
 window.getTimeOptions = getTimeOptions;
 window.generateDataHash = generateDataHash;

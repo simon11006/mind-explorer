@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
 vi.mock('../../src/app/firebase.js', () => ({
-  db: {}, collection: vi.fn(), query: vi.fn(), where: vi.fn(), orderBy: vi.fn(), limit: vi.fn(), getDocs: vi.fn(),
+  db: {}, doc: vi.fn(), collection: vi.fn(), query: vi.fn(), where: vi.fn(), orderBy: vi.fn(), limit: vi.fn(), getDocs: vi.fn(),
+  addDoc: vi.fn(), updateDoc: vi.fn(), deleteDoc: vi.fn(),
 }));
 
 vi.mock('../../src/data/student-batch-repository.js', () => ({

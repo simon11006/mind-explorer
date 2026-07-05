@@ -898,11 +898,7 @@ async function loadTab(tabName) {
                 break;
 
             case 'students':
-                if (typeof window.renderStudentsTab === 'function') {
-                    await window.renderStudentsTab();
-                } else {
-                    window.mountTeacherReportHtmlView(contentArea, { html: '<p>학생 관리 탭 준비 중...</p>' });
-                }
+                window.mountTeacherStudentsViewForTab(contentArea);
                 break;
 
             case 'teacher-management':

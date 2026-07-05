@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import { TeacherStudentsView } from '../../src/ui/teacher-students/TeacherStudentsView.jsx';

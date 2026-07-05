@@ -25,3 +25,27 @@ export function mountTeacherStudentsView(container, opts = {}) {
   });
   return root;
 }
+
+// teacher/t-main.js의 renderStudentsTab() 이전 — 학생 관리 탭 진입 시 호출.
+// TeacherDashboard(전역 상태)에서 school/grade/class를 해석해 필터 미완성이면 안내 화면을,
+// 완성이면 useTeacherStudentsData가 소유하는 관리형 화면을 마운트한다.
+// contentArea 생략 시 #tab-content를 직접 찾는다 — app.js/teacher/t-students-detail.js가
+// window.renderStudentsTab()을 인자 없이 호출하는 기존 동작을 그대로 유지하기 위함.
+export function mountTeacherStudentsViewForTab(contentArea = document.getElementById('tab-content')) {
+  const teacherInfo = window.TeacherDashboard?.teacherInfo || window.AppState?.currentUser || {};
+  const isAdminMode = !!window.TeacherDashboard?.isAdminMode;
+  const filters = isAdminMode ? (window.TeacherDashboard?.filters || {}) : {};
+
+  const school = isAdminMode ? (filters.school || teacherInfo.school || '') : (teacherInfo.school || '');
+  const grade = isAdminMode ? (filters.grade || teacherInfo.grade || '') : (teacherInfo.grade || '');
+  const classNum = isAdminMode ? (filters.class || teacherInfo.class || '') : (teacherInfo.class || '');
+
+  if (isAdminMode && (!school || !grade || !classNum)) {
+    return mountTeacherStudentsView(contentArea, { needsFilter: true });
+  }
+
+  return mountTeacherStudentsView(contentArea, {
+    teacherInfo: { school, grade, class: classNum },
+    isAdminMode,
+  });
+}

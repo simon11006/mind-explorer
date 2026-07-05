@@ -79,7 +79,7 @@ import { mountHtpModuleShell } from '../ui/htp-module/mount.js';
 import { mountHtpResultView, unmountHtpResultView } from '../ui/htp-result/mount.js';
 import { mountRelationshipModuleShell } from '../ui/relationship-module/mount.js';
 import { mountRelationshipResultView, unmountRelationshipResultView } from '../ui/relationship-result/mount.js';
-import { mountTeacherStudentsView } from '../ui/teacher-students/mount.js';
+import { mountTeacherStudentsView, mountTeacherStudentsViewForTab } from '../ui/teacher-students/mount.js';
 import { mountTeacherTodayView } from '../ui/teacher-today/mount.js';
 import { computeTeacherTodayStats } from '../ui/teacher-today/today-summary.js';
 import { mountTeacherTestsView } from '../ui/teacher-tests/mount.js';
@@ -268,6 +268,10 @@ window.unmountHtpResultView = unmountHtpResultView;
 window.mountRelationshipResultView = mountRelationshipResultView;
 window.unmountRelationshipResultView = unmountRelationshipResultView;
 window.mountTeacherStudentsView = mountTeacherStudentsView;
+window.mountTeacherStudentsViewForTab = mountTeacherStudentsViewForTab;
+// app.js/teacher/t-students-detail.js가 window.renderStudentsTab()으로 호출하던
+// "학생 목록으로 돌아가기" 동작 — 그대로 유지(teacher/t-students-main.js 삭제로 대체).
+window.renderStudentsTab = mountTeacherStudentsViewForTab;
 window.mountTeacherTodayView = mountTeacherTodayView;
 window.mountTeacherTestsView = mountTeacherTestsView;
 window.mountSctTeacherReportView = mountSctTeacherReportView;
