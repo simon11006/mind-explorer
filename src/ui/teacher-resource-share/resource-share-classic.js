@@ -1,6 +1,6 @@
 /**
  * 마음탐험대 - 교사 수업 아이디어 공유터 탭
- * 파일: teacher/t-resource-share.js
+ * 파일: src/ui/teacher-resource-share/resource-share-classic.js (Phase P: teacher/t-resource-share.js에서 이전, 로직 동일)
  *
  * 주요 기능:
  * - 교사 간 교수학습 자료 공유 게시판
@@ -9,12 +9,12 @@
  * - 게시글 수정/삭제 기능
  */
 
-import { db, collection, query, where, orderBy, getDocs } from '../src/app/firebase.js';
-import { queryResourcePosts } from '../src/data/resource-share-repository.js';
+import { db, collection, query, where, orderBy, getDocs } from '../../app/firebase.js';
+import { queryResourcePosts } from '../../data/resource-share-repository.js';
 import {
     gradeTagInfo as gradeTagInfoPure, subjectTagInfo as subjectTagInfoPure, moduleTagInfo as moduleTagInfoPure,
     buildResourcePostRowViewModel as buildResourcePostRowViewModelPure, sortPostsByType,
-} from '../src/data/resource-post-view-model.js';
+} from '../../data/resource-post-view-model.js';
 
 // 수업 아이디어 공유터 전역 상태 관리
 window.ResourceShareState = {
@@ -269,9 +269,7 @@ function buildResourcePostRowViewModel(post, postNumber) {
 }
 
 /**
- * 게시글 목록 UI 렌더링 - 게시판 형식.
- * React 마운트를 우선 시도하고(mountTeacherResourcePostList), 미사용 환경에서만
- * 기존 문자열 렌더로 폴백한다.
+ * 게시글 목록 UI 렌더링 - 게시판 형식. React 컴포넌트(mountTeacherResourcePostList)를 마운트한다.
  */
 function renderResourcePostList(posts) {
     const contentArea = document.getElementById('resource-content');
@@ -290,51 +288,6 @@ function renderResourcePostList(posts) {
             onSortChange: (value) => sortResourcePosts(value),
             onShowResourceWrite: () => showResourceWrite(),
         });
-}
-
-/**
- * 페이지네이션 렌더링
- */
-function renderPagination(totalPages, currentPage) {
-    let paginationHTML = `<div class="pagination">`;
-    
-    // 이전 페이지
-    if (currentPage > 1) {
-        paginationHTML += `<button class="page-btn" onclick="changeResourcePage(${currentPage - 1})">‹ 이전</button>`;
-    }
-    
-    // 페이지 번호
-    const startPage = Math.max(1, currentPage - 2);
-    const endPage = Math.min(totalPages, currentPage + 2);
-    
-    if (startPage > 1) {
-        paginationHTML += `<button class="page-btn" onclick="changeResourcePage(1)">1</button>`;
-        if (startPage > 2) {
-            paginationHTML += `<span class="page-dots">...</span>`;
-        }
-    }
-    
-    for (let i = startPage; i <= endPage; i++) {
-        paginationHTML += `
-            <button class="page-btn ${i === currentPage ? 'active' : ''}" 
-                    onclick="changeResourcePage(${i})">${i}</button>
-        `;
-    }
-    
-    if (endPage < totalPages) {
-        if (endPage < totalPages - 1) {
-            paginationHTML += `<span class="page-dots">...</span>`;
-        }
-        paginationHTML += `<button class="page-btn" onclick="changeResourcePage(${totalPages})">${totalPages}</button>`;
-    }
-    
-    // 다음 페이지
-    if (currentPage < totalPages) {
-        paginationHTML += `<button class="page-btn" onclick="changeResourcePage(${currentPage + 1})">다음 ›</button>`;
-    }
-    
-    paginationHTML += `</div>`;
-    return paginationHTML;
 }
 
 /**
