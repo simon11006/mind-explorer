@@ -79,14 +79,14 @@
     background: var(--mte-legacy-ffffff);
     border: 2px solid var(--mte-legacy-e9ecef);
     border-radius: 15px;
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-16px) !important;
-    font-size: var(--mte-legacy-fs-1rem) !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-16px);
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 600;
     color: var(--mte-legacy-333);
     cursor: pointer;
     transition: all 0.25s ease;
     text-align: center;
-    min-height: 90px !important;
+    min-height: 90px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -103,7 +103,7 @@
 }
 
 #relationship-intro .personality-option-btn .option-text {
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
+    font-size: var(--mte-legacy-fs-1p1rem);
     margin-bottom: var(--mte-legacy-space-6px);
     font-weight: 600;
 }
@@ -117,13 +117,13 @@
 /* 모바일에서도 카드 크기 유지 */
 @media (max-width: 768px) {
     #relationship-intro .personality-option-btn {
-        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-12px) !important;
-        min-height: 80px !important;
-        font-size: var(--mte-legacy-fs-0p95rem) !important;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-12px);
+        min-height: 80px;
+        font-size: var(--mte-legacy-fs-0p95rem);
     }
     
     #relationship-intro .personality-option-btn .option-text {
-        font-size: var(--mte-legacy-fs-1rem) !important;
+        font-size: var(--mte-legacy-fs-1rem);
     }
     
     #relationship-intro .personality-option-btn .option-emoji {
@@ -424,12 +424,12 @@
 
 /* 🔧 수정: 완료된 진행바는 애니메이션 제거 */
 .progress-fill.completed {
-    transition: none !important;
-    animation: none !important;
+    transition: none;
+    animation: none;
 }
 
 .progress-fill.completed::after {
-    display: none !important;
+    display: none;
 }
 
 .progress-fill::after {
@@ -551,38 +551,38 @@
 
 /* ========== 헤더 스타일 (첨부파일과 동일한 녹색 디자인) ========== */
 .relationship-result-container .sct-title-container {
-    background: linear-gradient(135deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-66bb6a) 100%) !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    border-radius: 15px !important;
-    color: white !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-20px) !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p2) !important;
-    position: relative !important;
-    max-width: 1200px !important;
+    background: linear-gradient(135deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-66bb6a) 100%);
+    padding: var(--mte-legacy-space-20px);
+    border-radius: 15px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-20px);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p2);
+    position: relative;
+    max-width: 1200px;
 }
 
 .relationship-result-container .sct-title-icon {
-    font-size: var(--mte-legacy-fs-2rem) !important;
-    flex-shrink: 0 !important;
-    color: white !important;
-    margin-bottom: 0 !important;
-    margin-right: var(--mte-legacy-space-15px) !important;
+    font-size: var(--mte-legacy-fs-2rem);
+    flex-shrink: 0;
+    color: white;
+    margin-bottom: 0;
+    margin-right: var(--mte-legacy-space-15px);
 }
 
 .relationship-result-container .sct-title-content {
-    flex: 1 !important;
-    text-align: left !important;
-    min-width: 0 !important;
-    margin-left: var(--mte-legacy-space-15px) !important;
-    margin-right: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-15px) !important;
-    flex-wrap: wrap !important;
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+    margin-left: var(--mte-legacy-space-15px);
+    margin-right: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-15px);
+    flex-wrap: wrap;
 }
 
 /* 🔥 최고 우선순위 - 교우관계지도 제목 스타일 (한 줄 배치) */
@@ -592,13 +592,13 @@ div.relationship-result-container div.sct-title-content h2,
 div.relationship-result-container div.sct-title-content h2 *,
 .explorer-result.relationship-result-container .sct-title-content h2,
 .explorer-result.relationship-result-container .sct-title-content h2 * {
-    font-size: var(--mte-legacy-fs-1p4rem) !important;
-    font-weight: 600 !important;
-    margin: 0 !important;
-    color: white !important;
-    text-shadow: none !important;
-    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    white-space: nowrap !important;
+    font-size: var(--mte-legacy-fs-1p4rem);
+    font-weight: 600;
+    margin: 0;
+    color: white;
+    text-shadow: none;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    white-space: nowrap;
 }
 
 /* 🔥 최고 우선순위 - 교우관계지도 날짜 스타일 (한 줄 배치) */
@@ -608,23 +608,23 @@ div.relationship-result-container div.sct-title-date,
 div.relationship-result-container div.sct-title-date *,
 .explorer-result.relationship-result-container .sct-title-date,
 .explorer-result.relationship-result-container .sct-title-date * {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    opacity: 0.9 !important;
-    margin: 0 !important;
-    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
-    border-radius: 20px !important;
-    display: inline-block !important;
-    font-weight: 600 !important;
-    color: white !important;
-    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    white-space: nowrap !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    opacity: 0.9;
+    margin: 0;
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    border-radius: 20px;
+    display: inline-block;
+    font-weight: 600;
+    color: white;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    white-space: nowrap;
 }
 
 .relationship-result-container .sct-reanalyze-container {
-    display: flex !important;
-    align-items: center !important;
-    flex-shrink: 0 !important;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 /* 🔥 최고 우선순위 - 교우관계지도 재분석 버튼 스타일 */
@@ -634,30 +634,30 @@ div.relationship-result-container button.reanalyze-btn,
 div.relationship-result-container button.reanalyze-btn *,
 .explorer-result.relationship-result-container .reanalyze-btn,
 .explorer-result.relationship-result-container .reanalyze-btn * {
-    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p4) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
-    border-radius: 20px !important;
-    font-size: var(--mte-legacy-fs-0p85rem) !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-6px) !important;
-    font-weight: 900 !important; /* 최대한 굵게 */
-    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p4);
+    color: white;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    border-radius: 20px;
+    font-size: var(--mte-legacy-fs-0p85rem);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-6px);
+    font-weight: 900; /* 최대한 굵게 */
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .relationship-result-container .reanalyze-btn:hover {
-    background: var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    border-color: var(--mte-legacy-rgba-255-255-255-0p6) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
+    border-color: var(--mte-legacy-rgba-255-255-255-0p6);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .relationship-result-container .reanalyze-btn i {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 /* ========== 관계 스타일 발견 섹션 (컨테이너 외곽선 스타일) ========== */
@@ -907,42 +907,42 @@ div.relationship-result-container button.reanalyze-btn *,
 }
 
 .relationship-result-container .relationship-goal {
-    background: var(--mte-legacy-f8f9fa) !important;
-    border-radius: 20px !important;
-    padding: var(--mte-legacy-space-20px) !important;
+    background: var(--mte-legacy-f8f9fa);
+    border-radius: 20px;
+    padding: var(--mte-legacy-space-20px);
     text-align: center;
-    border: 2px solid var(--mte-legacy-e8eaed) !important;
-    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08) !important;
-    margin: 0 auto var(--mte-legacy-space-15px) auto !important;
-    max-width: 1200px !important;
+    border: 2px solid var(--mte-legacy-e8eaed);
+    box-shadow: 0 4px 16px var(--mte-legacy-rgba-0-0-0-0p08);
+    margin: 0 auto var(--mte-legacy-space-15px) auto;
+    max-width: 1200px;
 }
 
 .relationship-result-container .relationship-goal h5 {
-    font-size: var(--mte-legacy-fs-1p2rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-2d7d7d) !important;
-    margin-bottom: var(--mte-legacy-space-15px) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    text-align: left !important;
+    font-size: var(--mte-legacy-fs-1p2rem);
+    font-weight: 600;
+    color: var(--mte-legacy-2d7d7d);
+    margin-bottom: var(--mte-legacy-space-15px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--mte-legacy-space-8px);
+    text-align: left;
 }
 
 .relationship-result-container .goal-box {
-    background: var(--mte-legacy-ffffff) !important;
-    border-radius: 15px !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    border: 1px solid var(--mte-legacy-e8eaed) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
+    background: var(--mte-legacy-ffffff);
+    border-radius: 15px;
+    padding: var(--mte-legacy-space-20px);
+    border: 1px solid var(--mte-legacy-e8eaed);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .relationship-result-container .goal-box p {
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
-    font-weight: 500 !important;
-    color: var(--mte-legacy-4a5568) !important;
-    line-height: 1.6 !important;
-    margin: 0 !important;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    font-weight: 500;
+    color: var(--mte-legacy-4a5568);
+    line-height: 1.6;
+    margin: 0;
 }
 
 /* ========== 너만의 관계 목표 독립 섹션 ========== */
@@ -1160,48 +1160,48 @@ div.relationship-result-container button.reanalyze-btn *,
     }
     
     .relationship-result-container .sct-title-container {
-        flex-direction: column !important;
-        padding: var(--mte-legacy-space-20px) !important;
-        text-align: center !important;
-        gap: var(--mte-legacy-space-15px) !important;
-        margin-bottom: var(--mte-legacy-space-20px) !important;
+        flex-direction: column;
+        padding: var(--mte-legacy-space-20px);
+        text-align: center;
+        gap: var(--mte-legacy-space-15px);
+        margin-bottom: var(--mte-legacy-space-20px);
     }
     
     .relationship-result-container .sct-title-content {
-        flex-direction: column !important;
-        align-items: center !important;
-        gap: var(--mte-legacy-space-10px) !important;
-        text-align: center !important;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--mte-legacy-space-10px);
+        text-align: center;
     }
     
     .relationship-result-container .sct-title-content h2 {
-        font-size: var(--mte-legacy-fs-1p1rem) !important;
-        white-space: normal !important;
-        font-weight: 800 !important; /* 모바일에서도 굵게 */
+        font-size: var(--mte-legacy-fs-1p1rem);
+        white-space: normal;
+        font-weight: 800; /* 모바일에서도 굵게 */
     }
     
     .relationship-result-container .sct-title-date {
-        font-size: var(--mte-legacy-fs-0p8rem) !important;
-        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
+        font-size: var(--mte-legacy-fs-0p8rem);
+        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
     }
     
     .relationship-result-container .sct-title-icon {
-        font-size: var(--mte-legacy-fs-2p5rem) !important;
+        font-size: var(--mte-legacy-fs-2p5rem);
     }
     
     .relationship-result-container .sct-title-content h2 {
-        font-size: var(--mte-legacy-fs-1p5rem) !important;
-        font-weight: 700 !important;
+        font-size: var(--mte-legacy-fs-1p5rem);
+        font-weight: 700;
     }
     
     .relationship-result-container .sct-title-date {
-        font-size: var(--mte-legacy-fs-0p8rem) !important;
-        font-weight: 700 !important; /* 모바일에서도 굵게 */
+        font-size: var(--mte-legacy-fs-0p8rem);
+        font-weight: 700; /* 모바일에서도 굵게 */
     }
     
     .relationship-result-container .reanalyze-btn {
-        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
-        font-size: var(--mte-legacy-fs-0p8rem) !important;
+        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
+        font-size: var(--mte-legacy-fs-0p8rem);
     }
 }
 
@@ -1466,39 +1466,39 @@ div.relationship-result-container button.reanalyze-btn *,
 
 /* ========== 대시보드로 돌아가기 버튼 스타일 ========== */
 .btn-back-dashboard {
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    border: none !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-30px) !important;
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
-    font-weight: 600 !important;
-    border-radius: 25px !important;
-    box-shadow: 0 4px 15px var(--mte-legacy-rgba-102-126-234-0p3) !important;
-    transition: all 0.3s ease !important;
-    min-width: 200px !important;
-    cursor: pointer !important;
-    text-decoration: none !important;
-    margin: var(--mte-legacy-space-20px) auto !important;
-    display: block !important;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    border: none;
+    color: white;
+    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-30px);
+    font-size: var(--mte-legacy-fs-1p1rem);
+    font-weight: 600;
+    border-radius: 25px;
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-102-126-234-0p3);
+    transition: all 0.3s ease;
+    min-width: 200px;
+    cursor: pointer;
+    text-decoration: none;
+    margin: var(--mte-legacy-space-20px) auto;
+    display: block;
 }
 
 .btn-back-dashboard:hover {
-    background: linear-gradient(135deg, var(--mte-legacy-5a67d8) 0%, var(--mte-legacy-6b46c1) 100%) !important;
-    transform: translateY(-2px) !important;
-    box-shadow: 0 6px 20px var(--mte-legacy-rgba-102-126-234-0p4) !important;
-    color: white !important;
+    background: linear-gradient(135deg, var(--mte-legacy-5a67d8) 0%, var(--mte-legacy-6b46c1) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-102-126-234-0p4);
+    color: white;
 }
 
 .btn-back-dashboard:active {
-    transform: translateY(0) !important;
-    box-shadow: 0 2px 10px var(--mte-legacy-rgba-102-126-234-0p3) !important;
+    transform: translateY(0);
+    box-shadow: 0 2px 10px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 @media (max-width: 768px) {
     .btn-back-dashboard {
-        min-width: 250px !important;
-        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-25px) !important;
-        font-size: var(--mte-legacy-fs-1rem) !important;
+        min-width: 250px;
+        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-25px);
+        font-size: var(--mte-legacy-fs-1rem);
     }
 }
 
@@ -1706,7 +1706,7 @@ div.relationship-result-container button.reanalyze-btn *,
     
     .relationship-result-container .sct-title-content h2 {
         font-size: var(--mte-legacy-fs-1p5rem);
-        font-weight: 800 !important; /* 더 굵게 */
+        font-weight: 800; /* 더 굵게 */
     }
     
     .relationship-result-container .sct-reanalyze-container {
@@ -1752,47 +1752,47 @@ div.relationship-result-container button.reanalyze-btn *,
 .relationship-result-container .sct-title-container,
 div.relationship-result-container div.sct-title-container,
 .explorer-result.relationship-result-container .sct-title-container {
-    background: linear-gradient(135deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-66bb6a) 100%) !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    border-radius: 15px !important;
-    color: white !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-20px) !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p2) !important;
-    position: relative !important;
-    max-width: 1200px !important;
+    background: linear-gradient(135deg, var(--mte-legacy-4caf50) 0%, var(--mte-legacy-66bb6a) 100%);
+    padding: var(--mte-legacy-space-20px);
+    border-radius: 15px;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-20px);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-76-175-80-0p2);
+    position: relative;
+    max-width: 1200px;
 }
 
 /* 11-sct-module.css의 .sct-title-content 덮어쓰기 */
 .relationship-result-container .sct-title-container .sct-title-content,
 div.relationship-result-container div.sct-title-container div.sct-title-content,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-content {
-    flex: 1 !important;
-    text-align: left !important;
-    min-width: 0 !important;
-    margin-left: var(--mte-legacy-space-15px) !important;
-    margin-right: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-15px) !important;
-    flex-wrap: wrap !important;
-    order: 2 !important;
-    flex-grow: 1 !important;
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+    margin-left: var(--mte-legacy-space-15px);
+    margin-right: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-15px);
+    flex-wrap: wrap;
+    order: 2;
+    flex-grow: 1;
 }
 
 /* 11-sct-module.css의 .sct-title-icon 덮어쓰기 */
 .relationship-result-container .sct-title-container .sct-title-icon,
 div.relationship-result-container div.sct-title-container div.sct-title-icon,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-icon {
-    font-size: var(--mte-legacy-fs-2rem) !important;
-    flex-shrink: 0 !important;
-    color: white !important;
-    margin-bottom: 0 !important;
-    margin-right: var(--mte-legacy-space-15px) !important;
-    order: 1 !important;
+    font-size: var(--mte-legacy-fs-2rem);
+    flex-shrink: 0;
+    color: white;
+    margin-bottom: 0;
+    margin-right: var(--mte-legacy-space-15px);
+    order: 1;
 }
 
 /* 제목 강제 스타일 (11-sct-module.css 덮어쓰기) */
@@ -1802,13 +1802,13 @@ div.relationship-result-container div.sct-title-container div.sct-title-content 
 div.relationship-result-container div.sct-title-container div.sct-title-content h2 span,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-content h2,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-content h2 span {
-    font-size: var(--mte-legacy-fs-1p4rem) !important;
-    font-weight: 600 !important;
-    margin: 0 !important;
-    color: white !important;
-    text-shadow: none !important;
-    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    white-space: nowrap !important;
+    font-size: var(--mte-legacy-fs-1p4rem);
+    font-weight: 600;
+    margin: 0;
+    color: white;
+    text-shadow: none;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    white-space: nowrap;
 }
 
 /* 날짜 강제 스타일 (11-sct-module.css 덮어쓰기) */
@@ -1818,17 +1818,17 @@ div.relationship-result-container div.sct-title-container div.sct-title-date,
 div.relationship-result-container div.sct-title-container div.sct-title-date span,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-date,
 .explorer-result.relationship-result-container .sct-title-container .sct-title-date span {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    opacity: 0.9 !important;
-    margin: 0 !important;
-    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
-    border-radius: 20px !important;
-    display: inline-block !important;
-    font-weight: 600 !important;
-    color: white !important;
-    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    white-space: nowrap !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    opacity: 0.9;
+    margin: 0;
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    border-radius: 20px;
+    display: inline-block;
+    font-weight: 600;
+    color: white;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    white-space: nowrap;
 }
 
 /* 🔥 교우관계지도 헤더 제목 하얀색 강제 적용 */
@@ -1837,9 +1837,9 @@ div.relationship-result-container div.sct-title-container div.sct-title-date spa
 div.relationship-result-header-new div.header-content h2,
 .relationship-result-header-new .header-content h2 *,
 .relationship-result-header-new .header-content h2 span {
-    color: white !important;
-    font-weight: 700 !important;
-    text-shadow: none !important;
+    color: white;
+    font-weight: 700;
+    text-shadow: none;
 }
 
 /* 🔥 교우관계지도 헤더 검사일 하얀색 강제 적용 */
@@ -1848,7 +1848,7 @@ div.relationship-result-header-new div.header-content h2,
 div.relationship-result-header-new div.header-content div.result-date,
 .relationship-result-header-new .result-date *,
 .relationship-result-header-new .result-date span {
-    color: white !important;
+    color: white;
 }
 
 /* 🔥 교우관계지도 섹션 제목들 볼드 강제 적용 */
@@ -1861,8 +1861,8 @@ div.relationship-result-container .section-title span,
 .explorer-result.relationship-result-container .section-title,
 .explorer-result.relationship-result-container .section-title strong,
 .explorer-result.relationship-result-container .section-title span {
-    font-weight: 700 !important;
-    font-weight: bold !important;
+    font-weight: 700;
+    font-weight: bold;
 }
 
 /* 재분석 버튼 강제 스타일 */
@@ -1875,7 +1875,7 @@ div.relationship-result-container button.reanalyze-btn i,
 .explorer-result.relationship-result-container .reanalyze-btn,
 .explorer-result.relationship-result-container .reanalyze-btn span,
 .explorer-result.relationship-result-container .reanalyze-btn i {
-    font-weight: 900 !important;
-    color: white !important;
-    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-weight: 900;
+    color: white;
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
 }
