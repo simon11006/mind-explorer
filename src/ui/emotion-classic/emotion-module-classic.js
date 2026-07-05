@@ -1,41 +1,42 @@
 /**
  * 마음탐험대 - 감정나침반 모듈
+ * 파일: src/ui/emotion-classic/emotion-module-classic.js (Phase P: emotion-module.js에서 이전, 로직 동일)
  * 학생의 감정을 기록하고 분석하는 모듈
  */
 
-import { AppState } from './app.js';
-import { getActiveApiKey } from './src/app/legacy-globals.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey } from '../../app/legacy-globals.js';
 import {
     fetchEmotionRecordById, saveEmotionRecord, fetchStudentEmotionRecords,
-} from './src/data/emotions-repository.js';
+} from '../../data/emotions-repository.js';
 import {
     updateCounselingRecordStatus, queryCounselingRecords,
-} from './src/data/counseling-records-repository.js';
-import { saveCounselingRequest } from './src/data/counseling-requests-repository.js';
-import { fetchStudentByClassIdentity, fetchStudentByNameNumber } from './src/data/students-repository.js';
-import { fetchTeacherMinReasonLength } from './src/data/teacher-settings-repository.js';
-import { getEmotionContent } from './src/data/emotion-content.js';
-import { emotionsForLevel } from './src/data/emotion-catalog.js';
-import { groupEmotionsByFamily, emotionGridDensityTier } from './src/data/emotion-grid.js';
-import { bindIntensityControls } from './src/ui/emotion-flow/intensity-dom.js';
-import { getIntensityViewState } from './src/ui/emotion-flow/intensity-state.js';
-import { bindReasonControls, applyReasonCounterState } from './src/ui/emotion-flow/reason-dom.js';
-import { bindRecommendationActions, bindCounselingActions } from './src/ui/emotion-flow/action-dom.js';
-import { renderSelectedEmotion } from './src/ui/emotion-flow/selected-dom.js';
-import { buildEmotionRecordPayload, buildEmotionInfo } from './src/ui/emotion-flow/emotion-record-state.js';
-import { showEmotionFlowScreen } from './src/ui/emotion-flow/screen-dom.js';
-import { callGeminiGenerateContent } from './src/services/gemini-service.js';
-import { updateAIChatSession, createAIChatSession } from './src/data/ai-chat-sessions-repository.js';
-import { fetchMealSchoolInfo as fetchMealSchoolInfoCache, saveMealSchoolInfo as saveMealSchoolInfoCache } from './src/data/meal-school-cache-repository.js';
-import { findMealSchoolInfo as findMealSchoolInfoService, getMealDataByDate as getMealDataByDateService } from './src/services/meal-service.js';
+} from '../../data/counseling-records-repository.js';
+import { saveCounselingRequest } from '../../data/counseling-requests-repository.js';
+import { fetchStudentByClassIdentity, fetchStudentByNameNumber } from '../../data/students-repository.js';
+import { fetchTeacherMinReasonLength } from '../../data/teacher-settings-repository.js';
+import { getEmotionContent } from '../../data/emotion-content.js';
+import { emotionsForLevel } from '../../data/emotion-catalog.js';
+import { groupEmotionsByFamily, emotionGridDensityTier } from '../../data/emotion-grid.js';
+import { bindIntensityControls } from '../emotion-flow/intensity-dom.js';
+import { getIntensityViewState } from '../emotion-flow/intensity-state.js';
+import { bindReasonControls, applyReasonCounterState } from '../emotion-flow/reason-dom.js';
+import { bindRecommendationActions, bindCounselingActions } from '../emotion-flow/action-dom.js';
+import { renderSelectedEmotion } from '../emotion-flow/selected-dom.js';
+import { buildEmotionRecordPayload, buildEmotionInfo } from '../emotion-flow/emotion-record-state.js';
+import { showEmotionFlowScreen } from '../emotion-flow/screen-dom.js';
+import { callGeminiGenerateContent } from '../../services/gemini-service.js';
+import { updateAIChatSession, createAIChatSession } from '../../data/ai-chat-sessions-repository.js';
+import { fetchMealSchoolInfo as fetchMealSchoolInfoCache, saveMealSchoolInfo as saveMealSchoolInfoCache } from '../../data/meal-school-cache-repository.js';
+import { findMealSchoolInfo as findMealSchoolInfoService, getMealDataByDate as getMealDataByDateService } from '../../services/meal-service.js';
 import {
     formatDateFromDateObject, formatDateTimeFromDateObject, formatCounselingDate as formatCounselingDatePure,
     getEmotionsForGrade as getEmotionsForGradePure, detectInappropriateContent, analyzeConversationPattern,
     extractAllergyNumbers, getAllergyName,
-} from './src/data/emotion-module-helpers.js';
+} from '../../data/emotion-module-helpers.js';
 import {
     getDefaultActivities as getDefaultActivitiesPure, getDefaultFeedback as getDefaultFeedbackPure,
-} from './src/data/emotion-default-content.js';
+} from '../../data/emotion-default-content.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);

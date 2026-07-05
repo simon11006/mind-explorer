@@ -12,13 +12,13 @@ import '../../lang/module-integration.js';
 import '../../app.js';
 
 // 4. Student feature modules
-import '../../student-dashboard.js';
-import '../../emotion-module.js';
-import '../../sct-module.js';
-import '../../htp-module.js';
+import '../ui/student-dashboard-classic/student-dashboard-classic.js';
+import '../ui/emotion-classic/emotion-module-classic.js';
+import '../ui/sct-classic/sct-module-classic.js';
+import '../ui/htp-classic/htp-module-classic.js';
 import '../../worry-module.js';
-import '../../personality-module.js';
-import '../../relationship-module.js';
+import '../ui/personality-classic/personality-module-classic.js';
+import '../ui/relationship-classic/relationship-module-classic.js';
 
 // 5. Teacher feature modules
 import '../ui/teacher-main/main-classic.js';

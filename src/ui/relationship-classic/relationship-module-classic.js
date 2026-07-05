@@ -1,7 +1,7 @@
 /**
  * 마음탐험대 - 교우관계지도 모듈 (학생용)
- * 파일: relationship-module.js
- * 
+ * 파일: src/ui/relationship-classic/relationship-module-classic.js (Phase P: relationship-module.js에서 이전, 로직 동일)
+ *
  * 주요 기능:
  * - 사회측정법 기반 주제별 친구 선택 검사 (6개 주제)
  * - 관계 스타일 진단 (5가지 캐릭터 타입)
@@ -10,25 +10,25 @@
  * - 월별 검사 관리 시스템
  */
 
-import { AppState, showModal, hideModal } from './app.js';
-import { callGeminiAPI } from './src/app/legacy-globals.js';
-import { queryStudents } from './src/data/students-repository.js';
+import { AppState, showModal, hideModal } from '../../../app.js';
+import { callGeminiAPI } from '../../app/legacy-globals.js';
+import { queryStudents } from '../../data/students-repository.js';
 import {
     createTestResult, fetchTestResult, queryTestResults, updateTestResult,
     deleteTestResultsByConditions,
-} from './src/data/test-results-repository.js';
+} from '../../data/test-results-repository.js';
 import {
     RELATIONSHIP_STYLES, analyzeRelationshipStyle as analyzeRelationshipStylePure, getRelationshipStyleData,
-} from './src/data/relationship-style-analysis.js';
+} from '../../data/relationship-style-analysis.js';
 import {
     generateDefaultBig5Scores, extractStudentNumberFromId, getParticipationText as getParticipationTextPure,
     getCurrentMonth, createStudentId, validateAllAnswers as validateAllAnswersPure,
-} from './src/data/relationship-helpers.js';
+} from '../../data/relationship-helpers.js';
 import {
     buildDefaultAnalysisResult, getMissingRequiredFields, normalizeRelationshipStyleKey,
     DEFAULT_STRENGTHS, DEFAULT_MISSIONS,
-} from './src/data/relationship-analysis-fallback.js';
-import { replaceOOOWithRealNames as replaceOOOWithRealNamesPure } from './src/data/relationship-name-replace.js';
+} from '../../data/relationship-analysis-fallback.js';
+import { replaceOOOWithRealNames as replaceOOOWithRealNamesPure } from '../../data/relationship-name-replace.js';
 
 const showScreen = (...args) => typeof window.navigateToScreen === 'function' ? window.navigateToScreen(...args) : undefined;
 

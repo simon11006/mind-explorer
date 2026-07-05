@@ -1,17 +1,18 @@
 /*
  * 마음탐험대 - HTP 모듈 (집-나무-사람 그림 심리검사)
+ * 파일: src/ui/htp-classic/htp-module-classic.js (Phase P: htp-module.js에서 이전, 로직 동일)
  * 마음그림여행 모듈 - 파일 업로드 문제 해결 및 코드 정리 버전
  */
 
-import { AppState } from './app.js';
-import { getActiveApiKey } from './src/app/legacy-globals.js';
-import { createTestResult, fetchTestResult, queryTestResults } from './src/data/test-results-repository.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey } from '../../app/legacy-globals.js';
+import { createTestResult, fetchTestResult, queryTestResults } from '../../data/test-results-repository.js';
 import {
     getExplorerInstructions as getExplorerInstructionsPure, calculateSimilarity, isInvalidAnswer,
     getPositiveFindings as getPositiveFindingsPure, getChallengingFindings as getChallengingFindingsPure,
     getRecommendations as getRecommendationsPure, getComprehensiveAnalysis as getComprehensiveAnalysisPure,
     getCaptainMessage as getCaptainMessagePure, analyzeDrawingComplexity,
-} from './src/data/htp-result-helpers.js';
+} from '../../data/htp-result-helpers.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);

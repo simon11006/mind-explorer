@@ -1,6 +1,6 @@
 /**
  * 마음탐험대 - 성격돋보기(Big 5) 모듈
- * 파일: personality-module.js
+ * 파일: src/ui/personality-classic/personality-module-classic.js (Phase P: personality-module.js에서 이전, 로직 동일)
  *
  * 주요 기능:
  * - Big 5 성격 검사 (초등학생 버전)
@@ -10,28 +10,28 @@
  * - 결과 보고서 생성
  */
 
-import { AppState } from './app.js';
-import { getActiveApiKey, callGeminiAPI } from './src/app/legacy-globals.js';
-import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from './src/data/test-results-repository.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey, callGeminiAPI } from '../../app/legacy-globals.js';
+import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from '../../data/test-results-repository.js';
 import {
     createPersonalityTeacherReport, deletePersonalityTeacherReportsByResultId,
     fetchPersonalityTeacherReportByResultId,
-} from './src/data/personality-teacher-reports-repository.js';
+} from '../../data/personality-teacher-reports-repository.js';
 import {
     cleanMarkdownSymbols, getTopTraits, computeBig5Scores, computeAnswerPatternAnalysis,
     getPersonalityDescription, getDetailedPersonalityDescription,
     getImprovedPersonalityDescription, generateImprovedTraitDescriptionsFallback,
     generatePersonalityAnalysisFallback,
-} from './src/data/personality-scoring.js';
+} from '../../data/personality-scoring.js';
 import {
     getFallbackRecommendations, parsePersonalityRecommendation, formatActivityContent,
     formatRecommendationCards as formatRecommendationCardsPure,
-} from './src/data/personality-recommendations.js';
-import { parseAIAnalysis } from './src/data/personality-teacher-report-parser.js';
+} from '../../data/personality-recommendations.js';
+import { parseAIAnalysis } from '../../data/personality-teacher-report-parser.js';
 import {
   getDomainInfo, getLevelText as getLevelTextPure, get7LevelCategoryForReport,
   get7LevelDetailedInfo as get7LevelDetailedInfoPure,
-} from './src/data/personality-domain-info.js';
+} from '../../data/personality-domain-info.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);

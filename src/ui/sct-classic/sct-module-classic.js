@@ -1,16 +1,17 @@
 /**
  * 마음탐험대 - SCT 모듈 (생각탐험수첩)
+ * 파일: src/ui/sct-classic/sct-module-classic.js (Phase P: sct-module.js에서 이전, 로직 동일)
  * 문장 완성 검사(Sentence Completion Test) 구현
  */
 
-import { AppState } from './app.js';
-import { getActiveApiKey } from './src/app/legacy-globals.js';
-import { createTestResult, fetchTestResult, queryTestResults } from './src/data/test-results-repository.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey } from '../../app/legacy-globals.js';
+import { createTestResult, fetchTestResult, queryTestResults } from '../../data/test-results-repository.js';
 import {
     isValidSctAnswers as isValidSctAnswersPure, categorizeSctResponses as categorizeSctResponsesPure,
     createFallbackAnalysis, generateBasicAnalysis,
-} from './src/data/sct-analysis-helpers.js';
-import { resolveSctExamDateString } from './src/data/sct-result-date.js';
+} from '../../data/sct-analysis-helpers.js';
+import { resolveSctExamDateString } from '../../data/sct-result-date.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);

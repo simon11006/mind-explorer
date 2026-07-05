@@ -1,27 +1,28 @@
 /**
  * 마음탐험대 - 학생 대시보드 관련 코드
+ * 파일: src/ui/student-dashboard-classic/student-dashboard-classic.js (Phase P: student-dashboard.js에서 이전, 로직 동일)
  * 학생 대시보드, 프로필 및 기록 화면 관리
  */
 
-import { AppState } from './app.js';
-import { getActiveApiKey } from './src/app/legacy-globals.js';
-import { recentEmotionDiaryEntries } from './src/data/emotion-diary.js';
-import { db } from './src/app/firebase.js';
-import { fetchStudentEmotionRecords } from './src/data/emotions-repository.js';
-import { fetchStudentRecordTests } from './src/data/student-records-repository.js';
-import { computeBadgesViewModel } from './src/ui/badges-collection/badges-view-model.js';
-import { resolveTestTimestampDate, resolveTestDisplayDate } from './src/data/test-card-date.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey } from '../../app/legacy-globals.js';
+import { recentEmotionDiaryEntries } from '../../data/emotion-diary.js';
+import { db } from '../../app/firebase.js';
+import { fetchStudentEmotionRecords } from '../../data/emotions-repository.js';
+import { fetchStudentRecordTests } from '../../data/student-records-repository.js';
+import { computeBadgesViewModel } from '../badges-collection/badges-view-model.js';
+import { resolveTestTimestampDate, resolveTestDisplayDate } from '../../data/test-card-date.js';
 import {
     formatDateForQuery, getWeekdaysCount, getIntensityLabel,
     computeConsecutiveWeekdayStreak, hasCompletedAllWeekdaysThisMonth,
-} from './src/data/emotion-history-stats.js';
-import { computeEmotionStatsSummary } from './src/data/emotion-stats-summary.js';
-import { computeQualifiedBadgeTypes } from './src/data/badge-qualification.js';
-import { buildStudentCacheUserKey, buildStudentInsightsCacheKey } from './src/data/student-insights-cache-key.js';
-import { computeMonthGrid, mapEmotionsByDate } from './src/data/emotion-calendar-month.js';
-import { prepareEmotionChartData } from './src/data/emotion-chart-data.js';
-import { processMarkdownToHtml } from './src/data/markdown-to-html.js';
-import { getDefaultInsights as computeDefaultInsightsHtml } from './src/data/default-emotion-insights.js';
+} from '../../data/emotion-history-stats.js';
+import { computeEmotionStatsSummary } from '../../data/emotion-stats-summary.js';
+import { computeQualifiedBadgeTypes } from '../../data/badge-qualification.js';
+import { buildStudentCacheUserKey, buildStudentInsightsCacheKey } from '../../data/student-insights-cache-key.js';
+import { computeMonthGrid, mapEmotionsByDate } from '../../data/emotion-calendar-month.js';
+import { prepareEmotionChartData } from '../../data/emotion-chart-data.js';
+import { processMarkdownToHtml } from '../../data/markdown-to-html.js';
+import { getDefaultInsights as computeDefaultInsightsHtml } from '../../data/default-emotion-insights.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
