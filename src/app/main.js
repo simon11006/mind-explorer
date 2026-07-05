@@ -32,7 +32,7 @@ import '../../teacher/t-sct.js';
 import '../../teacher/t-htp.js';
 import '../../teacher/t-report-manager.js';
 import '../../teacher/t-overview.js';
-import '../../teacher/t-counseling.js';
+import '../ui/teacher-counseling/counseling-classic.js';
 import '../../teacher/t-resource-share.js';
 import '../../relationship-report.js';
 import '../../teacher/t-relationship.js';

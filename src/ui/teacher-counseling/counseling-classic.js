@@ -1,7 +1,7 @@
 /**
  * 마음탐험대 - 상담 관리 탭 (개선된 버전)
- * 파일: teacher/t-counseling.js
- * 
+ * 파일: src/ui/teacher-counseling/counseling-classic.js (Phase P: teacher/t-counseling.js에서 이전, 로직 동일)
+ *
  * 주요 기능:
  * 1. 상담 요청함 (학생 요청 실시간 확인, 삭제 기능)
  * 2. 월간 캘린더 일정 관리
@@ -12,9 +12,9 @@
 import {
     deleteCounselingRecord, updateCounselingRecord, saveCounselingRecord,
     createCounselingRecord, queryCounselingRecords,
-} from '../src/data/counseling-records-repository.js';
-import { deleteCounselingRequest, updateCounselingRequest, queryCounselingRequests } from '../src/data/counseling-requests-repository.js';
-import { queryStudents } from '../src/data/students-repository.js';
+} from '../../data/counseling-records-repository.js';
+import { deleteCounselingRequest, updateCounselingRequest, queryCounselingRequests } from '../../data/counseling-requests-repository.js';
+import { queryStudents } from '../../data/students-repository.js';
 import {
     getConsultationStatus as getConsultationStatusPure, getUrgencyText as getUrgencyTextPure,
     getResultText as getResultTextPure, getTopicIcon as getTopicIconPure, getResultIcon as getResultIconPure,
@@ -22,7 +22,7 @@ import {
     applyRecordsTypeFilter as applyRecordsTypeFilterPure,
     buildCounselingRequestViewModel as buildCounselingRequestViewModelPure,
     buildCounselingRecordViewModel as buildCounselingRecordViewModelPure,
-} from '../src/data/counseling-view-model.js';
+} from '../../data/counseling-view-model.js';
 
 // 상담 record/request Firestore 쓰기 경계.
 async function deleteCounselingRecordPreferRepo(recordId) {
@@ -303,7 +303,7 @@ function renderMainUI() {
 /**
  * 상담 요청함 뷰 렌더링 (2열 레이아웃)
  */
-// React 렌더(showRequestsView)와 문자열 렌더(renderRequestsView)가 공유하는 목록 계산.
+// React 렌더(showRequestsView)가 사용하는 목록 계산.
 function getPendingCounselingRequestsSorted() {
     const pendingRequests = CounselingState.counselingRequests.filter(r => r.status === 'requested');
     // 긴급도별로 정렬 (긴급 → 일반)
@@ -314,8 +314,7 @@ function getPendingCounselingRequestsSorted() {
     return pendingRequests;
 }
 
-// #counseling-content가 'requests' 탭일 때의 진입점. React 마운트를 우선 시도하고
-// 미사용 환경에서만 기존 문자열 렌더(renderRequestsView)로 폴백한다.
+// #counseling-content가 'requests' 탭일 때의 진입점.
 function showRequestsView(contentArea) {
     if (!contentArea) return;
     const requests = getPendingCounselingRequestsSorted().map(buildCounselingRequestViewModel);
@@ -336,122 +335,6 @@ function hideRequestsView(contentArea) {
     }
 }
 
-function renderRequestsView() {
-    const pendingRequests = getPendingCounselingRequestsSorted();
-
-    if (pendingRequests.length === 0) {
-        return `
-            <div class="empty-state">
-                <div class="empty-icon">📭</div>
-                <h3>새로운 상담 요청이 없어요</h3>
-                <p>학생들이 상담을 요청하면 여기에 표시됩니다</p>
-            </div>
-        `;
-    }
-
-    return `
-        <div class="requests-container">
-            <div class="requests-header">
-                <h3>📬 새로운 상담 요청 (${pendingRequests.length}건)</h3>
-                <div class="requests-actions">
-                    <button class="btn btn-outline" onclick="refreshRequests()">
-                        <i class="icon">🔄</i> 새로고침
-                    </button>
-                    <button class="btn btn-success" onclick="handleShowScheduleForm()">
-                        ➕ 새 상담 예약
-                    </button>
-                </div>
-            </div>
-
-            <div class="requests-grid">
-                ${pendingRequests.map(request => renderRequestCard(request)).join('')}
-            </div>
-        </div>
-    `;
-}
-
-/**
- * 상담 요청 카드 렌더링 (시간 처리 개선)
- */
-function renderRequestCard(request) {
-    const urgencyClass = request.urgency || 'normal';
-    const urgencyText = getUrgencyText(request.urgency);
-
-    // 시간 정보 우선순위: createdAt > date > clientTimestamp
-    let timeSource = request.createdAt || request.date;
-
-    // 만약 timeSource가 날짜만 있는 형식이면 (YYYY-MM-DD), 시간을 추가
-    if (timeSource && !timeSource.includes('T') && !timeSource.includes(' ')) {
-        // 날짜만 있는 경우, 오전 9시로 가정 (기본값)
-        timeSource = timeSource + 'T09:00:00.000Z';
-    }
-
-    const timeAgo = getTimeAgo(timeSource);
-    const actualDate = formatActualDate(timeSource);
-
-    // 실시간으로 학생 정보 조회하여 최신 이름 가져오기
-    let displayName = request.studentName;
-    if (window.StudentManagement && window.StudentManagement.students) {
-        const student = window.StudentManagement.students.find(s => 
-            s.school === request.school &&
-            String(s.grade) === String(request.grade) &&
-            String(s.class) === String(request.class) &&
-            s.number === request.studentNumber
-        );
-        if (student) {
-            displayName = student.name; // 최신 이름 사용
-        }
-    }
-
-    return `
-        <div class="counseling-request-card-new ${urgencyClass}" data-request-id="${request.id || request.date}">
-            <!-- 카드 헤더 -->
-            <div class="card-header-new">
-                <div class="student-info-new">
-                    ${getStudentAvatarWithStyle(displayName, request.studentNumber, 'student-avatar-new')}
-                    <span class="student-name-new">${request.studentNumber}번 ${displayName}</span>
-                    <span class="urgency-badge-new ${urgencyClass}">${urgencyText}</span>
-                </div>
-                <div class="card-actions-new">
-                    <span class="time-display-new">${timeAgo}</span>
-                    <button class="delete-btn-new" onclick="deleteRequest('${request.id || request.date}')" title="삭제">
-                        ✖️
-                    </button>
-                </div>
-            </div>
-
-            <!-- 카드 콘텐츠 -->
-            <div class="card-content-new">
-                <div class="info-row-new">
-                    <span class="info-label-new">상담주제:</span>
-                    <span class="info-value-new">${request.topic || '일반 상담'}</span>
-                    ${request.emotion ? `
-                        <span class="emotion-compact">
-                            ${getEmotionIcon(request.emotion)} ${request.emotion}
-                            ${request.intensity ? `<span class="intensity-compact">(${request.intensity}/5)</span>` : ''}
-                        </span>
-                    ` : ''}
-                </div>
-
-                ${request.reason ? `
-                    <div class="request-content-new">
-                        "${request.reason}"
-                    </div>
-                ` : ''}
-
-                <div class="date-info-new">
-                    ${actualDate}
-                </div>
-            </div>
-
-            <!-- 일정잡기 버튼 -->
-            <button class="schedule-btn-new" onclick="scheduleRequest('${request.id || request.date}')">
-                📅 일정잡기
-            </button>
-        </div>
-    `;
-}
-
 // 캐시된 학생 아바타를 {icon, background} 형태로(HTML 문자열 대신) 반환 — React용.
 function getStudentAvatarInfo(studentName, studentNumber) {
     const cacheKey = `${studentName}_${studentNumber}`;
@@ -469,8 +352,7 @@ function buildCounselingRequestViewModel(request) {
     });
 }
 
-// #counseling-content가 'schedule' 탭일 때의 진입점. React 마운트를 우선 시도하고
-// 미사용 환경에서만 기존 문자열 렌더(renderScheduleView)로 폴백한다. 캘린더 그리드 자체는
+// #counseling-content가 'schedule' 탭일 때의 진입점. 캘린더 그리드 자체는
 // 날짜 클릭이 alert/confirm만 띄우는 자기완결형이라 dangerouslySetInnerHTML로 그대로 전달.
 function showScheduleView(contentArea) {
     if (!contentArea) return;
@@ -488,57 +370,6 @@ function hideScheduleView(contentArea) {
     if (contentArea && typeof window.unmountTeacherCounselingSchedule === 'function') {
         window.unmountTeacherCounselingSchedule(contentArea);
     }
-}
-
-/**
- * 월간 캘린더 뷰 렌더링
- */
-function renderScheduleView() {
-    return `
-        <div class="schedule-container">
-            <div class="schedule-header">
-                <h3>📅 월간 상담 일정</h3>
-                <div class="calendar-navigation">
-                    <button class="btn btn-sm" onclick="changeMonth(-1)">◀ 이전 달</button>
-                    <span class="current-month">${CounselingState.currentYear}년 ${CounselingState.currentMonth + 1}월</span>
-                    <button class="btn btn-sm" onclick="changeMonth(1)">다음 달 ▶</button>
-                </div>
-            </div>
-
-            <!-- 범례와 새 상담 예약 버튼을 달력 위쪽으로 이동 -->
-            <div class="schedule-legend-top">
-                <div class="schedule-legend">
-                    <div class="legend-item">
-                        <span class="legend-color scheduled"></span>
-                        <span>예정된 상담</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="legend-color completed"></span>
-                        <span>완료된 상담</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="legend-color pending"></span>
-                        <span>미완료 상담</span>
-                    </div>
-                    <div class="legend-item">
-                        <span class="legend-color today"></span>
-                        <span>오늘</span>
-                    </div>
-                </div>
-                <div class="quick-actions-top">
-                    <button class="btn btn-primary" onclick="handleShowScheduleForm()">
-                        ➕ 새 상담 예약
-                    </button>
-                </div>
-            </div>
-
-            <div class="schedule-content">
-                <div class="calendar-container">
-                    ${renderMonthlyCalendar()}
-                </div>
-            </div>
-        </div>
-    `;
 }
 
 /**
@@ -1003,8 +834,7 @@ function buildCounselingRecordViewModel(record) {
     });
 }
 
-// #counseling-content가 'records' 탭일 때의 진입점. React 마운트를 우선 시도하고
-// 미사용 환경에서만 기존 문자열 렌더(renderRecordsView)로 폴백한다.
+// #counseling-content가 'records' 탭일 때의 진입점.
 function showRecordsView(contentArea) {
     if (!contentArea) return;
     if (!CounselingState.recordsCurrentYear) {
@@ -1036,171 +866,6 @@ function hideRecordsView(contentArea) {
     if (contentArea && typeof window.unmountTeacherCounselingRecords === 'function') {
         window.unmountTeacherCounselingRecords(contentArea);
     }
-}
-
-function renderRecordsView() {
-    // 현재 보고 있는 월 (기본값: 이번 달)
-    if (!CounselingState.recordsCurrentYear) {
-        const now = new Date();
-        CounselingState.recordsCurrentYear = now.getFullYear();
-        CounselingState.recordsCurrentMonth = now.getMonth();
-    }
-
-    // 해당 월의 완료된 상담 기록만 필터링
-    const monthlyRecords = CounselingState.counselingRecords
-        .filter(record => {
-            if (record.status !== 'completed') return false;
-
-            const recordDate = new Date(record.date);
-            return recordDate.getFullYear() === CounselingState.recordsCurrentYear &&
-                   recordDate.getMonth() === CounselingState.recordsCurrentMonth;
-        })
-        .sort((a, b) => new Date(a.date) - new Date(b.date)); // 오름차순 정렬
-
-    const monthName = getMonthName(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth);
-
-    if (monthlyRecords.length === 0) {
-        return `
-            <div class="records-container">
-                <div class="records-header-with-nav">
-                    <div class="records-title-with-nav">
-                        <div class="records-nav-section">
-                            <button class="nav-btn" onclick="changeRecordsMonth(-1)">◀</button>
-                            <h3>📝 ${monthName} 상담 기록</h3>
-                            <button class="nav-btn" onclick="changeRecordsMonth(1)">▶</button>
-                        </div>
-                        <div class="records-filter">
-                            <select onchange="filterRecordsByType(this.value)">
-                                <option value="all">전체 보기</option>
-                                <option value="follow-up">추가 상담 필요</option>
-                                <option value="resolved">문제 해결됨</option>
-                                <option value="improved">개선됨</option>
-                                <option value="ongoing">지속 관찰</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="empty-state">
-                    <div class="empty-icon">📝</div>
-                    <h3>${monthName}에 완료된 상담 기록이 없어요</h3>
-                    <p>다른 월을 확인해보세요</p>
-                </div>
-            </div>
-        `;
-    }
-
-    return `
-        <div class="records-container">
-            <div class="records-header-with-nav">
-                <div class="records-title-with-nav">
-                    <div class="records-nav-section">
-                        <button class="nav-btn" onclick="changeRecordsMonth(-1)">◀</button>
-                        <div class="records-title-section">
-                            <h3>📝 ${monthName} 상담 기록 (${monthlyRecords.length}건)</h3>
-                        </div>
-                        <button class="nav-btn" onclick="changeRecordsMonth(1)">▶</button>
-                    </div>
-                    <div class="records-filter">
-                        <select onchange="filterRecordsByType(this.value)">
-                            <option value="all">전체 보기</option>
-                            <option value="follow-up">추가 상담 필요</option>
-                            <option value="resolved">문제 해결됨</option>
-                            <option value="improved">개선됨</option>
-                            <option value="ongoing">지속 관찰</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="records-grid">
-                ${monthlyRecords.map(record => renderRecordCard(record)).join('')}
-            </div>
-        </div>
-    `;
-}
-
-/**
- * 상담 기록 카드 렌더링 (디자인 개선)
- */
-function renderRecordCard(record) {
-    const statusClass = record.followUpNeeded ? 'follow-up' : 'completed';
-
-    // 실시간으로 학생 정보 조회하여 최신 이름 가져오기
-    let displayName = record.studentName;
-    if (window.StudentManagement && window.StudentManagement.students) {
-        const student = window.StudentManagement.students.find(s => 
-            s.school === record.school &&
-            String(s.grade) === String(record.grade) &&
-            String(s.class) === String(record.class) &&
-            s.number === record.studentNumber
-        );
-        if (student) {
-            displayName = student.name; // 최신 이름 사용
-        }
-    }
-
-    return `
-        <div class="record-card-horizontal ${statusClass}" data-record-id="${record.id}">
-            <!-- 왼쪽: 학생 정보 (세로 가운데 정렬) -->
-            <div class="record-left-section">
-                <div class="student-info-horizontal">
-                    ${getStudentAvatarWithStyle(displayName, record.studentNumber, 'student-avatar-medium')}
-                    <div class="student-details-horizontal">
-                        <h4 class="student-name-horizontal">${record.studentNumber}번 ${displayName}</h4>
-                        <span class="record-date-horizontal">${formatDateKorean(record.date)} ${record.time || '시간미기록'}</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 중간: 상담 내용 -->
-            <div class="record-middle-section">
-                <div class="topic-result-row">
-                    <!-- 상담주제 (아이콘 + 흰색 텍스트) -->
-                    <div class="topic-badge-horizontal">
-                        <span class="topic-icon">${getTopicIcon(record.topic)}</span>
-                        <span class="topic-text">${record.topic}</span>
-                    </div>
-                    
-                    <!-- 상담결과 (주제 오른쪽) -->
-                    ${record.result ? `
-                        <div class="result-badge-horizontal">
-                            ${getResultIcon(record.result)} ${getResultText(record.result)}
-                        </div>
-                    ` : ''}
-                </div>
-                
-                <div class="summary-content-horizontal">
-                    <p class="summary-text-horizontal">${record.summary || '상담 내용이 기록되지 않았습니다.'}</p>
-                </div>
-            </div>
-
-            <!-- 오른쪽: 액션 버튼들 -->
-            <div class="record-right-section">
-                <div class="record-actions-horizontal">
-                    <button class="btn-action primary" onclick="viewRecordDetailModal('${record.id}')" title="상세보기">
-                        📄 상세보기
-                    </button>
-                    
-                    ${record.followUpNeeded ? `
-                        <button class="btn-action secondary" onclick="scheduleFollowUp('${record.id}')" title="추가 상담">
-                            📅 추가상담
-                        </button>
-                    ` : ''}
-                    
-                    <button class="btn-action danger" onclick="deleteRecord('${record.id}')" title="기록 삭제">
-                        🗑️
-                    </button>
-                </div>
-                
-                <!-- 후속조치 알림 -->
-                ${record.followUpNeeded ? `
-                    <div class="followup-indicator">
-                        <span class="followup-text">추가 상담 필요</span>
-                    </div>
-                ` : ''}
-            </div>
-        </div>
-    `;
 }
 
 /**
@@ -2083,36 +1748,6 @@ function refreshRequests() {
     refreshCounselingData();
 }
 
-function viewRequestDetail(requestId) {
-    const request = CounselingState.counselingRequests.find(r => (r.id || r.date) === requestId);
-    if (request) {
-        const detailInfo = `
-학생: ${request.studentName} (${request.studentNumber}번)
-주제: ${request.topic}
-${request.emotion ? `감정: ${request.emotion}` : ''}
-${request.reason ? `이유: ${request.reason}` : ''}
-요청 시간: ${getTimeAgo(request.date)}
-        `.trim();
-
-        showAlert(detailInfo);
-    }
-}
-
-function viewRecordDetail(recordId) {
-    const record = CounselingState.counselingRecords.find(r => r.id === recordId);
-    if (record) {
-        const detailInfo = `
-학생: ${record.studentName}
-날짜: ${formatDateKorean(record.date)} ${record.time}
-주제: ${record.topic}
-${record.summary ? `내용: ${record.summary}` : ''}
-${record.result ? `결과: ${record.result}` : ''}
-        `.trim();
-
-        showAlert(detailInfo);
-    }
-}
-
 /**
  * 상담 기록 삭제
  */
@@ -2386,33 +2021,6 @@ function getResultIcon(result) {
 
 
 /**
- * 결과 상태에 따른 클래스 반환
- */
-function getResultClass(result) {
-    const resultMap = {
-        'resolved': 'resolved',
-        'improved': 'improved', 
-        'ongoing': 'ongoing',
-        'follow-up': 'follow-up'
-    };
-    return resultMap[result] || 'ongoing';
-}
-
-/**
- * 학생 상태에 따른 클래스 반환
- */
-function getConditionClass(condition) {
-    const conditionMap = {
-        'excellent': 'excellent',
-        'good': 'good',
-        'normal': 'normal',
-        'concern': 'concern',
-        'serious': 'serious'
-    };
-    return conditionMap[condition] || 'normal';
-}
-
-/**
  * 하루 일정 표시 모달
  */
 function showDaySchedules(dateStr) {
@@ -2457,14 +2065,6 @@ function showDaySchedules(dateStr) {
     `;
 
     showModal(`${formatDateKorean(dateStr)} 상담 일정`, modalContent, 'medium');
-}
-
-/**
- * 보고서 인쇄 함수 (비활성화)
- */
-function printReport() {
-    // 인쇄 기능 비활성화
-    console.log('인쇄 기능이 비활성화되었습니다.');
 }
 
 /**
@@ -2814,9 +2414,8 @@ function changeRecordsMonth(direction) {
 /**
  * 상담 결과 타입별 필터링 함수
  */
-// React 경로에서는 showRecordsView가 필터를 그려준다. 이 함수는 선택값을 상태에 저장하고
-// (재마운트해도 선택이 유지되도록) 화면을 다시 그리기만 한다. React 미사용 환경에서는
-// showRecordsView가 폴백으로 renderRecordsView()를 호출함(기존 동작 그대로, 필터는 always 'all').
+// showRecordsView가 필터를 그려준다. 이 함수는 선택값을 상태에 저장하고
+// (재마운트해도 선택이 유지되도록) 화면을 다시 그리기만 한다.
 function filterRecordsByType(filterType) {
     CounselingState.recordsFilterType = filterType;
     const contentArea = document.getElementById('counseling-content');
