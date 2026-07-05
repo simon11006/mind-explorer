@@ -1,3 +1,19 @@
+- **★★★ §7 3단계 — t-overview.js + t-students-detail.js 이전, 6만줄 목표 달성 (2026-07-05) ★★★**:
+  동일 물리적 이동 패턴을 대형 파일 2개에 적용. 둘 다 이미 ESM이고 다른 클래식 파일에서
+  `window.*` bare 식별자로만 참조됨(실제 import 없음).
+  - `t-overview.js`(5,410줄, 분기별 검사현황+AI 종합/개별 보고서 생성+일괄 생성/삭제) →
+    `src/ui/teacher-overview/overview-classic.js`.
+  - `t-students-detail.js`(5,490줄, 학생상세 5탭+감정분석/차트+AI 관찰+고민게시판+소통레벨) →
+    `src/ui/teacher-students-detail/students-detail-classic.js`.
+  - import 경로 수정 시 `../app.js`(루트)는 새 위치 기준 `../../../app.js`. `t-sct.js`의
+    "window.getRiskLevel*는 t-overview.js가 제공(main.js에서 이 파일보다 나중 로드)" 주석에
+    맞춰 `main.js`의 import 순서를 정확히 그대로 유지(t-report-manager.js/t-sct.js 다음).
+  - 검증: check-syntax+vitest(3069)+build OK. 관리자로 검사결과 탭(분기별 학급현황표
+    실데이터)과 학생관리→상세정보 버튼(5탭 상세화면, 실제 계산된 감정분석 67%/안정성/
+    위험신호) 둘 다 라이브 확인, 콘솔에러 0.
+  - **게이지: 67,777 → 56,877줄(-10,900). 사용자 요청 목표였던 6만줄 이하 달성(여유 있게).**
+    커밋 `7e7a54d`.
+
 - **★★★ §7 3단계 — t-htp.js 이전, 오늘 목표(7만줄) 달성 (2026-07-05) ★★★**: 앞의 3개와
   동일 물리적 이동 패턴이나, 이 탭은 전용 React 셸이 없고(t-main.js 최상위 탭이 아니라
   검사결과/학생상세에서 호출됨) `window.mountTeacherReportHtmlView(html)` 범용 패스스루로

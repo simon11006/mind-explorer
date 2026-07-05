@@ -409,8 +409,12 @@
 - [x] `t-analysis.js` (3,752줄) — 물리적 이동만: `src/ui/teacher-analysis/analysis-classic.js`.
       죽은 `createAnalysisHTML` 삭제. 게이지: 74,579 → 70,827줄(-3,752). 커밋 `3a29983`
       (2026-07-05).
-- [ ] `t-overview.js` (5,410줄)
-- [ ] `t-students-detail.js` (5,490줄)
+- [x] `t-overview.js` (5,410줄) — 물리적 이동만: `src/ui/teacher-overview/overview-classic.js`.
+      게이지: 63,827 → 58,417줄 구간 중 일부(정확한 개별 수치는 PROGRESS.md 참고, 두 파일
+      합산 -10,900). 커밋 `7e7a54d` (2026-07-05).
+- [x] `t-students-detail.js` (5,490줄) — 물리적 이동만:
+      `src/ui/teacher-students-detail/students-detail-classic.js`. 커밋 `7e7a54d`
+      (2026-07-05). **게이지: 67,777 → 56,877줄.**
 - [ ] `t-main.js` (7,073줄) — 교사 셸 본체. **다른 t-* 파일들이 끝난 뒤 마지막에**
       (다른 파일들이 t-main의 전역 함수를 호출하므로 역방향 의존 소거 후).
 - [ ] `t-relationship.js` (10,556줄) — 최대 파일, D3 시각화 포함. 최후순위.
