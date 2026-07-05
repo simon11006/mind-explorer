@@ -1,7 +1,7 @@
 /**
  * 마음탐험대 - HTP 그림검사 전용 시스템
- * 파일: teacher/t-htp.js
- * 
+ * 파일: src/ui/teacher-htp/htp-classic.js (Phase P: teacher/t-htp.js에서 이전, 로직 동일)
+ *
  * 주요 기능:
  * - HTP AI 분석 시스템
  * - HTP 교사용 결과지 (전문 양식)
@@ -9,11 +9,11 @@
  * - HTP 전용 기능들
  */
 
-import { AppState } from '../app.js';
-import { getActiveApiKey } from '../src/app/legacy-globals.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey } from '../../app/legacy-globals.js';
 import {
     calculateBasicHTPRisk as calculateBasicHTPRiskPure, cleanAIResponse as cleanAIResponsePure,
-} from '../src/data/htp-teacher-analysis.js';
+} from '../../data/htp-teacher-analysis.js';
 
 // Gemini API 설정 (HTP용) - 동적 설정 지원
 let HTP_GEMINI_API_KEY = window.HTP_GEMINI_API_KEY || 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
