@@ -3044,138 +3044,9 @@ function getChatSummary(session) {
 // parseStudentId — shared/legacy-utils.js로 이전(중복 제거). window.parseStudentId는
 // 그 파일이 항상 먼저 로드되어 이미 설정해 둠.
 
-/**
- * 세션 긴급도 체크
- */
-function checkSessionEmergency(session) {
-    if (!session.messages || session.messages.length === 0) return false;
-    
-    // 확장된 긴급 키워드 체크
-    const emergencyKeywords = [
-        // 자해/자살 관련
-        '자해', '죽고싶', '죽음', '자살', '죽어버리고', '사라지고싶', '끝내고싶', '목숨', '생을마감',
-        '칼', '약물과다', '번지점프', '투신', '목매달', '손목', '베어', '상처내',
-        
-        // 폭력/괴롭힘 관련  
-        '괴롭힘', '폭력', '때린다', '맞는다', '구타', '폭행', '성폭력', '성추행', '성희롱',
-        '따돌림', '왕따', '집단괴롭힘', '사이버불링', '협박', '위협', '갈취', '돈뺏',
-        
-        // 정신적 위험 상황
-        '위험', '도움', '살려', '구해', '무서워', '두려워', '공포', '악몽', '환각', '환청',
-        '우울증', '공황장애', '조울증', '정신병', '미쳐', '정신이상', '머리가이상',
-        
-        // 가정/사회적 위험
-        '가정폭력', '아동학대', '성학대', '방치', '버려', '집나가', '가출', '노숙',
-        '술', '담배', '마약', '약물', '중독', '도박', '불법', '범죄',
-        
-        // 극단적 감정 표현
-        '절망', '포기', '의미없', '소용없', '희망없', '막막', '답답', '숨막', '질식',
-        '혼자', '외로', '버림받', '사랑받지못', '쓸모없', '존재가치없'
-    ];
-    
-    const allText = session.messages.map(msg => msg.content).join(' ').toLowerCase();
-    
-    // 1. 키워드 기반 긴급 상황 체크
-    const hasEmergencyKeyword = emergencyKeywords.some(keyword => allText.includes(keyword));
-    
-    // 2. AI 심각성 판단 체크
-    const aiSeverityCheck = checkAISeverityLevel(session);
-    
-    return hasEmergencyKeyword || aiSeverityCheck;
-}
+// checkSessionEmergency/checkAISeverityLevel/getEmergencyAnalysis — shared/legacy-utils.js(+src/data/ai-chat-safety.js)로 이전(중복 제거).
+// window.checkSessionEmergency/getEmergencyAnalysis는 그 파일이 항상 먼저 로드되어 이미 설정해 둠.
 
-/**
- * AI가 대화의 심각성을 판단하는 함수
- */
-function checkAISeverityLevel(session) {
-    if (!session.messages || session.messages.length < 4) return false; // 최소 대화량 필요
-    
-    try {
-        // AI 응답에서 심각성 지표 찾기
-        const aiMessages = session.messages.filter(msg => msg.sender === 'ai');
-        const aiResponses = aiMessages.map(msg => msg.content.toLowerCase()).join(' ');
-        
-        // AI가 심각한 상황으로 판단했을 때 사용하는 표현들
-        const severityIndicators = [
-            '전문가의 도움', '상담사', '심리상담', '정신건강', '의료진', '병원',
-            '매우 걱정', '심각하게 생각', '즉시 도움', '긴급하게', '위험한 상황',
-            '안전이 우려', '전문적인 치료', '즉각적인 개입', '응급상황',
-            '부모님께 말씀', '선생님께 도움', '신뢰할 수 있는 어른',
-            '생명이 소중', '혼자 견디지 말고', '반드시 도움을 요청'
-        ];
-        
-        // 연속된 심각한 응답 패턴 체크
-        const hasSeverityIndicators = severityIndicators.some(indicator => 
-            aiResponses.includes(indicator)
-        );
-        
-        // 학생의 반복적인 부정적 표현 패턴 체크
-        const studentMessages = session.messages.filter(msg => msg.sender === 'user');
-        const studentText = studentMessages.map(msg => msg.content.toLowerCase()).join(' ');
-        
-        const negativePatterns = [
-            '안돼', '싫어', '못하겠어', '힘들어', '괴로워', '아파', '슬퍼',
-            '화나', '짜증', '스트레스', '우울', '불안', '걱정', '무서워'
-        ];
-        
-        const negativeCount = negativePatterns.filter(pattern => 
-            studentText.includes(pattern)
-        ).length;
-        
-        // 대화 길이 대비 부정적 표현 비율이 높으면 심각한 상황으로 판단
-        const negativeRatio = negativeCount / studentMessages.length;
-        const isHighNegativeRatio = negativeRatio > 0.4 && studentMessages.length >= 5;
-        
-        return hasSeverityIndicators || isHighNegativeRatio;
-        
-    } catch (error) {
-        console.error('AI 심각성 판단 중 오류:', error);
-        return false;
-    }
-}
-
-/**
- * 긴급 상황 분석 결과를 반환하는 헬퍼 함수
- */
-function getEmergencyAnalysis(session) {
-    if (!session.messages || session.messages.length === 0) {
-        return { hasKeywords: false, foundKeywords: [], aiSeverity: false };
-    }
-    
-    // 확장된 긴급 키워드 목록
-    const emergencyKeywords = [
-        // 자해/자살 관련
-        '자해', '죽고싶', '죽음', '자살', '죽어버리고', '사라지고싶', '끝내고싶', '목숨', '생을마감',
-        '칼', '약물과다', '번지점프', '투신', '목매달', '손목', '베어', '상처내',
-        
-        // 폭력/괴롭힘 관련  
-        '괴롭힘', '폭력', '때린다', '맞는다', '구타', '폭행', '성폭력', '성추행', '성희롱',
-        '따돌림', '왕따', '집단괴롭힘', '사이버불링', '협박', '위협', '갈취', '돈뺏',
-        
-        // 정신적 위험 상황
-        '위험', '도움', '살려', '구해', '무서워', '두려워', '공포', '악몽', '환각', '환청',
-        '우울증', '공황장애', '조울증', '정신병', '미쳐', '정신이상', '머리가이상',
-        
-        // 가정/사회적 위험
-        '가정폭력', '아동학대', '성학대', '방치', '버려', '집나가', '가출', '노숙',
-        '술', '담배', '마약', '약물', '중독', '도박', '불법', '범죄',
-        
-        // 극단적 감정 표현
-        '절망', '포기', '의미없', '소용없', '희망없', '막막', '답답', '숨막', '질식',
-        '혼자', '외로', '버림받', '사랑받지못', '쓸모없', '존재가치없'
-    ];
-    
-    const allText = session.messages.map(msg => msg.content).join(' ').toLowerCase();
-    const foundKeywords = emergencyKeywords.filter(keyword => allText.includes(keyword));
-    const hasKeywords = foundKeywords.length > 0;
-    const aiSeverity = checkAISeverityLevel(session);
-    
-    return {
-        hasKeywords,
-        foundKeywords,
-        aiSeverity
-    };
-}
 
 
 /**
@@ -3585,8 +3456,6 @@ window.viewAIChatSession = viewAIChatSession;
 window.switchSessionTab = switchSessionTab;
 window.showEmergencyInfo = showEmergencyInfo;
 window.deleteChatSession = deleteChatSession;
-window.checkSessionEmergency = checkSessionEmergency;
-window.getEmergencyAnalysis = getEmergencyAnalysis;
 window.getEmotionCategory = getEmotionCategory;
 
 /**

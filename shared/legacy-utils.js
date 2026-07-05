@@ -1,4 +1,5 @@
 import { emotionCategoryOf } from '../src/data/emotion-catalog.js';
+import { checkSessionEmergency, checkAISeverityLevel, getEmergencyAnalysis } from '../src/data/ai-chat-safety.js';
 
 /*
  * 공용 레거시 유틸 (클래식 <script>, index.html에서 "맨 처음" 로드).
@@ -173,6 +174,10 @@ export function parseStudentId(studentId) {
     };
 }
 
+// checkSessionEmergency/checkAISeverityLevel/getEmergencyAnalysis — 원래 정의처:
+// teacher/t-today.js (중복 없음). 실제 로직은 src/data/ai-chat-safety.js로 이전.
+export { checkSessionEmergency, checkAISeverityLevel, getEmergencyAnalysis };
+
 // getAvatarIcon — 승자 출처: teacher/t-counseling.js
 function getAvatarIcon(avatarType) {
     const avatarMap = {
@@ -330,6 +335,9 @@ window.getEmotionColor = getEmotionColor;
 window.getEmotionCategory = getEmotionCategory;
 window.getStudentEmoji = getStudentEmoji;
 window.parseStudentId = parseStudentId;
+window.checkSessionEmergency = checkSessionEmergency;
+window.checkAISeverityLevel = checkAISeverityLevel;
+window.getEmergencyAnalysis = getEmergencyAnalysis;
 window.getAvatarIcon = getAvatarIcon;
 window.getTimeOptions = getTimeOptions;
 window.generateDataHash = generateDataHash;

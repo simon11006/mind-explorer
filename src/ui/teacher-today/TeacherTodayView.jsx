@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTeacherTodayData } from './useTeacherTodayData.js';
 import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault, parseStudentId } from '../../../shared/legacy-utils.js';
+import { checkSessionEmergency } from '../../data/ai-chat-safety.js';
 
 function getTodayKST() {
   const now = new Date();
@@ -19,9 +20,7 @@ function parseStudentIdSafe(studentId) {
 }
 
 function checkSessionEmergencySafe(session) {
-  return typeof window !== 'undefined' && typeof window.checkSessionEmergency === 'function'
-    ? window.checkSessionEmergency(session)
-    : false;
+  return checkSessionEmergency(session);
 }
 
 function getEmotionCategorySafe(emotion) {

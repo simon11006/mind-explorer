@@ -10,6 +10,7 @@ import {
 } from '../../data/teacher-today-repository.js';
 import { computeTeacherTodayStats } from './today-summary.js';
 import { getEmotionCategory } from '../../../shared/legacy-utils.js';
+import { checkSessionEmergency, getEmergencyAnalysis } from '../../data/ai-chat-safety.js';
 
 const fsDeps = { db, collection, query, where, getDocs };
 
@@ -66,15 +67,11 @@ function getEmotionCategoryLocal(emotion) {
 }
 
 function checkSessionEmergencyLocal(session) {
-  return typeof window !== 'undefined' && typeof window.checkSessionEmergency === 'function'
-    ? window.checkSessionEmergency(session)
-    : false;
+  return checkSessionEmergency(session);
 }
 
 function getEmergencyAnalysisLocal(session) {
-  return typeof window !== 'undefined' && typeof window.getEmergencyAnalysis === 'function'
-    ? window.getEmergencyAnalysis(session)
-    : { hasKeywords: false, foundKeywords: [], aiSeverity: false };
+  return getEmergencyAnalysis(session);
 }
 
 function computeAlerts(todayEmotions, aiChatSessions) {
