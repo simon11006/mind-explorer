@@ -1030,20 +1030,9 @@ async function renderTeacherManagementTab() {
             return;
         }
 
-        // 교사 관리 셸 마운트 (t-teacher-management.js가 #t-management에 렌더)
-        window.mountTeacherManagementView(contentArea, { accessDenied: false });
-
-        // 교사 관리 모듈 초기화
-        if (typeof window.initTeacherManagement === 'function') {
-            await window.initTeacherManagement();
-        } else {
-            console.error("initTeacherManagement 함수를 찾을 수 없습니다. 스크립트가 로드되었는지 확인하세요.");
-            window.mountTeacherReportHtmlView(contentArea, { html: `
-                <div class="error-container">
-                    <p>교사 관리 모듈을 불러오는 데 실패했습니다.</p>
-                </div>
-            ` });
-        }
+        // 교사 관리 셸 마운트 — 데이터 로드/검색/정렬/CRUD는 전부 TeacherManagementViewManaged
+        // (src/ui/teacher-management/useTeacherManagementData.js)가 소유한다.
+        window.mountTeacherManagementView(contentArea, { accessDenied: false, isAdminMode: TeacherDashboard.isAdminMode });
     } catch (error) {
         console.error('교사 관리 탭 렌더링 오류:', error);
         window.mountTeacherReportHtmlView(contentArea, { html: `

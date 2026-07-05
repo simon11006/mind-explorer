@@ -26,7 +26,7 @@ import '../../teacher/t-today.js';
 import '../../teacher/t-screenshot-module.js';
 import '../../teacher/t-students-main.js';
 import '../../teacher/t-students-detail.js';
-import '../../teacher/t-teacher-management.js';
+// t-teacher-management.js Phase P 완료(2026-07-05) — src/ui/teacher-management/로 전체 이전, 삭제.
 import '../../teacher/t-analysis.js';
 import '../../teacher/t-sct.js';
 import '../../teacher/t-htp.js';

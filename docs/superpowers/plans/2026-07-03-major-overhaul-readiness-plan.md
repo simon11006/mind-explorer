@@ -281,6 +281,16 @@
     personality-module.js relationship-module.js worry-module.js relationship-report.js \
     class-emotion-level.js emotion-learning-progress.js teacher/*.js shared/legacy-utils.js | tail -1
   ```
+- **⚠️ 유일한 예외 — `relationship-report.js`(206줄)는 영구 클래식(UMD)으로 유지한다.**
+  2026-06-15에 이미 ESM 브리지로 시도했다가 **`file://` 프로토콜(서버 없이 로컬로 여는
+  경우)에서 로드가 막혀 리포트가 안 뜨는 회귀**가 나서 의도적으로 클래식 UMD로 되돌린
+  파일(당시 판단: "이 파일을 ESM import로 전환하려면 그 자체의 설계 결정을 뒤집어야 해서
+  범위 밖" — PROGRESS.md 2026-06-15/2026-06-16 항목 참고). 같은 이유로 `app.js`의
+  `window.getActiveApiKey` 브릿지도 **이 파일이 유일한 소비자인 한 계속 남겨둔다**
+  (`global.getActiveApiKey()`로 호출, ESM import 불가). 이 파일은 위 게이지 측정에는
+  포함하되(투명성을 위해 줄수는 계속 세되), **삭제·축소 대상에서 제외**하고 세션마다
+  "안 줄어든 이유"를 다시 확인할 필요 없이 건너뛴다. 2026-07-05에 이 문서 §7을 쓰면서
+  뒤늦게 발견 — Stage 1 목록에서 최우선 후보로 잘못 골랐던 실수를 여기 기록해 반복 방지.
 
 ### 진행 순서 (전 화면 완주 — 작고 안전한 것부터)
 
@@ -288,11 +298,23 @@
 검증) 그대로. 화면 하나 끝날 때마다: 클래식 쪽 코드 **삭제**(참조 0 grep 증명 후) →
 줄수 재측정 → PROGRESS.md 기록 → 커밋.
 
-**1단계 — 잔여 소형 파일 정리 (수백 줄 단위, 세션 1~2개)**
-- [ ] `class-emotion-level.js` (83줄) — 참조 조사 후 ESM 이전 또는 삭제.
-- [ ] `emotion-learning-progress.js` (52줄) — 동일.
-- [ ] `relationship-report.js` (206줄) — 동일.
-- [ ] `worry-module.js` 잔여 브릿지(349줄) — 브릿지 해체 가능 여부 조사.
+**1단계 — 잔여 소형 파일 정리 (2026-07-05 재조사 결과, 순서 수정)**
+- [x] `class-emotion-level.js` (83줄) — **이미 순수 ESM**(import/export, Firestore 로직은
+      `src/data/class-settings-repository.js`에 위임). 유일하게 남은 "클래식스러운" 부분은
+      `window.getClassEmotionLevel` 등으로 노출하는 브릿지뿐이며, 이건 호출자
+      (`app.js`/`emotion-module.js`/`student-dashboard.js`/`teacher/t-main.js` — 전부
+      아직 미착수 대형 클래식 파일)가 각자 Phase P를 마칠 때 자연히 해소된다. **지금은
+      추가 작업 없음** — 억지로 만들 일감이 없다.
+- [x] `emotion-learning-progress.js` (52줄) — 위와 동일한 구조(이미 ESM 브릿지). 작업 없음.
+- [x] `relationship-report.js` (206줄) — **영구 클래식 예외**(위 게이지 섹션 참고, file://
+      호환을 위해 의도적으로 UMD 유지). 건드리지 않음.
+- [x] `worry-module.js` 잔여 브릿지(349줄) — 이미 ESM(`import { AppState } from './app.js'`
+      등). React 셸(`WorryBoardApp`) 마운트 + 로그인 사용자 해석만 담당하는 얇은 진입점이라
+      더 줄일 게 없음. 작업 없음.
+- **교훈**: 파일 크기만 보고 "작은 파일=쉬운 마이그레이션 대상"이라 가정한 게 착오였음.
+  실제 신호는 크기가 아니라 **"아직도 classic `<script>`로 로드되며 `import`/`export`가
+  없는가"**다. 다음부터는 각 후보 파일을 열어 `import`/`export` 존재 여부부터 확인하고
+  체크리스트에 넣는다.
 
 **2단계 — teacher/ 소형~중형 화면 (파일당 세션 1개 목표)**
 - [ ] `t-report-manager.js` (949줄)
