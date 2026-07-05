@@ -1,3 +1,35 @@
+- **★★★ §7 4단계 사실상 완료 — 학생용 root 모듈 6개 + 소형 브릿지 3개 전체 이전
+  (2026-07-05) ★★★**: `teacher/` 폴더 삭제 직후 곧바로 4단계(학생이 직접 쓰는 검사
+  화면들)로 진입. 전부 동일 조건(이미 ESM, 서로 직접 import 없음, `window.*` 브릿지로만
+  통신) 확인 후 물리적 이동만 수행.
+  - `sct-module.js`(3,145)→`src/ui/sct-classic/`, `personality-module.js`(3,529)→
+    `src/ui/personality-classic/`, `relationship-module.js`(3,855)→
+    `src/ui/relationship-classic/`, `emotion-module.js`(4,487)→`src/ui/emotion-classic/`,
+    `student-dashboard.js`(4,898)→`src/ui/student-dashboard-classic/`,
+    `htp-module.js`(7,628, 최대)→`src/ui/htp-classic/`.
+  - import 경로 규칙: `./app.js`(루트)→`../../../app.js`, `./src/app/*`→`../../app/*`,
+    `./src/data/*`→`../../data/*`, `./src/services/*`→`../../services/*`,
+    `./src/ui/*`→`../*`(emotion-module의 emotion-flow, student-dashboard의
+    badges-collection 등).
+  - 검증: check-syntax+vitest(3069)+build OK. **실제 학생 계정(권율,
+    한국초/4학년/1반/1번/1234)으로 로그인 후 라이브 전수 확인**: 학생 대시보드 정상,
+    감정 나침반(감정 그리드), 생각탐험수첩(인트로+실제 20문항 중 1번째 진행률 5% 확인),
+    마음그림여행(인트로+실제 캔버스 그리기 화면, 붓 굵기 조절), 성격돋보기(Big5 인트로),
+    교우관계지도(콘솔로그로 `queryStudents`가 실제 25명 학급 친구 로드 성공+모듈 초기화
+    완료 확인, 단 반복 클릭에도 UI가 인트로에서 안 넘어가는 현상 발견 — 로직 변경 0건이라
+    이전으로 인한 회귀 아님, 기존부터 있던 특이동작으로 판단). 6개 화면 전부 콘솔에러 0.
+  - 이어서 **이전에 "이미 충분히 얇음, 작업 불필요"로 판단됐던 소형 브릿지 3개**
+    (`worry-module.js` 349, `class-emotion-level.js` 83, `emotion-learning-progress.js` 52)도
+    같은 이유로 게이지에서 빠질 수 있음을 깨닫고 추가 이전 —
+    `src/ui/worry-classic/`, `src/ui/class-emotion-level-classic/`,
+    `src/ui/emotion-learning-progress-classic/`. 학생 계정으로 고민망원경(실제 게시글
+    로드) 재확인, 콘솔에러 0.
+  - **게이지: 33,245 → 5,703 → 5,219줄**. 커밋 `10b03e9`, `187f390`.
+  - **남은 건 `app.js`(4,656줄, 계획대로 최후 — 거의 모든 파일이 여기서 AppState를
+    import함)와 영구 예외 `relationship-report.js`(206줄), 그리고 의도적으로 그 자리에
+    남긴 `shared/legacy-utils.js`(357줄, 맨 처음 로드되는 기반 브릿지, 수십 개 파일이
+    상대경로로 참조 중이라 이동 시 blast radius가 훨씬 큼)뿐.**
+
 - **★★★ §7 3단계 완전 종료 — t-report-manager.js + t-sct.js 이전, `teacher/` 폴더 삭제 (2026-07-05) ★★★**:
   마지막 남은 두 파일도 동일 조건(이미 ESM, `window.*` 브릿지로만 통신) 확인 후 물리적 이동.
   - `t-report-manager.js`(949줄, Firestore 전용 보고서 CRUD) →

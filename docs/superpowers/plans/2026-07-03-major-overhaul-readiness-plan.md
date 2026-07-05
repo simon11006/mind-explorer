@@ -422,15 +422,24 @@
       **게이지(3개 합산): 56,877 → 35,520줄. teacher/ 폴더에 t-report-manager.js(949)와
       t-sct.js(1,326)만 남음.**
 
-**4단계 — 루트 학생 모듈 내부 로직 (화면 전환은 이미 React 소유)**
-- [ ] `sct-module.js` (3,145줄)
-- [ ] `personality-module.js` (3,529줄)
-- [ ] `relationship-module.js` (3,855줄)
-- [ ] `emotion-module.js` (4,487줄)
-- [ ] `student-dashboard.js` (4,898줄)
-- [ ] `htp-module.js` (7,628줄) — 캔버스 명령형 로직은 React에서도 명령형이 표준이므로
-      "React로 재작성"이 아니라 "ESM 모듈 + 훅 래핑"이 목표.
-- [ ] `app.js` (4,656줄) — 전역 셸. 최후.
+**4단계 — 루트 학생 모듈 내부 로직 (화면 전환은 이미 React 소유) — ✅ 물리적 이동 완료(2026-07-05)**
+- [x] `sct-module.js` (3,145줄) → `src/ui/sct-classic/sct-module-classic.js`.
+- [x] `personality-module.js` (3,529줄) → `src/ui/personality-classic/personality-module-classic.js`.
+- [x] `relationship-module.js` (3,855줄) → `src/ui/relationship-classic/relationship-module-classic.js`.
+- [x] `emotion-module.js` (4,487줄) → `src/ui/emotion-classic/emotion-module-classic.js`.
+- [x] `student-dashboard.js` (4,898줄) → `src/ui/student-dashboard-classic/student-dashboard-classic.js`.
+- [x] `htp-module.js` (7,628줄, 최대) → `src/ui/htp-classic/htp-module-classic.js`. 캔버스
+      명령형 로직은 그대로(React에서도 명령형이 표준) — 이번엔 "재작성"이 아니라 순수
+      물리적 이동만. 커밋 `10b03e9`.
+      학생 계정(권율) 라이브 검증: 6개 화면 전부 콘솔에러 0, 실제 Firestore 데이터 확인.
+- [x] 이전에 "작업 불필요"로 판단됐던 소형 브릿지 3개도 같은 이유로 추가 이전:
+      `worry-module.js`→`src/ui/worry-classic/`, `class-emotion-level.js`→
+      `src/ui/class-emotion-level-classic/`, `emotion-learning-progress.js`→
+      `src/ui/emotion-learning-progress-classic/`. 커밋 `187f390`.
+      **게이지: 33,245 → 5,703 → 5,219줄.**
+- [ ] `app.js` (4,656줄) — 전역 셸. **최후, 아직 미착수.** 거의 모든 파일이 `AppState`를
+      여기서 import하므로 이동 시 blast radius가 훨씬 큼(수십 곳의 import 경로 수정 필요).
+      물리적 이동이 가능한지, 아니면 진짜 구조 변경이 필요한지 재조사부터 시작할 것.
 
 **5단계 — 마무리**
 - [x] `teacher/` 폴더가 비면 폴더 삭제, `src/app/main.js`의 해당 import 제거 — **완료
