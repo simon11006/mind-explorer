@@ -1,5 +1,31 @@
 # 진행 로그 (PROGRESS)
 
+- **Phase P 확장 — 교사 셸(teacher-today) 착수 (2026-07-05)**: 사용자가 "이 계획이 모두
+  완료될 때까지 계속 진행해줘"로 지시. `teacher/` 폴더 15개 파일 54,722줄이 아직 미착수임을
+  확인(계획서 §5는 "완주가 아니라 인수 기준 A~D 충족이 목표"라고 명시하지만, 사용자 지시에
+  따라 화면별로 계속 진행하기로 함). 조사 결과 `teacher-today`(오늘 마음 날씨)는 이미
+  상당히 진행되어 있었음: Firestore 데이터 레이어(`useTeacherTodayData.js`)와 날짜 탐색
+  상태는 이미 React 소유, 남은 것은 `window.*` 델리게이션 몇 개(순수 헬퍼 함수들 + 차트/AI
+  추천/모달). 이번 세션엔 안전한 순수 함수 델리게이션만 정리:
+  - `getEmotionIcon`/`getEmotionCategory`/`getStudentEmoji`: 이미 `shared/legacy-utils.js`
+    (실제 ES 모듈)에 구현이 있었으나 `export` 안 되어 있어 React가 `window.*` 조회로만
+    접근하던 것을 `export` 추가 후 직접 import로 교체. 커밋 `1e8d826`.
+  - `parseStudentId`: 유일한 정의처였던 `teacher/t-today.js`(클래식)에서
+    `shared/legacy-utils.js`로 이전(중복 제거), React는 직접 import. 커밋 `a9d992c`.
+  - `checkSessionEmergency`/`checkAISeverityLevel`/`getEmergencyAnalysis`(AI 상담 세션
+    긴급상황 감지 — 자해/폭력 키워드+AI 심각도 판단): 마찬가지로 `t-today.js`에만 있던
+    로직을 신설 `src/data/ai-chat-safety.js`로 이전, 테스트 9개 신규 추가(이전엔 테스트
+    커버리지 0이었음). 커밋 `831a11d`.
+  - 방법: 매번 grep으로 "다른 파일 참조 0" 증명 → 이전 → 클래식 스크립트의 로컬 바인딩
+    삭제(전역 `window.X`는 legacy-utils.js가 먼저 로드되어 이미 설정, bare 식별자 호출이
+    전역 객체로 자연스럽게 해석됨 — parseStudentId에서 처음 검증된 안전한 패턴) → React
+    쪽 fallback 래퍼를 실제 import로 교체 → check-syntax+vitest+라이브 스모크(교사
+    `teacher`/`1006`) 확인.
+  - **아직 안 한 것(다음 세션)**: `teacher-today`의 Chart.js 차트 그리기, AI 추천 생성,
+    상담 예약 모달들은 여전히 클래식 소유(HTP 캔버스 선례처럼 당장은 위험도 대비 이득이
+    낮아 보류). `teacher-today` 완료 후 다른 교사 화면(학생 관리/감정 분석/교우관계 등
+    나머지 14개 파일)으로 순서대로 확장 예정.
+
 - **★★★ Phase C 완료 — 학생 검사 6개 모듈 CSS `!important` 제거 (2026-07-05) ★★★**:
   사용자 지시 "phase C를 마무리해"에 따라 Phase P를 마친 6개 화면(SCT/고민망원경/HTP/감정나침반/
   교우관계지도/성격돋보기)의 CSS에서 스코프 경쟁으로 남아있던 `!important`를 파일별로 제거.
