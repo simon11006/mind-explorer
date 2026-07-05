@@ -1,12 +1,12 @@
 /**
  * 마음탐험대 - SCT 문장완성검사 전용 시스템 (네임스페이스 적용)
- * 파일: teacher/t-sct.js
+ * 파일: src/ui/teacher-sct/sct-classic.js (Phase P: teacher/t-sct.js에서 이전, 로직 동일)
  */
 
-import { AppState } from '../app.js';
-import { getActiveApiKey } from '../src/app/legacy-globals.js';
-import { db, doc, setDoc, deleteDoc } from '../src/app/firebase.js';
-import { saveReportCacheDoc, deleteReportCacheDoc } from '../src/data/report-cache-repository.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey } from '../../app/legacy-globals.js';
+import { db, doc, setDoc, deleteDoc } from '../../app/firebase.js';
+import { saveReportCacheDoc, deleteReportCacheDoc } from '../../data/report-cache-repository.js';
 
 // SCT 모듈 네임스페이스 초기화
 window.SCTModule = window.SCTModule || {};

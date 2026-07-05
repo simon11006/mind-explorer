@@ -1,7 +1,8 @@
 // =================================================================
 // 🔧 교사용 결과보고서 시스템 v2.0 - 완전 재구성
+// 파일: src/ui/teacher-report-manager/report-manager-classic.js (Phase P: teacher/t-report-manager.js에서 이전, 로직 동일)
 // =================================================================
-// 
+//
 // 📋 핵심 원칙:
 // 1. 모든 보고서는 Firestore에만 저장 (캐시 사용 금지)
 // 2. 종합분석은 SCT+HTP 완료 시에만 자동 생성
@@ -9,8 +10,8 @@
 // 4. 명확한 생성/삭제/조회 API
 // =================================================================
 
-import { db, doc, setDoc, deleteDoc, getDoc } from '../src/app/firebase.js';
-import { saveReportCacheDoc, deleteReportCacheDoc } from '../src/data/report-cache-repository.js';
+import { db, doc, setDoc, deleteDoc, getDoc } from '../../app/firebase.js';
+import { saveReportCacheDoc, deleteReportCacheDoc } from '../../data/report-cache-repository.js';
 
 /**
  * 🏗️ 교사용 결과보고서 관리자 클래스
