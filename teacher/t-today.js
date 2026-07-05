@@ -3041,18 +3041,8 @@ function getChatSummary(session) {
     return `<span class="chat-summary-text">${displayMessage}</span>`;
 }
 
-/**
- * 학생 ID 파싱
- */
-function parseStudentId(studentId) {
-    const parts = studentId.split('_');
-    return {
-        school: parts[0] || '',
-        grade: parts[1] || '',
-        class: parts[2] || '',
-        number: parts[3] || ''
-    };
-}
+// parseStudentId — shared/legacy-utils.js로 이전(중복 제거). window.parseStudentId는
+// 그 파일이 항상 먼저 로드되어 이미 설정해 둠.
 
 /**
  * 세션 긴급도 체크
@@ -3595,7 +3585,6 @@ window.viewAIChatSession = viewAIChatSession;
 window.switchSessionTab = switchSessionTab;
 window.showEmergencyInfo = showEmergencyInfo;
 window.deleteChatSession = deleteChatSession;
-window.parseStudentId = parseStudentId;
 window.checkSessionEmergency = checkSessionEmergency;
 window.getEmergencyAnalysis = getEmergencyAnalysis;
 window.getEmotionCategory = getEmotionCategory;

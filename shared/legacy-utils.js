@@ -162,6 +162,17 @@ export function getStudentEmoji(studentNumber) {
     return emojis[parseInt(studentNumber) % emojis.length];
 }
 
+// parseStudentId — 유일한 정의처: teacher/t-today.js (중복 없음, 다른 화면 참조 0)
+export function parseStudentId(studentId) {
+    const parts = studentId.split('_');
+    return {
+        school: parts[0] || '',
+        grade: parts[1] || '',
+        class: parts[2] || '',
+        number: parts[3] || ''
+    };
+}
+
 // getAvatarIcon — 승자 출처: teacher/t-counseling.js
 function getAvatarIcon(avatarType) {
     const avatarMap = {
@@ -318,6 +329,7 @@ window.getEmotionIcon = getEmotionIcon;
 window.getEmotionColor = getEmotionColor;
 window.getEmotionCategory = getEmotionCategory;
 window.getStudentEmoji = getStudentEmoji;
+window.parseStudentId = parseStudentId;
 window.getAvatarIcon = getAvatarIcon;
 window.getTimeOptions = getTimeOptions;
 window.generateDataHash = generateDataHash;

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTeacherTodayData } from './useTeacherTodayData.js';
-import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault } from '../../../shared/legacy-utils.js';
+import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault, parseStudentId } from '../../../shared/legacy-utils.js';
 
 function getTodayKST() {
   const now = new Date();
@@ -15,11 +15,7 @@ function formatDateKoreanWithDay(dateStr) {
 }
 
 function parseStudentIdSafe(studentId) {
-  if (typeof window !== 'undefined' && typeof window.parseStudentId === 'function') {
-    return window.parseStudentId(studentId);
-  }
-  const parts = String(studentId || '').split('_');
-  return { school: parts[0] || '', grade: parts[1] || '', class: parts[2] || '', number: parts[3] || '' };
+  return parseStudentId(studentId);
 }
 
 function checkSessionEmergencySafe(session) {
