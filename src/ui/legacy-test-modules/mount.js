@@ -6,7 +6,6 @@ import { LegacyTestModuleShell } from './LegacyTestModules.jsx';
 const roots = new Map();
 
 export const LEGACY_TEST_MODULE_IDS = [
-  'htp-module',
   'worry-module',
 ];
 

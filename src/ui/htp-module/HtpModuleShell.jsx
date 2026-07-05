@@ -1,10 +1,18 @@
 import React from 'react';
+import { useHtpFlow } from './useHtpFlow.js';
 
 /*
- * index.html의 정적 #htp-module 마크업을 그대로 옮긴 셸(PersonalityModuleShell과 동일 패턴).
- * htp-module.js는 이 안의 id/class를 getElementById/querySelectorAll로 그대로 찾아 쓰므로
- * 동작은 바꾸지 않고 구조만 React가 그린다. 동적 영역(htp-drawing-instruction,
- * htp-questions-container, htp-complete 내부, htp-result)은 기존처럼 빈 채로 둔다.
+ * Phase P: 5개 화면(intro/drawing/questions/complete/result) 중 어느 것이 보이는지는
+ * React(useHtpFlow)가 소유한다 — showHtpStep()이 유일한 진입점이라 그 함수 하나만 브릿지로
+ * 연결하면 된다. 그 외 모든 동작(캔버스 드로잉, 파일업로드, AI 질문생성/표시, 답변 제출,
+ * 3단계 교차 뒤로가기, 결과 분석)은 htp-module.js(classic)가 그대로 소유 — 이 컴포넌트의
+ * #htp-drawing/#htp-questions 자식들은 기존 정적 마크업과 동일하게 유지해서
+ * setupHtpEvents()/setupFileUploadForDrawing()가 그 위에 addEventListener로 그대로 붙는다
+ * (컨테이너의 className만 바뀌고 이 자식 노드들은 한 번 마운트된 뒤 다시 생성되지 않는다).
+ *
+ * #htp-complete/#htp-result는 빈 채로 둔다 — customizeHtpCompleteScreen()/
+ * displayHtpResults()가 매번 innerHTML을 완전히 새로 채우므로(#htp-result는 별도 React
+ * 루트로 마운트) React가 그 자식을 선언하면 안 된다(외부 변경과 충돌).
  *
  * 주의(동작 보존): 원본 마크업의 <input id="file-upload" multiple="false">는 HTML 불리언
  * 속성 특성상 "false" 문자열도 존재만으로 true로 동작했다(원래도 다중 선택이 허용되던
@@ -13,10 +21,13 @@ import React from 'react';
  * 바뀌므로 절대 쓰지 않음 — 반드시 true/생략 없는 multiple로 유지).
  */
 export function HtpModuleShell() {
+  const { screen } = useHtpFlow();
+  const cls = (name) => `module-content${screen === name ? '' : ' hidden'}`;
+
   return (
     <>
       {/* HTP 안내 화면 */}
-      <div id="htp-intro" className="module-content">
+      <div id="htp-intro" className={cls('intro')}>
         <div className="character-circle bounce">
           <span>🎨</span>
         </div>
@@ -45,11 +56,19 @@ export function HtpModuleShell() {
           <p data-i18n="htp.intro.explorerMessage">탐험가가 되어 세 가지 특별한 그림을 완성하고, 각각에 대한 질문에 답해보자!</p>
         </div>
 
-        <button id="start-htp" className="btn" type="button" data-i18n="htp.intro.startButton">🚀 탐험 시작하기!</button>
+        <button
+          id="start-htp"
+          className="btn"
+          type="button"
+          data-i18n="htp.intro.startButton"
+          onClick={() => window.startHtpAdventure?.()}
+        >
+          🚀 탐험 시작하기!
+        </button>
       </div>
 
       {/* HTP 그림 그리기 화면 (공통) */}
-      <div id="htp-drawing" className="module-content hidden">
+      <div id="htp-drawing" className={cls('drawing')}>
         <div className="htp-progress-container">
           <div className="htp-progress-track">
             <div id="htp-progress-bar" className="htp-progress-fill" />
@@ -126,7 +145,7 @@ export function HtpModuleShell() {
       </div>
 
       {/* HTP 질문 화면 */}
-      <div id="htp-questions" className="module-content hidden">
+      <div id="htp-questions" className={cls('questions')}>
         <div className="htp-progress-container">
           <div className="htp-progress-track">
             <div id="htp-progress-bar" className="htp-progress-fill" />
@@ -157,19 +176,11 @@ export function HtpModuleShell() {
         </div>
       </div>
 
-      {/* HTP 완료 화면 — 내용이 동적으로 생성됩니다 */}
-      <div id="htp-complete" className="module-content hidden">
-        <div className="complete-action-area">
-          <div className="step-navigation-buttons">
-            <button id="htp-prev-step-complete-btn" className="btn btn-secondary" type="button" style={{ display: 'none' }}>⬅️
-              이전으로</button>
-            <button id="show-htp-result" className="btn" type="button">🏆 탐험 결과 확인하기</button>
-          </div>
-        </div>
-      </div>
+      {/* HTP 완료 화면 — 내용은 customizeHtpCompleteScreen()이 매번 완전히 새로 채운다 */}
+      <div id="htp-complete" className={cls('complete')} />
 
-      {/* HTP 결과 화면 — 내용은 동적으로 로드됩니다 */}
-      <div id="htp-result" className="module-content hidden" />
+      {/* HTP 결과 화면 — 내용은 별도 React 루트(mountHtpResultView)로 동적으로 로드됩니다 */}
+      <div id="htp-result" className={cls('result')} />
     </>
   );
 }

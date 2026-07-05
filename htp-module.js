@@ -126,15 +126,8 @@ function initHtpModule() {
 }
 
 function setupHtpEvents() {
-    // 시작하기 버튼 (중복 방지)
-    const startHtpBtn = document.getElementById('start-htp');
-    if (startHtpBtn && !startHtpBtn.hasAttribute('data-event-bound')) {
-        startHtpBtn.setAttribute('data-event-bound', 'true');
-        startHtpBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            startHtpAdventure();
-        });
-    }
+    // 🔧 Phase P: start-htp 버튼은 React(HtpModuleShell)가 onClick으로 직접 소유한다 —
+    // 여기서 별도 리스너를 붙이지 않는다(이중 바인딩 방지).
 
     // 그리기 모드 버튼들 (중복 방지)
     const drawOption = document.getElementById('draw-option');
@@ -5718,18 +5711,15 @@ function forceTranslateHtpScreen() {
 // ================================================================
 
 function showHtpStep(step) {
-    const steps = ['intro', 'drawing', 'questions', 'complete', 'result'];
-    steps.forEach(s => {
-        const stepEl = document.getElementById(`htp-${s}`);
-        if (stepEl) {
-            stepEl.classList.add('hidden');
-        }
-    });
+    // 🔧 Phase P: 5개 화면(intro/drawing/questions/complete/result) 중 어느 것이 보이는지는
+    // React(useHtpFlow)가 소유한다 — 여기서는 화면 전환 브릿지만 호출하고, 아래 부수효과
+    // (진행바 업데이트/결과 콘텐츠 트리거/단계기록/번역)는 그대로 수행한다.
+    if (typeof window.htpFlowSetScreen === 'function') {
+        window.htpFlowSetScreen(step);
+    }
 
     const targetStep = document.getElementById(`htp-${step}`);
     if (targetStep) {
-        targetStep.classList.remove('hidden');
-        
         if (step === 'questions') {
             // 질문 화면으로 전환 시 진행바 업데이트
             // displayHtpQuestions에서 이미 업데이트되므로 추가로 확실히 처리
@@ -7546,6 +7536,8 @@ function forceUpdateHtpProgress() {
 window.initHtpModule = initHtpModule;
 window.initHtpView = initHtpView;
 window.displayHtpResults = displayHtpResults;
+// 🔧 Phase P: React(HtpModuleShell)가 인트로 화면의 시작 버튼에서 이 함수를 호출한다.
+window.startHtpAdventure = startHtpAdventure;
 
 // 교사용 HTP 결과 표시 함수
 window.displayTeacherHtpResults = function(analysisResult, testDate = null, testId = null, studentData = null) {

@@ -22,7 +22,6 @@ describe('HtpModuleShell', () => {
       'htp-prev-step-drawing-btn', 'submit-drawing', 'htp-drawing-back-btn',
       'htp-question-title', 'htp-questions-container', 'htp-prev-step-questions-btn',
       'submit-htp-answers', 'htp-questions-back-btn',
-      'htp-prev-step-complete-btn', 'show-htp-result',
     ].forEach((id) => {
       expect(html, id).toContain(`id="${id}"`);
     });
@@ -39,5 +38,19 @@ describe('HtpModuleShell', () => {
   it('leaves #htp-result empty for dynamic rendering', () => {
     const html = renderToStaticMarkup(React.createElement(HtpModuleShell));
     expect(html.match(/<div id="htp-result"[^>]*><\/div>/)).not.toBeNull();
+  });
+
+  it('leaves #htp-complete empty — customizeHtpCompleteScreen() always overwrites it before showing', () => {
+    const html = renderToStaticMarkup(React.createElement(HtpModuleShell));
+    expect(html.match(/<div id="htp-complete"[^>]*><\/div>/)).not.toBeNull();
+  });
+
+  it('renders htp-intro visible and the other four screens hidden by default', () => {
+    const html = renderToStaticMarkup(React.createElement(HtpModuleShell));
+    expect(html).toMatch(/id="htp-intro" class="module-content"/);
+    expect(html).toMatch(/id="htp-drawing" class="module-content hidden"/);
+    expect(html).toMatch(/id="htp-questions" class="module-content hidden"/);
+    expect(html).toMatch(/id="htp-complete" class="module-content hidden"/);
+    expect(html).toMatch(/id="htp-result" class="module-content hidden"/);
   });
 });
