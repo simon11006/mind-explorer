@@ -318,7 +318,21 @@
 
 **2단계 — teacher/ 소형~중형 화면 (파일당 세션 1개 목표)**
 - [ ] `t-report-manager.js` (949줄)
-- [ ] `t-teacher-management.js` (1,071줄) — React 셸(`teacher-management/`) 이미 존재.
+- [x] `t-teacher-management.js` (1,071줄) — **완료(2026-07-05)**. Firestore CRUD/캐스케이드
+      로직 전부를 `src/data/teacher-management-repository.js`(순수 함수 14개 테스트 포함)로
+      추출, `useTeacherManagementData` 훅이 로드/검색/정렬/모달상태/CRUD를 전부 소유,
+      `TeacherManagementView`를 실제 데이터 렌더로 재작성(`teacher-table-body`가 이제 진짜
+      `<tr>` 매핑, 모달은 React state로 표시 제어). 교사 삭제 캐스케이드(15개 컬렉션, 되돌릴
+      수 없음)는 로직을 한 글자도 안 바꾸고 그대로 옮김 — `previewTeacherDelete`(영향 미리보기)
+      + `executeTeacherDeleteCascade`(실행)로만 분리. NEIS 학교검색 위젯(`window.
+      _buildNeisSearchUI`)과 `window.showNotification`은 여러 화면이 공유하는 진짜 전역
+      유틸이라 의도적으로 그대로 유지(범위 밖). 클래식 파일 `teacher/t-teacher-management.js`
+      **완전 삭제**, `src/app/main.js`의 import도 제거. `t-main.js`의 `renderTeacherManagementTab()`
+      단순화(마운트 한 줄로 축소, `initTeacherManagement()` 호출 제거).
+      검증: `node tools/check-syntax.mjs`(193파일)+`npx vitest run`(353파일/3045테스트) +
+      관리자 계정(`admin`/`admin1006`) 라이브 스모크(실제 교사 19명 로드, 검색으로 4명 필터링,
+      정렬 토글 asc/desc, 수정 모달 실제 데이터 프리필+NEIS 위젯 주입, 삭제 확인 모달까지
+      전부 확인, 콘솔 에러 0). 게이지: 87,817 → 86,735줄(-1,082).
 - [ ] `t-sct.js` (1,326줄) — React 셸(`teacher-sct-report/`) 이미 존재.
 - [ ] `t-screenshot-module.js` (500줄) — html2canvas 명령형 로직, ESM 모듈화만.
 - [ ] `t-growth-trend.js` (2,226줄) — ESM import 이미 사용 중(가장 현대적), 마무리만.

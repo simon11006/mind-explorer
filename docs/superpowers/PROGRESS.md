@@ -1,5 +1,34 @@
 # 진행 로그 (PROGRESS)
 
+- **★★★ §7 2단계 첫 완료 — t-teacher-management.js 전체 이전 (2026-07-05) ★★★**:
+  클래식 래칫 계획 아래 첫 실제 화면 완주. 계약 조사 결과 `t-teacher-management.js`(1,071줄)는
+  이미 ES 모듈(import/export)이었지만 82곳의 `getElementById`/`querySelector`/`innerHTML`로
+  직접 DOM을 그리고 있었음 — React 셸(`TeacherManagementView.jsx`)은 있었지만 빈 `tbody`
+  컨테이너만 있고 실제 렌더는 클래식이 담당하던 상태(HTP/성격/교우관계와 같은 "화면 전환만"
+  패턴).
+  - 신규 `src/data/teacher-management-repository.js`: 통계/필터/정렬(순수, 테스트 14개) +
+    Firestore CRUD(교사 추가/수정/비밀번호 변경·초기화) + **교사 삭제 캐스케이드**(학생·감정·
+    검사·고민·성격·교우관계·상담·AI상담·배지·보고서 등 15개 컬렉션, 되돌릴 수 없음 — 로직
+    한 글자도 안 바꾸고 그대로 옮김, `previewTeacherDelete`/`executeTeacherDeleteCascade`로
+    분리해 확인 단계와 실행 단계를 명확히 분리).
+  - 신규 `useTeacherManagementData` 훅: 로드/검색/정렬/추가·수정·삭제 모달 상태/모든 CRUD
+    핸들러 소유.
+  - `TeacherManagementView.jsx` 재작성: `teacher-table-body`가 실제 `<tr>` 매핑, 모달
+    표시가 React state(`style={{display}}`)로 제어, 폼은 `FormData` 기반 제출.
+  - NEIS 학교검색 위젯(`window._buildNeisSearchUI`)과 `window.showNotification`은 여러
+    화면이 공유하는 진짜 전역 유틸(각각 app.js 소유, 회원가입 화면 등에서도 재사용)이라
+    의도적으로 그대로 유지 — 이 화면만의 문제가 아니라서 범위 밖으로 판단.
+  - 클래식 `teacher/t-teacher-management.js` **완전 삭제**, `src/app/main.js` import 제거,
+    `teacher/t-main.js`의 `renderTeacherManagementTab()` 단순화.
+  - 기존 테스트 `tests/ui/teacher-management-view.test.jsx`(bare function-call 패턴)는
+    hooks 사용 시 깨지는 것으로 확인되어 삭제, 동등한 커버리지를 RTL 테스트로 이전+보강.
+  - 검증: check-syntax(193파일)+vitest(353파일/3045테스트) + 관리자(`admin`/`admin1006`)
+    라이브 스모크 — 교사 19명 실 데이터 로드, 검색 필터(한국초→4명), 정렬 토글, 수정 모달
+    실 데이터 프리필+NEIS 위젯 주입, 삭제 확인 모달까지 확인, 콘솔 에러 0.
+  - **게이지: 87,817 → 86,735줄(-1,082)**. 커밋 `9571e3b`(계획서 §7 Stage 1 정정과 함께).
+  - **다음**: §7 2단계 다음 후보 — `t-report-manager.js`(949줄) 또는 `t-sct.js`(1,326줄,
+    React 셸 `teacher-sct-report/` 이미 존재).
+
 - **★★★ 계획 개정 — 클래식 축소 전용(Shrink-Only) 완주 계획 (2026-07-05) ★★★**:
   사용자 지시: "클래식 파일의 기능을 수정하면 클래식 버전이 늘게 되는 거잖아. 그런 것을
   보고 싶지 않아. 오류가 넘쳐나게 될 거니까." → 계획서에 §7 신설
