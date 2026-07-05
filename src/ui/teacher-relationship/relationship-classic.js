@@ -4,7 +4,7 @@
  * Firebase 데이터와 연동하여 실제 학생 정보를 표시하는 소시오그램
  */
 
-import { AppState, showModal, hideModal } from '../../../app.js';
+import { AppState, showModal, hideModal } from '../../app/app-classic.js';
 import { callGeminiAPI } from '../../app/legacy-globals.js';
 import {
     percentile as percentilePure, calculateDegreeCentrality as calculateDegreeCentralityPure,

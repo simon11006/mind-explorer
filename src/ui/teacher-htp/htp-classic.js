@@ -9,7 +9,7 @@
  * - HTP 전용 기능들
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import {
     calculateBasicHTPRisk as calculateBasicHTPRiskPure, cleanAIResponse as cleanAIResponsePure,

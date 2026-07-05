@@ -3,7 +3,7 @@
  * 파일: src/ui/teacher-sct/sct-classic.js (Phase P: teacher/t-sct.js에서 이전, 로직 동일)
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import { db, doc, setDoc, deleteDoc } from '../../app/firebase.js';
 import { saveReportCacheDoc, deleteReportCacheDoc } from '../../data/report-cache-repository.js';

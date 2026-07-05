@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../app.js', () => ({
+vi.mock('../../src/app/app-classic.js', () => ({
   AppState: { currentScreen: 'login-screen', currentUser: null, userType: null },
 }));
 

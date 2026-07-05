@@ -1,4 +1,4 @@
-import { AppState } from '../../app.js';
+import { AppState } from './app-classic.js';
 import { showFindIdModal, showFindPasswordModal, hideFindModals } from './find-account-modals.js';
 
 export { showFindIdModal, showFindPasswordModal, hideFindModals };

@@ -10,7 +10,7 @@
  * - 월별 검사 관리 시스템
  */
 
-import { AppState, showModal, hideModal } from '../../../app.js';
+import { AppState, showModal, hideModal } from '../../app/app-classic.js';
 import { callGeminiAPI } from '../../app/legacy-globals.js';
 import { queryStudents } from '../../data/students-repository.js';
 import {

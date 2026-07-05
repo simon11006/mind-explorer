@@ -9,7 +9,7 @@ import '../../lang/sct-questions.js';
 import '../../lang/module-integration.js';
 
 // 3. Core app (defines AppState, showScreen, login/logout)
-import '../../app.js';
+import './app-classic.js';
 
 // 4. Student feature modules
 import '../ui/student-dashboard-classic/student-dashboard-classic.js';

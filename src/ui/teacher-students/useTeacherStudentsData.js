@@ -23,7 +23,7 @@ import {
   downloadStudentTemplate,
   generateRandomPassword,
 } from '../../data/student-management-repository.js';
-import { showModal } from '../../../app.js';
+import { showModal } from '../../app/app-classic.js';
 import { STUDENT_STATUS_HELP_HTML } from '../../data/student-status-help-content.js';
 
 const fsDeps = { db, doc, collection, query, where, orderBy, limit, getDocs, addDoc, updateDoc, deleteDoc };

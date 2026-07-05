@@ -10,7 +10,7 @@
  * - 결과 보고서 생성
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey, callGeminiAPI } from '../../app/legacy-globals.js';
 import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from '../../data/test-results-repository.js';
 import {

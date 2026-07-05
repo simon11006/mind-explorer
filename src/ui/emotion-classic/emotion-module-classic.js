@@ -4,7 +4,7 @@
  * 학생의 감정을 기록하고 분석하는 모듈
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import {
     fetchEmotionRecordById, saveEmotionRecord, fetchStudentEmotionRecords,

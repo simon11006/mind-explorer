@@ -10,7 +10,7 @@
  * - AI 결과 통합 관리
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey, callGeminiAPI as legacyCallGeminiAPI } from '../../app/legacy-globals.js';
 import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs } from '../../data/report-cache-repository.js';
 import { queryTestResults } from '../../data/test-results-repository.js';

@@ -5,7 +5,7 @@
 // 담당하는 얇은 진입점이다. Firestore 로직은 src/data/worry-post-actions.js,
 // 렌더링은 src/ui/worry-board/*.jsx가 소유한다.
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { queryStudents } from '../../data/students-repository.js';
 import { mountWorryBoardApp } from '../worry-board/mount.js';
 

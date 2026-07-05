@@ -10,7 +10,7 @@
  * - 소통 레벨 및 배지 시스템
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import { deleteEmotionById, fetchStudentEmotionRecords } from '../../data/emotions-repository.js';
 import { deleteTestResult, fetchTestResult, queryTestResults } from '../../data/test-results-repository.js';

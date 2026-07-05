@@ -4,7 +4,7 @@
  * 마음그림여행 모듈 - 파일 업로드 문제 해결 및 코드 정리 버전
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import { createTestResult, fetchTestResult, queryTestResults } from '../../data/test-results-repository.js';
 import {

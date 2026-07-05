@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AppState } from '../../app.js';
+import { AppState } from './app-classic.js';
 
 const roots = new WeakMap();
 

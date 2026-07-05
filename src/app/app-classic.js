@@ -1,13 +1,14 @@
 /**
  * 마음탐험대 - 통합 웹앱
+ * 파일: src/app/app-classic.js (Phase P: app.js에서 이전, 로직 동일)
  * 메인 애플리케이션 JavaScript
  */
 
-import { clearAuthenticatedUser, setAuthenticatedUser } from './src/app/app-state.js';
-import { getDefaultLevel } from './src/data/emotion-catalog.js';
-import { bestCompletedLevel } from './src/data/emotion-learning-progress.js';
-import { initRouter, navigate as routerNavigate, syncUrlHash } from './src/app/router.js';
-import { getCurrentDate, formatDate } from './shared/legacy-utils.js';
+import { clearAuthenticatedUser, setAuthenticatedUser } from './app-state.js';
+import { getDefaultLevel } from '../data/emotion-catalog.js';
+import { bestCompletedLevel } from '../data/emotion-learning-progress.js';
+import { initRouter, navigate as routerNavigate, syncUrlHash } from './router.js';
+import { getCurrentDate, formatDate } from '../../shared/legacy-utils.js';
 
 /**
  * ============================================================

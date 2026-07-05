@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { AppState } from '../../app.js';
+import { AppState } from './app-classic.js';
 import { createAppStateSnapshot } from './app-state.js';
 
 // state는 app.js가 export하는 실제 AppState 싱글턴(기본값). window.AppState는 이미 존재하지

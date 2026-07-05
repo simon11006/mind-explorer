@@ -3,7 +3,7 @@
  * 학생용 인터페이스 다국어 지원
  */
 
-import { AppState } from '../app.js';
+import { AppState } from '../src/app/app-classic.js';
 import { getActiveApiKey } from '../src/app/legacy-globals.js';
 
 // 다국어 시스템 전역 객체

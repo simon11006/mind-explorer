@@ -4,7 +4,7 @@
  * 학생 대시보드, 프로필 및 기록 화면 관리
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import { recentEmotionDiaryEntries } from '../../data/emotion-diary.js';
 import { db } from '../../app/firebase.js';

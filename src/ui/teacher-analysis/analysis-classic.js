@@ -9,7 +9,7 @@
  * - 과거 데이터 네비게이션
  */
 
-import { AppState, showModal } from '../../../app.js';
+import { AppState, showModal } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import { db } from '../../app/firebase.js';
 import { createCounselingRecord } from '../../data/counseling-records-repository.js';

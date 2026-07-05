@@ -4,7 +4,7 @@
  * 문장 완성 검사(Sentence Completion Test) 구현
  */
 
-import { AppState } from '../../../app.js';
+import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import { createTestResult, fetchTestResult, queryTestResults } from '../../data/test-results-repository.js';
 import {

@@ -8,7 +8,7 @@
  * - 긴급 알림 관리
  */
 
-import { showModal, hideModal } from '../../../app.js';
+import { showModal, hideModal } from '../../app/app-classic.js';
 import { getActiveApiKey, callGeminiAPI } from '../../app/legacy-globals.js';
 import { createCounselingRecord, updateCounselingRecord } from '../../data/counseling-records-repository.js';
 import { deleteCounselingRequest } from '../../data/counseling-requests-repository.js';

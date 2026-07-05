@@ -10,7 +10,7 @@
  * - 공통 유틸리티 함수
  */
 
-import { AppState, showModal } from '../../../app.js';
+import { AppState, showModal } from '../../app/app-classic.js';
 import {
     updateTeacherByUserId, updateTeacherById, queryTeachers, batchUpdateTeachersByConditions,
     deleteTeacherById,

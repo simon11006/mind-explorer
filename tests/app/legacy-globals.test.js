@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const mockAppState = vi.hoisted(() => ({ apiKey: 'AIzaSy-system-key-mock' }));
 
-vi.mock('../../app.js', () => ({
+vi.mock('../../src/app/app-classic.js', () => ({
   AppState: mockAppState,
 }));
 

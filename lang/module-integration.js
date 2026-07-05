@@ -3,7 +3,7 @@
  * 각 모듈들이 다국어 시스템과 원활하게 작동하도록 돕는 함수들
  */
 
-import { AppState } from '../app.js';
+import { AppState } from '../src/app/app-classic.js';
 
 // 모듈 번역 업데이트 함수
 window.updateModuleTranslations = function() {
