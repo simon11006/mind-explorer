@@ -176,6 +176,34 @@
 - 헤더 강제 트리오(24/25/26/27)와 33번 테마 파일은 **교사 셸의 동작 이전이 끝난 뒤에만**
   통합한다 — 속성마다 승자가 다른 얽힌 캐스케이드라는 것이 라이브로 확인됨(PROGRESS 2026-07-03,
   반드시 속성별 `getComputedStyle` 확인 후 제거).
+- **완료(2026-07-05)** — Phase P를 마친 6개 학생 검사 모듈 CSS의 `!important` 제거:
+  `11-sct-module.css`(6→0), `12-worry-module.css`(37→31), `10-htp-module.css`(64→0),
+  `09-emotion-module.css`(76→73), `18-relationship-module.css`(203→0),
+  `17-personality-module.css`(229→31). 방법: 파일별로 (1) 전체 `!important` 목록 추출,
+  (2) 각 선택자가 실제 DOM에서 여전히 쓰이는지, 클래식 JS가 동일 속성을 인라인 스타일로
+  이미 강제하는지, 다른 CSS 파일과 클래스명이 우연히 겹치는지 grep+정적 specificity 분석으로
+  선별, (3) 안전한 것만 `sed`/`awk`로 일괄 제거, (4) 라이브 `getComputedStyle`(가능하면 실제
+  화면 플로우, 아니면 실제 클래스 계층과 동일한 synthetic DOM 삽입)로 제거 전후 렌더링 동일함을
+  확인, (5) 회귀가 실측되면 그 블록만 설명 주석과 함께 원상 복구.
+  실제로 복원이 필요했던 사례 2건(둘 다 "우연한 클래스명 재사용" 패턴, 얽힘이 의도치 않게
+  다른 모듈과 공유됨):
+  - `worry-module.css`의 `.worry-board-header`(교사 헤더 강제 트리오와 얽힘, 24-27 유지 방침과
+    동일 사유).
+  - `emotion-module.css`의 `.ai-content`/`.ai-content p`(폰트 크기) — `17-personality-module.css`도
+    같은 이름의 `.ai-content` 클래스를 정의하고 이 파일보다 나중에 로드되어, `!important` 없이는
+    성격모듈의 값(1.1rem)이 감정모듈의 값(14px)을 이겨버림. 라이브로 폰트 크기가 실제로
+    바뀌는 것을 확인 후 복원.
+  - `17-personality-module.css`의 `.activity-title`(font-weight/color)은 `04-dashboards-t-main.css`와
+    `19-dashboards-t-relationship.css` 양쪽에 동일 클래스의 경쟁 `!important` 규칙이 있어(둘 다
+    교사 대시보드 전역 파일, 아직 미착수 범위) 원본 그대로 유지—단 이번엔 "제거했다가 복원"이
+    아니라 사전 grep 분석으로 처음부터 제외.
+  - 각 파일 개별 커밋(`12364d4`/HTP+SCT+worry, `233e1b1`, `baf5bf3`, `3cf4607`, `d3eafd3`),
+    매번 `check-syntax`+`vitest`(352파일/3023테스트) 통과 확인.
+  - **의도적으로 범위 밖에 남긴 것** (혼동 방지용 명시): 교사 대시보드 셸 관련 전역 파일
+    (01,02,03,04,05,06,07,08,19,32,33)과 순수 전역 파일(13-responsive, 20,21,22,23) —
+    이들은 Phase P가 아직 그 화면들을 완료하지 않았으므로 스코프 경쟁이 사라지지 않았고,
+    `!important` 제거가 안전하지 않음. 헤더 강제 트리오(24-27)는 계획대로 계속 보류.
+    "Phase C 완료"는 **6개 학생 검사 모듈**에 한정된다.
 
 ---
 

@@ -1,5 +1,35 @@
 # 진행 로그 (PROGRESS)
 
+- **★★★ Phase C 완료 — 학생 검사 6개 모듈 CSS `!important` 제거 (2026-07-05) ★★★**:
+  사용자 지시 "phase C를 마무리해"에 따라 Phase P를 마친 6개 화면(SCT/고민망원경/HTP/감정나침반/
+  교우관계지도/성격돋보기)의 CSS에서 스코프 경쟁으로 남아있던 `!important`를 파일별로 제거.
+  결과: `11-sct-module.css` 6→0, `12-worry-module.css` 37→31, `10-htp-module.css` 64→0,
+  `09-emotion-module.css` 76→73, `18-relationship-module.css` 203→0,
+  `17-personality-module.css` 229→31 (총 615개 중 583개 제거, 나머지 32개는 아래 사유로 의도적 유지).
+  - 방법: 파일마다 전체 `!important` 목록 추출 → 각 선택자가 죽은 코드인지(현재 DOM에 없음),
+    클래식 JS가 동일 속성을 인라인 스타일로 이미 강제하는지(HTP 진행바처럼 JS가 항상 나중에
+    덮어씀), 다른 CSS 파일과 클래스명이 우연히 겹치는지 grep+정적 specificity 분석으로 선별 →
+    안전한 것만 `sed`/`awk`로 제거 → 라이브 `getComputedStyle`(실제 플로우 또는 동일 클래스
+    계층의 synthetic DOM 삽입)로 제거 전후 렌더링 동일함을 확인 → 회귀 실측 시 그 블록만
+    설명 주석과 함께 원상 복구.
+  - **복원/유지가 필요했던 3건** (전부 "클래스명이 여러 파일에서 우연히 재사용됨" 패턴):
+    1) `worry-module.css`의 `.worry-board-header` — 교사 헤더 강제 트리오(24-27, 아직 미착수
+       범위)와 얽혀 있어 제거 시 실측 회귀(height 120px→117px) 확인 후 복원.
+    2) `emotion-module.css`의 `.ai-content`/`.ai-content p` — `17-personality-module.css`도
+       동일 이름의 `.ai-content`를 정의하고 이 파일보다 나중에 로드되어, `!important` 없이는
+       성격모듈 값(1.1rem)이 감정모듈 값(14px)을 이김. 라이브로 폰트 크기 변화 확인 후 복원.
+    3) `personality-module.css`의 `.activity-title`(font-weight/color) — `04-dashboards-t-main.css`/
+       `19-dashboards-t-relationship.css`(둘 다 교사 대시보드 전역 파일) 양쪽에 동일 클래스의
+       경쟁 `!important`가 있어 사전 분석으로 처음부터 제외.
+  - 매 파일 개별 커밋(SCT+worry+HTP는 이미 이전 세션에 커밋된 것 포함, 이번 세션 커밋:
+    `233e1b1`/HTP, `baf5bf3`/emotion, `3cf4607`/relationship, `d3eafd3`/personality), 매번
+    `node tools/check-syntax.mjs`(191파일 정상)와 `npx vitest run`(352파일/3023테스트) 통과 확인.
+  - **Phase C의 범위는 이 6개 모듈로 한정**된다. 교사 대시보드 셸 관련 전역 파일
+    (01-08, 19, 32, 33)과 순수 전역 파일(13-responsive, 20-23)은 Phase P가 아직 그 화면들을
+    끝내지 않아 스코프 경쟁이 사라지지 않았으므로 의도적으로 건드리지 않음. 헤더 강제 트리오
+    (24-27)도 계획대로 계속 보류. 상세: `docs/superpowers/plans/2026-07-03-major-overhaul-readiness-plan.md`
+    §3 Phase C 섹션.
+
 - **★★★ Phase P 다섯 번째(마지막) 화면 — HTP(집-나무-사람) 화면전환만 React 이전 (2026-07-05)
   ★★★**: 사용자가 "htp를 끝까지 해줘"로 보류했던 HTP 마무리를 지시. 이전 세션에서 캔버스
   복잡성 때문에 건너뛰었던 것을 이번엔 끝까지 완료.
