@@ -1,5 +1,29 @@
 # 진행 로그 (PROGRESS)
 
+- **§7 2단계 — t-screenshot-module.js 이전 + 라이브 버그 발견/수정 (2026-07-05)**:
+  `t-teacher-management.js` 다음으로 `t-report-manager.js`(949줄)와 `t-sct.js`(1,326줄)를
+  조사했으나 둘 다 **화면이 아니라 서비스 모듈**이고 `t-overview.js`(5,410줄, 아직 미착수)가
+  `window.SCTModule.*`/`window.showSCTDetail` 등을 20곳 넘게 소비하고 있어 따로 완주 불가 —
+  t-overview.js 처리 시점으로 미룸(계획서 §7에 기록). 대신 `t-screenshot-module.js`(500줄,
+  유일한 소비자가 `TeacherTodayView.jsx` 하나임을 grep으로 확인)로 전환.
+  - html2canvas 스크린샷 로직을 `src/ui/teacher-today/screenshot.js`로 그대로 이전.
+  - 원본의 MutationObserver+setInterval+`cloneNode(true)` 버튼 재부착 메커니즘은 완전
+    제거(React가 버튼을 직접 그리고 onClick을 이미 붙임 — 불필요).
+  - **라이브 버그 발견 및 수정**: 그 `cloneNode` 교체가 React의 내부 fiber 참조를 끊어서
+    실제로는 "결과 다운로드" 버튼을 클릭해도 `downloadTodayWeatherScreenshot`이 전혀
+    호출되지 않는 상태였음(콘솔 에러 없이 조용히 죽어있던 회귀, 라이브로 클릭 전/후 비교해
+    확인). 이번 이전으로 같이 고쳐짐 — html2canvas를 스텁해서 클릭 시 실제로 호출되는 것
+    확인.
+  - 호버/포커스 버튼 스타일은 React state(`isHighlighted`)로 동일하게 재현.
+  - 기존 bare-call 테스트(`teacher-today-view.test.jsx`)가 `Header`의 신규 `useState`로
+    깨져 삭제, 커버리지는 기존 RTL 파일로 이전+보강(호버 스타일/클릭 핸들러 신규 테스트
+    추가).
+  - 검증: check-syntax(193파일)+vitest(352파일/3044테스트) + 교사 계정 라이브 스모크,
+    콘솔 에러 0.
+  - **게이지: 86,735 → 86,235줄(-500)**. 커밋 `adb5e06`.
+  - **다음**: §7 2단계 나머지 — `t-growth-trend.js`(2,226줄, ESM import 이미 사용 중이라
+    가장 마무리하기 쉬워 보임) 또는 `t-students-main.js`(2,585줄, React 셸 이미 존재).
+
 - **★★★ §7 2단계 첫 완료 — t-teacher-management.js 전체 이전 (2026-07-05) ★★★**:
   클래식 래칫 계획 아래 첫 실제 화면 완주. 계약 조사 결과 `t-teacher-management.js`(1,071줄)는
   이미 ES 모듈(import/export)이었지만 82곳의 `getElementById`/`querySelector`/`innerHTML`로

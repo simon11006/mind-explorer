@@ -317,7 +317,12 @@
   체크리스트에 넣는다.
 
 **2단계 — teacher/ 소형~중형 화면 (파일당 세션 1개 목표)**
-- [ ] `t-report-manager.js` (949줄)
+- [ ] `t-report-manager.js` (949줄) — **재조사(2026-07-05): "화면"이 아니라 서비스
+      클래스**(`TeacherReportManager`: 보고서 저장/조회/삭제/생성 Firestore CRUD, DOM
+      조작 없음) + 재분석 로딩 오버레이 함수 2개(`regenerateSCTAnalysisNew`/
+      `regenerateHTPAnalysisNew`, 각각 raw HTML 오버레이 표시 후 `window.SCTModule`/
+      `window.HTPModule` 분석 함수 호출). t-sct.js와 같은 이유로 t-overview.js와 얽혀있어
+      **뒤로 미룸** — t-overview.js 처리 시점에 함께.
 - [x] `t-teacher-management.js` (1,071줄) — **완료(2026-07-05)**. Firestore CRUD/캐스케이드
       로직 전부를 `src/data/teacher-management-repository.js`(순수 함수 14개 테스트 포함)로
       추출, `useTeacherManagementData` 훅이 로드/검색/정렬/모달상태/CRUD를 전부 소유,
@@ -333,8 +338,25 @@
       관리자 계정(`admin`/`admin1006`) 라이브 스모크(실제 교사 19명 로드, 검색으로 4명 필터링,
       정렬 토글 asc/desc, 수정 모달 실제 데이터 프리필+NEIS 위젯 주입, 삭제 확인 모달까지
       전부 확인, 콘솔 에러 0). 게이지: 87,817 → 86,735줄(-1,082).
-- [ ] `t-sct.js` (1,326줄) — React 셸(`teacher-sct-report/`) 이미 존재.
-- [ ] `t-screenshot-module.js` (500줄) — html2canvas 명령형 로직, ESM 모듈화만.
+- [ ] `t-sct.js` (1,326줄) — **재조사 결과(2026-07-05): 예상보다 훨씬 큼.** 직접 DOM 조작은
+      2곳뿐(둘 다 `mountSctTeacherReportView()`의 컨테이너 참조일 뿐, 진짜 문제 아님) —
+      이미 Phase 12에서 React 렌더로 전환됨(파일 내 주석 확인). 진짜 남은 문제는
+      `window.SCTModule.*`/`window.showSCTDetail` 등을 **t-overview.js(5,410줄)와
+      t-report-manager.js(949줄)가 20곳 넘게 소비**한다는 것 — 이 파일 하나만 따로 완주할 수
+      없고 t-overview.js를 손대는 시점에 함께 처리해야 함. **뒤로 미룸**(아래 3단계
+      t-overview.js 항목에서 함께 처리).
+- [x] `t-screenshot-module.js` (500줄) — **완료(2026-07-05)**. 유일한 소비자가
+      `TeacherTodayView.jsx` 하나뿐임을 grep으로 확인 후 이전. html2canvas 로직은
+      `src/ui/teacher-today/screenshot.js`로 그대로 옮기고, 원본의 MutationObserver+
+      setInterval+cloneNode 버튼 재부착 메커니즘은 통째로 제거(React가 버튼을 직접 그리고
+      onClick을 이미 붙이고 있어 불필요). **부수 발견**: 그 cloneNode 교체가 React의 내부
+      fiber 참조를 끊어버려서 실제로는 "결과 다운로드" 버튼이 클릭해도 아무 반응이 없던
+      상태였음(라이브로 확인, 콘솔 에러도 없어 눈에 안 띄던 회귀) — 이번 이전으로 같이 고쳐짐.
+      호버/포커스 스타일은 React state(`isHighlighted`)로 동일하게 재현. 기존 bare-call
+      테스트 파일(`teacher-today-view.test.jsx`)이 `Header`의 신규 `useState`로 깨져
+      삭제, 커버리지는 RTL 파일로 이전+보강(호버 스타일, 클릭 핸들러 신규 케이스 추가).
+      검증: check-syntax(193파일)+vitest(352파일/3044테스트) + 라이브(교사 계정, html2canvas
+      스텁으로 실제 호출 확인, 콘솔 에러 0). 게이지: 86,735 → 86,235줄(-500).
 - [ ] `t-growth-trend.js` (2,226줄) — ESM import 이미 사용 중(가장 현대적), 마무리만.
 - [ ] `t-students-main.js` (2,585줄) — React 셸(`teacher-students/`) 이미 존재.
 
