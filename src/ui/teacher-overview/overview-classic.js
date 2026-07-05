@@ -1,7 +1,7 @@
 ﻿/**
  * 마음탐험대 - 검사 현황 개요 및 통합 관리 시스템
- * 파일: teacher/t-overview.js
- * 
+ * 파일: src/ui/teacher-overview/overview-classic.js (Phase P: teacher/t-overview.js에서 이전, 로직 동일)
+ *
  * 주요 기능:
  * - 검사 현황 개요 메인 화면
  * - 종합 전문 보고서 (SCT + HTP 통합)
@@ -10,11 +10,11 @@
  * - AI 결과 통합 관리
  */
 
-import { AppState } from '../app.js';
-import { getActiveApiKey, callGeminiAPI as legacyCallGeminiAPI } from '../src/app/legacy-globals.js';
-import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs } from '../src/data/report-cache-repository.js';
-import { queryTestResults } from '../src/data/test-results-repository.js';
-import { deletePersonalityTeacherReportsByStudentInfo, deletePersonalityTeacherReportsByResultId } from '../src/data/personality-teacher-reports-repository.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey, callGeminiAPI as legacyCallGeminiAPI } from '../../app/legacy-globals.js';
+import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs } from '../../data/report-cache-repository.js';
+import { queryTestResults } from '../../data/test-results-repository.js';
+import { deletePersonalityTeacherReportsByStudentInfo, deletePersonalityTeacherReportsByResultId } from '../../data/personality-teacher-reports-repository.js';
 import {
     QUARTER_INFO, RISK_LEVELS, DEVELOPMENTAL_STANDARDS, getCurrentQuarter as getCurrentQuarterPure,
     filterDataByQuarter as filterDataByQuarterPure, getRiskLevelText as getRiskLevelTextPure,
@@ -24,7 +24,7 @@ import {
     generateScoreExplanation as generateScoreExplanationPure,
     calculateComprehensiveScoreFromDomains as calculateComprehensiveScoreFromDomainsPure,
     extractDomainScores as extractDomainScoresPure,
-} from '../src/data/comprehensive-score.js';
+} from '../../data/comprehensive-score.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {

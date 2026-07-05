@@ -1,7 +1,7 @@
 /**
  * 마음탐험대 - 교사 학생 상세 화면 및 분석
- * 파일: teacher/t-students-detail.js
- * 
+ * 파일: src/ui/teacher-students-detail/students-detail-classic.js (Phase P: teacher/t-students-detail.js에서 이전, 로직 동일)
+ *
  * 주요 기능:
  * - 학생 상세 5탭 화면 구조
  * - 감정 분석 및 차트 렌더링
@@ -10,15 +10,15 @@
  * - 소통 레벨 및 배지 시스템
  */
 
-import { AppState } from '../app.js';
-import { getActiveApiKey } from '../src/app/legacy-globals.js';
-import { deleteEmotionById, fetchStudentEmotionRecords } from '../src/data/emotions-repository.js';
-import { deleteTestResult, fetchTestResult, queryTestResults } from '../src/data/test-results-repository.js';
-import { bestCompletedLevel } from '../src/data/emotion-learning-progress.js';
-import { queryCounselingRecords } from '../src/data/counseling-records-repository.js';
-import { queryCounselingRequests } from '../src/data/counseling-requests-repository.js';
-import { classifyStudent, calculateVariance } from '../src/data/analysis-engine.js';
-import { formatDateRelative } from '../src/data/student-row-view-model.js';
+import { AppState } from '../../../app.js';
+import { getActiveApiKey } from '../../app/legacy-globals.js';
+import { deleteEmotionById, fetchStudentEmotionRecords } from '../../data/emotions-repository.js';
+import { deleteTestResult, fetchTestResult, queryTestResults } from '../../data/test-results-repository.js';
+import { bestCompletedLevel } from '../../data/emotion-learning-progress.js';
+import { queryCounselingRecords } from '../../data/counseling-records-repository.js';
+import { queryCounselingRequests } from '../../data/counseling-requests-repository.js';
+import { classifyStudent, calculateVariance } from '../../data/analysis-engine.js';
+import { formatDateRelative } from '../../data/student-row-view-model.js';
 import {
     getMonthlyEmotions as getMonthlyEmotionsPure, getPreviousMonthEmotions as getPreviousMonthEmotionsPure,
     analyzeStudentEmotions as analyzeStudentEmotionsPure, calculateEmotionVariance as calculateEmotionVariancePure,
@@ -28,7 +28,7 @@ import {
     createStudentProfileForClassification as createStudentProfileForClassificationPure,
     analyzeGrowthPoints as analyzeGrowthPointsPure,
     calculateCommunicationLevel as calculateCommunicationLevelPure,
-} from '../src/data/student-emotion-classification.js';
+} from '../../data/student-emotion-classification.js';
 
 const StudentManagement = new Proxy({}, {
     get(_target, prop) {

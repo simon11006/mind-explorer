@@ -25,13 +25,13 @@ import '../../teacher/t-main.js';
 import '../../teacher/t-today.js';
 // t-screenshot-module.js Phase P 완료(2026-07-05) — src/ui/teacher-today/screenshot.js로 이전, 삭제.
 // t-students-main.js Phase P 완료(2026-07-05) — src/ui/teacher-students/로 전체 이전, 삭제.
-import '../../teacher/t-students-detail.js';
+import '../ui/teacher-students-detail/students-detail-classic.js';
 // t-teacher-management.js Phase P 완료(2026-07-05) — src/ui/teacher-management/로 전체 이전, 삭제.
 import '../ui/teacher-analysis/analysis-classic.js';
 import '../../teacher/t-sct.js';
 import '../ui/teacher-htp/htp-classic.js';
 import '../../teacher/t-report-manager.js';
-import '../../teacher/t-overview.js';
+import '../ui/teacher-overview/overview-classic.js';
 import '../ui/teacher-counseling/counseling-classic.js';
 import '../ui/teacher-resource-share/resource-share-classic.js';
 import '../../relationship-report.js';
