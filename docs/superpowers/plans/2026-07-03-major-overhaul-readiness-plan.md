@@ -275,11 +275,12 @@
   (루트 모듈 32,888 + `teacher/` 54,580 + `shared/legacy-utils.js` 349).
   매 세션 종료 시 `wc -l`로 재측정해 PROGRESS.md에 기록한다. **이 숫자가 직전 기록보다
   커진 커밋은 그 자체로 회귀다** — 즉시 revert.
-- 측정 명령(항상 동일하게):
+- 측정 명령(항상 동일하게. **2026-07-05: `teacher/` 폴더가 완전히 이전·삭제되어
+  명령에서 제거함** — Stage 3 전체 완료, 남은 건 아래 루트 모듈 + `shared/legacy-utils.js`뿐):
   ```bash
   wc -l app.js student-dashboard.js emotion-module.js htp-module.js sct-module.js \
     personality-module.js relationship-module.js worry-module.js relationship-report.js \
-    class-emotion-level.js emotion-learning-progress.js teacher/*.js shared/legacy-utils.js | tail -1
+    class-emotion-level.js emotion-learning-progress.js shared/legacy-utils.js | tail -1
   ```
 - **⚠️ 유일한 예외 — `relationship-report.js`(206줄)는 영구 클래식(UMD)으로 유지한다.**
   2026-06-15에 이미 ESM 브리지로 시도했다가 **`file://` 프로토콜(서버 없이 로컬로 여는
@@ -317,12 +318,11 @@
   체크리스트에 넣는다.
 
 **2단계 — teacher/ 소형~중형 화면 (파일당 세션 1개 목표)**
-- [ ] `t-report-manager.js` (949줄) — **재조사(2026-07-05): "화면"이 아니라 서비스
-      클래스**(`TeacherReportManager`: 보고서 저장/조회/삭제/생성 Firestore CRUD, DOM
-      조작 없음) + 재분석 로딩 오버레이 함수 2개(`regenerateSCTAnalysisNew`/
-      `regenerateHTPAnalysisNew`, 각각 raw HTML 오버레이 표시 후 `window.SCTModule`/
-      `window.HTPModule` 분석 함수 호출). t-sct.js와 같은 이유로 t-overview.js와 얽혀있어
-      **뒤로 미룸** — t-overview.js 처리 시점에 함께.
+- [x] `t-report-manager.js` (949줄) — "화면"이 아니라 서비스 클래스(`TeacherReportManager`:
+      보고서 저장/조회/삭제/생성 Firestore CRUD, DOM 조작 없음). t-overview.js/t-sct.js와
+      함께 처리하지 않아도 됨을 확인 — 이미 ESM+window.* 브릿지뿐이라 **물리적 이동만**으로
+      완료: `src/ui/teacher-report-manager/report-manager-classic.js`. 커밋 `0a6bf47`
+      (2026-07-05).
 - [x] `t-teacher-management.js` (1,071줄) — **완료(2026-07-05)**. Firestore CRUD/캐스케이드
       로직 전부를 `src/data/teacher-management-repository.js`(순수 함수 14개 테스트 포함)로
       추출, `useTeacherManagementData` 훅이 로드/검색/정렬/모달상태/CRUD를 전부 소유,
@@ -338,13 +338,12 @@
       관리자 계정(`admin`/`admin1006`) 라이브 스모크(실제 교사 19명 로드, 검색으로 4명 필터링,
       정렬 토글 asc/desc, 수정 모달 실제 데이터 프리필+NEIS 위젯 주입, 삭제 확인 모달까지
       전부 확인, 콘솔 에러 0). 게이지: 87,817 → 86,735줄(-1,082).
-- [ ] `t-sct.js` (1,326줄) — **재조사 결과(2026-07-05): 예상보다 훨씬 큼.** 직접 DOM 조작은
-      2곳뿐(둘 다 `mountSctTeacherReportView()`의 컨테이너 참조일 뿐, 진짜 문제 아님) —
-      이미 Phase 12에서 React 렌더로 전환됨(파일 내 주석 확인). 진짜 남은 문제는
-      `window.SCTModule.*`/`window.showSCTDetail` 등을 **t-overview.js(5,410줄)와
-      t-report-manager.js(949줄)가 20곳 넘게 소비**한다는 것 — 이 파일 하나만 따로 완주할 수
-      없고 t-overview.js를 손대는 시점에 함께 처리해야 함. **뒤로 미룸**(아래 3단계
-      t-overview.js 항목에서 함께 처리).
+- [x] `t-sct.js` (1,326줄) — 다른 파일들의 `window.SCTModule.*`/`window.showSCTDetail` 소비는
+      전부 bare 식별자 브릿지라 t-overview.js/t-report-manager.js가 이미 이전된 뒤에도
+      문제 없음을 확인 — **물리적 이동만**으로 완료: `src/ui/teacher-sct/sct-classic.js`.
+      라이브 검증: 검사결과 탭에서 완료된 SCT 결과 "결과보기" 클릭 → 교사용 보고서
+      정상 렌더(마음 건강 평가 6/10점). 커밋 `0a6bf47` (2026-07-05).
+      **게이지(report-manager+sct 합산): 35,520 → 33,245줄. `teacher/` 폴더 완전히 삭제됨.**
 - [x] `t-screenshot-module.js` (500줄) — **완료(2026-07-05)**. 유일한 소비자가
       `TeacherTodayView.jsx` 하나뿐임을 grep으로 확인 후 이전. html2canvas 로직은
       `src/ui/teacher-today/screenshot.js`로 그대로 옮기고, 원본의 MutationObserver+
@@ -393,7 +392,7 @@
       브릿지+목록으로 복귀), 콘솔 에러 0(발견한 버그 제외).
       게이지: 84,008 → 81,427줄(-2,581). **§7 2단계 완료.**
 
-**3단계 — teacher/ 대형 화면 (파일당 세션 1~2개)**
+**3단계 — teacher/ 대형 화면 (파일당 세션 1~2개) — ✅ 전체 완료(2026-07-05), `teacher/` 폴더 삭제됨**
 - [x] `t-today.js` (3,744줄) — 물리적 이동만: `src/ui/teacher-today-classic/today-classic.js`.
       커밋 `a18ad1b` (2026-07-05).
 - [x] `t-htp.js` (3,050줄) — 물리적 이동만(React 셸 없음, mountTeacherReportHtmlView
@@ -434,7 +433,9 @@
 - [ ] `app.js` (4,656줄) — 전역 셸. 최후.
 
 **5단계 — 마무리**
-- [ ] `teacher/` 폴더가 비면 폴더 삭제, `src/app/main.js`의 해당 import 제거.
+- [x] `teacher/` 폴더가 비면 폴더 삭제, `src/app/main.js`의 해당 import 제거 — **완료
+      (2026-07-05, 커밋 `0a6bf47`)**. 3단계 마지막 두 파일 이전 직후 폴더가 자연스럽게
+      비어 조기 완료됨.
 - [ ] Phase C 잔여분: 교사 셸 전역 CSS(01-08, 19, 32, 33)와 헤더 강제 트리오(24-27),
       전역 파일(13, 20-23)의 `!important` 정리 — **교사 셸 동작 이전이 끝난 뒤에만**
       (기존 규칙 유지).

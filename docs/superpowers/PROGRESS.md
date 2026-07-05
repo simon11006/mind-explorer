@@ -1,3 +1,20 @@
+- **★★★ §7 3단계 완전 종료 — t-report-manager.js + t-sct.js 이전, `teacher/` 폴더 삭제 (2026-07-05) ★★★**:
+  마지막 남은 두 파일도 동일 조건(이미 ESM, `window.*` 브릿지로만 통신) 확인 후 물리적 이동.
+  - `t-report-manager.js`(949줄, Firestore 전용 보고서 CRUD) →
+    `src/ui/teacher-report-manager/report-manager-classic.js`
+  - `t-sct.js`(1,326줄, SCT 분석+AI 위험도+교사보고서) → `src/ui/teacher-sct/sct-classic.js`
+  - 검증: check-syntax+vitest(3069)+build OK. 관리자로 검사결과 탭 1분기 전환 → 실제 완료된
+    SCT 검사의 "결과보기" 클릭 → `showSCTDetail`이 만드는 교사용 보고서(마음 건강 평가
+    6/10점, 검사일/분석일 실데이터) 정상 렌더 확인, 콘솔에러 0.
+  - **게이지: 35,520 → 33,245줄. `teacher/` 폴더가 완전히 비어 삭제됨**(계획서 §7 5단계
+    "폴더 삭제" 항목을 자연스럽게 조기 완료). 커밋 `0a6bf47`.
+  - `ROADMAP.md`/`CLAUDE.md`의 "클래식 파일 = 루트 모듈 JS + teacher/*.js" 서술과 게이지
+    측정 명령(`wc -l ... teacher/*.js ...`)에서 `teacher/*.js` 부분 제거(더 이상 해당 없음).
+  - **§7 3단계(teacher/ 대형 화면 9개) 전체 완료.** 남은 건 §7 4단계(루트 학생 모듈:
+    `sct-module.js`/`personality-module.js`/`relationship-module.js`/`emotion-module.js`/
+    `student-dashboard.js`/`htp-module.js`/`app.js`, 총 32,888줄)와 `relationship-report.js`
+    영구 예외뿐.
+
 - **★★★ §7 3단계 사실상 완료 — t-today.js + t-main.js + t-relationship.js 이전, 4.5만줄 목표 대폭 초과 달성 (2026-07-05) ★★★**:
   계획서가 "역방향 의존"을 이유로 최후순위로 미뤄뒀던 두 파일(`t-main.js` 교사 셸 본체,
   `t-relationship.js` 소시오그램 최대 파일)까지 포함해 남은 대형 파일 3개를 한 번에 처리.
