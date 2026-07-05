@@ -419,7 +419,7 @@ path {
     color: var(--mte-legacy-546e7a);
     font-weight: 600;
     line-height: 1.2;
-    overflow: visible !important;
+    overflow: visible;
 }
 
 .status-icon {
@@ -429,8 +429,8 @@ path {
 
 .thought-map .status-text {
     white-space: nowrap;
-    overflow: visible !important;
-    text-overflow: none !important;
+    overflow: visible;
+    text-overflow: none;
 }
 
 .region-name {
@@ -585,8 +585,8 @@ path {
 
 .thought-map .status-text {
     white-space: nowrap;
-    overflow: visible !important;
-    text-overflow: none !important;
+    overflow: visible;
+    text-overflow: none;
 }
 
 /* =================================================================
@@ -880,7 +880,7 @@ path {
     }
 
     .sct-title-content {
-        text-align: center !important;
+        text-align: center;
     }
 
     .reanalyze-btn {

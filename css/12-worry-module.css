@@ -301,7 +301,7 @@
 
 .board-table th.text-center,
 .board-table td.text-center {
-    text-align: center !important;
+    text-align: center;
 }
 
 .board-table .post-title {
@@ -421,13 +421,13 @@
 
 /* 페이지네이션 */
 .pagination {
-    display: flex !important;
+    display: flex;
     justify-content: center;
     align-items: center;
     gap: var(--mte-legacy-space-15px);
     margin: var(--mte-legacy-space-20px) 0;
-    visibility: visible !important;
-    opacity: 1 !important;
+    visibility: visible;
+    opacity: 1;
     background-color: var(--mte-legacy-f9f9f9);
     padding: var(--mte-legacy-space-15px);
     border-radius: 10px;
@@ -1074,6 +1074,10 @@
 }
 
 /* 교사용 고민망원경 헤더 - 통일된 스타일 */
+/* 🔧 Phase C: 이 블록은 .teacher-header-unified와 함께 쓰여 24-27번 헤더 강제 트리오와
+   얽혀있다(교사 셸 동작 이전 전에는 그 파일들을 건드리지 않기로 계획서에 명시돼 있음).
+   !important를 제거했더니 실제로 height가 120px→117px로 바뀌는 회귀가 라이브에서
+   확인되어 이 블록만 원상 복구함(2026-07-05). */
 .worry-board-header {
     background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
     color: white !important;
