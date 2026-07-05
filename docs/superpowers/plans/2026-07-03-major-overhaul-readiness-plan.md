@@ -271,16 +271,17 @@
     기능 코드를 덧붙이는 것은 어떤 이유로도 금지.
   - 클래식 파일에 허용되는 편집은 단 두 가지: **삭제**(이전 완료된 코드 제거)와
     **삭제를 설명하는 주석 추가**뿐.
-- **게이지(기준선)**: 레거시 JS 총줄수 — 2026-07-05 현재 **87,817줄**
+- **게이지(기준선)**: 레거시 JS 총줄수 — 2026-07-05 시작 시점 **87,817줄**
   (루트 모듈 32,888 + `teacher/` 54,580 + `shared/legacy-utils.js` 349).
   매 세션 종료 시 `wc -l`로 재측정해 PROGRESS.md에 기록한다. **이 숫자가 직전 기록보다
   커진 커밋은 그 자체로 회귀다** — 즉시 revert.
-- 측정 명령(항상 동일하게. **2026-07-05: `teacher/` 폴더가 완전히 이전·삭제되어
-  명령에서 제거함** — Stage 3 전체 완료, 남은 건 아래 루트 모듈 + `shared/legacy-utils.js`뿐):
+  **✅ 2026-07-05 같은 날 206줄까지 완주.** `teacher/` 폴더와 `shared/` 폴더 모두 완전히
+  비어 삭제됨. 루트에 남은 클래식 파일은 영구 예외 `relationship-report.js` 하나뿐.
+- 측정 명령(항상 동일하게. **2026-07-05: `teacher/`·`shared/` 폴더가 완전히 이전·삭제되고
+  `app.js`도 `src/app/app-classic.js`로 이전되어 명령이 대폭 축소됨** — 이제 사실상
+  `relationship-report.js` 하나만 남았는지 확인하는 용도):
   ```bash
-  wc -l app.js student-dashboard.js emotion-module.js htp-module.js sct-module.js \
-    personality-module.js relationship-module.js worry-module.js relationship-report.js \
-    class-emotion-level.js emotion-learning-progress.js shared/legacy-utils.js | tail -1
+  wc -l relationship-report.js
   ```
 - **⚠️ 유일한 예외 — `relationship-report.js`(206줄)는 영구 클래식(UMD)으로 유지한다.**
   2026-06-15에 이미 ESM 브리지로 시도했다가 **`file://` 프로토콜(서버 없이 로컬로 여는
@@ -437,14 +438,25 @@
       `src/ui/class-emotion-level-classic/`, `emotion-learning-progress.js`→
       `src/ui/emotion-learning-progress-classic/`. 커밋 `187f390`.
       **게이지: 33,245 → 5,703 → 5,219줄.**
-- [ ] `app.js` (4,656줄) — 전역 셸. **최후, 아직 미착수.** 거의 모든 파일이 `AppState`를
-      여기서 import하므로 이동 시 blast radius가 훨씬 큼(수십 곳의 import 경로 수정 필요).
-      물리적 이동이 가능한지, 아니면 진짜 구조 변경이 필요한지 재조사부터 시작할 것.
+- [x] `app.js` (4,656줄) — 전역 셸. 21개 실제 소비 파일(grep으로 전수 확인, `AppState`는
+      window 브릿지가 없는 진짜 ES export라 전부 실제 import) + `main.js` 1곳 +
+      테스트 2곳(`vi.mock`)의 경로를 전부 갱신 → `src/app/app-classic.js`로 이동.
+      `main.js`의 import 위치(순서)는 그대로 유지해 로드 순서 불변. 검증: check-syntax+
+      vitest(3069)+build(342 모듈 정상 트랜스폼) OK. 완전히 비운 세션에서 학생
+      로그인→대시보드→감정나침반, 관리자 로그인→교사 셸까지 라이브 전수 확인, 콘솔에러 0.
+      **게이지: 5,219 → 563줄.** 커밋 `1870f15`.
+- [x] `shared/legacy-utils.js`(357줄) — 실제 소비처 5곳(grep 확인, 나머지는 주석)만
+      경로 수정 → `src/app/legacy-utils-classic.js`. `main.js`에서의 로드 순서(2번째,
+      firebase-bootstrap.js 다음) 그대로 유지. 검증 동일 + 학생 대시보드 날짜 헤더
+      ("2026년 7월 6일 월요일") 정상 렌더로 `formatDate`/`getCurrentDate` 이관 확인.
+      **게이지: 563 → 206줄. `shared/` 폴더 삭제.** 커밋 `0507bb1`.
+      **§7 전체 완료 — 남은 클래식 파일은 영구 예외 `relationship-report.js` 하나뿐.**
 
 **5단계 — 마무리**
 - [x] `teacher/` 폴더가 비면 폴더 삭제, `src/app/main.js`의 해당 import 제거 — **완료
       (2026-07-05, 커밋 `0a6bf47`)**. 3단계 마지막 두 파일 이전 직후 폴더가 자연스럽게
       비어 조기 완료됨.
+- [x] `shared/` 폴더도 같은 이유로 삭제 — **완료(2026-07-05, 커밋 `0507bb1`)**.
 - [ ] Phase C 잔여분: 교사 셸 전역 CSS(01-08, 19, 32, 33)와 헤더 강제 트리오(24-27),
       전역 파일(13, 20-23)의 `!important` 정리 — **교사 셸 동작 이전이 끝난 뒤에만**
       (기존 규칙 유지).

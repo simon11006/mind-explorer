@@ -1,3 +1,27 @@
+- **★★★★★ §7 클래식 래칫 완주 — app.js + shared/legacy-utils.js 이전, 사실상 종료
+  (2026-07-05) ★★★★★**: 오늘 하루 만에 87,817줄 기준선에서 시작해 **206줄까지** 완주.
+  마지막 두 파일은 "다른 모든 것보다 나중에"로 미뤄뒀던 항목들.
+  - **`app.js`(4,656줄, 전역 셸 — AppState/showModal/hideModal 정의)**: window 브릿지 없이
+    순수 ES export라 전부 진짜 import인 소비 파일을 grep으로 21개 확정(테스트 2개의
+    `vi.mock` 포함 24곳). `src/app/app-classic.js`로 이동(같은 `src/app/` 안의
+    app-state.js/router.js/legacy-globals.js와 한 자리). 소비처별 상대경로:
+    `lang/*`→`../src/app/app-classic.js`, 같은 폴더(`src/app/*`)→`./app-classic.js`,
+    `src/ui/*/*`→`../../app/app-classic.js`. `main.js`의 import는 정확히 같은 줄 위치를
+    유지해 로드 순서 불변. **게이지: 5,219 → 563줄.** 커밋 `1870f15`.
+  - **`shared/legacy-utils.js`(357줄, 맨 처음 로드되는 기반 브릿지)**: 실제 소비처 5곳뿐
+    (`app-classic.js`, `main.js`, `TeacherManagementView.jsx`, `TeacherTodayView.jsx`,
+    `useTeacherTodayData.js` — 나머지는 전부 주석). `src/app/legacy-utils-classic.js`로
+    이동, `main.js`에서의 두 번째 import 위치(firebase-bootstrap.js 다음) 그대로 유지.
+    `shared/` 폴더 완전히 비어 삭제. **게이지: 563 → 206줄.** 커밋 `0507bb1`.
+  - 검증(둘 다): check-syntax+vitest(3069)+build(342 모듈) OK. **완전히 비운 세션
+    (localStorage/sessionStorage clear)에서 처음부터 다시** 학생 로그인(한국초/4학년/
+    1반/1번)→대시보드(날짜 헤더 "2026년 7월 6일 월요일" 정상 렌더로 formatDate 확인)→
+    감정나침반, 그리고 관리자 로그인(admin/admin1006)→교사 셸 전체 로드까지 라이브 전수
+    확인, 콘솔에러 0.
+  - **최종 게이지: 87,817 → 206줄.** 남은 건 영구 예외 `relationship-report.js` 하나뿐
+    (`file://` 프로토콜 호환 문제로 의도적으로 클래식 UMD 유지). **§7 클래식 래칫
+    완주 계획 전체 완료.** `teacher/`, `shared/` 폴더 모두 삭제됨.
+
 - **★★★ §7 4단계 사실상 완료 — 학생용 root 모듈 6개 + 소형 브릿지 3개 전체 이전
   (2026-07-05) ★★★**: `teacher/` 폴더 삭제 직후 곧바로 4단계(학생이 직접 쓰는 검사
   화면들)로 진입. 전부 동일 조건(이미 ESM, 서로 직접 import 없음, `window.*` 브릿지로만
