@@ -956,11 +956,10 @@ async function loadTab(tabName) {
                 break;
 
             case 'growth-trend':
-                if (typeof window.renderGrowthTrendTab === 'function') {
-                    await window.renderGrowthTrendTab();
-                } else {
-                    throw new Error('성장 추이 분석 탭을 불러올 수 없습니다.');
-                }
+                window.mountGrowthTrend(contentArea, {
+                    isAdminMode: TeacherDashboard.isAdminMode,
+                    teacherInfo: TeacherDashboard.teacherInfo || {},
+                });
                 break;
 
             case 'settings':

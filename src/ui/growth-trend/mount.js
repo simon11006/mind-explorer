@@ -1,6 +1,6 @@
 import React from 'react';
 import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
-import { GrowthTrend } from './GrowthTrend.jsx';
+import { GrowthTrendManaged } from './GrowthTrendManaged.jsx';
 
 // #tab-content는 today/students/tests/analysis 등 여러 교사 탭이 공유하는 노드라
 // createRoot를 노드당 한 번만 호출하는 공유 레지스트리를 써야 한다(dom-root-registry.js
@@ -8,6 +8,9 @@ import { GrowthTrend } from './GrowthTrend.jsx';
 // "You are calling ReactDOMClient.createRoot() on a container that has already been
 // passed to createRoot() before" 경고와 함께 두 루트가 같은 DOM을 두고 충돌한다
 // (라이브 테스트로 발견).
+//
+// Phase P 완료(2026-07-05): 데이터 로드/스코프/서브탭 상태를 전부 GrowthTrendManaged가
+// 소유한다. opts는 이제 { isAdminMode, teacherInfo }만 필요.
 export function mountGrowthTrend(container, opts = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) {
@@ -15,6 +18,6 @@ export function mountGrowthTrend(container, opts = {}) {
     return null;
   }
   const root = getOrCreateSharedRoot(el);
-  root.render(React.createElement(GrowthTrend, opts));
+  root.render(React.createElement(GrowthTrendManaged, opts));
   return root;
 }

@@ -74,6 +74,7 @@ export function GrowthTrend({
   onSwitchSubTab,
   onExportPDF,
   onExportExcel,
+  children,
 }) {
   const visibleTabs = useMemo(() => Object.entries(TAB_LABELS)
     .filter(([id, tab]) => (id !== 'measurement' || measureEnabled) && (isAdminMode || !tab.adminOnly)), [isAdminMode, measureEnabled]);
@@ -168,7 +169,11 @@ export function GrowthTrend({
       </div>
 
       {loading && <LoadingBlock />}
-      <div id="gt-sub-content" style={{ display: loading ? 'none' : undefined }} />
+      <div id="gt-sub-content" style={{ display: loading ? 'none' : undefined }}>
+        {!loading && children}
+      </div>
     </div>
   );
 }
+
+export { TAB_LABELS };

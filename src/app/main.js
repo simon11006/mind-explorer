@@ -36,7 +36,7 @@ import '../../teacher/t-counseling.js';
 import '../../teacher/t-resource-share.js';
 import '../../relationship-report.js';
 import '../../teacher/t-relationship.js';
-import '../../teacher/t-growth-trend.js';
+// t-growth-trend.js Phase P 완료(2026-07-05) — src/ui/growth-trend/로 전체 이전, 삭제.
 
 // 6. Cross-cutting class/level utilities
 import '../../class-emotion-level.js';
