@@ -1,20 +1,20 @@
 /**
  * 마음탐험대 - 오늘 마음 날씨 탭
- * 파일: teacher/t-today.js
- * 
+ * 파일: src/ui/teacher-today-classic/today-classic.js (Phase P: teacher/t-today.js에서 이전, 로직 동일)
+ *
  * 주요 기능:
  * - 오늘의 학급 현황 표시
  * - 실시간 감정 통계
  * - 긴급 알림 관리
  */
 
-import { showModal, hideModal } from '../app.js';
-import { getActiveApiKey, callGeminiAPI } from '../src/app/legacy-globals.js';
-import { createCounselingRecord, updateCounselingRecord } from '../src/data/counseling-records-repository.js';
-import { deleteCounselingRequest } from '../src/data/counseling-requests-repository.js';
-import { fetchClassEmotionRecordsByDate } from '../src/data/emotions-repository.js';
-import { fetchPendingCounselingRequests, fetchUnansweredWorryPosts, fetchScheduledCounselingForDate, fetchTodayAIChatSessions } from '../src/data/teacher-today-repository.js';
-import { computeTeacherTodayStats } from '../src/ui/teacher-today/today-summary.js';
+import { showModal, hideModal } from '../../../app.js';
+import { getActiveApiKey, callGeminiAPI } from '../../app/legacy-globals.js';
+import { createCounselingRecord, updateCounselingRecord } from '../../data/counseling-records-repository.js';
+import { deleteCounselingRequest } from '../../data/counseling-requests-repository.js';
+import { fetchClassEmotionRecordsByDate } from '../../data/emotions-repository.js';
+import { fetchPendingCounselingRequests, fetchUnansweredWorryPosts, fetchScheduledCounselingForDate, fetchTodayAIChatSessions } from '../../data/teacher-today-repository.js';
+import { computeTeacherTodayStats } from '../teacher-today/today-summary.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {

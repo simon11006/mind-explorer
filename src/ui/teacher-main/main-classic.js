@@ -1,7 +1,7 @@
 /**
  * 마음탐험대 - 교사 대시보드 메인 (관리자 7탭 구조 지원)
- * 파일: teacher/t-main.js
- * 
+ * 파일: src/ui/teacher-main/main-classic.js (Phase P: teacher/t-main.js에서 이전, 로직 동일)
+ *
  * 주요 기능:
  * - 교사/관리자 대시보드 레이아웃 초기화
  * - 7개 탭 네비게이션 관리 (관리자 모드)
@@ -10,31 +10,31 @@
  * - 공통 유틸리티 함수
  */
 
-import { AppState, showModal } from '../app.js';
+import { AppState, showModal } from '../../../app.js';
 import {
     updateTeacherByUserId, updateTeacherById, queryTeachers, batchUpdateTeachersByConditions,
     deleteTeacherById,
-} from '../src/data/teacher-settings-repository.js';
+} from '../../data/teacher-settings-repository.js';
 import {
     updateStudentById, queryStudents, fetchStudentById, batchUpdateStudentsByConditions,
     deleteStudentById,
-} from '../src/data/students-repository.js';
+} from '../../data/students-repository.js';
 import {
     deleteEmotionsByConditions, queryEmotions, deleteEmotionById, batchUpdateEmotionsByConditions,
-} from '../src/data/emotions-repository.js';
+} from '../../data/emotions-repository.js';
 import {
     deleteTestResultsByConditions, queryTestResults, deleteTestResult, batchUpdateTestResultsByConditions,
-} from '../src/data/test-results-repository.js';
-import { batchUpdateCounselingRecordsByConditions } from '../src/data/counseling-records-repository.js';
-import { deleteWorryPost, updateWorryPost } from '../src/data/worry-posts-repository.js';
+} from '../../data/test-results-repository.js';
+import { batchUpdateCounselingRecordsByConditions } from '../../data/counseling-records-repository.js';
+import { deleteWorryPost, updateWorryPost } from '../../data/worry-posts-repository.js';
 import {
     saveSystemNotice, addNoticeHistory, deleteSystemNotice, updateSystemNotice,
     deleteNoticeHistoryEntry, updateNoticeHistoryEntry,
-} from '../src/data/notices-repository.js';
-import { MAX_LEVEL as EMOTION_MAX_LEVEL, emotionsForLevel, nextLevelEmotions } from '../src/data/emotion-catalog.js';
-import { academicSemesterKey } from '../src/data/dates.js';
-import { summarizeClassProgress } from '../src/data/emotion-learning-progress.js';
-import { testCollections } from '../src/data/collections.js';
+} from '../../data/notices-repository.js';
+import { MAX_LEVEL as EMOTION_MAX_LEVEL, emotionsForLevel, nextLevelEmotions } from '../../data/emotion-catalog.js';
+import { academicSemesterKey } from '../../data/dates.js';
+import { summarizeClassProgress } from '../../data/emotion-learning-progress.js';
+import { testCollections } from '../../data/collections.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);

@@ -1,10 +1,11 @@
 /**
  * 교우관계 분석 대시보드 (sio.js 스타일)
+ * 파일: src/ui/teacher-relationship/relationship-classic.js (Phase P: teacher/t-relationship.js에서 이전, 로직 동일)
  * Firebase 데이터와 연동하여 실제 학생 정보를 표시하는 소시오그램
  */
 
-import { AppState, showModal, hideModal } from '../app.js';
-import { callGeminiAPI } from '../src/app/legacy-globals.js';
+import { AppState, showModal, hideModal } from '../../../app.js';
+import { callGeminiAPI } from '../../app/legacy-globals.js';
 import {
     percentile as percentilePure, calculateDegreeCentrality as calculateDegreeCentralityPure,
     calculateBetweennessCentrality as calculateBetweennessCentralityPure,
@@ -12,12 +13,12 @@ import {
     calculateEigenvectorCentrality as calculateEigenvectorCentralityPure,
     analyzeStructuralRoles as analyzeStructuralRolesPure,
     calculateSocialNetworkMetrics as calculateSocialNetworkMetricsPure,
-} from '../src/data/social-network-analysis.js';
+} from '../../data/social-network-analysis.js';
 import {
     computeLeadershipDistribution as computeLeadershipDistributionPure,
     computeMutualSelection as computeMutualSelectionPure,
     computeConflictRisk as computeConflictRiskPure,
-} from '../src/data/relationship-class-metrics.js';
+} from '../../data/relationship-class-metrics.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {

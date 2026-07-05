@@ -21,8 +21,8 @@ import '../../personality-module.js';
 import '../../relationship-module.js';
 
 // 5. Teacher feature modules
-import '../../teacher/t-main.js';
-import '../../teacher/t-today.js';
+import '../ui/teacher-main/main-classic.js';
+import '../ui/teacher-today-classic/today-classic.js';
 // t-screenshot-module.js Phase P 완료(2026-07-05) — src/ui/teacher-today/screenshot.js로 이전, 삭제.
 // t-students-main.js Phase P 완료(2026-07-05) — src/ui/teacher-students/로 전체 이전, 삭제.
 import '../ui/teacher-students-detail/students-detail-classic.js';
@@ -35,7 +35,7 @@ import '../ui/teacher-overview/overview-classic.js';
 import '../ui/teacher-counseling/counseling-classic.js';
 import '../ui/teacher-resource-share/resource-share-classic.js';
 import '../../relationship-report.js';
-import '../../teacher/t-relationship.js';
+import '../ui/teacher-relationship/relationship-classic.js';
 // t-growth-trend.js Phase P 완료(2026-07-05) — src/ui/growth-trend/로 전체 이전, 삭제.
 
 // 6. Cross-cutting class/level utilities
