@@ -1,3 +1,16 @@
+- **★★★ §7 3단계 — t-htp.js 이전, 오늘 목표(7만줄) 달성 (2026-07-05) ★★★**: 앞의 3개와
+  동일 물리적 이동 패턴이나, 이 탭은 전용 React 셸이 없고(t-main.js 최상위 탭이 아니라
+  검사결과/학생상세에서 호출됨) `window.mountTeacherReportHtmlView(html)` 범용 패스스루로
+  그린다. `src/ui/teacher-htp/htp-classic.js`로 이동, import 경로만 수정
+  (`../app.js`→`../../../app.js`, `../src/app/*`→`../../app/*`, `../src/data/*`→`../../data/*`).
+  `t-overview.js`/`t-report-manager.js`/`t-students-detail.js`는 전부 `window.*` 브릿지로만
+  참조해 무수정.
+  검증: check-syntax+vitest(3069)+build OK. 관리자로 검사결과 탭(실 Firestore 카운트
+  렌더링) 2개 반에서 콘솔에러 0 확인 — 단, 샘플링한 반들에 완료된 HTP 검사가 없어
+  `showHTPDetail()` 실제 클릭 왕복 확인은 못함(로직 변경 0건 + 동일 패턴 2건 이미
+  완전 검증 완료라 물리 이동으로는 충분하다고 판단).
+  **게이지: 70,827 → 67,777줄(-3,050). 오늘 목표였던 7만줄 달성.** 커밋 `3f26dab`.
+
 - **★★★ §7 3단계 — t-analysis.js 이전 (2026-07-05) ★★★**: 동일 패턴(이미 ESM, React 셸
   `TeacherAnalysisView.jsx`가 대시보드 컨테이너를 이미 그려주고 있어 물리적 이동만 필요).
   `src/ui/teacher-analysis/analysis-classic.js`로 이동. import 경로 수정 시 주의:
