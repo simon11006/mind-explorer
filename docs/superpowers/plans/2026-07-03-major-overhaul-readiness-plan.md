@@ -404,7 +404,9 @@
 - [x] `t-resource-share.js` (3,609줄) — 물리적 이동만(t-counseling.js와 동일 패턴):
       `src/ui/teacher-resource-share/resource-share-classic.js`. 게이지: 78,188 → 74,579줄
       (-3,609). 커밋 `c39067c` (2026-07-05).
-- [ ] `t-analysis.js` (3,752줄) — React 셸(`teacher-analysis/`) 이미 존재.
+- [x] `t-analysis.js` (3,752줄) — 물리적 이동만: `src/ui/teacher-analysis/analysis-classic.js`.
+      죽은 `createAnalysisHTML` 삭제. 게이지: 74,579 → 70,827줄(-3,752). 커밋 `3a29983`
+      (2026-07-05).
 - [ ] `t-overview.js` (5,410줄)
 - [ ] `t-students-detail.js` (5,490줄)
 - [ ] `t-main.js` (7,073줄) — 교사 셸 본체. **다른 t-* 파일들이 끝난 뒤 마지막에**

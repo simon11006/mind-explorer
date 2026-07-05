@@ -1,3 +1,14 @@
+- **★★★ §7 3단계 — t-analysis.js 이전 (2026-07-05) ★★★**: 동일 패턴(이미 ESM, React 셸
+  `TeacherAnalysisView.jsx`가 대시보드 컨테이너를 이미 그려주고 있어 물리적 이동만 필요).
+  `src/ui/teacher-analysis/analysis-classic.js`로 이동. import 경로 수정 시 주의:
+  `../app.js`(루트)는 새 위치 기준 `../../../app.js`(3단계 상위). 죽은
+  `createAnalysisHTML`(~150줄, React 셸이 이미 대체) 삭제.
+  검증: check-syntax+vitest(3069)+build OK, 관리자로 실데이터 확인 — 핵심지표
+  4장(건강도/긍정률/참여율/기록수), Chart.js 차트 4개(긍정률/위험신호/요일패턴/감정분포)
+  전부 렌더링, 학생 패턴 분류 탭(위험형 학생 카드 실데이터), AI 활동제안 섹션까지 정상.
+  **게이지: 78,188 → 74,579 → 70,827줄**(t-resource-share -3,609, t-analysis -3,752).
+  커밋 `c39067c`, `3a29983`. **오늘 목표 7만줄에 근접(70,827).**
+
 - **★★★ §7 3단계 — t-resource-share.js 이전 (2026-07-05) ★★★**: t-counseling.js와
   동일 패턴(이미 ESM, 목록은 실 React `mountTeacherResourcePostList`/`ResourcePostListView.jsx`
   마운트, 단건보기/글쓰기/수정/리치에디터/댓글은 아직 문자열 렌더 — 물리적 이동만 수행).
