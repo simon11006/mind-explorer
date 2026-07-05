@@ -1,3 +1,29 @@
+- **★★★ §7 2단계 완료 — t-students-main.js 전체 이전 (2026-07-05) ★★★**: 2단계의 마지막
+  항목. 목록/검색/정렬/통계는 이미 React 소유(이전 세션)였고, 이번엔 추가(개별+일괄엑셀)/
+  수정/삭제/상태툴팁/상태도움말을 전부 이전.
+  - `src/data/student-management-repository.js`: CRUD + 삭제 캐스케이드(SCT/HTP/감정/고민,
+    문자열·숫자 타입 혼재 대응 — 원본 그대로) + CSV 파싱 + 엑셀 템플릿, 테스트 14개.
+  - `AddStudentModal`/`EditStudentModal`/`StatusTooltip.jsx`: 실제 React 모달로 교체.
+    수정 모달의 스크롤위치 추적 로직(~150줄)은 `position:fixed` 오버레이가 원래 뷰포트
+    기준이라 통째로 불필요해짐.
+  - `t-students-detail.js`(미이전, 3단계 대상)가 bare 식별자로 참조하는
+    `getStudentRecentEmotion`/`evaluateStudentStatus`는 `src/data/student-status-legacy.js`로
+    이전 후 `shared/legacy-utils.js` 브릿지에 추가(기존 패턴 재사용).
+  - 완전히 죽은 함수 15개 삭제(구 React-이전 전 렌더러, 이미 no-op 페이지네이션, 즉시
+    덮어써지던 통계 재계산 체인).
+  - `t-main.js`의 'students' 케이스 6줄→1줄로 축소(스코프 해석 로직은
+    `src/ui/teacher-students/mount.js`로 이동, 순증가 없음).
+  - **라이브 검증 중 실제 버그 발견·수정**: 개별 등록 폼이 빈 값 제출 재검증을 안 해서
+    `parseInt('')`→NaN이 Firestore에 그대로 쓰였음 — 원본의 필드별 검증 메시지 복원.
+    발견 중 실제 생성된 손상 테스트 레코드는 커밋 전 삭제로 정리.
+  - 검증: check-syntax(200파일)+vitest(355파일/3069테스트) + 교사/관리자 양쪽 폭넓은 라이브
+    스모크(수정 모달 권한별 readonly, 등록 버그 수정 확인+실제 등록/삭제로 정리, 템플릿
+    다운로드, 툴팁/도움말, 학생 상세보기 브릿지), 콘솔 에러 0(발견한 버그 제외).
+  - **게이지: 84,008 → 81,427줄(-2,581)**. 커밋 `05e6fe7`.
+  - **§7 2단계 전체 완료.** 다음은 3단계(teacher/ 대형 화면 9개, 계획서 §7 참고) — 가장
+    먼저 `t-htp.js`(3,050줄) 또는 React 셸 이미 있는 `t-counseling.js`/
+    `t-resource-share.js`/`t-analysis.js` 중 하나.
+
 - **★★★ §7 2단계 — t-growth-trend.js 완전 이전(가장 큰 항목) (2026-07-05) ★★★**:
   2,227줄, 5개 서브탭(전체분석/학년별분석/연구통계/학기비교/마음지표) 중 실제 클래식 렌더링이
   남아있던 3개(학기비교/마음지표는 이미 별도 모듈에 위임돼 있었음)를 전부 React로 이전.
