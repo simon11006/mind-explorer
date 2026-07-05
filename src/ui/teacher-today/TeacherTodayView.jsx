@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTeacherTodayData } from './useTeacherTodayData.js';
 import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault, parseStudentId } from '../../../shared/legacy-utils.js';
 import { checkSessionEmergency } from '../../data/ai-chat-safety.js';
+import { downloadTodayWeatherScreenshot } from './screenshot.js';
 
 function getTodayKST() {
   const now = new Date();
@@ -181,7 +182,34 @@ function StudentNotParticipated({ student }) {
   );
 }
 
+const SCREENSHOT_BTN_DEFAULT_STYLE = {
+  background: 'rgba(255, 255, 255, 0.2)',
+  border: '1px solid rgba(255, 255, 255, 0.2)',
+  color: 'white',
+  padding: '10px 16px',
+  borderRadius: 8,
+  fontWeight: 600,
+  fontSize: '0.9rem',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 8,
+  transition: 'all 0.3s ease',
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+};
+
+const SCREENSHOT_BTN_HOVER_STYLE = {
+  ...SCREENSHOT_BTN_DEFAULT_STYLE,
+  background: 'rgba(255, 255, 255, 0.3)',
+  borderColor: 'rgba(255, 255, 255, 0.5)',
+  transform: 'translateY(-1px)',
+  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+  color: 'white',
+};
+
 function Header({ todayLabel, onPrevDate, onNextDate, onDateClick, onDownloadScreenshot }) {
+  const [isHighlighted, setIsHighlighted] = useState(false);
   return (
     <div className="dashboard-header teacher-header-unified app-shell__teacher-header">
       <div className="header-content">
@@ -198,23 +226,12 @@ function Header({ todayLabel, onPrevDate, onNextDate, onDateClick, onDownloadScr
           className="btn btn-primary"
           type="button"
           onClick={onDownloadScreenshot}
+          onMouseEnter={() => setIsHighlighted(true)}
+          onMouseLeave={() => setIsHighlighted(false)}
+          onFocus={() => setIsHighlighted(true)}
+          onBlur={() => setIsHighlighted(false)}
           title="오늘 마음 날씨 결과를 이미지로 다운로드"
-          style={{
-            background: 'rgba(255, 255, 255, 0.2)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            color: 'white',
-            padding: '10px 16px',
-            borderRadius: 8,
-            fontWeight: 600,
-            fontSize: '0.9rem',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            transition: 'all 0.3s ease',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
-            cursor: 'pointer',
-            whiteSpace: 'nowrap',
-          }}
+          style={isHighlighted ? SCREENSHOT_BTN_HOVER_STYLE : SCREENSHOT_BTN_DEFAULT_STYLE}
         >
           <i className="bx bx-download" /> 결과 다운로드
         </button>
@@ -297,7 +314,7 @@ export function TeacherTodayView({
   },
   getStudentEmoji = getStudentEmojiDefault,
   onScheduleFromToday = (id) => window.scheduleFromToday?.(id),
-  onDownloadScreenshot = () => window.downloadTodayWeatherScreenshot?.(),
+  onDownloadScreenshot = () => downloadTodayWeatherScreenshot(),
   onRefreshAI = () => window.refreshAIRecommendation?.(),
 }) {
   if (needsFilter) return <FilterRequired />;
@@ -492,7 +509,6 @@ export function TeacherTodayViewManaged({ teacherInfo }) {
     const t2 = hookData.todayEmotions.length > 0
       ? setTimeout(() => window.generateAIRecommendation?.(), 200)
       : null;
-    window.setupScreenshotButtonNow?.();
     return () => { clearTimeout(t1); if (t2) clearTimeout(t2); };
   }, [hookData.loading, hookData.stats, hookData.todayEmotions, hookData.weekEmotions]);
 

@@ -23,7 +23,7 @@ import '../../relationship-module.js';
 // 5. Teacher feature modules
 import '../../teacher/t-main.js';
 import '../../teacher/t-today.js';
-import '../../teacher/t-screenshot-module.js';
+// t-screenshot-module.js Phase P 완료(2026-07-05) — src/ui/teacher-today/screenshot.js로 이전, 삭제.
 import '../../teacher/t-students-main.js';
 import '../../teacher/t-students-detail.js';
 // t-teacher-management.js Phase P 완료(2026-07-05) — src/ui/teacher-management/로 전체 이전, 삭제.

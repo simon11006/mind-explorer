@@ -54,4 +54,69 @@ describe('TeacherTodayView (RTL)', () => {
     );
     expect(container.textContent).toContain('2026년 6월 27일 (금)');
   });
+
+  it('shows no-alerts message when alerts array is empty', () => {
+    const { container } = render(<TeacherTodayView stats={{}} alerts={[]} />);
+    expect(container.textContent).toContain('오늘은 특별한 알림이 없습니다');
+  });
+
+  it('renders alert card elements when alerts provided', () => {
+    const alerts = [
+      { level: 'high', type: 'emotion', studentNumber: 5, studentName: '김학생', message: '슬픔 강도 5', reason: '이유', action: 'counseling' },
+    ];
+    const { container } = render(<TeacherTodayView stats={{}} alerts={alerts} />);
+    expect(container.textContent).toContain('5번 김학생');
+    expect(container.textContent).toContain('슬픔 강도 5');
+    expect(container.textContent).toContain('이유');
+    expect(container.textContent).toContain('상담 예약');
+  });
+
+  it('renders counseling request cards', () => {
+    const counselingRequests = [
+      { id: 'r1', studentNumber: 3, studentName: '이학생', topic: '친구 문제', urgency: 'normal' },
+    ];
+    const { container } = render(<TeacherTodayView stats={{}} counselingRequests={counselingRequests} />);
+    expect(container.textContent).toContain('친구 문제');
+    expect(container.textContent).toContain('일정잡기');
+  });
+
+  it('renders not-participated students from stats', () => {
+    const stats = {
+      totalStudents: 5, participatedStudents: 4, participationRate: 80,
+      attentionNeeded: 0, notParticipated: [{ number: 2, name: '미참여학생' }],
+    };
+    const { container } = render(<TeacherTodayView stats={stats} />);
+    expect(container.textContent).toContain('미참여학생');
+  });
+
+  it('shows celebration message when all students participated', () => {
+    const stats = { totalStudents: 3, participatedStudents: 3, participationRate: 100, notParticipated: [] };
+    const { container } = render(<TeacherTodayView stats={stats} />);
+    expect(container.textContent).toContain('모든 학생이 참여했습니다');
+  });
+
+  it('shows no-students message when totalStudents is 0', () => {
+    const stats = { totalStudents: 0, participatedStudents: 0, notParticipated: [] };
+    const { container } = render(<TeacherTodayView stats={stats} />);
+    expect(container.textContent).toContain('등록된 학생이 없습니다');
+  });
+
+  it('applies hover style to the screenshot button on mouse enter/leave', () => {
+    const { container } = render(<TeacherTodayView todayLabel="x" stats={BASE_STATS} />);
+    const btn = container.querySelector('#screenshot-download-btn-unique');
+    expect(btn.style.background).toBe('rgba(255, 255, 255, 0.2)');
+    fireEvent.mouseEnter(btn);
+    expect(btn.style.background).toBe('rgba(255, 255, 255, 0.3)');
+    fireEvent.mouseLeave(btn);
+    expect(btn.style.background).toBe('rgba(255, 255, 255, 0.2)');
+  });
+
+  it('calls onDownloadScreenshot when the screenshot button is clicked', () => {
+    const onDownloadScreenshot = vi.fn();
+    const { container } = render(
+      <TeacherTodayView todayLabel="x" stats={BASE_STATS} onDownloadScreenshot={onDownloadScreenshot} />
+    );
+    fireEvent.click(container.querySelector('#screenshot-download-btn-unique'));
+    expect(onDownloadScreenshot).toHaveBeenCalled();
+  });
 });
