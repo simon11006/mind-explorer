@@ -8,7 +8,7 @@ import { clearAuthenticatedUser, setAuthenticatedUser } from './app-state.js';
 import { getDefaultLevel } from '../data/emotion-catalog.js';
 import { bestCompletedLevel } from '../data/emotion-learning-progress.js';
 import { initRouter, navigate as routerNavigate, syncUrlHash } from './router.js';
-import { getCurrentDate, formatDate } from '../../shared/legacy-utils.js';
+import { getCurrentDate, formatDate } from './legacy-utils-classic.js';
 
 /**
  * ============================================================

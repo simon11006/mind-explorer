@@ -1,6 +1,7 @@
-import { emotionCategoryOf } from '../src/data/emotion-catalog.js';
-import { checkSessionEmergency, checkAISeverityLevel, getEmergencyAnalysis } from '../src/data/ai-chat-safety.js';
-import { getStudentRecentEmotion, evaluateStudentStatus } from '../src/data/student-status-legacy.js';
+// 파일: src/app/legacy-utils-classic.js (Phase P: shared/legacy-utils.js에서 이전, 로직 동일)
+import { emotionCategoryOf } from '../data/emotion-catalog.js';
+import { checkSessionEmergency, checkAISeverityLevel, getEmergencyAnalysis } from '../data/ai-chat-safety.js';
+import { getStudentRecentEmotion, evaluateStudentStatus } from '../data/student-status-legacy.js';
 
 /*
  * 공용 레거시 유틸 (클래식 <script>, index.html에서 "맨 처음" 로드).

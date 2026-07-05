@@ -2,7 +2,7 @@
 import './firebase-bootstrap.js';
 
 // 2. Shared utilities and language layer
-import '../../shared/legacy-utils.js';
+import './legacy-utils-classic.js';
 import '../../lang/translations.js';
 import '../../lang/i18n.js';
 import '../../lang/sct-questions.js';

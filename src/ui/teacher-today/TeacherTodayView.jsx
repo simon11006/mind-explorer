@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTeacherTodayData } from './useTeacherTodayData.js';
-import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault, parseStudentId } from '../../../shared/legacy-utils.js';
+import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault, parseStudentId } from '../../app/legacy-utils-classic.js';
 import { checkSessionEmergency } from '../../data/ai-chat-safety.js';
 import { downloadTodayWeatherScreenshot } from './screenshot.js';
 

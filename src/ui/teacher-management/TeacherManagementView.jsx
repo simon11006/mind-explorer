@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { formatDate } from '../../../shared/legacy-utils.js';
+import { formatDate } from '../../app/legacy-utils-classic.js';
 import { getLoginStatus, formatLastLogin, getLoginTooltip } from '../../data/teacher-login-status.js';
 import { getSecurityQuestionText } from '../../data/teacher-management-repository.js';
 import { useTeacherManagementData } from './useTeacherManagementData.js';
