@@ -1,7 +1,7 @@
 /**
  * 마음탐험대 - 감정 분석 탭 (장기 트렌드 & 전략적 인사이트)
- * 파일: teacher/t-analysis.js
- * 
+ * 파일: src/ui/teacher-analysis/analysis-classic.js (Phase P: teacher/t-analysis.js에서 이전, 로직 동일)
+ *
  * 주요 기능:
  * - 장기 트렌드 분석 (3월부터 현재까지)
  * - 감정 패턴별 학생 분류
@@ -9,10 +9,10 @@
  * - 과거 데이터 네비게이션
  */
 
-import { AppState, showModal } from '../app.js';
-import { getActiveApiKey } from '../src/app/legacy-globals.js';
-import { db } from '../src/app/firebase.js';
-import { createCounselingRecord } from '../src/data/counseling-records-repository.js';
+import { AppState, showModal } from '../../../app.js';
+import { getActiveApiKey } from '../../app/legacy-globals.js';
+import { db } from '../../app/firebase.js';
+import { createCounselingRecord } from '../../data/counseling-records-repository.js';
 import {
     getWeekKey as getWeekKeyPure, calculateMonthPositivityRate as calculateMonthPositivityRatePure,
     calculateVariance as calculateVariancePure, countWeekdays as countWeekdaysPure,
@@ -21,7 +21,7 @@ import {
     calculateConsistencyScoreWeekdays as calculateConsistencyScoreWeekdaysPure,
     calculateOverallHealth as calculateOverallHealthPure, analyzeLongTermTrends as analyzeLongTermTrendsPure,
     classifyStudent as classifyStudentPure, generateStudentProfiles as generateStudentProfilesPure,
-} from '../src/data/analysis-engine.js';
+} from '../../data/analysis-engine.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -171,158 +171,6 @@ async function renderAnalysisTab() {
             </div>
         ` });
     }
-}
-
-/**
- * HTML 구조 생성
- */
-function createAnalysisHTML() {
-    return `
-        <div class="analysis-container" style="min-height: calc(100vh - 250px);">
-            <!-- 헤더 -->
-            <div class="analysis-header teacher-header-unified app-shell__teacher-header">
-                <div class="header-content">
-                    <div class="title-section">
-                        <h2 class="page-title">
-                            <i class='bx bx-trending-up'></i> 감정 분석 - 장기 트렌드
-                        </h2>
-                        <p class="page-subtitle">학급의 감정 패턴을 깊이 분석하여 교육적 인사이트를 제공합니다</p>
-                    </div>
-                </div>
-                <div class="header-actions">
-                    <button class="btn btn-primary btn-sm download-btn" onclick="window.downloadAnalysisScreenshot()" title="결과 다운로드">
-                        <i class='bx bx-download'></i> 결과 다운로드
-                    </button>
-                </div>
-            </div>
-
-            <!-- 1. 장기 트렌드 대시보드 -->
-            <div class="trend-dashboard section-card" style="margin-bottom: 10px;">
-                <h3 class="section-title">
-                    <i class='bx bx-line-chart'></i> 장기 트렌드 대시보드
-                </h3>
-
-               <!-- 핵심 지표 카드 -->
-               <div class="key-metrics" id="key-metrics" style="margin-bottom: 10px;">
-                   <div class="loading-container">
-                       <div class="loading-spinner"></div>
-                   </div>
-               </div>
-
-                <!-- 트렌드 차트들 -->
-                <div class="trend-charts" style="margin-bottom: 10px;">
-                    <!-- 긍정률 변화 추이 -->
-                    <div class="chart-container">
-                        <h4 class="chart-title" id="positivity-chart-title">📈 긍정률 변화 추이 (최근 6개월)</h4>
-                        <div class="chart-canvas-container">
-                            <canvas id="positivity-trend-chart"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- 위험 신호 발생 빈도 -->
-                    <div class="chart-container">
-                        <h4 class="chart-title">🚨 위험 신호 발생 빈도 (최근 6개월)</h4>
-                        <div class="chart-canvas-container">
-                            <canvas id="risk-trend-chart"></canvas>
-                    </div>
-                    </div>
-
-                    <!-- 요일별/일별 감정 패턴 -->
-                    <div class="chart-container">
-                        <h4 class="chart-title" id="pattern-chart-title">📅 요일별 감정 패턴 (최근 1개월)</h4>
-                        <div class="chart-canvas-container">
-                            <canvas id="weekday-pattern-chart"></canvas>
-                        </div>
-                    </div>            
-
-                   <!-- 월별 감정 분포 차트 -->
-                   <div class="chart-container">
-                       <div class="emotion-chart-header">
-                           <h4 class="chart-title">🎭 월별 감정분포 현황</h4>
-                           <div class="month-navigator">
-                               <button id="prev-emotion-month" class="nav-btn" onclick="changeEmotionMonth(-1)">◀</button>
-                               <span id="current-emotion-month" class="current-month">6월</span>
-                               <button id="next-emotion-month" class="nav-btn" onclick="changeEmotionMonth(1)">▶</button>
-                           </div>
-                       </div>
-                       <div class="chart-canvas-container">
-                           <canvas id="emotion-distribution-chart"></canvas>
-                       </div>
-                   </div>
-                </div>
-            </div>
-
-            <!-- 2. 감정 패턴별 학생 분류 -->
-            <div class="student-profiles section-card">
-                <h3 class="section-title">
-                    👥 감정 패턴별 학생 분류 <span class="period-indicator">(최근 1개월)</span>
-                </h3>
-
-                <!-- 패턴별 탭 메뉴 -->
-                <div class="profile-tabs">
-                    <button class="profile-tab-btn active" data-tab="at-risk" onclick="showPatternTab('at-risk')">
-                        🔴 위험형 <span class="criteria-btn" onclick="event.stopPropagation(); showCriteria('at-risk')" title="분류 기준 보기">❓</span>
-                    </button>
-                    <button class="profile-tab-btn" data-tab="attention" onclick="showPatternTab('attention')">
-                        🟡 관심형 <span class="criteria-btn" onclick="event.stopPropagation(); showCriteria('attention')" title="분류 기준 보기">❓</span>
-                    </button>
-                    <button class="profile-tab-btn" data-tab="improving" onclick="showPatternTab('improving')">
-                        📈 개선형 <span class="criteria-btn" onclick="event.stopPropagation(); showCriteria('improving')" title="분류 기준 보기">❓</span>
-                    </button>
-                    <button class="profile-tab-btn" data-tab="stable" onclick="showPatternTab('stable')">
-                        🟢 안정형 <span class="criteria-btn" onclick="event.stopPropagation(); showCriteria('stable')" title="분류 기준 보기">❓</span>
-                    </button>
-                    <button class="profile-tab-btn" data-tab="normal" onclick="showPatternTab('normal')">
-                        ⚪ 일반형 <span class="criteria-btn" onclick="event.stopPropagation(); showCriteria('normal')" title="분류 기준 보기">❓</span>
-                    </button>
-                </div>
-
-                <!-- 패턴별 콘텐츠 -->
-                <div class="profile-content" id="profile-content">
-                    <div class="loading-container">
-                        <div class="loading-spinner"></div>
-                        <p>학생 패턴을 분석 중입니다...</p>
-                    </div>
-                </div>
-
-                <!-- 위험신호 설명 (간격 조정됨) -->
-                <div class="risk-explanation">
-                    <p>
-                        <strong>💡 위험신호란?</strong> 학생 카드에 표시되는 빨간색 숫자는 최근 한 달 내 부정 감정(슬퍼, 화가 나, 짜증나, 걱정돼)을 강도 5단계로 기록한 횟수입니다. 이는 해당 학생이 심리적 어려움을 겪고 있을 가능성을 나타내는 지표로 활용됩니다.
-                    </p>
-                </div>
-            </div>
-
-            <!-- 3. 맞춤형 활동 제안 (개선된 레이아웃) -->
-            <div class="activity-recommendation section-card">
-                <div class="activity-header">
-                    <h3 class="section-title">
-                        <i class='bx bx-palette' style="color: #4CAF50;"></i> 맞춤형 활동 제안
-                    </h3>
-                    <button class="btn btn-refresh" onclick="regenerateAIPredictions()">
-                        <i class='bx bx-refresh'></i> 새로고침
-                    </button>
-                </div>
-
-                <div class="activity-intro">
-                    <p class="activity-description" style="margin-bottom: 4px; font-size: 1.05em;">
-                        <i class='bx bx-lightbulb'></i>
-                        최근 한 달 학급 감정을 분석하여 학생들의 정서적 성장을 돕는 맞춤형 활동을 제안합니다
-                    </p>
-                    <p class="activity-tip" style="color: #666; font-size: 0.85em; margin-top: 0; margin-bottom: 0;">
-                        💡 분석 내용이 완전하지 않은 경우, 새로고침 버튼을 눌러주세요
-                    </p>
-                </div>
-
-                <div class="activity-content" id="strategy-content">
-                    <div class="loading-container">
-                        <div class="loading-spinner"></div>
-                        <p>학급 상황에 맞는 활동을 분석하고 있습니다...</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
 }
 
 /**
