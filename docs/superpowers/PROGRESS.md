@@ -1,3 +1,26 @@
+- **★★★ §7 3단계 시작 — t-counseling.js 이전 (2026-07-05) ★★★**: 3단계 첫 항목.
+  이 파일은 이미 ESM(`import`/`export`)이었고 요청함/월간일정/상담기록 3개 뷰 모두
+  실제 React 컴포넌트(`RequestsView`/`ScheduleView`/`RecordsView`)를 마운트하는 얇은
+  데이터/오케스트레이션 레이어였다 — Managed 래퍼 재작성 없이 **물리적 이동**만으로
+  클래식 래칫에서 벗어남.
+  - `src/ui/teacher-counseling/counseling-classic.js`로 그대로 이동, 상대 import 경로만
+    수정(`../src/data/*` → `../../data/*`). 로직 변경 없음.
+  - 이동 중 grep으로 참조 0을 증명한 죽은 코드 삭제(구 React 전환 이전의 문자열 렌더
+    폴백들 — 주석은 "React 미사용 환경 폴백"이라 했지만 실제로는 아무도 호출 안 함):
+    `renderRequestsView`/`renderRequestCard`, `renderScheduleView`,
+    `renderRecordsView`/`renderRecordCard`, `viewRequestDetail`/`viewRecordDetail`,
+    `getResultClass`/`getConditionClass`, `printReport`(no-op). 401줄 삭제(3,239→2,838).
+  - `src/app/main.js`: import 경로만 교체. `t-main.js`는 `window.renderCounselingTab()`
+    bare 호출이라 무수정.
+  - 검증: check-syntax(200파일)+vitest(355파일/3069테스트)+build OK. 관리자 계정으로
+    처인초/4학년/1반 필터 적용 후 상담 요청함/월간 일정(캘린더+범례)/상담 기록(실제 4건
+    로드) 전부 라이브 확인, "새 상담 예약" 모달도 실제 학생/주제 옵션과 함께 열림 확인
+    (제출 없이 취소로 닫음). 콘솔 에러 0.
+  - **게이지: 81,427 → 78,188줄(-3,239, 파일 전체가 teacher/*.js를 떠남)**. 커밋 `234c516`.
+  - 다음 3단계 대상: React 셸 있는 `t-resource-share.js`/`t-analysis.js`, 이후
+    `t-htp.js`/`t-overview.js`/`t-students-detail.js`. `t-main.js`/`t-relationship.js`는
+    역의존성 때문에 최후로 미룸.
+
 - **★★★ §7 2단계 완료 — t-students-main.js 전체 이전 (2026-07-05) ★★★**: 2단계의 마지막
   항목. 목록/검색/정렬/통계는 이미 React 소유(이전 세션)였고, 이번엔 추가(개별+일괄엑셀)/
   수정/삭제/상태툴팁/상태도움말을 전부 이전.

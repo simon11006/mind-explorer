@@ -397,7 +397,10 @@
 - [ ] `t-today.js` (3,746줄, 진행 중 — 헬퍼 3건 이전 완료 2026-07-05) — 남은 것: 차트
       2개(Chart.js), AI 추천 생성, 상담 예약/변경 모달들, 긴급 모달.
 - [ ] `t-htp.js` (3,050줄)
-- [ ] `t-counseling.js` (3,239줄) — React 셸(`teacher-counseling/`) 이미 존재.
+- [x] `t-counseling.js` (3,239줄) — 이미 ESM+React 셸(`teacher-counseling/`)이라 Managed
+      래퍼 재작성 없이 `src/ui/teacher-counseling/counseling-classic.js`로 물리적 이동만
+      수행. 죽은 폴백 렌더러 401줄 삭제 후 이동. 게이지: 81,427 → 78,188줄(-3,239).
+      커밋 `234c516` (2026-07-05).
 - [ ] `t-resource-share.js` (3,609줄) — React 셸(`teacher-resource-share/`) 이미 존재.
 - [ ] `t-analysis.js` (3,752줄) — React 셸(`teacher-analysis/`) 이미 존재.
 - [ ] `t-overview.js` (5,410줄)
