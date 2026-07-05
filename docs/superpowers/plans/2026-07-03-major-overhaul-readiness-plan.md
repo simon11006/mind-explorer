@@ -357,7 +357,22 @@
       삭제, 커버리지는 RTL 파일로 이전+보강(호버 스타일, 클릭 핸들러 신규 케이스 추가).
       검증: check-syntax(193파일)+vitest(352파일/3044테스트) + 라이브(교사 계정, html2canvas
       스텁으로 실제 호출 확인, 콘솔 에러 0). 게이지: 86,735 → 86,235줄(-500).
-- [ ] `t-growth-trend.js` (2,226줄) — ESM import 이미 사용 중(가장 현대적), 마무리만.
+- [x] `t-growth-trend.js` (2,227줄) — **완료(2026-07-05)**. 예상대로 가장 컸던 실작업:
+      5개 서브탭 중 학기비교/마음지표는 이미 별도 모듈에 위임돼 있었지만, 전체분석(차트 7개)·
+      학년별분석(차트 6개+검사비교)·연구통계(기술통계·사전사후·상관행렬·RCI, 표+차트 3개)는
+      전부 클래식 `innerHTML`+Chart.js였음. `useGrowthTrendData` 훅(데이터로드/스코프/
+      연구기간 상태) + 순수 차트 config 빌더 3개 파일(`*-charts.js`, 기존 `growth-trend-stats.js`
+      재사용) + `ChartCanvas`(선언적 Chart.js 생명주기) + 서브탭 컴포넌트 4개
+      (SchoolWideTab/ByGradeTab/ResearchStatsTab/TestComparisonBlock) + AI 총평
+      (`src/data/growth-trend-ai.js`)/PDF·Excel 내보내기(`export.js`)까지 전부 이전.
+      `GrowthTrend.jsx`(기존 셸, 자체 테스트 보유)는 `children` prop 하나만 추가, 나머지는
+      그대로 두고 새 `GrowthTrendManaged`가 훅+서브탭 스위칭을 소유. 라이브 검증 중 실제
+      버그 하나 발견·수정(`<th />` 뒤 공백이 `<tr>`의 유효하지 않은 텍스트 자식이 되는
+      React 콘솔 경고). 신규 테스트 11개(차트 config 7 + AI 프롬프트 4).
+      검증: check-syntax(198파일)+vitest(354파일/3055테스트) + 교사/관리자 라이브 스모크
+      (교사: admin-only 탭 숨김 확인+Excel 내보내기 실제 트리거, 관리자: 5개 탭 전부+차트
+      13개 전부 살아있는 Chart.js 인스턴스+AI 총평 생성(스텁)+스코프 변경 재로드 확인),
+      콘솔 에러 0. 게이지: 86,235 → 84,008줄(-2,227).
 - [ ] `t-students-main.js` (2,585줄) — React 셸(`teacher-students/`) 이미 존재.
 
 **3단계 — teacher/ 대형 화면 (파일당 세션 1~2개)**

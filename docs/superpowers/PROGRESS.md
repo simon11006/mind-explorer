@@ -1,4 +1,34 @@
-# 진행 로그 (PROGRESS)
+- **★★★ §7 2단계 — t-growth-trend.js 완전 이전(가장 큰 항목) (2026-07-05) ★★★**:
+  2,227줄, 5개 서브탭(전체분석/학년별분석/연구통계/학기비교/마음지표) 중 실제 클래식 렌더링이
+  남아있던 3개(학기비교/마음지표는 이미 별도 모듈에 위임돼 있었음)를 전부 React로 이전.
+  - `useGrowthTrendData` 훅: Firestore 데이터 로드(학생/감정/SCT/HTP/고민/성격/교우관계),
+    스코프(학교/기간), 교사 학급 범위 필터링, 연구기간 상태 전부 소유. 기존
+    `growth-trend-stats.js`(순수 통계 함수, 이미 테스트됨)를 그대로 재사용.
+  - 차트 config 빌더 3개 파일(`school-wide-charts.js`/`by-grade-charts.js`/
+    `research-stats-charts.js`) — 클래식 `gtDraw*Chart` 함수들의 로직을 그대로 옮기되
+    `window.GrowthTrendModule.state` 직접 읽기 대신 매개변수로 주입.
+  - `ChartCanvas.jsx`: Chart.js 생명주기(마운트/config변경 시 생성, 언마운트/변경 시 destroy)를
+    선언적으로 처리 — 원본의 수동 `gtDestroyAllCharts()`+`new Chart()` 패턴을 대체.
+  - `SchoolWideTab`/`ByGradeTab`/`ResearchStatsTab`/`TestComparisonBlock.jsx`: 실제 서브탭
+    컴포넌트. 학기비교/마음지표는 이미 존재하던 `renderSemesterCompare`/`MeasurementView`를
+    그대로 연결(별도 모듈, 이번 범위 밖).
+  - AI 총평(`src/data/growth-trend-ai.js`)과 PDF/Excel 내보내기(`src/ui/growth-trend/
+    export.js`)도 그대로 이전.
+  - `GrowthTrend.jsx`(기존 셸, 자체 RTL 테스트 보유)는 `children` prop 하나만 추가 — 기존
+    테스트 전부 무수정 통과. 새 `GrowthTrendManaged.jsx`가 훅+탭전환 상태를 소유하고 셸에
+    실제 서브탭 컴포넌트를 `children`으로 넘겨줌.
+  - **라이브 검증 중 실제 버그 발견·수정**: 상관행렬 표 헤더에서 `<th />` 뒤 공백이
+    `<tr>`의 유효하지 않은 텍스트 자식 노드가 되어 React 콘솔 경고(hydration 에러 유발
+    가능) 발생 — 커밋 전에 잡아서 수정.
+  - 신규 테스트 11개(차트 config 빌더 7개 + AI 프롬프트 빌더 4개).
+  - 검증: check-syntax(198파일)+vitest(354파일/3055테스트) + 교사/관리자 양쪽 라이브
+    스모크(교사는 admin-only 탭 숨김 확인+Excel 내보내기 실제 트리거, 관리자는 5개 탭
+    전부 확인 — 전체분석 차트 7개+학년별분석 차트 6개+검사비교 블록 전부 살아있는 Chart.js
+    인스턴스 확인, 위험도 %/명수 토글, AI 총평 생성(fetch 스텁)까지 end-to-end, 스코프
+    변경(학교 전환) 시 데이터 재로드 확인), 콘솔 에러 0.
+  - **게이지: 86,235 → 84,008줄(-2,227)**. 커밋 `f7bd21b`.
+  - **다음**: §7 2단계 마지막 — `t-students-main.js`(2,585줄, React 셸
+    `teacher-students/` 이미 존재). 이후 3단계(teacher/ 대형 화면 9개)로 진행.
 
 - **§7 2단계 — t-screenshot-module.js 이전 + 라이브 버그 발견/수정 (2026-07-05)**:
   `t-teacher-management.js` 다음으로 `t-report-manager.js`(949줄)와 `t-sct.js`(1,326줄)를
