@@ -16,7 +16,7 @@ import '../ui/student-dashboard-classic/student-dashboard-classic.js';
 import '../ui/emotion-classic/emotion-module-classic.js';
 import '../ui/sct-classic/sct-module-classic.js';
 import '../ui/htp-classic/htp-module-classic.js';
-import '../../worry-module.js';
+import '../ui/worry-classic/worry-module-classic.js';
 import '../ui/personality-classic/personality-module-classic.js';
 import '../ui/relationship-classic/relationship-module-classic.js';
 
@@ -39,8 +39,8 @@ import '../ui/teacher-relationship/relationship-classic.js';
 // t-growth-trend.js Phase P 완료(2026-07-05) — src/ui/growth-trend/로 전체 이전, 삭제.
 
 // 6. Cross-cutting class/level utilities
-import '../../class-emotion-level.js';
-import '../../emotion-learning-progress.js';
+import '../ui/class-emotion-level-classic/class-emotion-level-classic.js';
+import '../ui/emotion-learning-progress-classic/emotion-learning-progress-classic.js';
 
 // 7. React shell (app host, login, data bridge, init fallback)
 import '../shell/app-shell.js';

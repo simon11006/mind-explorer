@@ -1,8 +1,9 @@
 // 학급 감정 단계 Firestore 읽기/쓰기.
+// 파일: src/ui/class-emotion-level-classic/class-emotion-level-classic.js (Phase P: class-emotion-level.js에서 이전, 로직 동일)
 // Firestore 접근은 src/data/class-settings-repository.js를 직접 사용.
-import { db, doc, getDoc, setDoc } from './src/app/firebase.js';
-import { getDefaultLevel } from './src/data/emotion-catalog.js';
-import { testCollections } from './src/data/collections.js';
+import { db, doc, getDoc, setDoc } from '../../app/firebase.js';
+import { getDefaultLevel } from '../../data/emotion-catalog.js';
+import { testCollections } from '../../data/collections.js';
 import {
   fetchClassEmotionLevel,
   fetchClassEmotionInfo,
@@ -10,7 +11,7 @@ import {
   fetchClassHiddenModules,
   saveClassHiddenModules,
   saveClassEmotionLevel as saveClassEmotionLevelRepo,
-} from './src/data/class-settings-repository.js';
+} from '../../data/class-settings-repository.js';
 
 function firestoreDeps() {
   return { db, doc, getDoc, setDoc };

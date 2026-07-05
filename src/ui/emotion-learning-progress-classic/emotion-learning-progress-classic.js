@@ -1,11 +1,12 @@
 // 감정 학습하기 완료 기록 Firestore 읽기/쓰기.
+// 파일: src/ui/emotion-learning-progress-classic/emotion-learning-progress-classic.js (Phase P: emotion-learning-progress.js에서 이전, 로직 동일)
 // Firestore 접근은 src/data/emotion-learning-progress-repository.js를 직접 사용.
-import { db, doc, collection, query, where, getDocs, setDoc } from './src/app/firebase.js';
+import { db, doc, collection, query, where, getDocs, setDoc } from '../../app/firebase.js';
 import {
   saveEmotionLearningProgressRecord,
   fetchStudentEmotionLearningProgress,
   fetchClassEmotionLearningProgress,
-} from './src/data/emotion-learning-progress-repository.js';
+} from '../../data/emotion-learning-progress-repository.js';
 
 function firestoreDeps() {
   return { db, doc, collection, query, where, getDocs, setDoc };

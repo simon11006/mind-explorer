@@ -1,12 +1,13 @@
 // worry-module.js - 고민망원경 모듈 (게시판 기능)
+// 파일: src/ui/worry-classic/worry-module-classic.js (Phase P: worry-module.js에서 이전, 로직 동일)
 // 2026-07-04 Phase P: 게시판 렌더링/CRUD 전체를 src/ui/worry-board/(WorryBoardApp)로
 // 이전. 이 파일은 이제 (1) 사용자/권한 해석 (2) React 셸 마운트 (3) 화면 전환 브릿지만
 // 담당하는 얇은 진입점이다. Firestore 로직은 src/data/worry-post-actions.js,
 // 렌더링은 src/ui/worry-board/*.jsx가 소유한다.
 
-import { AppState } from './app.js';
-import { queryStudents } from './src/data/students-repository.js';
-import { mountWorryBoardApp } from './src/ui/worry-board/mount.js';
+import { AppState } from '../../../app.js';
+import { queryStudents } from '../../data/students-repository.js';
+import { mountWorryBoardApp } from '../worry-board/mount.js';
 
 // ================================
 // 전역 변수 선언
