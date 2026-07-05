@@ -394,8 +394,8 @@
       게이지: 84,008 → 81,427줄(-2,581). **§7 2단계 완료.**
 
 **3단계 — teacher/ 대형 화면 (파일당 세션 1~2개)**
-- [ ] `t-today.js` (3,746줄, 진행 중 — 헬퍼 3건 이전 완료 2026-07-05) — 남은 것: 차트
-      2개(Chart.js), AI 추천 생성, 상담 예약/변경 모달들, 긴급 모달.
+- [x] `t-today.js` (3,744줄) — 물리적 이동만: `src/ui/teacher-today-classic/today-classic.js`.
+      커밋 `a18ad1b` (2026-07-05).
 - [x] `t-htp.js` (3,050줄) — 물리적 이동만(React 셸 없음, mountTeacherReportHtmlView
       패스스루로 렌더): `src/ui/teacher-htp/htp-classic.js`. 게이지: 70,827 → 67,777줄
       (-3,050). 커밋 `3f26dab` (2026-07-05).
@@ -415,9 +415,13 @@
 - [x] `t-students-detail.js` (5,490줄) — 물리적 이동만:
       `src/ui/teacher-students-detail/students-detail-classic.js`. 커밋 `7e7a54d`
       (2026-07-05). **게이지: 67,777 → 56,877줄.**
-- [ ] `t-main.js` (7,073줄) — 교사 셸 본체. **다른 t-* 파일들이 끝난 뒤 마지막에**
-      (다른 파일들이 t-main의 전역 함수를 호출하므로 역방향 의존 소거 후).
-- [ ] `t-relationship.js` (10,556줄) — 최대 파일, D3 시각화 포함. 최후순위.
+- [x] `t-main.js` (7,057줄) — 교사 셸 본체. 우려했던 "역방향 의존"은 실제로는 문제가
+      안 됨(window.* 노출이 전부 함수 참조 할당뿐, app.js도 폴링 방식으로 대기) —
+      물리적 이동만: `src/ui/teacher-main/main-classic.js`. 커밋 `a18ad1b` (2026-07-05).
+- [x] `t-relationship.js` (10,556줄) — 최대 파일, D3 시각화 포함. 물리적 이동만:
+      `src/ui/teacher-relationship/relationship-classic.js`. 커밋 `a18ad1b` (2026-07-05).
+      **게이지(3개 합산): 56,877 → 35,520줄. teacher/ 폴더에 t-report-manager.js(949)와
+      t-sct.js(1,326)만 남음.**
 
 **4단계 — 루트 학생 모듈 내부 로직 (화면 전환은 이미 React 소유)**
 - [ ] `sct-module.js` (3,145줄)

@@ -1,3 +1,24 @@
+- **★★★ §7 3단계 사실상 완료 — t-today.js + t-main.js + t-relationship.js 이전, 4.5만줄 목표 대폭 초과 달성 (2026-07-05) ★★★**:
+  계획서가 "역방향 의존"을 이유로 최후순위로 미뤄뒀던 두 파일(`t-main.js` 교사 셸 본체,
+  `t-relationship.js` 소시오그램 최대 파일)까지 포함해 남은 대형 파일 3개를 한 번에 처리.
+  - 셋 다 동일 조건 확인: 이미 ESM, 다른 클래식 파일과의 통신은 전부 `window.*` bare
+    식별자(즉시 실행 아닌 함수 참조 할당만) — 물리적 이동만으로 충분함을 재확인.
+    "역방향 의존" 우려는 실제로는 `main.js`의 import 상대 순서만 그대로 유지하면
+    문제되지 않음(app.js도 `window.initializeTeacherDashboard`를 폴링 방식으로 대기하지
+    동기 로드 순서를 가정하지 않음).
+  - `t-today.js`(3,744줄) → `src/ui/teacher-today-classic/today-classic.js`
+  - `t-main.js`(7,057줄, 교사 셸 본체·탭 디스패치·교사/학교/공지 관리) →
+    `src/ui/teacher-main/main-classic.js`
+  - `t-relationship.js`(10,556줄, 소시오그램/SNA) → `src/ui/teacher-relationship/relationship-classic.js`
+  - 검증: check-syntax+vitest(3069)+build OK. 관리자로 전체 대시보드 셸(11개 탭)부터
+    필터 적용, 오늘 마음 날씨(전체학생 0명 표시는 조사 후 무관 확인 — 별도 파일
+    `useTeacherTodayData.js`의 자체 Firestore 쿼리 문제, 오늘 커밋과 무관함을
+    `git diff`로 확인), 교우관계(최대 이전 파일, 빈 상태 정상 렌더), 교사 관리
+    (t-main.js 소유, 실데이터 12개교/5건 활동) 전부 콘솔에러 0으로 라이브 확인.
+  - **게이지: 56,877 → 35,520줄(-21,357). 사용자 요청 목표 4.5만줄을 크게 초과 달성.**
+    `teacher/` 폴더에는 이제 `t-report-manager.js`(949)와 `t-sct.js`(1,326)만 남음.
+    커밋 `a18ad1b`.
+
 - **★★★ §7 3단계 — t-overview.js + t-students-detail.js 이전, 6만줄 목표 달성 (2026-07-05) ★★★**:
   동일 물리적 이동 패턴을 대형 파일 2개에 적용. 둘 다 이미 ESM이고 다른 클래식 파일에서
   `window.*` bare 식별자로만 참조됨(실제 import 없음).
