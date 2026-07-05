@@ -1,5 +1,50 @@
 # 진행 로그 (PROGRESS)
 
+- **★★★ Phase P 다섯 번째(마지막) 화면 — HTP(집-나무-사람) 화면전환만 React 이전 (2026-07-05)
+  ★★★**: 사용자가 "htp를 끝까지 해줘"로 보류했던 HTP 마무리를 지시. 이전 세션에서 캔버스
+  복잡성 때문에 건너뛰었던 것을 이번엔 끝까지 완료.
+  - HTP(7,636줄)는 SCT/성격돋보기/교우관계지도와 근본적으로 다른 구조임을 재확인: 자유
+    드로잉 캔버스(마우스/터치), 파일 업로드, **AI가 그림마다 즉석에서 생성하는 질문**(고정
+    은행이 아님), 집/나무/사람 3단계 교차 뒤로가기(백업/복원 로직 포함) — 이 중 어느 것도
+    React state로 다시 구현할 이점이 없음(캔버스 드로잉은 React 앱에서도 원래 명령형으로
+    구현하는 것이 표준).
+  - **범위를 의도적으로 좁혀서 완전하게 마무리**: React는 오직 "5개 화면(intro/drawing/
+    questions/complete/result) 중 무엇이 보이는지"만 소유 — 이미 5개 전환을 전부 통일해서
+    처리하던 유일한 진입점 `showHtpStep(step)` 하나에만 브릿지를 연결하면 충분했음(결과
+    보기 우회 경로까지 포함해서 이미 통일돼 있었음). 캔버스 초기화/그리기/지우기, 파일
+    업로드, AI 질문 생성/표시, 답변 제출+검증, 단계간 뒤로가기, 전체 분석은 전부 classic
+    그대로 — `htp-module.js`의 기존 `data-event-bound` 멱등 리스너 패턴 덕분에 이 DOM
+    노드들이 컨테이너 className만 바뀌고 절대 재마운트되지 않는 한 안전하게 공존함.
+  - `src/ui/htp-module/useHtpFlow.js`(신규, 매우 작음): `screen` 상태 하나 + `window.
+    htpFlowSetScreen(step)` 브릿지 하나.
+  - `showHtpStep(step)`: 5개 화면 전부 hidden 처리 후 대상만 보이기 하던 DOM 조작을
+    브릿지 호출로 교체, 나머지 부수효과(진행바 갱신, 'result' 단계 진입 시 displayHtpResults
+    트리거, updateStepHistory, 강제 번역)는 전부 무변경 유지.
+  - `setupHtpEvents()`: `start-htp` 바인딩 1개만 제거(React가 onClick으로 직접 호출,
+    `window.startHtpAdventure` 신규 export). 그림도구/제출/이전단계/뒤로가기 등 나머지
+    모든 버튼은 그대로 classic 바인딩 유지.
+  - `#htp-complete`/`#htp-result`를 빈 컨테이너로 변경(`#htp-result`와 동일한 패턴) —
+    `showHtpStep('complete')` 호출 두 곳 모두 직전에 `customizeHtpCompleteScreen()`이
+    `#htp-complete`의 innerHTML을 통째로 새로 채운다는 것을 grep으로 확인, 기존 셸의 정적
+    버튼 마크업은 원래도 절대 보인 적 없는 죽은 템플릿이었음.
+  - Phase E/SCT/성격돋보기/교우관계지도에서 반복된 동일 버그(레거시 셸 자동 얼림)도
+    재발견·수정 — `LEGACY_TEST_MODULE_IDS`에서 `'htp-module'` 제거.
+  - 테스트: 훅을 쓰게 되며 무효해진 바른-함수-호출 방식의 `tests/ui/module-shells.test.jsx`
+    (남은 유일한 스위트가 HtpModuleShell이었음) 삭제, `tests/ui/htp-module-shell.rtl.test.jsx`
+    신규(RTL) — 브릿지 등록, 5개 화면 전환 전부, `#htp-drawing`/`#htp-questions` 자식이
+    전환 중에도 동일한 DOM 노드로 안정적으로 유지되는지, `#htp-complete`/`#htp-result`가
+    항상 비어있는지까지 검증. `tests/data/htp-module-shell.test.js`의 SSR 검증도 갱신.
+  검증: 라이브로 학생(권율) 집→나무→사람 3개 그림 전체(실제 캔버스 스트로크를 Gemini가
+  분석해 맥락에 맞는 질문 생성, 6단계 진행바)→단계간 뒤로가기(나무 그리기→집 질문지, 답변
+  보존 확인 후 다시 앞으로)→AI 답변품질 검증 모달(일부러 부실한 답변으로 유발, "이대로
+  계속하기" 경로)→완료화면(빈 `#htp-complete`에 정상 렌더)→최종 종합검증이 일부러 저품질로
+  제출한 시도를 정확히 거부하며 재시도/종료 UI를 빈 `#htp-result`(별도 React 루트, 무변경)에
+  렌더→종료 후 대시보드 복귀→재진입 시 깨끗한 인트로까지 확인. 모든 단계 콘솔 에러 0.
+  check-syntax(190개 파일)/vitest(352개 파일·3023개 테스트) 통과. 커밋 `b56ea8b`.
+  **결과: Phase P 다섯 번째이자 마지막 화면 완료. 고민망원경/SCT/성격돋보기/교우관계지도/HTP
+  전 화면이 최소한 화면전환만이라도 React 소유로 전환됨 — 인수 기준 C가 5개 화면 선례로
+  풍부하게 충족됨.**
+
 - **★★★ Phase P 네 번째 화면 — 교우관계지도(사회측정법) 문항 흐름 React 이전, HTP는 보류
   (2026-07-05) ★★★**:
   사용자가 "htp 진행해줘" → 캔버스 드로잉+파일업로드+AI 즉석생성 질문+3단계(집/나무/사람)
