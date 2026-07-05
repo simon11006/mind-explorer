@@ -401,7 +401,9 @@
       래퍼 재작성 없이 `src/ui/teacher-counseling/counseling-classic.js`로 물리적 이동만
       수행. 죽은 폴백 렌더러 401줄 삭제 후 이동. 게이지: 81,427 → 78,188줄(-3,239).
       커밋 `234c516` (2026-07-05).
-- [ ] `t-resource-share.js` (3,609줄) — React 셸(`teacher-resource-share/`) 이미 존재.
+- [x] `t-resource-share.js` (3,609줄) — 물리적 이동만(t-counseling.js와 동일 패턴):
+      `src/ui/teacher-resource-share/resource-share-classic.js`. 게이지: 78,188 → 74,579줄
+      (-3,609). 커밋 `c39067c` (2026-07-05).
 - [ ] `t-analysis.js` (3,752줄) — React 셸(`teacher-analysis/`) 이미 존재.
 - [ ] `t-overview.js` (5,410줄)
 - [ ] `t-students-detail.js` (5,490줄)

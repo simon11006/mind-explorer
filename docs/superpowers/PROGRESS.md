@@ -1,3 +1,12 @@
+- **★★★ §7 3단계 — t-resource-share.js 이전 (2026-07-05) ★★★**: t-counseling.js와
+  동일 패턴(이미 ESM, 목록은 실 React `mountTeacherResourcePostList`/`ResourcePostListView.jsx`
+  마운트, 단건보기/글쓰기/수정/리치에디터/댓글은 아직 문자열 렌더 — 물리적 이동만 수행).
+  `src/ui/teacher-resource-share/resource-share-classic.js`로 이동, 상대 import 경로만 수정.
+  죽은 `renderPagination`(참조 0, React 목록 컴포넌트가 페이지네이션도 담당) 삭제.
+  검증: check-syntax+vitest(3069)+build OK, 관리자로 목록 7건 로드+단건보기(제목/작성자/
+  조회수/태그/본문) 확인, 콘솔에러 0(무관한 emotion-module.js 기존 에러 제외).
+  **게이지: 78,188 → 74,579줄(-3,609)**. 커밋 `c39067c`.
+
 - **★★★ §7 3단계 시작 — t-counseling.js 이전 (2026-07-05) ★★★**: 3단계 첫 항목.
   이 파일은 이미 ESM(`import`/`export`)이었고 요청함/월간일정/상담기록 3개 뷰 모두
   실제 React 컴포넌트(`RequestsView`/`ScheduleView`/`RecordsView`)를 마운트하는 얇은
