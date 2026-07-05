@@ -9,6 +9,7 @@ import {
   fetchTodayAIChatSessions,
 } from '../../data/teacher-today-repository.js';
 import { computeTeacherTodayStats } from './today-summary.js';
+import { getEmotionCategory } from '../../../shared/legacy-utils.js';
 
 const fsDeps = { db, collection, query, where, getDocs };
 
@@ -61,9 +62,7 @@ function getRequestDateStr(req) {
 }
 
 function getEmotionCategoryLocal(emotion) {
-  return typeof window !== 'undefined' && typeof window.getEmotionCategory === 'function'
-    ? window.getEmotionCategory(emotion)
-    : 'neutral';
+  return getEmotionCategory(emotion);
 }
 
 function checkSessionEmergencyLocal(session) {

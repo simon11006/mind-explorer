@@ -108,7 +108,7 @@ function formatTestDate(dateString) {
 }
 
 // getEmotionIcon — 승자 출처: teacher/t-counseling.js
-function getEmotionIcon(emotion) {
+export function getEmotionIcon(emotion) {
     const icons = {
         // 기존 9개 감정
         '행복해': '😊',
@@ -152,12 +152,12 @@ function getEmotionColor(emotion) {
 }
 
 // getEmotionCategory — 승자 출처: teacher/t-students-main.js
-function getEmotionCategory(emotion) {
+export function getEmotionCategory(emotion) {
     return emotionCategoryOf(emotion);
 }
 
 // getStudentEmoji — 승자 출처: teacher/t-counseling.js
-function getStudentEmoji(studentNumber) {
+export function getStudentEmoji(studentNumber) {
     const emojis = ['👦', '👧', '🧒', '👶', '🙋‍♂️', '🙋‍♀️', '👨‍🎓', '👩‍🎓'];
     return emojis[parseInt(studentNumber) % emojis.length];
 }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTeacherTodayData } from './useTeacherTodayData.js';
+import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault } from '../../../shared/legacy-utils.js';
 
 function getTodayKST() {
   const now = new Date();
@@ -28,15 +29,11 @@ function checkSessionEmergencySafe(session) {
 }
 
 function getEmotionCategorySafe(emotion) {
-  return typeof window !== 'undefined' && typeof window.getEmotionCategory === 'function'
-    ? window.getEmotionCategory(emotion)
-    : '';
+  return getEmotionCategory(emotion);
 }
 
 function getEmotionIconSafe(emotion) {
-  return typeof window !== 'undefined' && typeof window.getEmotionIcon === 'function'
-    ? window.getEmotionIcon(emotion)
-    : '';
+  return getEmotionIcon(emotion);
 }
 
 function AIChatStudentCard({ session }) {
@@ -303,7 +300,7 @@ export function TeacherTodayView({
     else if (action === 'schedule') window.viewCounselingRequest?.(studentNumber);
     else if (action === 'reply') window.goToWorryBoard?.();
   },
-  getStudentEmoji = (number) => (typeof window !== 'undefined' && typeof window.getStudentEmoji === 'function' ? window.getStudentEmoji(number) : '👤'),
+  getStudentEmoji = getStudentEmojiDefault,
   onScheduleFromToday = (id) => window.scheduleFromToday?.(id),
   onDownloadScreenshot = () => window.downloadTodayWeatherScreenshot?.(),
   onRefreshAI = () => window.refreshAIRecommendation?.(),
