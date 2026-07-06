@@ -361,31 +361,31 @@
 
 .header-center .student-info {
     margin: var(--mte-legacy-space-8px) 0 0 0;
-    opacity: 1 !important;
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
-    font-weight: 600 !important;
+    opacity: 1;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    font-weight: 600;
 }
 
 .header-center .student-name {
-    color: var(--mte-legacy-ffffff) !important;
-    font-weight: 700 !important;
-    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
+    color: var(--mte-legacy-ffffff);
+    font-weight: 700;
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 /* SCT 보고서 전용 학생 정보 스타일 강화 */
 .sct-result-report .header-center .student-info,
 .sct-result-report .professional-header .student-info {
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-ffffff) !important;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    font-weight: 600;
+    color: var(--mte-legacy-ffffff);
 }
 
 .sct-result-report .header-center .student-name,
 .sct-result-report .professional-header .student-name {
-    color: var(--mte-legacy-ffffff) !important;
-    font-weight: 700 !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
+    color: var(--mte-legacy-ffffff);
+    font-weight: 700;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 /* 모든 교사용 보고서의 학생 정보 스타일 강제 적용 */
@@ -394,27 +394,27 @@
 span.student-name,
 .student-name,
 [class*="student-name"] {
-    color: var(--mte-legacy-ffffff) !important;
-    font-weight: 700 !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
+    color: var(--mte-legacy-ffffff);
+    font-weight: 700;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 /* 브라우저 캐시 우회를 위한 추가 스타일 */
 * .student-name {
-    color: var(--mte-legacy-ffffff) !important;
-    font-weight: 700 !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
+    color: var(--mte-legacy-ffffff);
+    font-weight: 700;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 /* 모든 헤더 내 학생 정보 강제 적용 */
 div[class*="header"] .student-info span,
 div[class*="header"] span[class*="student"] {
-    color: var(--mte-legacy-ffffff) !important;
-    font-weight: 700 !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3) !important;
+    color: var(--mte-legacy-ffffff);
+    font-weight: 700;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 .header-center .class-info {
@@ -518,38 +518,38 @@ div[class*="header"] span[class*="student"] {
 }
 
 .score-denominator {
-    font-size: var(--mte-legacy-fs-1p44rem) !important;
+    font-size: var(--mte-legacy-fs-1p44rem);
     /* 1.8rem의 80% */
-    color: var(--mte-legacy-666) !important;
-    font-weight: 600 !important;
-    margin-top: var(--mte-legacy-space-neg5px) !important;
+    color: var(--mte-legacy-666);
+    font-weight: 600;
+    margin-top: var(--mte-legacy-space-neg5px);
 }
 
 /* 보고서 점수 원형 안의 분모 (더 구체적인 선택자) - 80% 크기로 조정 */
 .risk-score-display .score-circle .score-denominator {
-    font-size: var(--mte-legacy-fs-1p44rem) !important;
+    font-size: var(--mte-legacy-fs-1p44rem);
     /* 1.8rem의 80% */
-    color: var(--mte-legacy-666) !important;
-    font-weight: 600 !important;
-    margin-top: var(--mte-legacy-space-neg5px) !important;
+    color: var(--mte-legacy-666);
+    font-weight: 600;
+    margin-top: var(--mte-legacy-space-neg5px);
 }
 
 /* 원형 안의 큰 점수 숫자 - 90% 크기로 조정 */
 .score-number-large {
-    font-size: var(--mte-legacy-fs-3p6rem) !important;
+    font-size: var(--mte-legacy-fs-3p6rem);
     /* 4rem의 90% */
-    font-weight: 900 !important;
-    line-height: 0.9 !important;
-    margin-bottom: var(--mte-legacy-space-0px) !important;
+    font-weight: 900;
+    line-height: 0.9;
+    margin-bottom: var(--mte-legacy-space-0px);
 }
 
 /* 보고서 점수 원형 안의 큰 숫자 (더 구체적인 선택자) - 90% 크기로 조정 */
 .risk-score-display .score-circle .score-number-large {
-    font-size: var(--mte-legacy-fs-3p6rem) !important;
+    font-size: var(--mte-legacy-fs-3p6rem);
     /* 4rem의 90% */
-    font-weight: 900 !important;
-    line-height: 0.9 !important;
-    margin-bottom: var(--mte-legacy-space-0px) !important;
+    font-weight: 900;
+    line-height: 0.9;
+    margin-bottom: var(--mte-legacy-space-0px);
 }
 
 .risk-info {
@@ -636,9 +636,9 @@ div[class*="header"] span[class*="student"] {
 
 /* SCT 보고서에서 comprehensive-analysis-section의 너비 조정으로 여백 효과 */
 .sct-result-report .comprehensive-analysis-section {
-    margin: var(--mte-legacy-space-25px) auto !important;
-    width: calc(100% - 60px) !important;
-    max-width: calc(100% - 60px) !important;
+    margin: var(--mte-legacy-space-25px) auto;
+    width: calc(100% - 60px);
+    max-width: calc(100% - 60px);
     background: white;
     border-radius: 15px;
     box-shadow: 0 6px 24px var(--mte-legacy-rgba-0-0-0-0p08);
@@ -2113,7 +2113,7 @@ div[class*="header"] span[class*="student"] {
     padding: var(--mte-legacy-space-12px);
     background: var(--mte-legacy-fffbf0);
     border-radius: 8px;
-    border-left: none !important;
+    border-left: none;
     transition: all 0.3s ease;
 }
 
@@ -2852,11 +2852,11 @@ div[class*="header"] span[class*="student"] {
 
 @media print {
     .screen-only {
-        display: none !important;
+        display: none;
     }
 
     .print-only {
-        display: block !important;
+        display: block;
     }
 
     /* 모든 인쇄 대상 컨테이너의 overflow 해제 및 텍스트 강제 표시 */
@@ -2864,12 +2864,12 @@ div[class*="header"] span[class*="student"] {
     .sct-result-report *,
     .comprehensive-report-enhanced *,
     .personality-professional-report * {
-        overflow: visible !important;
-        height: auto !important;
-        max-height: none !important;
-        opacity: 1 !important;
-        animation: none !important;
-        transition: none !important;
+        overflow: visible;
+        height: auto;
+        max-height: none;
+        opacity: 1;
+        animation: none;
+        transition: none;
     }
 
     .htp-professional-report,
@@ -2881,17 +2881,17 @@ div[class*="header"] span[class*="student"] {
         border: 1px solid var(--mte-legacy-ccc);
         margin: 0;
         border-radius: 0;
-        overflow: visible !important;
-        height: auto !important;
-        max-height: none !important;
+        overflow: visible;
+        height: auto;
+        max-height: none;
     }
 
     /* SCT 보고서 comprehensive-analysis-section 너비 원상 복구 */
     .sct-result-report .comprehensive-analysis-section {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: var(--mte-legacy-space-4px) 0 !important;
-        overflow: visible !important;
+        width: 100%;
+        max-width: 100%;
+        margin: var(--mte-legacy-space-4px) 0;
+        overflow: visible;
     }
 
     .section-content {
@@ -2919,45 +2919,45 @@ div[class*="header"] span[class*="student"] {
     .action-summary-section,
     .notable-responses-section,
     .home-support-section {
-        margin: var(--mte-legacy-space-10px) 0 !important;
-        padding: var(--mte-legacy-space-15px) !important;
-        box-shadow: none !important;
-        border: 1px solid var(--mte-legacy-ddd) !important;
+        margin: var(--mte-legacy-space-10px) 0;
+        padding: var(--mte-legacy-space-15px);
+        box-shadow: none;
+        border: 1px solid var(--mte-legacy-ddd);
     }
 
     .drawing-content {
-        grid-template-columns: 250px 1fr !important;
-        gap: var(--mte-legacy-space-15px) !important;
+        grid-template-columns: 250px 1fr;
+        gap: var(--mte-legacy-space-15px);
     }
 
     .characteristics-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .support-plans-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .test-info-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .domain-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .recommendations-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .risk-dashboard-content {
-        grid-template-columns: 300px 1fr !important;
-        gap: var(--mte-legacy-space-20px) !important;
+        grid-template-columns: 300px 1fr;
+        gap: var(--mte-legacy-space-20px);
     }
 
     .component-scores {
-        flex-direction: column !important;
-        gap: var(--mte-legacy-space-15px) !important;
+        flex-direction: column;
+        gap: var(--mte-legacy-space-15px);
     }
 
     .action-items {
@@ -2965,42 +2965,42 @@ div[class*="header"] span[class*="student"] {
     }
 
     .guide-content {
-        padding: var(--mte-legacy-space-20px) !important;
+        padding: var(--mte-legacy-space-20px);
     }
 
     .comprehensive-score-circle {
-        width: 120px !important;
-        height: 120px !important;
+        width: 120px;
+        height: 120px;
     }
 
     .main-score {
-        font-size: var(--mte-legacy-fs-2p7rem) !important;
+        font-size: var(--mte-legacy-fs-2p7rem);
         /* 3rem의 90% */
     }
 
     .profile-areas-grid {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr !important;
-        grid-gap: var(--mte-legacy-space-15px) !important;
-        margin: var(--mte-legacy-space-15px) 0 !important;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-gap: var(--mte-legacy-space-15px);
+        margin: var(--mte-legacy-space-15px) 0;
         page-break-inside: avoid;
     }
 
     .profile-area-card {
-        box-shadow: none !important;
-        border: 1px solid var(--mte-legacy-ddd) !important;
+        box-shadow: none;
+        border: 1px solid var(--mte-legacy-ddd);
         page-break-inside: avoid;
-        margin-bottom: 0 !important;
+        margin-bottom: 0;
     }
 
     .profile-area-card:hover {
-        transform: none !important;
-        box-shadow: none !important;
+        transform: none;
+        box-shadow: none;
     }
 
     .profile-area-card .area-content p {
-        font-size: var(--mte-legacy-fs-0p9rem) !important;
-        color: var(--mte-legacy-000) !important;
+        font-size: var(--mte-legacy-fs-0p9rem);
+        color: var(--mte-legacy-000);
     }
 
     body {
@@ -3019,9 +3019,9 @@ div[class*="header"] span[class*="student"] {
     *,
     *::before,
     *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+        transition-duration: 0.01ms;
     }
 
     .progress-fill,
@@ -3061,7 +3061,7 @@ div[class*="header"] span[class*="student"] {
 
     .score-circle,
     .comprehensive-score-circle {
-        border-width: 3px !important;
+        border-width: 3px;
     }
 }
 
