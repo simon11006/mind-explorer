@@ -10,7 +10,7 @@
 #teacher-dashboard .worry-board-header,
 #teacher-dashboard .section-header-main,
 #teacher-dashboard .resource-share-header {
-    font-family: 'Noto Sans KR', sans-serif !important;
+    font-family: 'Noto Sans KR', sans-serif;
 }
 
 /* 헤더 내부 텍스트 요소들만 */
@@ -21,7 +21,7 @@
 #teacher-dashboard .worry-board-header *,
 #teacher-dashboard .section-header-main *,
 #teacher-dashboard .resource-share-header * {
-    font-family: 'Noto Sans KR', sans-serif !important;
+    font-family: 'Noto Sans KR', sans-serif;
 }
 
 /* 헤더 제목과 부제목만 명시적으로 */
@@ -35,7 +35,7 @@
 #teacher-dashboard .counseling-header .header-text p,
 #teacher-dashboard .worry-board-header .module-description,
 #teacher-dashboard .resource-share-header .page-subtitle {
-    font-family: 'Noto Sans KR', sans-serif !important;
+    font-family: 'Noto Sans KR', sans-serif;
 }
 
 /* 모든 아이콘 폰트는 제외 - 더 강력한 규칙 */
@@ -48,7 +48,7 @@ i[class*=" bx-"],
 [class*=" bx-"],
 .icon,
 .boxicons {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 탭 아이콘들 강제 적용 */
@@ -60,12 +60,12 @@ i[class*=" bx-"],
 .module-icon i,
 .card-icon i,
 .btn i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 추가 아이콘 보호 규칙 */
 i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 모든 bx 클래스 아이콘 보호 */
@@ -73,7 +73,7 @@ i {
 [class^="bx-"]:before,
 i[class*="bx"]:before,
 i[class^="bx-"]:before {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 탭 네비게이션 아이콘 특별 보호 */
@@ -81,5 +81,5 @@ i[class^="bx-"]:before {
 .tabs-container i,
 .teacher-tabs i,
 nav i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
