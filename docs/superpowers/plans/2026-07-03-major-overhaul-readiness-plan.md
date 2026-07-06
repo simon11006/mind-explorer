@@ -496,8 +496,40 @@
           포괄하는 `getComputedStyle` 스냅샷을 실제 편집 *전에* 저장(localStorage 백업
           권장 — reload 시 유실 방지) → (3) 파일 전체 `!important` 제거 → (4) 스냅샷
           재대조 → (5) 차이 나는 속성만 원복(설명 주석과 함께) → (6) 커밋, 순서로 진행.
-        - **다음 세션 시작점 추천**: `03-dashboards-t-base.css`(120개, 가장 작은 per-tab
-          파일)부터 위 절차로 시작.
+      - **2026-07-06 계속 — 추가 완료 2개 + 방법론 개선:**
+        - **더 빠른 검증법 발견**: 전체 DOM 트리 스냅샷-diff는 타이밍/순서 차이로
+          노이즈가 너무 많음(예: 드롭다운 옵션 개수 차이 하나로 이후 모든 키가 밀림).
+          대신 **"이 파일의 !important 블록이 실제로 어떤 선택자를 겨냥하는지 추출
+          → 각 선택자가 현재 렌더링된 DOM에 실제로 존재하는지 `querySelectorAll`로
+          확인 → 존재하면 그 요소만 targeted로 전/후 `getComputedStyle` 대조, 존재
+          안 하면(참조 0) 안전하게 그대로 제거"** 방식이 훨씬 빠르고 정확함.
+        - [x] `03-dashboards-t-base.css`(120→0) — "개선된 교우관계 대시보드 레이아웃
+          강제 적용" 블록 전체(`.relationships-tab-container`/`.management-section`/
+          `.analysis-section`/`.action-section`/`.section-header-main`/
+          `.analysis-grid`/`.action-grid`/`.analysis-card`/`.action-card`/
+          `.card-header`/`.card-title` 등)가 교사 대시보드 7개 탭 어디에도 없는
+          완전히 죽은 선택자임을 라이브로 확인(React 컴포넌트가 다른 클래스명 사용).
+          유일하게 살아있던 `.section-description`(학교/학급 관리 탭)은 이미
+          33번 파일이 이겨서 무관. 커밋 `8d1a6a5`.
+        - [x] `02-dashboards-t-report.css`(94→0) — 94개 선언이지만 실제 겨냥하는
+          선택자는 11개 그룹뿐. 실제 SCT 교사용 보고서 화면(권하진, 1분기)에서 살아있는
+          선택자(`.sct-result-report`/`.score-denominator`/`.score-number-large`/
+          `.support-item` 등) 전/후 `getComputedStyle` 완전 일치 확인(데스크톱+모바일
+          양쪽). 커밋 `c8f46ca`.
+        - [~] `06-dashboards-t-advanced.css`(187개) — **부분 보류.** SCT 관련·범용
+          공유 선택자(`.analysis-content`, `.sct-result-report .comprehensive-analysis-section`,
+          `.section-header`, `.support-item` 등)는 라이브로 살아있음을 확인했으나,
+          같은 파일의 절반 가까이가 `.personality-professional-report`/
+          `.htp-professional-report`/`.family-support-card`/`.profile-grid` 전용
+          선택자라 검증하려면 해당 학생의 완료된 성격·HTP 보고서를 열어야 하는데,
+          현재 세션에서 관리자 화면의 "📋 결과보기" 버튼 클릭이 반응하지 않아(모달도
+          안 뜨고 화면 전환도 없음 — 원인 미확인) 열지 못함. **손대지 않고 전체 보류**
+          (부분 편집은 검증 안 된 나머지 절반을 건드릴 위험이 있어 하지 않음).
+          다음 세션에서 성격/HTP 리포트 화면 접근 방법부터 다시 확인할 것.
+        - **누적 게이지(2026-07-06 하루)**: 8+11+9+120+94 = **242개 제거, 5개 파일
+          완료**. 남은 것: 04(369)/05(416)/06(187, 부분)/07(544)/08(231)/19(1,894)/
+          02-s(152, 학생화면 범위라 별도 커버리지 필요)/01(127, 취소)/24-27(360,
+          손대지 않음)/32(41, 되돌림)/33(176, 손대지 않음)/20(34, 보류).
 - [ ] 인수 기준 재검증: 테마 원-플립(A) + 임의 화면 기능 수정이 React만으로 되는지(D)
       전 화면 샘플링.
 
