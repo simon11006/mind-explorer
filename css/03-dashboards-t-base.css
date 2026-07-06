@@ -430,115 +430,115 @@
 
 /* 전체 컨테이너 - 강제 적용 */
 #teacher-dashboard .relationships-tab-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-32px) !important;
-    padding: var(--mte-legacy-space-24px) !important;
-    max-width: 1400px !important;
-    margin: 0 auto !important;
-    background: var(--mte-legacy-f5f7fa) !important;
-    min-height: 100vh !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-32px);
+    padding: var(--mte-legacy-space-24px);
+    max-width: 1400px;
+    margin: 0 auto;
+    background: var(--mte-legacy-f5f7fa);
+    min-height: 100vh;
 }
 
 /* 섹션 기본 스타일 - 강제 적용 */
 #teacher-dashboard .management-section,
 #teacher-dashboard .analysis-section,
 #teacher-dashboard .action-section {
-    background: white !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
-    overflow: hidden !important;
-    border: 1px solid var(--mte-legacy-e5e7eb) !important;
-    margin-bottom: 0 !important;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
+    overflow: hidden;
+    border: 1px solid var(--mte-legacy-e5e7eb);
+    margin-bottom: 0;
 }
 
 /* 메인 섹션 헤더 - 강제 적용 */
 #teacher-dashboard .section-header-main {
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-32px) !important;
-    border-bottom: 1px solid var(--mte-legacy-rgba-255-255-255-0p1) !important;
-    margin: 0 !important;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    color: white;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-32px);
+    border-bottom: 1px solid var(--mte-legacy-rgba-255-255-255-0p1);
+    margin: 0;
 }
 
 #teacher-dashboard .section-main-title {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    margin: 0 0 var(--mte-legacy-space-8px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
-    font-weight: 700 !important;
-    color: white !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
+    margin: 0 0 var(--mte-legacy-space-8px) 0;
+    font-size: var(--mte-legacy-fs-1p5rem);
+    font-weight: 700;
+    color: white;
 }
 
 #teacher-dashboard .section-main-title i {
-    font-size: var(--mte-legacy-fs-1p8rem) !important;
-    opacity: 0.9 !important;
-    color: white !important;
+    font-size: var(--mte-legacy-fs-1p8rem);
+    opacity: 0.9;
+    color: white;
 }
 
 #teacher-dashboard .section-description {
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-0p95rem) !important;
-    opacity: 0.9 !important;
-    line-height: 1.5 !important;
-    color: white !important;
+    margin: 0;
+    font-size: var(--mte-legacy-fs-0p95rem);
+    opacity: 0.9;
+    line-height: 1.5;
+    color: white;
 }
 
 /* 분석 그리드 - 강제 적용 */
 #teacher-dashboard .analysis-grid {
-    display: grid !important;
-    grid-template-columns: 2fr 1fr !important;
-    gap: var(--mte-legacy-space-24px) !important;
-    padding: var(--mte-legacy-space-32px) !important;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--mte-legacy-space-24px);
+    padding: var(--mte-legacy-space-32px);
 }
 
 #teacher-dashboard .action-grid {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: var(--mte-legacy-space-24px) !important;
-    padding: var(--mte-legacy-space-32px) !important;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--mte-legacy-space-24px);
+    padding: var(--mte-legacy-space-32px);
 }
 
 /* 분석 카드 - 강제 적용 */
 #teacher-dashboard .analysis-card,
 #teacher-dashboard .action-card {
-    background: var(--mte-legacy-f8fafc) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-    transition: all 0.3s ease !important;
+    background: var(--mte-legacy-f8fafc);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
 }
 
 #teacher-dashboard .analysis-card:hover,
 #teacher-dashboard .action-card:hover {
-    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1);
+    transform: translateY(-2px);
 }
 
 /* 카드 헤더 - 강제 적용 */
 #teacher-dashboard .card-header {
-    background: white !important;
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) !important;
-    border-bottom: 1px solid var(--mte-legacy-e2e8f0) !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
+    background: white;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px);
+    border-bottom: 1px solid var(--mte-legacy-e2e8f0);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 #teacher-dashboard .card-title {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-1e293b) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    margin: 0;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    font-weight: 600;
+    color: var(--mte-legacy-1e293b);
 }
 
 #teacher-dashboard .card-title i {
-    color: var(--mte-legacy-667eea) !important;
-    font-size: var(--mte-legacy-fs-1p2rem) !important;
+    color: var(--mte-legacy-667eea);
+    font-size: var(--mte-legacy-fs-1p2rem);
 }
 
 /* 카드 액션 버튼 */
@@ -573,110 +573,110 @@
 
 /* 우선순위 배지 - 강제 적용 */
 #teacher-dashboard .priority-badge {
-    background: var(--mte-legacy-fee2e2) !important;
-    color: var(--mte-legacy-dc2626) !important;
-    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
-    border-radius: 20px !important;
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    font-weight: 600 !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-4px) !important;
+    background: var(--mte-legacy-fee2e2);
+    color: var(--mte-legacy-dc2626);
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
+    border-radius: 20px;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .priority-badge i {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 /* 빠른 액션 그리드 - 강제 적용 */
 #teacher-dashboard .reports-quick-access {
-    background: white !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-20px) !important;
+    background: white;
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-20px);
 }
 
 #teacher-dashboard .quick-action-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: var(--mte-legacy-space-16px) !important;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--mte-legacy-space-16px);
 }
 
 #teacher-dashboard .quick-action-btn {
-    background: var(--mte-legacy-f8fafc) !important;
-    border: 2px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-16px) !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    text-decoration: none !important;
-    color: var(--mte-legacy-475569) !important;
+    background: var(--mte-legacy-f8fafc);
+    border: 2px solid var(--mte-legacy-e2e8f0);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-16px);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    text-decoration: none;
+    color: var(--mte-legacy-475569);
 }
 
 #teacher-dashboard .quick-action-btn:hover {
-    transform: translateY(-3px) !important;
-    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 #teacher-dashboard .quick-action-btn i {
-    font-size: var(--mte-legacy-fs-2rem) !important;
-    margin-bottom: var(--mte-legacy-space-4px) !important;
+    font-size: var(--mte-legacy-fs-2rem);
+    margin-bottom: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .quick-action-btn span {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    font-weight: 600 !important;
-    text-align: center !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    font-weight: 600;
+    text-align: center;
 }
 
 /* 각 버튼별 색상 테마 - 강제 적용 */
 #teacher-dashboard .quick-action-btn.comprehensive:hover {
-    border-color: var(--mte-legacy-3b82f6) !important;
-    background: var(--mte-legacy-eff6ff) !important;
+    border-color: var(--mte-legacy-3b82f6);
+    background: var(--mte-legacy-eff6ff);
 }
 
 #teacher-dashboard .quick-action-btn.comprehensive:hover i {
-    color: var(--mte-legacy-3b82f6) !important;
+    color: var(--mte-legacy-3b82f6);
 }
 
 #teacher-dashboard .quick-action-btn.individual:hover {
-    border-color: var(--mte-legacy-10b981) !important;
-    background: var(--mte-legacy-ecfdf5) !important;
+    border-color: var(--mte-legacy-10b981);
+    background: var(--mte-legacy-ecfdf5);
 }
 
 #teacher-dashboard .quick-action-btn.individual:hover i {
-    color: var(--mte-legacy-10b981) !important;
+    color: var(--mte-legacy-10b981);
 }
 
 #teacher-dashboard .quick-action-btn.download:hover {
-    border-color: var(--mte-legacy-f59e0b) !important;
-    background: var(--mte-legacy-fffbeb) !important;
+    border-color: var(--mte-legacy-f59e0b);
+    background: var(--mte-legacy-fffbeb);
 }
 
 #teacher-dashboard .quick-action-btn.download:hover i {
-    color: var(--mte-legacy-f59e0b) !important;
+    color: var(--mte-legacy-f59e0b);
 }
 
 #teacher-dashboard .quick-action-btn.print:hover {
-    border-color: var(--mte-legacy-8b5cf6) !important;
-    background: var(--mte-legacy-f5f3ff) !important;
+    border-color: var(--mte-legacy-8b5cf6);
+    background: var(--mte-legacy-f5f3ff);
 }
 
 #teacher-dashboard .quick-action-btn.print:hover i {
-    color: var(--mte-legacy-8b5cf6) !important;
+    color: var(--mte-legacy-8b5cf6);
 }
 
 /* 우선 관심 학생 카드 - 강제 적용 */
 #teacher-dashboard .priority-card {
-    border-left: 4px solid var(--mte-legacy-dc2626) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%) !important;
+    border-left: 4px solid var(--mte-legacy-dc2626);
+    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%);
 }
 
 #teacher-dashboard .priority-card .card-header {
-    background: var(--mte-legacy-rgba-255-255-255-0p8) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p8);
 }
 
 /* 반응형 디자인 */
@@ -1385,13 +1385,13 @@
         max-width: 200px;
     }
 }
-.text-center { text-align: center !important; }
+.text-center { text-align: center; }
 
 /* 프린트 스타일 */
 @media print {
     .btn,
     .modal-backdrop {
-        display: none !important;
+        display: none;
     }
 
     body {
@@ -1538,7 +1538,7 @@
 }
 
 .participation-rate {
-    color: var(--mte-legacy-4caf50) !important;
+    color: var(--mte-legacy-4caf50);
 }
 
 /* 주요 감정 카드 */
@@ -1683,9 +1683,9 @@ body {
 .hide-small-loading .loading-text,
 .hide-small-loading .loading-content,
 .hide-small-loading .loading-recommendation {
-    display: none !important;
-    visibility: hidden !important;
-    opacity: 0 !important;
+    display: none;
+    visibility: hidden;
+    opacity: 0;
 }
 
 @keyframes strategy-spin {
