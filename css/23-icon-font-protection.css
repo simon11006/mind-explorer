@@ -5,7 +5,7 @@
 
 /* 모든 i 태그는 boxicons 폰트 사용 */
 i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 모든 bx 클래스 아이콘들 */
@@ -16,7 +16,7 @@ i {
 i[class*="bx"],
 i[class^="bx-"],
 i[class*=" bx-"] {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 아이콘의 :before 가상 요소 */
@@ -25,7 +25,7 @@ i[class*=" bx-"] {
 [class^="bx-"]:before,
 i[class*="bx"]:before,
 i[class^="bx-"]:before {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 탭 네비게이션 아이콘들 */
@@ -34,7 +34,7 @@ i[class^="bx-"]:before {
 .teacher-tabs i,
 .tabs-container i,
 .tab-navigation i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 헤더 아이콘들 */
@@ -46,14 +46,14 @@ i[class^="bx-"]:before {
 .counseling-header i,
 .resource-share-header i,
 .worry-board-header i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 버튼 아이콘들 */
 .btn i,
 button i,
 .button i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 카드 및 모듈 아이콘들 */
@@ -61,7 +61,7 @@ button i,
 .card-icon i,
 .summary-card i,
 .today-card-icon i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 네비게이션 아이콘들 */
@@ -69,7 +69,7 @@ nav i,
 .nav i,
 .navbar i,
 .navigation i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
 
 /* 기타 UI 아이콘들 */
@@ -78,5 +78,5 @@ nav i,
 .date-nav-btn i,
 .search-btn i,
 .filter-btn i {
-    font-family: 'boxicons' !important;
+    font-family: 'boxicons';
 }
