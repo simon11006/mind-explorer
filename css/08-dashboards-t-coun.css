@@ -4,6 +4,9 @@
    ================================================================= */
 
 /* 파란색 배경에서의 텍스트 가독성 개선 - 전역 적용 */
+/* ⚠️ !important 유지: [style*=...] 속성 선택자는 인라인 style을 가진 요소를 겨냥하는데,
+   인라인 스타일 자체의 color를 이기려면 특이도와 무관하게 !important가 반드시 필요
+   (2026-07-06, canvas 인라인 스타일과 동일한 이유로 방어적 유지). */
 .student-info-card p,
 [style*="667eea"] p,
 [style*="764ba2"] p {
@@ -35,27 +38,27 @@
    ================================================================= */
 
 .counseling-header {
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-10px) !important;
-    margin: 0 0 var(--mte-legacy-space-25px) 0 !important;
-    border-radius: 12px !important;
-    border: none !important;
-    box-shadow: none !important;
-    min-height: 120px !important;
-    max-height: 120px !important;
-    height: 120px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    color: white;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-10px);
+    margin: 0 0 var(--mte-legacy-space-25px) 0;
+    border-radius: 12px;
+    border: none;
+    box-shadow: none;
+    min-height: 120px;
+    max-height: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .counseling-header .header-content {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
-    gap: var(--mte-legacy-space-15px) !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    gap: var(--mte-legacy-space-15px);
 }
 
 .counseling-header .header-icon {
@@ -71,35 +74,38 @@
 }
 
 .counseling-header .header-text h2 {
-    margin: 0 0 var(--mte-legacy-space-8px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p8rem) !important;
-    font-weight: 700 !important;
-    color: white !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    line-height: 1.3 !important;
-    font-family: 'Noto Sans KR', sans-serif !important;
+    margin: 0 0 var(--mte-legacy-space-8px) 0;
+    font-size: var(--mte-legacy-fs-1p8rem);
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
+    line-height: 1.3;
+    font-family: 'Noto Sans KR', sans-serif;
 }
 
 .counseling-header .header-text p {
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    font-weight: 400 !important;
-    color: var(--mte-legacy-rgba-255-255-255-0p9) !important;
-    line-height: 1.5 !important;
-    opacity: 0.9 !important;
+    margin: 0;
+    font-size: var(--mte-legacy-fs-1rem);
+    font-weight: 400;
+    color: var(--mte-legacy-rgba-255-255-255-0p9);
+    line-height: 1.5;
+    opacity: 0.9;
 }
 
 .counseling-header .header-stats {
     display: flex;
     gap: var(--mte-legacy-space-14px); /* 12px에서 14px로 조금 더 증가 - 더 큰 글자에 맞춤 */
-    margin-left: var(--mte-legacy-space-neg30px) !important;
-    padding-left: var(--mte-legacy-space-30px) !important;
-    margin-right: 0 !important;
-    padding-right: 0 !important;
+    margin-left: var(--mte-legacy-space-neg30px);
+    padding-left: var(--mte-legacy-space-30px);
+    margin-right: 0;
+    padding-right: 0;
 }
 
+/* ⚠️ background/border/box-shadow는 !important 유지: 19-dashboards-t-relationship.css의
+   `#teacher-dashboard .stat-item`(ID 특이도+!important)가 같은 속성을 다르게 강제해,
+   !important 없이는 라이브로 실제 회귀 확인(border 0.67px→1px 등)(2026-07-06 복원). */
 .counseling-header .stat-item {
     text-align: center;
     background: var(--mte-legacy-rgba-255-255-255-0p25) !important;
@@ -117,17 +123,17 @@
     font-family: 'Jua', sans-serif;
     margin-bottom: var(--mte-legacy-space-2px); /* 0px에서 2px로 조금 증가 - 세로 길이 늘리기 */
     line-height: 1.1; /* 1에서 1.1로 조금 증가 */
-    color: white !important;
-    text-shadow: 0 1px 2px var(--mte-legacy-rgba-0-0-0-0p2) !important;
+    color: white;
+    text-shadow: 0 1px 2px var(--mte-legacy-rgba-0-0-0-0p2);
 }
 
 .counseling-header .stat-label {
     font-size: var(--mte-legacy-fs-0p9rem); /* 0.85rem에서 0.9rem으로 조금 더 증가 */
-    color: white !important;
-    opacity: 1 !important;
+    color: white;
+    opacity: 1;
     line-height: 1; /* 줄간격 최소화 */
-    text-shadow: 0 1px 2px var(--mte-legacy-rgba-0-0-0-0p2) !important;
-    font-weight: 500 !important;
+    text-shadow: 0 1px 2px var(--mte-legacy-rgba-0-0-0-0p2);
+    font-weight: 500;
 }
 
 /* =================================================================
@@ -301,6 +307,9 @@
     flex: 1;
 }
 
+/* ⚠️ color는 !important 유지: .student-name은 여러 파일(02/03/04/05/06/07/13/19)이
+   재사용하는 흔한 클래스명이라 교차 파일 경쟁 이력이 있음(2026-07-06, 실측 미검증 —
+   방어적 유지). */
 .student-name {
     font-size: var(--mte-legacy-fs-1p1rem);
     font-weight: 600;
@@ -508,24 +517,24 @@
 }
 
 .schedule-item.scheduled {
-    background: var(--mte-legacy-fff3cd) !important;
-    color: var(--mte-legacy-856404) !important;
-    border: 1px solid var(--mte-legacy-ffc107) !important;
-    font-weight: 600 !important;
+    background: var(--mte-legacy-fff3cd);
+    color: var(--mte-legacy-856404);
+    border: 1px solid var(--mte-legacy-ffc107);
+    font-weight: 600;
 }
 
 .schedule-item.completed {
-    background: var(--mte-legacy-d1ecf1) !important;
-    color: var(--mte-legacy-0c5460) !important;
-    border: 1px solid var(--mte-legacy-17a2b8) !important;
-    font-weight: 600 !important;
+    background: var(--mte-legacy-d1ecf1);
+    color: var(--mte-legacy-0c5460);
+    border: 1px solid var(--mte-legacy-17a2b8);
+    font-weight: 600;
 }
 
 .schedule-item.pending {
-    background: var(--mte-legacy-f8d7da) !important;
-    color: var(--mte-legacy-721c24) !important;
-    border: 1px solid var(--mte-legacy-dc3545) !important;
-    font-weight: 600 !important;
+    background: var(--mte-legacy-f8d7da);
+    color: var(--mte-legacy-721c24);
+    border: 1px solid var(--mte-legacy-dc3545);
+    font-weight: 600;
 }
 
 .schedule-time {
@@ -1187,7 +1196,7 @@
    ================================================================= */
 
 .hidden {
-    display: none !important;
+    display: none;
 }
 
 .text-center {
@@ -1326,21 +1335,21 @@
 
 /* 새로운 카드 학생 아바타 - 더 작게 */
 .counseling-request-card-new .student-avatar-new {
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    display: inline-block !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    font-size: var(--mte-legacy-fs-1rem);
+    display: inline-block;
+    margin: 0;
+    padding: 0;
 }
 
 /* 아바타 아이콘 완벽한 중앙 정렬 */
 .student-avatar-new {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    line-height: 1 !important;
-    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    vertical-align: middle;
+    line-height: 1;
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
 .student-avatar-new::before {
@@ -1355,22 +1364,22 @@
 .counseling-request-card-new span.student-name-new,
 div.counseling-request-card-new .student-name-new,
 .requests-grid .counseling-request-card-new .student-name-new {
-    font-weight: 600 !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    color: var(--mte-legacy-000000) !important;
-    display: inline-block !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    text-decoration: none !important;
-    background: transparent !important;
-    white-space: nowrap !important;
-    flex: 1 !important;
-    min-width: 0 !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    max-width: 120px !important;
+    font-weight: 600;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    color: var(--mte-legacy-000000);
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+    opacity: 1;
+    visibility: visible;
+    text-decoration: none;
+    background: transparent;
+    white-space: nowrap;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 120px;
 }
 
 /* 새로운 카드 긴급도 배지 - 더 작게 */
@@ -1499,16 +1508,16 @@ div.counseling-request-card-new .student-name-new,
 .counseling-content .request-card-compact .urgency-badge-compact,
 div[class*="request"] .urgency-badge-compact,
 .request-card-compact .urgency-badge-compact {
-    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px) !important;
-    border-radius: 8px !important;
-    font-size: var(--mte-legacy-fs-0p7rem) !important;
-    font-weight: 600 !important;
-    color: white !important;
-    margin: 0 !important;
-    line-height: 1 !important;
-    box-sizing: border-box !important;
-    flex-shrink: 0 !important;
-    white-space: nowrap !important;
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px);
+    border-radius: 8px;
+    font-size: var(--mte-legacy-fs-0p7rem);
+    font-weight: 600;
+    color: white;
+    margin: 0;
+    line-height: 1;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .urgency-badge-compact.urgent {
@@ -1525,6 +1534,8 @@ div[class*="request"] .urgency-badge-compact,
 }
 
 /* 헤더 우측 - 다른 요소 영향 차단 */
+/* ⚠️ !important 유지: .header-right는 02/04/06/14번 파일도 재사용
+   (2026-07-06, 방어적 유지). */
 .requests-grid .request-card-compact .header-right,
 .counseling-content .request-card-compact .header-right,
 div[class*="request"] .header-right,
@@ -1547,18 +1558,18 @@ div[class*="request"] .header-right,
 .counseling-content .request-card-compact .time-ago-compact,
 div[class*="request"] .time-ago-compact,
 .request-card-compact .time-ago-compact {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    color: var(--mte-legacy-667eea) !important;
-    font-weight: 500 !important;
-    background: var(--mte-legacy-f0f4ff) !important;
-    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px) !important;
-    border-radius: 10px !important;
-    border: 1px solid var(--mte-legacy-d1e7ff) !important;
-    margin: 0 !important;
-    line-height: 1 !important;
-    box-sizing: border-box !important;
-    flex-shrink: 0 !important;
-    white-space: nowrap !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: var(--mte-legacy-667eea);
+    font-weight: 500;
+    background: var(--mte-legacy-f0f4ff);
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px);
+    border-radius: 10px;
+    border: 1px solid var(--mte-legacy-d1e7ff);
+    margin: 0;
+    line-height: 1;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 /* 삭제 버튼 - 다른 요소 영향 차단 */
@@ -1566,24 +1577,24 @@ div[class*="request"] .time-ago-compact,
 .counseling-content .request-card-compact .btn-delete-compact,
 div[class*="request"] .btn-delete-compact,
 .request-card-compact .btn-delete-compact {
-    background: none !important;
-    border: none !important;
-    color: var(--mte-legacy-dc3545) !important;
-    cursor: pointer !important;
-    padding: var(--mte-legacy-space-4px) !important;
-    border-radius: 4px !important;
-    transition: all 0.3s ease !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    flex-shrink: 0 !important;
+    background: none;
+    border: none;
+    color: var(--mte-legacy-dc3545);
+    cursor: pointer;
+    padding: var(--mte-legacy-space-4px);
+    border-radius: 4px;
+    transition: all 0.3s ease;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    margin: 0;
+    box-sizing: border-box;
+    flex-shrink: 0;
 }
 
 .requests-grid .request-card-compact .btn-delete-compact:hover,
 .counseling-content .request-card-compact .btn-delete-compact:hover,
 div[class*="request"] .btn-delete-compact:hover,
 .request-card-compact .btn-delete-compact:hover {
-    background: var(--mte-legacy-rgba-220-53-69-0p1) !important;
+    background: var(--mte-legacy-rgba-220-53-69-0p1);
 }
 
 /* 다른 CSS 파일의 .card-header 규칙들이 상담요청 카드에 적용되지 않도록 차단 */
@@ -1592,17 +1603,17 @@ div[class*="request"] .btn-delete-compact:hover,
 .counseling-content .request-card-compact .card-header,
 .counseling-main-container .request-card-compact .card-header,
 div[class*="request"] .card-header {
-    display: none !important;
+    display: none;
 }
 
 /* 상담요청 카드 내부의 모든 헤더 관련 요소 격리 */
 .requests-grid .request-card-compact *[class*="header"]:not(.card-header-compact):not(.header-right),
 .counseling-content .request-card-compact *[class*="header"]:not(.card-header-compact):not(.header-right),
 .counseling-main-container .request-card-compact *[class*="header"]:not(.card-header-compact):not(.header-right) {
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    background: transparent !important;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
 }
 
 .info-row {
@@ -1719,8 +1730,8 @@ div[class*="request"] .card-header {
 .counseling-main-container .student-name-compact,
 div[class*="request"] .student-name-compact,
 span.student-name-compact {
-    color: var(--mte-legacy-2c3e50) !important;
-    font-weight: 600 !important;
+    color: var(--mte-legacy-2c3e50);
+    font-weight: 600;
 }
 
 /* 상담 관리 헤더 통계 색상 강제 적용 */
@@ -1728,19 +1739,19 @@ span.student-name-compact {
 .counseling-header .header-stats .stat-number,
 div[class*="counseling-header"] .stat-number,
 .stat-number {
-    color: var(--mte-legacy-ffe066) !important;
-    text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p5) !important;
-    font-weight: 700 !important;
+    color: var(--mte-legacy-ffe066);
+    text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p5);
+    font-weight: 700;
 }
 
 .counseling-header .stat-label,
 .counseling-header .header-stats .stat-label,
 div[class*="counseling-header"] .stat-label,
 .stat-label {
-    color: var(--mte-legacy-fff3a0) !important;
-    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p4) !important;
-    font-weight: 600 !important;
-    opacity: 1 !important;
+    color: var(--mte-legacy-fff3a0);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p4);
+    font-weight: 600;
+    opacity: 1;
 }
 
 /* 로딩 상태 */
@@ -1775,7 +1786,7 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .schedule-item.clickable:hover {
-    background: var(--mte-legacy-rgba-102-126-234-0p2) !important;
+    background: var(--mte-legacy-rgba-102-126-234-0p2);
     transform: scale(1.05);
 }
 
@@ -1869,7 +1880,7 @@ div[class*="counseling-header"] .stat-label,
     margin: 0 0 var(--mte-legacy-space-5px) 0;
     font-size: var(--mte-legacy-fs-1p3rem);
     font-weight: 600;
-    color: var(--mte-legacy-2c3e50) !important;
+    color: var(--mte-legacy-2c3e50);
 }
 
 .date-info {
@@ -2397,23 +2408,23 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .day-header-compact {
-    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-4px) !important;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-4px);
     text-align: center;
     font-weight: 600;
     font-size: var(--mte-legacy-fs-0p85rem);
     position: relative;
-    min-height: auto !important;
-    height: auto !important;
+    min-height: auto;
+    height: auto;
 }
 
 .day-header-compact.sunday {
-    color: var(--mte-legacy-ff6b6b) !important;
-    font-weight: 700 !important;
+    color: var(--mte-legacy-ff6b6b);
+    font-weight: 700;
 }
 
 .day-header-compact.saturday {
-    color: var(--mte-legacy-4dabf7) !important;
-    font-weight: 700 !important;
+    color: var(--mte-legacy-4dabf7);
+    font-weight: 700;
 }
 
 .calendar-body-v2 {
@@ -2497,18 +2508,18 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .schedule-indicator.scheduled {
-    background: var(--mte-legacy-ffc107) !important;
-    box-shadow: 0 2px 4px var(--mte-legacy-rgba-255-193-7-0p4) !important;
+    background: var(--mte-legacy-ffc107);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-255-193-7-0p4);
 }
 
 .schedule-indicator.completed {
-    background: var(--mte-legacy-17a2b8) !important;
-    box-shadow: 0 2px 4px var(--mte-legacy-rgba-23-162-184-0p4) !important;
+    background: var(--mte-legacy-17a2b8);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-23-162-184-0p4);
 }
 
 .schedule-indicator.pending {
-    background: var(--mte-legacy-dc3545) !important;
-    box-shadow: 0 2px 4px var(--mte-legacy-rgba-220-53-69-0p4) !important;
+    background: var(--mte-legacy-dc3545);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-220-53-69-0p4);
 }
 
 .schedule-indicator.mixed {
@@ -2543,21 +2554,21 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .schedule-item-v2.scheduled {
-    border-left: 4px solid var(--mte-legacy-ffc107) !important;
-    background: linear-gradient(to right, var(--mte-legacy-fff3cd), var(--mte-legacy-fffbf0)) !important;
-    border: 1px solid var(--mte-legacy-ffc107) !important;
+    border-left: 4px solid var(--mte-legacy-ffc107);
+    background: linear-gradient(to right, var(--mte-legacy-fff3cd), var(--mte-legacy-fffbf0));
+    border: 1px solid var(--mte-legacy-ffc107);
 }
 
 .schedule-item-v2.completed {
-    border-left: 4px solid var(--mte-legacy-17a2b8) !important;
-    background: linear-gradient(to right, var(--mte-legacy-d1ecf1), var(--mte-legacy-f0f9ff)) !important;
-    border: 1px solid var(--mte-legacy-17a2b8) !important;
+    border-left: 4px solid var(--mte-legacy-17a2b8);
+    background: linear-gradient(to right, var(--mte-legacy-d1ecf1), var(--mte-legacy-f0f9ff));
+    border: 1px solid var(--mte-legacy-17a2b8);
 }
 
 .schedule-item-v2.pending {
-    border-left: 4px solid var(--mte-legacy-dc3545) !important;
-    background: linear-gradient(to right, var(--mte-legacy-f8d7da), var(--mte-legacy-fff5f5)) !important;
-    border: 1px solid var(--mte-legacy-dc3545) !important;
+    border-left: 4px solid var(--mte-legacy-dc3545);
+    background: linear-gradient(to right, var(--mte-legacy-f8d7da), var(--mte-legacy-fff5f5));
+    border: 1px solid var(--mte-legacy-dc3545);
 }
 
 .schedule-content {
@@ -2593,18 +2604,18 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .schedule-status-dot.scheduled {
-    background: var(--mte-legacy-ffc107) !important;
-    box-shadow: 0 0 0 2px var(--mte-legacy-rgba-255-193-7-0p3) !important;
+    background: var(--mte-legacy-ffc107);
+    box-shadow: 0 0 0 2px var(--mte-legacy-rgba-255-193-7-0p3);
 }
 
 .schedule-status-dot.completed {
-    background: var(--mte-legacy-17a2b8) !important;
-    box-shadow: 0 0 0 2px var(--mte-legacy-rgba-23-162-184-0p3) !important;
+    background: var(--mte-legacy-17a2b8);
+    box-shadow: 0 0 0 2px var(--mte-legacy-rgba-23-162-184-0p3);
 }
 
 .schedule-status-dot.pending {
-    background: var(--mte-legacy-dc3545) !important;
-    box-shadow: 0 0 0 2px var(--mte-legacy-rgba-220-53-69-0p3) !important;
+    background: var(--mte-legacy-dc3545);
+    box-shadow: 0 0 0 2px var(--mte-legacy-rgba-220-53-69-0p3);
 }
 
 .schedule-more-v2 {
@@ -2623,6 +2634,8 @@ div[class*="counseling-header"] .stat-label,
     color: var(--mte-legacy-5a67d8);
 }
 
+/* ⚠️ !important 유지: .student-details는 02/04/06/19번 파일도 재사용하는 클래스명
+   (2026-07-06, 방어적 유지). */
 .student-details {
     display: flex !important;
     flex-direction: column !important;
@@ -2631,17 +2644,17 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .btn-icon {
-    width: 32px !important;
-    height: 32px !important;
-    border-radius: 8px !important;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
     border: none;
     background: var(--mte-legacy-f8f9fa);
     cursor: pointer;
     transition: all 0.2s ease;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    font-size: var(--mte-legacy-fs-1rem) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--mte-legacy-fs-1rem);
 }
 
 .btn-icon:hover {
@@ -2655,18 +2668,19 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .topic-icon {
-    display: inline !important;
-    font-size: var(--mte-legacy-fs-1rem) !important;
+    display: inline;
+    font-size: var(--mte-legacy-fs-1rem);
 }
 
 .topic-text {
-    font-size: var(--mte-legacy-fs-0p85rem) !important;
-    color: var(--mte-legacy-667eea) !important;
-    font-weight: 500 !important;
+    font-size: var(--mte-legacy-fs-0p85rem);
+    color: var(--mte-legacy-667eea);
+    font-weight: 500;
 }
 
 /* status-indicator 완전 제거됨 */
 
+/* ⚠️ !important 유지: .summary-section은 04/19번 파일도 재사용(2026-07-06, 방어적 유지). */
 .summary-section {
     margin: 0 !important;
 }
@@ -2705,6 +2719,8 @@ div[class*="counseling-header"] .stat-label,
     margin-bottom: var(--mte-legacy-space-12px);
 }
 
+/* ⚠️ line-height/font-size/display/-webkit-line-clamp/-webkit-box-orient는
+   !important 유지: .summary-text는 10/17/19번 파일도 재사용(2026-07-06, 방어적 유지). */
 .summary-text {
     margin: 0;
     color: var(--mte-legacy-555);
@@ -2713,9 +2729,11 @@ div[class*="counseling-header"] .stat-label,
     display: -webkit-box !important;
     -webkit-line-clamp: 2 !important;
     -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
+    overflow: hidden;
 }
 
+/* ⚠️ !important 유지: .footer-left/.footer-right는 14번 파일도 재사용
+   (2026-07-06, 방어적 유지). */
 .footer-left {
     display: flex !important;
     align-items: center !important;
@@ -2960,18 +2978,18 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .day-schedule-item.scheduled {
-    border-left: 4px solid var(--mte-legacy-ffc107) !important;
-    background: linear-gradient(to right, var(--mte-legacy-fff3cd), var(--mte-legacy-fffbf0)) !important;
+    border-left: 4px solid var(--mte-legacy-ffc107);
+    background: linear-gradient(to right, var(--mte-legacy-fff3cd), var(--mte-legacy-fffbf0));
 }
 
 .day-schedule-item.completed {
-    border-left: 4px solid var(--mte-legacy-17a2b8) !important;
-    background: linear-gradient(to right, var(--mte-legacy-d1ecf1), var(--mte-legacy-f0f9ff)) !important;
+    border-left: 4px solid var(--mte-legacy-17a2b8);
+    background: linear-gradient(to right, var(--mte-legacy-d1ecf1), var(--mte-legacy-f0f9ff));
 }
 
 .day-schedule-item.pending {
-    border-left: 4px solid var(--mte-legacy-dc3545) !important;
-    background: linear-gradient(to right, var(--mte-legacy-f8d7da), var(--mte-legacy-fff5f5)) !important;
+    border-left: 4px solid var(--mte-legacy-dc3545);
+    background: linear-gradient(to right, var(--mte-legacy-f8d7da), var(--mte-legacy-fff5f5));
 }
 
 .schedule-time-large {
@@ -3005,6 +3023,8 @@ div[class*="counseling-header"] .stat-label,
     color: white;
 }
 
+/* ⚠️ 아래 3개 블록 !important 유지: .status-label은 05/19번 파일도 재사용
+   (2026-07-06, 방어적 유지). */
 .status-label.scheduled {
     background: var(--mte-legacy-ffc107) !important;
     color: var(--mte-legacy-856404) !important;
@@ -3549,7 +3569,7 @@ div[class*="counseling-header"] .stat-label,
 .student-name-horizontal {
     font-size: var(--mte-legacy-fs-1p1rem); /* 크기 증가 */
     font-weight: 700; /* 더 굵게 */
-    color: var(--mte-legacy-000) !important;
+    color: var(--mte-legacy-000);
     margin: 0 0 var(--mte-legacy-space-4px) 0;
     line-height: 1.3;
 }
@@ -3583,7 +3603,7 @@ div[class*="counseling-header"] .stat-label,
     align-items: center;
     gap: var(--mte-legacy-space-6px);
     background: linear-gradient(135deg, var(--mte-legacy-667eea), var(--mte-legacy-764ba2));
-    color: white !important; /* 흰색 텍스트 강제 적용 */
+    color: white; /* 흰색 텍스트 강제 적용 */
     padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px); /* 중간 크기로 통일 */
     border-radius: 16px; /* 중간 크기로 통일 */
     font-size: var(--mte-legacy-fs-0p82rem); /* 중간 크기로 통일 */
@@ -3595,7 +3615,7 @@ div[class*="counseling-header"] .stat-label,
 
 .topic-badge-horizontal .topic-text,
 .topic-badge-horizontal * {
-    color: white !important; /* 모든 하위 요소에 흰색 강제 적용 */
+    color: white; /* 모든 하위 요소에 흰색 강제 적용 */
 }
 
 .topic-icon {
@@ -3837,6 +3857,10 @@ div[class*="counseling-header"] .stat-label,
 }
 
 /* 실제 캘린더 색상과 일치시킴 - 노란색 계열 */
+/* ⚠️ 아래 3개 블록은 !important 유지: 19-dashboards-t-relationship.css의 bare
+   `.legend-color { border: 1px solid rgba(255,255,255,.8) !important }`가 !important를
+   가지고 있어 특이도와 무관하게 이겨버림 — 라이브로 실제 회귀(노란/파랑/빨강 테두리가
+   전부 흰색 1px로 바뀜) 확인 후 복원(2026-07-06). */
 .legend-color.scheduled {
     background: var(--mte-legacy-fff3cd) !important;
     border: 2px solid var(--mte-legacy-ffc107) !important;
