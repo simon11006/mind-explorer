@@ -637,9 +637,26 @@
   **남은 345개**는 아직 미검증 — 08/05/06/24-27/33과의 충돌 여부를 실측해야
   하는 광범위한 bare 선택자·공용 버튼/필터 유틸리티·인라인 스타일 오버라이드
   선택자·force-layer 인접 블록에 집중되어 있음. 다음 세션에서 이어서 진행.
-- **C-3. `06-dashboards-t-advanced.css`(187개) — 선행 버그 수정 필요.**
-  "📋 결과보기" 버튼이 성격/HTP 교사용 보고서를 렌더링하지 않는 실제 앱 버그를
-  먼저 고친다(사용자 가치도 있는 수정). 보고서가 열려야 파일 절반의 검증이 가능.
+- [~] **C-3. `06-dashboards-t-advanced.css`(187개) — 선행 버그 수정 완료(커밋
+  `c30a03c`), CSS 정리는 아직 미착수.**
+  "📋 결과보기" 버그의 근본 원인: `personality-module-classic.js`가 ESM 전환
+  과정에서 `personality-domain-info.js`의 `get7LevelDetailedInfo`를
+  `get7LevelDetailedInfoPure`라는 별칭으로 import했는데(파일 33번째 줄),
+  `displayTeacherReport()` 안의 실제 호출부 한 곳(3123번째 줄)만 리네임 이전
+  이름으로 남아있어 `ReferenceError`가 발생했음. 이 호출이 `await` 없이 실행된
+  `displayTeacherReport(reportData)` 내부(비동기 함수, 최상위 `try/catch` 밖)에서
+  일어나 **조용한 unhandled promise rejection**이 됐고, 그래서 `alert()`도
+  전혀 뜨지 않고 화면도 그대로 멈춰 있었던 것 — 이전 세션에서 "버튼 클릭은
+  되는데 화면이 안 바뀐다"고 관찰했던 현상과 정확히 일치.
+  수정: 같은 파일의 `getLevelText`/`getLevelTextPure` 래퍼 패턴과 동일하게
+  `get7LevelDetailedInfoPure(key, level, score, window.t)`로 직접 호출.
+  실제 앱에서 보고서 생성 → "📋 결과보기" 클릭까지 재현해 5개 영역별 프로필
+  카드가 전부 정상 렌더링됨을 확인(`window.onerror`/`unhandledrejection`
+  리스너로 콘솔 에러 0건 확인). check-syntax.mjs, vitest(355/3069) 통과.
+  **다음 단계**: 이제 보고서가 정상적으로 열리므로, 06번 파일의
+  `.personality-professional-report`/`.htp-professional-report`/
+  `.family-support-card`/`.profile-grid` 전용 선택자들을 실제로 라이브 검증할
+  수 있게 됨 — CSS `!important` 정리는 아직 시작 전.
 - **C-4. `01-foundation.css`(127) + `02-dashboards-s.css`(152) — 전용 세션.**
   로그인+학생 화면 커버리지 필요(학생 계정 권율로 스모크). 01은 전역 파급이라
   로그인/학생/교사 3화면 모두에서 전후 대조.
