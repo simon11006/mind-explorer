@@ -4,419 +4,419 @@
 
 /* 학습수준 저장 버튼 스타일 */
 .section-actions {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
 }
 
 #save-learning-levels {
-    background-color: var(--mte-legacy-10b981) !important;
-    color: white !important;
-    border: none !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
-    border-radius: 6px !important;
-    font-size: var(--mte-legacy-fs-14px) !important;
-    font-weight: 500 !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-6px) !important;
+    background-color: var(--mte-legacy-10b981);
+    color: white;
+    border: none;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    border-radius: 6px;
+    font-size: var(--mte-legacy-fs-14px);
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-6px);
 }
 
 #save-learning-levels:hover {
-    background-color: var(--mte-legacy-059669) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 8px var(--mte-legacy-rgba-16-185-129-0p3) !important;
+    background-color: var(--mte-legacy-059669);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px var(--mte-legacy-rgba-16-185-129-0p3);
 }
 
 #save-learning-levels:disabled {
-    background-color: var(--mte-legacy-9ca3af) !important;
-    cursor: not-allowed !important;
-    transform: none !important;
-    box-shadow: none !important;
+    background-color: var(--mte-legacy-9ca3af);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
 /* 학습수준 드롭다운 가운데 정렬 */
 .learning-level-select {
-    text-align: center !important;
-    text-align-last: center !important;
+    text-align: center;
+    text-align-last: center;
 }
 
 /* 반응형 그리드 */
 @media (max-width: 1200px) {
     .role-grid {
-        grid-template-columns: repeat(3, 1fr) !important;
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
 /* 학생 역할 카드 스타일 */
 .student-role-card {
-    background: white !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-12px) !important;
-    height: fit-content !important;
-    transition: all 0.2s ease !important;
+    background: white;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-12px);
+    height: fit-content;
+    transition: all 0.2s ease;
 }
 
 .student-role-card:hover {
-    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1);
+    transform: translateY(-2px);
 }
 
 /* 월 선택기 스타일 */
 .month-selector {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
     margin-left: auto !important;
 }
 
 .month-selector label {
-    font-size: var(--mte-legacy-fs-14px) !important;
-    font-weight: bold !important;
-    color: white !important;
-    white-space: nowrap !important;
+    font-size: var(--mte-legacy-fs-14px);
+    font-weight: bold;
+    color: white;
+    white-space: nowrap;
 }
 
 .month-selector select {
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
-    border: 1px solid var(--mte-legacy-d1d5db) !important;
-    border-radius: 6px !important;
-    background-color: white !important;
-    font-size: var(--mte-legacy-fs-14px) !important;
-    color: var(--mte-legacy-374151) !important;
-    min-width: 120px !important;
-    cursor: pointer !important;
-    transition: border-color 0.2s ease !important;
-    pointer-events: auto !important;
-    opacity: 1 !important;
-    appearance: none !important;
-    -webkit-appearance: none !important;
-    -moz-appearance: none !important;
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e") !important;
-    background-position: right 8px center !important;
-    background-repeat: no-repeat !important;
-    background-size: 16px !important;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
+    border: 1px solid var(--mte-legacy-d1d5db);
+    border-radius: 6px;
+    background-color: white;
+    font-size: var(--mte-legacy-fs-14px);
+    color: var(--mte-legacy-374151);
+    min-width: 120px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+    pointer-events: auto;
+    opacity: 1;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
 }
 
 .month-selector select:disabled {
-    background-color: var(--mte-legacy-f9fafb) !important;
-    color: var(--mte-legacy-9ca3af) !important;
-    cursor: not-allowed !important;
-    opacity: 0.6 !important;
+    background-color: var(--mte-legacy-f9fafb);
+    color: var(--mte-legacy-9ca3af);
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 .month-selector select:hover {
-    border-color: var(--mte-legacy-9ca3af) !important;
+    border-color: var(--mte-legacy-9ca3af);
 }
 
 .month-selector select:focus {
-    outline: none !important;
-    border-color: var(--mte-legacy-3b82f6) !important;
-    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-59-130-246-0p1) !important;
+    outline: none;
+    border-color: var(--mte-legacy-3b82f6);
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-59-130-246-0p1);
 }
 
 /* 전체 페이지 스타일 강제 적용 */
 #teacher-dashboard .relationships-tab-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-32px) !important;
-    padding: var(--mte-legacy-space-24px) !important;
-    max-width: 1400px !important;
-    margin: 0 auto !important;
-    background: var(--mte-legacy-f5f7fa) !important;
-    min-height: 100vh !important;
-    font-family: 'Noto Sans KR', sans-serif !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-32px);
+    padding: var(--mte-legacy-space-24px);
+    max-width: 1400px;
+    margin: 0 auto;
+    background: var(--mte-legacy-f5f7fa);
+    min-height: 100vh;
+    font-family: 'Noto Sans KR', sans-serif;
 }
 
 /* 섹션 기본 스타일 */
 #teacher-dashboard .management-section,
 #teacher-dashboard .analysis-section,
 #teacher-dashboard .action-section {
-    background: white !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
-    overflow: hidden !important;
-    border: 1px solid var(--mte-legacy-e5e7eb) !important;
-    margin-bottom: 0 !important;
-    width: 100% !important;
-    max-width: none !important;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
+    overflow: hidden;
+    border: 1px solid var(--mte-legacy-e5e7eb);
+    margin-bottom: 0;
+    width: 100%;
+    max-width: none;
 }
 
 /* 상세 분석 섹션 (교육적 활용가이드 포함) */
 #teacher-dashboard .detailed-analysis-section {
-    width: 100% !important;
-    max-width: none !important;
+    width: 100%;
+    max-width: none;
 }
 
 #teacher-dashboard .detailed-analysis-section .section {
-    width: 100% !important;
-    max-width: none !important;
-    padding: var(--mte-legacy-space-30px) !important;
-    box-sizing: border-box !important;
+    width: 100%;
+    max-width: none;
+    padding: var(--mte-legacy-space-30px);
+    box-sizing: border-box;
 }
 
 /* 메인 섹션 헤더 */
 #teacher-dashboard .section-header-main {
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-10px) !important;
-    border-bottom: 1px solid var(--mte-legacy-rgba-255-255-255-0p1) !important;
-    border-radius: 12px !important;
-    margin: 0 !important;
-    cursor: default !important;
-    user-select: none !important;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    color: white;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-10px);
+    border-bottom: 1px solid var(--mte-legacy-rgba-255-255-255-0p1);
+    border-radius: 12px;
+    margin: 0;
+    cursor: default;
+    user-select: none;
 }
 
 /* 헤더 내부 버튼들은 클릭 가능하도록 설정 */
 #teacher-dashboard .section-header-main .card-actions,
 #teacher-dashboard .section-header-main .btn-icon,
 #teacher-dashboard .section-header-main button {
-    pointer-events: auto !important;
-    cursor: pointer !important;
+    pointer-events: auto;
+    cursor: pointer;
 }
 
 #teacher-dashboard .section-main-title {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    margin: 0 0 var(--mte-legacy-space-8px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p8rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-000000) !important;
-    font-family: 'Noto Sans KR', sans-serif !important;
-    cursor: default !important;
-    user-select: none !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
+    margin: 0 0 var(--mte-legacy-space-8px) 0;
+    font-size: var(--mte-legacy-fs-1p8rem);
+    font-weight: 700;
+    color: var(--mte-legacy-000000);
+    font-family: 'Noto Sans KR', sans-serif;
+    cursor: default;
+    user-select: none;
 }
 
 #teacher-dashboard .section-main-title i {
-    font-size: var(--mte-legacy-fs-1p8rem) !important;
-    opacity: 0.9 !important;
-    color: var(--mte-legacy-000000) !important;
+    font-size: var(--mte-legacy-fs-1p8rem);
+    opacity: 0.9;
+    color: var(--mte-legacy-000000);
 }
 
 #teacher-dashboard .section-description {
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-0p95rem) !important;
-    opacity: 0.9 !important;
-    line-height: 1.5 !important;
-    color: white !important;
+    margin: 0;
+    font-size: var(--mte-legacy-fs-0p95rem);
+    opacity: 0.9;
+    line-height: 1.5;
+    color: white;
 }
 
 /* 분석 그리드 */
 #teacher-dashboard .analysis-grid {
-    display: grid !important;
-    grid-template-columns: 2fr 1fr !important;
-    gap: var(--mte-legacy-space-24px) !important;
-    padding: var(--mte-legacy-space-32px) !important;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--mte-legacy-space-24px);
+    padding: var(--mte-legacy-space-32px);
 }
 
 #teacher-dashboard .action-grid {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: var(--mte-legacy-space-24px) !important;
-    padding: var(--mte-legacy-space-32px) !important;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--mte-legacy-space-24px);
+    padding: var(--mte-legacy-space-32px);
 }
 
 /* 분석 카드 */
 #teacher-dashboard .analysis-card,
 #teacher-dashboard .action-card {
-    background: var(--mte-legacy-f8fafc) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-    transition: all 0.3s ease !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
+    background: var(--mte-legacy-f8fafc);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 #teacher-dashboard .analysis-card:hover,
 #teacher-dashboard .action-card:hover {
-    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1);
+    transform: translateY(-2px);
 }
 
 /* 카드 헤더 */
 #teacher-dashboard .card-header {
-    background: white !important;
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) !important;
-    border-bottom: 1px solid var(--mte-legacy-e2e8f0) !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
+    background: white;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px);
+    border-bottom: 1px solid var(--mte-legacy-e2e8f0);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 #teacher-dashboard .card-title {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-000000) !important;
-    font-family: 'Jua', 'Noto Sans KR', sans-serif !important;
-    text-align: left !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    margin: 0;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    font-weight: 600;
+    color: var(--mte-legacy-000000);
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    text-align: left;
 }
 
 #teacher-dashboard .card-title i {
-    color: var(--mte-legacy-667eea) !important;
-    font-size: var(--mte-legacy-fs-1p2rem) !important;
+    color: var(--mte-legacy-667eea);
+    font-size: var(--mte-legacy-fs-1p2rem);
 }
 
 /* 카드 콘텐츠 */
 #teacher-dashboard .card-content {
-    padding: var(--mte-legacy-space-24px) !important;
+    padding: var(--mte-legacy-space-24px);
 }
 
 #teacher-dashboard .sociogram-card .card-content {
-    padding: 0 !important;
-    height: 450px !important;
+    padding: 0;
+    height: 450px;
 }
 
 #teacher-dashboard .sociogram-chart-container {
-    width: 100% !important;
-    height: 100% !important;
-    background: white !important;
+    width: 100%;
+    height: 100%;
+    background: white;
 }
 
 /* 우선순위 배지 */
 #teacher-dashboard .priority-badge {
-    background: var(--mte-legacy-fee2e2) !important;
-    color: var(--mte-legacy-dc2626) !important;
-    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
-    border-radius: 20px !important;
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    font-weight: 600 !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-4px) !important;
+    background: var(--mte-legacy-fee2e2);
+    color: var(--mte-legacy-dc2626);
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
+    border-radius: 20px;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .priority-badge i {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 /* 빠른 액션 그리드 */
 #teacher-dashboard .reports-quick-access {
-    background: white !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-20px) !important;
+    background: white;
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-20px);
 }
 
 #teacher-dashboard .quick-action-grid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: var(--mte-legacy-space-16px) !important;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--mte-legacy-space-16px);
 }
 
 #teacher-dashboard .quick-action-btn {
-    background: var(--mte-legacy-f8fafc) !important;
-    border: 2px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-16px) !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    text-decoration: none !important;
-    color: var(--mte-legacy-475569) !important;
-    box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p05) !important;
+    background: var(--mte-legacy-f8fafc);
+    border: 2px solid var(--mte-legacy-e2e8f0);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-16px);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    text-decoration: none;
+    color: var(--mte-legacy-475569);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 #teacher-dashboard .quick-action-btn:hover {
-    transform: translateY(-3px) !important;
-    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 #teacher-dashboard .quick-action-btn i {
-    font-size: var(--mte-legacy-fs-2rem) !important;
-    margin-bottom: var(--mte-legacy-space-4px) !important;
+    font-size: var(--mte-legacy-fs-2rem);
+    margin-bottom: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .quick-action-btn span {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    font-weight: 600 !important;
-    text-align: center !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    font-weight: 600;
+    text-align: center;
 }
 
 /* 각 버튼별 색상 테마 */
 #teacher-dashboard .quick-action-btn.comprehensive:hover {
-    border-color: var(--mte-legacy-3b82f6) !important;
-    background: var(--mte-legacy-eff6ff) !important;
+    border-color: var(--mte-legacy-3b82f6);
+    background: var(--mte-legacy-eff6ff);
 }
 
 #teacher-dashboard .quick-action-btn.comprehensive:hover i {
-    color: var(--mte-legacy-3b82f6) !important;
+    color: var(--mte-legacy-3b82f6);
 }
 
 #teacher-dashboard .quick-action-btn.individual:hover {
-    border-color: var(--mte-legacy-10b981) !important;
-    background: var(--mte-legacy-ecfdf5) !important;
+    border-color: var(--mte-legacy-10b981);
+    background: var(--mte-legacy-ecfdf5);
 }
 
 #teacher-dashboard .quick-action-btn.individual:hover i {
-    color: var(--mte-legacy-10b981) !important;
+    color: var(--mte-legacy-10b981);
 }
 
 #teacher-dashboard .quick-action-btn.download:hover {
-    border-color: var(--mte-legacy-f59e0b) !important;
-    background: var(--mte-legacy-fffbeb) !important;
+    border-color: var(--mte-legacy-f59e0b);
+    background: var(--mte-legacy-fffbeb);
 }
 
 #teacher-dashboard .quick-action-btn.download:hover i {
-    color: var(--mte-legacy-f59e0b) !important;
+    color: var(--mte-legacy-f59e0b);
 }
 
 #teacher-dashboard .quick-action-btn.print:hover {
-    border-color: var(--mte-legacy-8b5cf6) !important;
-    background: var(--mte-legacy-f5f3ff) !important;
+    border-color: var(--mte-legacy-8b5cf6);
+    background: var(--mte-legacy-f5f3ff);
 }
 
 #teacher-dashboard .quick-action-btn.print:hover i {
-    color: var(--mte-legacy-8b5cf6) !important;
+    color: var(--mte-legacy-8b5cf6);
 }
 
 /* 우선 관심 학생 카드 */
 #teacher-dashboard .priority-card {
-    border-left: 4px solid var(--mte-legacy-dc2626) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%) !important;
+    border-left: 4px solid var(--mte-legacy-dc2626);
+    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%);
 }
 
 #teacher-dashboard .priority-card .card-header {
-    background: var(--mte-legacy-rgba-255-255-255-0p8) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p8);
 }
 
 /* 버튼 아이콘 스타일 */
 #teacher-dashboard .btn-icon {
-    background: var(--mte-legacy-f1f5f9) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    color: var(--mte-legacy-64748b) !important;
-    padding: var(--mte-legacy-space-8px) !important;
-    border-radius: 6px !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+    background: var(--mte-legacy-f1f5f9);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    color: var(--mte-legacy-64748b);
+    padding: var(--mte-legacy-space-8px);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 #teacher-dashboard .btn-icon:hover {
-    background: var(--mte-legacy-667eea) !important;
-    color: white !important;
-    border-color: var(--mte-legacy-667eea) !important;
+    background: var(--mte-legacy-667eea);
+    color: white;
+    border-color: var(--mte-legacy-667eea);
 }
 
 #teacher-dashboard .card-actions {
-    display: flex !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    display: flex;
+    gap: var(--mte-legacy-space-8px);
 }
 
 /* 기존 요소들 숨기기 */
 #teacher-dashboard .relationships-actions {
-    display: none !important;
+    display: none;
 }
 
 /* 월별 검사 현황 스타일링 개선 */
@@ -515,64 +515,64 @@
 
 /* 소시오그램 컨테이너 개선 - 더 큰 크기 */
 #sociogram-container {
-    min-height: 800px !important;
-    height: auto !important;
-    background: white !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    overflow: visible !important;
-    position: relative !important;
-    padding: var(--mte-legacy-space-20px) !important;
+    min-height: 800px;
+    height: auto;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    overflow: visible;
+    position: relative;
+    padding: var(--mte-legacy-space-20px);
 }
 
 /* 소시오그램 차트 컨테이너 */
 #sociogram-chart {
-    min-height: 800px !important;
-    height: auto !important;
-    width: 100% !important;
-    overflow: visible !important;
+    min-height: 800px;
+    height: auto;
+    width: 100%;
+    overflow: visible;
 }
 
 /* SVG 컨테이너 */
 #sociogram-svg-container {
-    min-height: 800px !important;
-    height: auto !important;
-    width: 100% !important;
-    overflow: visible !important;
+    min-height: 800px;
+    height: auto;
+    width: 100%;
+    overflow: visible;
 }
 
 #sociogram-svg {
-    width: 100% !important;
-    height: 100% !important;
-    min-height: 800px !important;
-    background: var(--mte-legacy-ffffff) !important;
+    width: 100%;
+    height: 100%;
+    min-height: 800px;
+    background: var(--mte-legacy-ffffff);
 }
 
 /* 소시오그램 요소 스타일 */
 .links line {
-    cursor: pointer !important;
-    transition: stroke-opacity 0.2s ease !important;
+    cursor: pointer;
+    transition: stroke-opacity 0.2s ease;
 }
 
 .links line:hover {
-    stroke-opacity: 1 !important;
-    stroke-width: 4 !important;
+    stroke-opacity: 1;
+    stroke-width: 4;
 }
 
 .nodes circle {
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .nodes circle:hover {
-    stroke-width: 4 !important;
-    filter: brightness(1.1) !important;
+    stroke-width: 4;
+    filter: brightness(1.1);
 }
 
 .labels text {
-    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    pointer-events: none !important;
-    user-select: none !important;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    pointer-events: none;
+    user-select: none;
 }
 
 .metric-card {
@@ -667,47 +667,47 @@
 }
 
 #teacher-dashboard .status-overview {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
-    gap: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-24px) !important;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-24px);
 }
 
 #teacher-dashboard .status-card {
-    background: white !important;
-    padding: var(--mte-legacy-space-24px) !important;
-    border-radius: 12px !important;
-    text-align: center !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
-    border: 1px solid var(--mte-legacy-e5e7eb) !important;
+    background: white;
+    padding: var(--mte-legacy-space-24px);
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
+    border: 1px solid var(--mte-legacy-e5e7eb);
 }
 
 #teacher-dashboard .status-card.good {
-    border-left: 4px solid var(--mte-legacy-10b981) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-ecfdf5) 0%, var(--mte-legacy-d1fae5) 100%) !important;
+    border-left: 4px solid var(--mte-legacy-10b981);
+    background: linear-gradient(135deg, var(--mte-legacy-ecfdf5) 0%, var(--mte-legacy-d1fae5) 100%);
 }
 
 #teacher-dashboard .status-card.medium {
-    border-left: 4px solid var(--mte-legacy-f59e0b) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-fffbeb) 0%, var(--mte-legacy-fed7aa) 100%) !important;
+    border-left: 4px solid var(--mte-legacy-f59e0b);
+    background: linear-gradient(135deg, var(--mte-legacy-fffbeb) 0%, var(--mte-legacy-fed7aa) 100%);
 }
 
 #teacher-dashboard .status-card.low {
-    border-left: 4px solid var(--mte-legacy-ef4444) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fecaca) 100%) !important;
+    border-left: 4px solid var(--mte-legacy-ef4444);
+    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fecaca) 100%);
 }
 
 #teacher-dashboard .status-number {
-    font-size: var(--mte-legacy-fs-2p5rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-667eea) !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
+    font-size: var(--mte-legacy-fs-2p5rem);
+    font-weight: 700;
+    color: var(--mte-legacy-667eea);
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .status-label {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    color: var(--mte-legacy-6b7280) !important;
-    font-weight: 600 !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    color: var(--mte-legacy-6b7280);
+    font-weight: 600;
 }
 
 /* 반응형 디자인 */
@@ -751,296 +751,296 @@
 
 /* 개선된 학생 참여 현황 스타일 */
 #teacher-dashboard .participation-summary {
-    background: linear-gradient(135deg, var(--mte-legacy-f8fafc) 0%, var(--mte-legacy-e2e8f0) 100%) !important;
-    padding: var(--mte-legacy-space-24px) !important;
-    border-radius: 12px !important;
-    margin-bottom: var(--mte-legacy-space-24px) !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    border: 1px solid var(--mte-legacy-cbd5e1) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f8fafc) 0%, var(--mte-legacy-e2e8f0) 100%);
+    padding: var(--mte-legacy-space-24px);
+    border-radius: 12px;
+    margin-bottom: var(--mte-legacy-space-24px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--mte-legacy-cbd5e1);
 }
 
 #teacher-dashboard .summary-stats {
-    display: flex !important;
-    gap: var(--mte-legacy-space-32px) !important;
+    display: flex;
+    gap: var(--mte-legacy-space-32px);
 }
 
 #teacher-dashboard .stat-item {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .stat-item.completed i {
-    color: var(--mte-legacy-10b981) !important;
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
+    color: var(--mte-legacy-10b981);
+    font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 #teacher-dashboard .stat-item.pending i {
-    color: var(--mte-legacy-f59e0b) !important;
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
+    color: var(--mte-legacy-f59e0b);
+    font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 #teacher-dashboard .stat-item.total i {
-    color: var(--mte-legacy-6366f1) !important;
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
+    color: var(--mte-legacy-6366f1);
+    font-size: var(--mte-legacy-fs-1p5rem);
 }
 
 #teacher-dashboard .stat-number {
-    font-size: var(--mte-legacy-fs-2rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-1e293b) !important;
+    font-size: var(--mte-legacy-fs-2rem);
+    font-weight: 700;
+    color: var(--mte-legacy-1e293b);
 }
 
 #teacher-dashboard .stat-label {
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    color: var(--mte-legacy-64748b) !important;
-    font-weight: 600 !important;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    color: var(--mte-legacy-64748b);
+    font-weight: 600;
 }
 
 #teacher-dashboard .participation-actions {
-    display: flex !important;
-    gap: var(--mte-legacy-space-12px) !important;
+    display: flex;
+    gap: var(--mte-legacy-space-12px);
 }
 
 #teacher-dashboard .student-participation-card.completed {
-    border-left: 4px solid var(--mte-legacy-10b981) !important;
+    border-left: 4px solid var(--mte-legacy-10b981);
 }
 
 #teacher-dashboard .student-participation-card.pending {
-    border-left: 4px solid var(--mte-legacy-f59e0b) !important;
+    border-left: 4px solid var(--mte-legacy-f59e0b);
 }
 
 #teacher-dashboard .card-header-section {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: flex-start !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--mte-legacy-space-16px);
 }
 
 #teacher-dashboard .student-info {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
 }
 
 #teacher-dashboard .student-avatar {
-    width: 40px !important;
-    height: 40px !important;
-    border-radius: 50% !important;
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    color: white !important;
-    font-weight: 600 !important;
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 600;
+    font-size: var(--mte-legacy-fs-1p1rem);
 }
 
 #teacher-dashboard .student-details {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-4px) !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .student-number {
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    color: var(--mte-legacy-64748b) !important;
-    font-weight: 600 !important;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    color: var(--mte-legacy-64748b);
+    font-weight: 600;
 }
 
 #teacher-dashboard .student-name {
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    color: var(--mte-legacy-1e293b) !important;
-    font-weight: 600 !important;
+    font-size: var(--mte-legacy-fs-1rem);
+    color: var(--mte-legacy-1e293b);
+    font-weight: 600;
 }
 
 #teacher-dashboard .completion-date {
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    color: var(--mte-legacy-64748b) !important;
-    margin-top: var(--mte-legacy-space-4px) !important;
+    font-size: var(--mte-legacy-fs-0p75rem);
+    color: var(--mte-legacy-64748b);
+    margin-top: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .card-details {
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-16px) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-16px);
+    margin-bottom: var(--mte-legacy-space-16px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 #teacher-dashboard .detail-row {
-    display: flex !important;
-    justify-content: flex-start !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    padding: var(--mte-legacy-space-8px) 0 !important;
-    border-bottom: 1px solid var(--mte-legacy-e5e7eb) !important;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    padding: var(--mte-legacy-space-8px) 0;
+    border-bottom: 1px solid var(--mte-legacy-e5e7eb);
 }
 
 #teacher-dashboard .detail-row:last-child {
-    border-bottom: none !important;
+    border-bottom: none;
 }
 
 #teacher-dashboard .detail-label {
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    color: var(--mte-legacy-64748b) !important;
-    font-weight: 500 !important;
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    color: var(--mte-legacy-64748b);
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 #teacher-dashboard .detail-value {
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    color: var(--mte-legacy-1e293b) !important;
-    font-weight: 600 !important;
-    flex: 1 !important;
-    word-wrap: break-word !important;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    color: var(--mte-legacy-1e293b);
+    font-weight: 600;
+    flex: 1;
+    word-wrap: break-word;
 }
 
 #teacher-dashboard .detail-row.attention {
-    background: var(--mte-legacy-fef2f2) !important;
-    border-radius: 6px !important;
-    padding: var(--mte-legacy-space-12px) !important;
-    border: 1px solid var(--mte-legacy-fecaca) !important;
+    background: var(--mte-legacy-fef2f2);
+    border-radius: 6px;
+    padding: var(--mte-legacy-space-12px);
+    border: 1px solid var(--mte-legacy-fecaca);
 }
 
 #teacher-dashboard .pending-info {
-    text-align: center !important;
-    padding: var(--mte-legacy-space-20px) !important;
+    text-align: center;
+    padding: var(--mte-legacy-space-20px);
 }
 
 #teacher-dashboard .pending-message {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    color: var(--mte-legacy-64748b) !important;
-    font-weight: 500 !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mte-legacy-space-8px);
+    color: var(--mte-legacy-64748b);
+    font-weight: 500;
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .pending-actions small {
-    color: var(--mte-legacy-9ca3af) !important;
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
+    color: var(--mte-legacy-9ca3af);
+    font-size: var(--mte-legacy-fs-0p8rem);
 }
 
 #teacher-dashboard .card-expand-toggle {
-    position: absolute !important;
-    bottom: 8px !important;
-    right: 12px !important;
-    cursor: pointer !important;
-    color: var(--mte-legacy-64748b) !important;
-    padding: var(--mte-legacy-space-4px) !important;
-    border-radius: 4px !important;
-    transition: all 0.2s ease !important;
+    position: absolute;
+    bottom: 8px;
+    right: 12px;
+    cursor: pointer;
+    color: var(--mte-legacy-64748b);
+    padding: var(--mte-legacy-space-4px);
+    border-radius: 4px;
+    transition: all 0.2s ease;
 }
 
 #teacher-dashboard .card-expand-toggle:hover {
-    background: var(--mte-legacy-f1f5f9) !important;
-    color: var(--mte-legacy-1e293b) !important;
+    background: var(--mte-legacy-f1f5f9);
+    color: var(--mte-legacy-1e293b);
 }
 
 #teacher-dashboard .student-participation-card.expanded .card-details {
-    display: block !important;
+    display: block;
 }
 
 #teacher-dashboard .student-participation-card:not(.expanded) .card-details {
-    display: none !important;
+    display: none;
 }
 
 /* 그룹 제목 스타일 */
 #teacher-dashboard .group-title {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 8px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--mte-legacy-space-16px);
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px);
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 8px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 #teacher-dashboard .expand-all-btn {
-    background: var(--mte-legacy-e2e8f0) !important;
-    border: 1px solid var(--mte-legacy-cbd5e1) !important;
-    color: var(--mte-legacy-475569) !important;
-    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
-    border-radius: 6px !important;
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
+    background: var(--mte-legacy-e2e8f0);
+    border: 1px solid var(--mte-legacy-cbd5e1);
+    color: var(--mte-legacy-475569);
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
+    border-radius: 6px;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 #teacher-dashboard .expand-all-btn:hover {
-    background: var(--mte-legacy-cbd5e1) !important;
-    color: var(--mte-legacy-1e293b) !important;
+    background: var(--mte-legacy-cbd5e1);
+    color: var(--mte-legacy-1e293b);
 }
 
 .modal-header.danger {
-    background: linear-gradient(135deg, var(--mte-legacy-dc2626) 0%, var(--mte-legacy-b91c1c) 100%) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) !important;
-    border-radius: 16px 16px 0 0 !important;
+    background: linear-gradient(135deg, var(--mte-legacy-dc2626) 0%, var(--mte-legacy-b91c1c) 100%);
+    color: white;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px);
+    border-radius: 16px 16px 0 0;
 }
 
 .modal-header.primary {
-    background: linear-gradient(135deg, var(--mte-legacy-3b82f6) 0%, var(--mte-legacy-1d4ed8) 100%) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) !important;
-    border-radius: 16px 16px 0 0 !important;
+    background: linear-gradient(135deg, var(--mte-legacy-3b82f6) 0%, var(--mte-legacy-1d4ed8) 100%);
+    color: white;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px);
+    border-radius: 16px 16px 0 0;
 }
 
 .modal-header h3 {
-    margin: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-1p25rem) !important;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-1p25rem);
 }
 
 .modal-close {
-    background: none !important;
-    border: none !important;
-    color: white !important;
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
-    cursor: pointer !important;
-    padding: 0 !important;
-    width: 30px !important;
-    height: 30px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 50% !important;
-    transition: background 0.2s ease !important;
+    background: none;
+    border: none;
+    color: white;
+    font-size: var(--mte-legacy-fs-1p5rem);
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s ease;
 }
 
 .modal-close:hover {
-    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
 }
 
 .warning-icon {
-    font-size: var(--mte-legacy-fs-3rem) !important;
-    color: var(--mte-legacy-dc2626) !important;
-    flex-shrink: 0 !important;
+    font-size: var(--mte-legacy-fs-3rem);
+    color: var(--mte-legacy-dc2626);
+    flex-shrink: 0;
 }
 
 .warning-text h4 {
-    color: var(--mte-legacy-1e293b) !important;
-    margin-bottom: var(--mte-legacy-space-12px) !important;
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
+    color: var(--mte-legacy-1e293b);
+    margin-bottom: var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-1p1rem);
 }
 
 .warning-text ul {
-    margin: var(--mte-legacy-space-16px) 0 !important;
-    padding-left: var(--mte-legacy-space-20px) !important;
+    margin: var(--mte-legacy-space-16px) 0;
+    padding-left: var(--mte-legacy-space-20px);
 }
 
 .warning-text li {
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    color: var(--mte-legacy-64748b) !important;
+    margin-bottom: var(--mte-legacy-space-8px);
+    color: var(--mte-legacy-64748b);
 }
 
 .modal-footer {
@@ -1065,27 +1065,27 @@
 
 /* 데이터 없음 컨테이너 */
 #teacher-dashboard .no-data-container {
-    text-align: center !important;
-    padding: var(--mte-legacy-space-60px) var(--mte-legacy-space-20px) !important;
-    background: white !important;
-    border-radius: 12px !important;
-    border: 2px dashed var(--mte-legacy-cbd5e1) !important;
+    text-align: center;
+    padding: var(--mte-legacy-space-60px) var(--mte-legacy-space-20px);
+    background: white;
+    border-radius: 12px;
+    border: 2px dashed var(--mte-legacy-cbd5e1);
 }
 
 #teacher-dashboard .no-data-icon {
-    font-size: var(--mte-legacy-fs-4rem) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    opacity: 0.5 !important;
+    font-size: var(--mte-legacy-fs-4rem);
+    margin-bottom: var(--mte-legacy-space-16px);
+    opacity: 0.5;
 }
 
 #teacher-dashboard .no-data-container h4 {
-    color: var(--mte-legacy-64748b) !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
+    color: var(--mte-legacy-64748b);
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .no-data-container p {
-    color: var(--mte-legacy-9ca3af) !important;
-    margin-bottom: var(--mte-legacy-space-24px) !important;
+    color: var(--mte-legacy-9ca3af);
+    margin-bottom: var(--mte-legacy-space-24px);
 }
 
 /* 애니메이션 효과 */
@@ -1104,86 +1104,86 @@
 #teacher-dashboard .management-section:not(.relationship-container *),
 #teacher-dashboard .analysis-section:not(.relationship-container *),
 #teacher-dashboard .action-section:not(.relationship-container *) {
-    animation: fadeInUp 0.6s ease-out !important;
+    animation: fadeInUp 0.6s ease-out;
 }
 
 #teacher-dashboard .analysis-section:not(.relationship-container *) {
-    animation-delay: 0.1s !important;
+    animation-delay: 0.1s;
 }
 
 #teacher-dashboard .action-section:not(.relationship-container *) {
-    animation-delay: 0.2s !important;
+    animation-delay: 0.2s;
 }
 
 /* 교우관계 탭 내 섹션들은 애니메이션 없이 즉시 표시 */
 #teacher-dashboard .relationship-container .management-section,
 #teacher-dashboard .relationship-container .analysis-section,
 #teacher-dashboard .relationship-container .action-section {
-    animation: none !important;
-    animation-delay: 0s !important;
-    opacity: 1 !important;
-    transform: translateY(0) !important;
+    animation: none;
+    animation-delay: 0s;
+    opacity: 1;
+    transform: translateY(0);
 }
 
 /* 개선된 검사 상태 그리드 */
 #teacher-dashboard .test-status-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--mte-legacy-space-12px);
+    margin-bottom: var(--mte-legacy-space-16px);
 }
 
 #teacher-dashboard .test-status-item {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    padding: var(--mte-legacy-space-8px) !important;
-    border-radius: 6px !important;
-    background: var(--mte-legacy-f8fafc) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    padding: var(--mte-legacy-space-8px);
+    border-radius: 6px;
+    background: var(--mte-legacy-f8fafc);
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 #teacher-dashboard .test-icon {
-    width: 24px !important;
-    height: 24px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 4px !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 #teacher-dashboard .test-icon.completed {
-    background: var(--mte-legacy-dcfce7) !important;
-    color: var(--mte-legacy-16a34a) !important;
+    background: var(--mte-legacy-dcfce7);
+    color: var(--mte-legacy-16a34a);
 }
 
 #teacher-dashboard .test-icon.pending {
-    background: var(--mte-legacy-fef3c7) !important;
-    color: var(--mte-legacy-d97706) !important;
+    background: var(--mte-legacy-fef3c7);
+    color: var(--mte-legacy-d97706);
 }
 
 #teacher-dashboard .test-info {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-2px) !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-2px);
 }
 
 #teacher-dashboard .test-name {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
 }
 
 #teacher-dashboard .test-status {
-    font-size: var(--mte-legacy-fs-0p7rem) !important;
-    color: var(--mte-legacy-6b7280) !important;
+    font-size: var(--mte-legacy-fs-0p7rem);
+    color: var(--mte-legacy-6b7280);
 }
 
 #teacher-dashboard .relationship-details {
-    margin-top: var(--mte-legacy-space-12px) !important;
-    padding-top: var(--mte-legacy-space-12px) !important;
-    border-top: 1px solid var(--mte-legacy-e5e7eb) !important;
+    margin-top: var(--mte-legacy-space-12px);
+    padding-top: var(--mte-legacy-space-12px);
+    border-top: 1px solid var(--mte-legacy-e5e7eb);
 }
 
 /* 카드 액션 개선 */
@@ -1366,111 +1366,111 @@
 
 /* 테이블 컨테이너 */
 .participation-table-container {
-    margin-top: var(--mte-legacy-space-20px) !important;
-    overflow-x: auto !important;
-    border-radius: 8px !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    background: white !important;
+    margin-top: var(--mte-legacy-space-20px);
+    overflow-x: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
+    background: white;
 }
 
 /* 테이블 기본 스타일 */
 .participation-table {
-    width: 100% !important;
-    border-collapse: collapse !important;
-    background: white !important;
-    font-size: var(--mte-legacy-fs-14px) !important;
-    margin: 0 !important;
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    font-size: var(--mte-legacy-fs-14px);
+    margin: 0;
 }
 
 /* 테이블 헤더 */
 .participation-table thead {
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    color: white !important;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    color: white;
 }
 
 .participation-table thead th {
-    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-10px) !important;
-    text-align: center !important;
-    font-weight: 600 !important;
-    border: none !important;
-    font-size: var(--mte-legacy-fs-13px) !important;
-    line-height: 1.3 !important;
-    color: white !important;
+    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-10px);
+    text-align: center;
+    font-weight: 600;
+    border: none;
+    font-size: var(--mte-legacy-fs-13px);
+    line-height: 1.3;
+    color: white;
 }
 
 /* 테이블 행 */
 .participation-table tbody tr {
-    transition: all 0.2s ease !important;
-    border-bottom: 1px solid var(--mte-legacy-f0f0f0) !important;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid var(--mte-legacy-f0f0f0);
 }
 
 .participation-table tbody tr:hover {
-    background-color: var(--mte-legacy-f8f9ff) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-102-126-234-0p15) !important;
+    background-color: var(--mte-legacy-f8f9ff);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-102-126-234-0p15);
 }
 
 .participation-table tbody tr.completed {
-    background-color: var(--mte-legacy-f0f9ff) !important;
+    background-color: var(--mte-legacy-f0f9ff);
 }
 
 .participation-table tbody tr.pending {
-    background-color: var(--mte-legacy-fffbf0) !important;
+    background-color: var(--mte-legacy-fffbf0);
 }
 
 /* 테이블 셀 */
 .participation-table tbody td {
-    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-10px) !important;
-    text-align: center !important;
-    vertical-align: middle !important;
-    border: none !important;
-    font-size: var(--mte-legacy-fs-13px) !important;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-10px);
+    text-align: center;
+    vertical-align: middle;
+    border: none;
+    font-size: var(--mte-legacy-fs-13px);
 }
 
 /* 버튼 색상 */
 .table-actions .btn-info {
-    background-color: var(--mte-legacy-3b82f6) !important;
-    color: white !important;
+    background-color: var(--mte-legacy-3b82f6);
+    color: white;
 }
 
 /* 상태 표시 */
 .complete-status {
-    color: var(--mte-legacy-10b981) !important;
-    font-weight: 600 !important;
-    font-size: var(--mte-legacy-fs-12px) !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-4px) !important;
+    color: var(--mte-legacy-10b981);
+    font-weight: 600;
+    font-size: var(--mte-legacy-fs-12px);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-4px);
 }
 
 .incomplete-status {
-    color: var(--mte-legacy-f59e0b) !important;
-    font-weight: 600 !important;
-    font-size: var(--mte-legacy-fs-12px) !important;
+    color: var(--mte-legacy-f59e0b);
+    font-weight: 600;
+    font-size: var(--mte-legacy-fs-12px);
 }
 
 .not-available {
-    color: var(--mte-legacy-6b7280) !important;
-    font-style: italic !important;
-    font-size: var(--mte-legacy-fs-12px) !important;
+    color: var(--mte-legacy-6b7280);
+    font-style: italic;
+    font-size: var(--mte-legacy-fs-12px);
 }
 
 /* 학생 스타일 배지 (10개 스타일 전용) */
 .style-badge {
-    display: inline-block !important;
-    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
-    border-radius: 16px !important;
-    font-size: var(--mte-legacy-fs-12px) !important;
-    font-weight: 600 !important;
-    text-align: center !important;
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    color: white !important;
-    text-shadow: 0 1px 2px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    box-shadow: 0 2px 4px var(--mte-legacy-rgba-102-126-234-0p2) !important;
-    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    white-space: nowrap !important;
-    max-width: 140px !important;
-    overflow: hidden !important;
+    display: inline-block;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
+    border-radius: 16px;
+    font-size: var(--mte-legacy-fs-12px);
+    font-weight: 600;
+    text-align: center;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    color: white;
+    text-shadow: 0 1px 2px var(--mte-legacy-rgba-0-0-0-0p1);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-102-126-234-0p2);
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p2);
+    white-space: nowrap;
+    max-width: 140px;
+    overflow: hidden;
     text-overflow: ellipsis !important;
 }
 
@@ -1671,95 +1671,95 @@
 }
 
 .groups-grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)) !important;
-    gap: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-24px) !important;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-24px);
 }
 
 .group-card {
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-20px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 .balance-score {
-    background: var(--mte-legacy-dcfce7) !important;
-    color: var(--mte-legacy-16a34a) !important;
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px) !important;
-    border-radius: 12px !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    font-weight: 600 !important;
+    background: var(--mte-legacy-dcfce7);
+    color: var(--mte-legacy-16a34a);
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px);
+    border-radius: 12px;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    font-weight: 600;
 }
 
 .group-members {
-    margin-bottom: var(--mte-legacy-space-16px) !important;
+    margin-bottom: var(--mte-legacy-space-16px);
 }
 
 .member-item {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: flex-start !important;
-    padding: var(--mte-legacy-space-12px) !important;
-    background: white !important;
-    border-radius: 8px !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: var(--mte-legacy-space-12px);
+    background: white;
+    border-radius: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 .member-item:last-child {
-    margin-bottom: 0 !important;
+    margin-bottom: 0;
 }
 
 .member-name {
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
+    font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 .member-role {
-    background: var(--mte-legacy-eff6ff) !important;
-    color: var(--mte-legacy-3b82f6) !important;
-    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-8px) !important;
-    border-radius: 8px !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    font-weight: 500 !important;
-    margin-left: var(--mte-legacy-space-8px) !important;
+    background: var(--mte-legacy-eff6ff);
+    color: var(--mte-legacy-3b82f6);
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-8px);
+    border-radius: 8px;
+    font-size: var(--mte-legacy-fs-0p75rem);
+    font-weight: 500;
+    margin-left: var(--mte-legacy-space-8px);
 }
 
 .member-item small {
-    color: var(--mte-legacy-64748b) !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    margin-top: var(--mte-legacy-space-4px) !important;
-    display: block !important;
+    color: var(--mte-legacy-64748b);
+    font-size: var(--mte-legacy-fs-0p75rem);
+    margin-top: var(--mte-legacy-space-4px);
+    display: block;
 }
 
 .expected-outcome {
-    background: var(--mte-legacy-f0f9ff) !important;
-    border: 1px solid var(--mte-legacy-bae6fd) !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-12px) !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    color: var(--mte-legacy-0c4a6e) !important;
+    background: var(--mte-legacy-f0f9ff);
+    border: 1px solid var(--mte-legacy-bae6fd);
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-0p875rem);
+    color: var(--mte-legacy-0c4a6e);
 }
 
 .role-category {
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-20px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 .role-category h5 {
-    margin: 0 0 var(--mte-legacy-space-16px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p125rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    margin: 0 0 var(--mte-legacy-space-16px) 0;
+    font-size: var(--mte-legacy-fs-1p125rem);
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
 }
 
 .week-header h5 {
@@ -1786,164 +1786,164 @@
 
 /* 학생 상세 모달 */
 .student-detail-modal {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    background: var(--mte-legacy-rgba-0-0-0-0p5) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    z-index: 10000 !important;
-    padding: var(--mte-legacy-space-20px) !important;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--mte-legacy-rgba-0-0-0-0p5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: var(--mte-legacy-space-20px);
 }
 
 .student-detail-modal .modal-content {
-    background: white !important;
-    border-radius: 16px !important;
-    max-width: 600px !important;
-    width: 100% !important;
-    max-height: 80vh !important;
-    overflow-y: auto !important;
-    box-shadow: 0 20px 60px var(--mte-legacy-rgba-0-0-0-0p3) !important;
+    background: white;
+    border-radius: 16px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px var(--mte-legacy-rgba-0-0-0-0p3);
 }
 
 .student-detail-modal .modal-header {
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) !important;
-    border-radius: 16px 16px 0 0 !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    color: white;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px);
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .student-detail-modal .modal-header h3 {
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-1p25rem) !important;
+    margin: 0;
+    font-size: var(--mte-legacy-fs-1p25rem);
 }
 
 .student-detail-modal .modal-close {
-    background: none !important;
-    border: none !important;
-    color: white !important;
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
-    cursor: pointer !important;
-    padding: 0 !important;
-    width: 30px !important;
-    height: 30px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 50% !important;
-    transition: background 0.2s ease !important;
+    background: none;
+    border: none;
+    color: white;
+    font-size: var(--mte-legacy-fs-1p5rem);
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s ease;
 }
 
 .student-detail-modal .modal-close:hover {
-    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
 }
 
 .student-detail-modal .modal-body {
-    padding: var(--mte-legacy-space-24px) !important;
+    padding: var(--mte-legacy-space-24px);
 }
 
 .student-overview {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-24px) !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-24px);
+    padding: var(--mte-legacy-space-20px);
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 12px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 .student-avatar-large {
-    width: 80px !important;
-    height: 80px !important;
-    border-radius: 50% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    color: white !important;
-    font-weight: 700 !important;
-    font-size: var(--mte-legacy-fs-2rem) !important;
-    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15) !important;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: var(--mte-legacy-fs-2rem);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .student-info-detail h4 {
-    margin: 0 0 var(--mte-legacy-space-8px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
+    margin: 0 0 var(--mte-legacy-space-8px) 0;
+    font-size: var(--mte-legacy-fs-1p5rem);
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
 }
 
 .relationship-analysis,
 .style-description,
 .support-recommendations {
-    margin-bottom: var(--mte-legacy-space-24px) !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    margin-bottom: var(--mte-legacy-space-24px);
+    padding: var(--mte-legacy-space-20px);
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 12px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 .relationship-analysis h5,
 .style-description h5,
 .support-recommendations h5 {
-    margin: 0 0 var(--mte-legacy-space-16px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p125rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
+    margin: 0 0 var(--mte-legacy-space-16px) 0;
+    font-size: var(--mte-legacy-fs-1p125rem);
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
 }
 
 .relationship-analysis .analysis-grid {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: var(--mte-legacy-space-12px) !important;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--mte-legacy-space-12px);
 }
 
 .analysis-item {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: var(--mte-legacy-space-12px) !important;
-    background: white !important;
-    border-radius: 8px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--mte-legacy-space-12px);
+    background: white;
+    border-radius: 8px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 .style-description p {
-    color: var(--mte-legacy-64748b) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    line-height: 1.6 !important;
+    color: var(--mte-legacy-64748b);
+    margin-bottom: var(--mte-legacy-space-16px);
+    line-height: 1.6;
 }
 
 .style-description ul,
 .support-recommendations ul {
-    margin: 0 !important;
-    padding-left: var(--mte-legacy-space-20px) !important;
+    margin: 0;
+    padding-left: var(--mte-legacy-space-20px);
 }
 
 .style-description li,
 .support-recommendations li {
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    color: var(--mte-legacy-64748b) !important;
-    line-height: 1.5 !important;
+    margin-bottom: var(--mte-legacy-space-8px);
+    color: var(--mte-legacy-64748b);
+    line-height: 1.5;
 }
 
 .style-description li:last-child,
 .support-recommendations li:last-child {
-    margin-bottom: 0 !important;
+    margin-bottom: 0;
 }
 
 .student-detail-modal .modal-footer {
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) !important;
-    border-top: 1px solid var(--mte-legacy-e2e8f0) !important;
-    display: flex !important;
-    justify-content: flex-end !important;
-    gap: var(--mte-legacy-space-12px) !important;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px);
+    border-top: 1px solid var(--mte-legacy-e2e8f0);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--mte-legacy-space-12px);
 }
 
 /* 반응형 추가 */
@@ -1991,98 +1991,98 @@
 
 /* 헤더 필터 컨테이너 */
 #teacher-dashboard .card-actions .header-filters {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: var(--mte-legacy-space-6px) !important;
-    margin-right: var(--mte-legacy-space-16px) !important;
-    align-items: center !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mte-legacy-space-6px);
+    margin-right: var(--mte-legacy-space-16px);
+    align-items: center;
 }
 
 /* 헤더 필터 버튼들 - 더 컴팩트한 스타일 */
 #teacher-dashboard .header-filters .filter-btn {
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-10px) !important;
-    font-size: var(--mte-legacy-fs-11px) !important;
-    font-weight: 500 !important;
-    border-radius: 16px !important;
-    border: 1px solid var(--mte-legacy-d1d5db) !important;
-    background: white !important;
-    color: var(--mte-legacy-374151) !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
-    white-space: nowrap !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: auto !important;
-    line-height: 1.2 !important;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-10px);
+    font-size: var(--mte-legacy-fs-11px);
+    font-weight: 500;
+    border-radius: 16px;
+    border: 1px solid var(--mte-legacy-d1d5db);
+    background: white;
+    color: var(--mte-legacy-374151);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: auto;
+    line-height: 1.2;
 }
 
 /* 헤더 필터 버튼 호버 효과 */
 #teacher-dashboard .header-filters .filter-btn:hover {
-    background: var(--mte-legacy-f3f4f6) !important;
-    border-color: var(--mte-legacy-9ca3af) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    background: var(--mte-legacy-f3f4f6);
+    border-color: var(--mte-legacy-9ca3af);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 /* 헤더 필터 버튼 활성화 상태 - 기본 */
 #teacher-dashboard .header-filters .filter-btn.active {
-    background: var(--primary-color) !important;
-    color: white !important;
-    border-color: var(--primary-color) !important;
-    box-shadow: 0 2px 6px var(--mte-legacy-rgba-102-126-234-0p3) !important;
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 /* 헤더 필터 버튼 활성화 상태 - 개별 타입별 */
 #teacher-dashboard .header-filters .filter-btn[data-filter="study"].active {
-    background: var(--study-color) !important;
-    border-color: var(--study-color) !important;
-    box-shadow: 0 2px 6px var(--mte-legacy-rgba-59-130-246-0p3) !important;
+    background: var(--study-color);
+    border-color: var(--study-color);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-59-130-246-0p3);
 }
 
 #teacher-dashboard .header-filters .filter-btn[data-filter="play"].active {
-    background: var(--play-color) !important;
-    border-color: var(--play-color) !important;
-    box-shadow: 0 2px 6px var(--mte-legacy-rgba-16-185-129-0p3) !important;
+    background: var(--play-color);
+    border-color: var(--play-color);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-16-185-129-0p3);
 }
 
 #teacher-dashboard .header-filters .filter-btn[data-filter="trust,support"].active {
-    background: var(--trust-color) !important;
-    border-color: var(--trust-color) !important;
-    box-shadow: 0 2px 6px var(--mte-legacy-rgba-16-185-129-0p3) !important;
+    background: var(--trust-color);
+    border-color: var(--trust-color);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-16-185-129-0p3);
 }
 
 #teacher-dashboard .header-filters .filter-btn[data-filter="avoid"].active {
-    background: var(--avoid-color) !important;
-    border-color: var(--avoid-color) !important;
-    box-shadow: 0 2px 6px var(--mte-legacy-rgba-239-68-68-0p3) !important;
+    background: var(--avoid-color);
+    border-color: var(--avoid-color);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-239-68-68-0p3);
 }
 
 #teacher-dashboard .header-filters .filter-btn[data-filter="all"].active {
-    background: var(--primary-color) !important;
-    border-color: var(--primary-color) !important;
-    box-shadow: 0 2px 6px var(--mte-legacy-rgba-102-126-234-0p3) !important;
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    box-shadow: 0 2px 6px var(--mte-legacy-rgba-102-126-234-0p3);
 }
 
 /* 카드 액션 영역 레이아웃 조정 */
 #teacher-dashboard .analysis-card .card-actions {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: var(--mte-legacy-space-16px) !important;
-    flex-wrap: wrap !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--mte-legacy-space-16px);
+    flex-wrap: wrap;
 }
 
 /* 반응형 디자인 - 작은 화면에서 헤더 필터 */
 @media (max-width: 768px) {
     #teacher-dashboard .header-filters {
-        margin-right: var(--mte-legacy-space-8px) !important;
-        gap: var(--mte-legacy-space-4px) !important;
+        margin-right: var(--mte-legacy-space-8px);
+        gap: var(--mte-legacy-space-4px);
     }
     
     #teacher-dashboard .header-filters .filter-btn {
-        padding: var(--mte-legacy-space-3px) var(--mte-legacy-space-8px) !important;
-        font-size: var(--mte-legacy-fs-10px) !important;
+        padding: var(--mte-legacy-space-3px) var(--mte-legacy-space-8px);
+        font-size: var(--mte-legacy-fs-10px);
     }
 }
 
@@ -2092,173 +2092,173 @@
 
 /* 컨트롤 카드 스타일 */
 #teacher-dashboard .controls-card {
-    background: white !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
-    border: 1px solid var(--mte-legacy-e5e7eb) !important;
-    overflow: hidden !important;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
+    border: 1px solid var(--mte-legacy-e5e7eb);
+    overflow: hidden;
 }
 
 /* 전체 너비 카드 (학급 응집도 분석) */
 #teacher-dashboard .full-width {
-    grid-column: 1 / -1 !important;
-    margin-top: var(--mte-legacy-space-24px) !important;
+    grid-column: 1 / -1;
+    margin-top: var(--mte-legacy-space-24px);
 }
 
 /* 섹션 부제목 */
 #teacher-dashboard .section-subtitle {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
-    margin: 0 0 var(--mte-legacy-space-12px) 0 !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-1rem);
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
+    margin: 0 0 var(--mte-legacy-space-12px) 0;
 }
 
 #teacher-dashboard .section-subtitle i {
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
-    color: var(--mte-legacy-667eea) !important;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    color: var(--mte-legacy-667eea);
 }
 
 /* 필터 섹션 */
 #teacher-dashboard .filter-section {
-    margin-bottom: var(--mte-legacy-space-24px) !important;
-    padding-bottom: var(--mte-legacy-space-20px) !important;
-    border-bottom: 1px solid var(--mte-legacy-e5e7eb) !important;
+    margin-bottom: var(--mte-legacy-space-24px);
+    padding-bottom: var(--mte-legacy-space-20px);
+    border-bottom: 1px solid var(--mte-legacy-e5e7eb);
 }
 
 /* 학생 유형 가이드 */
 #teacher-dashboard .student-types-guide {
-    margin-top: var(--mte-legacy-space-20px) !important;
+    margin-top: var(--mte-legacy-space-20px);
 }
 
 /* 유형 그리드 */
 #teacher-dashboard .types-grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) !important;
-    gap: var(--mte-legacy-space-16px) !important;
-    margin-top: var(--mte-legacy-space-12px) !important;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--mte-legacy-space-16px);
+    margin-top: var(--mte-legacy-space-12px);
 }
 
 /* 유형 아이템 */
 #teacher-dashboard .type-item {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    transition: all 0.2s ease !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px);
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 12px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    transition: all 0.2s ease;
 }
 
 #teacher-dashboard .type-item:hover {
-    background: var(--mte-legacy-f1f5f9) !important;
-    border-color: var(--mte-legacy-cbd5e1) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    background: var(--mte-legacy-f1f5f9);
+    border-color: var(--mte-legacy-cbd5e1);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 /* 유형별 색상 */
 #teacher-dashboard .type-item.popular {
-    border-left: 4px solid var(--mte-legacy-3b82f6) !important;
+    border-left: 4px solid var(--mte-legacy-3b82f6);
 }
 
 #teacher-dashboard .type-item.bridge {
-    border-left: 4px solid var(--mte-legacy-10b981) !important;
+    border-left: 4px solid var(--mte-legacy-10b981);
 }
 
 #teacher-dashboard .type-item.regular {
-    border-left: 4px solid var(--mte-legacy-f59e0b) !important;
+    border-left: 4px solid var(--mte-legacy-f59e0b);
 }
 
 #teacher-dashboard .type-item.attention {
-    border-left: 4px solid var(--mte-legacy-ef4444) !important;
+    border-left: 4px solid var(--mte-legacy-ef4444);
 }
 
 /* 유형 아이콘 */
 #teacher-dashboard .type-icon {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 50% !important;
-    background: var(--mte-legacy-rgba-255-255-255-0p8) !important;
-    flex-shrink: 0 !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--mte-legacy-rgba-255-255-255-0p8);
+    flex-shrink: 0;
 }
 
 #teacher-dashboard .type-item.popular .type-icon {
-    background: var(--mte-legacy-rgba-59-130-246-0p1) !important;
-    color: var(--mte-legacy-3b82f6) !important;
+    background: var(--mte-legacy-rgba-59-130-246-0p1);
+    color: var(--mte-legacy-3b82f6);
 }
 
 #teacher-dashboard .type-item.bridge .type-icon {
-    background: var(--mte-legacy-rgba-16-185-129-0p1) !important;
-    color: var(--mte-legacy-10b981) !important;
+    background: var(--mte-legacy-rgba-16-185-129-0p1);
+    color: var(--mte-legacy-10b981);
 }
 
 #teacher-dashboard .type-item.regular .type-icon {
-    background: var(--mte-legacy-rgba-245-158-11-0p1) !important;
-    color: var(--mte-legacy-f59e0b) !important;
+    background: var(--mte-legacy-rgba-245-158-11-0p1);
+    color: var(--mte-legacy-f59e0b);
 }
 
 #teacher-dashboard .type-item.attention .type-icon {
-    background: var(--mte-legacy-rgba-239-68-68-0p1) !important;
-    color: var(--mte-legacy-ef4444) !important;
+    background: var(--mte-legacy-rgba-239-68-68-0p1);
+    color: var(--mte-legacy-ef4444);
 }
 
 #teacher-dashboard .type-icon i {
-    font-size: var(--mte-legacy-fs-18px) !important;
+    font-size: var(--mte-legacy-fs-18px);
 }
 
 /* 유형 정보 */
 #teacher-dashboard .type-info {
-    flex: 1 !important;
+    flex: 1;
 }
 
 #teacher-dashboard .type-name {
-    display: block !important;
-    font-weight: 600 !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    color: var(--mte-legacy-374151) !important;
-    margin-bottom: var(--mte-legacy-space-4px) !important;
+    display: block;
+    font-weight: 600;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    color: var(--mte-legacy-374151);
+    margin-bottom: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .type-desc {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    color: var(--mte-legacy-64748b) !important;
-    margin: 0 !important;
-    line-height: 1.4 !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: var(--mte-legacy-64748b);
+    margin: 0;
+    line-height: 1.4;
 }
 
 /* 반응형 디자인 - 유형 가이드 */
 @media (max-width: 768px) {
     #teacher-dashboard .types-grid {
-        grid-template-columns: 1fr !important;
-        gap: var(--mte-legacy-space-12px) !important;
+        grid-template-columns: 1fr;
+        gap: var(--mte-legacy-space-12px);
     }
     
     #teacher-dashboard .type-item {
-        padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-12px) !important;
+        padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-12px);
     }
     
     #teacher-dashboard .type-icon {
-        width: 32px !important;
-        height: 32px !important;
+        width: 32px;
+        height: 32px;
     }
     
     #teacher-dashboard .type-icon i {
-        font-size: var(--mte-legacy-fs-16px) !important;
+        font-size: var(--mte-legacy-fs-16px);
     }
     
     #teacher-dashboard .type-name {
-        font-size: var(--mte-legacy-fs-0p85rem) !important;
+        font-size: var(--mte-legacy-fs-0p85rem);
     }
     
     #teacher-dashboard .type-desc {
-        font-size: var(--mte-legacy-fs-0p75rem) !important;
+        font-size: var(--mte-legacy-fs-0p75rem);
     }
 }
 
@@ -2268,856 +2268,856 @@
 
 /* 상세 분석 섹션 */
 #teacher-dashboard .detailed-analysis-section {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-32px) !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-32px);
 }
 
 #teacher-dashboard .detailed-analysis-section .section {
-    background: white !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
-    overflow: hidden !important;
-    border: 1px solid var(--mte-legacy-e5e7eb) !important;
-    padding: var(--mte-legacy-space-30px) !important;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
+    overflow: hidden;
+    border: 1px solid var(--mte-legacy-e5e7eb);
+    padding: var(--mte-legacy-space-30px);
 }
 
 #teacher-dashboard .detailed-analysis-section .section-title {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-000000) !important;
-    margin-bottom: var(--mte-legacy-space-24px) !important;
-    padding-bottom: var(--mte-legacy-space-12px) !important;
-    border-bottom: 3px solid var(--mte-legacy-e2e8f0) !important;
-    text-align: left !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-1p3rem);
+    font-weight: 600;
+    color: var(--mte-legacy-000000);
+    margin-bottom: var(--mte-legacy-space-24px);
+    padding-bottom: var(--mte-legacy-space-12px);
+    border-bottom: 3px solid var(--mte-legacy-e2e8f0);
+    text-align: left;
 }
 
 #teacher-dashboard .detailed-analysis-section .section-title i {
-    color: var(--mte-legacy-000000) !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
+    color: var(--mte-legacy-000000);
+    font-size: var(--mte-legacy-fs-1p3rem);
 }
 
 /* 일반 section-title 스타일 통일 */
 #teacher-dashboard .section-title {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-000000) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    text-align: left !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-1p3rem);
+    font-weight: 600;
+    color: var(--mte-legacy-000000);
+    margin-bottom: var(--mte-legacy-space-16px);
+    text-align: left;
 }
 
 #teacher-dashboard .section-title i {
-    color: var(--mte-legacy-000000) !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
+    color: var(--mte-legacy-000000);
+    font-size: var(--mte-legacy-fs-1p3rem);
 }
 
 /* 교우관계 탭의 모든 h3 제목 통일 */
 #teacher-dashboard .relationship-container h3,
 #teacher-dashboard .guide-container h3,
 #teacher-dashboard .attention-analysis-container h3 {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-000000) !important;
-    margin: 0 0 var(--mte-legacy-space-16px) 0 !important;
-    text-align: left !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-1p3rem);
+    font-weight: 600;
+    color: var(--mte-legacy-000000);
+    margin: 0 0 var(--mte-legacy-space-16px) 0;
+    text-align: left;
 }
 
 #teacher-dashboard .relationship-container h3 i,
 #teacher-dashboard .guide-container h3 i,
 #teacher-dashboard .attention-analysis-container h3 i {
-    color: var(--mte-legacy-000000) !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
+    color: var(--mte-legacy-000000);
+    font-size: var(--mte-legacy-fs-1p3rem);
 }
 
 #teacher-dashboard .chart-container {
-    position: relative !important;
-    height: 300px !important;
-    margin-top: var(--mte-legacy-space-20px) !important;
+    position: relative;
+    height: 300px;
+    margin-top: var(--mte-legacy-space-20px);
 }
 
 #teacher-dashboard .panel-title {
-    font-size: var(--mte-legacy-fs-1p2rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-1e293b) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
+    font-size: var(--mte-legacy-fs-1p2rem);
+    font-weight: 700;
+    color: var(--mte-legacy-1e293b);
+    margin-bottom: var(--mte-legacy-space-16px);
 }
 
 #teacher-dashboard .style-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: var(--mte-legacy-space-12px) 0 !important;
-    border-bottom: 1px solid var(--mte-legacy-f1f5f9) !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--mte-legacy-space-12px) 0;
+    border-bottom: 1px solid var(--mte-legacy-f1f5f9);
 }
 
 #teacher-dashboard .style-item:last-child {
-    border-bottom: none !important;
+    border-bottom: none;
 }
 
 #teacher-dashboard .style-name {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .style-color {
-    width: 12px !important;
-    height: 12px !important;
-    border-radius: 50% !important;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
 }
 
 #teacher-dashboard .style-count {
-    font-weight: 600 !important;
-    color: var(--mte-legacy-1e293b) !important;
+    font-weight: 600;
+    color: var(--mte-legacy-1e293b);
 }
 
 /* 주의 영역 */
 #teacher-dashboard .attention-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-40px) !important;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-40px);
 }
 
 #teacher-dashboard .attention-card {
-    border-radius: 16px !important;
-    padding: var(--mte-legacy-space-24px) !important;
-    border: 2px solid transparent !important;
-    transition: all 0.3s ease !important;
+    border-radius: 16px;
+    padding: var(--mte-legacy-space-24px);
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
 }
 
 #teacher-dashboard .attention-card.high-priority {
-    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%) !important;
-    border-color: var(--mte-legacy-fecaca) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%);
+    border-color: var(--mte-legacy-fecaca);
 }
 
 #teacher-dashboard .attention-card.medium-priority {
-    background: linear-gradient(135deg, var(--mte-legacy-fffbeb) 0%, var(--mte-legacy-fef3c7) 100%) !important;
-    border-color: var(--mte-legacy-fed7aa) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-fffbeb) 0%, var(--mte-legacy-fef3c7) 100%);
+    border-color: var(--mte-legacy-fed7aa);
 }
 
 #teacher-dashboard .attention-card.low-priority {
-    background: linear-gradient(135deg, var(--mte-legacy-f0f9ff) 0%, var(--mte-legacy-e0f2fe) 100%) !important;
-    border-color: var(--mte-legacy-bae6fd) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f0f9ff) 0%, var(--mte-legacy-e0f2fe) 100%);
+    border-color: var(--mte-legacy-bae6fd);
 }
 
 #teacher-dashboard .attention-header {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
+    margin-bottom: var(--mte-legacy-space-16px);
 }
 
 #teacher-dashboard .attention-icon {
-    font-size: var(--mte-legacy-fs-2rem) !important;
+    font-size: var(--mte-legacy-fs-2rem);
 }
 
 #teacher-dashboard .attention-info h3 {
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-1e293b) !important;
-    margin-bottom: var(--mte-legacy-space-4px) !important;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    font-weight: 700;
+    color: var(--mte-legacy-1e293b);
+    margin-bottom: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .attention-count {
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-3b82f6) !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    font-weight: 600;
+    color: var(--mte-legacy-3b82f6);
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .attention-desc {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    color: var(--mte-legacy-64748b) !important;
-    line-height: 1.4 !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    color: var(--mte-legacy-64748b);
+    line-height: 1.4;
 }
 
 #teacher-dashboard .guide-tab {
-    flex: 1 !important;
-    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-20px) !important;
-    background: none !important;
-    border: none !important;
-    border-radius: 8px !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-64748b) !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
+    flex: 1;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-20px);
+    background: none;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    color: var(--mte-legacy-64748b);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 #teacher-dashboard .guide-tab.active {
-    background: white !important;
-    color: var(--mte-legacy-3b82f6) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    background: white;
+    color: var(--mte-legacy-3b82f6);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 #teacher-dashboard .guide-content {
-    background: white !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 16px !important;
-    padding: var(--mte-legacy-space-30px) !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p05) !important;
-    min-height: 400px !important;
+    background: white;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 16px;
+    padding: var(--mte-legacy-space-30px);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p05);
+    min-height: 400px;
 }
 
 #teacher-dashboard .group-recommendations {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: var(--mte-legacy-space-24px) !important;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--mte-legacy-space-24px);
 }
 
 #teacher-dashboard .group-card {
-    background: var(--mte-legacy-f8fafc) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-20px) !important;
+    background: var(--mte-legacy-f8fafc);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-20px);
 }
 
 #teacher-dashboard .group-title {
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-1e293b) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    padding-bottom: var(--mte-legacy-space-8px) !important;
-    border-bottom: 2px solid var(--mte-legacy-e2e8f0) !important;
+    font-size: var(--mte-legacy-fs-1rem);
+    font-weight: 700;
+    color: var(--mte-legacy-1e293b);
+    margin-bottom: var(--mte-legacy-space-16px);
+    padding-bottom: var(--mte-legacy-space-8px);
+    border-bottom: 2px solid var(--mte-legacy-e2e8f0);
 }
 
 #teacher-dashboard .member-list {
-    list-style: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
 #teacher-dashboard .member-item {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: var(--mte-legacy-space-8px) 0 !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--mte-legacy-space-8px) 0;
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
-#teacher-dashboard .role-badge.leader { background: var(--mte-legacy-dbeafe) !important; color: var(--mte-legacy-1d4ed8) !important; }
-#teacher-dashboard .role-badge.supporter { background: var(--mte-legacy-dcfce7) !important; color: var(--mte-legacy-166534) !important; }
-#teacher-dashboard .role-badge.creative { background: var(--mte-legacy-fef3c7) !important; color: var(--mte-legacy-d97706) !important; }
-#teacher-dashboard .role-badge.helper { background: var(--mte-legacy-fce7f3) !important; color: var(--mte-legacy-be185d) !important; }
+#teacher-dashboard .role-badge.leader { background: var(--mte-legacy-dbeafe); color: var(--mte-legacy-1d4ed8); }
+#teacher-dashboard .role-badge.supporter { background: var(--mte-legacy-dcfce7); color: var(--mte-legacy-166534); }
+#teacher-dashboard .role-badge.creative { background: var(--mte-legacy-fef3c7); color: var(--mte-legacy-d97706); }
+#teacher-dashboard .role-badge.helper { background: var(--mte-legacy-fce7f3); color: var(--mte-legacy-be185d); }
 
 /* 종합 요약 */
 #teacher-dashboard .summary-section {
-    background: white !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 16px !important;
-    padding: var(--mte-legacy-space-30px) !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p05) !important;
+    background: white;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 16px;
+    padding: var(--mte-legacy-space-30px);
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 #teacher-dashboard .summary-grid {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: var(--mte-legacy-space-30px) !important;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--mte-legacy-space-30px);
 }
 
 #teacher-dashboard .summary-box h3 {
-    color: var(--mte-legacy-1e293b) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    font-size: var(--mte-legacy-fs-1p2rem) !important;
-    font-weight: 700 !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    color: var(--mte-legacy-1e293b);
+    margin-bottom: var(--mte-legacy-space-16px);
+    font-size: var(--mte-legacy-fs-1p2rem);
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .summary-text {
-    background: var(--mte-legacy-f8fafc) !important;
-    border-left: 4px solid var(--mte-legacy-3b82f6) !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    border-radius: 8px !important;
-    font-style: italic !important;
-    color: var(--mte-legacy-374151) !important;
-    line-height: 1.6 !important;
-    font-size: var(--mte-legacy-fs-1p05rem) !important;
+    background: var(--mte-legacy-f8fafc);
+    border-left: 4px solid var(--mte-legacy-3b82f6);
+    padding: var(--mte-legacy-space-20px);
+    border-radius: 8px;
+    font-style: italic;
+    color: var(--mte-legacy-374151);
+    line-height: 1.6;
+    font-size: var(--mte-legacy-fs-1p05rem);
 }
 
 #teacher-dashboard .action-list {
-    list-style: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
+    list-style: none;
+    padding: 0;
+    margin: 0;
 }
 
 #teacher-dashboard .action-item {
-    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
-    background: var(--mte-legacy-f8fafc) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 8px !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    color: var(--mte-legacy-374151) !important;
-    position: relative !important;
-    padding-left: var(--mte-legacy-space-40px) !important;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px);
+    background: var(--mte-legacy-f8fafc);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 8px;
+    margin-bottom: var(--mte-legacy-space-8px);
+    color: var(--mte-legacy-374151);
+    position: relative;
+    padding-left: var(--mte-legacy-space-40px);
 }
 
 #teacher-dashboard .action-item::before {
     content: "✓" !important;
-    position: absolute !important;
-    left: 16px !important;
-    color: var(--mte-legacy-10b981) !important;
-    font-weight: bold !important;
+    position: absolute;
+    left: 16px;
+    color: var(--mte-legacy-10b981);
+    font-weight: bold;
 }
 
 /* 반응형 - 상세 분석 */
 @media (max-width: 1200px) {
     
     #teacher-dashboard .group-recommendations {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: 1fr;
     }
     
     #teacher-dashboard .summary-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: 1fr;
     }
 }
 
 @media (max-width: 768px) {
     #teacher-dashboard .attention-grid {
-        grid-template-columns: 1fr !important;
+        grid-template-columns: 1fr;
     }
 }
 
 /* ========== 교우관계 통계 카드 스타일 ========== */
 #teacher-dashboard .relationship-stats-container {
-    display: grid !important;
-    grid-template-columns: repeat(5, 1fr) !important;
-    gap: var(--mte-legacy-space-16px) !important;
-    margin-bottom: var(--mte-legacy-space-32px) !important;
-    padding: 0 var(--mte-legacy-space-20px) !important;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--mte-legacy-space-16px);
+    margin-bottom: var(--mte-legacy-space-32px);
+    padding: 0 var(--mte-legacy-space-20px);
 }
 
 #teacher-dashboard .stats-card {
-    background: white !important;
-    border: 1px solid var(--mte-legacy-e5e7eb) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-16px) !important;
-    text-align: center !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06) !important;
-    transition: none !important;
+    background: white;
+    border: 1px solid var(--mte-legacy-e5e7eb);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-16px);
+    text-align: center;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06);
+    transition: none;
 }
 
 #teacher-dashboard .stats-card:hover {
-    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 #teacher-dashboard .stats-number {
-    font-size: var(--mte-legacy-fs-2rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-1f2937) !important;
-    margin-bottom: var(--mte-legacy-space-6px) !important;
-    line-height: 1 !important;
-    font-family: 'Jua', 'Noto Sans KR', sans-serif !important;
+    font-size: var(--mte-legacy-fs-2rem);
+    font-weight: 700;
+    color: var(--mte-legacy-1f2937);
+    margin-bottom: var(--mte-legacy-space-6px);
+    line-height: 1;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
 }
 
 #teacher-dashboard .stats-label {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    font-weight: 500 !important;
-    color: var(--mte-legacy-6b7280) !important;
-    line-height: 1.2 !important;
-    font-family: 'Noto Sans KR', sans-serif !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    font-weight: 500;
+    color: var(--mte-legacy-6b7280);
+    line-height: 1.2;
+    font-family: 'Noto Sans KR', sans-serif;
 }
 
 /* 첫 번째 카드 (총 학생수) - 파란색 */
 #teacher-dashboard .stats-card:nth-child(1) .stats-number {
-    color: var(--mte-legacy-3b82f6) !important;
+    color: var(--mte-legacy-3b82f6);
 }
 
 /* 두 번째 카드 (참여 학생수) - 초록색 */
 #teacher-dashboard .stats-card:nth-child(2) .stats-number {
-    color: var(--mte-legacy-10b981) !important;
+    color: var(--mte-legacy-10b981);
 }
 
 /* 세 번째 카드 (검사참여율) - 보라색 */
 #teacher-dashboard .stats-card:nth-child(3) .stats-number {
-    color: var(--mte-legacy-8b5cf6) !important;
+    color: var(--mte-legacy-8b5cf6);
 }
 
 /* 네 번째 카드 (관계망 밀도) - 주황색 */
 #teacher-dashboard .stats-card:nth-child(4) .stats-number {
-    color: var(--mte-legacy-f59e0b) !important;
+    color: var(--mte-legacy-f59e0b);
 }
 
 /* 다섯 번째 카드 (평균 친구 수) - 빨간색 */
 #teacher-dashboard .stats-card:nth-child(5) .stats-number {
-    color: var(--mte-legacy-ef4444) !important;
+    color: var(--mte-legacy-ef4444);
 }
 
 /* 반응형 디자인 (태블릿) */
 @media (max-width: 1024px) {
     #teacher-dashboard .relationship-stats-container {
-        grid-template-columns: repeat(3, 1fr) !important;
+        grid-template-columns: repeat(3, 1fr);
     }
 }
 
 /* 학생 목록 숨김/표시 기능 */
 #teacher-dashboard .student-list-container.hidden {
-    display: none !important;
+    display: none;
 }
 
 #teacher-dashboard .student-list-container:not(.hidden) {
-    display: block !important;
+    display: block;
 }
 
 /* 반응형 디자인 (모바일) */
 @media (max-width: 768px) {
     #teacher-dashboard .relationship-stats-container {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: var(--mte-legacy-space-12px) !important;
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--mte-legacy-space-12px);
     }
     
     #teacher-dashboard .stats-card {
-        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-12px) !important;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-12px);
     }
     
     #teacher-dashboard .stats-number {
-        font-size: var(--mte-legacy-fs-1p875rem) !important;
+        font-size: var(--mte-legacy-fs-1p875rem);
     }
     
     #teacher-dashboard .stats-label {
-        font-size: var(--mte-legacy-fs-0p75rem) !important;
+        font-size: var(--mte-legacy-fs-0p75rem);
     }
 }
 
 /* ========== 순위 시스템 소제목 배경 제거 ========== */
 #teacher-dashboard .ranking-header,
 #teacher-dashboard .ranking-header h4 {
-    background: transparent !important;
-    background-color: transparent !important;
-    color: var(--mte-legacy-1e293b) !important;
+    background: transparent;
+    background-color: transparent;
+    color: var(--mte-legacy-1e293b);
 }
 
 /* 순위 카드 내 소제목 스타일 강제 적용 */
 #teacher-dashboard .rankings-container .ranking-card .ranking-header {
-    background: none !important;
-    background-color: transparent !important;
-    border-bottom: 1px solid var(--mte-legacy-f1f5f9) !important;
+    background: none;
+    background-color: transparent;
+    border-bottom: 1px solid var(--mte-legacy-f1f5f9);
 }
 
 #teacher-dashboard .rankings-container .ranking-card .ranking-header h4 {
-    background: transparent !important;
-    background-color: transparent !important;
-    color: var(--mte-legacy-1e293b) !important;
-    font-weight: 700 !important;
-    font-size: var(--mte-legacy-fs-18px) !important;
+    background: transparent;
+    background-color: transparent;
+    color: var(--mte-legacy-1e293b);
+    font-weight: 700;
+    font-size: var(--mte-legacy-fs-18px);
 }
 
 /* 전체 컨테이너 너비 확장 */
 #teacher-dashboard .relationships-tab-container {
-    width: 100% !important;
-    max-width: none !important;
-    padding: var(--mte-legacy-space-24px) !important;
+    width: 100%;
+    max-width: none;
+    padding: var(--mte-legacy-space-24px);
 }
 
 #teacher-dashboard .management-section,
 #teacher-dashboard .analysis-section {
-    width: 100% !important;
-    max-width: none !important;
+    width: 100%;
+    max-width: none;
 }
 
 #teacher-dashboard .analysis-grid.full-width {
-    width: 100% !important;
-    max-width: none !important;
-    grid-template-columns: 1fr !important;
+    width: 100%;
+    max-width: none;
+    grid-template-columns: 1fr;
 }
 
 #teacher-dashboard .ranking-card.full-width {
-    width: 100% !important;
-    max-width: none !important;
+    width: 100%;
+    max-width: none;
 }
 
 /* ========== 교우관계 탭 헤더 너비 확장 ========== */
 #teacher-dashboard .relationship-container {
-    width: 100% !important;
-    max-width: none !important;
-    padding: 0 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    transition: none !important;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    opacity: 1;
+    visibility: visible;
+    transition: none;
 }
 
 #teacher-dashboard .relationship-container .analysis-header {
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
+    width: 100%;
+    max-width: none;
+    margin: 0;
 }
 
 #teacher-dashboard .relationship-container .analysis-header .header-content {
-    width: 100% !important;
-    max-width: none !important;
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-32px) !important;
+    width: 100%;
+    max-width: none;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-32px);
 }
 
 /* 메인 콘텐츠 너비도 확장 */
 #teacher-dashboard .relationship-container .tab-main-content {
-    width: 100% !important;
-    max-width: none !important;
-    padding: 0 !important;
-    opacity: 1 !important;
-    visibility: visible !important;
-    transition: none !important;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    opacity: 1;
+    visibility: visible;
+    transition: none;
 }
 
 /* 헤더 세로 길이 통일 */
 #teacher-dashboard .relationship-container .analysis-header {
-    min-height: 120px !important;
-    max-height: 120px !important;
-    height: 120px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
+    min-height: 120px;
+    max-height: 120px;
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 #teacher-dashboard .relationship-container .analysis-header .header-content {
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-32px) !important;
-    min-height: auto !important;
-    width: 100% !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-32px);
+    min-height: auto;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 #teacher-dashboard .relationship-container .page-title {
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-1p8rem) !important; /* 통일된 크기 */
-    line-height: 1.3 !important; /* 통일된 라인 높이 */
-    font-weight: 700 !important;
-    color: white !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-12px) !important;
+    margin-bottom: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-1p8rem); /* 통일된 크기 */
+    line-height: 1.3; /* 통일된 라인 높이 */
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
 }
 
 #teacher-dashboard .relationship-container .page-subtitle {
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-1rem) !important; /* 통일된 크기 */
-    font-weight: 400 !important;
-    line-height: 1.5 !important;
-    opacity: 0.9 !important;
-    color: var(--mte-legacy-rgba-255-255-255-0p9) !important;
+    margin: 0;
+    font-size: var(--mte-legacy-fs-1rem); /* 통일된 크기 */
+    font-weight: 400;
+    line-height: 1.5;
+    opacity: 0.9;
+    color: var(--mte-legacy-rgba-255-255-255-0p9);
 }
 
 /* 교우관계 탭 애니메이션 지연 제거 - 모든 섹션이 동시에 나타나도록 */
 #teacher-dashboard .relationship-container .management-section,
 #teacher-dashboard .relationship-container .analysis-section,
 #teacher-dashboard .relationship-container .action-section {
-    animation-delay: 0s !important;
+    animation-delay: 0s;
 }
 
 /* 월별 검사 현황 스타일 조정 */
 #teacher-dashboard .monthly-test-status {
-    margin-top: var(--mte-legacy-space-32px) !important; /* 헤더와의 간격 추가 */
-    margin-bottom: var(--mte-legacy-space-24px) !important;
-    padding: 0 !important;
+    margin-top: var(--mte-legacy-space-32px); /* 헤더와의 간격 추가 */
+    margin-bottom: var(--mte-legacy-space-24px);
+    padding: 0;
 }
 
 /* 통계 카드 디자인 (주의깊게 살펴볼 영역과 동일하게) */
 #teacher-dashboard .relationship-stats-container {
-    display: grid !important;
-    grid-template-columns: repeat(5, 1fr) !important;
-    gap: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-32px) !important;
-    padding: 0 var(--mte-legacy-space-32px) !important;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-32px);
+    padding: 0 var(--mte-legacy-space-32px);
 }
 
 /* 통계 카드는 attention-card 스타일을 사용하므로 기존 CSS 활용 */
 #teacher-dashboard .relationship-stats-container .attention-card {
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
 
 #teacher-dashboard .relationship-stats-container .attention-card:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p15) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 /* ========== 새로운 순위 섹션 스타일 ========== */
 #teacher-dashboard .rankings-section {
-    background: white !important;
-    border-radius: 16px !important;
-    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08) !important;
-    overflow: hidden !important;
-    border: 1px solid var(--mte-legacy-e5e7eb) !important;
-    margin-bottom: var(--mte-legacy-space-32px) !important;
-    width: 100% !important;
-    max-width: none !important;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px var(--mte-legacy-rgba-0-0-0-0p08);
+    overflow: hidden;
+    border: 1px solid var(--mte-legacy-e5e7eb);
+    margin-bottom: var(--mte-legacy-space-32px);
+    width: 100%;
+    max-width: none;
 }
 
 #teacher-dashboard .rankings-content {
-    width: 100% !important;
-    max-width: none !important;
-    padding: var(--mte-legacy-space-32px) !important;
+    width: 100%;
+    max-width: none;
+    padding: var(--mte-legacy-space-32px);
 }
 
 /* 순위 그리드 스타일 강화 */
 #teacher-dashboard .rankings-grid {
-    width: 100% !important;
-    max-width: none !important;
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: var(--mte-legacy-space-16px) !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    width: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--mte-legacy-space-16px);
+    margin: 0;
+    padding: 0;
 }
 
 /* ========== 새로운 주의깊게 살펴볼 영역 스타일 ========== */
 #teacher-dashboard .attention-analysis-container {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-32px) !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-32px);
 }
 
 #teacher-dashboard .attention-analysis-card {
-    background: white !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06) !important;
-    overflow: hidden !important;
-    display: flex !important;
-    align-items: stretch !important;
-    transition: all 0.3s ease !important;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06);
+    overflow: hidden;
+    display: flex;
+    align-items: stretch;
+    transition: all 0.3s ease;
 }
 
 #teacher-dashboard .attention-analysis-card:hover {
-    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1);
+    transform: translateY(-1px);
 }
 
 #teacher-dashboard .attention-analysis-card.high-priority {
-    border-left: 4px solid var(--mte-legacy-dc2626) !important;
+    border-left: 4px solid var(--mte-legacy-dc2626);
 }
 
 #teacher-dashboard .attention-analysis-card.medium-priority {
-    border-left: 4px solid var(--mte-legacy-f59e0b) !important;
+    border-left: 4px solid var(--mte-legacy-f59e0b);
 }
 
 /* 카드 왼쪽 (정보 영역) */
 #teacher-dashboard .attention-analysis-card .card-left {
-    flex: 1 !important;
-    padding: var(--mte-legacy-space-24px) !important;
-    display: flex !important;
-    align-items: center !important;
-    background: var(--mte-legacy-f8fafc) !important;
+    flex: 1;
+    padding: var(--mte-legacy-space-24px);
+    display: flex;
+    align-items: center;
+    background: var(--mte-legacy-f8fafc);
 }
 
 #teacher-dashboard .attention-analysis-card.high-priority .card-left {
-    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%);
 }
 
 #teacher-dashboard .attention-analysis-card.medium-priority .card-left {
-    background: linear-gradient(135deg, var(--mte-legacy-fffbeb) 0%, var(--mte-legacy-fef3c7) 100%) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-fffbeb) 0%, var(--mte-legacy-fef3c7) 100%);
 }
 
 /* 카드 오른쪽 (학생 목록 영역) */
 #teacher-dashboard .attention-analysis-card .card-right {
-    flex: 1 !important;
-    padding: var(--mte-legacy-space-24px) !important;
-    background: white !important;
-    border-left: 1px solid var(--mte-legacy-e2e8f0) !important;
+    flex: 1;
+    padding: var(--mte-legacy-space-24px);
+    background: white;
+    border-left: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 /* 학생 목록 헤더 */
 #teacher-dashboard .attention-analysis-card .student-list-header {
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    padding-bottom: var(--mte-legacy-space-8px) !important;
-    border-bottom: 2px solid var(--mte-legacy-e2e8f0) !important;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
+    margin-bottom: var(--mte-legacy-space-16px);
+    padding-bottom: var(--mte-legacy-space-8px);
+    border-bottom: 2px solid var(--mte-legacy-e2e8f0);
 }
 
 /* 학생 목록 */
 #teacher-dashboard .attention-analysis-card .student-list {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-8px);
 }
 
 /* 학생 아이템 */
 #teacher-dashboard .student-item {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 8px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    transition: all 0.2s ease !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 8px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    transition: all 0.2s ease;
 }
 
 #teacher-dashboard .student-item:hover {
-    background: var(--mte-legacy-f1f5f9) !important;
-    border-color: var(--mte-legacy-cbd5e1) !important;
+    background: var(--mte-legacy-f1f5f9);
+    border-color: var(--mte-legacy-cbd5e1);
 }
 
 #teacher-dashboard .student-item .student-number {
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    color: var(--mte-legacy-6b7280) !important;
-    font-weight: 500 !important;
-    min-width: 24px !important;
+    font-size: var(--mte-legacy-fs-0p75rem);
+    color: var(--mte-legacy-6b7280);
+    font-weight: 500;
+    min-width: 24px;
 }
 
 #teacher-dashboard .student-item .student-name {
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    color: var(--mte-legacy-1e293b) !important;
-    font-weight: 600 !important;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    color: var(--mte-legacy-1e293b);
+    font-weight: 600;
 }
 
 /* 빈 상태 메시지 */
 #teacher-dashboard .attention-analysis-card .empty-list {
-    text-align: center !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    color: var(--mte-legacy-6b7280) !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    font-style: italic !important;
+    text-align: center;
+    padding: var(--mte-legacy-space-20px);
+    color: var(--mte-legacy-6b7280);
+    font-size: var(--mte-legacy-fs-0p875rem);
+    font-style: italic;
 }
 
 /* 반응형 디자인 */
 @media (max-width: 768px) {
     #teacher-dashboard .attention-analysis-card {
-        flex-direction: column !important;
+        flex-direction: column;
     }
     
     #teacher-dashboard .attention-analysis-card .card-right {
-        border-left: none !important;
-        border-top: 1px solid var(--mte-legacy-e2e8f0) !important;
+        border-left: none;
+        border-top: 1px solid var(--mte-legacy-e2e8f0);
     }
     
     #teacher-dashboard .attention-analysis-card .card-left,
     #teacher-dashboard .attention-analysis-card .card-right {
-        padding: var(--mte-legacy-space-20px) !important;
+        padding: var(--mte-legacy-space-20px);
     }
 }
 
 /* ========== 새로운 교육적 활용가이드 스타일 ========== */
 #teacher-dashboard .guide-containers {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-24px) !important;
-    width: 100% !important;
-    max-width: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-24px);
+    width: 100%;
+    max-width: none;
 }
 
 #teacher-dashboard .guide-container {
-    background: white !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06) !important;
-    overflow: hidden !important;
-    width: 100% !important;
-    max-width: none !important;
-    min-width: 420px !important;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06);
+    overflow: hidden;
+    width: 100%;
+    max-width: none;
+    min-width: 420px;
 }
 
 #teacher-dashboard .guide-header {
-    background: linear-gradient(135deg, var(--mte-legacy-f8fafc) 0%, var(--mte-legacy-e2e8f0) 100%) !important;
-    padding: var(--mte-legacy-space-16px) var(--mte-legacy-space-24px) !important;
-    border-bottom: 1px solid var(--mte-legacy-e2e8f0) !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
-    max-width: none !important;
-    box-sizing: border-box !important;
-    min-height: auto !important;
-    min-width: 420px !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f8fafc) 0%, var(--mte-legacy-e2e8f0) 100%);
+    padding: var(--mte-legacy-space-16px) var(--mte-legacy-space-24px);
+    border-bottom: 1px solid var(--mte-legacy-e2e8f0);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+    min-height: auto;
+    min-width: 420px;
 }
 
 #teacher-dashboard .guide-header h3 {
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-1p125rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-1e293b) !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    width: 100% !important;
+    margin: 0;
+    font-size: var(--mte-legacy-fs-1p125rem);
+    font-weight: 600;
+    color: var(--mte-legacy-1e293b);
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    width: 100%;
 }
 
 /* 재생성 버튼 텍스트 한 줄 표시 */
 #teacher-dashboard .guide-header .btn-sm {
-    white-space: nowrap !important;
-    min-width: 70px !important;
-    flex-shrink: 0 !important;
+    white-space: nowrap;
+    min-width: 70px;
+    flex-shrink: 0;
 }
 
 #teacher-dashboard .guide-header h3 i {
-    color: var(--mte-legacy-667eea) !important;
-    font-size: var(--mte-legacy-fs-1p25rem) !important;
+    color: var(--mte-legacy-667eea);
+    font-size: var(--mte-legacy-fs-1p25rem);
 }
 
 #teacher-dashboard .group-controls {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    flex-wrap: nowrap !important;
-    white-space: nowrap !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    flex-wrap: nowrap;
+    white-space: nowrap;
 }
 
 #teacher-dashboard .group-controls label {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    font-weight: 500 !important;
-    color: var(--mte-legacy-374151) !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-4px) !important;
-    white-space: nowrap !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    font-weight: 500;
+    color: var(--mte-legacy-374151);
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-4px);
+    white-space: nowrap;
 }
 
 #teacher-dashboard .group-controls select {
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px) !important;
-    border: 1px solid var(--mte-legacy-d1d5db) !important;
-    border-radius: 4px !important;
-    background: white !important;
-    color: var(--mte-legacy-374151) !important;
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    min-width: 50px !important;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    border: 1px solid var(--mte-legacy-d1d5db);
+    border-radius: 4px;
+    background: white;
+    color: var(--mte-legacy-374151);
+    font-size: var(--mte-legacy-fs-0p8rem);
+    min-width: 50px;
 }
 
 #teacher-dashboard .group-controls input[type="checkbox"] {
-    margin: 0 !important;
-    transform: scale(0.9) !important;
+    margin: 0;
+    transform: scale(0.9);
 }
 
 #teacher-dashboard .group-controls .btn {
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    border-radius: 4px !important;
-    white-space: nowrap !important;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p75rem);
+    border-radius: 4px;
+    white-space: nowrap;
 }
 
 #teacher-dashboard .group-controls .btn i {
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
+    font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 #teacher-dashboard .guide-container .guide-content {
-    padding: var(--mte-legacy-space-24px) !important;
-    background: white !important;
-    width: 100% !important;
-    max-width: none !important;
-    box-sizing: border-box !important;
+    padding: var(--mte-legacy-space-24px);
+    background: white;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
 }
 
 /* 모둠 구성 그리드 */
 #teacher-dashboard .groups-grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)) !important;
-    gap: var(--mte-legacy-space-16px) !important;
-    margin-top: var(--mte-legacy-space-16px) !important;
-    width: 100% !important;
-    max-width: none !important;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--mte-legacy-space-16px);
+    margin-top: var(--mte-legacy-space-16px);
+    width: 100%;
+    max-width: none;
 }
 
 /* 모둠 수 기준 명시적 열 배치(4모둠 이하=1행 4열, 5모둠 이상=1행 3열).
@@ -3134,241 +3134,241 @@
 }
 
 #teacher-dashboard .group-card {
-    background: var(--mte-legacy-f8fafc) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-16px) !important;
-    transition: all 0.3s ease !important;
+    background: var(--mte-legacy-f8fafc);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-16px);
+    transition: all 0.3s ease;
 }
 
 #teacher-dashboard .group-card:hover {
-    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    transform: translateY(-2px) !important;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p1);
+    transform: translateY(-2px);
 }
 
 #teacher-dashboard .group-card .group-title {
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-1e293b) !important;
-    margin-bottom: var(--mte-legacy-space-12px) !important;
-    padding-bottom: var(--mte-legacy-space-8px) !important;
-    border-bottom: 2px solid var(--mte-legacy-e2e8f0) !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
+    font-size: var(--mte-legacy-fs-1rem);
+    font-weight: 600;
+    color: var(--mte-legacy-1e293b);
+    margin-bottom: var(--mte-legacy-space-12px);
+    padding-bottom: var(--mte-legacy-space-8px);
+    border-bottom: 2px solid var(--mte-legacy-e2e8f0);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 #teacher-dashboard .balance-score {
-    background: var(--mte-legacy-dcfce7) !important;
-    color: var(--mte-legacy-16a34a) !important;
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px) !important;
-    border-radius: 12px !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    font-weight: 600 !important;
+    background: var(--mte-legacy-dcfce7);
+    color: var(--mte-legacy-16a34a);
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    border-radius: 12px;
+    font-size: var(--mte-legacy-fs-0p75rem);
+    font-weight: 600;
 }
 
 #teacher-dashboard .group-members {
-    margin-bottom: var(--mte-legacy-space-12px) !important;
+    margin-bottom: var(--mte-legacy-space-12px);
 }
 
 #teacher-dashboard .member-item {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
-    background: white !important;
-    border-radius: 8px !important;
-    margin-bottom: var(--mte-legacy-space-6px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
+    background: white;
+    border-radius: 8px;
+    margin-bottom: var(--mte-legacy-space-6px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 #teacher-dashboard .member-item:last-child {
-    margin-bottom: 0 !important;
+    margin-bottom: 0;
 }
 
 #teacher-dashboard .member-name {
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
+    font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 #teacher-dashboard .member-role {
-    background: var(--mte-legacy-eff6ff) !important;
-    color: var(--mte-legacy-3b82f6) !important;
-    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px) !important;
-    border-radius: 8px !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    font-weight: 500 !important;
+    background: var(--mte-legacy-eff6ff);
+    color: var(--mte-legacy-3b82f6);
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px);
+    border-radius: 8px;
+    font-size: var(--mte-legacy-fs-0p75rem);
+    font-weight: 500;
 }
 
 /* 성별 배지 스타일 */
 #teacher-dashboard .gender-badge {
-    display: inline-block !important;
-    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px) !important;
-    border-radius: 12px !important;
-    font-size: var(--mte-legacy-fs-0p7rem) !important;
-    font-weight: 600 !important;
-    margin-left: var(--mte-legacy-space-6px) !important;
-    text-align: center !important;
-    min-width: 20px !important;
+    display: inline-block;
+    padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px);
+    border-radius: 12px;
+    font-size: var(--mte-legacy-fs-0p7rem);
+    font-weight: 600;
+    margin-left: var(--mte-legacy-space-6px);
+    text-align: center;
+    min-width: 20px;
 }
 
 #teacher-dashboard .gender-badge.male {
-    background: var(--mte-legacy-dbeafe) !important;
-    color: var(--mte-legacy-1e40af) !important;
-    border: 1px solid var(--mte-legacy-bfdbfe) !important;
+    background: var(--mte-legacy-dbeafe);
+    color: var(--mte-legacy-1e40af);
+    border: 1px solid var(--mte-legacy-bfdbfe);
 }
 
 #teacher-dashboard .gender-badge.female {
-    background: var(--mte-legacy-fce7f3) !important;
-    color: var(--mte-legacy-be185d) !important;
-    border: 1px solid var(--mte-legacy-f9a8d4) !important;
+    background: var(--mte-legacy-fce7f3);
+    color: var(--mte-legacy-be185d);
+    border: 1px solid var(--mte-legacy-f9a8d4);
 }
 
 #teacher-dashboard .gender-badge.unknown {
-    background: var(--mte-legacy-f3f4f6) !important;
-    color: var(--mte-legacy-6b7280) !important;
-    border: 1px solid var(--mte-legacy-d1d5db) !important;
+    background: var(--mte-legacy-f3f4f6);
+    color: var(--mte-legacy-6b7280);
+    border: 1px solid var(--mte-legacy-d1d5db);
 }
 
 #teacher-dashboard .expected-outcome {
-    background: var(--mte-legacy-f0f9ff) !important;
-    border: 1px solid var(--mte-legacy-bae6fd) !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-10px) !important;
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    color: var(--mte-legacy-0c4a6e) !important;
-    line-height: 1.4 !important;
+    background: var(--mte-legacy-f0f9ff);
+    border: 1px solid var(--mte-legacy-bae6fd);
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-10px);
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: var(--mte-legacy-0c4a6e);
+    line-height: 1.4;
 }
 
 #teacher-dashboard .role-category {
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-16px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-16px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 #teacher-dashboard .role-category h5 {
-    margin: 0 0 var(--mte-legacy-space-12px) 0 !important;
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-6px) !important;
+    margin: 0 0 var(--mte-legacy-space-12px) 0;
+    font-size: var(--mte-legacy-fs-1rem);
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-6px);
 }
 
 #teacher-dashboard .role-students {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .role-student-item {
-    background: white !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-10px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-4px) !important;
+    background: white;
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-10px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-4px);
 }
 
 #teacher-dashboard .role-student-item .student-name {
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
+    font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 #teacher-dashboard .role-desc {
-    color: var(--mte-legacy-64748b) !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    line-height: 1.4 !important;
+    color: var(--mte-legacy-64748b);
+    font-size: var(--mte-legacy-fs-0p75rem);
+    line-height: 1.4;
 }
 
 /* 관계 개선 활동 */
 #teacher-dashboard .activities-list {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: var(--mte-legacy-space-16px) !important;
-    width: 100% !important;
-    max-width: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mte-legacy-space-16px);
+    width: 100%;
+    max-width: none;
 }
 
 #teacher-dashboard .activity-item {
-    background: var(--mte-legacy-f8fafc) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-16px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
+    background: var(--mte-legacy-f8fafc);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-16px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
 }
 
 #teacher-dashboard .activity-title {
-    font-weight: 600 !important;
-    color: var(--mte-legacy-374151) !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    font-weight: 600;
+    color: var(--mte-legacy-374151);
+    margin-bottom: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-1rem);
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .activity-desc {
-    color: var(--mte-legacy-64748b) !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    line-height: 1.5 !important;
+    color: var(--mte-legacy-64748b);
+    margin-bottom: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p875rem);
+    line-height: 1.5;
 }
 
 #teacher-dashboard .activity-target {
-    color: var(--mte-legacy-667eea) !important;
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    font-weight: 500 !important;
-    background: var(--mte-legacy-eff6ff) !important;
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px) !important;
-    border-radius: 4px !important;
-    display: inline-block !important;
+    color: var(--mte-legacy-667eea);
+    font-size: var(--mte-legacy-fs-0p8rem);
+    font-weight: 500;
+    background: var(--mte-legacy-eff6ff);
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    border-radius: 4px;
+    display: inline-block;
 }
 
 /* 반응형 디자인 */
 @media (max-width: 768px) {
     #teacher-dashboard .guide-header {
-        flex-direction: row !important;
-        gap: var(--mte-legacy-space-8px) !important;
-        align-items: center !important;
-        width: 100% !important;
-        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
-        flex-wrap: nowrap !important;
+        flex-direction: row;
+        gap: var(--mte-legacy-space-8px);
+        align-items: center;
+        width: 100%;
+        padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px);
+        flex-wrap: nowrap;
     }
     
     #teacher-dashboard .guide-header h3 {
-        font-size: var(--mte-legacy-fs-1rem) !important;
-        flex-shrink: 0 !important;
+        font-size: var(--mte-legacy-fs-1rem);
+        flex-shrink: 0;
     }
     
     #teacher-dashboard .group-controls {
-        flex-shrink: 1 !important;
-        gap: var(--mte-legacy-space-6px) !important;
-        justify-content: flex-end !important;
+        flex-shrink: 1;
+        gap: var(--mte-legacy-space-6px);
+        justify-content: flex-end;
     }
     
     #teacher-dashboard .group-controls label {
-        font-size: var(--mte-legacy-fs-0p75rem) !important;
+        font-size: var(--mte-legacy-fs-0p75rem);
     }
     
     #teacher-dashboard .group-controls select {
-        padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px) !important;
-        font-size: var(--mte-legacy-fs-0p75rem) !important;
-        min-width: 45px !important;
+        padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-6px);
+        font-size: var(--mte-legacy-fs-0p75rem);
+        min-width: 45px;
     }
     
     #teacher-dashboard .group-controls .btn {
-        padding: var(--mte-legacy-space-3px) var(--mte-legacy-space-6px) !important;
-        font-size: var(--mte-legacy-fs-0p7rem) !important;
+        padding: var(--mte-legacy-space-3px) var(--mte-legacy-space-6px);
+        font-size: var(--mte-legacy-fs-0p7rem);
     }
     
     #teacher-dashboard .groups-grid {
-        grid-template-columns: 1fr !important;
-        width: 100% !important;
+        grid-template-columns: 1fr;
+        width: 100%;
     }
     
     #teacher-dashboard .roles-grid {
@@ -3377,153 +3377,153 @@
     }
     
     #teacher-dashboard .guide-container .guide-content {
-        padding: var(--mte-legacy-space-20px) !important;
-        width: 100% !important;
+        padding: var(--mte-legacy-space-20px);
+        width: 100%;
     }
 }
 
 /* 더 작은 화면에서도 한 줄 유지 */
 @media (max-width: 480px) {
     #teacher-dashboard .guide-header {
-        padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-12px) !important;
-        gap: var(--mte-legacy-space-6px) !important;
+        padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-12px);
+        gap: var(--mte-legacy-space-6px);
     }
     
     #teacher-dashboard .guide-header h3 {
-        font-size: var(--mte-legacy-fs-0p9rem) !important;
+        font-size: var(--mte-legacy-fs-0p9rem);
     }
     
     #teacher-dashboard .guide-header h3 i {
-        font-size: var(--mte-legacy-fs-1rem) !important;
+        font-size: var(--mte-legacy-fs-1rem);
     }
     
     #teacher-dashboard .group-controls {
-        gap: var(--mte-legacy-space-4px) !important;
+        gap: var(--mte-legacy-space-4px);
     }
     
     #teacher-dashboard .group-controls label {
-        font-size: var(--mte-legacy-fs-0p7rem) !important;
-        gap: var(--mte-legacy-space-2px) !important;
+        font-size: var(--mte-legacy-fs-0p7rem);
+        gap: var(--mte-legacy-space-2px);
     }
     
     #teacher-dashboard .group-controls select {
-        padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-4px) !important;
-        font-size: var(--mte-legacy-fs-0p7rem) !important;
-        min-width: 40px !important;
+        padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-4px);
+        font-size: var(--mte-legacy-fs-0p7rem);
+        min-width: 40px;
     }
     
     #teacher-dashboard .group-controls .btn {
-        padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-4px) !important;
-        font-size: var(--mte-legacy-fs-0p65rem) !important;
+        padding: var(--mte-legacy-space-2px) var(--mte-legacy-space-4px);
+        font-size: var(--mte-legacy-fs-0p65rem);
     }
     
     #teacher-dashboard .group-controls .btn i {
-        font-size: var(--mte-legacy-fs-0p75rem) !important;
+        font-size: var(--mte-legacy-fs-0p75rem);
     }
 }
 
 /* ========== AI 기반 종합 분석 스타일 ========== */
 #teacher-dashboard .ai-analysis-container {
-    background: white !important;
-    border-radius: 12px !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06) !important;
-    overflow: hidden !important;
-    width: 100% !important;
-    max-width: none !important;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p06);
+    overflow: hidden;
+    width: 100%;
+    max-width: none;
 }
 
 #teacher-dashboard .ai-analysis-content {
-    padding: var(--mte-legacy-space-32px) !important;
-    min-height: 200px !important;
-    width: 100% !important;
-    max-width: none !important;
-    box-sizing: border-box !important;
+    padding: var(--mte-legacy-space-32px);
+    min-height: 200px;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
 }
 
 /* AI 분석 로딩 스타일 */
 #teacher-dashboard .analysis-loading {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: var(--mte-legacy-space-40px) !important;
-    text-align: center !important;
-    color: var(--mte-legacy-6b7280) !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--mte-legacy-space-40px);
+    text-align: center;
+    color: var(--mte-legacy-6b7280);
 }
 
 #teacher-dashboard .loading-spinner {
-    font-size: var(--mte-legacy-fs-2rem) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    color: var(--mte-legacy-667eea) !important;
+    font-size: var(--mte-legacy-fs-2rem);
+    margin-bottom: var(--mte-legacy-space-16px);
+    color: var(--mte-legacy-667eea);
 }
 
 #teacher-dashboard .analysis-loading p {
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-0p95rem) !important;
-    color: var(--mte-legacy-6b7280) !important;
+    margin: 0;
+    font-size: var(--mte-legacy-fs-0p95rem);
+    color: var(--mte-legacy-6b7280);
 }
 
 /* AI 분석 결과 스타일 */
 #teacher-dashboard .ai-analysis-result {
-    background: linear-gradient(135deg, var(--mte-legacy-f8fafc) 0%, var(--mte-legacy-f1f5f9) 100%) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-24px) !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    margin-bottom: var(--mte-legacy-space-20px) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f8fafc) 0%, var(--mte-legacy-f1f5f9) 100%);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-24px);
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 #teacher-dashboard .ai-section {
-    background: white !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
-    border-left: 4px solid var(--mte-legacy-667eea) !important;
-    box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p05) !important;
-    min-height: 150px !important;
-    display: flex !important;
-    flex-direction: column !important;
+    background: white;
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-16px);
+    border-left: 4px solid var(--mte-legacy-667eea);
+    box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p05);
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
 }
 
 #teacher-dashboard .ai-section:last-child {
-    margin-bottom: 0 !important;
+    margin-bottom: 0;
 }
 
 #teacher-dashboard .ai-section h4 {
-    margin: 0 0 var(--mte-legacy-space-12px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-1e293b) !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
+    margin: 0 0 var(--mte-legacy-space-12px) 0;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    font-weight: 600;
+    color: var(--mte-legacy-1e293b);
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
 }
 
 #teacher-dashboard .ai-section h4 i {
-    color: var(--mte-legacy-667eea) !important;
-    font-size: var(--mte-legacy-fs-1p2rem) !important;
+    color: var(--mte-legacy-667eea);
+    font-size: var(--mte-legacy-fs-1p2rem);
 }
 
 #teacher-dashboard .ai-section p {
-    color: var(--mte-legacy-374151) !important;
-    line-height: 1.6 !important;
-    margin-bottom: var(--mte-legacy-space-12px) !important;
-    font-size: var(--mte-legacy-fs-0p95rem) !important;
-    text-align: justify !important;
+    color: var(--mte-legacy-374151);
+    line-height: 1.6;
+    margin-bottom: var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-0p95rem);
+    text-align: justify;
 }
 
 #teacher-dashboard .ai-section ul {
-    margin: 0 !important;
-    padding-left: var(--mte-legacy-space-20px) !important;
-    flex: 1 !important;
+    margin: 0;
+    padding-left: var(--mte-legacy-space-20px);
+    flex: 1;
 }
 
 #teacher-dashboard .ai-section li {
-    color: var(--mte-legacy-374151) !important;
-    line-height: 1.6 !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    text-align: justify !important;
+    color: var(--mte-legacy-374151);
+    line-height: 1.6;
+    margin-bottom: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p9rem);
+    text-align: justify;
 }
 
 #teacher-dashboard .ai-section li:last-child {
@@ -3565,92 +3565,92 @@
 
 /* AI 생성 표시 */
 #teacher-dashboard .ai-generated-badge {
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-4px) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px) !important;
-    border-radius: 12px !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    font-weight: 500 !important;
-    margin-bottom: var(--mte-legacy-space-16px) !important;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-4px);
+    background: linear-gradient(135deg, var(--mte-legacy-667eea) 0%, var(--mte-legacy-764ba2) 100%);
+    color: white;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    border-radius: 12px;
+    font-size: var(--mte-legacy-fs-0p75rem);
+    font-weight: 500;
+    margin-bottom: var(--mte-legacy-space-16px);
 }
 
 #teacher-dashboard .ai-generated-badge i {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    color: white !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: white;
 }
 
 /* AI 오류 상태 */
 #teacher-dashboard .ai-error {
-    background: var(--mte-legacy-fef2f2) !important;
-    border: 1px solid var(--mte-legacy-fecaca) !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    text-align: justify !important;
-    color: var(--mte-legacy-991b1b) !important;
+    background: var(--mte-legacy-fef2f2);
+    border: 1px solid var(--mte-legacy-fecaca);
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-20px);
+    text-align: justify;
+    color: var(--mte-legacy-991b1b);
 }
 
 /* 한 줄로 표현된 주의 영역 스타일 */
 #teacher-dashboard .attention-summary-card {
-    background: white !important;
-    border: 1px solid var(--mte-legacy-e2e8f0) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-20px) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05) !important;
+    background: white;
+    border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-20px);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
 }
 
 #teacher-dashboard .attention-summary-card.high-priority {
-    border-left: 4px solid var(--mte-legacy-ef4444) !important;
+    border-left: 4px solid var(--mte-legacy-ef4444);
 }
 
 #teacher-dashboard .attention-summary-card.medium-priority {
-    border-left: 4px solid var(--mte-legacy-f59e0b) !important;
+    border-left: 4px solid var(--mte-legacy-f59e0b);
 }
 
 #teacher-dashboard .attention-summary-card .attention-header {
-    display: flex !important;
-    align-items: flex-start !important;
-    gap: var(--mte-legacy-space-12px) !important;
+    display: flex;
+    align-items: flex-start;
+    gap: var(--mte-legacy-space-12px);
 }
 
 #teacher-dashboard .attention-summary-card .attention-icon {
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
-    flex-shrink: 0 !important;
+    font-size: var(--mte-legacy-fs-1p5rem);
+    flex-shrink: 0;
 }
 
 #teacher-dashboard .attention-summary-card .attention-info {
-    flex: 1 !important;
+    flex: 1;
 }
 
 #teacher-dashboard .attention-summary-card h4 {
-    margin: 0 0 var(--mte-legacy-space-8px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-1e293b) !important;
+    margin: 0 0 var(--mte-legacy-space-8px) 0;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    font-weight: 700;
+    color: var(--mte-legacy-1e293b);
 }
 
 #teacher-dashboard .attention-summary {
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-4px) !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    color: var(--mte-legacy-64748b) !important;
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-4px);
+    margin-bottom: var(--mte-legacy-space-8px);
+    font-size: var(--mte-legacy-fs-0p9rem);
+    color: var(--mte-legacy-64748b);
 }
 
 #teacher-dashboard .attention-summary .attention-count {
-    font-size: var(--mte-legacy-fs-1p8rem) !important;
-    font-weight: 700 !important;
-    color: var(--mte-legacy-1e293b) !important;
+    font-size: var(--mte-legacy-fs-1p8rem);
+    font-weight: 700;
+    color: var(--mte-legacy-1e293b);
 }
 
 #teacher-dashboard .student-list-inline {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    color: var(--mte-legacy-000000) !important;
-    line-height: 1.5 !important;
-    font-weight: 500 !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: var(--mte-legacy-000000);
+    line-height: 1.5;
+    font-weight: 500;
 }
 
 /* 감정분석탭과 같은 통계 카드 호버 효과 */
@@ -3662,18 +3662,18 @@
 
 
 #teacher-dashboard .ai-retry-btn {
-    background: var(--mte-legacy-dc2626) !important;
-    color: white !important;
-    border: none !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
-    border-radius: 6px !important;
-    cursor: pointer !important;
-    margin-top: var(--mte-legacy-space-12px) !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
+    background: var(--mte-legacy-dc2626);
+    color: white;
+    border: none;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-0p875rem);
 }
 
 #teacher-dashboard .ai-retry-btn:hover {
-    background: var(--mte-legacy-b91c1c) !important;
+    background: var(--mte-legacy-b91c1c);
 }
 
 /* 주의깊게 살펴볼 영역 텍스트 스타일 통일 (빨간색 제거) */

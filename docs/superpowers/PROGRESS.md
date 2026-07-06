@@ -3581,3 +3581,25 @@
   and result button callbacks. Added section unmount helpers before parent `#test-history` replacement/logout cleanup.
 - **Phase 11 status correction:** 고민망원경 write/detail screens were completed in commit `0164b4d` through
   `WorryGeneratedView`; push remains withheld unless explicitly requested.
+- **Phase C-2 slices complete (2026-07-07): removed `!important` from isolated relationship dashboard blocks in `19-dashboards-t-relationship.css`.**
+  Following the C-2 order in `2026-07-03-major-overhaul-readiness-plan.md`, removed 1,549 redundant `!important`
+  declarations. The first pass covered isolated `#teacher-dashboard ...` blocks: the top layout/card/quick-action
+  block, the `status-overview/status-card` block, the `relationship-stats-container/stats-card` block,
+  `rankings-section`/`attention-analysis-card`, and safe AI container/status blocks. The next two sequential slices
+  removed another 239 declarations from the paired bare + ID-scoped group/member/role card rules and the
+  ID-scoped guide container/header/control layout rules. The next three sequential slices removed 81 more
+  declarations from the ID-scoped activity recommendation cards, gender badges, and general AI result/section
+  blocks while leaving inline-style override selectors intact. The large follow-up pass removed 695 more
+  declarations from relationship-tab-specific participation/detail/test-status blocks, detailed-analysis and
+  student-type guide blocks, relationship container layout blocks, the top learning-level/month selector controls,
+  and sociogram containers. A computed-style comparison against the HEAD CSS on the rendered
+  `TeacherRelationshipsView` found one real cascade difference: `.month-selector { margin-left: auto }` was losing
+  to `27-header-content-force.css`, so that single `!important` was restored. The next safe pass first simulated
+  `#teacher-dashboard .btn-small`, participation-table, and student-detail-modal blocks; `btn-small` was left
+  untouched because its background became transparent, while participation-table and student-detail-modal blocks
+  had zero computed-style differences and were cleaned. File count is now **1,894 -> 345**. Remaining declarations
+  are concentrated in broad bare selectors, shared button/filter utilities, inline-style override selectors, and
+  header/force-layer-adjacent blocks because 08/05/06/24-27/33 collisions still need live computed-style checks.
+  Verification passed: `node tools/check-syntax.mjs`, `node tools/check-react-migration.mjs`,
+  `npx.cmd vitest run` (355 files / 3069 tests), and `npm.cmd run build`. On this Windows shell, use
+  `npm.cmd`/`npx.cmd` because the PowerShell `.ps1` wrappers are blocked by execution policy.
