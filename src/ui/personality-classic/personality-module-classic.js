@@ -3120,7 +3120,7 @@ async function displayTeacherReport(reportData) {
                                 const domainInfo = getDomainInfo(key);
                                 const level = get7LevelCategoryForReport(score);
                                 const levelText = getLevelText(level);
-                                const levelInfo = get7LevelDetailedInfo(key, level, score);
+                                const levelInfo = get7LevelDetailedInfoPure(key, level, score, window.t);
                                 return `
                                     <div class="profile-card ${key}">
                                         <div class="profile-header">
