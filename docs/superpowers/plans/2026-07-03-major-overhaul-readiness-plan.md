@@ -551,11 +551,30 @@
             바깥 셀렉터 전체의 특이도에 포함되므로, `grep`으로 "ID 없어 보이는" 셀렉터도
             실제로는 ID급 특이도를 가질 수 있음 — 반드시 라이브 `getComputedStyle`로
             검증, 정적 분석만으로 판단 금지.
-        - **누적 게이지(2026-07-06 하루)**: 8+11+9+120+94 = **242개 제거, 5개 파일
-          완료**. 남은 것: 04(369)/05(416, 시도 후 되돌림)/06(187, 부분)/07(544)/
-          08(231)/19(1,894, `:has()` 패턴 있을 가능성 높음 — 05번 교훈 적용 필수)/
-          02-s(152, 학생화면 범위라 별도 커버리지 필요)/01(127, 취소)/24-27(360,
-          손대지 않음)/32(41, 되돌림)/33(176, 손대지 않음)/20(34, 보류).
+        - [x] `08-dashboards-t-coun.css`(231→~30) — 전량 제거 후 교차 파일 충돌만
+          선택적 복원. 상담 요청함/월간 일정/상담 기록 탭에서 라이브 검증(1280px+375px):
+          - `.counseling-header .stat-item`(background/border/box-shadow)와
+            `.legend-color.scheduled/.completed/.pending`(background/border) —
+            19번 파일(`19-dashboards-t-relationship.css`)의 동일 클래스 전역 규칙과
+            충돌 확인, `!important` 복원 후 실측 완전 일치.
+          - `.student-name`/`.student-details`/`.summary-section`(첫 블록)/
+            `.summary-text`/`.status-label.*`/`.footer-left`/`.footer-right`/
+            `.header-right` — 02/04/05/06/07/10/13/14/17/19번 파일이 동일 클래스명을
+            재사용함을 `grep -l`로 확인, 방어적으로 원본과 동일한 속성만 복원
+            (해당 화면에 테스트 데이터가 없어 실측은 못 함).
+          - `[style*="667eea"] p/h4`, `[style*="764ba2"] p/h4` — 인라인 스타일
+            문자열을 겨냥하는 속성 선택자라 애초에 `!important` 없이는 동작 불가
+            (05번 파일의 canvas 인라인 스타일 교훈과 동일한 이유) — 복원.
+          - `schedule-item`/`day-schedule-item`/`schedule-status-dot`/
+            `schedule-indicator`/`topic-badge-horizontal`/`student-name-horizontal`/
+            `urgency-badge-compact`/`time-ago-compact`/`btn-delete-compact`/
+            `student-name-compact`/`request-card-compact`는 타 파일 재사용 없음을
+            grep으로 확인 후 그대로 제거 유지. 커밋 `88fd862`.
+        - **누적 게이지(2026-07-06 하루)**: 8+11+9+120+94+~200 = **~442개 제거,
+          6개 파일 완료**. 남은 것: 04(369)/05(416, 시도 후 되돌림)/06(187, 부분)/
+          07(544, `:has()` 3곳 — 05번 교훈 적용 필수)/19(1,894, `:has()` 0곳 확인됐지만
+          미검토)/02-s(152, 학생화면 범위라 별도 커버리지 필요)/01(127, 취소)/
+          24-27(360, 손대지 않음)/32(41, 되돌림)/33(176, 손대지 않음)/20(34, 보류).
 - [ ] 인수 기준 재검증: 테마 원-플립(A) + 임의 화면 기능 수정이 React만으로 되는지(D)
       전 화면 샘플링.
 
