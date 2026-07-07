@@ -11,15 +11,15 @@
 }
 
 input[readonly], select[disabled] {
-    background-color: var(--mte-legacy-f8f9fa) !important;
-    color: var(--mte-legacy-6b7280) !important;
-    cursor: not-allowed !important;
-    border-color: var(--mte-legacy-d1d5db) !important;
+    background-color: var(--mte-legacy-f8f9fa);
+    color: var(--mte-legacy-6b7280);
+    cursor: not-allowed;
+    border-color: var(--mte-legacy-d1d5db);
 }
 
 input[readonly]:focus, select[disabled]:focus {
-    box-shadow: none !important;
-    border-color: var(--mte-legacy-d1d5db) !important;
+    box-shadow: none;
+    border-color: var(--mte-legacy-d1d5db);
 }
 
 /* CSS 변수 */
@@ -1542,48 +1542,48 @@ body.theme-orange {
 /* 모든 입력 필드 크기 완전 통일 */
 #student-login input,
 #student-login select {
-    width: 100% !important;
-    height: 48px !important;
-    padding: 0 var(--mte-legacy-space-12px) !important;
-    border: 2px solid var(--mte-legacy-e0e0e0) !important;
-    border-radius: 8px !important;
-    font-size: var(--mte-legacy-fs-0p95rem) !important;
-    background-color: white !important;
-    box-sizing: border-box !important;
-    appearance: none !important;
-    text-align: center !important;
-    font-family: 'Noto Sans KR', sans-serif !important;
-    color: var(--mte-legacy-333) !important;
-    transition: all 0.3s ease !important;
+    width: 100%;
+    height: 48px;
+    padding: 0 var(--mte-legacy-space-12px);
+    border: 2px solid var(--mte-legacy-e0e0e0);
+    border-radius: 8px;
+    font-size: var(--mte-legacy-fs-0p95rem);
+    background-color: white;
+    box-sizing: border-box;
+    appearance: none;
+    text-align: center;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--mte-legacy-333);
+    transition: all 0.3s ease;
 }
 
 #student-login input:focus,
 #student-login select:focus {
-    border-color: var(--mte-legacy-4db6ac) !important;
-    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-77-182-172-0p15) !important;
-    outline: none !important;
+    border-color: var(--mte-legacy-4db6ac);
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-77-182-172-0p15);
+    outline: none;
 }
 
 /* 셀렉트 박스 화살표 스타일 */
 #student-login select {
-    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e") !important;
-    background-repeat: no-repeat !important;
-    background-position: right 12px center !important;
-    background-size: 16px !important;
-    padding-right: var(--mte-legacy-space-35px) !important;
-    cursor: pointer !important;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    padding-right: var(--mte-legacy-space-35px);
+    cursor: pointer;
 }
 
 #student-login select option {
-    text-align: left !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
+    text-align: left;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
+    font-size: var(--mte-legacy-fs-0p9rem);
 }
 
 /* 플레이스홀더 스타일 */
 #student-login input::placeholder {
-    color: var(--mte-legacy-999) !important;
-    text-align: center !important;
+    color: var(--mte-legacy-999);
+    text-align: center;
 }
 
 /* 반응형 대응 */
@@ -1595,8 +1595,8 @@ body.theme-orange {
 
     #student-login input,
     #student-login select {
-        height: 44px !important;
-        font-size: var(--mte-legacy-fs-0p9rem) !important;
+        height: 44px;
+        font-size: var(--mte-legacy-fs-0p9rem);
     }
 }
 
@@ -1698,60 +1698,60 @@ body.theme-orange {
 
 /* 폼 그룹 스타일 */
 .register-container .form-group {
-    margin-bottom: var(--mte-legacy-space-20px) !important;
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 /* 폼 힌트 */
 .register-container .form-hint {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    color: var(--mte-legacy-666) !important;
-    margin-top: var(--mte-legacy-space-4px) !important;
-    margin-bottom: 0 !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: var(--mte-legacy-666);
+    margin-top: var(--mte-legacy-space-4px);
+    margin-bottom: 0;
 }
 
 /* 필수 표시 */
 .register-container .required {
-    color: var(--mte-legacy-f44336) !important;
+    color: var(--mte-legacy-f44336);
 }
 
 /* 폼 행 (학년/반) */
 .register-container .form-row {
-    display: flex !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    margin-bottom: var(--mte-legacy-space-20px) !important;
+    display: flex;
+    gap: var(--mte-legacy-space-12px);
+    margin-bottom: var(--mte-legacy-space-20px);
 }
 
 /* 학교/학년/반 행의 특별한 크기 조정 */
 .register-container .form-row:nth-of-type(3) .form-group:nth-child(1) {
-    flex: 1.5 !important; /* 학교명 칸을 적당히 크게 (비밀번호 칸과 비슷한 길이) */
+    flex: 1.5; /* 학교명 칸을 적당히 크게 (비밀번호 칸과 비슷한 길이) */
 }
 
 /* 버튼 액션 */
 .register-container .form-actions {
-    display: flex !important;
-    gap: var(--mte-legacy-space-12px) !important;
-    justify-content: center !important;
-    margin-top: var(--mte-legacy-space-30px) !important;
+    display: flex;
+    gap: var(--mte-legacy-space-12px);
+    justify-content: center;
+    margin-top: var(--mte-legacy-space-30px);
 }
 
 /* 모바일 반응형 */
 @media (max-width: 480px) {
     .register-container {
-        padding: var(--mte-legacy-space-30px) var(--mte-legacy-space-20px) !important;
-        margin: var(--mte-legacy-space-10px) !important;
+        padding: var(--mte-legacy-space-30px) var(--mte-legacy-space-20px);
+        margin: var(--mte-legacy-space-10px);
     }
 
     .register-container .form-actions {
-        flex-direction: column !important;
+        flex-direction: column;
     }
 
     .register-container .form-actions .btn {
-        max-width: none !important;
+        max-width: none;
     }
 
     .register-container .form-row {
-        flex-direction: column !important;
-        gap: var(--mte-legacy-space-16px) !important;
+        flex-direction: column;
+        gap: var(--mte-legacy-space-16px);
     }
 }
 
@@ -1771,9 +1771,9 @@ body.theme-orange {
 
 /* 완료된 필드: 초록색 테두리 */
 .reflection-textarea.reflection-completed {
-    border-color: var(--mte-legacy-10b981) !important;
-    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-16-185-129-0p1) !important;
-    background-color: var(--mte-legacy-rgba-16-185-129-0p02) !important;
+    border-color: var(--mte-legacy-10b981);
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-16-185-129-0p1);
+    background-color: var(--mte-legacy-rgba-16-185-129-0p02);
 }
 
 /* 비어있는 필드: 기본 테두리 */
@@ -1785,9 +1785,9 @@ body.theme-orange {
 
 /* 🆕 미완성 필드 강조: 빨간색 테두리 */
 .reflection-textarea.reflection-incomplete {
-    border-color: var(--mte-legacy-ef4444) !important;
-    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-239-68-68-0p1) !important;
-    background-color: var(--mte-legacy-rgba-239-68-68-0p02) !important;
+    border-color: var(--mte-legacy-ef4444);
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-239-68-68-0p1);
+    background-color: var(--mte-legacy-rgba-239-68-68-0p02);
 }
 
 /* 포커스 상태 */
@@ -1799,14 +1799,14 @@ body.theme-orange {
 
 /* 완료된 필드의 포커스 상태는 초록색 유지 */
 .reflection-textarea.reflection-completed:focus {
-    border-color: var(--mte-legacy-10b981) !important;
-    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-16-185-129-0p2) !important;
+    border-color: var(--mte-legacy-10b981);
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-16-185-129-0p2);
 }
 
 /* 🆕 미완성 필드의 포커스 상태는 빨간색 유지 */
 .reflection-textarea.reflection-incomplete:focus {
-    border-color: var(--mte-legacy-ef4444) !important;
-    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-239-68-68-0p2) !important;
+    border-color: var(--mte-legacy-ef4444);
+    box-shadow: 0 0 0 3px var(--mte-legacy-rgba-239-68-68-0p2);
 }
 
 /* ================================================
@@ -1947,7 +1947,7 @@ body.theme-orange {
 
 /* 호버 효과 */
 .score-tooltip:hover i {
-    color: var(--mte-legacy-4caf50) !important;
+    color: var(--mte-legacy-4caf50);
     transform: scale(1.1);
     transition: all 0.2s ease;
 }
