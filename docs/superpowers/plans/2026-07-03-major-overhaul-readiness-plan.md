@@ -612,7 +612,7 @@
           (17)/07·08·15번의 헤더 외 나머지 부분. 이들은 "다른 파일과 전쟁"
           중이 아니라서 새 스타일 작성을 막지 않음 — C-6(`@layer legacy`)로
           한 번에 격리되면 개별 정리 불필요.
-- [ ] 인수 기준 재검증: 테마 원-플립(A) + 임의 화면 기능 수정이 React만으로 되는지(D)
+- [x] 인수 기준 재검증(2026-07-07): 테마 원-플립(A) + 임의 화면 기능 수정이 React만으로 되는지(D)
       전 화면 샘플링.
 
 ### Phase C 잔여분 실행 전략 (2026-07-07 수립)
@@ -820,3 +820,18 @@
 - 유일하게 바뀌는 것: "P는 사용자가 지정한 화면만"(§5 리스크 노트) → **전 화면 완주**.
   사용자가 2026-07-05에 명시적으로 완주를 지시했고, 클래식 코드가 남아있는 한 기능
   수정 요청이 클래식 코드를 불리게 만드는 구조적 위험(오류 재발원)이 사라지지 않기 때문.
+---
+
+## 2026-07-07 close-out audit
+
+- Acceptance recheck is complete. All 11 `index.html` screen/module roots are marked `data-react-owned`, and
+  `node tools/check-react-migration.mjs` remains the automated migration guard.
+- Current CSS `!important` count is **369 actual declarations** after removing CSS comments before counting
+  (435 raw mentions including comments). Remaining declarations are structural guards, not normal redesign
+  targets.
+- The app can be described as a **React-owned hybrid app**. It should not be described as a pure React SPA yet:
+  `src/app/app-classic.js`, `src/app/legacy-utils-classic.js`, `src/ui/*-classic/*`, and the permanent
+  `relationship-report.js` exception still own compatibility and legacy behavior.
+- C-6 (`@layer legacy`) is intentionally deferred. With structural `!important` still present, cascade layers
+  would invert important precedence and could create production visual regressions. Further CSS force cleanup
+  should happen only with a live visual gate or as part of a dedicated redesign branch.

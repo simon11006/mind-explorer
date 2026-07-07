@@ -3627,10 +3627,22 @@
   Removed the last six `!important` declarations from growth-trend-only selectors. Verification
   passed with `check-syntax`, `check-react-migration`, `vitest`, and `build`.
 - **Phase C remaining-important audit (2026-07-07): no more safe removals without live visual gates.**
-  Final actual declaration count is 375 across 11 CSS files. Remaining groups are deliberately
+  Final actual declaration count is 369 across 11 CSS files. Remaining groups are deliberately
   structural: screen/tab visibility in `01-foundation.css`, student edit modal/action force layers in
   `07`, Chart.js and chart-container collisions in `05`, inline-style/shared-class guards in `08`,
   rich-editor/posted-content formatting guards in `15`, and known relationship/header/admin force
   layers in `19/14/32/24/25/02`. Because these still include structural `!important`, C-6
   (`@layer legacy`) remains deferred; applying layers now would be risky due to reversed
   `!important` precedence. Worktree should be clean except local `.claude/settings.local.json`.
+- **Plan-end readiness audit closed (2026-07-07):**
+  Rechecked the live repo against `2026-07-03-major-overhaul-readiness-plan.md` after the CSS cleanup passes.
+  Actual CSS `!important` declarations are now **369** after stripping CSS comments before counting
+  (435 raw mentions including comments). All 11 `index.html` screen/module roots carry `data-react-owned`,
+  and `node tools/check-react-migration.mjs` remains the migration gate. It is fair to describe the product as
+  a React-owned hybrid app, not a pure React SPA: `src/app/app-classic.js`, `src/app/legacy-utils-classic.js`,
+  `src/ui/*-classic/*`, and the permanent `relationship-report.js` exception still exist for legacy behavior
+  and compatibility. Phase C-6 (`@layer legacy`) is intentionally deferred because layering the remaining
+  structural `!important` rules would invert important precedence and create production visual risk. The plan's
+  end-state is therefore closed at the safe checkpoint: React ownership and feature-change workflow are in place,
+  remaining CSS force rules are documented structural guards, and further cleanup should require a live visual
+  gate or a dedicated redesign branch.
