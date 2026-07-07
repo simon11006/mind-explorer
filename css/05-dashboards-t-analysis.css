@@ -413,16 +413,16 @@
 
 /* 🆕 추가: 업데이트 주기 안내 스타일 */
 .calculation-note {
-    background: linear-gradient(135deg, var(--mte-legacy-f3e5f5) 0%, var(--mte-legacy-fce4ec) 100%) !important;
-    border-left: 4px solid var(--mte-legacy-9c27b0) !important;
+    background: linear-gradient(135deg, var(--mte-legacy-f3e5f5) 0%, var(--mte-legacy-fce4ec) 100%);
+    border-left: 4px solid var(--mte-legacy-9c27b0);
 }
 
 .calculation-note h4 {
-    color: var(--mte-legacy-7b1fa2) !important;
+    color: var(--mte-legacy-7b1fa2);
 }
 
 .calculation-note h4 i {
-    color: var(--mte-legacy-9c27b0) !important;
+    color: var(--mte-legacy-9c27b0);
 }
 
 .calculation-note p {
@@ -554,6 +554,8 @@
 }
 
 /* 감정분포 차트 컨테이너 특별 처리 - 요일별 감정패턴과 완전히 동일하게 */
+/* ⚠️ !important 유지: 아래 요일별 감정패턴 블록과 동일한 이유(19번 파일의
+   #teacher-dashboard .chart-container와 특이도 동률, 로드 순서로 밀림). */
 .chart-container:has(#emotion-distribution-chart) {
     background: var(--mte-legacy-f8f9fa) !important; /* 요일별 감정패턴과 동일한 배경색 */
     border-radius: 10px !important; /* 요일별 감정패턴과 동일한 테두리 */
@@ -571,6 +573,11 @@
 }
 
 /* 감정분포 차트 컨테이너의 헤더 강제 위치 조정 */
+/* ⚠️ !important 유지: 25-header-force-override.css의
+   #teacher-dashboard div[class$="header"](padding-top/bottom 24px)가
+   특이도상 :has() 안의 ID(#emotion-distribution-chart)를 포함해 이 규칙과
+   거의 동률인데, !important 없이는 밀려서 패딩이 0px→24px로 회귀
+   (2026-07-05 최초 발견, 2026-07-07 재확인). */
 .chart-container:has(#emotion-distribution-chart) .emotion-chart-header {
     margin-top: var(--mte-legacy-space-0px) !important; /* 위쪽 마진을 기본값으로 */
     margin-bottom: var(--mte-legacy-space-8px) !important; /* 아래 여백을 요일별 감정패턴과 비슷하게 */
@@ -582,22 +589,23 @@
 
 /* 감정분포 차트 컨테이너 - 더 구체적인 선택자 */
 .trend-charts .chart-container:has(#emotion-distribution-chart) {
-    background: var(--mte-legacy-f8f9fa) !important; /* 요일별 감정패턴과 동일한 배경색 */
-    border-radius: 10px !important; /* 요일별 감정패턴과 동일한 테두리 */
-    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 요일별 감정패턴과 동일한 테두리 */
-    height: 320px !important; /* 크기를 늘려서 조정 */
-    min-height: 320px !important; /* 크기를 늘려서 조정 */
-    overflow: hidden !important; /* 요일별 감정패턴과 동일하게 hidden으로 설정 */
-    padding: var(--mte-legacy-space-12px) !important; /* 요일별 감정패턴과 동일한 패딩 */
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    box-sizing: border-box !important;
-    position: relative !important; /* 요일별 감정패턴과 동일하게 추가 */
+    background: var(--mte-legacy-f8f9fa); /* 요일별 감정패턴과 동일한 배경색 */
+    border-radius: 10px; /* 요일별 감정패턴과 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0); /* 요일별 감정패턴과 동일한 테두리 */
+    height: 320px; /* 크기를 늘려서 조정 */
+    min-height: 320px; /* 크기를 늘려서 조정 */
+    overflow: hidden; /* 요일별 감정패턴과 동일하게 hidden으로 설정 */
+    padding: var(--mte-legacy-space-12px); /* 요일별 감정패턴과 동일한 패딩 */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    box-sizing: border-box;
+    position: relative; /* 요일별 감정패턴과 동일하게 추가 */
 }
 
 /* 더 구체적인 선택자의 헤더 강제 위치 조정 */
+/* ⚠️ !important 유지: 위 블록과 동일한 이유(25번 파일과의 특이도 경쟁). */
 .trend-charts .chart-container:has(#emotion-distribution-chart) .emotion-chart-header {
     margin-top: var(--mte-legacy-space-0px) !important; /* 위쪽 마진을 기본값으로 */
     margin-bottom: var(--mte-legacy-space-8px) !important; /* 아래 여백을 요일별 감정패턴과 비슷하게 */
@@ -608,6 +616,10 @@
 }
 
 /* 요일별 감정패턴 차트 컨테이너도 같은 높이로 설정 */
+/* ⚠️ !important 유지: 19-dashboards-t-relationship.css의
+   #teacher-dashboard .chart-container(특이도 0,1,1,0)가 :has() 안의 ID
+   덕에 특이도가 이 규칙과 동률인데, 19번이 파일 로드 순서상 더 나중이라
+   !important 없이는 밀려서 height가 320px→300px로 회귀(2026-07-07 확인). */
 .chart-container:has(#weekday-pattern-chart) {
     background: var(--mte-legacy-f8f9fa) !important; /* 감정분포 차트와 동일한 배경색 */
     border-radius: 10px !important; /* 감정분포 차트와 동일한 테두리 */
@@ -626,30 +638,30 @@
 
 /* 차트 캔버스 컨테이너 크기 조정 */
 .chart-container:has(#emotion-distribution-chart) .chart-canvas-container {
-    height: 260px !important; /* 컨테이너 크기에 맞춰 캔버스 높이 증가 */
-    position: relative !important;
-    width: 100% !important;
-    order: 2 !important;
-    box-sizing: border-box !important; /* 패딩 포함한 크기 계산 */
-    min-height: 260px !important; /* 컨테이너 크기에 맞춰 최소 높이 증가 */
-    display: flex !important;
-    align-items: flex-start !important; /* 위쪽 정렬로 강제 설정 */
-    justify-content: center !important;
-    padding-top: var(--mte-legacy-space-0px) !important; /* 위쪽 패딩 완전 제거 */
+    height: 260px; /* 컨테이너 크기에 맞춰 캔버스 높이 증가 */
+    position: relative;
+    width: 100%;
+    order: 2;
+    box-sizing: border-box; /* 패딩 포함한 크기 계산 */
+    min-height: 260px; /* 컨테이너 크기에 맞춰 최소 높이 증가 */
+    display: flex;
+    align-items: flex-start; /* 위쪽 정렬로 강제 설정 */
+    justify-content: center;
+    padding-top: var(--mte-legacy-space-0px); /* 위쪽 패딩 완전 제거 */
 }
 
 /* 감정분포 차트 캔버스 컨테이너 - 더 구체적인 선택자 */
 .trend-charts .chart-container:has(#emotion-distribution-chart) .chart-canvas-container {
-    height: 260px !important; /* 컨테이너 크기에 맞춰 캔버스 높이 증가 */
-    position: relative !important;
-    width: 100% !important;
-    order: 2 !important;
-    box-sizing: border-box !important;
-    min-height: 260px !important; /* 컨테이너 크기에 맞춰 최소 높이 증가 */
-    display: flex !important;
-    align-items: flex-start !important; /* 위쪽 정렬로 강제 설정 */
-    justify-content: center !important;
-    padding-top: var(--mte-legacy-space-0px) !important; /* 위쪽 패딩 완전 제거 */
+    height: 260px; /* 컨테이너 크기에 맞춰 캔버스 높이 증가 */
+    position: relative;
+    width: 100%;
+    order: 2;
+    box-sizing: border-box;
+    min-height: 260px; /* 컨테이너 크기에 맞춰 최소 높이 증가 */
+    display: flex;
+    align-items: flex-start; /* 위쪽 정렬로 강제 설정 */
+    justify-content: center;
+    padding-top: var(--mte-legacy-space-0px); /* 위쪽 패딩 완전 제거 */
 }
 
 /* 감정분포 차트를 포함하는 컨테이너 - ID 기반 선택자 */
@@ -660,148 +672,151 @@
 
 /* 감정분포 차트 컨테이너의 부모 요소에 직접 스타일 적용 */
 .chart-canvas-container:has(#emotion-distribution-chart) {
-    align-items: flex-start !important;
-    justify-content: center !important;
-    display: flex !important;
-    padding-top: 0 !important;
-    margin-top: 0 !important;
+    align-items: flex-start;
+    justify-content: center;
+    display: flex;
+    padding-top: 0;
+    margin-top: 0;
 }
 
 /* 감정분포 차트 전용 강제 스타일 */
 .trend-charts .chart-container:nth-child(4) {
-    background: var(--mte-legacy-f8f9fa) !important; /* 요일별 감정패턴과 동일한 배경색 */
-    border-radius: 10px !important; /* 요일별 감정패턴과 동일한 테두리 */
-    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 요일별 감정패턴과 동일한 테두리 */
-    height: 320px !important; /* 크기를 늘려서 조정 */
-    min-height: 320px !important; /* 크기를 늘려서 조정 */
-    padding: var(--mte-legacy-space-12px) !important; /* 요일별 감정패턴과 동일한 패딩 */
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    overflow: hidden !important; /* 요일별 감정패턴과 동일하게 hidden */
-    box-sizing: border-box !important;
-    position: relative !important;
+    background: var(--mte-legacy-f8f9fa); /* 요일별 감정패턴과 동일한 배경색 */
+    border-radius: 10px; /* 요일별 감정패턴과 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0); /* 요일별 감정패턴과 동일한 테두리 */
+    height: 320px; /* 크기를 늘려서 조정 */
+    min-height: 320px; /* 크기를 늘려서 조정 */
+    padding: var(--mte-legacy-space-12px); /* 요일별 감정패턴과 동일한 패딩 */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    overflow: hidden; /* 요일별 감정패턴과 동일하게 hidden */
+    box-sizing: border-box;
+    position: relative;
 }
 
 .trend-charts .chart-container:nth-child(4) .emotion-chart-header {
-    margin-bottom: var(--mte-legacy-space-8px) !important; /* 헤더 아래 여백을 요일별 감정패턴과 비슷하게 */
-    margin-top: var(--mte-legacy-space-0px) !important; /* 헤더 위 여백을 기본값으로 */
-    padding-top: var(--mte-legacy-space-0px) !important; /* 위쪽 패딩 제거 */
-    padding-bottom: var(--mte-legacy-space-0px) !important; /* 아래쪽 패딩도 제거 */
-    position: relative !important;
-    top: 0px !important; /* 추가 이동 제거 */
+    margin-bottom: var(--mte-legacy-space-8px); /* 헤더 아래 여백을 요일별 감정패턴과 비슷하게 */
+    margin-top: var(--mte-legacy-space-0px); /* 헤더 위 여백을 기본값으로 */
+    padding-top: var(--mte-legacy-space-0px); /* 위쪽 패딩 제거 */
+    padding-bottom: var(--mte-legacy-space-0px); /* 아래쪽 패딩도 제거 */
+    position: relative;
+    top: 0px; /* 추가 이동 제거 */
 }
 
 .trend-charts .chart-container:nth-child(4) .chart-canvas-container {
-    height: 260px !important; /* 컨테이너 크기에 맞춰 캔버스 높이 증가 */
-    position: relative !important;
-    width: 100% !important;
-    order: 2 !important;
-    box-sizing: border-box !important;
-    min-height: 260px !important; /* 컨테이너 크기에 맞춰 최소 높이 증가 */
-    display: flex !important;
-    align-items: flex-start !important; /* 위쪽 정렬로 강제 설정 */
-    justify-content: center !important;
-    padding-top: var(--mte-legacy-space-0px) !important; /* 위쪽 패딩 완전 제거 */
+    height: 260px; /* 컨테이너 크기에 맞춰 캔버스 높이 증가 */
+    position: relative;
+    width: 100%;
+    order: 2;
+    box-sizing: border-box;
+    min-height: 260px; /* 컨테이너 크기에 맞춰 최소 높이 증가 */
+    display: flex;
+    align-items: flex-start; /* 위쪽 정렬로 강제 설정 */
+    justify-content: center;
+    padding-top: var(--mte-legacy-space-0px); /* 위쪽 패딩 완전 제거 */
 }
 
 .trend-charts .chart-container:nth-child(4) canvas {
-    margin-top: var(--mte-legacy-space-neg15px) !important; /* 위쪽 마진을 더 줄여서 아래로 이동 */
-    position: relative !important;
-    top: -10px !important; /* 위쪽 이동량을 더 줄임 */
-    transform: translateY(-5px) !important; /* CSS 변환 이동량을 더 줄임 */
-    align-self: flex-start !important; /* 위쪽 정렬 */
+    margin-top: var(--mte-legacy-space-neg15px); /* 위쪽 마진을 더 줄여서 아래로 이동 */
+    position: relative;
+    top: -10px; /* 위쪽 이동량을 더 줄임 */
+    transform: translateY(-5px); /* CSS 변환 이동량을 더 줄임 */
+    align-self: flex-start; /* 위쪽 정렬 */
 }
 
 /* 감정분포 차트 전용 클래스 스타일 */
 .emotion-distribution-container {
-    background: var(--mte-legacy-f8f9fa) !important; /* 요일별 감정패턴과 동일한 배경색 */
-    border-radius: 10px !important; /* 요일별 감정패턴과 동일한 테두리 */
-    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 요일별 감정패턴과 동일한 테두리 */
-    height: 320px !important; /* 크기를 늘려서 조정 */
-    min-height: 320px !important; /* 크기를 늘려서 조정 */
-    padding: var(--mte-legacy-space-12px) !important; /* 요일별 감정패턴과 동일한 패딩 */
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    overflow: hidden !important; /* 요일별 감정패턴과 동일하게 hidden */
-    box-sizing: border-box !important;
-    position: relative !important;
+    background: var(--mte-legacy-f8f9fa); /* 요일별 감정패턴과 동일한 배경색 */
+    border-radius: 10px; /* 요일별 감정패턴과 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0); /* 요일별 감정패턴과 동일한 테두리 */
+    height: 320px; /* 크기를 늘려서 조정 */
+    min-height: 320px; /* 크기를 늘려서 조정 */
+    padding: var(--mte-legacy-space-12px); /* 요일별 감정패턴과 동일한 패딩 */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    overflow: hidden; /* 요일별 감정패턴과 동일하게 hidden */
+    box-sizing: border-box;
+    position: relative;
 }
 
 .emotion-distribution-container .emotion-chart-header {
-    margin-bottom: var(--mte-legacy-space-8px) !important; /* 헤더 아래 여백을 요일별 감정패턴과 비슷하게 */
-    margin-top: var(--mte-legacy-space-0px) !important; /* 헤더 위 여백을 기본값으로 */
-    padding-bottom: var(--mte-legacy-space-0px) !important;
-    padding-top: var(--mte-legacy-space-0px) !important; /* 위쪽 패딩 제거 */
-    position: relative !important;
-    top: 0px !important; /* 추가 이동 제거 */
+    margin-bottom: var(--mte-legacy-space-8px); /* 헤더 아래 여백을 요일별 감정패턴과 비슷하게 */
+    margin-top: var(--mte-legacy-space-0px); /* 헤더 위 여백을 기본값으로 */
+    padding-bottom: var(--mte-legacy-space-0px);
+    padding-top: var(--mte-legacy-space-0px); /* 위쪽 패딩 제거 */
+    position: relative;
+    top: 0px; /* 추가 이동 제거 */
 }
 
 .emotion-distribution-container .chart-canvas-container {
-    height: 260px !important; /* 컨테이너 크기에 맞춰 캔버스 높이 증가 */
-    position: relative !important;
-    width: 100% !important;
-    order: 2 !important;
-    box-sizing: border-box !important;
-    min-height: 260px !important; /* 컨테이너 크기에 맞춰 최소 높이 증가 */
-    display: flex !important;
-    align-items: flex-start !important; /* 위쪽 정렬로 강제 설정 */
-    justify-content: center !important;
-    padding-top: var(--mte-legacy-space-0px) !important; /* 위쪽 패딩 완전 제거 */
+    height: 260px; /* 컨테이너 크기에 맞춰 캔버스 높이 증가 */
+    position: relative;
+    width: 100%;
+    order: 2;
+    box-sizing: border-box;
+    min-height: 260px; /* 컨테이너 크기에 맞춰 최소 높이 증가 */
+    display: flex;
+    align-items: flex-start; /* 위쪽 정렬로 강제 설정 */
+    justify-content: center;
+    padding-top: var(--mte-legacy-space-0px); /* 위쪽 패딩 완전 제거 */
 }
 
 .emotion-distribution-container canvas {
-    margin-top: var(--mte-legacy-space-neg15px) !important; /* 위쪽 마진을 더 줄여서 아래로 이동 */
-    position: relative !important;
-    top: -10px !important; /* 위쪽 이동량을 더 줄임 */
-    transform: translateY(-5px) !important; /* CSS 변환 이동량을 더 줄임 */
-    align-self: flex-start !important; /* 위쪽 정렬 */
+    margin-top: var(--mte-legacy-space-neg15px); /* 위쪽 마진을 더 줄여서 아래로 이동 */
+    position: relative;
+    top: -10px; /* 위쪽 이동량을 더 줄임 */
+    transform: translateY(-5px); /* CSS 변환 이동량을 더 줄임 */
+    align-self: flex-start; /* 위쪽 정렬 */
 }
 
 /* 요일별 감정패턴 차트 캔버스 컨테이너도 같은 크기로 설정 */
 .chart-container:has(#weekday-pattern-chart) .chart-canvas-container {
-    height: 260px !important; /* 감정분포 차트와 동일한 캔버스 높이로 조정 */
-    position: relative !important;
-    width: 100% !important;
-    order: 2 !important;
-    box-sizing: border-box !important; /* 감정분포 차트와 동일하게 추가 */
-    min-height: 260px !important; /* 감정분포 차트와 동일한 최소 높이 */
+    height: 260px; /* 감정분포 차트와 동일한 캔버스 높이로 조정 */
+    position: relative;
+    width: 100%;
+    order: 2;
+    box-sizing: border-box; /* 감정분포 차트와 동일하게 추가 */
+    min-height: 260px; /* 감정분포 차트와 동일한 최소 높이 */
 }
 
 /* 요일별 감정패턴 차트 전용 강제 스타일 (nth-child 선택자) - 감정분포 차트와만 동일하게 */
 .trend-charts .chart-container:nth-child(3) {
-    background: var(--mte-legacy-f8f9fa) !important; /* 감정분포 차트와 동일한 배경색 */
-    border-radius: 10px !important; /* 감정분포 차트와 동일한 테두리 */
-    border: 1px solid var(--mte-legacy-e0e0e0) !important; /* 감정분포 차트와 동일한 테두리 */
-    height: 320px !important; /* 감정분포 차트와 동일한 높이로 조정 */
-    min-height: 320px !important; /* 감정분포 차트와 동일한 최소 높이 */
-    padding: var(--mte-legacy-space-12px) !important; /* 감정분포 차트와 동일한 패딩 */
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-start !important;
-    align-items: stretch !important;
-    overflow: hidden !important; /* 감정분포 차트와 동일하게 hidden */
-    box-sizing: border-box !important;
-    position: relative !important; /* 감정분포 차트와 동일하게 추가 */
+    background: var(--mte-legacy-f8f9fa); /* 감정분포 차트와 동일한 배경색 */
+    border-radius: 10px; /* 감정분포 차트와 동일한 테두리 */
+    border: 1px solid var(--mte-legacy-e0e0e0); /* 감정분포 차트와 동일한 테두리 */
+    height: 320px; /* 감정분포 차트와 동일한 높이로 조정 */
+    min-height: 320px; /* 감정분포 차트와 동일한 최소 높이 */
+    padding: var(--mte-legacy-space-12px); /* 감정분포 차트와 동일한 패딩 */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    overflow: hidden; /* 감정분포 차트와 동일하게 hidden */
+    box-sizing: border-box;
+    position: relative; /* 감정분포 차트와 동일하게 추가 */
 }
 
 .trend-charts .chart-container:nth-child(3) .chart-canvas-container {
-    height: 260px !important; /* 감정분포 차트와 동일한 높이로 조정 */
-    position: relative !important;
-    width: 100% !important;
-    order: 2 !important;
-    box-sizing: border-box !important;
-    min-height: 260px !important; /* 감정분포 차트와 동일한 최소 높이 */
+    height: 260px; /* 감정분포 차트와 동일한 높이로 조정 */
+    position: relative;
+    width: 100%;
+    order: 2;
+    box-sizing: border-box;
+    min-height: 260px; /* 감정분포 차트와 동일한 최소 높이 */
 }
 
 .trend-charts .chart-container:nth-child(3) canvas {
-    margin-top: 0 !important;
+    margin-top: 0;
 }
 
 /* 도넛차트 크기 조정 - 컨테이너에 맞게 */
+/* ⚠️ !important 유지: Chart.js가 이 canvas에 반응형 인라인 style을 직접
+   설정하는데(margin-top/top/transform 포함), !important 없이는 인라인
+   스타일이 이겨서 차트 위치가 밀림(2026-07-06 최초 발견, 2026-07-07 재확인). */
 canvas#emotion-distribution-chart {
     width: 300px !important; /* 고정 너비 300px */
     height: 300px !important; /* 고정 높이 300px */
@@ -816,6 +831,8 @@ canvas#emotion-distribution-chart {
 }
 
 /* 감정분포 차트 크기 조정 - 컨테이너에 맞게 */
+/* ⚠️ !important 유지: 위 canvas#... 블록과 동일한 이유(Chart.js 인라인
+   스타일 오버라이드 구조적 필수). */
 #emotion-distribution-chart {
     width: 300px !important; /* 고정 너비 300px */
     height: 300px !important; /* 고정 높이 300px */
@@ -835,7 +852,7 @@ canvas#emotion-distribution-chart {
 
 /* 위험신호 차트 컨테이너 크기 조정 */
 #risk-trend-chart {
-    max-height: 250px !important;
+    max-height: 250px;
 }
 
 .chart-container {
@@ -858,8 +875,8 @@ canvas#emotion-distribution-chart {
     font-weight: 600;
     text-align: left;
     order: 1;
-    display: block !important;
-    visibility: visible !important;
+    display: block;
+    visibility: visible;
 }
 
 /* 기존 차트 헤더 스타일 (일반 차트용) */
@@ -900,10 +917,10 @@ canvas#emotion-distribution-chart {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: var(--mte-legacy-space-8px) !important; /* 하단 여백을 요일별 감정패턴과 비슷하게 */
-    margin-top: var(--mte-legacy-space-0px) !important; /* 위쪽 마진을 기본값으로 복원 */
-    padding-top: var(--mte-legacy-space-0px) !important; /* 위쪽 패딩 완전 제거 */
-    padding-bottom: var(--mte-legacy-space-0px) !important; /* 아래쪽 패딩도 제거 */
+    margin-bottom: var(--mte-legacy-space-8px); /* 하단 여백을 요일별 감정패턴과 비슷하게 */
+    margin-top: var(--mte-legacy-space-0px); /* 위쪽 마진을 기본값으로 복원 */
+    padding-top: var(--mte-legacy-space-0px); /* 위쪽 패딩 완전 제거 */
+    padding-bottom: var(--mte-legacy-space-0px); /* 아래쪽 패딩도 제거 */
     width: 100%;
     position: relative;
     box-sizing: border-box; /* 패딩 포함한 크기 계산 */
@@ -980,7 +997,7 @@ canvas#emotion-distribution-chart {
    ================================================================= */
 
 .student-profiles .section-title {
-    font-size: var(--mte-legacy-fs-1p3rem) !important; /* 통일된 크기 */
+    font-size: var(--mte-legacy-fs-1p3rem); /* 통일된 크기 */
     font-weight: 600;
     color: var(--mte-legacy-333);
     border-bottom: 2px solid var(--mte-legacy-e0e0e0);
@@ -1919,8 +1936,8 @@ canvas#emotion-distribution-chart {
 
 .activity-header .section-title {
     margin: 0; /* 기본 margin 제거 */
-    margin-bottom: 0 !important; /* section-title의 기본 margin-bottom 제거 */
-    font-size: var(--mte-legacy-fs-1p3rem) !important; /* 다른 section-title들과 동일한 크기 */
+    margin-bottom: 0; /* section-title의 기본 margin-bottom 제거 */
+    font-size: var(--mte-legacy-fs-1p3rem); /* 다른 section-title들과 동일한 크기 */
     font-weight: 600;
     color: var(--mte-legacy-333);
     display: flex;
@@ -1961,7 +1978,7 @@ canvas#emotion-distribution-chart {
 
 /* 모든 section-title이 동일한 크기를 갖도록 확실히 설정 */
 .section-title {
-    font-size: var(--mte-legacy-fs-1p3rem) !important; /* !important로 확실히 통일 */
+    font-size: var(--mte-legacy-fs-1p3rem); /* !important로 확실히 통일 */
     font-weight: 600;
     color: var(--mte-legacy-333);
     margin-bottom: var(--mte-legacy-space-20px);
@@ -1972,24 +1989,24 @@ canvas#emotion-distribution-chart {
 
 /* 활동 제안 컨테이너를 다른 섹션들과 정확히 동일하게 강제 적용 */
 .analysis-container .activity-header {
-    border-bottom: 2px solid var(--mte-legacy-e0e0e0) !important;
-    padding-bottom: var(--mte-legacy-space-15px) !important;
-    margin-bottom: var(--mte-legacy-space-25px) !important;
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-10px) !important;
+    border-bottom: 2px solid var(--mte-legacy-e0e0e0);
+    padding-bottom: var(--mte-legacy-space-15px);
+    margin-bottom: var(--mte-legacy-space-25px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .analysis-container .activity-header .section-title {
-    margin: 0 !important;
-    margin-bottom: 0 !important;
-    font-size: var(--mte-legacy-fs-1p3rem) !important;
-    font-weight: 600 !important;
-    color: var(--mte-legacy-333) !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-10px) !important;
+    margin: 0;
+    margin-bottom: 0;
+    font-size: var(--mte-legacy-fs-1p3rem);
+    font-weight: 600;
+    color: var(--mte-legacy-333);
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .activity-intro {
@@ -2093,12 +2110,12 @@ canvas#emotion-distribution-chart {
     padding: var(--mte-legacy-space-25px);
     box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p08);
     min-height: 200px;
-    max-height: none !important;
+    max-height: none;
     display: flex;
     flex-direction: column;
     transition: all 0.3s ease;
     width: 100%;
-    height: auto !important;
+    height: auto;
 }
 
 .next-month-prediction-card:hover {
@@ -2121,13 +2138,13 @@ canvas#emotion-distribution-chart {
     border-radius: 10px;
     line-height: 1.6;
     min-height: auto;
-    max-height: none !important;
+    max-height: none;
     display: flex;
     align-items: flex-start;
     flex: 1;
-    overflow-y: visible !important;
-    overflow: visible !important;
-    height: auto !important;
+    overflow-y: visible;
+    overflow: visible;
+    height: auto;
 }
 
 .prediction-content p {
@@ -2139,10 +2156,10 @@ canvas#emotion-distribution-chart {
     white-space: pre-wrap;
     overflow-wrap: break-word;
     line-height: 1.7;
-    max-height: none !important;
-    overflow: visible !important;
-    height: auto !important;
-    text-overflow: unset !important;
+    max-height: none;
+    overflow: visible;
+    height: auto;
+    text-overflow: unset;
     text-align: justify;
 }
 
@@ -2238,44 +2255,44 @@ canvas#emotion-distribution-chart {
 #strategy-content .loading-container,
 .activity-recommendation .loading-container,
 .activity-content .loading-container {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    min-height: 250px !important;
-    padding: var(--mte-legacy-space-50px) var(--mte-legacy-space-20px) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-f8f9ff) 0%, var(--mte-legacy-e8f4fd) 100%) !important;
-    border-radius: 15px !important;
-    border: 2px dashed var(--mte-legacy-c3d9ff) !important;
-    margin: var(--mte-legacy-space-20px) auto !important;
-    width: 100% !important;
-    max-width: 800px !important;
-    box-sizing: border-box !important;
-    position: relative !important;
-    left: 0 !important;
-    right: 0 !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 250px;
+    padding: var(--mte-legacy-space-50px) var(--mte-legacy-space-20px);
+    background: linear-gradient(135deg, var(--mte-legacy-f8f9ff) 0%, var(--mte-legacy-e8f4fd) 100%);
+    border-radius: 15px;
+    border: 2px dashed var(--mte-legacy-c3d9ff);
+    margin: var(--mte-legacy-space-20px) auto;
+    width: 100%;
+    max-width: 800px;
+    box-sizing: border-box;
+    position: relative;
+    left: 0;
+    right: 0;
 }
 
 /* strategy-content만 중앙 정렬 (섹션 전체는 원래대로) */
 #strategy-content {
-    width: 100% !important;
+    width: 100%;
 }
 
 #strategy-content .loading-spinner,
 .activity-recommendation .loading-spinner,
 .activity-content .loading-spinner {
-    width: 50px !important;
-    height: 50px !important;
-    border: 4px solid var(--mte-legacy-e8f0fe) !important;
-    border-top: 4px solid var(--mte-legacy-4285f4) !important;
-    border-right: 4px solid var(--mte-legacy-34a853) !important;
-    border-radius: 50% !important;
-    animation: enhanced-spin 1.2s linear infinite !important;
-    margin: 0 auto var(--mte-legacy-space-25px) auto !important;
-    box-shadow: 0 4px 15px var(--mte-legacy-rgba-66-133-244-0p2) !important;
-    display: block !important;
-    position: relative !important;
+    width: 50px;
+    height: 50px;
+    border: 4px solid var(--mte-legacy-e8f0fe);
+    border-top: 4px solid var(--mte-legacy-4285f4);
+    border-right: 4px solid var(--mte-legacy-34a853);
+    border-radius: 50%;
+    animation: enhanced-spin 1.2s linear infinite;
+    margin: 0 auto var(--mte-legacy-space-25px) auto;
+    box-shadow: 0 4px 15px var(--mte-legacy-rgba-66-133-244-0p2);
+    display: block;
+    position: relative;
 }
 
 @keyframes enhanced-spin {
@@ -2296,27 +2313,27 @@ canvas#emotion-distribution-chart {
 #strategy-content .loading-container p,
 .activity-recommendation .loading-container p,
 .activity-content .loading-container p {
-    margin: 0 !important;
-    color: var(--mte-legacy-1a73e8) !important;
-    font-weight: 500 !important;
-    line-height: 1.5 !important;
-    text-align: center !important;
-    width: 100% !important;
+    margin: 0;
+    color: var(--mte-legacy-1a73e8);
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+    width: 100%;
 }
 
 #strategy-content .loading-container p:first-of-type,
 .activity-recommendation .loading-container p:first-of-type,
 .activity-content .loading-container p:first-of-type {
-    font-size: var(--mte-legacy-fs-1p15rem) !important;
-    margin-bottom: var(--mte-legacy-space-8px) !important;
+    font-size: var(--mte-legacy-fs-1p15rem);
+    margin-bottom: var(--mte-legacy-space-8px);
 }
 
 #strategy-content .loading-container p:last-of-type,
 .activity-recommendation .loading-container p:last-of-type,
 .activity-content .loading-container p:last-of-type {
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    color: var(--mte-legacy-5f6368) !important;
-    font-weight: 400 !important;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    color: var(--mte-legacy-5f6368);
+    font-weight: 400;
 }
 
 /* 감정 패턴별 학생 분류 - 빈 상태 디자인 개선 */
@@ -2577,31 +2594,31 @@ canvas#emotion-distribution-chart {
 
     /* 태블릿에서 감정분포 차트 크기 조정 */
     .chart-container:has(#emotion-distribution-chart) {
-        height: 320px !important; /* 태블릿에서 도넛 차트 높이 조정 */
+        height: 320px; /* 태블릿에서 도넛 차트 높이 조정 */
     }
 
     .chart-container:has(#emotion-distribution-chart) .chart-canvas-container {
-        height: 260px !important; /* 태블릿에서 도넛 차트 캔버스 높이 조정 */
-        align-items: flex-start !important; /* 태블릿에서도 위쪽 정렬 */
+        height: 260px; /* 태블릿에서 도넛 차트 캔버스 높이 조정 */
+        align-items: flex-start; /* 태블릿에서도 위쪽 정렬 */
     }
 
     /* 태블릿에서 요일별 감정패턴 차트 크기 조정 */
     .chart-container:has(#weekday-pattern-chart) {
-        height: 320px !important; /* 태블릿에서 하단 차트 높이 조정 */
+        height: 320px; /* 태블릿에서 하단 차트 높이 조정 */
     }
 
     .chart-container:has(#weekday-pattern-chart) .chart-canvas-container {
-        height: 260px !important; /* 태블릿에서 하단 차트 캔버스 높이 조정 */
+        height: 260px; /* 태블릿에서 하단 차트 캔버스 높이 조정 */
     }
 
     /* 태블릿에서 감정분포 차트도 동일한 높이로 조정 */
     .chart-container:has(#emotion-distribution-chart) {
-        height: 320px !important; /* 태블릿에서 요일별 감정패턴과 동일한 높이 */
+        height: 320px; /* 태블릿에서 요일별 감정패턴과 동일한 높이 */
     }
 
     .chart-container:has(#emotion-distribution-chart) .chart-canvas-container {
-        height: 260px !important; /* 태블릿에서 요일별 감정패턴과 동일한 캔버스 높이 */
-        align-items: flex-start !important; /* 태블릿에서도 위쪽 정렬 */
+        height: 260px; /* 태블릿에서 요일별 감정패턴과 동일한 캔버스 높이 */
+        align-items: flex-start; /* 태블릿에서도 위쪽 정렬 */
     }
 
     /* 태블릿에서 차트 제목 크기 조정 */
@@ -2693,9 +2710,9 @@ canvas#emotion-distribution-chart {
 
     /* 감정분포 차트는 모바일에서도 가로 배치 유지 */
     .emotion-chart-header {
-        flex-direction: row !important;
-        justify-content: space-between !important;
-        align-items: center !important;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
         gap: var(--mte-legacy-space-10px);
     }
 
@@ -2705,8 +2722,8 @@ canvas#emotion-distribution-chart {
     }
 
     .month-navigator {
-        margin-left: auto !important;
-        flex-shrink: 0 !important;
+        margin-left: auto;
+        flex-shrink: 0;
     }
 
     .chart-controls {
@@ -2727,9 +2744,9 @@ canvas#emotion-distribution-chart {
     }
     
     .activity-header .section-title {
-        font-size: var(--mte-legacy-fs-1p2rem) !important; /* 반응형에서 약간 작게 */
+        font-size: var(--mte-legacy-fs-1p2rem); /* 반응형에서 약간 작게 */
         margin: 0;
-        margin-bottom: 0 !important;
+        margin-bottom: 0;
     }
     
     .btn-refresh {
@@ -2799,23 +2816,23 @@ canvas#emotion-distribution-chart {
 
     /* 감정분석 탭 전용 학생 카드 모바일 스타일 */
     .emotion-analysis-card-buttons {
-        flex-direction: column !important;
-        gap: var(--mte-legacy-space-8px) !important;
+        flex-direction: column;
+        gap: var(--mte-legacy-space-8px);
     }
 
     .emotion-analysis-action-btn {
-        font-size: var(--mte-legacy-fs-0p75rem) !important;
-        padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-10px) !important;
+        font-size: var(--mte-legacy-fs-0p75rem);
+        padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-10px);
     }
 
     .emotion-analysis-stats-row-compact {
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: var(--mte-legacy-space-5px) !important;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--mte-legacy-space-5px);
     }
 
     .emotion-analysis-stat-separator {
-        display: none !important;
+        display: none;
     }
 
     .stats-row-compact {
@@ -2871,9 +2888,9 @@ canvas#emotion-distribution-chart {
 
     .prediction-content {
         min-height: 80px;
-        max-height: none !important;
-        height: auto !important;
-        overflow: visible !important;
+        max-height: none;
+        height: auto;
+        overflow: visible;
         padding: var(--mte-legacy-space-15px);
     }
     
@@ -2939,9 +2956,9 @@ canvas#emotion-distribution-chart {
     }
     
     .activity-header .section-title {
-        font-size: var(--mte-legacy-fs-1p1rem) !important; /* 모바일에서 더 작게 */
+        font-size: var(--mte-legacy-fs-1p1rem); /* 모바일에서 더 작게 */
         margin: 0;
-        margin-bottom: 0 !important;
+        margin-bottom: 0;
     }
     
     .btn-refresh {
@@ -2952,16 +2969,16 @@ canvas#emotion-distribution-chart {
 
     /* 감정분석 탭 전용 학생 카드 모바일 최적화 */
     .emotion-analysis-student-card {
-        padding: var(--mte-legacy-space-12px) !important;
+        padding: var(--mte-legacy-space-12px);
     }
 
     .emotion-analysis-card-buttons {
-        flex-direction: column !important;
+        flex-direction: column;
     }
 
     .emotion-analysis-action-btn {
-        width: 100% !important;
-        text-align: center !important;
+        width: 100%;
+        text-align: center;
     }
 
     .criteria-btn {
@@ -2980,7 +2997,7 @@ canvas#emotion-distribution-chart {
 
     /* 감정분석 탭 전용 학생 카드 고대비 모드 */
     .emotion-analysis-student-card {
-        border: 2px solid currentColor !important;
+        border: 2px solid currentColor;
     }
 }
 
@@ -3257,217 +3274,217 @@ canvas#emotion-distribution-chart {
 
 /* 감정분석 탭 전용 학생 카드 스타일 - 다른 스타일과 충돌 방지 */
 .emotion-analysis-student-card {
-    background: var(--mte-legacy-f8f9fa) !important;
-    border-radius: 12px !important;
-    padding: var(--mte-legacy-space-10px) !important;
-    border: 2px solid transparent !important;
-    transition: all 0.3s ease !important;
-    min-height: auto !important;
-    position: relative !important;
+    background: var(--mte-legacy-f8f9fa);
+    border-radius: 12px;
+    padding: var(--mte-legacy-space-10px);
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+    min-height: auto;
+    position: relative;
 }
 
 .emotion-analysis-student-card:hover {
-    transform: translateY(-3px) !important;
-    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p1) !important;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
 .emotion-analysis-student-card.at-risk {
-    border-color: var(--mte-legacy-f44336) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-ffebee) 0%, var(--mte-legacy-fce4ec) 100%) !important;
+    border-color: var(--mte-legacy-f44336);
+    background: linear-gradient(135deg, var(--mte-legacy-ffebee) 0%, var(--mte-legacy-fce4ec) 100%);
 }
 
 .emotion-analysis-student-card.attention {
-    border-color: var(--mte-legacy-ff9800) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-fff3e0) 0%, var(--mte-legacy-fef3e2) 100%) !important;
+    border-color: var(--mte-legacy-ff9800);
+    background: linear-gradient(135deg, var(--mte-legacy-fff3e0) 0%, var(--mte-legacy-fef3e2) 100%);
 }
 
 .emotion-analysis-student-card.improving {
-    border-color: var(--mte-legacy-4caf50) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-e8f5e9) 0%, var(--mte-legacy-f1f8e9) 100%) !important;
+    border-color: var(--mte-legacy-4caf50);
+    background: linear-gradient(135deg, var(--mte-legacy-e8f5e9) 0%, var(--mte-legacy-f1f8e9) 100%);
 }
 
 .emotion-analysis-student-card.stable {
-    border-color: var(--mte-legacy-2196f3) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-e3f2fd) 0%, var(--mte-legacy-f0f9ff) 100%) !important;
+    border-color: var(--mte-legacy-2196f3);
+    background: linear-gradient(135deg, var(--mte-legacy-e3f2fd) 0%, var(--mte-legacy-f0f9ff) 100%);
 }
 
 .emotion-analysis-student-card.normal {
-    border-color: var(--mte-legacy-9e9e9e) !important;
-    background: linear-gradient(135deg, var(--mte-legacy-f5f5f5) 0%, var(--mte-legacy-fafafa) 100%) !important;
+    border-color: var(--mte-legacy-9e9e9e);
+    background: linear-gradient(135deg, var(--mte-legacy-f5f5f5) 0%, var(--mte-legacy-fafafa) 100%);
 }
 
 /* 감정분석 카드 헤더 */
 .emotion-analysis-card-header {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: flex-start !important;
-    margin-bottom: var(--mte-legacy-space-10px) !important;
-    padding: 0 !important;
-    border: none !important;
-    background: none !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--mte-legacy-space-10px);
+    padding: 0;
+    border: none;
+    background: none;
 }
 
 .emotion-analysis-name-area {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
 }
 
 .emotion-analysis-name-text {
-    margin: 0 0 var(--mte-legacy-space-6px) 0 !important;
-    font-size: var(--mte-legacy-fs-1p1rem) !important;
-    color: var(--mte-legacy-333) !important;
-    font-weight: 600 !important;
+    margin: 0 0 var(--mte-legacy-space-6px) 0;
+    font-size: var(--mte-legacy-fs-1p1rem);
+    color: var(--mte-legacy-333);
+    font-weight: 600;
 }
 
 .emotion-analysis-classification-tag {
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px) !important;
-    border-radius: 20px !important;
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    font-weight: 600 !important;
-    color: white !important;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px);
+    border-radius: 20px;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    font-weight: 600;
+    color: white;
 }
 
 .emotion-analysis-classification-tag.at-risk {
-    background-color: var(--mte-legacy-f44336) !important;
+    background-color: var(--mte-legacy-f44336);
 }
 
 .emotion-analysis-classification-tag.attention {
-    background-color: var(--mte-legacy-ff9800) !important;
+    background-color: var(--mte-legacy-ff9800);
 }
 
 .emotion-analysis-classification-tag.improving {
-    background-color: var(--mte-legacy-4caf50) !important;
+    background-color: var(--mte-legacy-4caf50);
 }
 
 .emotion-analysis-classification-tag.stable {
-    background-color: var(--mte-legacy-2196f3) !important;
+    background-color: var(--mte-legacy-2196f3);
 }
 
 .emotion-analysis-classification-tag.normal {
-    background-color: var(--mte-legacy-9e9e9e) !important;
+    background-color: var(--mte-legacy-9e9e9e);
 }
 
 /* 위험 지표 */
 .emotion-analysis-risk-indicator {
-    position: absolute !important;
-    top: 10px !important;
-    right: 10px !important;
-    z-index: 10 !important;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
 }
 
 .emotion-analysis-risk-count {
-    background-color: var(--mte-legacy-f44336) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px) !important;
-    border-radius: 12px !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
-    font-weight: 600 !important;
+    background-color: var(--mte-legacy-f44336);
+    color: white;
+    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-8px);
+    border-radius: 12px;
+    font-size: var(--mte-legacy-fs-0p75rem);
+    font-weight: 600;
 }
 
 /* 위험신호가 0건일 때 스타일 */
 .emotion-analysis-risk-count.no-risk {
-    background-color: var(--mte-legacy-4caf50) !important;
+    background-color: var(--mte-legacy-4caf50);
 }
 
 /* 카드 본문 */
 .emotion-analysis-card-body {
-    margin-bottom: var(--mte-legacy-space-10px) !important;
-    padding: 0 !important;
-    gap: var(--mte-legacy-space-10px) !important;
+    margin-bottom: var(--mte-legacy-space-10px);
+    padding: 0;
+    gap: var(--mte-legacy-space-10px);
 }
 
 .emotion-analysis-stats-row-compact {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    margin-bottom: var(--mte-legacy-space-10px) !important;
-    font-size: var(--mte-legacy-fs-0p85rem) !important;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mte-legacy-space-8px);
+    margin-bottom: var(--mte-legacy-space-10px);
+    font-size: var(--mte-legacy-fs-0p85rem);
 }
 
 .emotion-analysis-stat-compact {
-    color: var(--mte-legacy-666) !important;
+    color: var(--mte-legacy-666);
 }
 
 .emotion-analysis-stat-separator {
-    color: var(--mte-legacy-ccc) !important;
-    margin: 0 var(--mte-legacy-space-4px) !important;
+    color: var(--mte-legacy-ccc);
+    margin: 0 var(--mte-legacy-space-4px);
 }
 
 /* 감정 비율 바 */
 .emotion-analysis-emotion-ratio {
-    margin-top: var(--mte-legacy-space-10px) !important;
+    margin-top: var(--mte-legacy-space-10px);
 }
 
 .emotion-analysis-ratio-bar {
-    height: 6px !important;
-    background-color: var(--mte-legacy-e0e0e0) !important;
-    border-radius: 3px !important;
-    overflow: hidden !important;
-    display: flex !important;
-    margin-bottom: var(--mte-legacy-space-5px) !important;
+    height: 6px;
+    background-color: var(--mte-legacy-e0e0e0);
+    border-radius: 3px;
+    overflow: hidden;
+    display: flex;
+    margin-bottom: var(--mte-legacy-space-5px);
 }
 
 .emotion-analysis-positive-bar {
-    background-color: var(--mte-legacy-4caf50) !important;
-    height: 100% !important;
+    background-color: var(--mte-legacy-4caf50);
+    height: 100%;
 }
 
 .emotion-analysis-negative-bar {
-    background-color: var(--mte-legacy-f44336) !important;
-    height: 100% !important;
+    background-color: var(--mte-legacy-f44336);
+    height: 100%;
 }
 
 .emotion-analysis-ratio-labels {
-    display: flex !important;
-    justify-content: space-between !important;
-    font-size: var(--mte-legacy-fs-0p75rem) !important;
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--mte-legacy-fs-0p75rem);
 }
 
 .emotion-analysis-positive-label {
-    color: var(--mte-legacy-4caf50) !important;
-    font-weight: 600 !important;
+    color: var(--mte-legacy-4caf50);
+    font-weight: 600;
 }
 
 .emotion-analysis-negative-label {
-    color: var(--mte-legacy-f44336) !important;
-    font-weight: 600 !important;
+    color: var(--mte-legacy-f44336);
+    font-weight: 600;
 }
 
 /* 카드 버튼 */
 .emotion-analysis-card-buttons {
-    display: flex !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    justify-content: flex-end !important;
-    padding: 0 !important;
-    border: none !important;
-    background: none !important;
-    margin-top: var(--mte-legacy-space-10px) !important;
+    display: flex;
+    gap: var(--mte-legacy-space-8px);
+    justify-content: flex-end;
+    padding: 0;
+    border: none;
+    background: none;
+    margin-top: var(--mte-legacy-space-10px);
 }
 
 .emotion-analysis-action-btn {
-    font-size: var(--mte-legacy-fs-0p8rem) !important;
-    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important;
-    min-height: auto !important;
-    border-radius: 6px !important;
-    border: 1px solid var(--mte-legacy-ddd) !important;
-    background: white !important;
-    color: var(--mte-legacy-666) !important;
-    cursor: pointer !important;
-    transition: all 0.2s ease !important;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px);
+    min-height: auto;
+    border-radius: 6px;
+    border: 1px solid var(--mte-legacy-ddd);
+    background: white;
+    color: var(--mte-legacy-666);
+    cursor: pointer;
+    transition: all 0.2s ease;
 }
 
 .emotion-analysis-detail-btn:hover {
-    background-color: var(--mte-legacy-2196f3) !important;
-    color: white !important;
-    border-color: var(--mte-legacy-2196f3) !important;
+    background-color: var(--mte-legacy-2196f3);
+    color: white;
+    border-color: var(--mte-legacy-2196f3);
 }
 
 .emotion-analysis-schedule-btn:hover {
-    background-color: var(--mte-legacy-4caf50) !important;
-    color: white !important;
-    border-color: var(--mte-legacy-4caf50) !important;
+    background-color: var(--mte-legacy-4caf50);
+    color: white;
+    border-color: var(--mte-legacy-4caf50);
 }
 
 /* 반응형 디자인 */
@@ -3480,7 +3497,7 @@ canvas#emotion-distribution-chart {
     
     .student-card-buttons {
         gap: var(--mte-legacy-space-8px);
-        justify-content: flex-end !important;
+        justify-content: flex-end;
     }
     
     .student-action-btn {
@@ -3497,6 +3514,6 @@ canvas#emotion-distribution-chart {
 /* 감정분석 탭의 주요 섹션 제목들을 왼쪽 정렬 */
 .trend-dashboard .section-title,
 .student-profiles .section-title {
-    text-align: left !important;
-    justify-content: flex-start !important;
+    text-align: left;
+    justify-content: flex-start;
 }
