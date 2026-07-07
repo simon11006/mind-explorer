@@ -21,9 +21,9 @@ html body div.worry-board-header,
 html body div.counseling-header,
 html body div.resource-share-header,
 html body div.settings-header {
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
-    margin-bottom: var(--mte-legacy-space-32px) !important; /* 헤더 아래쪽 여백 추가 */
-    box-sizing: border-box !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px);
+    margin-bottom: var(--mte-legacy-space-32px); /* 헤더 아래쪽 여백 추가 */
+    box-sizing: border-box;
 }
 
 /* 헤더 내부 컨테이너도 강제 적용 - 완전 대칭 */
@@ -36,13 +36,13 @@ html body .worry-board-header .header-content,
 html body .counseling-header .header-content,
 html body .resource-share-header .header-content,
 html body .settings-header .header-content {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
 }
 
 /* 제목 섹션 완전 대칭 배치 */
@@ -51,13 +51,13 @@ html body .section-header-main .title-section,
 html body .analysis-header .title-section,
 html body .counseling-header .header-text,
 html body .worry-board-header .header-text {
-    margin: 0 !important;
-    padding: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: flex-start !important;
-    flex: 1 !important;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    flex: 1;
 }
 
 /* 헤더 제목 여백 제거 */
@@ -66,8 +66,8 @@ html body .page-title,
 html body .section-main-title,
 html body .counseling-header h2,
 html body .worry-board-header h2 {
-    margin: 0 0 var(--mte-legacy-space-8px) 0 !important;
-    padding: 0 !important;
+    margin: 0 0 var(--mte-legacy-space-8px) 0;
+    padding: 0;
 }
 
 /* 부제목 여백 제거 */
@@ -75,8 +75,8 @@ html body .header-subtitle,
 html body .page-subtitle,
 html body .counseling-header p,
 html body .worry-board-header p {
-    margin: 0 !important;
-    padding: 0 !important;
+    margin: 0;
+    padding: 0;
 }
 
 /* (html body .date-navigation/.header-stats의 -30px 이동 규칙 제거 — 라이브
@@ -86,15 +86,15 @@ html body .worry-board-header p {
 
 /* 검사결과 탭의 조회기간 선택기를 더 왼쪽으로 이동 */
 html body .quarter-selector {
-    margin-left: var(--mte-legacy-space-neg50px) !important; /* -30px에서 -50px로 변경 (20px 더 왼쪽) */
-    padding-left: var(--mte-legacy-space-50px) !important; /* 30px에서 50px로 변경 */
-    margin-right: 0 !important;
-    padding-right: 0 !important;
-    gap: var(--mte-legacy-space-8px) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    flex-shrink: 0 !important;
+    margin-left: var(--mte-legacy-space-neg50px); /* -30px에서 -50px로 변경 (20px 더 왼쪽) */
+    padding-left: var(--mte-legacy-space-50px); /* 30px에서 50px로 변경 */
+    margin-right: 0;
+    padding-right: 0;
+    gap: var(--mte-legacy-space-8px);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
 }
 
 /* (html body .header-actions의 -100px 이동 규칙, html body .analysis-header
@@ -104,90 +104,95 @@ html body .quarter-selector {
 
 /* 특별히 오늘 마음 날씨 탭 강제 적용 */
 html body .today-dashboard .dashboard-header {
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
-    box-sizing: border-box !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) var(--mte-legacy-space-24px) var(--mte-legacy-space-20px);
+    box-sizing: border-box;
 }
 
 html body .today-dashboard .dashboard-header .header-content {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
 }
 
 /* 상담 관리 탭 특별 적용 */
 html body .counseling-main-container .counseling-header {
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px);
 }
 
 html body .counseling-main-container .counseling-header .header-content {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
 }
 
 /* 상담 관리 탭 통계 카드들 왼쪽으로 이동 */
 html body .counseling-main-container .counseling-header .header-stats {
-    margin-left: var(--mte-legacy-space-neg30px) !important;
-    padding-left: var(--mte-legacy-space-30px) !important;
-    margin-right: 0 !important;
-    padding-right: 0 !important;
+    margin-left: var(--mte-legacy-space-neg30px);
+    padding-left: var(--mte-legacy-space-30px);
+    margin-right: 0;
+    padding-right: 0;
 }
 
 /* 리소스 공유 탭 특별 적용 */
 html body .resource-share-container .resource-share-header {
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px);
 }
 
 /* 고민망원경 탭 특별 적용 */
 html body .worry-board-header {
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px);
 }
 
 /* 교우관계 탭 특별 적용 */
 html body #teacher-dashboard .section-header-main {
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px) !important;
+    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-20px);
 }
 
 /* 모든 탭의 날짜 네비게이션을 왼쪽으로 조금 이동 */
 html body .dashboard-header .date-navigation {
-    margin-left: auto !important;
-    padding-left: 0 !important;
-    margin-right: auto !important;
-    padding-right: var(--mte-legacy-space-20px) !important; /* 오른쪽 패딩 추가로 왼쪽으로 이동 */
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex-shrink: 0 !important;
-    width: auto !important;
-    min-width: auto !important;
-    position: relative !important;
+    margin-left: auto;
+    padding-left: 0;
+    margin-right: auto;
+    padding-right: var(--mte-legacy-space-20px); /* 오른쪽 패딩 추가로 왼쪽으로 이동 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: auto;
+    min-width: auto;
+    position: relative;
 }
 
 /* 날짜 네비게이션 버튼들 간격 조정 - 오른쪽 끝에 맞춤 */
 html body .date-navigation .date-nav-btn {
-    margin: 0 !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-8px) !important;
+    margin: 0;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-8px);
 }
 
 html body .date-navigation .date-display {
-    margin: 0 !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
-    white-space: nowrap !important;
-    text-align: center !important;
+    margin: 0;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
+    white-space: nowrap;
+    text-align: center;
 }
 
 /* 마지막 날짜 네비게이션 버튼 (오른쪽 화살표)의 오른쪽 패딩 제거 */
 html body .date-navigation .date-nav-btn:last-child {
-    padding-right: 0 !important;
-    margin-right: var(--mte-legacy-space-neg8px) !important;
+    padding-right: 0;
+    margin-right: var(--mte-legacy-space-neg8px);
 }
 
 /* 오늘 마음 날씨 탭도 안전하게 가운데 정렬 */
+/* ⚠️ !important 유지: 27-header-content-force.css의
+   [class*="header"][class*="teacher-header-unified"] .date-navigation
+   (margin-right: -12px !important)가 특이도는 이 규칙과 비슷하지만,
+   여기가 !important 없이는 이 규칙보다 먼저 밀려서 날짜 네비게이션이
+   오른쪽으로 12px 밀리는 회귀 발생(2026-07-07 실측 확인). */
 html body .today-dashboard .dashboard-header .date-navigation {
     margin-left: auto !important;
     padding-left: 0 !important;
