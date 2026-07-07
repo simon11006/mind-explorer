@@ -11,154 +11,154 @@ html body .analysis-header.teacher-header-unified .header-content,
 html body .counseling-header.teacher-header-unified .header-content,
 html body .worry-board-header.teacher-header-unified .header-content,
 html body .resource-share-header.teacher-header-unified .header-content {
-    padding: 0 var(--mte-legacy-space-12px) !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
+    padding: 0 var(--mte-legacy-space-12px);
+    margin: 0;
+    box-sizing: border-box;
 }
 
 /* 모든 탭의 오른쪽 콘텐츠를 상담관리 탭처럼 왼쪽으로 이동 */
 html body .teacher-header-unified .date-navigation,
 html body .teacher-header-unified .header-stats,
 html body .teacher-header-unified .month-selector {
-    margin-left: var(--mte-legacy-space-neg30px) !important;
-    padding-left: var(--mte-legacy-space-30px) !important;
-    margin-right: 0 !important;
-    padding-right: 0 !important;
+    margin-left: var(--mte-legacy-space-neg30px);
+    padding-left: var(--mte-legacy-space-30px);
+    margin-right: 0;
+    padding-right: 0;
 }
 
 /* 검사결과 탭의 조회기간 선택기를 더 왼쪽으로 이동 */
 html body .teacher-header-unified .quarter-selector {
-    margin-left: var(--mte-legacy-space-neg50px) !important; /* -30px에서 -50px로 변경 (20px 더 왼쪽) */
-    padding-left: var(--mte-legacy-space-50px) !important; /* 30px에서 50px로 변경 */
-    margin-right: 0 !important;
-    padding-right: 0 !important;
+    margin-left: var(--mte-legacy-space-neg50px); /* -30px에서 -50px로 변경 (20px 더 왼쪽) */
+    padding-left: var(--mte-legacy-space-50px); /* 30px에서 50px로 변경 */
+    margin-right: 0;
+    padding-right: 0;
 }
 
 html body .teacher-header-unified .header-actions {
-    margin-left: 0 !important;
-    padding-left: 0 !important;
-    margin-right: 0 !important;
-    padding-right: 0 !important;
+    margin-left: 0;
+    padding-left: 0;
+    margin-right: 0;
+    padding-right: 0;
 }
 
 html body .analysis-header .header-actions {
-    margin-left: 0 !important;
-    padding-left: 0 !important;
-    margin-right: 0 !important;
-    padding-right: 0 !important;
+    margin-left: 0;
+    padding-left: 0;
+    margin-right: 0;
+    padding-right: 0;
 }
 
 /* 오른쪽 마지막 버튼들 */
 html body .teacher-header-unified .date-nav-btn:last-child,
 html body .teacher-header-unified .header-actions .btn:last-child,
 html body .teacher-header-unified .header-stats .stat-item:last-child {
-    margin-right: 0 !important;
-    padding-right: var(--mte-legacy-space-8px) !important;
+    margin-right: 0;
+    padding-right: var(--mte-legacy-space-8px);
 }
 
 /* 왼쪽 콘텐츠 확실히 적용 - 더 왼쪽으로 이동 */
 html body .teacher-header-unified .title-section,
 html body .teacher-header-unified .header-text {
-    margin-left: var(--mte-legacy-space-neg10px) !important;
-    padding-left: var(--mte-legacy-space-10px) !important;
+    margin-left: var(--mte-legacy-space-neg10px);
+    padding-left: var(--mte-legacy-space-10px);
 }
 
 /* 브라우저별 호환성 */
 html body div[class*="teacher-header-unified"] .header-content {
-    padding: 0 var(--mte-legacy-space-12px) !important;
+    padding: 0 var(--mte-legacy-space-12px);
 }
 
 /* 극단적 오른쪽 이동 - 모든 우측 요소들 */
 html body .teacher-header-unified .header-content > *:last-child {
-    margin-right: var(--mte-legacy-space-neg30px) !important;
-    padding-right: var(--mte-legacy-space-30px) !important;
+    margin-right: var(--mte-legacy-space-neg30px);
+    padding-right: var(--mte-legacy-space-30px);
 }
 
 
 /* 상담 관리 탭 통계 카드들 왼쪽으로 이동 */
 html body .counseling-header.teacher-header-unified .header-stats {
-    margin-left: var(--mte-legacy-space-neg30px) !important;
-    padding-left: var(--mte-legacy-space-30px) !important;
-    margin-right: 0 !important;
-    padding-right: 0 !important;
+    margin-left: var(--mte-legacy-space-neg30px);
+    padding-left: var(--mte-legacy-space-30px);
+    margin-right: 0;
+    padding-right: 0;
 }
 
 /* 모든 탭의 날짜 선택기를 왼쪽으로 조금 이동 */
 html body div[class*="teacher-header-unified"] .date-navigation {
-    margin-left: auto !important;
-    padding-left: 0 !important;
-    margin-right: auto !important;
-    padding-right: var(--mte-legacy-space-20px) !important; /* 오른쪽 패딩 추가로 왼쪽으로 이동 효과 */
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: auto !important;
-    position: relative !important;
+    margin-left: auto;
+    padding-left: 0;
+    margin-right: auto;
+    padding-right: var(--mte-legacy-space-20px); /* 오른쪽 패딩 추가로 왼쪽으로 이동 효과 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    position: relative;
 }
 
 /* 날짜 네비게이션 내부 요소들 가운데 정렬 강화 */
 html body .date-navigation .date-nav-btn,
 html body .date-navigation .date-display {
-    flex-shrink: 0 !important;
+    flex-shrink: 0;
 }
 
 /* 오늘 마음 날씨 탭 날짜 네비게이션 특별 처리 - 왼쪽으로 이동 */
 html body .today-dashboard .date-navigation {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin: 0 auto !important;
-    width: auto !important;
-    gap: var(--mte-legacy-space-0px) !important; /* 간격 제거 */
-    background-color: var(--mte-legacy-rgba-255-255-255-0p15) !important;
-    border-radius: 35px !important;
-    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px) !important; /* 8px 16px에서 6px 12px로 축소 */
-    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    position: relative !important;
-    margin-right: var(--mte-legacy-space-20px) !important; /* 오른쪽 마진 추가로 왼쪽으로 이동 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    width: auto;
+    gap: var(--mte-legacy-space-0px); /* 간격 제거 */
+    background-color: var(--mte-legacy-rgba-255-255-255-0p15);
+    border-radius: 35px;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-12px); /* 8px 16px에서 6px 12px로 축소 */
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
+    position: relative;
+    margin-right: var(--mte-legacy-space-20px); /* 오른쪽 마진 추가로 왼쪽으로 이동 */
 }
 
 /* 날짜 네비게이션 버튼 강제 스타일 적용 - 컴팩트한 크기 */
 html body .today-dashboard .date-nav-btn {
-    background: var(--mte-legacy-rgba-255-255-255-0p9) !important;
-    border: none !important;
-    border-radius: 10px !important; /* 12px에서 10px로 축소 */
-    width: 32px !important; /* 36px에서 32px로 축소 */
-    height: 32px !important; /* 36px에서 32px로 축소 */
-    color: var(--mte-legacy-667eea) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    margin: 0 var(--mte-legacy-space-3px) !important; /* 4px에서 3px로 축소 */
+    background: var(--mte-legacy-rgba-255-255-255-0p9);
+    border: none;
+    border-radius: 10px; /* 12px에서 10px로 축소 */
+    width: 32px; /* 36px에서 32px로 축소 */
+    height: 32px; /* 36px에서 32px로 축소 */
+    color: var(--mte-legacy-667eea);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
+    margin: 0 var(--mte-legacy-space-3px); /* 4px에서 3px로 축소 */
 }
 
 /* 날짜 표시 강제 스타일 적용 - 컴팩트한 크기 */
 html body .today-dashboard .date-display {
-    font-weight: 600 !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-14px) !important; /* 8px 20px에서 6px 14px로 축소 */
-    border-radius: 20px !important; /* 25px에서 20px로 축소 */
-    min-width: 130px !important; /* 160px에서 130px로 축소 */
-    font-size: var(--mte-legacy-fs-0p9rem) !important; /* 0.95rem에서 0.9rem로 축소 */
-    background-color: transparent !important;
-    margin: 0 var(--mte-legacy-space-6px) !important; /* 8px에서 6px로 축소 */
+    font-weight: 600;
+    color: white;
+    padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-14px); /* 8px 20px에서 6px 14px로 축소 */
+    border-radius: 20px; /* 25px에서 20px로 축소 */
+    min-width: 130px; /* 160px에서 130px로 축소 */
+    font-size: var(--mte-legacy-fs-0p9rem); /* 0.95rem에서 0.9rem로 축소 */
+    background-color: transparent;
+    margin: 0 var(--mte-legacy-space-6px); /* 8px에서 6px로 축소 */
 }
 
 /* 인라인 스타일과 동일한 우선순위 */
 .teacher-header-unified .header-content[style] {
-    padding: 0 var(--mte-legacy-space-12px) !important;
+    padding: 0 var(--mte-legacy-space-12px);
 }
 
 .teacher-header-unified .date-navigation[style] {
-    margin-right: var(--mte-legacy-space-neg12px) !important;
+    margin-right: var(--mte-legacy-space-neg12px);
 }
 
 /* 최후의 수단 - 모든 가능한 조합 */
 [class*="header"][class*="teacher-header-unified"] .header-content,
 [class*="teacher-header-unified"][class*="header"] .header-content {
-    padding: 0 var(--mte-legacy-space-12px) !important;
+    padding: 0 var(--mte-legacy-space-12px);
 }
 
 [class*="header"][class*="teacher-header-unified"] .date-navigation,
 [class*="teacher-header-unified"][class*="header"] .date-navigation {
-    margin-right: var(--mte-legacy-space-neg12px) !important;
+    margin-right: var(--mte-legacy-space-neg12px);
 }
