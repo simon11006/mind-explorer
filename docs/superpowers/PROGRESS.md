@@ -3646,3 +3646,18 @@
   end-state is therefore closed at the safe checkpoint: React ownership and feature-change workflow are in place,
   remaining CSS force rules are documented structural guards, and further cleanup should require a live visual
   gate or a dedicated redesign branch.
+- **Live visual gate on `13-responsive.css` found and fixed one real regression (2026-07-08):** the deep
+  teacher-dashboard smoke test that the prior entry flagged as skipped ("in-app browser blocked reload during
+  reset") was completed this session. Found `find-password-modal`/`find-id-modal`/generic `modal-backdrop`
+  rendering visibly stuck open despite the `.hidden` class. Root cause: `13-responsive.css`'s own
+  `.hidden { display: none !important }` was the rule that had been winning a specificity-tied
+  (0,1,0,0) cascade fight against `07-dashboards-t-students.css`'s `.modal-backdrop { display: flex !important }`
+  (07 loads before 13, so on a tie the later file wins) — stripping the `!important` during the 13-responsive
+  pass silently flipped that tie. Restored `!important` on `.hidden` in `13-responsive.css` with an explanatory
+  comment. Verified live: all three `.modal-backdrop` elements now compute `display: none`; teacher dashboard
+  header/sidebar/cards render with the correct teal theme (no purple regression) at both 1280px and 375px
+  viewports. Verification passed: `check-syntax.mjs`, `check-react-migration.mjs`, `vitest run` (355/355 files,
+  3069/3069 tests), `npm run build`. Commit `eba8f4f`. This closes out the last open item from the plan-end
+  readiness audit — the C-1~C-5 scope (plus the four out-of-scope-but-cleaned files) is now genuinely
+  live-verified end to end, with C-6 still deferred pending explicit user approval of its `@import` performance
+  trade-off.
