@@ -3619,3 +3619,7 @@
   because they are functional formatting guards. Verification passed:
   `node tools/check-syntax.mjs`, `node tools/check-react-migration.mjs`, `npx.cmd vitest run`
   (355 files / 3069 tests), and `npm.cmd run build`.
+- **Phase C resource-share follow-up (2026-07-07): `15-resource-share.css` 70 -> 58.**
+  Removed 12 more safe declarations from scoped subject/detail content-title styling. Remaining
+  declarations are intentionally concentrated in rich-editor/posted-content indentation and inline
+  formatting guards. Verification passed with the same four-command gate.

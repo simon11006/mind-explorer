@@ -364,7 +364,7 @@
 .subject-tag.subject-practical {
     background: linear-gradient(135deg, var(--mte-legacy-fff176), var(--mte-legacy-ffeb3b));
     box-shadow: 0 2px 4px var(--mte-legacy-rgba-255-241-118-0p3);
-    color: var(--mte-legacy-5d4037) !important;
+    color: var(--mte-legacy-5d4037);
 }
 
 .subject-tag.subject-english {
@@ -1635,21 +1635,21 @@
 }
 
 .resource-share-container .resource-post-content-title {
-    font-size: var(--mte-legacy-fs-1p05rem) !important; /* 1.2rem에서 1.05rem으로 줄임 */
-    font-weight: 700 !important;
-    color: var(--mte-legacy-6c757d) !important; /* 회색으로 변경 */
-    margin: 0 0 var(--mte-legacy-space-15px) 0 !important; /* 20px에서 15px로 줄임 */
-    padding-bottom: var(--mte-legacy-space-10px) !important; /* 12px에서 10px로 줄임 */
-    border-bottom: 3px solid var(--mte-legacy-6c757d) !important; /* 보더도 회색으로 변경 */
-    display: flex !important;
-    align-items: center !important;
-    gap: var(--mte-legacy-space-10px) !important;
+    font-size: var(--mte-legacy-fs-1p05rem); /* 1.2rem에서 1.05rem으로 줄임 */
+    font-weight: 700;
+    color: var(--mte-legacy-6c757d); /* 회색으로 변경 */
+    margin: 0 0 var(--mte-legacy-space-15px) 0; /* 20px에서 15px로 줄임 */
+    padding-bottom: var(--mte-legacy-space-10px); /* 12px에서 10px로 줄임 */
+    border-bottom: 3px solid var(--mte-legacy-6c757d); /* 보더도 회색으로 변경 */
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-10px);
     /* 그라디언트 효과 제거하고 일반 색상 사용 */
 }
 
 .resource-share-container .resource-post-content-title i {
-    color: var(--mte-legacy-6c757d) !important; /* 아이콘도 회색으로 변경 */
-    font-size: var(--mte-legacy-fs-1p2rem) !important; /* 아이콘 크기도 조금 줄임 */
+    color: var(--mte-legacy-6c757d); /* 아이콘도 회색으로 변경 */
+    font-size: var(--mte-legacy-fs-1p2rem); /* 아이콘 크기도 조금 줄임 */
 }
 
 .resource-share-container .resource-post-main-content {
