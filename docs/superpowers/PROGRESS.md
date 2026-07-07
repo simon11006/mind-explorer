@@ -3613,3 +3613,9 @@
   reset. Treat the change as technically verified by automated gates, but visually broad: next
   session should either do a full live smoke before committing or split/revert if any layout drift is
   found. Untracked `.claude/settings.local.json` remains ignored as pre-existing local tooling state.
+- **Phase C resource-share safe slice (2026-07-07): `15-resource-share.css` 120 -> 70.**
+  Removed 50 `!important` declarations from scoped grade/tag/table/detail-title blocks in
+  `css/15-resource-share.css`. Deliberately left rich-editor and inline-style override blocks alone
+  because they are functional formatting guards. Verification passed:
+  `node tools/check-syntax.mjs`, `node tools/check-react-migration.mjs`, `npx.cmd vitest run`
+  (355 files / 3069 tests), and `npm.cmd run build`.
