@@ -3623,3 +3623,6 @@
   Removed 12 more safe declarations from scoped subject/detail content-title styling. Remaining
   declarations are intentionally concentrated in rich-editor/posted-content indentation and inline
   formatting guards. Verification passed with the same four-command gate.
+- **Phase C growth-trend finish (2026-07-07): `28-growth-trend.css` 6 -> 0.**
+  Removed the last six `!important` declarations from growth-trend-only selectors. Verification
+  passed with `check-syntax`, `check-react-migration`, `vitest`, and `build`.

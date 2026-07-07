@@ -240,7 +240,7 @@
 }
 
 .growth-trend-chart-card canvas {
-    width: 100% !important;
+    width: 100%;
     max-height: 300px;
 }
 
@@ -686,16 +686,16 @@
     background: var(--mte-legacy-f8fafb);
 }
 .rs-var-name {
-    text-align: left !important;
+    text-align: left;
     font-weight: 600;
-    color: var(--mte-legacy-1e293b) !important;
+    color: var(--mte-legacy-1e293b);
     white-space: nowrap;
 }
 .rs-sig-row {
     background: var(--mte-legacy-rgba-13-148-136-0p04);
 }
-.rs-positive { color: var(--mte-legacy-10b981) !important; font-weight: 700; }
-.rs-negative { color: var(--mte-legacy-ef4444) !important; font-weight: 700; }
+.rs-positive { color: var(--mte-legacy-10b981); font-weight: 700; }
+.rs-negative { color: var(--mte-legacy-ef4444); font-weight: 700; }
 
 /* 효과크기 뱃지 */
 .rs-effect-badge {
@@ -708,7 +708,7 @@
 
 /* 상관분석 히트맵 */
 .rs-corr-table td { font-size: var(--mte-legacy-fs-0p82rem); min-width: 65px; }
-.rs-corr-diag { background: var(--mte-legacy-e2e8f0); font-weight: 800; color: var(--mte-legacy-475569) !important; }
+.rs-corr-diag { background: var(--mte-legacy-e2e8f0); font-weight: 800; color: var(--mte-legacy-475569); }
 .rs-corr-strong-pos { background: var(--mte-legacy-rgba-16-185-129-0p25); font-weight: 700; }
 .rs-corr-mod-pos { background: var(--mte-legacy-rgba-16-185-129-0p12); }
 .rs-corr-strong-neg { background: var(--mte-legacy-rgba-239-68-68-0p25); font-weight: 700; }
