@@ -48,32 +48,32 @@
     height: 1.2em;
     transform-origin: center center;
     line-height: 1;
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    background: none !important;
-    text-decoration: none !important;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: none;
+    text-decoration: none;
     position: relative;
     z-index: 1;
 }
 
 /* 부모 요소들의 파란색 선 제거 */
 .prompt-icon.loading-spinner {
-    border: none !important;
-    outline: none !important;
-    box-shadow: none !important;
-    background: transparent !important;
-    text-decoration: none !important;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    background: transparent;
+    text-decoration: none;
 }
 
 .prompt-icon.loading-spinner::before,
 .prompt-icon.loading-spinner::after {
-    display: none !important;
+    display: none;
 }
 
 .loading-spinner::before,
 .loading-spinner::after {
-    display: none !important;
+    display: none;
 }
 
 @keyframes simple-spin {
@@ -86,15 +86,15 @@
 
 /* 전역적으로 모래시계 주변 파란색 선 제거 */
 *[class*="loading-spinner"] {
-    border: none !important;
-    outline: none !important;
-    text-decoration: none !important;
+    border: none;
+    outline: none;
+    text-decoration: none;
 }
 
 *[class*="loading-spinner"]::before,
 *[class*="loading-spinner"]::after {
-    content: none !important;
-    display: none !important;
+    content: none;
+    display: none;
 }
 
 .recommendation-intro p {
