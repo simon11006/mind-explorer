@@ -228,8 +228,8 @@
     color: var(--mte-legacy-333);
     border: 1px solid var(--mte-legacy-e9ecef);
     border-bottom-left-radius: 8px;
-    font-size: var(--mte-legacy-fs-14px) !important;
-    line-height: 1.5 !important;
+    font-size: var(--mte-legacy-fs-14px);
+    line-height: 1.5;
     margin-left: var(--mte-legacy-space-12px);
     position: relative;
 }
@@ -261,9 +261,9 @@
 }
 
 .ai-content p {
-    font-size: var(--mte-legacy-fs-14px) !important;
-    line-height: 1.5 !important;
-    margin: 0 !important;
+    font-size: var(--mte-legacy-fs-14px);
+    line-height: 1.5;
+    margin: 0;
     padding-left: var(--mte-legacy-space-8px);
 }
 
@@ -394,13 +394,13 @@
    틀의 옅은 가족색이 그룹을 시각적으로 표시. 개수가 많을수록 밀도 티어(tier-*)로 카드 축소
    → 태블릿 한 화면 수용. 좁은 폭에서는 1열. 기존 .emotion-button !important(13-responsive)를 특이도로 이긴다. */
 #emotion-buttons.emotion-family-panels {
-    display: grid !important;
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: var(--mte-legacy-space-10px) !important;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--mte-legacy-space-10px);
     align-items: start;
 }
 @media (max-width: 600px) {
-    #emotion-buttons.emotion-family-panels { grid-template-columns: 1fr !important; }
+    #emotion-buttons.emotion-family-panels { grid-template-columns: 1fr; }
 }
 .emotion-family-panel { border: 1px solid var(--mte-legacy-rgba-0-0-0-0p06); border-radius: 14px; padding: var(--mte-legacy-space-10px); }
 .emotion-family-label { font-size: var(--mte-legacy-fs-0p9rem); font-weight: 800; color: var(--mte-legacy-37474f); margin: 0 var(--mte-legacy-space-2px) var(--mte-legacy-space-8px); }
@@ -410,12 +410,12 @@
 #emotion-buttons.emotion-family-panels.tier-dense  { --fam-card-min: 70px; }
 #emotion-buttons.emotion-family-panels.tier-ultra  { --fam-card-min: 60px; }
 /* 일반 .emotion-button !important(13-responsive) 이기기: 패널 안 카드 컴팩트화 */
-.emotion-family-panel .emotion-button { min-height: 60px !important; padding: var(--mte-legacy-space-7px) var(--mte-legacy-space-3px) !important; }
-.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button { min-height: 46px !important; padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-2px) !important; }
-.emotion-family-panel .emotion-button .emotion-icon { font-size: var(--mte-legacy-fs-1p5rem) !important; margin-bottom: var(--mte-legacy-space-1px) !important; }
-.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button .emotion-icon { font-size: var(--mte-legacy-fs-1p3rem) !important; }
-.emotion-family-panel .emotion-button .emotion-name { font-size: var(--mte-legacy-fs-0p82rem) !important; }
-.emotion-family-panel .emotion-button .emotion-desc { display: none !important; }
+.emotion-family-panel .emotion-button { min-height: 60px; padding: var(--mte-legacy-space-7px) var(--mte-legacy-space-3px); }
+.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button { min-height: 46px; padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-2px); }
+.emotion-family-panel .emotion-button .emotion-icon { font-size: var(--mte-legacy-fs-1p5rem); margin-bottom: var(--mte-legacy-space-1px); }
+.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button .emotion-icon { font-size: var(--mte-legacy-fs-1p3rem); }
+.emotion-family-panel .emotion-button .emotion-name { font-size: var(--mte-legacy-fs-0p82rem); }
+.emotion-family-panel .emotion-button .emotion-desc { display: none; }
 
 /* 감정 버튼 스타일 */
 .emotion-button {
@@ -1697,94 +1697,94 @@
        min-height:100vh / overflow:visible / padding 을 !important로 강제하므로
        (내 ID 셀렉터가 이기지만 안 건드린 속성은 남는다) 명시적으로 전부 덮는다. */
     #emotion-module:not(.hidden) {
-        position: fixed !important;
-        inset: 0 !important;
-        width: 100% !important;
-        height: 100% !important;
-        min-height: 0 !important;   /* 데스크탑 min-height:100vh 무력화 */
-        max-height: none !important;
-        max-width: none !important; /* .module-screen max-width:900px 무력화 */
-        display: flex !important;
-        flex-direction: column !important;
-        align-items: center !important; /* 흰 카드를 가로 가운데로 */
-        overflow: hidden !important;   /* 데스크탑 overflow:visible 무력화 */
-        padding: var(--spacing-lg, var(--mte-legacy-space-1p5rem)) !important;
-        margin: 0 !important;
-        z-index: 100 !important;
-        box-sizing: border-box !important;
-        background-color: var(--bg-light, var(--mte-legacy-f5f5f5)) !important;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        min-height: 0;   /* 데스크탑 min-height:100vh 무력화 */
+        max-height: none;
+        max-width: none; /* .module-screen max-width:900px 무력화 */
+        display: flex;
+        flex-direction: column;
+        align-items: center; /* 흰 카드를 가로 가운데로 */
+        overflow: hidden;   /* 데스크탑 overflow:visible 무력화 */
+        padding: var(--spacing-lg, var(--mte-legacy-space-1p5rem));
+        margin: 0;
+        z-index: 100;
+        box-sizing: border-box;
+        background-color: var(--bg-light, var(--mte-legacy-f5f5f5));
     }
 
     /* #emotion-module 내 모든 화면(강도/이유/추천 등): 폭을 emotion-selection과 동일하게 */
     #emotion-module > .module-content:not(.hidden) {
-        width: 100% !important;
-        max-width: 1100px !important;
-        box-sizing: border-box !important;
+        width: 100%;
+        max-width: 1100px;
+        box-sizing: border-box;
     }
 
     /* 감정 선택 화면(흰 카드): 가운데 정렬 + 적당한 최대 폭, 남은 세로 공간 채움 */
     #emotion-module #emotion-selection:not(.hidden) {
-        flex: 1 1 auto !important;
-        width: 100% !important;
-        max-width: 1100px !important;
-        display: flex !important;
-        flex-direction: column !important;
-        min-height: 0 !important;
-        overflow: hidden !important;
-        margin-bottom: 0 !important;
+        flex: 1 1 auto;
+        width: 100%;
+        max-width: 1100px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        margin-bottom: 0;
     }
 
     /* 감정 패널 그리드: 3행×2열, 행 균등 분배 */
     #emotion-module #emotion-selection #emotion-buttons.emotion-family-panels {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        align-items: stretch !important;
-        grid-template-rows: repeat(3, 1fr) !important;
-        overflow: hidden !important;
-        margin: var(--mte-legacy-space-8px) 0 0 !important;
+        flex: 1 1 auto;
+        min-height: 0;
+        align-items: stretch;
+        grid-template-rows: repeat(3, 1fr);
+        overflow: hidden;
+        margin: var(--mte-legacy-space-8px) 0 0;
     }
 
     /* 각 감정 패널: flex 열로 내부 공간 분배 */
     #emotion-module .emotion-family-panel {
-        display: flex !important;
-        flex-direction: column !important;
-        min-height: 0 !important;
-        overflow: hidden !important;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
     }
 
     /* 카드 그리드: 카드를 정사각형으로 적당히 키우고, 줄을 패널 세로 가운데에 배치.
        (세로 stretch로 길쭉해지지 않도록 align-content:center) */
     #emotion-module .emotion-family-cards {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        overflow: hidden !important;
-        align-content: center !important;
-        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important;
-        gap: var(--mte-legacy-space-10px) !important;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+        align-content: center;
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: var(--mte-legacy-space-10px);
     }
 
     /* 카드: 정사각형, 컨테이너 등록 → 내부 아이콘·글자가 cqi로 카드 폭 추적 */
     #emotion-module .emotion-family-panel .emotion-button {
-        container-type: inline-size !important;
-        min-height: 0 !important;
-        height: auto !important;
-        aspect-ratio: 1 / 1 !important;
+        container-type: inline-size;
+        min-height: 0;
+        height: auto;
+        aspect-ratio: 1 / 1;
     }
 
     /* 아이콘: 카드 폭의 28% (작을 때 1.2rem, 클 때 2.6rem 상한) */
     #emotion-module .emotion-family-panel .emotion-button .emotion-icon {
-        font-size: clamp(1.2rem, 28cqi, 2.6rem) !important;
-        margin-bottom: clamp(var(--mte-legacy-space-2px), 3cqi, var(--mte-legacy-space-8px)) !important;
+        font-size: clamp(1.2rem, 28cqi, 2.6rem);
+        margin-bottom: clamp(var(--mte-legacy-space-2px), 3cqi, var(--mte-legacy-space-8px));
     }
 
     /* 레이블: 카드 폭의 16% (작을 때 0.65rem, 클 때 1.1rem 상한) */
     #emotion-module .emotion-family-panel .emotion-button .emotion-name {
-        font-size: clamp(0.65rem, 16cqi, 1.1rem) !important;
+        font-size: clamp(0.65rem, 16cqi, 1.1rem);
     }
 
     /* 돌아가기 버튼 고정 */
     #emotion-module:not(.hidden) > .module-footer {
-        flex-shrink: 0 !important;
-        margin-top: var(--mte-legacy-space-8px) !important;
+        flex-shrink: 0;
+        margin-top: var(--mte-legacy-space-8px);
     }
 }
