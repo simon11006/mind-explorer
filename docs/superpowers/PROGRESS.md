@@ -3603,3 +3603,13 @@
   Verification passed: `node tools/check-syntax.mjs`, `node tools/check-react-migration.mjs`,
   `npx.cmd vitest run` (355 files / 3069 tests), and `npm.cmd run build`. On this Windows shell, use
   `npm.cmd`/`npx.cmd` because the PowerShell `.ps1` wrappers are blocked by execution policy.
+- **Phase C global responsive pass (2026-07-07): `css/13-responsive.css` important cleanup validated.**
+  Claude handoff left `css/13-responsive.css` with all 659 `!important` declarations removed
+  (`659/659` line diff, file count now `0`). Continued from that state, fixed `git diff --check`
+  trailing whitespace, and ran the required verification set: `node tools/check-syntax.mjs`,
+  `node tools/check-react-migration.mjs`, `npx.cmd vitest run` (355 files / 3069 tests), and
+  `npm.cmd run build` all passed. Local browser smoke reached the login screen with console errors
+  0; deeper teacher/student smoke was not completed because the in-app browser blocked reload during
+  reset. Treat the change as technically verified by automated gates, but visually broad: next
+  session should either do a full live smoke before committing or split/revert if any layout drift is
+  found. Untracked `.claude/settings.local.json` remains ignored as pre-existing local tooling state.
