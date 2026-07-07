@@ -1460,22 +1460,22 @@ div.personality-activity-card h4.activity-title,
 .personality-activity-card .activity-title,
 .personality-activity-card .activity-title[style],
 div[class*="personality-activity-card"] h4[class*="activity-title"] {
-    margin: 0 !important;
-    font-size: var(--mte-legacy-fs-1rem) !important; /* 아이콘과 균형 맞춤 */
-    font-weight: 600 !important;
-    color: var(--mte-legacy-2c3e50) !important;
-    line-height: 1.4 !important; /* 줄 간격 증가 */
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: unset !important;
-    flex: 1 !important; /* 남은 공간 차지 */
-    vertical-align: middle !important; /* 세로 정렬 */
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, 'Noto Sans KR', sans-serif !important;
-    letter-spacing: -0.3px !important;
-    display: inline-block !important; /* 다른 CSS 파일 덮어쓰기 */
-    flex-direction: row !important; /* 세로 배치 방지 */
-    word-break: keep-all !important; /* 한글 단어 단위로 줄바꿈 */
-    word-wrap: break-word !important; /* 긴 단어 줄바꿈 */
+    margin: 0;
+    font-size: var(--mte-legacy-fs-1rem); /* 아이콘과 균형 맞춤 */
+    font-weight: 600;
+    color: var(--mte-legacy-2c3e50);
+    line-height: 1.4; /* 줄 간격 증가 */
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    flex: 1; /* 남은 공간 차지 */
+    vertical-align: middle; /* 세로 정렬 */
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, 'Noto Sans KR', sans-serif;
+    letter-spacing: -0.3px;
+    display: inline-block; /* 다른 CSS 파일 덮어쓰기 */
+    flex-direction: row; /* 세로 배치 방지 */
+    word-break: keep-all; /* 한글 단어 단위로 줄바꿈 */
+    word-wrap: break-word; /* 긴 단어 줄바꿈 */
 }
 
 /* 🎯 구조화된 활동 내용 스타일 - 제목과 가깝게 */
@@ -1955,21 +1955,21 @@ div[class*="personality-activity-card"] h4[class*="activity-title"] {
     .personality-activity-card .activity-title,
     .personality-activity-card .activity-title[style],
     div[class*="personality-activity-card"] h4[class*="activity-title"] {
-        font-size: var(--mte-legacy-fs-0p95rem) !important; /* 모바일에서는 더 작게 */
-        line-height: 1.4 !important; /* 줄 간격 증가 */
-        white-space: normal !important;
-        overflow: visible !important;
-        text-overflow: unset !important;
-        word-break: keep-all !important; /* 한글 단어 단위로 줄바꿈 */
-        word-wrap: break-word !important; /* 긴 단어 줄바꿈 */
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, 'Noto Sans KR', sans-serif !important;
-        color: var(--mte-legacy-2c3e50) !important;
-        letter-spacing: -0.3px !important;
-        margin: 0 !important;
-        flex: 1 !important;
-        vertical-align: middle !important; /* 세로 정렬 */
-        display: inline-block !important; /* 다른 CSS 파일 덮어쓰기 */
-        flex-direction: row !important; /* 세로 배치 방지 */
+        font-size: var(--mte-legacy-fs-0p95rem); /* 모바일에서는 더 작게 */
+        line-height: 1.4; /* 줄 간격 증가 */
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+        word-break: keep-all; /* 한글 단어 단위로 줄바꿈 */
+        word-wrap: break-word; /* 긴 단어 줄바꿈 */
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, 'Noto Sans KR', sans-serif;
+        color: var(--mte-legacy-2c3e50);
+        letter-spacing: -0.3px;
+        margin: 0;
+        flex: 1;
+        vertical-align: middle; /* 세로 정렬 */
+        display: inline-block; /* 다른 CSS 파일 덮어쓰기 */
+        flex-direction: row; /* 세로 배치 방지 */
     }
     
     /* 🎯 모바일에서 구조화된 활동 내용 스타일 */
