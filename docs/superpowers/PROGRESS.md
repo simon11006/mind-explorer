@@ -3626,3 +3626,11 @@
 - **Phase C growth-trend finish (2026-07-07): `28-growth-trend.css` 6 -> 0.**
   Removed the last six `!important` declarations from growth-trend-only selectors. Verification
   passed with `check-syntax`, `check-react-migration`, `vitest`, and `build`.
+- **Phase C remaining-important audit (2026-07-07): no more safe removals without live visual gates.**
+  Final actual declaration count is 375 across 11 CSS files. Remaining groups are deliberately
+  structural: screen/tab visibility in `01-foundation.css`, student edit modal/action force layers in
+  `07`, Chart.js and chart-container collisions in `05`, inline-style/shared-class guards in `08`,
+  rich-editor/posted-content formatting guards in `15`, and known relationship/header/admin force
+  layers in `19/14/32/24/25/02`. Because these still include structural `!important`, C-6
+  (`@layer legacy`) remains deferred; applying layers now would be risky due to reversed
+  `!important` precedence. Worktree should be clean except local `.claude/settings.local.json`.
