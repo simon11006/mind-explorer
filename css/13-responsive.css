@@ -254,8 +254,14 @@
    ================================================================= */
 
 /* 숨김 처리 */
+/* ⚠️ !important 유지(2026-07-08): 07-dashboards-t-students.css의
+   .modal-backdrop { display: flex !important }가 이 파일보다 먼저 로드되는데
+   (07 < 13), 이쪽이 !important 없이는 동일 특이도(0,1,0,0) 동률에서
+   로드 순서상 07에 밀려 .hidden 클래스가 붙은 모달도 강제로 보이게 됨 —
+   2026-07-08 실측 확인(라이브에서 find-password-modal 등이 새로고침 후에도
+   계속 표시되는 회귀 발견). */
 .hidden {
-    display: none;
+    display: none !important;
 }
 
 /* 텍스트 정렬 */
