@@ -66,11 +66,15 @@
 }
 
 /* 월 선택기 스타일 */
+/* ⚠️ !important 유지: 27-header-content-force.css의
+   html body .teacher-header-unified .month-selector가 이겨서
+   !important 없이는 오른쪽 정렬이 깨짐(2026-07 초 최초 발견, 2026-07-07
+   재확인 — 라운드2 스트립 때 실수로 다시 빠졌던 것 복원). */
 .month-selector {
     display: flex;
     align-items: center;
     gap: var(--mte-legacy-space-8px);
-    margin-left: auto;
+    margin-left: auto !important;
 }
 
 .month-selector label {
