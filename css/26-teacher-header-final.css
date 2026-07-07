@@ -11,46 +11,46 @@
    2026-07-03 죽은 CSS 정리) */
 .teacher-header-unified {
     /* 폰트 */
-    font-family: 'Noto Sans KR', sans-serif !important;
-    color: white !important;
-    border: none !important;
+    font-family: 'Noto Sans KR', sans-serif;
+    color: white;
+    border: none;
 
     /* 위치 */
-    position: relative !important;
-    z-index: 1 !important;
+    position: relative;
+    z-index: 1;
 }
 
 /* 헤더 내부 컨테이너 */
 .teacher-header-unified .header-content {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    gap: var(--mte-legacy-space-20px) !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    gap: var(--mte-legacy-space-20px);
 }
 
 /* 더 강력한 규칙 - 모든 헤더 콘텐츠에 적용 */
 html body .teacher-header-unified .header-content {
-    padding: 0 !important;
+    padding: 0;
 }
 
 html body div.teacher-header-unified .header-content {
-    padding: 0 !important;
+    padding: 0;
 }
 
 /* 제목 섹션 */
 .teacher-header-unified .title-section,
 .teacher-header-unified .header-text {
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: flex-start !important;
-    flex: 1 !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    flex: 1;
+    margin: 0;
+    padding: 0;
 }
 
 /* 제목 스타일 (font-size/color는 css/33이 항상 이겨서 삭제 — 라이브로 h2
@@ -59,11 +59,11 @@ html body div.teacher-header-unified .header-content {
 .teacher-header-unified .dashboard-title,
 .teacher-header-unified .page-title,
 .teacher-header-unified .section-main-title {
-    font-family: 'Noto Sans KR', sans-serif !important;
-    font-weight: 700 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    line-height: 1.2 !important;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 700;
+    margin: 0;
+    padding: 0;
+    line-height: 1.2;
 }
 
 /* 부제목 스타일 */
@@ -71,205 +71,205 @@ html body div.teacher-header-unified .header-content {
 .teacher-header-unified .header-subtitle,
 .teacher-header-unified .page-subtitle,
 .teacher-header-unified .module-description {
-    font-family: 'Noto Sans KR', sans-serif !important;
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    font-weight: 400 !important;
-    color: var(--mte-legacy-rgba-255-255-255-0p9) !important;
-    margin: var(--mte-legacy-space-4px) 0 0 0 !important;
-    padding: 0 !important;
-    line-height: 1.4 !important;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: var(--mte-legacy-fs-1rem);
+    font-weight: 400;
+    color: var(--mte-legacy-rgba-255-255-255-0p9);
+    margin: var(--mte-legacy-space-4px) 0 0 0;
+    padding: 0;
+    line-height: 1.4;
 }
 
 /* 액션 섹션 */
 .teacher-header-unified .header-actions,
 .teacher-header-unified .header-stats,
 .teacher-header-unified .date-navigation {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    flex-shrink: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    gap: var(--mte-legacy-space-12px) !important;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    gap: var(--mte-legacy-space-12px);
 }
 
 /* 통계 아이템 */
 .teacher-header-unified .stat-item {
-    background: var(--mte-legacy-rgba-255-255-255-0p25) !important;
-    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1) !important;
-    border-radius: 8px !important;
-    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
-    text-align: center !important;
-    min-width: 80px !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p25);
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px);
+    text-align: center;
+    min-width: 80px;
 }
 
 .teacher-header-unified .stat-number {
-    color: var(--mte-legacy-ffffff) !important;
-    text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p5) !important;
-    font-weight: 700 !important;
-    font-size: var(--mte-legacy-fs-1p5rem) !important;
-    margin: 0 !important;
-    padding: 0 !important;
+    color: var(--mte-legacy-ffffff);
+    text-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p5);
+    font-weight: 700;
+    font-size: var(--mte-legacy-fs-1p5rem);
+    margin: 0;
+    padding: 0;
 }
 
 .teacher-header-unified .stat-label {
-    color: var(--mte-legacy-ffffff) !important;
-    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p4) !important;
-    font-weight: 600 !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    margin: var(--mte-legacy-space-4px) 0 0 0 !important;
-    padding: 0 !important;
+    color: var(--mte-legacy-ffffff);
+    text-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p4);
+    font-weight: 600;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    margin: var(--mte-legacy-space-4px) 0 0 0;
+    padding: 0;
 }
 
 /* 날짜 네비게이션 */
 .teacher-header-unified .date-nav-btn {
-    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    color: white !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px) !important;
-    border-radius: 6px !important;
-    font-size: var(--mte-legacy-fs-0p9rem) !important;
-    cursor: pointer !important;
-    transition: all 0.3s ease !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
+    color: white;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
+    border-radius: 6px;
+    font-size: var(--mte-legacy-fs-0p9rem);
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
 
 .teacher-header-unified .date-nav-btn:hover {
-    background: var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    transform: translateY(-1px) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
+    transform: translateY(-1px);
 }
 
 
 
 /* 학생 관리 탭 헤더 버튼 통일 스타일 */
 .teacher-header-unified .header-actions .btn {
-    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    color: white !important;
-    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
-    border-radius: 6px !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    font-weight: 500 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: var(--mte-legacy-space-6px) !important;
-    transition: all 0.2s ease !important;
-    cursor: pointer !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    min-width: 120px !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    color: white;
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    border-radius: 6px;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mte-legacy-space-6px);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    min-width: 120px;
 }
 
 .teacher-header-unified .header-actions .btn:hover {
-    background: var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    border-color: var(--mte-legacy-rgba-255-255-255-0p5) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
+    border-color: var(--mte-legacy-rgba-255-255-255-0p5);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 /* 오늘마음날씨 탭과 학생관리 탭 버튼 호버 효과 강제 적용 */
 html body .dashboard-header.teacher-header-unified .header-actions .btn,
 html body .analysis-header.teacher-header-unified .header-actions .btn {
-    background: var(--mte-legacy-rgba-255-255-255-0p2) !important;
-    color: white !important;
-    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px) !important;
-    border-radius: 6px !important;
-    font-size: var(--mte-legacy-fs-0p875rem) !important;
-    font-weight: 500 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: var(--mte-legacy-space-6px) !important;
-    transition: all 0.2s ease !important;
-    cursor: pointer !important;
-    text-decoration: none !important;
-    white-space: nowrap !important;
-    min-width: 120px !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p2);
+    color: white;
+    border: 1px solid var(--mte-legacy-rgba-255-255-255-0p3);
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    border-radius: 6px;
+    font-size: var(--mte-legacy-fs-0p875rem);
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mte-legacy-space-6px);
+    transition: all 0.2s ease;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+    min-width: 120px;
 }
 
 html body .dashboard-header.teacher-header-unified .header-actions .btn:hover,
 html body .analysis-header.teacher-header-unified .header-actions .btn:hover {
-    background: var(--mte-legacy-rgba-255-255-255-0p3) !important;
-    border-color: var(--mte-legacy-rgba-255-255-255-0p5) !important;
-    transform: translateY(-1px) !important;
-    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15) !important;
+    background: var(--mte-legacy-rgba-255-255-255-0p3);
+    border-color: var(--mte-legacy-rgba-255-255-255-0p5);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-0-0-0p15);
 }
 
 .teacher-header-unified .header-actions .btn:disabled {
-    opacity: 0.6 !important;
-    cursor: not-allowed !important;
-    transform: none !important;
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .teacher-header-unified .header-actions .btn i {
-    font-size: var(--mte-legacy-fs-1rem) !important;
-    margin-right: 0 !important;
+    font-size: var(--mte-legacy-fs-1rem);
+    margin-right: 0;
 }
 
 .teacher-header-unified .header-actions {
-    margin-left: 0 !important;
-    padding-left: 0 !important;
-    margin-right: 0 !important;
-    padding-right: 0 !important;
+    margin-left: 0;
+    padding-left: 0;
+    margin-right: 0;
+    padding-right: 0;
 }
 
 /* 아이콘 보호 */
 .teacher-header-unified i {
-    font-family: 'boxicons' !important;
-    margin-right: var(--mte-legacy-space-8px) !important;
+    font-family: 'boxicons';
+    margin-right: var(--mte-legacy-space-8px);
 }
 
 /* 반응형 */
 @media (max-width: 768px) {
     .teacher-header-unified {
-        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-12px) !important;
-        min-height: 100px !important;
-        max-height: 100px !important;
-        height: 100px !important;
+        padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-12px);
+        min-height: 100px;
+        max-height: 100px;
+        height: 100px;
     }
     
     .teacher-header-unified .header-content {
-        padding: 0 !important;
+        padding: 0;
     }
     
     .teacher-header-unified h2,
     .teacher-header-unified .dashboard-title,
     .teacher-header-unified .page-title,
     .teacher-header-unified .section-main-title {
-        font-size: var(--mte-legacy-fs-1p5rem) !important;
+        font-size: var(--mte-legacy-fs-1p5rem);
     }
     
     .teacher-header-unified p,
     .teacher-header-unified .header-subtitle,
     .teacher-header-unified .page-subtitle,
     .teacher-header-unified .module-description {
-        font-size: var(--mte-legacy-fs-0p9rem) !important;
+        font-size: var(--mte-legacy-fs-0p9rem);
     }
 }
 
 @media (max-width: 480px) {
     .teacher-header-unified {
-        padding: var(--mte-legacy-space-16px) var(--mte-legacy-space-10px) !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        min-height: auto !important;
-        max-height: none !important;
-        height: auto !important;
+        padding: var(--mte-legacy-space-16px) var(--mte-legacy-space-10px);
+        flex-direction: column;
+        align-items: flex-start;
+        min-height: auto;
+        max-height: none;
+        height: auto;
     }
     
     .teacher-header-unified .header-content {
-        padding: 0 !important;
-        flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: var(--mte-legacy-space-12px) !important;
+        padding: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--mte-legacy-space-12px);
     }
     
     .teacher-header-unified .header-actions,
     .teacher-header-unified .header-stats,
     .teacher-header-unified .date-navigation {
-        justify-content: flex-start !important;
-        width: 100% !important;
+        justify-content: flex-start;
+        width: 100%;
     }
 }
