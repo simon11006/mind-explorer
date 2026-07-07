@@ -46,6 +46,7 @@
 4. 사용자는 "매번 묻기"보다 **작은 단위로 검증하며 꾸준히 진행**하는 걸 선호한다. 단, 무엇을 바꿀지 한 줄로 알리고, 되돌릴 수 있게 커밋을 쪼갠다.
 5. **`?shell=new` 앱셸/레이아웃 이전 작업은 일시 정지 상태**다(플래그 OFF). 이 정리 작업과 무관하니 건드리지 않는다. (배경: [layout 설계](docs/superpowers/specs/2026-06-11-layout-modularization-design.md))
 6. **⛔ 클래식 래칫(2026-07-05 사용자 지시, 같은 날 완주): 클래식 파일에 코드 추가 절대 금지.** 기능 추가/수정은 React/ESM에서만. 레거시 총줄수는 기준선 87,817줄에서 같은 날(2026-07-05) **206줄까지 완주**됐다 — `teacher/`·`shared/` 폴더는 완전히 삭제됐고, `app.js`도 `src/app/app-classic.js`로 이전됨. 남은 유일한 클래식 파일은 영구 예외 `relationship-report.js`(206줄, `file://` 프로토콜 호환 문제로 의도적 유지 — 아래 §3-예외 참고)뿐이다. 이 규칙은 여전히 유효하다: 새 클래식 파일을 만들지 말고, `relationship-report.js`에도 코드를 추가하지 않는다. 상세 이력은 [대폭수정 준비 계획서 §7](docs/superpowers/plans/2026-07-03-major-overhaul-readiness-plan.md) 참조.
+7. **⛔ `-classic` ESM 파일은 축소 전용(shrink-only)이다(2026-07-08 명문화).** `src/ui/*-classic/*.js`·`src/app/app-classic.js`·`src/app/legacy-utils-classic.js`는 옛 클래식 코드가 ESM으로 "이사만" 한 레거시다 — ESM이라는 이유로 래칫의 예외가 아니다. 허용되는 변경은 세 가지뿐: ① 코드 삭제(참조 0 증명 후), ② React로 이전하면서 해당 부분 제거, ③ 기존 동작을 보존하는 최소한의 버그 수정. **이 파일들이 소유한 화면의 기능·디자인을 바꿀 때는 `-classic` 파일을 고치지 말고, 그 부분을 React 컴포넌트로 새로 작성해 교체(리모델링)한다** — 교체가 끝나면 `-classic` 쪽 코드는 삭제한다. 신규 검사 모듈이 이 방식의 본보기다(예: `docs/superpowers/plans/2026-07-08-kfd-module.md`).
 
 ## 4. 현재 전략 — "청소 먼저(cleanup-first)"
 
