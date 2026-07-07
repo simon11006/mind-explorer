@@ -5,6 +5,13 @@
    ============================================================ */
 
 /* 1. 그리드 레이아웃 ---------------------------------------- */
+/* ⚠️ display만 !important 유지: 01-foundation.css의
+   @media screen and (min-width: 769px) { .screen:not(.hidden) {
+   display: block !important } }가 이 요소에도 매치되는데(#teacher-dashboard
+   자체가 .screen 클래스), 그쪽이 !important를 유지하는 한(화면 전환 안정성
+   핵심 방어 규칙이라 의도적으로 보존) 이쪽도 !important 없이는 특이도와
+   무관하게 밀림 — 2026-07-07 실측 확인. position/z-index는 01번이 이
+   요소에 별도로 강제하지 않아 무관. */
 #teacher-dashboard:not(.hidden) {
     display: grid !important;
     grid-template-columns: 220px 1fr;
@@ -44,60 +51,60 @@
 }
 
 #teacher-dashboard > .teacher-tabs > .teacher-tabs-container {
-    flex-direction: column !important;
-    align-items: stretch !important;
+    flex-direction: column;
+    align-items: stretch;
     gap: var(--mte-legacy-space-2px);
 }
 
 /* 3. 탭 버튼 ----------------------------------------------- */
 #teacher-dashboard > .teacher-tabs .tab-btn {
-    width: 100% !important;
-    flex: none !important;
-    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-18px) !important;
-    justify-content: flex-start !important;
+    width: 100%;
+    flex: none;
+    padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-18px);
+    justify-content: flex-start;
     border-left: 3px solid transparent;
-    border-bottom: none !important;  /* 기존 하단 밑줄 제거 */
-    border-radius: 0 !important;
-    font-size: var(--mte-legacy-fs-0p88rem) !important;
+    border-bottom: none;  /* 기존 하단 밑줄 제거 */
+    border-radius: 0;
+    font-size: var(--mte-legacy-fs-0p88rem);
     white-space: normal;
     text-align: left;
-    gap: var(--mte-legacy-space-10px) !important;
+    gap: var(--mte-legacy-space-10px);
     color: var(--mte-legacy-555);
 }
 
 #teacher-dashboard > .teacher-tabs .tab-btn i {
-    font-size: var(--mte-legacy-fs-1p15rem) !important;
+    font-size: var(--mte-legacy-fs-1p15rem);
     flex-shrink: 0;
     width: 20px;
     text-align: center;
 }
 
 #teacher-dashboard > .teacher-tabs .tab-btn span {
-    display: inline !important;  /* 모바일에서 숨긴 텍스트 복원 */
+    display: inline;  /* 모바일에서 숨긴 텍스트 복원 */
 }
 
 #teacher-dashboard > .teacher-tabs .tab-btn:hover {
-    background-color: var(--mte-legacy-rgba-13-148-136-0p06) !important;
+    background-color: var(--mte-legacy-rgba-13-148-136-0p06);
     border-left-color: var(--mte-legacy-rgba-13-148-136-0p35);
     color: var(--mte-legacy-0d9488);
 }
 
 /* 4. 활성 탭: 아래 밑줄 → 왼쪽 강조선 --------------------- */
 #teacher-dashboard > .teacher-tabs .tab-btn.active {
-    border-left-color: var(--mte-legacy-0d9488) !important;
-    background-color: var(--mte-legacy-rgba-13-148-136-0p1) !important;
-    color: var(--mte-legacy-006a6c) !important;
+    border-left-color: var(--mte-legacy-0d9488);
+    background-color: var(--mte-legacy-rgba-13-148-136-0p1);
+    color: var(--mte-legacy-006a6c);
     font-weight: 600;
 }
 
 /* 기존 ::after 하단 인디케이터 완전 제거 */
 #teacher-dashboard > .teacher-tabs .tab-btn.active::after {
-    display: none !important;
+    display: none;
 }
 
 /* 5. 콘텐츠 영역 ------------------------------------------- */
 #teacher-dashboard > .teacher-content {
-    padding: var(--mte-legacy-space-24px) !important;
+    padding: var(--mte-legacy-space-24px);
     min-height: 0;
     overflow-y: auto;
 }
@@ -105,49 +112,55 @@
 /* 6. 모바일(<= 768px): 상단 수평 탭으로 복귀 --------------- */
 @media (max-width: 768px) {
     #teacher-dashboard:not(.hidden) {
-        grid-template-columns: 1fr !important;
-        grid-template-rows: auto auto auto 1fr !important;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto 1fr;
         grid-template-areas:
             "header"
             "admin"
             "sidebar"
-            "content" !important;
+            "content";
     }
 
     #teacher-dashboard > .teacher-tabs {
-        position: static !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow-x: auto !important;
-        overflow-y: hidden !important;
-        padding: 0 var(--mte-legacy-space-10px) !important;
-        border-right: none !important;
+        position: static;
+        height: auto;
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0 var(--mte-legacy-space-10px);
+        border-right: none;
         border-bottom: 1px solid var(--mte-legacy-e0e6ed);
-        box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p05) !important;
+        box-shadow: 0 2px 4px var(--mte-legacy-rgba-0-0-0-0p05);
     }
 
     #teacher-dashboard > .teacher-tabs > .teacher-tabs-container {
-        flex-direction: row !important;
+        flex-direction: row;
     }
 
+    /* ⚠️ padding/font-size만 !important 유지: 13-responsive.css의
+       @media screen and (max-width: 767px) { .teacher-tabs .tab-btn {
+       padding: 8px 10px !important; font-size: 0.7rem !important } }가
+       계속 !important를 유지하고 있어(중복 미디어쿼리, 별도 파일이라 이번
+       범위 밖) 이쪽도 !important 없이는 특이도와 무관하게 밀림 —
+       2026-07-07 재확인(과거 2026-07-03 발견 그대로 유효). */
     #teacher-dashboard > .teacher-tabs .tab-btn {
-        flex: 0 0 auto !important;
-        width: auto !important;
+        flex: 0 0 auto;
+        width: auto;
         padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
-        border-left: none !important;
-        border-bottom: 3px solid transparent !important;
+        border-left: none;
+        border-bottom: 3px solid transparent;
     }
 
     #teacher-dashboard > .teacher-tabs .tab-btn span {
-        display: none !important;  /* 모바일에서 텍스트 다시 숨김 */
+        display: none;  /* 모바일에서 텍스트 다시 숨김 */
     }
 
     #teacher-dashboard > .teacher-tabs .tab-btn.active {
-        border-left-color: transparent !important;
-        border-bottom-color: var(--mte-legacy-0d9488) !important;
+        border-left-color: transparent;
+        border-bottom-color: var(--mte-legacy-0d9488);
     }
 
     #teacher-dashboard > .teacher-content {
-        padding: var(--mte-legacy-space-16px) !important;
+        padding: var(--mte-legacy-space-16px);
     }
 }
