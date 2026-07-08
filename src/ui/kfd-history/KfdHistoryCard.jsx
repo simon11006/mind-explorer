@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useKfdHistory } from './useKfdHistory.js';
 import { KfdResultView } from '../kfd-result/KfdResultView.jsx';
+import { AppState } from '../../app/app-classic.js';
 
 /*
  * 검사 기록(#test-history) 탭 안에 독립적으로 마운트되는 KFD 전용 섹션.
@@ -9,7 +10,7 @@ import { KfdResultView } from '../kfd-result/KfdResultView.jsx';
  * 조회하고 "결과 보기" 클릭 시 자체 모달에 KfdResultView를 띄운다.
  */
 export function KfdHistoryCard() {
-  const currentUser = typeof window !== 'undefined' ? window.AppState?.currentUser : null;
+  const currentUser = AppState?.currentUser || null;
   const { loading, test } = useKfdHistory(currentUser);
   const [showResult, setShowResult] = useState(false);
 

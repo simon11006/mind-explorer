@@ -1,6 +1,15 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+
+// TestHistorySkeleton -> KfdHistoryCard.jsx는 app-classic.js가 export하는 실제 AppState
+// 싱글턴을 직접 import한다. 이 테스트는 node 환경(window 없음)이라 실제 app-classic.js를
+// 로드하면 top-level window.* 대입에서 즉시 터진다 — legacy-globals.test.js와 동일한
+// 패턴으로 모킹한다.
+vi.mock('../../src/app/app-classic.js', () => ({
+  AppState: { currentUser: null },
+}));
+
 import { TestHistorySkeleton } from '../../src/ui/test-history-skeleton/TestHistorySkeleton.jsx';
 
 describe('TestHistorySkeleton', () => {

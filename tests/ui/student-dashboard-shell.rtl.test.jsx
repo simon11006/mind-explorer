@@ -9,6 +9,21 @@ vi.mock('../../src/app/AppStateContext.jsx', () => ({
   }),
 }));
 
+// StudentDashboardShell의 kfd 카드 클릭 핸들러는 window.setAppScreenState(never existed in
+// production — always undefined) 대신, app-classic.js가 export하는 실제 AppState 싱글턴을
+// 직접 import해 setAppScreenState+notifyAppStateChange의 동작을 로컬로 재현한다
+// (app-classic.js는 클래식 래칫으로 export 추가가 금지되어 있어 로컬 복제만 가능).
+const mockAppState = vi.hoisted(() => ({
+  currentScreen: 'student-dashboard',
+  previousScreen: null,
+  currentModule: null,
+  userType: 'student',
+  currentUser: null,
+}));
+vi.mock('../../src/app/app-classic.js', () => ({
+  AppState: mockAppState,
+}));
+
 import { StudentDashboardShell } from '../../src/ui/student-shell/StudentDashboardShell.jsx';
 
 afterEach(cleanup);
@@ -67,7 +82,9 @@ describe('StudentDashboardShell (RTL)', () => {
     beforeEach(() => {
       window.isModuleOpening = false;
       window.isTeacherViewMode = undefined;
-      window.setAppScreenState = vi.fn();
+      mockAppState.currentScreen = 'student-dashboard';
+      mockAppState.previousScreen = null;
+      mockAppState.currentModule = null;
       window.openModule = vi.fn();
       window.scrollTo = vi.fn();
       // Stub rAF so the deferred re-scroll step doesn't fire after test cleanup
@@ -86,21 +103,38 @@ describe('StudentDashboardShell (RTL)', () => {
       document.getElementById('kfd-module')?.remove();
       delete window.isModuleOpening;
       delete window.isTeacherViewMode;
-      delete window.setAppScreenState;
       delete window.openModule;
       delete window.scrollTo;
       delete window.requestAnimationFrame;
     });
 
-    it('does NOT call window.openModule for the kfd card, and shows #kfd-module directly', () => {
+    it('does NOT call window.openModule for the kfd card, updates the real AppState singleton, and shows #kfd-module directly', () => {
       const { container } = render(<StudentDashboardShell />);
       const kfdCard = container.querySelector('[data-module="kfd"]');
       expect(kfdCard).toBeTruthy();
 
+      const eventSpy = vi.fn();
+      window.addEventListener('maum:app-state-change', eventSpy);
+
       fireEvent.click(kfdCard);
 
       expect(window.openModule).not.toHaveBeenCalled();
-      expect(window.setAppScreenState).toHaveBeenCalledWith('kfd-module', { currentModule: 'kfd' });
+
+      // window.setAppScreenState never existed in production — the real mechanism is
+      // app-classic.js's exported AppState singleton, mutated directly, plus the
+      // maum:app-state-change CustomEvent (replicating setAppScreenState+notifyAppStateChange).
+      expect(mockAppState.currentScreen).toBe('kfd-module');
+      expect(mockAppState.previousScreen).toBe('student-dashboard');
+      expect(mockAppState.currentModule).toBe('kfd');
+      expect(eventSpy).toHaveBeenCalledTimes(1);
+      expect(eventSpy.mock.calls[0][0].detail).toMatchObject({
+        reason: 'screen-state',
+        currentScreen: 'kfd-module',
+        previousScreen: 'student-dashboard',
+        currentModule: 'kfd',
+      });
+
+      window.removeEventListener('maum:app-state-change', eventSpy);
 
       const target = document.getElementById('kfd-module');
       expect(target.classList.contains('hidden')).toBe(false);

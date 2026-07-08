@@ -1,6 +1,36 @@
 import React, { useEffect, useState } from 'react';
 import { testCollections } from '../../data/collections.js';
 import { useAppState } from '../../app/AppStateContext.jsx';
+import { AppState } from '../../app/app-classic.js';
+
+// app-classic.js의 setAppScreenState(비export, 488-499행)+notifyAppStateChange(비export, 473-486행)의
+// 실제 동작을 그대로 복제한다. app-classic.js는 클래식 래칫으로 수정 금지(export 추가도 불가)라서
+// 여기서 로컬로 재현 — window.setAppScreenState는 실제로 존재한 적이 없다(항상 undefined였음).
+function setKfdScreenState(screenId, options = {}) {
+  if (!screenId) return false;
+
+  AppState.previousScreen = AppState.currentScreen;
+  AppState.currentScreen = screenId;
+
+  if (Object.prototype.hasOwnProperty.call(options, 'currentModule')) {
+    AppState.currentModule = options.currentModule;
+  }
+
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    window.dispatchEvent(new CustomEvent('maum:app-state-change', {
+      detail: {
+        reason: 'screen-state',
+        currentScreen: AppState.currentScreen,
+        previousScreen: AppState.previousScreen,
+        currentModule: AppState.currentModule,
+        userType: AppState.userType,
+        isAuthenticated: Boolean(AppState.currentUser),
+      },
+    }));
+  }
+
+  return true;
+}
 
 function ModuleCard({ collection }) {
   const { icon, i18nKey, title, description, screenId } = collection.ui;
@@ -17,7 +47,7 @@ function ModuleCard({ collection }) {
       if (window.isModuleOpening) return;
       window.isModuleOpening = true;
       window.isTeacherViewMode = false;
-      window.setAppScreenState?.(`${collection.id}-module`, { currentModule: collection.id });
+      setKfdScreenState(`${collection.id}-module`, { currentModule: collection.id });
       window.scrollTo({ top: 0, behavior: 'auto' });
 
       document.querySelectorAll('.screen, .module-screen').forEach((el) => {

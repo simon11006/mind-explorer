@@ -6,17 +6,27 @@ vi.mock('../../src/ui/kfd-history/useKfdHistory.js', () => ({
   useKfdHistory: vi.fn(),
 }));
 
+// KfdHistoryCard는 window.AppState가 아니라 app-classic.js가 export하는 실제 AppState
+// 싱글턴을 직접 import해서 읽는다(window.AppState는 실제 앱에도 존재한 적이 없다) —
+// legacy-globals.test.js와 동일한 패턴으로 그 import를 모킹한다.
+const mockAppState = vi.hoisted(() => ({
+  currentUser: { name: '권율', school: 'A초', grade: '4', class: '1', number: '1' },
+}));
+
+vi.mock('../../src/app/app-classic.js', () => ({
+  AppState: mockAppState,
+}));
+
 import { KfdHistoryCard } from '../../src/ui/kfd-history/KfdHistoryCard.jsx';
 import { useKfdHistory } from '../../src/ui/kfd-history/useKfdHistory.js';
 
 beforeEach(() => {
   vi.clearAllMocks();
-  window.AppState = { currentUser: { name: '권율', school: 'A초', grade: '4', class: '1', number: '1' } };
+  mockAppState.currentUser = { name: '권율', school: 'A초', grade: '4', class: '1', number: '1' };
 });
 
 afterEach(() => {
   cleanup();
-  delete window.AppState;
 });
 
 describe('KfdHistoryCard', () => {

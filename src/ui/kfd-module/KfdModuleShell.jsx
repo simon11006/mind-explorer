@@ -4,6 +4,7 @@ import { KfdCanvas } from './KfdCanvas.jsx';
 import { generateKfdQuestions, buildAnswerList, runKfdAnalysis, callKfdGemini, DEFAULT_STUDENT_ANALYSIS } from './kfd-flow-logic.js';
 import { KfdResultView } from '../kfd-result/KfdResultView.jsx';
 import { saveKfdTest } from '../../data/kfd-repository.js';
+import { AppState } from '../../app/app-classic.js';
 
 /*
  * KFD(가족동적화)는 신규 검사라 클래식 브릿지가 없다 — HTP와 달리 이 컴포넌트가
@@ -66,7 +67,7 @@ export function KfdModuleShell() {
     const finalAnalysis = result || DEFAULT_STUDENT_ANALYSIS;
     setAnalysis(finalAnalysis);
 
-    const user = window.AppState?.currentUser;
+    const user = AppState?.currentUser;
     if (user) {
       try {
         await saveKfdTest(
@@ -210,7 +211,7 @@ export function KfdModuleShell() {
           <KfdResultView
             analysis={analysis}
             drawing={drawing}
-            studentName={window.AppState?.currentUser?.name || ''}
+            studentName={AppState?.currentUser?.name || ''}
           />
         )}
       </div>

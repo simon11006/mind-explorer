@@ -1,11 +1,57 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
-import { KfdModuleShell } from '../../src/ui/kfd-module/KfdModuleShell.jsx';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+
+// KfdModuleShell은 window.AppState가 아니라 app-classic.js가 export하는 실제 AppState
+// 싱글턴을 직접 import해서 읽는다 — legacy-globals.test.js와 동일한 패턴으로 그 import를
+// 모킹해, 저장 파이프라인이 실제로 currentUser를 읽어 saveKfdTest를 호출하는지 검증한다.
+const mockAppState = vi.hoisted(() => ({
+  currentUser: { id: 'u1', name: '권율', school: 'A초', grade: '4', class: '1', number: '1' },
+}));
+vi.mock('../../src/app/app-classic.js', () => ({
+  AppState: mockAppState,
+}));
+
+// KfdCanvas는 jsdom에 canvas 패키지가 없어 실제 그리기/toDataURL을 구동할 수 없다 —
+// "그림 하나가 그려져 제출됐다"는 사실만 필요하므로 간단한 제출 버튼으로 대체한다.
+vi.mock('../../src/ui/kfd-module/KfdCanvas.jsx', () => ({
+  KfdCanvas: ({ onImageReady }) => (
+    <button type="button" onClick={() => onImageReady('data:image/png;base64,fake')}>
+      fake-canvas-submit
+    </button>
+  ),
+}));
+
+const mockSaveKfdTest = vi.hoisted(() => vi.fn().mockResolvedValue('doc-1'));
+vi.mock('../../src/data/kfd-repository.js', () => ({
+  saveKfdTest: mockSaveKfdTest,
+}));
+
+// AI 호출 없이 결정적으로 진행하도록 순수 오케스트레이션 함수만 모킹한다
+// (callKfdGemini 자체는 kfd-flow-logic.test.js에서 AppState 연동을 별도로 검증한다).
+vi.mock('../../src/ui/kfd-module/kfd-flow-logic.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    generateKfdQuestions: vi.fn().mockResolvedValue([
+      { id: 'fixed-1', text: 'Q1' },
+      { id: 'ai-1', text: 'Q2' },
+    ]),
+    runKfdAnalysis: vi.fn().mockResolvedValue({ greeting: '분석 완료' }),
+    callKfdGemini: vi.fn(),
+  };
+});
+
+const { KfdModuleShell } = await import('../../src/ui/kfd-module/KfdModuleShell.jsx');
 
 // 이 프로젝트의 vitest 설정은 전역 setupFiles를 쓰지 않아 자동 cleanup이 없다
 // (tests/ui/htp-module-shell.rtl.test.jsx와 동일한 패턴) — 테스트 간 DOM이 누적되어
 // screen.getByText가 이전 render() 결과와 중복 매칭되는 것을 막는다.
+beforeEach(() => {
+  mockSaveKfdTest.mockClear();
+  mockAppState.currentUser = { id: 'u1', name: '권율', school: 'A초', grade: '4', class: '1', number: '1' };
+});
+
 afterEach(() => {
   cleanup();
 });
@@ -25,5 +71,44 @@ describe('KfdModuleShell', () => {
   it('색상 선택 UI가 존재하지 않는다', () => {
     const { container } = render(<KfdModuleShell />);
     expect(container.querySelector('input[type="color"]')).toBeNull();
+  });
+
+  it('결과 화면 진입 시 실제 import된 AppState.currentUser로 saveKfdTest를 호출한다(window.AppState 버그 회귀 방지)', async () => {
+    render(<KfdModuleShell />);
+
+    fireEvent.click(screen.getByText('🚀 탐험 시작하기!'));
+    fireEvent.click(screen.getByText('fake-canvas-submit'));
+
+    await waitFor(() => expect(screen.getByText('🚀 답변 완료!')).toBeTruthy());
+    fireEvent.click(screen.getByText('🚀 답변 완료!'));
+
+    await waitFor(() => expect(screen.getByText('결과 보기')).toBeTruthy());
+    fireEvent.click(screen.getByText('결과 보기'));
+
+    await waitFor(() => expect(mockSaveKfdTest).toHaveBeenCalledTimes(1));
+    const [payload] = mockSaveKfdTest.mock.calls[0];
+    expect(payload.user).toEqual(mockAppState.currentUser);
+
+    // studentName도 실제 import된 AppState.currentUser.name에서 채워진다
+    // (KfdResultView는 studentName을 그림 alt 텍스트로 렌더링한다)
+    expect(await screen.findByAltText(/권율/)).toBeTruthy();
+  });
+
+  it('AppState.currentUser가 없으면 저장을 시도하지 않고 에러를 로그한다(기존 우선순위 유지: 아이 경험 > 저장)', async () => {
+    mockAppState.currentUser = null;
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    render(<KfdModuleShell />);
+    fireEvent.click(screen.getByText('🚀 탐험 시작하기!'));
+    fireEvent.click(screen.getByText('fake-canvas-submit'));
+    await waitFor(() => expect(screen.getByText('🚀 답변 완료!')).toBeTruthy());
+    fireEvent.click(screen.getByText('🚀 답변 완료!'));
+    await waitFor(() => expect(screen.getByText('결과 보기')).toBeTruthy());
+    fireEvent.click(screen.getByText('결과 보기'));
+
+    await waitFor(() => expect(consoleErrorSpy).toHaveBeenCalledWith('사용자 정보가 없습니다.'));
+    expect(mockSaveKfdTest).not.toHaveBeenCalled();
+
+    consoleErrorSpy.mockRestore();
   });
 });
