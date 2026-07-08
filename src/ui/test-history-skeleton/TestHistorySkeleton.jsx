@@ -1,4 +1,5 @@
 import React from 'react';
+import { KfdHistoryCard } from '../kfd-history/KfdHistoryCard.jsx';
 
 /*
  * student-dashboard.js의 loadTestHistory()가 #test-history에 매번 새로 만들던
@@ -7,6 +8,12 @@ import React from 'react';
  * 내부의 실제 검사기록 카드 목록은 여전히 loadTestHistory()가 Firestore에서 가져와
  * getElementById로 직접 innerHTML을 채운다(StudentProfileShell과 동일한 패턴) — 이 컴포넌트는
  * 그 자식 컨테이너들을 "비워둔 채" 제공하는 역할만 한다.
+ *
+ * KFD(가족동적화)는 예외다 — student-dashboard-classic.js의 loadTestHistory()는
+ * sct/htp/personality/relationship 4종을 하드코딩한 클래식 파일이라 새 타입을 위해
+ * 코드를 추가할 수 없다(클래식 래칫, ROADMAP §3). 대신 KfdHistoryCard가 이 셸 안에서
+ * 완전히 독립적으로(자체 Firestore 조회 + 자체 결과 모달) 렌더된다 — classic의
+ * loadTestHistory()는 이 섹션의 존재를 전혀 모른 채로 그대로 동작한다.
  */
 export function TestHistorySkeleton({
   myTestRecordsLabel = '나의 검사 기록',
@@ -64,6 +71,14 @@ export function TestHistorySkeleton({
         <div className="test-column relationship-column">
           <div id="relationship-history" className="column-test-section">
             <p className="loading-text"><i className="bx bx-loader bx-spin" /> {relationship.loading}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="two-column-test-content">
+        <div className="test-column kfd-column">
+          <div id="kfd-history" className="column-test-section">
+            <KfdHistoryCard />
           </div>
         </div>
       </div>

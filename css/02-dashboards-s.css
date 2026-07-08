@@ -2722,6 +2722,62 @@
     box-shadow: 0 4px 12px var(--mte-legacy-rgba-34-197-94-0p25);
 }
 
+/* KFD(우리 가족 그림탐험) 컬럼 스타일 — 단독 행이라 2열 그리드 전체 너비를 차지한다 */
+.test-column.kfd-column {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    border: 2px solid #fb923c;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.test-column.kfd-column:hover {
+    border-color: #f97316;
+    box-shadow: 0 4px 12px rgba(251, 146, 60, 0.25);
+}
+
+/* KFD 결과 모달 — 기존 .modal-backdrop/.modal-container 명시도에 얹는 보조 스타일 */
+.kfd-history-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 20px;
+}
+
+.kfd-history-modal-container {
+    position: relative;
+    background: #fff;
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px;
+}
+
+.kfd-history-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #f1f5f9;
+    color: #334155;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
 /* 교우관계지도 대기 상태 버튼 스타일 */
 .waiting-button-container {
     text-align: center;
