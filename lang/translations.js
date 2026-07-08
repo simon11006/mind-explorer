@@ -639,6 +639,10 @@ window.TranslationData = {
               "titleSuffix": "님의 교우관계지도 검사 결과",
               "testDateLabel": "검사일"
         }
+      },
+      "kfd": {
+        "title": "우리 가족 그림탐험",
+        "description": "가족 그림으로 마음 나누기"
       }
     },
     "emotion": {
@@ -2074,6 +2078,10 @@ window.TranslationData = {
           "titleSuffix": "'s Friendship Map Test Results",
           "testDateLabel": "Test Date"
         }
+      },
+      "kfd": {
+        "title": "Our Family Drawing Adventure",
+        "description": "Share your heart through family drawings"
       }
     },
     "emotion": {
@@ -3642,6 +3650,10 @@ window.TranslationData = {
           "titleSuffix": " ผลการทดสอบแผนที่มิตรภาพ",
           "testDateLabel": "วันที่ทดสอบ"
         }
+      },
+      "kfd": {
+        "title": "การผจญภัยวาดภาพครอบครัว",
+        "description": "แบ่งปันความรู้สึกผ่านภาพวาดครอบครัว"
       }
     },
     "emotion": {
