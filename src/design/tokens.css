@@ -544,7 +544,10 @@
   --mte-legacy-b2e4e0: #b2e4e0; /* 1x */
   --mte-legacy-0f172a: #0f172a; /* 1x */
   --mte-legacy-a855f7: #a855f7; /* 1x */
-  --mte-legacy-f97316: #f97316; /* 1x */
+  --mte-legacy-f97316: #f97316; /* 2x */
+  --mte-legacy-fff7ed: #fff7ed; /* 1x */
+  --mte-legacy-ffedd5: #ffedd5; /* 1x */
+  --mte-legacy-fb923c: #fb923c; /* 1x */
   --mte-legacy-3730a3: #3730a3; /* 1x */
   --mte-legacy-a1a1a1: #a1a1a1; /* 1x */
   --mte-legacy-339af0: #339af0; /* 1x */
@@ -728,6 +731,7 @@
   --mte-legacy-rgba-139-195-74-0p2: rgba(139, 195, 74, 0.2); /* 1x */
   --mte-legacy-rgba-20-184-166-0p25: rgba(20, 184, 166, 0.25); /* 1x */
   --mte-legacy-rgba-34-197-94-0p25: rgba(34, 197, 94, 0.25); /* 1x */
+  --mte-legacy-rgba-251-146-60-0p25: rgba(251, 146, 60, 0.25); /* 1x */
   --mte-legacy-rgba-240-147-251-0p2: rgba(240, 147, 251, 0.2); /* 1x */
   --mte-legacy-rgba-0-0-0-0p85: rgba(0, 0, 0, 0.85); /* 1x */
   --mte-legacy-rgba-255-215-0-0p6: rgba(255, 215, 0, 0.6); /* 1x */

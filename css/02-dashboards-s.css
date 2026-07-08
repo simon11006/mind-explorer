@@ -2725,17 +2725,17 @@
 /* KFD(우리 가족 그림탐험) 컬럼 스타일 — 단독 행이라 2열 그리드 전체 너비를 차지한다 */
 .test-column.kfd-column {
     grid-column: 1 / -1;
-    background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+    background: linear-gradient(135deg, var(--mte-legacy-fff7ed) 0%, var(--mte-legacy-ffedd5) 100%);
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    border: 2px solid #fb923c;
+    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
+    border: 2px solid var(--mte-legacy-fb923c);
     transition: all 0.3s ease;
     overflow: hidden;
 }
 
 .test-column.kfd-column:hover {
-    border-color: #f97316;
-    box-shadow: 0 4px 12px rgba(251, 146, 60, 0.25);
+    border-color: var(--mte-legacy-f97316);
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-251-146-60-0p25);
 }
 
 /* KFD 결과 모달 — 기존 .modal-backdrop/.modal-container 명시도에 얹는 보조 스타일 */
