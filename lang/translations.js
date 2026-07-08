@@ -202,6 +202,17 @@ window.TranslationData = {
           "resultDescription": "집, 나무, 사람 그림을 통해 내 마음을 표현한 기록이에요.",
           "summaryTitle": "마음 그림여행"
         },
+        "pitr": {
+          "title": "빗속의 나 검사 기록",
+          "subtitle": "빗속의 나",
+          "loading": "빗속의 나 검사 기록을 불러오는 중...",
+          "noRecords": "아직 완료한 빗속의 나 검사가 없어요",
+          "testTitle": "빗속의 나 검사",
+          "loadingError": "빗속의 나 검사 기록을 불러오는 중 오류가 발생했습니다.",
+          "description": "비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요.",
+          "resultDescription": "빗속의 사람 그림과 이야기로 마음의 날씨를 살펴본 기록이에요.",
+          "summaryTitle": "빗속의 나"
+        },
         "personality": {
           "title": "성격돋보기 검사 기록",
           "subtitle": "성격돋보기",
@@ -466,6 +477,10 @@ window.TranslationData = {
             "person": "👤 사람 탐험 질문지"
           }
         }
+      },
+      "pitr": {
+        "title": "빗속의 나",
+        "description": "비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요"
       },
       "worry": {
         "title": "고민 망원경",

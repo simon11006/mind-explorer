@@ -5,7 +5,7 @@ import { fetchStudentRecordTests } from '../../data/student-records-repository.j
 
 const fsDeps = { db, collection, query, where, getDocs };
 
-const ZERO = { emotionCount: 0, sctCount: 0, htpCount: 0, postCount: 0, personalityCount: 0, friendshipCount: 0 };
+const ZERO = { emotionCount: 0, sctCount: 0, htpCount: 0, pitrCount: 0, postCount: 0, personalityCount: 0, friendshipCount: 0 };
 
 export function useActivityStats(userInfo) {
   const [state, setState] = useState({ loading: true, counts: ZERO });
@@ -38,6 +38,7 @@ export function useActivityStats(userInfo) {
           emotionCount: emotions.length,
           sctCount: (tests.sct || []).length,
           htpCount: (tests.htp || []).length,
+          pitrCount: (tests.pitr || []).length,
           postCount: (tests.worry || []).length,
           personalityCount: (tests.personality || []).length,
           friendshipCount: (tests.relationship || []).length,

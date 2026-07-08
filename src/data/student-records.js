@@ -1,6 +1,7 @@
 export const STUDENT_RECORD_TESTS = [
   { id: 'sct', label: '생각 탐험수첩', icon: '📝' },
   { id: 'htp', label: '마음 그림여행', icon: '🎨' },
+  { id: 'pitr', label: '빗속의 나', icon: '☔' },
   { id: 'personality', label: '성격돋보기', icon: '🔍' },
   { id: 'relationship', label: '교우관계지도', icon: '🤝' },
   { id: 'worry', label: '고민 망원경', icon: '👀' },

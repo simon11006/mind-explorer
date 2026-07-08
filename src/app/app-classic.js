@@ -3058,6 +3058,17 @@ function openModule(module) {
                         console.log('🔧 HTP 모듈 초기화 완료, 플래그 해제');
                     }, 500);
                     break;
+                case 'pitr':
+                    console.log('PITR 모듈 초기화 시도');
+                    if (typeof window.initPitrView === 'function') {
+                        window.initPitrView();
+                    }
+                    console.log('PITR 모듈 초기화 완료');
+                    setTimeout(() => {
+                        window.isModuleOpening = false;
+                        console.log('🔧 PITR 모듈 초기화 완료, 플래그 해제');
+                    }, 200);
+                    break;
                 case 'worry':
                     console.log('🔧 고민 망원경 모듈 초기화 시작');
                     if (typeof initWorryView === 'function') {

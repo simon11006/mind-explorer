@@ -35,10 +35,11 @@ describe('TeacherTestsView (RTL)', () => {
     expect(container.textContent).toContain('AI 검사 분석 시스템');
   });
 
-  it('renders 5 summary cards', () => {
+  it('renders 6 summary cards including PITR', () => {
     const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
     const cards = container.querySelectorAll('.summary-card');
-    expect(cards.length).toBe(5);
+    expect(cards.length).toBe(6);
+    expect(container.textContent).toContain('PITR 완료');
   });
 
   it('renders totalStudents count in summary card', () => {

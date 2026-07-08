@@ -56,7 +56,7 @@ function KfdCells({ kfdStatus, kfdLoading, onOpenKfdReport }) {
   );
 }
 
-function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenKfdReport }) {
+function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenPitrReport, onOpenKfdReport }) {
   if (!status) {
     return (
       <tr data-student-id={student.id} data-student-number={student.number}>
@@ -76,12 +76,14 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
         <td><span className="not-available">-</span></td>
         <td><span className="incomplete-status">상태 확인 중</span></td>
         <td><span className="not-available">-</span></td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
         <KfdCells kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
       </tr>
     );
   }
 
-  const { sct, htp, sctReportGenerated, htpReportGenerated, comprehensiveReportGenerated, personalityCompleted, personalityTeacherReportGenerated } = status;
+  const { sct, htp, pitr, sctReportGenerated, htpReportGenerated, pitrReportGenerated, comprehensiveReportGenerated, personalityCompleted, personalityTeacherReportGenerated } = status;
 
   return (
     <tr data-student-id={student.id} data-student-number={student.number}>
@@ -112,6 +114,15 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
         {htp && htpReportGenerated ? <RiskBadge level={status.htpRiskLevel || 'excellent'} /> : <span className="not-available">-</span>}
       </td>
       <td>
+        {pitr ? (pitrReportGenerated
+          ? <button className="btn btn-xs btn-secondary" type="button" onClick={() => onOpenPitrReport?.(status.pitrTest?.id)}>결과보기</button>
+          : <button className="btn btn-xs btn-warning" type="button" onClick={() => onOpenPitrReport?.(status.pitrTest?.id)} title="PITR 교사용 보고서 생성"><i className="bx bx-brain" /> 생성</button>)
+          : <span className="incomplete-status">미완료</span>}
+      </td>
+      <td>
+        {pitr && pitrReportGenerated ? <RiskBadge level={status.pitrRiskLevel || 'normal'} /> : <span className="not-available">-</span>}
+      </td>
+      <td>
         {(sct && htp && sctReportGenerated && htpReportGenerated)
           ? (comprehensiveReportGenerated
             ? <button className="btn btn-xs btn-success" type="button" onClick={() => onShowProfessionalReport?.(student.number)}>결과보기</button>
@@ -140,15 +151,19 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
   );
 }
 
-function StudentStatusTable({ sortedStudents, studentTestStatus, kfdStatuses, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenKfdReport }) {
+function StudentStatusTable({ sortedStudents, studentTestStatus, pitrStatuses, kfdStatuses, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenPitrReport, onOpenKfdReport }) {
   if (!sortedStudents?.length) {
-    return <tr><td colSpan={13}>데이터를 불러오는 중...</td></tr>;
+    return <tr><td colSpan={15}>데이터를 불러오는 중...</td></tr>;
   }
   return (
     <>
-      {sortedStudents.map((student) => (
-        <StudentStatusRow key={student.id || student.number} student={student} status={studentTestStatus?.[student.number]} kfdStatus={kfdStatuses?.[student.number]} kfdLoading={kfdLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenKfdReport={onOpenKfdReport} />
-      ))}
+      {sortedStudents.map((student) => {
+        const baseStatus = studentTestStatus?.[student.number] || {};
+        const pitrStatus = pitrStatuses?.[String(student.number)] || pitrStatuses?.[student.number] || {};
+        return (
+          <StudentStatusRow key={student.id || student.number} student={student} status={{ ...baseStatus, ...pitrStatus }} kfdStatus={kfdStatuses?.[student.number] || kfdStatuses?.[String(student.number)]} kfdLoading={kfdLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenPitrReport={onOpenPitrReport} onOpenKfdReport={onOpenKfdReport} />
+        );
+      })}
     </>
   );
 }
@@ -263,6 +278,7 @@ export function TeacherTestsView({
   priorityStudents = null,
   riskListHtml = '',
   sortedStudents = null,
+  pitrStatuses = {},
   tableRowsHtml = '',
   onChangeQuarter = (value) => window.changeQuarter?.(value),
   onGenerateBatchReports = () => window.generateBatchReports?.(),
@@ -278,6 +294,7 @@ export function TeacherTestsView({
   onViewPersonalityReport = (id) => window.viewPersonalityTeacherReport?.(id),
   onGeneratePersonalityReport = (id) => window.generatePersonalityTeacherReport?.(id),
   onOpenRelationshipReport = (number) => window.openRelationshipTeacherReport?.(number),
+  onOpenPitrReport = (id) => window.openPitrTeacherReport?.(id),
   // onOpenKfdReport: SCT/HTP와 달리 "생성"/"결과보기" 버튼 둘 다 동일한 이 콜백을 testId로 호출하는
   // 단일 통합 진입점이다(별도의 generate/view 콜백이 없음). Task 11이 연결할
   // window.openKfdTeacherReport(testId) 핸들러는 반드시 내부에서 해당 테스트의 교사 분석 리포트가
@@ -301,6 +318,7 @@ export function TeacherTestsView({
         <SummaryCard type="total" icon="bx-group" title="전체 학생" value={stats.totalStudents || 0} subtext="명" />
         <SummaryCard type="sct" icon="bx-edit" title="SCT 완료" value={`${stats.sctCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.sctCompletionRate || 0}% 완료`} />
         <SummaryCard type="htp" icon="bx-paint" title="HTP 완료" value={`${stats.htpCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.htpCompletionRate || 0}% 완료`} />
+        <SummaryCard type="pitr" icon="bx-cloud-rain" title="PITR 완료" value={`${Object.keys(pitrStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="빗속의 나" />
         <SummaryCard type="personality" icon="bx-search" title="성격검사 완료" value={`${stats.personalityCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.personalityCompletionRate || 0}% 완료`} />
         <SummaryCard type="attention" icon="bx-brain" title="AI 위험도 분석" value={stats.highRiskStudents || 0} subtext="명 주의 / 위험" />
       </div>
@@ -354,6 +372,8 @@ export function TeacherTestsView({
                 <th>위험도<br />(SCT)</th>
                 <th>마음그림여행<br />(HTP 검사)</th>
                 <th>위험도<br />(HTP)</th>
+                <th>빗속의 나<br />(PITR 검사)</th>
+                <th>위험도<br />(PITR)</th>
                 <th>종합분석<br />(SCT, HTP)</th>
                 <th>위험도<br />(종합)</th>
                 <th className="personality-separator">성격돋보기<br />(성격검사)</th>
@@ -363,7 +383,7 @@ export function TeacherTestsView({
               </tr>
             </thead>
             {sortedStudents !== null
-              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} kfdStatuses={kfdStatuses} kfdLoading={kfdLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenKfdReport={onOpenKfdReport} /></tbody>
+              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} pitrStatuses={pitrStatuses} kfdStatuses={kfdStatuses} kfdLoading={kfdLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenPitrReport={onOpenPitrReport} onOpenKfdReport={onOpenKfdReport} /></tbody>
               : <tbody dangerouslySetInnerHTML={{ __html: tableRowsHtml }} />}
           </table>
         </div>

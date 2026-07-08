@@ -2422,7 +2422,7 @@ function getDefaultInsights(emotions) {
 }
 
 // 🔧 검사 기록 강제 새로고침 함수
-const TEST_HISTORY_SECTION_IDS = ['sct-history', 'htp-history', 'personality-history', 'relationship-history'];
+const TEST_HISTORY_SECTION_IDS = ['sct-history', 'htp-history', 'pitr-history', 'personality-history', 'relationship-history'];
 
 function renderTestHistorySection(container, html) {
     if (window.mountTestHistorySectionView) {
@@ -2455,6 +2455,122 @@ function refreshTestHistory() {
     unmountTestHistorySections();
     window.forceReloadTestHistory = true;
     loadTestHistory(); // 새로 로드
+}
+
+async function loadPitrHistorySection(pitrHistory) {
+    if (!pitrHistory || !AppState.currentUser || !window.db) return;
+
+    try {
+        const pitrTestsRef = collection(window.db, "pitr_tests");
+        let pitrSnapshot;
+        try {
+            const pitrQuery = query(pitrTestsRef,
+                where("student.school", "==", AppState.currentUser.school),
+                where("student.grade", "==", AppState.currentUser.grade),
+                where("student.class", "==", AppState.currentUser.class),
+                where("student.number", "==", AppState.currentUser.number),
+                orderBy("createdAt", "desc")
+            );
+            pitrSnapshot = await getDocs(pitrQuery);
+        } catch (error) {
+            console.log("⚠️ PITR 정렬 조회 실패, 정렬 없이 시도:", error);
+            const pitrQueryBasic = query(pitrTestsRef,
+                where("student.school", "==", AppState.currentUser.school),
+                where("student.grade", "==", AppState.currentUser.grade),
+                where("student.class", "==", AppState.currentUser.class),
+                where("student.number", "==", AppState.currentUser.number)
+            );
+            pitrSnapshot = await getDocs(pitrQueryBasic);
+        }
+
+        if (pitrSnapshot.empty && typeof AppState.currentUser.number !== 'string') {
+            const retryQuery = query(pitrTestsRef,
+                where("student.school", "==", AppState.currentUser.school),
+                where("student.grade", "==", String(AppState.currentUser.grade)),
+                where("student.class", "==", AppState.currentUser.class),
+                where("student.number", "==", String(AppState.currentUser.number))
+            );
+            pitrSnapshot = await getDocs(retryQuery);
+        }
+
+        const pitrCountElement = document.getElementById('pitr-total-count');
+        if (pitrCountElement) {
+            pitrCountElement.textContent = `${pitrSnapshot.size}${window.t ? window.t('profile.testHistory.common.itemsCount') : '개'}`;
+        }
+
+        if (pitrSnapshot.empty) {
+            renderTestHistorySection(pitrHistory, `
+                <div class="column-test-section-header">
+                    <h3 class="column-section-title pitr-title">
+                        <span class="section-icon">☔</span>
+                        ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '빗속의 나 검사'}
+                    </h3>
+                    <p class="column-section-desc">${window.t ? window.t('profile.testHistory.pitr.description') : '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요.'}</p>
+                </div>
+                <div class="no-test-message">
+                    <div class="no-test-icon">☔</div>
+                    <p>${window.t ? window.t('profile.testHistory.pitr.noRecords') : '아직 완료한 빗속의 나 검사가 없어요'}</p>
+                </div>
+            `);
+            return;
+        }
+
+        let html = `
+            <div class="column-test-section-header">
+                <h3 class="column-section-title pitr-title">
+                    <span class="section-icon">☔</span>
+                    ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '빗속의 나 검사'}
+                </h3>
+                <p class="column-section-desc">${window.t ? window.t('profile.testHistory.pitr.description') : '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요.'}</p>
+            </div>
+            <div class="column-test-records-container">
+                <div class="test-card-grid">
+        `;
+
+        pitrSnapshot.docs.forEach((doc, index) => {
+            const test = doc.data();
+            const dateDisplay = resolveTestDisplayDate({ date: test.date, fallbackDate: test.createdAt || test.completedAt }, formatTestDate);
+            const isNew = index === 0 ? `<div class="new-badge" style="padding: 3px 4px !important; min-width: 40px !important; width: auto !important; display: inline-block !important; white-space: nowrap !important; max-width: fit-content !important; text-align: center !important;">NEW!</div>` : '';
+            html += `
+                <div class="test-card">
+                    ${isNew}
+                    <div class="test-card-header">
+                        <div class="test-card-date">${dateDisplay}</div>
+                        <div class="test-card-type">
+                            <span class="test-icon">☔</span> ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '빗속의 나 검사'}
+                        </div>
+                    </div>
+                    <div class="test-card-footer">
+                        <div class="test-card-status">
+                            <span class="status-icon">✓</span> ${window.t ? window.t('profile.testHistory.common.testCompleted') : '검사 완료!'}
+                        </div>
+                        <button class="test-card-btn" data-test-id="${doc.id}" data-test-type="pitr">${window.t ? window.t('profile.testHistory.common.viewResults') : '결과 보기'}</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += `
+                </div>
+            </div>
+        `;
+        renderTestHistorySection(pitrHistory, html);
+        pitrHistory.querySelectorAll('.test-card-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                viewTestResult(this.dataset.testId, this.dataset.testType);
+            });
+        });
+    } catch (error) {
+        console.error('PITR 검사 기록 로드 오류:', error);
+        renderTestHistorySection(pitrHistory, `
+            <div class="column-test-section-header">
+                <h3 class="column-section-title pitr-title"><span class="section-icon">☔</span> 빗속의 나 검사</h3>
+            </div>
+            <div class="no-test-message">
+                <p>빗속의 나 검사 기록을 불러오는 중 오류가 발생했습니다.</p>
+            </div>
+        `);
+    }
 }
 
 // 언어 변경 시 검사 기록 새로고침
@@ -2593,6 +2709,10 @@ async function loadTestHistory() {
                 summaryTitle: window.t ? window.t('profile.testHistory.htp.summaryTitle') : '마음 그림여행',
                 loading: window.t ? window.t('profile.testHistory.htp.loading') : '마음 그림여행 검사 기록을 불러오는 중...',
             },
+            pitr: {
+                summaryTitle: window.t ? window.t('profile.testHistory.pitr.summaryTitle') : '빗속의 나',
+                loading: window.t ? window.t('profile.testHistory.pitr.loading') : '빗속의 나 검사 기록을 불러오는 중...',
+            },
             personality: {
                 summaryTitle: window.t ? window.t('profile.testHistory.personality.summaryTitle') : '성격돋보기',
                 loading: window.t ? window.t('profile.testHistory.personality.loading') : '성격돋보기 검사 기록을 불러오는 중...',
@@ -2606,6 +2726,7 @@ async function loadTestHistory() {
     // SCT, HTP, 성격돋보기, 교우관계지도 기록 컨테이너 요소 가져오기
     const sctHistoryNew = document.getElementById('sct-history');
     const htpHistoryNew = document.getElementById('htp-history');
+    const pitrHistoryNew = document.getElementById('pitr-history');
     const personalityHistoryNew = document.getElementById('personality-history');
     const relationshipHistoryNew = document.getElementById('relationship-history');
     
@@ -2796,6 +2917,8 @@ async function loadTestHistory() {
                 });
             }
         }
+
+        await loadPitrHistorySection(pitrHistoryNew);
 
         // HTP 검사 기록 로드
         if (htpHistoryNew) {
@@ -3212,7 +3335,27 @@ async function viewTestResult(testId, testType) {
     console.log(`🔍 검사 결과 로드 시작: testId=${testId}, testType=${testType}`);
 
     try {
-        if (testType === 'htp') {
+        if (testType === 'pitr') {
+            const pitrTestRef = doc(window.db, "pitr_tests", testId);
+            const pitrTestDoc = await getDoc(pitrTestRef);
+
+            if (!pitrTestDoc.exists()) {
+                console.error(`❌ PITR 검사 결과를 찾을 수 없음: testId=${testId}`);
+                showAlert('검사 결과를 찾을 수 없습니다.');
+                return;
+            }
+
+            const testData = { id: pitrTestDoc.id, ...pitrTestDoc.data() };
+            AppState.currentTestId = testId;
+            AppState.previousScreen = 'student-profile';
+            localStorage.setItem('currentPitrTestId', testId);
+
+            if (typeof window.showPitrResult === 'function') {
+                window.showPitrResult(testData);
+            } else {
+                showAlert('PITR 결과 화면을 준비하는 중입니다. 페이지를 새로고침 후 다시 시도해주세요.');
+            }
+        } else if (testType === 'htp') {
             // HTP 검사 결과 가져오기
             const htpTestRef = doc(window.db, "htp_tests", testId);
             const htpTestDoc = await getDoc(htpTestRef);

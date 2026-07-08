@@ -20,6 +20,7 @@ export function TestHistorySkeleton({
   itemsCountSuffix = '개',
   sct = { summaryTitle: '생각 탐험수첩', loading: '생각 탐험수첩 검사 기록을 불러오는 중...' },
   htp = { summaryTitle: '마음 그림여행', loading: '마음 그림여행 검사 기록을 불러오는 중...' },
+  pitr = { summaryTitle: '빗속의 나', loading: '빗속의 나 검사 기록을 불러오는 중...' },
   personality = { summaryTitle: '성격돋보기', loading: '성격돋보기 검사 기록을 불러오는 중...' },
   relationship = { summaryTitle: '교우관계지도', loading: '교우관계지도 검사 기록을 불러오는 중...' },
 }) {
@@ -37,6 +38,10 @@ export function TestHistorySkeleton({
           <div className="test-type-summary htp-summary">
             <div className="test-type-summary-title">🎨 {htp.summaryTitle}</div>
             <div className="test-type-summary-count" id="htp-total-count">0{itemsCountSuffix}</div>
+          </div>
+          <div className="test-type-summary pitr-summary">
+            <div className="test-type-summary-title">☔ {pitr.summaryTitle}</div>
+            <div className="test-type-summary-count" id="pitr-total-count">0{itemsCountSuffix}</div>
           </div>
           <div className="test-type-summary personality-summary">
             <div className="test-type-summary-title">🔍 {personality.summaryTitle}</div>
@@ -58,6 +63,11 @@ export function TestHistorySkeleton({
         <div className="test-column htp-column">
           <div id="htp-history" className="column-test-section">
             <p className="loading-text"><i className="bx bx-loader bx-spin" /> {htp.loading}</p>
+          </div>
+        </div>
+        <div className="test-column pitr-column">
+          <div id="pitr-history" className="column-test-section">
+            <p className="loading-text"><i className="bx bx-loader bx-spin" /> {pitr.loading}</p>
           </div>
         </div>
       </div>

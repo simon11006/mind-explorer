@@ -45,6 +45,14 @@ export const testCollections = [
     getYM: (doc) => firestoreToYM(doc.date || doc.createdAt),
   },
   {
+    id: 'pitr',
+    ui: { icon: '☔', i18nKey: 'pitr', screenId: 'pitr-module', title: '빗속의 나', description: '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요' },
+    collection: 'pitr_tests',
+    getSchool: (doc) => doc.student && doc.student.school,
+    getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt || doc.completedAt),
+    getYM: (doc) => firestoreToYM(doc.date || doc.createdAt || doc.completedAt),
+  },
+  {
     id: 'worry',
     ui: { icon: '👀', i18nKey: 'worry', screenId: 'worry-module', title: '고민 망원경', description: '고민을 나누고 해결해요' },
     collection: 'worryPosts',

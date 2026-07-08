@@ -1,0 +1,261 @@
+.pitr-root,
+.pitr-result {
+  min-height: calc(100vh - 40px);
+  padding: 32px clamp(16px, 4vw, 48px);
+  background: linear-gradient(180deg, #eef9fb 0%, #ffffff 42%, #fffaf0 100%);
+  color: #16323a;
+}
+
+.pitr-panel {
+  width: min(980px, 100%);
+  margin: 0 auto;
+}
+
+.pitr-intro {
+  min-height: 68vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+}
+
+.pitr-mark {
+  width: 86px;
+  height: 86px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #dff6f8;
+  font-size: 44px;
+  box-shadow: 0 18px 45px rgba(18, 123, 135, 0.18);
+}
+
+.pitr-intro h2,
+.pitr-step-head h2,
+.pitr-result-header h2 {
+  margin: 0;
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  line-height: 1.25;
+  letter-spacing: 0;
+  color: #12363d;
+}
+
+.pitr-intro p,
+.pitr-step-head p,
+.pitr-result-header p {
+  margin: 0;
+  max-width: 680px;
+  color: #42646b;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.pitr-intro-actions,
+.pitr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.pitr-step-head {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.pitr-step-head span {
+  width: fit-content;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #dff6f8;
+  color: #0f6973;
+  font-weight: 700;
+}
+
+.pitr-canvas-wrap {
+  background: #ffffff;
+  border: 1px solid #dbecee;
+  border-radius: 8px;
+  box-shadow: 0 16px 36px rgba(33, 85, 94, 0.12);
+  overflow: hidden;
+}
+
+.pitr-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid #e3f1f2;
+  background: #f8fcfc;
+}
+
+.pitr-tools button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid #cfe3e6;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #16414a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.pitr-tools button.active {
+  background: #0f8a96;
+  color: #ffffff;
+  border-color: #0f8a96;
+}
+
+.pitr-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: #365b62;
+  font-size: 0.9rem;
+}
+
+.pitr-size input {
+  width: 120px;
+}
+
+.pitr-canvas {
+  display: block;
+  width: 100%;
+  height: min(68vh, 680px);
+  min-height: 460px;
+  touch-action: none;
+  background: #ffffff;
+  cursor: crosshair;
+}
+
+.pitr-questions {
+  display: grid;
+  gap: 14px;
+}
+
+.pitr-question {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #dcebed;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.pitr-question span {
+  font-weight: 700;
+  color: #173b43;
+}
+
+.pitr-question textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #cfe2e5;
+  border-radius: 8px;
+  padding: 12px;
+  font: inherit;
+  line-height: 1.55;
+}
+
+.pitr-error {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fff1f0;
+  color: #b42318;
+  font-weight: 700;
+}
+
+.pitr-result {
+  width: min(980px, 100%);
+  margin: 0 auto;
+}
+
+.pitr-result-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.pitr-result-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #dff6f8;
+  font-size: 34px;
+}
+
+.pitr-drawing-preview {
+  background: #ffffff;
+  border: 1px solid #dcebed;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.pitr-drawing-preview img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+.pitr-report-section,
+.pitr-teacher-preview,
+.pitr-pdi {
+  margin-top: 14px;
+  padding: 18px;
+  border: 1px solid #dcebed;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.pitr-report-section h3 {
+  margin: 0 0 8px;
+  color: #12363d;
+}
+
+.pitr-report-section p,
+.pitr-report-section li,
+.pitr-teacher-preview p,
+.pitr-pdi p {
+  color: #405f66;
+  line-height: 1.7;
+}
+
+.pitr-pdi-row {
+  padding-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .pitr-root,
+  .pitr-result {
+    padding: 20px 12px;
+  }
+
+  .pitr-tools {
+    flex-wrap: wrap;
+  }
+
+  .pitr-size {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .pitr-size input {
+    flex: 1;
+  }
+
+  .pitr-canvas {
+    min-height: 420px;
+  }
+}

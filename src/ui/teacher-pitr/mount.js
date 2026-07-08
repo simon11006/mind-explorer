@@ -1,0 +1,82 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import { db, doc, getDoc, updateDoc } from '../../app/firebase.js';
+import { fetchTestResult } from '../../data/test-results-repository.js';
+import { callPitrGemini } from '../pitr-module/pitr-flow-logic.js';
+import { generatePitrTeacherAnalysis } from './pitr-teacher-analysis.js';
+import { PitrTeacherReport } from './PitrTeacherReport.jsx';
+
+const ROOT_ID = 'pitr-teacher-report-root';
+let root = null;
+
+function getRoot() {
+  let el = document.getElementById(ROOT_ID);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = ROOT_ID;
+    document.body.appendChild(el);
+  }
+  if (!root) root = createRoot(el);
+  return root;
+}
+
+function render(node) {
+  flushSync(() => getRoot().render(node));
+}
+
+export function closePitrTeacherReport() {
+  render(null);
+}
+
+function LoadingOverlay() {
+  return React.createElement(
+    'div',
+    { className: 'modal-backdrop pitr-teacher-report-backdrop', role: 'dialog', 'aria-modal': 'true' },
+    React.createElement(
+      'div',
+      { className: 'modal-container pitr-teacher-report-container' },
+      React.createElement('div', { className: 'loading-spinner' }),
+      React.createElement('p', null, '☔ AI가 빗속의 사람 그림을 분석하고 있어요…')
+    )
+  );
+}
+
+function ErrorOverlay({ message }) {
+  return React.createElement(
+    'div',
+    { className: 'modal-backdrop pitr-teacher-report-backdrop', role: 'dialog', 'aria-modal': 'true', onClick: closePitrTeacherReport },
+    React.createElement(
+      'div',
+      { className: 'modal-container pitr-teacher-report-container', onClick: (event) => event.stopPropagation() },
+      React.createElement('p', null, message),
+      React.createElement('button', { type: 'button', className: 'btn btn-secondary', onClick: closePitrTeacherReport }, '닫기')
+    )
+  );
+}
+
+export async function openPitrTeacherReport(testId) {
+  if (!testId) return;
+  render(React.createElement(LoadingOverlay));
+  const fsDeps = { db, doc, getDoc, updateDoc };
+  try {
+    const test = await fetchTestResult('pitr', testId, fsDeps);
+    if (!test) {
+      render(React.createElement(ErrorOverlay, { message: '검사 결과를 찾을 수 없습니다.' }));
+      return;
+    }
+    const analysis = await generatePitrTeacherAnalysis(test, callPitrGemini, fsDeps);
+    if (!analysis) {
+      render(React.createElement(ErrorOverlay, { message: '교사용 보고서를 생성하지 못했습니다. 잠시 후 다시 시도해주세요.' }));
+      return;
+    }
+    render(React.createElement(PitrTeacherReport, { test, analysis, onClose: closePitrTeacherReport }));
+  } catch (error) {
+    console.error('PITR 교사용 보고서 열기 오류:', error);
+    render(React.createElement(ErrorOverlay, { message: '교사용 보고서를 불러오는 중 오류가 발생했습니다.' }));
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.openPitrTeacherReport = openPitrTeacherReport;
+}

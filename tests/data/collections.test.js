@@ -11,6 +11,7 @@ describe('testCollections (검사별 스키마 어댑터 — gtFetch*에서 검�
       emotion: 'emotions',
       sct: 'sct_tests',
       htp: 'htp_tests',
+      pitr: 'pitr_tests',
       personality: 'personalityResults',
       relationship: 'relationshipResults',
       worry: 'worryPosts',
@@ -29,8 +30,8 @@ describe('testCollections (검사별 스키마 어댑터 — gtFetch*에서 검�
         expect(getCollection(id).getSchool({ school: 'S초' })).toBe('S초');
       }
     });
-    it('sct/htp: student.school', () => {
-      for (const id of ['sct', 'htp']) {
+    it('sct/htp/pitr: student.school', () => {
+      for (const id of ['sct', 'htp', 'pitr']) {
         expect(getCollection(id).getSchool({ student: { school: 'S초' } })).toBe('S초');
         expect(getCollection(id).getSchool({})).toBeUndefined();
       }
@@ -48,8 +49,8 @@ describe('testCollections (검사별 스키마 어댑터 — gtFetch*에서 검�
       expect(getCollection('emotion').getYMD({ date: '2026-03-15' })).toBe('2026-03-15');
       expect(getCollection('emotion').getYMD({})).toBe('');
     });
-    it('sct/htp: date 우선, 없으면 createdAt — Timestamp는 YMD로, 문자열은 그대로', () => {
-      for (const id of ['sct', 'htp']) {
+    it('sct/htp/pitr: date 우선, 없으면 createdAt — Timestamp는 YMD로, 문자열은 그대로', () => {
+      for (const id of ['sct', 'htp', 'pitr']) {
         const g = getCollection(id).getYMD;
         expect(g({ date: '2026-03-15' })).toBe('2026-03-15');
         expect(g({ createdAt: ts(2026, 2, 5) })).toBe('2026-03-05');

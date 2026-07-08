@@ -21,7 +21,7 @@ describe('summarizeStudentRecords', () => {
       },
     });
     expect(summary.totalTests).toBe(3);
-    expect(summary.tests.map((t) => t.id)).toEqual(['sct', 'htp', 'personality', 'relationship', 'worry']);
+    expect(summary.tests.map((t) => t.id)).toEqual(['sct', 'htp', 'pitr', 'personality', 'relationship', 'worry']);
     expect(summary.tests.find((t) => t.id === 'sct')).toMatchObject({ count: 2, latestDate: '2026-03-05' });
     expect(summary.tests.find((t) => t.id === 'personality')).toMatchObject({ count: 1, latestDate: '2026-04-01T09:00:00.000Z' });
   });
