@@ -45,6 +45,15 @@
   font-size: var(--mte-font-size-lg);
 }
 
+/* 로딩 오버레이 — .loading-spinner/.loading-sub-text는 css/01-foundation.css의 전역 패턴을
+   재사용하고(mount.js 주석 참고), 여기서는 모달 안에서의 배치(가운데 정렬)만 담당한다. */
+.kfd-teacher-report-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
 .kfd-teacher-report-title {
   margin: 0 0 var(--mte-space-5);
   padding-right: var(--mte-space-8);

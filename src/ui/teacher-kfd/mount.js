@@ -47,7 +47,15 @@ function LoadingOverlay() {
     React.createElement(
       'div',
       { className: 'modal-container kfd-teacher-report-modal-container kfd-teacher-report-loading' },
-      React.createElement('p', null, '🤖 AI가 가족 그림을 읽고 있어요…')
+      // .loading-spinner/.loading-sub-text는 css/01-foundation.css에 정의된 전역 로딩 애니메이션
+      // 패턴(HTP 등 다른 AI 호출 대기 화면에서도 재사용 중)이다. 새로 만들지 않고 그대로 재사용.
+      React.createElement('div', { className: 'loading-spinner' }),
+      React.createElement('p', null, '🤖 AI가 가족 그림을 읽고 있어요…'),
+      React.createElement(
+        'p',
+        { className: 'loading-sub-text' },
+        '잠시만 기다려주세요 (최대 30초 정도 걸릴 수 있어요)'
+      )
     )
   );
 }
