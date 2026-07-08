@@ -40,6 +40,9 @@ export function KfdModuleShell() {
       if (cancelled) return;
       setQuestions(qs);
       setQuestionsLoading(false);
+    }).catch(() => {
+      if (cancelled) return;
+      setQuestionsLoading(false);
     });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -50,7 +53,6 @@ export function KfdModuleShell() {
   };
 
   const handleSubmitAnswers = () => {
-    buildAnswerList(questions, answers);
     setScreen('complete');
   };
 
@@ -165,6 +167,16 @@ export function KfdModuleShell() {
             결과 보기
           </button>
         )}
+        <div className="drawing-submit-area">
+          <button
+            id="kfd-complete-back-btn"
+            className="btn btn-secondary"
+            type="button"
+            onClick={goDashboard}
+          >
+            대시보드로 돌아가기
+          </button>
+        </div>
       </div>
 
       {/* KFD 결과 화면 — Task 8에서 KfdResultView로 채워진다 */}
