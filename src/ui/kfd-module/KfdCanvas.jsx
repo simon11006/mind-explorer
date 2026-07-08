@@ -37,10 +37,9 @@ export function KfdCanvas({ onImageReady }) {
   }, []);
 
   useEffect(() => {
-    if (mode === 'draw') {
-      initCanvas();
-    }
-  }, [mode, initCanvas]);
+    initCanvas();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const getPoint = (canvas, clientX, clientY) => {
     const rect = canvas.getBoundingClientRect();
@@ -137,6 +136,7 @@ export function KfdCanvas({ onImageReady }) {
       image.src = String(reader.result);
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handleSubmit = () => {
@@ -169,84 +169,80 @@ export function KfdCanvas({ onImageReady }) {
         </button>
       </div>
 
-      {mode === 'draw' && (
-        <div className="drawing-container">
-          <div className="drawing-tools">
-            <button
-              type="button"
-              className={`tool-btn${tool === 'pen' ? ' active' : ''}`}
-              onClick={() => setTool('pen')}
-              title="펜(검정)"
-            >
-              ✏️ 펜
-            </button>
-            <button
-              type="button"
-              className={`tool-btn${tool === 'eraser' ? ' active' : ''}`}
-              onClick={() => setTool('eraser')}
-              title="지우개"
-            >
-              🧹 지우개
-            </button>
-            <button type="button" className="tool-btn" onClick={handleClear} title="전체 지우기">
-              🗑️ 전체 지우기
-            </button>
-            <div className="size-control">
-              <label htmlFor="kfd-brush-size">굵기:</label>
-              <input
-                type="range"
-                id="kfd-brush-size"
-                min="1"
-                max="10"
-                value={brushSize}
-                onChange={(e) => setBrushSize(parseInt(e.target.value, 10) || 2)}
-              />
-              <span>{brushSize}</span>
-            </div>
-          </div>
-          <canvas
-            ref={canvasRef}
-            className="drawing-canvas kfd-drawing-canvas"
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseLeave}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          />
-        </div>
-      )}
-
-      {mode === 'upload' && (
-        <div className="upload-container">
-          <div className="drop-zone">
-            <p>🖼️ 그림 사진을 선택하면 자동으로 흑백으로 바뀌어요.</p>
+      <div className="drawing-container" style={{ display: mode === 'draw' ? undefined : 'none' }}>
+        <div className="drawing-tools">
+          <button
+            type="button"
+            className={`tool-btn${tool === 'pen' ? ' active' : ''}`}
+            onClick={() => setTool('pen')}
+            title="펜(검정)"
+          >
+            ✏️ 펜
+          </button>
+          <button
+            type="button"
+            className={`tool-btn${tool === 'eraser' ? ' active' : ''}`}
+            onClick={() => setTool('eraser')}
+            title="지우개"
+          >
+            🧹 지우개
+          </button>
+          <button type="button" className="tool-btn" onClick={handleClear} title="전체 지우기">
+            🗑️ 전체 지우기
+          </button>
+          <div className="size-control">
+            <label htmlFor="kfd-brush-size">굵기:</label>
             <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleFileChange}
-              className="hidden"
-              id="kfd-file-upload"
+              type="range"
+              id="kfd-brush-size"
+              min="1"
+              max="10"
+              value={brushSize}
+              onChange={(e) => setBrushSize(parseInt(e.target.value, 10) || 2)}
             />
-            <button
-              type="button"
-              className="btn"
-              onClick={() => fileInputRef.current && fileInputRef.current.click()}
-            >
-              📁 파일 선택
-            </button>
-            {uploadedPreview && (
-              <img
-                src={uploadedPreview}
-                alt="흑백으로 변환된 업로드 그림 미리보기"
-                className="kfd-upload-preview"
-              />
-            )}
+            <span>{brushSize}</span>
           </div>
         </div>
-      )}
+        <canvas
+          ref={canvasRef}
+          className="drawing-canvas kfd-drawing-canvas"
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseLeave}
+          onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+        />
+      </div>
+
+      <div className="upload-container" style={{ display: mode === 'upload' ? undefined : 'none' }}>
+        <div className="drop-zone">
+          <p>🖼️ 그림 사진을 선택하면 자동으로 흑백으로 바뀌어요.</p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+            id="kfd-file-upload"
+          />
+          <button
+            type="button"
+            className="btn"
+            onClick={() => fileInputRef.current && fileInputRef.current.click()}
+          >
+            📁 파일 선택
+          </button>
+          {uploadedPreview && (
+            <img
+              src={uploadedPreview}
+              alt="흑백으로 변환된 업로드 그림 미리보기"
+              className="kfd-upload-preview"
+            />
+          )}
+        </div>
+      </div>
 
       <div className="drawing-submit-area">
         <button

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { KfdCanvas } from '../../src/ui/kfd-module/KfdCanvas.jsx';
 
 afterEach(() => {
@@ -23,5 +23,18 @@ describe('KfdCanvas', () => {
     expect(getByText('🧹 지우개')).toBeTruthy();
     expect(getByText('🗑️ 전체 지우기')).toBeTruthy();
     expect(container.querySelector('input[type="range"]')).toBeTruthy();
+  });
+
+  it('그리기↔업로드 모드 전환 시 캔버스 DOM 노드가 언마운트되지 않는다 (그림 보존)', () => {
+    const { container, getByText } = render(<KfdCanvas onImageReady={() => {}} />);
+    const canvasBefore = container.querySelector('canvas.kfd-drawing-canvas');
+    expect(canvasBefore).toBeTruthy();
+
+    fireEvent.click(getByText('📤 그림 업로드'));
+    fireEvent.click(getByText('🎨 직접 그리기'));
+
+    const canvasAfter = container.querySelector('canvas.kfd-drawing-canvas');
+    expect(canvasAfter).toBeTruthy();
+    expect(canvasAfter).toBe(canvasBefore);
   });
 });
