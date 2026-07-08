@@ -1,0 +1,176 @@
+import React, { useEffect, useState } from 'react';
+import { useKfdFlow } from './useKfdFlow.js';
+import { KfdCanvas } from './KfdCanvas.jsx';
+import { generateKfdQuestions, buildAnswerList, runKfdAnalysis, callKfdGemini, DEFAULT_STUDENT_ANALYSIS } from './kfd-flow-logic.js';
+
+/*
+ * KFD(가족동적화)는 신규 검사라 클래식 브릿지가 없다 — HTP와 달리 이 컴포넌트가
+ * 5화면(intro/drawing/questions/complete/result) 전환뿐 아니라 그림/질문/답변/분석
+ * 상태까지 전부 소유한다(useKfdFlow.js).
+ *
+ * #kfd-result는 지금은 빈 채로 둔다 — Task 8에서 KfdResultView가 채운다
+ * (HtpModuleShell.jsx가 #htp-result를 별도 React 루트로 남겨두는 것과 같은 패턴).
+ */
+export function KfdModuleShell() {
+  const {
+    screen, setScreen,
+    drawing, setDrawing,
+    questions, setQuestions,
+    answers, setAnswers,
+    setAnalysis,
+  } = useKfdFlow();
+
+  const [questionsLoading, setQuestionsLoading] = useState(false);
+  const [resultLoading, setResultLoading] = useState(false);
+
+  const cls = (name) => `module-content${screen === name ? '' : ' hidden'}`;
+
+  const goDashboard = () => window.showScreen?.('student-dashboard');
+
+  const handleDrawingReady = (dataUrl) => {
+    setDrawing(dataUrl);
+    setScreen('questions');
+  };
+
+  useEffect(() => {
+    if (screen !== 'questions' || !drawing || questions.length > 0) return;
+    let cancelled = false;
+    setQuestionsLoading(true);
+    generateKfdQuestions(drawing, callKfdGemini).then((qs) => {
+      if (cancelled) return;
+      setQuestions(qs);
+      setQuestionsLoading(false);
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen, drawing]);
+
+  const handleAnswerChange = (id, value) => {
+    setAnswers((prev) => ({ ...prev, [id]: value }));
+  };
+
+  const handleSubmitAnswers = () => {
+    buildAnswerList(questions, answers);
+    setScreen('complete');
+  };
+
+  const handleShowResult = async () => {
+    setResultLoading(true);
+    const qa = buildAnswerList(questions, answers);
+    const result = await runKfdAnalysis({ drawing, qa }, callKfdGemini);
+    setAnalysis(result || DEFAULT_STUDENT_ANALYSIS);
+    setResultLoading(false);
+    setScreen('result');
+  };
+
+  return (
+    <>
+      {/* KFD 안내 화면 */}
+      <div id="kfd-intro" className={cls('intro')}>
+        <div className="character-circle bounce">
+          <span>👨‍👩‍👧‍👦</span>
+        </div>
+        <h2>👨‍👩‍👧‍👦 우리 가족 그림탐험</h2>
+        <div className="kfd-intro-message">
+          <p>
+            함께 사는 가족(나도 꼭 포함!)이 무언가를 하고 있는 모습을 그려보자.
+            그림 실력은 전혀 중요하지 않아!
+          </p>
+          <p>연필로 그리듯 검정 펜으로만 그려요.</p>
+        </div>
+        <button
+          id="start-kfd"
+          className="btn"
+          type="button"
+          onClick={() => setScreen('drawing')}
+        >
+          🚀 탐험 시작하기!
+        </button>
+      </div>
+
+      {/* KFD 그림 그리기 화면 */}
+      <div id="kfd-drawing" className={cls('drawing')}>
+        <h2>👨‍👩‍👧‍👦 우리 가족이 무언가를 하고 있는 모습을 그려보자</h2>
+        <KfdCanvas onImageReady={handleDrawingReady} />
+        <div className="drawing-submit-area">
+          <button
+            id="kfd-drawing-back-btn"
+            className="btn btn-secondary"
+            type="button"
+            onClick={goDashboard}
+          >
+            대시보드로 돌아가기
+          </button>
+        </div>
+      </div>
+
+      {/* KFD 질문 화면 */}
+      <div id="kfd-questions" className={cls('questions')}>
+        <h2>💬 그림 이야기를 들려줘</h2>
+        {questionsLoading ? (
+          <p className="kfd-loading-text">질문을 준비하고 있어요...</p>
+        ) : (
+          <div className="kfd-question-list">
+            {questions.map((q) => (
+              <div className="kfd-question-item" key={q.id}>
+                <label htmlFor={`kfd-answer-${q.id}`}>{q.text}</label>
+                <textarea
+                  id={`kfd-answer-${q.id}`}
+                  value={answers[q.id] || ''}
+                  onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="question-submit-area">
+          <div className="step-navigation-buttons" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+            <button
+              id="submit-kfd-answers"
+              className="btn"
+              type="button"
+              disabled={questionsLoading}
+              onClick={handleSubmitAnswers}
+            >
+              🚀 답변 완료!
+            </button>
+            <button
+              id="kfd-questions-back-btn"
+              className="btn btn-secondary"
+              type="button"
+              style={{ marginLeft: 'auto' }}
+              onClick={goDashboard}
+            >
+              대시보드로 돌아가기
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* KFD 완료 화면 */}
+      <div id="kfd-complete" className={cls('complete')}>
+        <div className="character-circle bounce">
+          <span>🎉</span>
+        </div>
+        <h2>가족 그림탐험을 완료했어요!</h2>
+        {resultLoading ? (
+          <p className="kfd-loading-text">🎨 AI가 가족 그림을 읽고 있어요...</p>
+        ) : (
+          <button
+            id="show-kfd-result"
+            className="btn"
+            type="button"
+            onClick={handleShowResult}
+          >
+            결과 보기
+          </button>
+        )}
+      </div>
+
+      {/* KFD 결과 화면 — Task 8에서 KfdResultView로 채워진다 */}
+      <div id="kfd-result" className={cls('result')} />
+    </>
+  );
+}
+
+export default KfdModuleShell;
