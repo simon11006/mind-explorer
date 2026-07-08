@@ -2,6 +2,9 @@
 // 순수 문자열/데이터 모듈 — Firestore, fetch, React 의존 없음.
 // 프롬프트 전문은 docs/superpowers/plans/2026-07-08-kfd-module.md §A-1~A-4를 그대로 옮긴 것.
 
+// NOTE: 아래 프롬프트들의 [출력 형식] JSON 스키마는 src/data/kfd-result-helpers.js의
+// normalizeStudentAnalysis/normalizeTeacherAnalysis와 반드시 일치시킬 것 (필드명 드리프트 방지)
+
 export const KFD_FIXED_QUESTIONS = [
   { id: 'who-what', text: '그림 속 사람들은 각각 누구야? 그리고 지금 무엇을 하고 있어?' },        // ① 행위 + 인물 식별
   { id: 'first-drawn', text: '그림에서 제일 먼저 그린 사람은 누구야? 왜 그 사람을 먼저 그렸어?' }, // ④ 역동성(순서)
