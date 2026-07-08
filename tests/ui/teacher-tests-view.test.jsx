@@ -1,6 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import React from 'react';
-import { TeacherTestsView } from '../../src/ui/teacher-tests/TeacherTestsView.jsx';
+
+// 이 파일은 React 트리 밖에서 컴포넌트 함수를 직접 호출해 구조를 검사한다(node.type(node.props)).
+// 렌더 사이클이 없어 훅 디스패처가 없으므로, TeacherTestsView 안에서 쓰는 useKfdStatuses(useState 등 사용)를
+// 모킹해 이 파일의 기존 구조 검사 방식을 그대로 유지한다.
+vi.mock('../../src/ui/teacher-tests/useKfdStatuses.js', () => ({
+  useKfdStatuses: () => ({ loading: false, statuses: {} }),
+}));
+
+const { TeacherTestsView } = await import('../../src/ui/teacher-tests/TeacherTestsView.jsx');
 
 function collectText(node, acc = []) {
   if (node == null) return acc;

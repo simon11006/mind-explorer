@@ -1,5 +1,6 @@
 import React from 'react';
 import './teacher-tests.css';
+import { useKfdStatuses } from './useKfdStatuses.js';
 
 const RISK_LEVEL_TEXT = {
   excellent: '매우 건강함',
@@ -27,7 +28,33 @@ function RiskBadge({ level }) {
   );
 }
 
-function StudentStatusRow({ student, status, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport }) {
+// KFD 상태는 studentTestStatus(classic 소유)와 분리된 useKfdStatuses 훅에서 온다.
+// 그래서 legacy status가 아직 로딩 중이어도(kfdStatus는) 독립적으로 렌더할 수 있다.
+function KfdCells({ kfdStatus, kfdLoading, onOpenKfdReport }) {
+  if (!kfdStatus) {
+    return (
+      <>
+        <td><span className="incomplete-status">{kfdLoading ? '상태 확인 중' : '미완료'}</span></td>
+        <td><span className="not-available">-</span></td>
+      </>
+    );
+  }
+  const { kfdReportGenerated, kfdRiskLevel, kfdTest } = kfdStatus;
+  return (
+    <>
+      <td>
+        {kfdReportGenerated
+          ? <button className="btn btn-xs btn-secondary" type="button" onClick={() => onOpenKfdReport?.(kfdTest?.id)}>결과보기</button>
+          : <button className="btn btn-xs btn-warning" type="button" onClick={() => onOpenKfdReport?.(kfdTest?.id)} title="KFD 분석 생성"><i className="bx bx-brain" /> 생성</button>}
+      </td>
+      <td>
+        {kfdReportGenerated ? <RiskBadge level={kfdRiskLevel || 'excellent'} /> : <span className="not-available">-</span>}
+      </td>
+    </>
+  );
+}
+
+function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenKfdReport }) {
   if (!status) {
     return (
       <tr data-student-id={student.id} data-student-number={student.number}>
@@ -47,6 +74,7 @@ function StudentStatusRow({ student, status, onCheckboxChange, onShowSCTDetail, 
         <td><span className="not-available">-</span></td>
         <td><span className="incomplete-status">상태 확인 중</span></td>
         <td><span className="not-available">-</span></td>
+        <KfdCells kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
       </tr>
     );
   }
@@ -105,18 +133,19 @@ function StudentStatusRow({ student, status, onCheckboxChange, onShowSCTDetail, 
       <td>
         <button className="btn btn-xs btn-success" type="button" onClick={() => onOpenRelationshipReport?.(student.number)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">🤝 보고서</button>
       </td>
+      <KfdCells kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
     </tr>
   );
 }
 
-function StudentStatusTable({ sortedStudents, studentTestStatus, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport }) {
+function StudentStatusTable({ sortedStudents, studentTestStatus, kfdStatuses, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenKfdReport }) {
   if (!sortedStudents?.length) {
-    return <tr><td colSpan={11}>데이터를 불러오는 중...</td></tr>;
+    return <tr><td colSpan={13}>데이터를 불러오는 중...</td></tr>;
   }
   return (
     <>
       {sortedStudents.map((student) => (
-        <StudentStatusRow key={student.id || student.number} student={student} status={studentTestStatus?.[student.number]} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} />
+        <StudentStatusRow key={student.id || student.number} student={student} status={studentTestStatus?.[student.number]} kfdStatus={kfdStatuses?.[student.number]} kfdLoading={kfdLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenKfdReport={onOpenKfdReport} />
       ))}
     </>
   );
@@ -247,7 +276,12 @@ export function TeacherTestsView({
   onViewPersonalityReport = (id) => window.viewPersonalityTeacherReport?.(id),
   onGeneratePersonalityReport = (id) => window.generatePersonalityTeacherReport?.(id),
   onOpenRelationshipReport = (number) => window.openRelationshipTeacherReport?.(number),
+  onOpenKfdReport = (testId) => window.openKfdTeacherReport?.(testId),
 }) {
+  // KFD 상태는 classic이 채우는 stats.studentTestStatus와 무관하게 이 훅이 직접 kfd_tests를 조회한다.
+  // (사유: useKfdStatuses.js 상단 주석 참고 — overview-classic.js는 클래식 파일이라 코드 추가 금지)
+  const { statuses: kfdStatuses, loading: kfdLoading } = useKfdStatuses(sortedStudents);
+
   if (needsFilter) return <FilterRequired />;
 
   return (
@@ -315,10 +349,12 @@ export function TeacherTestsView({
                 <th>위험도<br />(종합)</th>
                 <th className="personality-separator">성격돋보기<br />(성격검사)</th>
                 <th>교우관계<br />(교사 보고서)</th>
+                <th>가족그림탐험<br />(KFD 검사)</th>
+                <th>위험도<br />(KFD)</th>
               </tr>
             </thead>
             {sortedStudents !== null
-              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} /></tbody>
+              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} kfdStatuses={kfdStatuses} kfdLoading={kfdLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenKfdReport={onOpenKfdReport} /></tbody>
               : <tbody dangerouslySetInnerHTML={{ __html: tableRowsHtml }} />}
           </table>
         </div>
