@@ -276,10 +276,17 @@ export function TeacherTestsView({
   onViewPersonalityReport = (id) => window.viewPersonalityTeacherReport?.(id),
   onGeneratePersonalityReport = (id) => window.generatePersonalityTeacherReport?.(id),
   onOpenRelationshipReport = (number) => window.openRelationshipTeacherReport?.(number),
+  // onOpenKfdReport: SCT/HTP와 달리 "생성"/"결과보기" 버튼 둘 다 동일한 이 콜백을 testId로 호출하는
+  // 단일 통합 진입점이다(별도의 generate/view 콜백이 없음). Task 11이 연결할
+  // window.openKfdTeacherReport(testId) 핸들러는 반드시 내부에서 해당 테스트의 교사 분석 리포트가
+  // 이미 존재하는지(결과보기) 아닌지(생성)를 판단해 분기해야 하며, 항상 "생성"만 한다고 가정하면 안 된다.
   onOpenKfdReport = (testId) => window.openKfdTeacherReport?.(testId),
 }) {
   // KFD 상태는 classic이 채우는 stats.studentTestStatus와 무관하게 이 훅이 직접 kfd_tests를 조회한다.
   // (사유: useKfdStatuses.js 상단 주석 참고 — overview-classic.js는 클래식 파일이라 코드 추가 금지)
+  // 참고: SCT/HTP/personality/relationship 컬럼은 classic 코드에서 이미 값이 채워진 채로 내려오지만,
+  // KFD 컬럼은 이 훅이 별도로 Firestore를 비동기 조회해 채운다(Task 9의 useKfdHistory와 동일 패턴).
+  // 그래서 첫 렌더 시 나머지 컬럼은 채워져 있어도 KFD 컬럼만 잠깐 "상태 확인 중"으로 보일 수 있다 — 의도된 동작.
   const { statuses: kfdStatuses, loading: kfdLoading } = useKfdStatuses(sortedStudents);
 
   if (needsFilter) return <FilterRequired />;
