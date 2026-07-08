@@ -8,7 +8,7 @@ const ERASER_COLOR = '#ffffff';
  * 색상 선택 UI 없음 — 펜은 항상 KFD_PEN_COLOR(검정) 고정, 지우개는 흰색.
  * 업로드된 이미지는 항상 그레이스케일로 정규화한 뒤에만 부모로 전달한다.
  */
-export function KfdCanvas({ onImageReady }) {
+export function KfdCanvas({ onImageReady, onDashboard }) {
   const canvasRef = useRef(null);
   const ctxRef = useRef(null);
   const drawingRef = useRef(false);
@@ -170,10 +170,10 @@ export function KfdCanvas({ onImageReady }) {
       </div>
 
       <div className="drawing-container" style={{ display: mode === 'draw' ? undefined : 'none' }}>
-        <div className="drawing-tools">
+        <div className="drawing-tools kfd-drawing-tools" aria-label="가족 그림 그리기 도구">
           <button
             type="button"
-            className={`tool-btn${tool === 'pen' ? ' active' : ''}`}
+            className={`tool-btn kfd-tool-btn${tool === 'pen' ? ' active' : ''}`}
             onClick={() => setTool('pen')}
             title="펜(검정)"
           >
@@ -181,16 +181,16 @@ export function KfdCanvas({ onImageReady }) {
           </button>
           <button
             type="button"
-            className={`tool-btn${tool === 'eraser' ? ' active' : ''}`}
+            className={`tool-btn kfd-tool-btn${tool === 'eraser' ? ' active' : ''}`}
             onClick={() => setTool('eraser')}
             title="지우개"
           >
             🧹 지우개
           </button>
-          <button type="button" className="tool-btn" onClick={handleClear} title="전체 지우기">
+          <button type="button" className="tool-btn kfd-tool-btn" onClick={handleClear} title="전체 지우기">
             🗑️ 전체 지우기
           </button>
-          <div className="size-control">
+          <div className="size-control kfd-size-control">
             <label htmlFor="kfd-brush-size">굵기:</label>
             <input
               type="range"
@@ -244,7 +244,7 @@ export function KfdCanvas({ onImageReady }) {
         </div>
       </div>
 
-      <div className="drawing-submit-area">
+      <div className="drawing-submit-area kfd-drawing-actions">
         <button
           type="button"
           className="btn"
@@ -253,6 +253,15 @@ export function KfdCanvas({ onImageReady }) {
         >
           ✅ 제출
         </button>
+        {onDashboard && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onDashboard}
+          >
+            대시보드로 돌아가기
+          </button>
+        )}
       </div>
     </div>
   );

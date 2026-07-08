@@ -119,17 +119,7 @@ export function KfdModuleShell() {
       {/* KFD 그림 그리기 화면 */}
       <div id="kfd-drawing" className={cls('drawing')}>
         <h2>👨‍👩‍👧‍👦 우리 가족이 무언가를 하고 있는 모습을 그려보자</h2>
-        <KfdCanvas onImageReady={handleDrawingReady} />
-        <div className="drawing-submit-area">
-          <button
-            id="kfd-drawing-back-btn"
-            className="btn btn-secondary"
-            type="button"
-            onClick={goDashboard}
-          >
-            대시보드로 돌아가기
-          </button>
-        </div>
+        <KfdCanvas onImageReady={handleDrawingReady} onDashboard={goDashboard} />
       </div>
 
       {/* KFD 질문 화면 */}
