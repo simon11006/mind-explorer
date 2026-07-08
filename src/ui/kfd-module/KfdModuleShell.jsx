@@ -2,14 +2,17 @@ import React, { useEffect, useState } from 'react';
 import { useKfdFlow } from './useKfdFlow.js';
 import { KfdCanvas } from './KfdCanvas.jsx';
 import { generateKfdQuestions, buildAnswerList, runKfdAnalysis, callKfdGemini, DEFAULT_STUDENT_ANALYSIS } from './kfd-flow-logic.js';
+import { KfdResultView } from '../kfd-result/KfdResultView.jsx';
+import { saveKfdTest } from '../../data/kfd-repository.js';
 
 /*
  * KFD(가족동적화)는 신규 검사라 클래식 브릿지가 없다 — HTP와 달리 이 컴포넌트가
  * 5화면(intro/drawing/questions/complete/result) 전환뿐 아니라 그림/질문/답변/분석
  * 상태까지 전부 소유한다(useKfdFlow.js).
  *
- * #kfd-result는 지금은 빈 채로 둔다 — Task 8에서 KfdResultView가 채운다
- * (HtpModuleShell.jsx가 #htp-result를 별도 React 루트로 남겨두는 것과 같은 패턴).
+ * #kfd-result는 KfdResultView가 채운다. 결과 화면 진입 시 Firestore 저장(saveKfdTest)도
+ * 함께 시도하지만, 저장 실패가 결과 화면 표시를 막지 않는다 — HTP와 동일한 우선순위
+ * (아이 경험 > 저장, htp-module-classic.js saveHtpResult 실패 처리와 같은 원칙).
  */
 export function KfdModuleShell() {
   const {
@@ -17,7 +20,7 @@ export function KfdModuleShell() {
     drawing, setDrawing,
     questions, setQuestions,
     answers, setAnswers,
-    setAnalysis,
+    analysis, setAnalysis,
   } = useKfdFlow();
 
   const [questionsLoading, setQuestionsLoading] = useState(false);
@@ -60,7 +63,26 @@ export function KfdModuleShell() {
     setResultLoading(true);
     const qa = buildAnswerList(questions, answers);
     const result = await runKfdAnalysis({ drawing, qa }, callKfdGemini);
-    setAnalysis(result || DEFAULT_STUDENT_ANALYSIS);
+    const finalAnalysis = result || DEFAULT_STUDENT_ANALYSIS;
+    setAnalysis(finalAnalysis);
+
+    const user = window.AppState?.currentUser;
+    if (user) {
+      try {
+        await saveKfdTest(
+          { user, drawing, answers: qa, analysis: finalAnalysis },
+          {
+            db: window.db,
+            collection: window.collection,
+            addDoc: window.addDoc,
+          }
+        );
+      } catch (err) {
+        // 저장 실패해도 결과 화면은 보여준다(HTP와 동일한 우선순위: 아이 경험 > 저장).
+        console.error('KFD 검사 결과 저장 실패:', err);
+      }
+    }
+
     setResultLoading(false);
     setScreen('result');
   };
@@ -179,8 +201,16 @@ export function KfdModuleShell() {
         </div>
       </div>
 
-      {/* KFD 결과 화면 — Task 8에서 KfdResultView로 채워진다 */}
-      <div id="kfd-result" className={cls('result')} />
+      {/* KFD 결과 화면 */}
+      <div id="kfd-result" className={cls('result')}>
+        {analysis && (
+          <KfdResultView
+            analysis={analysis}
+            drawing={drawing}
+            studentName={window.AppState?.currentUser?.name || ''}
+          />
+        )}
+      </div>
     </>
   );
 }

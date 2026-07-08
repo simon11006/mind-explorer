@@ -73,3 +73,46 @@
   font-size: 1rem;
   resize: vertical;
 }
+
+#kfd-module .kfd-result-view {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+#kfd-module .kfd-result-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+#kfd-module .kfd-result-card h3 {
+  margin: 0 0 10px;
+}
+
+#kfd-module .kfd-result-greeting,
+#kfd-module .kfd-result-cheer {
+  text-align: center;
+  font-weight: 600;
+}
+
+#kfd-module .kfd-result-drawing-card {
+  text-align: center;
+}
+
+#kfd-module .kfd-result-drawing {
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: 12px;
+}
+
+#kfd-module .kfd-result-strengths {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
