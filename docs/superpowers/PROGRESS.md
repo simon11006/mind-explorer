@@ -3661,3 +3661,51 @@
   readiness audit — the C-1~C-5 scope (plus the four out-of-scope-but-cleaned files) is now genuinely
   live-verified end to end, with C-6 still deferred pending explicit user approval of its `@import` performance
   trade-off.
+
+- **가족동적화(KFD) 검사 모듈 완료 (2026-07-08):** `docs/superpowers/plans/2026-07-08-kfd-module.md`의 12개 Task를
+  전부 구현·검토·라이브 검증까지 완료(브랜치 `feature/kfd-module`). HTP와 같은 안내→그리기→질문→완료→결과 5화면
+  흐름을 전부 신규 React/ESM으로 작성(classic 파일 무수정, ratchet 준수). 흑백 강제(펜 색 고정 + 업로드
+  그레이스케일 정규화 + AI 프롬프트 색채해석 금지)와 KFD 5영역 해석 프레임(행위/양식/상징/역동성/인물특징,
+  관찰-해석 시각적 분리, 무조건 "진단 아님" 고지문, 조건부 안전경고)까지 계획서 그대로 구현.
+  - **Task별 진행**: 레지스트리 등록(1) → AI 프롬프트/파서/저장소(2-4) → 흑백 캔버스(5, 모드전환 시 그림 소실
+    버그 발견·수정) → 흐름 로직(6, `callKfdGemini`에 `generationConfig` 누락 발견·수정) → 모듈 셸(7, 결과대기
+    중 대시보드 탈출구 없음 발견·수정) → 결과화면+저장(8, 저장 실패 무신호 발견·수정, HTP의 `alert()` 패턴
+    적용) → 학생 이력카드(9, classic 소유 확인 후 독립 React 섹션으로 우회, CSS 하드코딩 색상→토큰 치환) →
+    교사 탭 통합(10, classic 소유 상태로더 우회, `useKfdStatuses` 훅 신설) → 교사 상세리포트(11, 로딩 스피너
+    누락 발견·수정) → i18n(12, KFD 화면은 전부 하드코딩 한국어라 실제 연결 지점은 `modules.kfd.*` 카드 텍스트
+    뿐임을 확인 후 3개 언어블록에 추가).
+  - **★ 최종검증(Task 12)에서 발견한 심각한 교차파일 버그 — `window.AppState`/`window.setAppScreenState`가
+    실제로는 존재하지 않음**: 이 앱은 Phase 5-10에서 `AppState`를 window 전역에서 ES import(`app-classic.js`의
+    `export const AppState`)로 이전했는데(`AppStateContext.jsx`의 주석에 명시), Task 6/7/9에서 작성된 코드가
+    옛 관례대로 `window.AppState?.currentUser`/`window.AppState?.apiKey`를 읽고 있었다 — 라이브 브라우저에서
+    `typeof window.AppState`가 `undefined`임을 직접 확인해 발견. 영향: KFD의 AI 호출이 매번 조용히 폴백만
+    타고, 검사 결과가 Firestore에 전혀 저장되지 않고, 학생 이력카드가 항상 비어 보이는 상태였음(자동 테스트는
+    전부 `window.AppState`를 모킹해서 통과하고 있었기 때문에 미발견). 수정: 4개 파일을 `legacy-globals.js`와
+    동일한 패턴(`import { AppState } from '.../app-classic.js'`)으로 교체, 테스트 모킹 전략도 함께 수정(커밋
+    `46d9b57`).
+  - **★★ 같은 검증 라운드에서 발견한 2차 버그 — classic이 `.module-card`에 별도 네이티브 리스너를 부착**:
+    `student-dashboard-classic.js`의 `updateStudentDashboard()`가 모든 `.module-card`에 `addEventListener`를
+    직접 붙여 무조건 classic `openModule()`을 호출한다(React의 `onClick`과 완전히 별개, DOM 이벤트 순서상
+    classic이 먼저 발화). 1차 수정 시도(React `onClick`에서 kfd 분기 추가, 커밋 `2a368b8`)는 라이브 재검증에서
+    실패로 판명(`window.openModule`이 여전히 `'kfd'`로 호출됨 확인). 2차로 검토했던 `data-module` 속성 제거안은
+    같은 classic 파일의 "학급별 모듈 숨기기" 기능이 동일 속성을 읽는다는 걸 발견해 기각(회귀 위험). 최종
+    해결(커밋 `fe21783`): `window.openModule`을 감싸는 가드 함수를 `StudentDashboardShell`의 `useEffect`에서
+    1회 설치해 `'kfd'` 호출만 무력화(다른 모듈은 그대로 통과) — `data-module` 등 DOM 계약은 전혀 건드리지 않음.
+  - **라이브 종단간 재검증(2026-07-08, 컨트롤링 세션이 서브에이전트 보고를 신뢰하지 않고 직접 브라우저로
+    재확인)**: 학생 로그인 → KFD 카드 클릭(콘솔 에러 0, `window.openModule.__isKfdGuarded === true` 확인,
+    SCT 등 다른 모듈 영향 없음 확인) → 흑백 캔버스에 실제 드로잉(무채색 픽셀만 생성됨 확인) → 제출 → **AI가
+    그림을 보고 실제 맞춤 질문 2개 생성**(폴백이 아님, 실제 Gemini 응답) → 6문항 답변(React 컨트롤드 컴포넌트라
+    네이티브 setter 트릭 필요 — 처음엔 합성 이벤트로 잘못 채워 `answersCount:0`으로 오판할 뻔함, 재시도로 정정)
+    → 제출 → **실제 Gemini가 학생 답변을 직접 인용하며 따뜻한 결과 생성**(데모/폴백 아님 확인) →
+    **Firestore `kfd_tests`에 문서 저장 확인**(`answers` 6개 정상 저장) → 교사 로그인 → 검사결과 탭에 KFD
+    2개 열 정상 표시 → "생성" 클릭 → **실제 AI가 5영역 분석 생성**(관찰/해석 분리 테이블, 위험도 배지, "진단
+    아님" 고지문 확인, safetyNote 정상 부재 확인) → 재열람 시 1.5초 내 로드(캐싱으로 AI 재호출 안 됨 확인).
+  - **검증**: `check-syntax.mjs`, `check-react-migration.mjs`, `vitest run`(193 files / 1628 tests),
+    `npm run build` 전부 통과. 브랜치 `feature/kfd-module`(21개 커밋), main에 머지/푸시는 아직 안 함 —
+    사용자 확인 후 진행.
+  - **교훈**: 이번 세션에서 서브에이전트가 "완료했다"고 보고한 뒤 두 차례(`window.AppState` 최초 미발견,
+    `openModule` 1차 수정 무효)나 컨트롤링 세션의 라이브 재검증에서 실패가 드러났다 — **자동화된
+    유닛테스트만으로는 이런 클래식-리액트 경계의 전역상태/이벤트배선 버그를 못 잡는다.** 새 검사 모듈을 추가할
+    때는 반드시 (1) `window.X` 참조가 실제로 존재하는지 라이브 브라우저에서 `typeof window.X` 직접 확인,
+    (2) 모듈 카드 클릭 후 콘솔 에러 0을 몇 초 대기 후(비동기 에러 포함) 확인, (3) Firestore에 실제 문서가
+    쓰였는지 직접 쿼리로 확인 — 이 세 가지를 건너뛰지 말 것.
