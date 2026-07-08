@@ -86,6 +86,14 @@ export const testCollections = [
     getYMD: () => '',
     getYM: (doc) => (typeof doc.month === 'string' ? doc.month : ''),
   },
+  {
+    id: 'kfd',
+    ui: { icon: '👨‍👩‍👧‍👦', i18nKey: 'kfd', screenId: 'kfd-module', title: '우리 가족 그림탐험', description: '가족 그림으로 마음 나누기' },
+    collection: 'kfd_tests',
+    getSchool: (doc) => doc.studentInfo && doc.studentInfo.school,
+    getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt),
+    getYM: (doc) => firestoreToYM(doc.date || doc.createdAt),
+  },
 ];
 
 export function getCollection(id) {

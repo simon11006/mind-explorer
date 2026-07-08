@@ -14,6 +14,7 @@ describe('testCollections (검사별 스키마 어댑터 — gtFetch*에서 검�
       personality: 'personalityResults',
       relationship: 'relationshipResults',
       worry: 'worryPosts',
+      kfd: 'kfd_tests',
     });
   });
 

@@ -4,6 +4,7 @@ export const TEST_RESULT_COLLECTIONS = {
   personality: 'personalityResults',
   relationship: 'relationshipResults',
   worry: 'worryPosts',
+  kfd: 'kfd_tests',
 };
 
 function collectionNameForType(type) {
