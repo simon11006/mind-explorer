@@ -80,7 +80,10 @@ export function KfdModuleShell() {
       } catch (err) {
         // 저장 실패해도 결과 화면은 보여준다(HTP와 동일한 우선순위: 아이 경험 > 저장).
         console.error('KFD 검사 결과 저장 실패:', err);
+        alert('결과 저장 중 오류가 발생했습니다.');
       }
+    } else {
+      console.error('사용자 정보가 없습니다.');
     }
 
     setResultLoading(false);
