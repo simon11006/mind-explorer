@@ -1,0 +1,211 @@
+/*
+ * KFD 교사용 상세 리포트 모달(KfdDetailReport.jsx) 스타일.
+ * 기존 .modal-backdrop/.modal-container 명시도 위에 kfd-teacher-report-* 클래스로 보조 스타일만
+ * 얹는다(KfdHistoryCard.jsx의 kfd-history-modal-* 패턴 준용). src/design/tokens.css의 --mte-* 토큰만
+ * 사용하고 `!important` 0건.
+ */
+
+.kfd-teacher-report-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 38, 36, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: var(--mte-space-5);
+}
+
+.kfd-teacher-report-modal-container {
+  position: relative;
+  background: var(--mte-bg-surface);
+  border-radius: var(--mte-radius-lg);
+  box-shadow: var(--mte-shadow-lg);
+  max-width: 860px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: var(--mte-space-8);
+}
+
+.kfd-teacher-report-modal-close {
+  position: absolute;
+  top: var(--mte-space-4);
+  right: var(--mte-space-4);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: var(--mte-bg-surface-muted);
+  color: var(--mte-text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--mte-font-size-lg);
+}
+
+.kfd-teacher-report-title {
+  margin: 0 0 var(--mte-space-5);
+  padding-right: var(--mte-space-8);
+  color: var(--mte-text-brand);
+  font-size: var(--mte-font-size-xl);
+}
+
+/* 5) safetyNote가 있을 때만 렌더되는 안전 안내 박스 — 진단처럼 보이지 않되 눈에 띄게 */
+.kfd-safety-note {
+  background: color-mix(in srgb, var(--mte-color-warning) 12%, var(--mte-bg-surface));
+  border: 1px solid var(--mte-color-warning);
+  border-radius: var(--mte-radius-md);
+  padding: var(--mte-space-4);
+  margin-bottom: var(--mte-space-5);
+}
+
+.kfd-safety-note-label {
+  display: block;
+  color: var(--mte-color-accent-700);
+  margin-bottom: var(--mte-space-1);
+}
+
+.kfd-safety-note p {
+  margin: 0;
+  color: var(--mte-text-primary);
+}
+
+.kfd-report-section {
+  margin-bottom: var(--mte-space-6);
+}
+
+.kfd-report-drawing-meta {
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-sm);
+  margin-bottom: var(--mte-space-2);
+}
+
+.kfd-report-drawing {
+  display: block;
+  max-width: 260px;
+  width: 100%;
+  border: 1px solid var(--mte-border-subtle);
+  border-radius: var(--mte-radius-sm);
+  margin-bottom: var(--mte-space-3);
+}
+
+.kfd-report-qa summary {
+  cursor: pointer;
+  color: var(--mte-text-brand);
+  font-weight: 600;
+}
+
+.kfd-report-qa-list {
+  list-style: none;
+  margin: var(--mte-space-3) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--mte-space-3);
+}
+
+.kfd-report-qa-item {
+  background: var(--mte-bg-surface-muted);
+  border-radius: var(--mte-radius-sm);
+  padding: var(--mte-space-3);
+}
+
+.kfd-report-qa-question {
+  margin: 0 0 var(--mte-space-1);
+  font-weight: 600;
+  color: var(--mte-text-primary);
+}
+
+.kfd-report-qa-answer {
+  margin: 0;
+  color: var(--mte-text-secondary);
+}
+
+.kfd-report-summary-header {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-3);
+  margin-bottom: var(--mte-space-2);
+}
+
+.kfd-report-summary-text {
+  color: var(--mte-text-primary);
+  line-height: 1.6;
+}
+
+.kfd-report-area-caption {
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-sm);
+  margin: 0 0 var(--mte-space-3);
+}
+
+/* 3) 5영역 표 — "관찰된 사실"과 "가능한 해석" 열을 배경색·구분선으로 시각적으로 분리한다.
+   이 구분은 KFD 리포트의 핵심 요구사항(계획서 §A-5)이므로 단순 텍스트 나열이 아니라
+   표 열 자체를 다른 배경으로 표시한다. */
+.kfd-area-table-wrap {
+  overflow-x: auto;
+}
+
+.kfd-area-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--mte-font-size-sm);
+}
+
+.kfd-area-table th,
+.kfd-area-table td {
+  border: 1px solid var(--mte-border-subtle);
+  padding: var(--mte-space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.kfd-area-table thead th {
+  background: var(--mte-bg-surface-muted);
+  color: var(--mte-text-primary);
+}
+
+.kfd-area-label {
+  background: var(--mte-bg-surface-muted);
+  white-space: nowrap;
+  color: var(--mte-text-brand);
+}
+
+.kfd-area-col-observed,
+.kfd-area-observed {
+  background: color-mix(in srgb, var(--mte-color-info) 8%, var(--mte-bg-surface));
+}
+
+.kfd-area-col-interpretation,
+.kfd-area-interpretation {
+  background: color-mix(in srgb, var(--mte-color-accent-500) 8%, var(--mte-bg-surface));
+}
+
+.kfd-report-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--mte-space-4);
+}
+
+.kfd-report-list-block ul {
+  margin: 0;
+  padding-left: var(--mte-space-5);
+  color: var(--mte-text-primary);
+}
+
+.kfd-report-empty {
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-sm);
+  margin: 0;
+}
+
+/* 6) 하단 고정 고지문 — 조건 없이 항상 렌더된다(윤리적 필수 요건, 계획서 §A-5-6) */
+.kfd-report-disclaimer {
+  margin-top: var(--mte-space-6);
+  padding-top: var(--mte-space-4);
+  border-top: 1px solid var(--mte-border-subtle);
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-xs);
+  line-height: 1.6;
+}

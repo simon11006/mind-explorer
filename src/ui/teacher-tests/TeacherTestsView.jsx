@@ -2,7 +2,9 @@ import React from 'react';
 import './teacher-tests.css';
 import { useKfdStatuses } from './useKfdStatuses.js';
 
-const RISK_LEVEL_TEXT = {
+// RISK_LEVEL_TEXT/COLOR/RiskBadge는 KFD 교사 리포트(src/ui/teacher-kfd/KfdDetailReport.jsx)에서도
+// 재사용한다 — riskLevel 표기를 이 파일과 KFD 리포트가 서로 다르게 표시하지 않도록 단일 소스로 유지.
+export const RISK_LEVEL_TEXT = {
   excellent: '매우 건강함',
   good: '건강함',
   normal: '성장중',
@@ -10,7 +12,7 @@ const RISK_LEVEL_TEXT = {
   danger: '집중 지원',
 };
 
-const RISK_LEVEL_COLOR = {
+export const RISK_LEVEL_COLOR = {
   excellent: '#00BCD4',
   good: '#8BC34A',
   normal: '#F9A825',
@@ -18,7 +20,7 @@ const RISK_LEVEL_COLOR = {
   danger: '#F44336',
 };
 
-function RiskBadge({ level }) {
+export function RiskBadge({ level }) {
   const text = RISK_LEVEL_TEXT[level] || level || '-';
   const color = RISK_LEVEL_COLOR[level] || '#FFC107';
   return (

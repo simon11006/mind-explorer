@@ -1,0 +1,130 @@
+// KFD 교사용 상세 리포트의 전역 진입점.
+// TeacherTestsView.jsx의 "생성"/"결과보기" 버튼은 둘 다 window.openKfdTeacherReport(testId)를
+// 호출하는 단일 통합 콜백이다(TeacherTestsView.jsx 상단 주석 참고). 이 파일은 그 함수를 정의하고
+// window에 노출한다. src/data/index.js가 이 파일을 import해야 아래 하단의 전역 할당이 실행된다
+// (src/ui/kfd-module/mount.js가 자가 마운트하는 것과 동일한 패턴).
+//
+// htp-classic.js의 triggerHTPAutoAnalysis/performAdvancedHTPAnalysis 흐름(기존 분석 있으면 재사용,
+// 없으면 AI 호출 후 저장)을 참고했지만 코드는 복사하지 않고 새로 작성했다.
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import { db, doc, getDoc, updateDoc } from '../../app/firebase.js';
+import { fetchTestResult } from '../../data/test-results-repository.js';
+import { callKfdGemini } from '../kfd-module/kfd-flow-logic.js';
+import { generateKfdTeacherAnalysis } from './kfd-teacher-analysis.js';
+import { KfdDetailReport } from './KfdDetailReport.jsx';
+
+const MODAL_CONTAINER_ID = 'kfd-teacher-report-root';
+let cachedRoot = null;
+
+function getRoot() {
+  let el = document.getElementById(MODAL_CONTAINER_ID);
+  if (!el) {
+    el = document.createElement('div');
+    el.id = MODAL_CONTAINER_ID;
+    document.body.appendChild(el);
+  }
+  if (!cachedRoot) {
+    cachedRoot = createRoot(el);
+  }
+  return cachedRoot;
+}
+
+function renderModal(node) {
+  flushSync(() => getRoot().render(node));
+}
+
+function closeKfdTeacherReport() {
+  // null 렌더 = 모달 언마운트(빈 화면). 루트 자체는 재사용을 위해 유지한다.
+  renderModal(null);
+}
+
+function LoadingOverlay() {
+  return React.createElement(
+    'div',
+    { className: 'modal-backdrop kfd-teacher-report-modal-backdrop', role: 'dialog', 'aria-modal': 'true' },
+    React.createElement(
+      'div',
+      { className: 'modal-container kfd-teacher-report-modal-container kfd-teacher-report-loading' },
+      React.createElement('p', null, '🤖 AI가 가족 그림을 읽고 있어요…')
+    )
+  );
+}
+
+function ErrorOverlay({ message, onClose }) {
+  return React.createElement(
+    'div',
+    {
+      className: 'modal-backdrop kfd-teacher-report-modal-backdrop',
+      role: 'dialog',
+      'aria-modal': 'true',
+      onClick: onClose,
+    },
+    React.createElement(
+      'div',
+      {
+        className: 'modal-container kfd-teacher-report-modal-container kfd-teacher-report-error',
+        onClick: (event) => event.stopPropagation(),
+      },
+      React.createElement('p', null, message),
+      React.createElement(
+        'button',
+        { type: 'button', className: 'btn btn-secondary', onClick: onClose },
+        '닫기'
+      )
+    )
+  );
+}
+
+/**
+ * 교사용 KFD 상세 리포트를 연다. 캐시된 teacherAnalysis가 있으면 즉시 보여주고(재생성 없음),
+ * 없으면 AI 분석을 생성한 뒤 Firestore에 캐시하고 보여준다. 실패 시 에러 오버레이를 표시한다.
+ */
+export async function openKfdTeacherReport(testId) {
+  if (!testId) return;
+
+  renderModal(React.createElement(LoadingOverlay));
+
+  const fsDeps = { db, doc, getDoc, updateDoc };
+
+  try {
+    const test = await fetchTestResult('kfd', testId, fsDeps);
+    if (!test) {
+      renderModal(
+        React.createElement(ErrorOverlay, {
+          message: '검사 결과를 찾을 수 없습니다.',
+          onClose: closeKfdTeacherReport,
+        })
+      );
+      return;
+    }
+
+    const analysis = await generateKfdTeacherAnalysis(test, callKfdGemini, fsDeps);
+    if (!analysis) {
+      renderModal(
+        React.createElement(ErrorOverlay, {
+          message: 'AI 분석 생성에 실패했습니다. 잠시 후 다시 시도해주세요.',
+          onClose: closeKfdTeacherReport,
+        })
+      );
+      return;
+    }
+
+    renderModal(
+      React.createElement(KfdDetailReport, { test, analysis, onClose: closeKfdTeacherReport })
+    );
+  } catch (error) {
+    console.error('KFD 교사 리포트 열기 오류:', error);
+    renderModal(
+      React.createElement(ErrorOverlay, {
+        message: '리포트를 불러오는 중 오류가 발생했습니다.',
+        onClose: closeKfdTeacherReport,
+      })
+    );
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.openKfdTeacherReport = openKfdTeacherReport;
+}
