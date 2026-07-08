@@ -78,6 +78,15 @@ export async function callKfdGemini(prompt, imageDataUrl) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: 'image/png', data: base64 } }] }],
+        // HTP htp-module-classic.js:1845-1848(질문 생성, temp 0.2/1024토큰)과
+        // 4152-4155(전체 분석, temp 0.2/4000토큰) 패턴을 따름.
+        // callKfdGemini는 짧은 질문 생성과 향후 추가될 긴 교사용 분석 JSON 응답을
+        // 둘 다 처리하므로, 분석 응답이 잘리지 않도록 maxOutputTokens는 넉넉하게 설정.
+        generationConfig: {
+          temperature: 0.2,
+          maxOutputTokens: 4000,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
       }),
     });
     if (!response.ok) return null;
