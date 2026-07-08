@@ -36,6 +36,12 @@ describe('KfdHistoryCard', () => {
     expect(screen.getByText(/불러오는 중/)).toBeTruthy();
   });
 
+  it('passes the real AppState.currentUser (not window.AppState) into useKfdHistory', () => {
+    useKfdHistory.mockReturnValue({ loading: false, test: null });
+    render(<KfdHistoryCard />);
+    expect(useKfdHistory).toHaveBeenCalledWith(mockAppState.currentUser);
+  });
+
   it('shows empty state when no test exists', () => {
     useKfdHistory.mockReturnValue({ loading: false, test: null });
     render(<KfdHistoryCard />);
