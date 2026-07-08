@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import React from 'react';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 
 vi.mock('../../src/app/AppStateContext.jsx', () => ({
   useAppState: () => ({
@@ -61,5 +61,61 @@ describe('StudentDashboardShell (RTL)', () => {
     const { container } = render(<StudentDashboardShell />);
     const cards = container.querySelectorAll('[data-module]');
     expect(cards.length).toBeGreaterThan(0);
+  });
+
+  describe('kfd module card click', () => {
+    beforeEach(() => {
+      window.isModuleOpening = false;
+      window.isTeacherViewMode = undefined;
+      window.setAppScreenState = vi.fn();
+      window.openModule = vi.fn();
+      window.scrollTo = vi.fn();
+      // Stub rAF so the deferred re-scroll step doesn't fire after test cleanup
+      // (jsdom would otherwise invoke the real rAF callback asynchronously,
+      // once window.scrollTo has already been deleted below, causing an
+      // unhandled exception). We don't assert on this call.
+      window.requestAnimationFrame = vi.fn();
+      // #kfd-module needs to exist in the document for the generic show-step to find it
+      const el = document.createElement('div');
+      el.id = 'kfd-module';
+      el.classList.add('hidden', 'module-screen');
+      document.body.appendChild(el);
+    });
+
+    afterEach(() => {
+      document.getElementById('kfd-module')?.remove();
+      delete window.isModuleOpening;
+      delete window.isTeacherViewMode;
+      delete window.setAppScreenState;
+      delete window.openModule;
+      delete window.scrollTo;
+      delete window.requestAnimationFrame;
+    });
+
+    it('does NOT call window.openModule for the kfd card, and shows #kfd-module directly', () => {
+      const { container } = render(<StudentDashboardShell />);
+      const kfdCard = container.querySelector('[data-module="kfd"]');
+      expect(kfdCard).toBeTruthy();
+
+      fireEvent.click(kfdCard);
+
+      expect(window.openModule).not.toHaveBeenCalled();
+      expect(window.setAppScreenState).toHaveBeenCalledWith('kfd-module', { currentModule: 'kfd' });
+
+      const target = document.getElementById('kfd-module');
+      expect(target.classList.contains('hidden')).toBe(false);
+      expect(target.style.display).toBe('block');
+      expect(window.isModuleOpening).toBe(false);
+    });
+
+    it('still calls window.openModule for a non-kfd card (e.g. sct)', () => {
+      const { container } = render(<StudentDashboardShell />);
+      const sctCard = container.querySelector('[data-module="sct"]');
+      expect(sctCard).toBeTruthy();
+
+      fireEvent.click(sctCard);
+
+      expect(window.openModule).toHaveBeenCalledWith('sct');
+    });
   });
 });

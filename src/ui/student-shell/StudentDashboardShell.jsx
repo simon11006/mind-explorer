@@ -6,7 +6,42 @@ function ModuleCard({ collection }) {
   const { icon, i18nKey, title, description, screenId } = collection.ui;
 
   function handleClick() {
-    if (typeof window !== 'undefined' && typeof window.openModule === 'function') {
+    if (typeof window === 'undefined') return;
+
+    if (collection.id === 'kfd') {
+      // KFD는 완전히 React 소유 모듈이라 classic openModule()의 switch(module) 초기화
+      // 단계가 필요 없다 — 그 switch에 'kfd' case가 없어 "알 수 없는 모듈" 콘솔 에러만
+      // 남긴다(기능은 깨지지 않음, 2026-07-08 라이브 스모크에서 확인). app-classic.js는
+      // 건드리지 않고, openModule()의 화면 전환 부분(모든 모듈에 공통, app-classic.js
+      // 2947-2989행)만 동일한 전역 함수/DOM 규약을 재사용해 재현한다.
+      if (window.isModuleOpening) return;
+      window.isModuleOpening = true;
+      window.isTeacherViewMode = false;
+      window.setAppScreenState?.(`${collection.id}-module`, { currentModule: collection.id });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+
+      document.querySelectorAll('.screen, .module-screen').forEach((el) => {
+        el.classList.add('hidden');
+        el.style.display = 'none';
+      });
+
+      const target = document.getElementById(`${collection.id}-module`);
+      if (target) {
+        target.classList.remove('hidden');
+        target.style.display = 'block';
+        window.requestAnimationFrame?.(() => {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        });
+      }
+
+      // classic openModule()의 switch(module)에는 'kfd' case가 없어 default 분기로
+      // 빠지는데, 그 분기가 하는 유일한 실질 동작은 isModuleOpening 플래그 해제다
+      // (app-classic.js 3150-3154행). 여기서도 동일하게 해제한다.
+      window.isModuleOpening = false;
+      return;
+    }
+
+    if (typeof window.openModule === 'function') {
       window.openModule(collection.id);
     }
   }
