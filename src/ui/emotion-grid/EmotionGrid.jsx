@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { groupEmotionsByFamily } from '../../data/emotion-grid.js';
+import { recommendEmotionFromText } from '../../data/emotion-recommendation.js';
 import { EmotionImage } from '../emotion-image/EmotionImage.jsx';
 
 function EmotionButton({ emotion, onSelect, onHover, onLeave, getName, getDescription }) {
@@ -42,6 +43,9 @@ export function EmotionGrid({
     [canUseFamilies, emotions]
   );
   const [selectedFamily, setSelectedFamily] = useState(null);
+  const [assistOpen, setAssistOpen] = useState(false);
+  const [assistText, setAssistText] = useState('');
+  const [assistResult, setAssistResult] = useState(null);
   const activeGroup = familyGroups.find((group) => group.family === selectedFamily) || null;
 
   function showTooltip(emotion, target) {
@@ -69,6 +73,16 @@ export function EmotionGrid({
       key={emotion.name}
     />
   );
+
+  function recommendFromSituation() {
+    setAssistResult(recommendEmotionFromText(assistText, emotions));
+  }
+
+  function acceptRecommendation() {
+    if (assistResult?.emotion?.name) {
+      onSelect?.(assistResult.emotion.name);
+    }
+  }
 
   if (canUseFamilies) {
     if (activeGroup) {
@@ -103,32 +117,102 @@ export function EmotionGrid({
     }
 
     return (
-      <div className="emotion-family-picker" role="list" aria-label="감정 가족 선택">
-        {familyGroups.map((group) => (
-          <button
-            className="emotion-family-choice"
-            data-family={group.family}
-            type="button"
-            style={{
-              '--family-accent': group.accent,
-              '--family-tint': group.tint,
-            }}
-            key={group.family}
-            onClick={() => setSelectedFamily(group.family)}
-          >
-            <div className="emotion-family-choice-art" aria-hidden="true">
-              <span>{group.emoji}</span>
-            </div>
-            <div className="emotion-family-choice-copy">
-              <div className="emotion-family-choice-title">
-                <span className="emotion-family-choice-emoji" aria-hidden="true">{group.emoji}</span>
-                <span>{group.title}</span>
+      <div className={`emotion-family-stage${assistOpen ? ' emotion-family-stage-assist' : ''}`}>
+        {assistOpen ? (
+          <div className="emotion-assist-panel">
+            <div className="emotion-assist-header">
+              <button
+                className="emotion-family-back"
+                type="button"
+                onClick={() => {
+                  setAssistOpen(false);
+                  setAssistResult(null);
+                }}
+              >
+                감정 가족 고르기
+              </button>
+              <div>
+                <h3>감정을 잘 모르겠다면</h3>
+                <p>오늘 있었던 일을 먼저 적어보세요. 지금 학급에서 쓰는 감정단어 중 가까운 단어를 찾아볼게요.</p>
               </div>
-              <div className="emotion-family-choice-summary">{group.summary}</div>
             </div>
-            <div className="emotion-family-choice-count">{group.emotions.length}개 감정</div>
-          </button>
-        ))}
+            <textarea
+              className="emotion-assist-textarea"
+              value={assistText}
+              onChange={(event) => {
+                setAssistText(event.target.value);
+                setAssistResult(null);
+              }}
+              placeholder="예: 발표를 해야 해서 떨리고, 친구들이 나를 볼까 봐 걱정됐어요."
+              rows={5}
+            />
+            <div className="emotion-assist-actions">
+              <button
+                className="emotion-assist-primary"
+                type="button"
+                onClick={recommendFromSituation}
+                disabled={assistText.trim().length < 2}
+              >
+                가까운 감정 찾기
+              </button>
+            </div>
+            {assistResult && (
+              <div className="emotion-assist-result">
+                <div className="emotion-assist-result-copy">
+                  <span className="emotion-assist-kicker">추천 감정</span>
+                  <strong>{assistResult.emotion.name}</strong>
+                  <p>{assistResult.explanation}</p>
+                </div>
+                <button
+                  className="emotion-assist-accept"
+                  type="button"
+                  data-emotion={assistResult.emotion.name}
+                  onClick={acceptRecommendation}
+                >
+                  이 감정으로 강도 체크하기
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            <button
+              className="emotion-uncertain-entry"
+              type="button"
+              onClick={() => setAssistOpen(true)}
+            >
+              <span>내 감정을 잘 모르겠어요</span>
+              <strong>있었던 일을 적고 가까운 감정을 추천받기</strong>
+            </button>
+            <div className="emotion-family-picker" role="list" aria-label="감정 가족 선택">
+              {familyGroups.map((group) => (
+                <button
+                  className="emotion-family-choice"
+                  data-family={group.family}
+                  type="button"
+                  style={{
+                    '--family-accent': group.accent,
+                    '--family-tint': group.tint,
+                  }}
+                  key={group.family}
+                  onClick={() => setSelectedFamily(group.family)}
+                >
+                  <div className="emotion-family-choice-art" aria-hidden="true">
+                    <span>{group.emoji}</span>
+                  </div>
+                  <div className="emotion-family-choice-copy">
+                    <div className="emotion-family-choice-title">
+                      <span className="emotion-family-choice-emoji" aria-hidden="true">{group.emoji}</span>
+                      <span>{group.title}</span>
+                    </div>
+                    <div className="emotion-family-choice-summary">{group.summary}</div>
+                  </div>
+                  <div className="emotion-family-choice-count">{group.emotions.length}개 감정</div>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     );
   }

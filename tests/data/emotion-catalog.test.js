@@ -13,8 +13,8 @@ const names = (arr) => arr.map((e) => e.name);
 const FAMILIES = ['joy', 'calm', 'sad', 'anger', 'worry', 'neutral'];
 
 describe('EMOTION_CATALOG 구성', () => {
-  it('총 60개 감정을 제공한다', () => {
-    expect(EMOTION_CATALOG).toHaveLength(60);
+  it('총 54개 감정을 제공한다', () => {
+    expect(EMOTION_CATALOG).toHaveLength(54);
   });
 
   it('핵심 12개가 그대로 존재한다', () => {
@@ -44,25 +44,25 @@ describe('EMOTION_CATALOG 구성', () => {
   });
 
   it('이름은 중복되지 않는다', () => {
-    expect(new Set(names(EMOTION_CATALOG)).size).toBe(60);
+    expect(new Set(names(EMOTION_CATALOG)).size).toBe(54);
   });
 });
 
 describe('가족 재설계 분류', () => {
   const byName = Object.fromEntries(EMOTION_CATALOG.map((e) => [e.name, e]));
 
-  it('각 감정 가족은 10개씩 구성된다', () => {
+  it('각 감정 가족은 9개씩 구성된다', () => {
     const counts = Object.fromEntries(FAMILIES.map((family) => [family, 0]));
     for (const emotion of EMOTION_CATALOG) {
       counts[emotion.family] += 1;
     }
     expect(counts).toEqual({
-      joy: 10,
-      calm: 10,
-      sad: 10,
-      anger: 10,
-      worry: 10,
-      neutral: 10,
+      joy: 9,
+      calm: 9,
+      sad: 9,
+      anger: 9,
+      worry: 9,
+      neutral: 9,
     });
   });
 
@@ -93,14 +93,14 @@ describe('가족 재설계 분류', () => {
     expect(byName.부끄러워.family).toBe('worry');
   });
 
-  it('신규 확장 감정 26개가 존재한다', () => {
+  it('신규 확장 감정 20개가 존재한다', () => {
     for (const n of [
-      '기뻐', '활기차',
+      '기뻐',
       '차분해', '안정돼', '여유로워', '따뜻해',
-      '눈물나', '허전해', '그리워',
-      '분해', '답답해', '불공평해', '약올라', '화끈거려', '못마땅해', '질투나',
-      '조마조마해', '떨려', '겁나', '망설여져',
-      '멍해', '어색해', '집중돼', '놀라워', '심심해', '복잡해',
+      '눈물나', '그리워',
+      '분해', '답답해', '불공평해', '약올라', '못마땅해', '질투나',
+      '조마조마해', '떨려', '망설여져',
+      '어색해', '집중돼', '놀라워', '심심해', '복잡해',
     ]) {
       expect(byName[n], `${n} 누락`).toBeTruthy();
     }
@@ -108,7 +108,7 @@ describe('가족 재설계 분류', () => {
 });
 
 describe('emotionsForLevel 단계별 누적 개수', () => {
-  const expected = { 1: 10, 2: 17, 3: 24, 4: 31, 5: 38, 6: 45, 7: 52, 8: 60 };
+  const expected = { 1: 10, 2: 17, 3: 24, 4: 30, 5: 36, 6: 42, 7: 48, 8: 54 };
 
   for (const [lvl, count] of Object.entries(expected)) {
     it(`${lvl}단계 = ${count}개`, () => {
@@ -119,7 +119,7 @@ describe('emotionsForLevel 단계별 누적 개수', () => {
   it('범위를 벗어난 입력은 1~8로 보정한다', () => {
     expect(emotionsForLevel(0)).toHaveLength(10);
     expect(emotionsForLevel(-5)).toHaveLength(10);
-    expect(emotionsForLevel(99)).toHaveLength(60);
+    expect(emotionsForLevel(99)).toHaveLength(54);
     expect(emotionsForLevel(NaN)).toHaveLength(10);
   });
 
@@ -142,14 +142,14 @@ describe('nextLevelEmotions 다음 단계에서 새로 등장하는 감정', () 
     expect(nextLevelEmotions(99)).toEqual([]);
   });
 
-  it('각 다음 단계 묶음 개수는 7,7,7,7,7,7,8이다', () => {
+  it('각 다음 단계 묶음 개수는 7,7,6,6,6,6,6이다', () => {
     expect(nextLevelEmotions(1)).toHaveLength(7);
     expect(nextLevelEmotions(2)).toHaveLength(7);
-    expect(nextLevelEmotions(3)).toHaveLength(7);
-    expect(nextLevelEmotions(4)).toHaveLength(7);
-    expect(nextLevelEmotions(5)).toHaveLength(7);
-    expect(nextLevelEmotions(6)).toHaveLength(7);
-    expect(nextLevelEmotions(7)).toHaveLength(8);
+    expect(nextLevelEmotions(3)).toHaveLength(6);
+    expect(nextLevelEmotions(4)).toHaveLength(6);
+    expect(nextLevelEmotions(5)).toHaveLength(6);
+    expect(nextLevelEmotions(6)).toHaveLength(6);
+    expect(nextLevelEmotions(7)).toHaveLength(6);
   });
 });
 
@@ -196,6 +196,6 @@ describe('emotion images', () => {
   });
 
   it('감정마다 고유 이미지를 사용한다', () => {
-    expect(new Set(EMOTION_CATALOG.map((emotion) => emotion.image)).size).toBe(60);
+    expect(new Set(EMOTION_CATALOG.map((emotion) => emotion.image)).size).toBe(54);
   });
 });

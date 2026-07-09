@@ -118,6 +118,30 @@ describe('EmotionGrid', () => {
     fireEvent.click(getByText('다른 마음'));
     expect(container.querySelectorAll('button[data-family]').length).toBe(2);
   });
+
+  it('recommends an emotion from a written situation and selects it', () => {
+    const onSelect = vi.fn();
+    const familyEmotions = [
+      { name: '행복해', icon: '😊', color: '#FFD700', category: 'positive', family: 'joy', energy: 1, valence: 2, unlockLevel: 1 },
+      { name: '걱정돼', icon: '😰', color: '#708090', category: 'negative', family: 'worry', energy: 1, valence: -2, unlockLevel: 1 },
+      { name: '떨려', icon: '🫨', color: '#9575CD', category: 'negative', family: 'worry', energy: 2, valence: -1, unlockLevel: 7 },
+    ];
+    const { container, getByText } = render(
+      <EmotionGrid emotions={familyEmotions} useFamilies={true} onSelect={onSelect} />
+    );
+
+    fireEvent.click(getByText('내 감정을 잘 모르겠어요'));
+    fireEvent.change(container.querySelector('.emotion-assist-textarea'), {
+      target: { value: '발표를 해야 해서 손이 떨리고 걱정됐어요.' },
+    });
+    fireEvent.click(getByText('가까운 감정 찾기'));
+
+    expect(getByText('추천 감정')).toBeTruthy();
+    expect(getByText('떨려')).toBeTruthy();
+
+    fireEvent.click(getByText('이 감정으로 강도 체크하기'));
+    expect(onSelect).toHaveBeenCalledWith('떨려');
+  });
 });
 
 describe('DrawingTestScreen', () => {

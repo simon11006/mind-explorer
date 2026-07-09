@@ -1,7 +1,7 @@
 // 감정 어휘 단일 출처 + 단계(level) 로직.
 // 설계: docs/superpowers/specs/2026-06-15-emotion-vocabulary-learning-design.md
 // 핵심 12개는 기존 emotion-module.js의 name/icon/color와 동일(과거 기록·분석 호환).
-// 확장 15개는 "초등학생이 자주 느끼는 감정" 큐레이션 초안. valence(기분)/energy(에너지)는
+// 확장 감정은 "초등학생이 자주 느끼는 감정" 큐레이션 초안. valence(기분)/energy(에너지)는
 // 무드미터식 배치용 좌표(음수=불쾌/낮음, 양수=유쾌/높음). category는 분석 호환용으로 유지.
 
 import { EMOTION_IMAGE_SLUGS, resolveEmotionImage } from './emotion-images.js';
@@ -47,33 +47,27 @@ const RAW_EMOTION_CATALOG = [
   { name: '실망했어', icon: '😟', color: '#546E7A', category: 'negative', coreOf: '슬퍼',   valence: -2, energy: -1, unlockLevel: 4, family: 'sad' },
   // ── 단계 4 계속 ──
   { name: '부끄러워', icon: '😳', color: '#EC407A', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 0,  unlockLevel: 4, family: 'worry' },
-  { name: '홀가분해', icon: '😮‍💨', color: '#B2EBF2', category: 'positive', coreOf: '편안해', valence: 2, energy: 0, unlockLevel: 4, family: 'calm' },
   { name: '당황스러워', icon: '😵', color: '#9575CD', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 1, unlockLevel: 4, family: 'worry' },
-  // ── 단계 5 (+7 → 38), 단계 6 (+7 → 45), 단계 7 (+7 → 52), 단계 8 (+8 → 60) ──
+  // ── 단계 5~8: 최종 54개(감정 가족별 9개) ──
   { name: '고마워',   icon: '🥰', color: '#FFD54F', category: 'positive', coreOf: '행복해', valence: 2,  energy: 0,  unlockLevel: 5, family: 'joy' },
   { name: '미안해',   icon: '😥', color: '#78909C', category: 'negative', coreOf: '슬퍼',   valence: -1, energy: 0,  unlockLevel: 5, family: 'sad' },
   { name: '쓸쓸해',   icon: '🌧️', color: '#3F51B5', category: 'negative', coreOf: '외로워', valence: -2, energy: -2, unlockLevel: 5, family: 'sad' },
   { name: '기뻐',     icon: '😁', color: '#FFB74D', category: 'positive', coreOf: '행복해', valence: 2,  energy: 2,  unlockLevel: 5, family: 'joy' },
-  { name: '활기차',   icon: '⚡', color: '#FFA726', category: 'positive', coreOf: '행복해', valence: 2,  energy: 2,  unlockLevel: 5, family: 'joy' },
   { name: '차분해',   icon: '🧘', color: '#80CBC4', category: 'positive', coreOf: '편안해', valence: 2,  energy: -1, unlockLevel: 5, family: 'calm' },
   { name: '안정돼',   icon: '🛡️', color: '#A5D6A7', category: 'positive', coreOf: '편안해', valence: 2,  energy: -1, unlockLevel: 5, family: 'calm' },
   { name: '여유로워', icon: '🍃', color: '#B2DFDB', category: 'positive', coreOf: '편안해', valence: 2,  energy: -2, unlockLevel: 6, family: 'calm' },
   { name: '따뜻해',   icon: '☀️', color: '#FFE082', category: 'positive', coreOf: '편안해', valence: 2,  energy: 0,  unlockLevel: 6, family: 'calm' },
   { name: '눈물나',   icon: '😭', color: '#64B5F6', category: 'negative', coreOf: '슬퍼',   valence: -2, energy: -1, unlockLevel: 6, family: 'sad' },
-  { name: '허전해',   icon: '🌫️', color: '#90A4AE', category: 'negative', coreOf: '외로워', valence: -2, energy: -2, unlockLevel: 6, family: 'sad' },
   { name: '그리워',   icon: '💭', color: '#7986CB', category: 'negative', coreOf: '외로워', valence: -1, energy: -1, unlockLevel: 6, family: 'sad' },
   { name: '분해',     icon: '😡', color: '#D32F2F', category: 'negative', coreOf: '화가 나', valence: -2, energy: 2,  unlockLevel: 6, family: 'anger' },
   { name: '답답해',   icon: '😤', color: '#F4511E', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 6, family: 'anger' },
   { name: '불공평해', icon: '⚖️', color: '#C62828', category: 'negative', coreOf: '화가 나', valence: -2, energy: 1,  unlockLevel: 7, family: 'anger' },
   { name: '약올라',   icon: '😠', color: '#E53935', category: 'negative', coreOf: '화가 나', valence: -1, energy: 2,  unlockLevel: 7, family: 'anger' },
-  { name: '화끈거려', icon: '🔥', color: '#FF7043', category: 'negative', coreOf: '화가 나', valence: -1, energy: 2,  unlockLevel: 7, family: 'anger' },
   { name: '못마땅해', icon: '🙄', color: '#BF360C', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 7, family: 'anger' },
   { name: '질투나',   icon: '😒', color: '#8D6E63', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 7, family: 'anger' },
   { name: '조마조마해', icon: '😖', color: '#7E57C2', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 2, unlockLevel: 7, family: 'worry' },
   { name: '떨려',     icon: '🫨', color: '#9575CD', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 2,  unlockLevel: 7, family: 'worry' },
-  { name: '겁나',     icon: '😨', color: '#5C6BC0', category: 'negative', coreOf: '걱정돼', valence: -2, energy: 2,  unlockLevel: 8, family: 'worry' },
   { name: '망설여져', icon: '🤔', color: '#7B1FA2', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 0,  unlockLevel: 8, family: 'worry' },
-  { name: '멍해',     icon: '😶', color: '#9E9E9E', category: 'neutral',  coreOf: '피곤해', valence: 0,  energy: -2, unlockLevel: 8, family: 'neutral' },
   { name: '어색해',   icon: '😐', color: '#B0BEC5', category: 'neutral',  coreOf: '고민돼', valence: -1, energy: 0,  unlockLevel: 8, family: 'neutral' },
   { name: '집중돼',   icon: '🎯', color: '#4DB6AC', category: 'neutral',  coreOf: '궁금해', valence: 1,  energy: 1,  unlockLevel: 8, family: 'neutral' },
   { name: '놀라워',   icon: '😮', color: '#FFCC80', category: 'neutral',  coreOf: '궁금해', valence: 1,  energy: 2,  unlockLevel: 8, family: 'neutral' },
