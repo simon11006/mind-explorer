@@ -613,10 +613,12 @@
 .emotion-family-detail-cards {
     flex: 1 1 auto;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(160px, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
     gap: var(--mte-legacy-space-12px);
+    width: min(100%, 780px);
     min-height: 0;
+    align-self: center;
     align-content: center;
 }
 .emotion-family-detail .emotion-button {
@@ -2227,9 +2229,11 @@
     }
 
     #emotion-module .emotion-family-detail-cards {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(150px, 1fr));
         grid-template-rows: repeat(3, minmax(0, 1fr));
         gap: clamp(8px, 1.3vh, var(--mte-legacy-space-14px));
+        width: min(100%, 780px);
+        justify-content: center;
         align-content: stretch;
     }
 
@@ -2352,6 +2356,7 @@
     .emotion-family-detail-cards {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: none;
+        width: 100%;
     }
 
     .emotion-uncertain-entry,
