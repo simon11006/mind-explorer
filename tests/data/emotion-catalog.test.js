@@ -108,7 +108,7 @@ describe('가족 재설계 분류', () => {
 });
 
 describe('emotionsForLevel 단계별 누적 개수', () => {
-  const expected = { 1: 10, 2: 13, 3: 17, 4: 21, 5: 24, 6: 28, 7: 31, 8: 60 };
+  const expected = { 1: 10, 2: 17, 3: 24, 4: 31, 5: 38, 6: 45, 7: 52, 8: 60 };
 
   for (const [lvl, count] of Object.entries(expected)) {
     it(`${lvl}단계 = ${count}개`, () => {
@@ -131,8 +131,10 @@ describe('emotionsForLevel 단계별 누적 개수', () => {
 });
 
 describe('nextLevelEmotions 다음 단계에서 새로 등장하는 감정', () => {
-  it('1단계의 다음은 핵심 3개 뿌듯해/고민돼/외로워', () => {
-    expect(names(nextLevelEmotions(1)).sort()).toEqual(['고민돼', '뿌듯해', '외로워'].sort());
+  it('1단계의 다음은 7개 감정 묶음이다', () => {
+    expect(names(nextLevelEmotions(1)).sort()).toEqual(
+      ['고민돼', '긴장돼', '뿌듯해', '신나', '외로워', '짜증나', '포근해'].sort()
+    );
   });
 
   it('최고 단계(8)의 다음은 없음', () => {
@@ -140,14 +142,14 @@ describe('nextLevelEmotions 다음 단계에서 새로 등장하는 감정', () 
     expect(nextLevelEmotions(99)).toEqual([]);
   });
 
-  it('각 다음 단계 묶음 개수는 3,4,4,3,4,3,29다', () => {
-    expect(nextLevelEmotions(1)).toHaveLength(3);
-    expect(nextLevelEmotions(2)).toHaveLength(4);
-    expect(nextLevelEmotions(3)).toHaveLength(4);
-    expect(nextLevelEmotions(4)).toHaveLength(3);
-    expect(nextLevelEmotions(5)).toHaveLength(4);
-    expect(nextLevelEmotions(6)).toHaveLength(3);
-    expect(nextLevelEmotions(7)).toHaveLength(29);
+  it('각 다음 단계 묶음 개수는 7,7,7,7,7,7,8이다', () => {
+    expect(nextLevelEmotions(1)).toHaveLength(7);
+    expect(nextLevelEmotions(2)).toHaveLength(7);
+    expect(nextLevelEmotions(3)).toHaveLength(7);
+    expect(nextLevelEmotions(4)).toHaveLength(7);
+    expect(nextLevelEmotions(5)).toHaveLength(7);
+    expect(nextLevelEmotions(6)).toHaveLength(7);
+    expect(nextLevelEmotions(7)).toHaveLength(8);
   });
 });
 

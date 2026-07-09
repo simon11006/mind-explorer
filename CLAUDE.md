@@ -22,7 +22,7 @@
 
 감정 나침반에 감정을 추가할 때는 React/ESM 쪽 단일 출처만 수정한다. classic 파일에는 추가하지 않는다.
 
-현재 감정 나침반 기준은 `joy`, `calm`, `sad`, `anger`, `worry`, `neutral` 6개 가족에 각각 10개씩, 총 60개 감정이다. 새 감정을 추가할 때는 한 가족만 11개가 되지 않도록 가족별 개수와 단계별 누적 개수를 함께 재조정한다. `부끄러워`처럼 자기노출, 사회적 평가, 실수 걱정과 연결되는 감정은 `worry` 가족에 둔다.
+현재 감정 나침반 기준은 `joy`, `calm`, `sad`, `anger`, `worry`, `neutral` 6개 가족에 각각 10개씩, 총 60개 감정이다. 단계별 누적 개수는 10/17/24/31/38/45/52/60이다. 새 감정을 추가할 때는 한 가족만 11개가 되지 않도록 가족별 개수와 단계별 누적 개수를 함께 재조정한다. `부끄러워`처럼 자기노출, 사회적 평가, 실수 걱정과 연결되는 감정은 `worry` 가족에 둔다.
 
 1. `src/data/emotion-catalog.js`의 `RAW_EMOTION_CATALOG` 끝에 새 감정을 추가한다. 필수 필드는 `name`, `icon`, `color`, `category`, `coreOf`, `valence`, `energy`, `unlockLevel`, `family`다.
 2. `src/data/emotion-images.js`의 `EMOTION_IMAGE_SLUGS`에 같은 순서로 새 slug를 추가한다. `RAW_EMOTION_CATALOG` 순서와 `EMOTION_IMAGE_SLUGS` 순서가 1:1로 맞아야 한다.
