@@ -2370,3 +2370,471 @@
         flex-direction: column;
     }
 }
+
+/* -----------------------------------------------------------------
+   Emotion Compass presentation layer
+   ----------------------------------------------------------------- */
+#emotion-module:not(.hidden) {
+    --emotion-stage-ink: #172033;
+    --emotion-stage-muted: #64748b;
+    --emotion-stage-line: rgba(30, 64, 175, 0.12);
+    --emotion-stage-surface: rgba(255, 255, 255, 0.9);
+    --emotion-stage-shadow: 0 24px 60px rgba(35, 47, 78, 0.14);
+}
+
+#emotion-module:not(.hidden) > .module-content:not(.hidden),
+#emotion-module:not(.hidden) > .module-footer {
+    position: relative;
+    z-index: 1;
+}
+
+#emotion-module .emotion-flow-header {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: clamp(12px, 1.7vw, 22px);
+    align-items: center;
+    width: 100%;
+    margin: 0 0 clamp(12px, 1.8vh, 18px);
+}
+
+#emotion-module .emotion-flow-step {
+    display: grid;
+    place-items: center;
+    min-width: clamp(64px, 8vw, 88px);
+    height: clamp(44px, 6vh, 58px);
+    padding: 0 14px;
+    border-radius: 999px;
+    color: #1f3a5f;
+    background: #ffffff;
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    box-shadow: 0 10px 28px rgba(59, 130, 246, 0.13);
+    font-size: clamp(0.9rem, 1.4vh, 1.02rem);
+    font-weight: 950;
+    white-space: nowrap;
+}
+
+#emotion-module .emotion-flow-eyebrow {
+    margin: 0 0 4px;
+    color: #2563eb;
+    font-size: clamp(0.72rem, 1.25vh, 0.86rem);
+    font-weight: 950;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+#emotion-module .emotion-flow-header h2 {
+    margin: 0;
+    color: var(--emotion-stage-ink);
+    font-size: clamp(1.65rem, 3.35vh, 2.35rem);
+    font-weight: 950;
+    letter-spacing: 0;
+    line-height: 1.08;
+}
+
+#emotion-module .emotion-flow-subtitle {
+    margin: clamp(5px, 0.9vh, 8px) 0 0;
+    color: var(--emotion-stage-muted);
+    font-size: clamp(0.96rem, 1.55vh, 1.12rem);
+    font-weight: 760;
+    line-height: 1.36;
+}
+
+#emotion-module .emotion-step-body {
+    min-height: 0;
+    width: 100%;
+    border: 1px solid var(--emotion-stage-line);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.76);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+#emotion-module .emotion-selected {
+    align-self: center;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 14px;
+    width: min(100%, 440px);
+    margin: 0;
+    padding: 14px 18px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.08);
+}
+
+#emotion-module .emotion-large-icon {
+    display: grid;
+    place-items: center;
+    width: clamp(62px, 8.2vh, 82px);
+    height: clamp(62px, 8.2vh, 82px);
+    margin: 0;
+    border-radius: 22px;
+    background: linear-gradient(135deg, #eff6ff, #ffffff);
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    font-size: clamp(2.4rem, 5vh, 3.4rem);
+}
+
+#emotion-module .emotion-selected p {
+    margin: 0;
+    color: var(--emotion-stage-ink);
+    font-size: clamp(1.28rem, 2.4vh, 1.7rem);
+    font-weight: 950;
+    line-height: 1.18;
+}
+
+#emotion-module #emotion-intensity .btn,
+#emotion-module #submit-emotion,
+#emotion-module .recommendation-actions .btn {
+    min-height: 48px;
+    border-radius: 999px;
+    padding: 12px 24px;
+    border: 0;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb, #14b8a6);
+    box-shadow: 0 16px 34px rgba(37, 99, 235, 0.22);
+    font-size: 1rem;
+    font-weight: 950;
+}
+
+#emotion-module .recommendation-actions .btn-secondary {
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+
+#emotion-module:not(.hidden) > .module-footer {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+#emotion-module:not(.hidden) > .module-footer .btn {
+    min-height: 42px;
+    border-radius: 999px;
+    padding: 10px 20px;
+    color: #475569;
+    background: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    font-weight: 900;
+}
+
+#emotion-module .emotion-uncertain-entry {
+    border: 1px solid rgba(59, 130, 246, 0.16);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: 0 14px 32px rgba(30, 64, 175, 0.09);
+}
+
+#emotion-module .emotion-family-choice {
+    border-radius: 22px;
+    box-shadow: 0 16px 34px rgba(15, 23, 42, 0.09);
+}
+
+#emotion-module .emotion-family-choice-art {
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.62);
+}
+
+#emotion-module .emotion-family-detail,
+#emotion-module .emotion-assist-panel {
+    border-radius: 24px;
+    border-color: color-mix(in srgb, var(--family-accent, #60a5fa) 28%, white);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.76), rgba(255, 255, 255, 0.58)),
+        linear-gradient(135deg, color-mix(in srgb, var(--family-accent, #60a5fa) 13%, white), var(--family-tint, #f8fafc));
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.09);
+}
+
+#emotion-module .emotion-family-detail .emotion-button {
+    border-radius: 18px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+#emotion-module .emotion-assist-textarea,
+#emotion-module #emotion-reason-input {
+    border-radius: 22px;
+    border: 2px solid rgba(96, 165, 250, 0.18);
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+#emotion-module .emotion-assist-textarea:focus,
+#emotion-module #emotion-reason-input:focus {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 5px rgba(96, 165, 250, 0.16), inset 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+#emotion-module .common-reasons-wrapper {
+    margin: 0;
+    padding: clamp(12px, 1.7vh, 18px);
+    border-radius: 22px;
+    border: 1px solid rgba(96, 165, 250, 0.16);
+    background: rgba(239, 246, 255, 0.64);
+}
+
+#emotion-module .common-reasons-wrapper h3 {
+    margin: 0 0 10px;
+    color: #334155;
+    font-size: clamp(0.98rem, 1.55vh, 1.12rem);
+    font-weight: 900;
+}
+
+#emotion-module .common-reasons {
+    margin: 0;
+}
+
+#emotion-module .common-reason-btn {
+    border: 1px solid rgba(59, 130, 246, 0.14);
+    background: #ffffff;
+    color: #334155;
+    font-weight: 850;
+    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+}
+
+#emotion-module .common-reason-btn.selected {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+#emotion-module #recommendation-content {
+    overflow: hidden;
+}
+
+#emotion-module .letter-container {
+    width: min(100%, 640px);
+    max-width: 100%;
+    margin: 0 auto;
+    transform: none;
+    border-radius: 24px;
+    border-color: rgba(251, 191, 36, 0.3);
+    box-shadow: 0 18px 42px rgba(120, 72, 12, 0.12);
+}
+
+#emotion-module .recommended-activities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.4vh, 16px);
+    margin: clamp(10px, 1.4vh, 16px) 0 0;
+}
+
+#emotion-module .activity-card {
+    border-radius: 18px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+@media (min-width: 601px) {
+    #emotion-module:not(.hidden) {
+        justify-content: center;
+        padding: clamp(12px, 2vh, 24px);
+        background-color: #f6faff;
+    }
+
+    #emotion-module:not(.hidden)::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg width='1600' height='1000' viewBox='0 0 1600 1000' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='1600' height='1000' fill='%23F6FAFF'/%3E%3Cpath d='M0 780C176 704 300 724 470 774C657 830 822 844 1030 762C1240 679 1418 637 1600 716V1000H0V780Z' fill='%23DFF5EA'/%3E%3Cpath d='M0 835C222 758 374 809 570 852C758 893 915 864 1098 805C1291 743 1440 754 1600 820V1000H0V835Z' fill='%23E7F0FF'/%3E%3Cpath d='M128 164H1472' stroke='%23D8E3F7' stroke-width='2' stroke-linecap='round' stroke-dasharray='10 18'/%3E%3Cpath d='M188 258H1412' stroke='%23D8E3F7' stroke-width='2' stroke-linecap='round' stroke-dasharray='8 22'/%3E%3Cpath d='M250 352H1350' stroke='%23D8E3F7' stroke-width='2' stroke-linecap='round' stroke-dasharray='8 22'/%3E%3Cpath d='M1320 138L1368 158L1392 206L1372 254L1324 278L1276 258L1252 210L1272 162L1320 138Z' fill='%23FFE6A7' stroke='%23FDBA74' stroke-width='8'/%3E%3Cpath d='M1338 194L1318 234L1302 214L1338 194Z' fill='%23FB7185'/%3E%3Cpath d='M1338 194L1298 174L1318 234L1338 194Z' fill='%2360A5FA'/%3E%3Cpath d='M220 146C270 92 350 98 392 158C428 210 412 286 352 316C300 342 228 318 198 266C174 224 184 184 220 146Z' fill='%23FFFFFF' fill-opacity='.72' stroke='%23DDE9F8' stroke-width='5'/%3E%3Cpath d='M276 194C291 176 318 176 334 194C350 212 350 239 332 256C314 273 286 273 270 255C254 237 258 212 276 194Z' fill='%23FDE68A'/%3E%3C/svg%3E");
+        background-size: cover;
+        background-position: center;
+        opacity: 0.95;
+    }
+
+    #emotion-module > .module-content:not(.hidden) {
+        display: flex;
+        flex-direction: column;
+        width: min(1180px, calc(100vw - 40px));
+        max-width: 1180px;
+        min-height: min(720px, calc(100dvh - 94px));
+        max-height: calc(100dvh - 86px);
+        margin: 0 auto;
+        padding: clamp(20px, 2.4vh, 30px);
+        overflow: hidden;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 28px;
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: var(--emotion-stage-shadow);
+        backdrop-filter: blur(12px);
+    }
+
+    #emotion-module #emotion-selection:not(.hidden) {
+        width: min(1180px, calc(100vw - 40px));
+        max-width: 1180px;
+        min-height: min(720px, calc(100dvh - 94px));
+        max-height: calc(100dvh - 86px);
+        padding: clamp(20px, 2.4vh, 30px);
+    }
+
+    #emotion-module #emotion-selection h2 {
+        margin: 0;
+    }
+
+    #emotion-module #emotion-selection #emotion-buttons.emotion-family-panels {
+        gap: clamp(12px, 1.6vh, 18px);
+    }
+
+    #emotion-module .emotion-family-stage {
+        gap: clamp(12px, 1.6vh, 18px);
+    }
+
+    #emotion-module .emotion-family-picker {
+        gap: clamp(14px, 1.9vh, 20px);
+    }
+
+    #emotion-module .emotion-family-choice {
+        padding: clamp(18px, 2.2vh, 28px);
+    }
+
+    #emotion-module #emotion-intensity:not(.hidden),
+    #emotion-module #emotion-reason:not(.hidden),
+    #emotion-module #emotion-recommendation:not(.hidden) {
+        align-items: center;
+    }
+
+    #emotion-module .emotion-step-body-intensity {
+        flex: 1 1 auto;
+        display: grid;
+        grid-template-columns: minmax(240px, 0.72fr) minmax(420px, 1fr);
+        grid-template-rows: 1fr auto;
+        gap: clamp(14px, 2vw, 26px);
+        align-items: center;
+        padding: clamp(18px, 2.4vh, 28px);
+    }
+
+    #emotion-module .emotion-step-body-intensity .emotion-selected {
+        width: 100%;
+    }
+
+    #emotion-module .intensity-selection {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: clamp(24px, 3vh, 34px);
+        border-radius: 26px;
+        background: rgba(248, 250, 252, 0.82);
+        border: 1px solid rgba(96, 165, 250, 0.14);
+    }
+
+    #emotion-module .intensity-preview-container {
+        grid-column: 1 / 3;
+        height: clamp(58px, 8vh, 86px);
+        margin: 0;
+    }
+
+    #emotion-module #intensity-next-btn,
+    #emotion-module #submit-emotion {
+        align-self: center;
+        margin-top: clamp(12px, 1.7vh, 18px);
+    }
+
+    #emotion-module .emotion-step-body-reason {
+        flex: 1 1 auto;
+        display: grid;
+        grid-template-columns: minmax(220px, 0.64fr) minmax(430px, 1fr);
+        grid-template-rows: auto 1fr;
+        gap: clamp(14px, 2vw, 22px);
+        padding: clamp(18px, 2.2vh, 26px);
+    }
+
+    #emotion-module .emotion-step-body-reason .emotion-selected {
+        width: 100%;
+        align-self: start;
+    }
+
+    #emotion-module .emotion-step-body-reason .common-reasons-wrapper {
+        align-self: start;
+    }
+
+    #emotion-module .emotion-step-body-reason .form-group {
+        grid-column: 1 / 3;
+        margin: 0;
+        height: 100%;
+    }
+
+    #emotion-module #emotion-reason-input {
+        width: 100%;
+        height: 100%;
+        min-height: 160px;
+        resize: none;
+        padding: clamp(16px, 2vh, 22px);
+        font-size: clamp(1rem, 1.55vh, 1.14rem);
+        line-height: 1.55;
+    }
+
+    #emotion-module #emotion-recommendation #recommendation-content {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: min(100%, 900px);
+        max-width: 900px;
+        padding: clamp(14px, 1.8vh, 20px);
+    }
+
+    #emotion-module .recommendation-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: clamp(12px, 1.6vh, 18px);
+    }
+
+    #emotion-module:not(.hidden) > .module-footer {
+        flex-shrink: 0;
+        margin-top: clamp(8px, 1.3vh, 14px);
+    }
+}
+
+@media (min-width: 601px) and (max-height: 760px) {
+    #emotion-module .emotion-flow-header {
+        margin-bottom: 10px;
+    }
+
+    #emotion-module .emotion-flow-subtitle {
+        display: none;
+    }
+
+    #emotion-module > .module-content:not(.hidden),
+    #emotion-module #emotion-selection:not(.hidden) {
+        padding: clamp(14px, 2vh, 22px);
+    }
+
+    #emotion-module .emotion-step-body-intensity,
+    #emotion-module .emotion-step-body-reason {
+        padding: clamp(12px, 1.8vh, 20px);
+    }
+
+    #emotion-module .intensity-selection {
+        padding: clamp(16px, 2.4vh, 24px);
+    }
+
+    #emotion-module .intensity-numbers {
+        height: 60px;
+    }
+
+    #emotion-module .common-reasons-wrapper h3 {
+        margin-bottom: 6px;
+    }
+}
+
+@media (max-width: 900px) and (min-width: 601px) {
+    #emotion-module .emotion-step-body-intensity,
+    #emotion-module .emotion-step-body-reason {
+        grid-template-columns: 1fr;
+    }
+
+    #emotion-module .intensity-preview-container,
+    #emotion-module .emotion-step-body-reason .form-group {
+        grid-column: 1;
+    }
+
+    #emotion-module .emotion-selected {
+        width: min(100%, 520px);
+    }
+
+    #emotion-module .recommended-activities {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
