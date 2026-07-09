@@ -418,13 +418,34 @@
     width: 42px;
     height: 42px;
     margin-bottom: var(--mte-legacy-space-2px);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.82);
+    padding: 3px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.75);
 }
 
 .emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button img.emotion-icon {
     width: 34px;
     height: 34px;
 }
-.emotion-family-panel .emotion-button .emotion-name { font-size: var(--mte-legacy-fs-0p82rem); }
+.emotion-family-panel .emotion-button .emotion-name {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 94%;
+    min-height: 1.45em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: #111827;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 1px 5px rgba(15, 23, 42, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    font-size: var(--mte-legacy-fs-0p82rem);
+    font-weight: 900;
+    letter-spacing: 0;
+    text-align: center;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    white-space: nowrap;
+}
 .emotion-family-panel .emotion-button .emotion-desc { display: none; }
 
 /* 감정 버튼 스타일 */
@@ -1844,10 +1865,17 @@
         margin-bottom: clamp(var(--mte-legacy-space-2px), 3cqi, var(--mte-legacy-space-8px));
     }
 
+    #emotion-module .emotion-family-panel .emotion-button img.emotion-icon {
+        width: clamp(28px, 38cqi, 46px);
+        height: clamp(28px, 38cqi, 46px);
+        padding: clamp(2px, 3cqi, 4px);
+    }
+
     /* 레이블: 카드 폭의 16% (작을 때 0.65rem, 클 때 1.1rem 상한) */
     #emotion-module .emotion-family-panel .emotion-button .emotion-name {
         font-size: clamp(0.62rem, 15cqi, 1rem);
         line-height: 1.1;
+        padding: clamp(2px, 2.8cqi, 5px) clamp(5px, 6cqi, 9px);
     }
 
     /* 돌아가기 버튼 고정 */
