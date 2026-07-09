@@ -1730,6 +1730,12 @@
    position:fixed로 부모 체인 제약 없이 뷰포트 전체를 직접 덮는다.
    ────────────────────────────────────────────────────────────── */
 @media (min-width: 601px) {
+    html:has(#emotion-module:not(.hidden)),
+    body:has(#emotion-module:not(.hidden)) {
+        height: 100%;
+        overflow: hidden;
+    }
+
     /* 감정 모듈: 뷰포트 전체를 덮는 fixed 레이어(배경). 흰 카드는 가운데 정렬.
        13-responsive.css의 min-width:769px 블록이 .module-screen에
        min-height:100vh / overflow:visible / padding 을 !important로 강제하므로
@@ -1738,7 +1744,7 @@
         position: fixed;
         inset: 0;
         width: 100%;
-        height: 100%;
+        height: 100dvh;
         min-height: 0;   /* 데스크탑 min-height:100vh 무력화 */
         max-height: none;
         max-width: none; /* .module-screen max-width:900px 무력화 */
@@ -1746,7 +1752,7 @@
         flex-direction: column;
         align-items: center; /* 흰 카드를 가로 가운데로 */
         overflow: hidden;   /* 데스크탑 overflow:visible 무력화 */
-        padding: var(--spacing-lg, var(--mte-legacy-space-1p5rem));
+        padding: clamp(10px, 1.7vh, var(--mte-legacy-space-1p5rem)) clamp(14px, 1.7vw, var(--mte-legacy-space-1p5rem));
         margin: 0;
         z-index: 100;
         box-sizing: border-box;
@@ -1771,9 +1777,18 @@
         flex-direction: column;
         min-height: 0;
         overflow: hidden;
+        padding: clamp(14px, 2vh, var(--mte-legacy-space-24px));
         margin-left: auto;
         margin-right: auto;
         margin-bottom: 0;
+    }
+
+    #emotion-module #emotion-selection h2 {
+        flex: 0 0 auto;
+        margin-top: 0;
+        margin-bottom: clamp(8px, 1.4vh, var(--mte-legacy-space-12px));
+        font-size: clamp(1.15rem, 2.3vh, 1.7rem);
+        line-height: 1.2;
     }
 
     /* 감정 패널 그리드: 3행×2열, 행 균등 분배 */
@@ -1783,7 +1798,8 @@
         align-items: stretch;
         grid-template-rows: repeat(3, 1fr);
         overflow: hidden;
-        margin: var(--mte-legacy-space-8px) 0 0;
+        margin: 0;
+        gap: clamp(8px, 1.2vh, var(--mte-legacy-space-10px));
     }
 
     /* 각 감정 패널: flex 열로 내부 공간 분배 */
@@ -1792,6 +1808,14 @@
         flex-direction: column;
         min-height: 0;
         overflow: hidden;
+        padding: clamp(8px, 1.2vh, var(--mte-legacy-space-10px));
+    }
+
+    #emotion-module .emotion-family-label {
+        flex: 0 0 auto;
+        margin-bottom: clamp(5px, 0.8vh, var(--mte-legacy-space-8px));
+        font-size: clamp(0.78rem, 1.5vh, var(--mte-legacy-fs-0p9rem));
+        line-height: 1.15;
     }
 
     /* 카드 그리드: 카드를 정사각형으로 적당히 키우고, 줄을 패널 세로 가운데에 배치.
@@ -1801,8 +1825,8 @@
         min-height: 0;
         overflow: hidden;
         align-content: center;
-        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-        gap: var(--mte-legacy-space-10px);
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: clamp(6px, 1vh, var(--mte-legacy-space-10px));
     }
 
     /* 카드: 정사각형, 컨테이너 등록 → 내부 아이콘·글자가 cqi로 카드 폭 추적 */
@@ -1811,6 +1835,7 @@
         min-height: 0;
         height: auto;
         aspect-ratio: 1 / 1;
+        gap: clamp(2px, 0.8vh, var(--mte-legacy-space-6px));
     }
 
     /* 아이콘: 카드 폭의 28% (작을 때 1.2rem, 클 때 2.6rem 상한) */
@@ -1821,7 +1846,8 @@
 
     /* 레이블: 카드 폭의 16% (작을 때 0.65rem, 클 때 1.1rem 상한) */
     #emotion-module .emotion-family-panel .emotion-button .emotion-name {
-        font-size: clamp(0.65rem, 16cqi, 1.1rem);
+        font-size: clamp(0.62rem, 15cqi, 1rem);
+        line-height: 1.1;
     }
 
     /* 돌아가기 버튼 고정 */
