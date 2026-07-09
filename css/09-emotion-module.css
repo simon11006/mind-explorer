@@ -405,6 +405,216 @@
 .emotion-family-panel { border: 1px solid var(--mte-legacy-rgba-0-0-0-0p06); border-radius: 14px; padding: var(--mte-legacy-space-10px); }
 .emotion-family-label { font-size: var(--mte-legacy-fs-0p9rem); font-weight: 800; color: var(--mte-legacy-37474f); margin: 0 var(--mte-legacy-space-2px) var(--mte-legacy-space-8px); }
 .emotion-family-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--fam-card-min, 72px), 1fr)); gap: var(--mte-legacy-space-6px); }
+.emotion-family-picker {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--mte-legacy-space-12px);
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    align-content: stretch;
+}
+.emotion-family-choice {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: 1fr auto;
+    gap: var(--mte-legacy-space-10px) var(--mte-legacy-space-14px);
+    align-items: center;
+    min-height: 0;
+    padding: var(--mte-legacy-space-18px);
+    border: 2px solid color-mix(in srgb, var(--family-accent) 46%, white);
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 90% 13%, color-mix(in srgb, var(--family-accent) 30%, white) 0 17%, transparent 18%),
+        radial-gradient(circle at 8% 92%, rgba(255, 255, 255, 0.72) 0 18%, transparent 19%),
+        linear-gradient(135deg, color-mix(in srgb, var(--family-accent) 18%, white), var(--family-tint));
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    color: #111827;
+    cursor: pointer;
+    overflow: hidden;
+    text-align: left;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.emotion-family-choice::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.38), transparent 48%);
+}
+.emotion-family-choice[data-family="joy"] {
+    background:
+        radial-gradient(circle at 88% 14%, #ffd56f 0 18%, transparent 19%),
+        radial-gradient(circle at 14% 84%, rgba(255, 255, 255, 0.74) 0 17%, transparent 18%),
+        linear-gradient(135deg, #fff5c4, #ffe2a3 52%, #fff8e1);
+}
+.emotion-family-choice[data-family="calm"] {
+    background:
+        radial-gradient(circle at 86% 16%, #baf3cf 0 18%, transparent 19%),
+        linear-gradient(145deg, #dff8e7, #cdeed9 48%, #ecfdf5);
+}
+.emotion-family-choice[data-family="sad"] {
+    background:
+        radial-gradient(ellipse at 15% 88%, rgba(255, 255, 255, 0.72) 0 20%, transparent 21%),
+        linear-gradient(145deg, #dff1ff, #c7e3f8 48%, #edf8ff);
+}
+.emotion-family-choice[data-family="anger"] {
+    background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.42) 0 14%, transparent 14% 28%, rgba(255, 255, 255, 0.24) 28% 42%, transparent 42%),
+        linear-gradient(135deg, #ffe2e2, #ffc8c8 44%, #fff1f2);
+}
+.emotion-family-choice[data-family="worry"] {
+    background:
+        radial-gradient(circle at 86% 18%, #d6c5ff 0 18%, transparent 19%),
+        linear-gradient(145deg, #eee7ff, #ded2fb 48%, #f5f0ff);
+}
+.emotion-family-choice[data-family="neutral"] {
+    background:
+        radial-gradient(circle at 88% 15%, #d8dee6 0 18%, transparent 19%),
+        linear-gradient(145deg, #f8fafc, #e5e7eb 48%, #f4f4f5);
+}
+.emotion-family-choice:hover {
+    transform: translateY(-2px);
+    border-color: var(--family-accent);
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.13);
+}
+.emotion-family-choice > * {
+    position: relative;
+    z-index: 1;
+}
+.emotion-family-choice-art {
+    grid-row: 1 / 3;
+    display: grid;
+    place-items: center;
+    width: 74px;
+    height: 74px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--family-accent) 20%, white);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+.emotion-family-choice-art span {
+    font-size: 2.6rem;
+    filter: drop-shadow(0 2px 1px rgba(15, 23, 42, 0.15));
+}
+.emotion-family-choice-copy { min-width: 0; }
+.emotion-family-choice-title {
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-6px);
+    color: #111827;
+    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+    font-weight: 950;
+    letter-spacing: 0;
+    line-height: 1.2;
+}
+.emotion-family-choice-emoji {
+    flex: 0 0 auto;
+    font-size: 1.05em;
+}
+.emotion-family-choice-summary {
+    margin-top: var(--mte-legacy-space-8px);
+    color: #334155;
+    font-size: clamp(0.8rem, 1.1vw, 0.96rem);
+    font-weight: 750;
+    line-height: 1.35;
+}
+.emotion-family-choice-count {
+    justify-self: start;
+    align-self: end;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--family-accent) 14%, white);
+    color: #1f2937;
+    font-size: 0.78rem;
+    font-weight: 900;
+}
+.emotion-family-detail {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    width: 100%;
+    padding: var(--mte-legacy-space-14px);
+    border: 2px solid color-mix(in srgb, var(--family-accent) 34%, white);
+    border-radius: 16px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--family-accent) 12%, white), var(--family-tint));
+}
+.emotion-family-detail-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--mte-legacy-space-12px);
+    margin-bottom: var(--mte-legacy-space-12px);
+}
+.emotion-family-back {
+    border: 1px solid color-mix(in srgb, var(--family-accent) 45%, white);
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1f2937;
+    font-weight: 900;
+    padding: 7px 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+.emotion-family-detail-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--mte-legacy-space-8px);
+    color: #111827;
+    font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+    font-weight: 950;
+    letter-spacing: 0;
+    line-height: 1.15;
+}
+.emotion-family-detail-emoji { font-size: 1.6em; }
+.emotion-family-detail-count {
+    color: #334155;
+    font-size: 0.9rem;
+    font-weight: 900;
+}
+.emotion-family-detail-cards {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--mte-legacy-space-12px);
+    min-height: 0;
+    align-content: center;
+}
+.emotion-family-detail .emotion-button {
+    container-type: inline-size;
+    min-height: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    gap: clamp(4px, 1.2vh, var(--mte-legacy-space-8px));
+    padding: clamp(10px, 1.8vh, var(--mte-legacy-space-16px)) var(--mte-legacy-space-8px);
+}
+.emotion-family-detail .emotion-button img.emotion-icon {
+    width: clamp(48px, 34cqi, 84px);
+    height: clamp(48px, 34cqi, 84px);
+    margin-bottom: 0;
+    border-radius: 50%;
+    background: transparent;
+    padding: 0;
+    filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.2));
+}
+.emotion-family-detail .emotion-button .emotion-name {
+    display: block;
+    max-width: 96%;
+    color: #111827;
+    background: transparent;
+    box-shadow: none;
+    font-size: clamp(0.9rem, 16cqi, 1.25rem);
+    font-weight: 950;
+    letter-spacing: 0;
+    line-height: 1.12;
+    text-align: center;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.62), 0 0 8px rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+}
+.emotion-family-detail .emotion-button .emotion-desc { display: none; }
 /* 밀도: 감정 많을수록 카드 작게 → 태블릿 한 화면 */
 #emotion-buttons.emotion-family-panels.tier-normal { --fam-card-min: 80px; }
 #emotion-buttons.emotion-family-panels.tier-dense  { --fam-card-min: 70px; }
@@ -419,9 +629,9 @@
     height: 42px;
     margin-bottom: var(--mte-legacy-space-2px);
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.82);
-    padding: 3px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18), inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+    background: transparent;
+    padding: 0;
+    filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.18));
 }
 
 .emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button img.emotion-icon {
@@ -429,21 +639,19 @@
     height: 34px;
 }
 .emotion-family-panel .emotion-button .emotion-name {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
     max-width: 94%;
     min-height: 1.45em;
-    padding: 2px 7px;
-    border-radius: 999px;
+    padding: 0;
+    border-radius: 0;
     color: #111827;
-    background: rgba(255, 255, 255, 0.82);
-    box-shadow: 0 1px 5px rgba(15, 23, 42, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    background: transparent;
+    box-shadow: none;
     font-size: var(--mte-legacy-fs-0p82rem);
     font-weight: 900;
     letter-spacing: 0;
     text-align: center;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 8px rgba(255, 255, 255, 0.7);
     white-space: nowrap;
 }
 .emotion-family-panel .emotion-button .emotion-desc { display: none; }
@@ -1823,6 +2031,52 @@
         gap: clamp(8px, 1.2vh, var(--mte-legacy-space-10px));
     }
 
+    #emotion-module #emotion-selection #emotion-buttons.emotion-family-panels:has(.emotion-family-picker),
+    #emotion-module #emotion-selection #emotion-buttons.emotion-family-panels:has(.emotion-family-detail) {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+    }
+
+    #emotion-module .emotion-family-picker {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(10px, 1.5vh, var(--mte-legacy-space-14px));
+    }
+
+    #emotion-module .emotion-family-choice {
+        height: 100%;
+        padding: clamp(14px, 2.2vh, var(--mte-legacy-space-20px));
+    }
+
+    #emotion-module .emotion-family-choice-art {
+        width: clamp(62px, 8vh, 86px);
+        height: clamp(62px, 8vh, 86px);
+    }
+
+    #emotion-module .emotion-family-choice-art span {
+        font-size: clamp(2.15rem, 5vh, 3rem);
+    }
+
+    #emotion-module .emotion-family-choice-title {
+        font-size: clamp(1.08rem, 2vh, 1.45rem);
+    }
+
+    #emotion-module .emotion-family-choice-summary {
+        font-size: clamp(0.78rem, 1.45vh, 0.98rem);
+    }
+
+    #emotion-module .emotion-family-detail {
+        height: 100%;
+        overflow: hidden;
+        padding: clamp(10px, 1.8vh, var(--mte-legacy-space-16px));
+    }
+
+    #emotion-module .emotion-family-detail-cards {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: clamp(8px, 1.3vh, var(--mte-legacy-space-14px));
+        align-content: stretch;
+    }
+
     /* 각 감정 패널: flex 열로 내부 공간 분배 */
     #emotion-module .emotion-family-panel {
         display: flex;
@@ -1882,5 +2136,50 @@
     #emotion-module:not(.hidden) > .module-footer {
         flex-shrink: 0;
         margin-top: var(--mte-legacy-space-8px);
+    }
+}
+
+@media (min-width: 601px) and (max-height: 720px) {
+    #emotion-module .emotion-family-choice {
+        grid-template-columns: auto 1fr;
+        gap: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
+        padding: var(--mte-legacy-space-12px);
+    }
+
+    #emotion-module .emotion-family-choice-art {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+    }
+
+    #emotion-module .emotion-family-choice-art span {
+        font-size: 2rem;
+    }
+
+    #emotion-module .emotion-family-choice-summary {
+        margin-top: var(--mte-legacy-space-5px);
+        line-height: 1.25;
+    }
+
+    #emotion-module .emotion-family-choice-count {
+        padding: 3px 8px;
+    }
+
+    #emotion-module .emotion-family-detail-header {
+        margin-bottom: var(--mte-legacy-space-8px);
+    }
+}
+
+@media (max-width: 600px) {
+    .emotion-family-picker {
+        grid-template-columns: 1fr;
+    }
+
+    .emotion-family-choice {
+        min-height: 132px;
+    }
+
+    .emotion-family-detail-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }

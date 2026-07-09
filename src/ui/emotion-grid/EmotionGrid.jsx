@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { groupEmotionsByFamily } from '../../data/emotion-grid.js';
 import { EmotionImage } from '../emotion-image/EmotionImage.jsx';
 
@@ -14,7 +14,7 @@ function EmotionButton({ emotion, onSelect, onHover, onLeave, getName, getDescri
       type="button"
       style={{
         '--emotion-color': emotion.color,
-        backgroundColor: emotion.color,
+        background: `color-mix(in srgb, ${emotion.color} 72%, white)`,
         border: `3px solid ${emotion.color}`,
         transition: 'all 0.3s ease',
       }}
@@ -37,6 +37,12 @@ export function EmotionGrid({
   getDescription,
 }) {
   const canUseFamilies = useFamilies && emotions.every((emotion) => emotion && emotion.family);
+  const familyGroups = useMemo(
+    () => (canUseFamilies ? groupEmotionsByFamily(emotions) : []),
+    [canUseFamilies, emotions]
+  );
+  const [selectedFamily, setSelectedFamily] = useState(null);
+  const activeGroup = familyGroups.find((group) => group.family === selectedFamily) || null;
 
   function showTooltip(emotion, target) {
     const tooltip = document.getElementById('emotion-tooltip');
@@ -65,22 +71,65 @@ export function EmotionGrid({
   );
 
   if (canUseFamilies) {
-    return (
-      <>
-        {groupEmotionsByFamily(emotions).map((group) => (
-          <div
-            className="emotion-family-panel"
-            data-family={group.family}
-            style={{ background: group.tint }}
-            key={group.family}
-          >
-            <div className="emotion-family-label">{group.label}</div>
-            <div className="emotion-family-cards">
-              {group.emotions.map(renderButton)}
+    if (activeGroup) {
+      return (
+        <div
+          className="emotion-family-detail"
+          data-active-family={activeGroup.family}
+          style={{
+            '--family-accent': activeGroup.accent,
+            '--family-tint': activeGroup.tint,
+          }}
+        >
+          <div className="emotion-family-detail-header">
+            <button
+              className="emotion-family-back"
+              type="button"
+              onClick={() => setSelectedFamily(null)}
+            >
+              다른 마음
+            </button>
+            <div className="emotion-family-detail-title">
+              <span className="emotion-family-detail-emoji" aria-hidden="true">{activeGroup.emoji}</span>
+              <span>{activeGroup.title}</span>
             </div>
+            <div className="emotion-family-detail-count">{activeGroup.emotions.length}개</div>
           </div>
+          <div className="emotion-family-detail-cards">
+            {activeGroup.emotions.map(renderButton)}
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="emotion-family-picker" role="list" aria-label="감정 가족 선택">
+        {familyGroups.map((group) => (
+          <button
+            className="emotion-family-choice"
+            data-family={group.family}
+            type="button"
+            style={{
+              '--family-accent': group.accent,
+              '--family-tint': group.tint,
+            }}
+            key={group.family}
+            onClick={() => setSelectedFamily(group.family)}
+          >
+            <div className="emotion-family-choice-art" aria-hidden="true">
+              <span>{group.emoji}</span>
+            </div>
+            <div className="emotion-family-choice-copy">
+              <div className="emotion-family-choice-title">
+                <span className="emotion-family-choice-emoji" aria-hidden="true">{group.emoji}</span>
+                <span>{group.title}</span>
+              </div>
+              <div className="emotion-family-choice-summary">{group.summary}</div>
+            </div>
+            <div className="emotion-family-choice-count">{group.emotions.length}개 감정</div>
+          </button>
         ))}
-      </>
+      </div>
     );
   }
 

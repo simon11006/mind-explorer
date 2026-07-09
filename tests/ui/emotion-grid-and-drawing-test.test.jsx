@@ -1,5 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+/* @vitest-environment jsdom */
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
+import { cleanup, fireEvent, render } from '@testing-library/react';
 import { EmotionGrid } from '../../src/ui/emotion-grid/EmotionGrid.jsx';
 import { DrawingTestScreen } from '../../src/ui/drawing-test/DrawingTestScreen.jsx';
 
@@ -54,48 +56,67 @@ const SAMPLE_CONFIG = {
 };
 
 describe('EmotionGrid', () => {
+  afterEach(() => cleanup());
+
   it('renders empty grid when no emotions', () => {
-    const tree = EmotionGrid({ emotions: [] });
-    expect(tree).toBeTruthy();
+    const { container } = render(<EmotionGrid emotions={[]} />);
+    expect(container).toBeTruthy();
   });
 
   it('renders flat buttons when useFamilies=false', () => {
-    const tree = EmotionGrid({ emotions: SAMPLE_EMOTIONS, useFamilies: false });
-    const nodes = flatten(tree);
-    const buttons = nodes.filter(n => n.type === 'button' && n.props?.['data-emotion']);
-    expect(buttons.length).toBe(2);
+    const { container } = render(<EmotionGrid emotions={SAMPLE_EMOTIONS} useFamilies={false} />);
+    expect(container.querySelectorAll('button[data-emotion]').length).toBe(2);
   });
 
   it('renders emotion names', () => {
-    const tree = EmotionGrid({ emotions: SAMPLE_EMOTIONS, useFamilies: false });
-    expect(hasText(tree, '행복')).toBe(true);
-    expect(hasText(tree, '슬픔')).toBe(true);
+    const { getByText } = render(<EmotionGrid emotions={SAMPLE_EMOTIONS} useFamilies={false} />);
+    expect(getByText('행복')).toBeTruthy();
+    expect(getByText('슬픔')).toBeTruthy();
   });
 
   it('calls onSelect when emotion button clicked', () => {
     const onSelect = vi.fn();
-    const tree = EmotionGrid({ emotions: SAMPLE_EMOTIONS, useFamilies: false, onSelect });
-    const nodes = flatten(tree);
-    const happyBtn = nodes.find(n => n.props?.['data-emotion'] === '행복');
-    happyBtn.props.onClick();
+    const { container } = render(
+      <EmotionGrid emotions={SAMPLE_EMOTIONS} useFamilies={false} onSelect={onSelect} />
+    );
+    fireEvent.click(container.querySelector('button[data-emotion="행복"]'));
     expect(onSelect).toHaveBeenCalledWith('행복');
   });
 
   it('uses getName to render translated names', () => {
     const getName = (name) => name === '행복' ? 'Happy' : name;
-    const tree = EmotionGrid({ emotions: SAMPLE_EMOTIONS, useFamilies: false, getName });
-    expect(hasText(tree, 'Happy')).toBe(true);
+    const { getByText } = render(
+      <EmotionGrid emotions={SAMPLE_EMOTIONS} useFamilies={false} getName={getName} />
+    );
+    expect(getByText('Happy')).toBeTruthy();
   });
 
-  it('renders family panels when useFamilies=true and emotions have family', () => {
+  it('renders family choices first when useFamilies=true and emotions have family', () => {
     const familyEmotions = [
-      { name: '기쁨', icon: '😊', color: '#FFD700', category: 'positive', family: '행복' },
-      { name: '설렘', icon: '🥰', color: '#FF69B4', category: 'positive', family: '행복' },
+      { name: '기쁨', icon: '😊', color: '#FFD700', category: 'positive', family: 'joy', energy: 2, valence: 2 },
+      { name: '설렘', icon: '🥰', color: '#FF69B4', category: 'positive', family: 'joy', energy: 1, valence: 2 },
     ];
-    const tree = EmotionGrid({ emotions: familyEmotions, useFamilies: true });
-    const nodes = flatten(tree);
-    const familyPanels = nodes.filter(n => n.props?.['data-family']);
-    expect(familyPanels.length).toBeGreaterThan(0);
+    const { container, getByText } = render(<EmotionGrid emotions={familyEmotions} useFamilies={true} />);
+    expect(container.querySelectorAll('button[data-family]').length).toBe(1);
+    expect(getByText('기쁘고 신나는 마음')).toBeTruthy();
+    expect(getByText('2개 감정')).toBeTruthy();
+  });
+
+  it('opens a family detail and returns to family choices', () => {
+    const familyEmotions = [
+      { name: '기쁨', icon: '😊', color: '#FFD700', category: 'positive', family: 'joy', energy: 2, valence: 2 },
+      { name: '설렘', icon: '🥰', color: '#FF69B4', category: 'positive', family: 'joy', energy: 1, valence: 2 },
+      { name: '편안', icon: '😌', color: '#98FB98', category: 'positive', family: 'calm', energy: 0, valence: 2 },
+    ];
+    const { container, getByText } = render(<EmotionGrid emotions={familyEmotions} useFamilies={true} />);
+
+    fireEvent.click(container.querySelector('button[data-family="joy"]'));
+    expect(container.querySelector('.emotion-family-detail')).toBeTruthy();
+    expect(container.querySelectorAll('button[data-emotion]').length).toBe(2);
+    expect(getByText('기쁨')).toBeTruthy();
+
+    fireEvent.click(getByText('다른 마음'));
+    expect(container.querySelectorAll('button[data-family]').length).toBe(2);
   });
 });
 
