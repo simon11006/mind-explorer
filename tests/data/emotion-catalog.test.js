@@ -158,3 +158,16 @@ describe('emotionCategoryOf / emotionNamesByCategory', () => {
     expect(emotionNamesByCategory('neutral')).toContain('지루해');
   });
 });
+
+describe('emotion images', () => {
+  it('assigns a stable SVG image to every emotion', () => {
+    for (const emotion of EMOTION_CATALOG) {
+      expect(emotion.imageSlug).toMatch(/^[a-z-]+$/);
+      expect(emotion.image).toBe(`/assets/emotions/${emotion.imageSlug}.svg`);
+    }
+  });
+
+  it('uses one unique image per catalog emotion', () => {
+    expect(new Set(EMOTION_CATALOG.map((emotion) => emotion.image)).size).toBe(34);
+  });
+});

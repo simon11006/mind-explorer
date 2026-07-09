@@ -18,6 +18,17 @@
 - **⛔ 클래식 래칫: 클래식 파일에 코드 추가 절대 금지.** 2026-07-05 하루 만에 기준선 87,817줄에서 206줄까지 완주 — `teacher/`·`shared/` 폴더 삭제, `app.js`도 `src/app/app-classic.js`로 이전됨. 남은 클래식 파일은 영구 예외 `relationship-report.js`(206줄, `file://` 호환 문제로 의도적 유지) 하나뿐. 기능 추가/수정은 React/ESM에서만, `relationship-report.js`에도 코드 추가 금지(삭제+삭제 설명 주석만 허용). 상세: 계획서 §7.
 - **⛔ `-classic` ESM 파일(`src/ui/*-classic/*`, `src/app/*-classic.js`)은 축소 전용.** 옛 코드가 ESM으로 "이사만" 한 레거시라 ESM이어도 래칫 예외가 아니다. 허용: 삭제, React 이전 후 제거, 동작 보존 최소 버그 수정뿐. **이 파일들이 소유한 화면의 기능·디자인 변경 = 그 부분을 React로 새로 짜서 교체**(본보기: KFD 계획서). 전체 규칙은 ROADMAP §3-7.
 
+## 감정 어휘/이미지 추가 절차
+
+감정 나침반에 감정을 추가할 때는 React/ESM 쪽 단일 출처만 수정한다. classic 파일에는 추가하지 않는다.
+
+1. `src/data/emotion-catalog.js`의 `RAW_EMOTION_CATALOG` 끝에 새 감정을 추가한다. 필수 필드는 `name`, `icon`, `color`, `category`, `coreOf`, `valence`, `energy`, `unlockLevel`, `family`다.
+2. `src/data/emotion-images.js`의 `EMOTION_IMAGE_SLUGS`에 같은 순서로 새 slug를 추가한다. `RAW_EMOTION_CATALOG` 순서와 `EMOTION_IMAGE_SLUGS` 순서가 1:1로 맞아야 한다.
+3. `public/assets/emotions/{slug}.svg`를 추가한다. 기존 감정 이미지처럼 같은 캐릭터 계열을 유지하되 표정, 눈썹, 입, 손동작, 작은 효과를 감정별로 다르게 만든다.
+4. 감정 수가 바뀌면 `tests/data/emotion-catalog.test.js`의 총 개수, 단계별 누적 개수, 고유 이미지 개수 기대값을 함께 수정한다.
+5. 화면 렌더링은 `src/ui/emotion-image/EmotionImage.jsx`와 `src/ui/emotion-image/dom.js`가 `resolveEmotionImage()`를 통해 자동 처리한다. 새 감정 화면을 따로 하드코딩하지 않는다.
+6. 검증은 최소 `npx.cmd vitest run tests/data/emotion-catalog.test.js tests/ui/emotion-grid-and-drawing-test.test.jsx tests/ui/emotion-learning.rtl.test.jsx tests/ui/emotion-selected-dom.test.js tests/ui/emotion-flow-shell.test.jsx`, `node tools/check-syntax.mjs`, `npx.cmd vitest run`, `npm.cmd run build` 순서로 확인한다.
+
 ## 검증 명령
 
 ```bash

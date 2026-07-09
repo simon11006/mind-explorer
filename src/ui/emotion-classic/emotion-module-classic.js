@@ -23,6 +23,7 @@ import { getIntensityViewState } from '../emotion-flow/intensity-state.js';
 import { bindReasonControls, applyReasonCounterState } from '../emotion-flow/reason-dom.js';
 import { bindRecommendationActions, bindCounselingActions } from '../emotion-flow/action-dom.js';
 import { renderSelectedEmotion } from '../emotion-flow/selected-dom.js';
+import { renderEmotionImageElement } from '../emotion-image/dom.js';
 import { buildEmotionRecordPayload, buildEmotionInfo } from '../emotion-flow/emotion-record-state.js';
 import { showEmotionFlowScreen } from '../emotion-flow/screen-dom.js';
 import { callGeminiGenerateContent } from '../../services/gemini-service.js';
@@ -2311,10 +2312,15 @@ function playEmotionSelectionEffect(emotion) {
     effectElement.className = 'emotion-selection-effect';
     effectElement.style.backgroundColor = emotion.color + '33'; // 투명도 추가
 
-    // 중앙에 큰 이모지 추가
+    // 중앙에 감정 캐릭터 이미지 추가
     const emojiElement = document.createElement('div');
     emojiElement.className = 'emotion-emoji-center';
-    emojiElement.textContent = emotion.icon;
+    const imageElement = renderEmotionImageElement(document, emotion, 'emotion-effect-image');
+    if (imageElement) {
+        emojiElement.appendChild(imageElement);
+    } else {
+        emojiElement.textContent = emotion.icon;
+    }
 
     effectElement.appendChild(emojiElement);
     document.body.appendChild(effectElement);
@@ -2653,16 +2659,12 @@ function updateReasonCharCounter(currentLength) {
 function prepareReasonInput() {
     if (!EmotionState.selectedEmotion) return;
 
-    // 감정 아이콘 및 텍스트 업데이트
-    const reasonEmotionIcon = document.getElementById('reason-emotion-icon');
-    const reasonEmotionText = document.getElementById('reason-emotion-text');
-
-    if (reasonEmotionIcon) reasonEmotionIcon.textContent = EmotionState.selectedEmotion.icon;
-    if (reasonEmotionText) {
-        const emotionName = typeof translateEmotion === 'function' ? translateEmotion(EmotionState.selectedEmotion.name) : EmotionState.selectedEmotion.name;
     const intensityLabel = typeof t === 'function' ? t('emotion.intensity') : '강도';
-    reasonEmotionText.textContent = `${emotionName} (${intensityLabel}: ${EmotionState.selectedIntensity})`;
-    }
+    renderEmotionSelection('reason-emotion-icon', 'reason-emotion-text', EmotionState.selectedEmotion, {
+        includeIntensity: true,
+        intensity: EmotionState.selectedIntensity,
+        intensityLabel
+    });
 
     // 공통 이유 컨테이너 스타일 일관성 보장
     const commonReasonsWrapper = document.querySelector('.common-reasons-wrapper');

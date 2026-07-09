@@ -11,6 +11,7 @@ import {
 } from '../../data/emotion-catalog.js';
 import { getEmotionContent } from '../../data/emotion-content.js';
 import { buildEmotionQuiz, scoreQuiz, isQuizPassed } from '../../data/emotion-quiz.js';
+import { EmotionImage } from '../emotion-image/EmotionImage.jsx';
 import './emotion-learning.css';
 
 const CATEGORY_LABEL = { positive: '기분 좋은 감정', neutral: '이런저런 감정', negative: '힘든 감정' };
@@ -20,7 +21,7 @@ function EmotionCard({ emotion }) {
   return (
     <div className="el-card" style={{ '--el-accent': emotion.color }}>
       <div className="el-card-top">
-        <span className="el-emoji" role="img" aria-label={emotion.name}>{emotion.icon}</span>
+        <EmotionImage emotion={emotion} className="el-emoji el-emotion-image" />
         <span className="el-name">{emotion.name}</span>
       </div>
       {emotion.coreOf && (<div className="el-anchor">‘{emotion.coreOf}’와 비슷한 마음</div>)}

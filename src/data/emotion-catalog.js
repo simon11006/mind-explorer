@@ -4,11 +4,13 @@
 // 확장 15개는 "초등학생이 자주 느끼는 감정" 큐레이션 초안. valence(기분)/energy(에너지)는
 // 무드미터식 배치용 좌표(음수=불쾌/낮음, 양수=유쾌/높음). category는 분석 호환용으로 유지.
 
+import { EMOTION_IMAGE_SLUGS, resolveEmotionImage } from './emotion-images.js';
+
 export const MAX_LEVEL = 8;
 
 // 각 감정의 `family`(감정 가족)는 감정 나침반 그리드에서 묶는 기준(긍/중/부 category와는 별개의 표시용).
 // 가족: joy(기쁨)·calm(편안)·sad(슬픔)·anger(분노)·worry(걱정/두려움)·neutral(그 밖).
-export const EMOTION_CATALOG = [
+const RAW_EMOTION_CATALOG = [
   // ── 단계 1 (10) ──
   { name: '행복해',   icon: '😊', color: '#FFD700', category: 'positive', coreOf: null, valence: 2,  energy: 1,  unlockLevel: 1, family: 'joy' },
   { name: '기대돼',   icon: '😃', color: '#FF69B4', category: 'positive', coreOf: null, valence: 2,  energy: 2,  unlockLevel: 1, family: 'joy' },
@@ -52,6 +54,17 @@ export const EMOTION_CATALOG = [
   { name: '미안해',   icon: '😥', color: '#78909C', category: 'negative', coreOf: '슬퍼',   valence: -1, energy: 0,  unlockLevel: 8, family: 'sad' },
   { name: '쓸쓸해',   icon: '🌧️', color: '#3F51B5', category: 'negative', coreOf: '외로워', valence: -2, energy: -2, unlockLevel: 8, family: 'sad' },
 ];
+
+export const EMOTION_CATALOG = RAW_EMOTION_CATALOG.map((emotion, index) => {
+  const enriched = {
+    ...emotion,
+    imageSlug: EMOTION_IMAGE_SLUGS[index],
+  };
+  return {
+    ...enriched,
+    image: resolveEmotionImage(enriched),
+  };
+});
 
 function clampLevel(level) {
   const n = parseInt(level, 10);

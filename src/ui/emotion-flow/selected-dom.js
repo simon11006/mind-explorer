@@ -1,3 +1,5 @@
+import { renderEmotionImageElement } from '../emotion-image/dom.js';
+
 export function renderSelectedEmotion({
   documentRef = document,
   emotion,
@@ -18,7 +20,13 @@ export function renderSelectedEmotion({
   const translatedName = translateEmotion(emotion.name);
 
   if (iconElement) {
-    iconElement.textContent = emotion.icon;
+    iconElement.textContent = '';
+    const imageElement = renderEmotionImageElement(documentRef, emotion, 'selected-emotion-image');
+    if (imageElement) {
+      iconElement.appendChild(imageElement);
+    } else {
+      iconElement.textContent = emotion.icon;
+    }
     if (initialIconSize) {
       iconElement.style.fontSize = initialIconSize;
     }

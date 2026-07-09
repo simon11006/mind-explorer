@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">?? ? ?? ???</title>
+  <defs>
+    <linearGradient id="face-angry" x1="22" y1="16" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb199"/>
+      <stop offset="1" stop-color="#f46b5f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="48" fill="url(#face-angry)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#ffffff" stroke-width="5" opacity=".66"/>
+  <path d="M30 31l-2-12 10 6 5-12 5 13" fill="none" stroke="#e23f35" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M37 45l22 8" fill="none" stroke="#343b48" stroke-width="6" stroke-linecap="round"/><path d="M91 45l-22 8" fill="none" stroke="#343b48" stroke-width="6" stroke-linecap="round"/><circle cx="47" cy="60" r="5" fill="#343b48"/><circle cx="81" cy="60" r="5" fill="#343b48"/>
+  <path d="M50 83c8-6 20-6 28 0" fill="none" stroke="#343b48" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="38" cy="72" r="8" fill="#ff5d5d" opacity=".45"/><circle cx="90" cy="72" r="8" fill="#ff5d5d" opacity=".45"/>
+</svg>

@@ -414,6 +414,15 @@
 .emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button { min-height: 46px; padding: var(--mte-legacy-space-5px) var(--mte-legacy-space-2px); }
 .emotion-family-panel .emotion-button .emotion-icon { font-size: var(--mte-legacy-fs-1p5rem); margin-bottom: var(--mte-legacy-space-1px); }
 .emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button .emotion-icon { font-size: var(--mte-legacy-fs-1p3rem); }
+.emotion-family-panel .emotion-button img.emotion-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: var(--mte-legacy-space-2px);
+}
+.emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button img.emotion-icon {
+    width: 34px;
+    height: 34px;
+}
 .emotion-family-panel .emotion-button .emotion-name { font-size: var(--mte-legacy-fs-0p82rem); }
 .emotion-family-panel .emotion-button .emotion-desc { display: none; }
 
@@ -479,6 +488,17 @@
     margin-bottom: var(--mte-legacy-space-8px); /* 여백은 줄인 상태 유지 */
 }
 
+.emotion-button img.emotion-icon,
+.emotion-button .emotion-image {
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: var(--mte-legacy-space-8px);
+    filter: drop-shadow(0 4px 8px var(--mte-legacy-rgba-0-0-0-0p16));
+    pointer-events: none;
+}
+
 .emotion-button .emotion-name {
     font-weight: bold;
     font-size: var(--mte-legacy-fs-1p1rem); /* 원래 크기로 복원 */
@@ -515,6 +535,23 @@
 
 .emotion-selection-effect.active {
    opacity: 0.3;
+}
+
+.selected-emotion-image {
+    width: 1.8em;
+    height: 1.8em;
+    object-fit: contain;
+    display: inline-block;
+    vertical-align: middle;
+    filter: drop-shadow(0 4px 10px var(--mte-legacy-rgba-0-0-0-0p16));
+}
+
+.emotion-effect-image {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 10px 18px var(--mte-legacy-rgba-0-0-0-0p2));
 }
 
 /* 감정 설명 툴팁 */

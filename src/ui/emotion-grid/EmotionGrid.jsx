@@ -1,5 +1,6 @@
 import React from 'react';
 import { groupEmotionsByFamily } from '../../data/emotion-grid.js';
+import { EmotionImage } from '../emotion-image/EmotionImage.jsx';
 
 function EmotionButton({ emotion, onSelect, onHover, onLeave, getName, getDescription }) {
   const description = getDescription?.(emotion.name) || '';
@@ -21,7 +22,7 @@ function EmotionButton({ emotion, onSelect, onHover, onLeave, getName, getDescri
       onMouseEnter={(event) => onHover?.(emotion, event.currentTarget)}
       onMouseLeave={onLeave}
     >
-      <div className="emotion-icon">{emotion.icon}</div>
+      <EmotionImage emotion={emotion} className="emotion-icon emotion-image" />
       <div className="emotion-name">{translatedName}</div>
       <div className="emotion-desc">{description}</div>
     </button>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">??? ?? ???</title>
+  <defs>
+    <linearGradient id="face-bored" x1="22" y1="16" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e7ecf2"/>
+      <stop offset="1" stop-color="#aeb8c4"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="48" fill="url(#face-bored)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#ffffff" stroke-width="5" opacity=".66"/>
+  <path d="M93 33h15l-15 16h16" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+  <circle cx="45" cy="55" r="6" fill="#344054"/><circle cx="83" cy="55" r="6" fill="#344054"/>
+  <path d="M51 78h26" fill="none" stroke="#344054" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="37" cy="69" r="7" fill="#fff" opacity=".28"/><circle cx="91" cy="69" r="7" fill="#fff" opacity=".28"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">중립 감정 캐릭터</title>
+  <defs>
+    <linearGradient id="face" x1="20" y1="18" x2="104" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e7ecf2"/>
+      <stop offset="1" stop-color="#aeb8c4"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="48" fill="url(#face)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#ffffff" stroke-width="5" opacity=".64"/>
+  <circle cx="45" cy="56" r="5.5" fill="#344054"/>
+  <circle cx="83" cy="56" r="5.5" fill="#344054"/>
+  <path d="M50 78h28" fill="none" stroke="#344054" stroke-width="5" stroke-linecap="round"/>
+  <path d="M38 40c6-4 14-4 20 0" fill="none" stroke="#667085" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+  <path d="M70 40c6-4 14-4 20 0" fill="none" stroke="#667085" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+  <circle cx="34" cy="72" r="6" fill="#ffffff" opacity=".28"/>
+  <circle cx="94" cy="72" r="6" fill="#ffffff" opacity=".28"/>
+</svg>
