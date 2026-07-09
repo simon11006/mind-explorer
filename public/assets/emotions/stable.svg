@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">??? ?? ???</title>
+  <defs>
+    <linearGradient id="face-stable" x1="22" y1="16" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d2edb9"/>
+      <stop offset="1" stop-color="#82c77b"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="48" fill="url(#face-stable)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#ffffff" stroke-width="5" opacity=".66"/>
+  <g fill="none" stroke="#344054" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M43 54c5 4 11 4 16 0"/>
+    <path d="M69 54c5 4 11 4 16 0"/>
+    <path d="M45 76c12 7 26 7 38 0"/>
+  </g>
+  <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".74"><path d="M64 20l24 10v18c0 16-11 27-24 34c-13-7-24-18-24-34V30z"/></g>
+  <circle cx="38" cy="68" r="7" fill="#fff" opacity=".24"/>
+  <circle cx="90" cy="68" r="7" fill="#fff" opacity=".24"/>
+</svg>

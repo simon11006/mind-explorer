@@ -419,6 +419,7 @@
     height: 42px;
     margin-bottom: var(--mte-legacy-space-2px);
 }
+
 .emotion-family-panels.tier-ultra .emotion-family-panel .emotion-button img.emotion-icon {
     width: 34px;
     height: 34px;
@@ -1757,6 +1758,8 @@
         width: 100%;
         max-width: 1100px;
         box-sizing: border-box;
+        margin-left: auto;
+        margin-right: auto;
     }
 
     /* 감정 선택 화면(흰 카드): 가운데 정렬 + 적당한 최대 폭, 남은 세로 공간 채움 */
@@ -1768,6 +1771,8 @@
         flex-direction: column;
         min-height: 0;
         overflow: hidden;
+        margin-left: auto;
+        margin-right: auto;
         margin-bottom: 0;
     }
 
