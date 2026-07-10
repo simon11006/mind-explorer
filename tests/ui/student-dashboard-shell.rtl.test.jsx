@@ -24,6 +24,28 @@ vi.mock('../../src/app/app-classic.js', () => ({
   AppState: mockAppState,
 }));
 
+// Firestore 접근 훅은 통째로 모킹(파생 계산 결과만 주입) — jsdom에서 실제 firebase 초기화 방지.
+vi.mock('../../src/ui/student-home/useStudentHomeData.js', () => ({
+  useStudentHomeData: vi.fn(() => ({
+    loading: false,
+    error: '',
+    data: {
+      todayYmd: '2026-07-10',
+      xp: { totalXp: 120, breakdown: {} },
+      levelInfo: { level: 3, title: '마음 발견가', icon: '🔍', totalXp: 120, xpInLevel: 20, xpForNext: 80, xpToNext: 60, progressPercent: 25 },
+      streak: 2,
+      dailyQuests: [
+        { id: 'emotion-today', moduleId: 'emotion', icon: '🧭', title: '오늘 마음 기록하기', description: '', xp: 10, done: false },
+      ],
+      missionItems: [],
+      todayEmotion: null,
+      counseling: null,
+      stats: { emotionDays: 5, testCount: 2, badgeCount: 1 },
+    },
+    refetch: () => {},
+  })),
+}));
+
 import { StudentDashboardShell } from '../../src/ui/student-shell/StudentDashboardShell.jsx';
 
 afterEach(cleanup);

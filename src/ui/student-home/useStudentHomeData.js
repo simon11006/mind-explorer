@@ -1,0 +1,147 @@
+/*
+ * 학생 홈 데이터 훅 — XP/레벨/스트릭/오늘의 할 일/선생님 미션/상담 알림을 한 번에.
+ * 모든 값은 기존 Firestore 기록에서 파생 계산(쓰기 없음). 부분 실패는 해당 섹션만 축소한다.
+ * 설계: docs/superpowers/specs/2026-07-10-student-home-gamification-design.md
+ */
+import { useState, useEffect, useCallback } from 'react';
+import { db, collection, query, where, getDocs, getDoc, setDoc, doc } from '../../app/firebase.js';
+import { fetchStudentEmotionRecords } from '../../data/emotions-repository.js';
+import { fetchStudentRecordTests } from '../../data/student-records-repository.js';
+import { queryTestResults } from '../../data/test-results-repository.js';
+import { fetchStudentEmotionLearningProgress } from '../../data/emotion-learning-progress-repository.js';
+import { fetchClassEmotionLevel } from '../../data/class-settings-repository.js';
+import { fetchClassMissions } from '../../data/class-missions-repository.js';
+import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
+import { buildDailyQuests, buildTeacherMissionItems } from '../../data/daily-quests.js';
+import { computeConsecutiveWeekdayStreak } from '../../data/emotion-history-stats.js';
+
+const fsDeps = { db, collection, query, where, getDocs, getDoc, setDoc, doc };
+
+export function todayYmdLocal(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+
+async function settle(promise, fallback, label) {
+  try {
+    return await promise;
+  } catch (err) {
+    console.warn(`학생 홈 데이터 부분 실패(${label}):`, err);
+    return fallback;
+  }
+}
+
+function fetchKfdTests(user) {
+  return queryTestResults('kfd', [
+    ['studentInfo.school', '==', user.school],
+    ['studentInfo.grade', '==', user.grade],
+    ['studentInfo.class', '==', user.class],
+    ['studentInfo.number', '==', user.number],
+  ], fsDeps);
+}
+
+async function fetchBadges(user) {
+  const ref = collection(db, 'student_badges');
+  const q = query(
+    ref,
+    where('school', '==', user.school),
+    where('grade', '==', user.grade),
+    where('class', '==', user.class),
+    where('studentNumber', '==', user.number),
+  );
+  const snap = await getDocs(q);
+  const docs = snap?.docs || [];
+  if (!docs.length) return [];
+  return docs[0].data().badges || [];
+}
+
+function counselingYmd(value) {
+  if (value && typeof value.toDate === 'function') return todayYmdLocal(value.toDate());
+  if (typeof value === 'string') return value.substring(0, 10);
+  return '';
+}
+
+// classic getScheduledCounselingForStudent(emotion-module-classic.js)의 단순화판:
+// school+status만 서버 쿼리, 학년/반/번호는 String 비교 메모리 필터(타입 혼재 흡수).
+async function fetchNextCounseling(user, todayYmd) {
+  const ref = collection(db, 'counselingRecords');
+  const q = query(ref, where('school', '==', user.school), where('status', '==', 'scheduled'));
+  const snap = await getDocs(q);
+  const mine = [];
+  for (const docSnap of snap?.docs || []) {
+    const record = docSnap.data();
+    const sameStudent = String(record.grade) === String(user.grade)
+      && String(record.class) === String(user.class)
+      && String(record.studentNumber) === String(user.number);
+    if (!sameStudent) continue;
+    const ymd = counselingYmd(record.date);
+    if (ymd && ymd >= todayYmd) mine.push({ id: docSnap.id, ...record, ymd });
+  }
+  mine.sort((a, b) => a.ymd.localeCompare(b.ymd) || String(a.time || '').localeCompare(String(b.time || '')));
+  return mine[0] || null;
+}
+
+export function useStudentHomeData(userInfo) {
+  const [state, setState] = useState({ loading: true, error: '', data: null });
+
+  const fetchData = useCallback(async () => {
+    if (!userInfo || !userInfo.school) return;
+    setState((s) => ({ ...s, loading: true, error: '' }));
+
+    try {
+      const { school, grade, class: cls, number } = userInfo;
+      const identity = { school, grade, class: cls, number };
+      const todayYmd = todayYmdLocal();
+
+      const [emotions, baseTests, kfd, learningProgress, badges, classLevel, missions, counseling] = await Promise.all([
+        settle(fetchStudentEmotionRecords(identity, fsDeps), [], 'emotions'),
+        settle(fetchStudentRecordTests(userInfo, fsDeps), {}, 'tests'),
+        settle(fetchKfdTests(identity), [], 'kfd'),
+        settle(fetchStudentEmotionLearningProgress(identity, fsDeps), [], 'learning'),
+        settle(fetchBadges(identity), [], 'badges'),
+        settle(fetchClassEmotionLevel(identity, fsDeps), null, 'classLevel'),
+        settle(fetchClassMissions(identity, fsDeps), [], 'missions'),
+        settle(fetchNextCounseling(identity, todayYmdLocal()), null, 'counseling'),
+      ]);
+
+      const tests = { ...baseTests, kfd };
+      const xp = computeStudentXp({ emotions, tests, learningProgress, badges });
+      const levelInfo = computeLevelInfo(xp.totalXp);
+      const streak = computeConsecutiveWeekdayStreak(emotions);
+      const dailyQuests = buildDailyQuests({ emotions, todayYmd, learningProgress, classLevel });
+      const missionItems = buildTeacherMissionItems({ missions, tests, emotions, todayYmd });
+      const todayEmotion = emotions.find((e) => e.date === todayYmd) || null;
+
+      const testCount = ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship']
+        .reduce((sum, key) => sum + (Array.isArray(tests[key]) ? tests[key].length : 0), 0);
+
+      setState({
+        loading: false,
+        error: '',
+        data: {
+          todayYmd,
+          xp,
+          levelInfo,
+          streak,
+          dailyQuests,
+          missionItems,
+          todayEmotion,
+          counseling,
+          stats: {
+            emotionDays: emotions.length,
+            testCount,
+            badgeCount: Array.isArray(badges) ? badges.length : 0,
+          },
+        },
+      });
+    } catch (err) {
+      console.error('useStudentHomeData 오류:', err);
+      setState((s) => ({ ...s, loading: false, error: err.message || '데이터 로드 실패' }));
+    }
+  }, [userInfo]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return { ...state, refetch: fetchData };
+}

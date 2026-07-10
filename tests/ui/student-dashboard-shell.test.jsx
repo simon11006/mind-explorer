@@ -6,6 +6,9 @@ vi.mock('react', async (importOriginal) => {
     ...original,
     useState: (init) => [typeof init === 'function' ? init() : init, () => {}],
     useEffect: () => {},
+    useCallback: (fn) => fn,
+    useMemo: (fn) => fn(),
+    useRef: (init) => ({ current: init }),
   };
 });
 
@@ -13,12 +16,38 @@ vi.mock('../../src/app/AppStateContext.jsx', () => ({
   useAppState: vi.fn(() => ({ currentUser: null })),
 }));
 
-// StudentDashboardShell의 kfd 카드 핸들러는 app-classic.js가 export하는 실제 AppState
+// StudentHome의 kfd 진입점(open-module.js)은 app-classic.js가 export하는 실제 AppState
 // 싱글턴을 직접 import한다. 이 테스트는 node 환경(window 없음)이라 실제 app-classic.js를
 // 로드하면 top-level window.* 대입에서 즉시 터진다 — legacy-globals.test.js와 동일한
-// 패턴으로 모킹한다.
+// 패턴으로 모킹한다. legacy-utils-classic.js도 같은 이유(top-level window.* 대입)로 모킹.
 vi.mock('../../src/app/app-classic.js', () => ({
   AppState: { currentScreen: 'student-dashboard', previousScreen: null, currentModule: null, currentUser: null },
+}));
+
+vi.mock('../../src/app/legacy-utils-classic.js', () => ({
+  getEmotionIcon: (emotion) => `[${emotion}]`,
+}));
+
+// Firestore 접근 훅은 통째로 모킹(파생 계산 결과만 주입).
+vi.mock('../../src/ui/student-home/useStudentHomeData.js', () => ({
+  useStudentHomeData: vi.fn(() => ({
+    loading: false,
+    error: '',
+    data: {
+      todayYmd: '2026-07-10',
+      xp: { totalXp: 120, breakdown: {} },
+      levelInfo: { level: 3, title: '마음 발견가', icon: '🔍', totalXp: 120, xpInLevel: 20, xpForNext: 80, xpToNext: 60, progressPercent: 25 },
+      streak: 2,
+      dailyQuests: [
+        { id: 'emotion-today', moduleId: 'emotion', icon: '🧭', title: '오늘 마음 기록하기', description: '', xp: 10, done: false },
+      ],
+      missionItems: [],
+      todayEmotion: null,
+      counseling: null,
+      stats: { emotionDays: 5, testCount: 2, badgeCount: 1 },
+    },
+    refetch: () => {},
+  })),
 }));
 
 import React from 'react';
@@ -45,21 +74,6 @@ function findById(node, id) {
   return flatten(node).find((n) => n.props?.id === id);
 }
 
-function collectText(node, acc = []) {
-  if (node == null) return acc;
-  if (typeof node === 'string') { acc.push(node); return acc; }
-  if (typeof node === 'number') { acc.push(String(node)); return acc; }
-  if (Array.isArray(node)) { node.forEach((c) => collectText(c, acc)); return acc; }
-  if (typeof node !== 'object') return acc;
-  if (typeof node.type === 'function') {
-    try { collectText(node.type(node.props || {}), acc); } catch (_) {}
-    return acc;
-  }
-  const ch = node.props?.children;
-  if (ch != null) collectText(ch, acc);
-  return acc;
-}
-
 describe('StudentDashboardShell', () => {
   it('greets with default name when no currentUser', () => {
     useAppState.mockReturnValue({ currentUser: null });
@@ -70,7 +84,7 @@ describe('StudentDashboardShell', () => {
 
   it('greets with student name from currentUser', () => {
     useAppState.mockReturnValue({
-      currentUser: { name: '김탐험', grade: '4', class: '2', number: '9' },
+      currentUser: { name: '김탐험', grade: '4', class: '2', number: '9', school: 'A초' },
     });
     const tree = StudentDashboardShell({});
     const greeting = findById(tree, 'dashboard-greeting');
@@ -79,7 +93,7 @@ describe('StudentDashboardShell', () => {
 
   it('renders student-info with grade/class/number', () => {
     useAppState.mockReturnValue({
-      currentUser: { name: '박탐험', grade: '3', class: '1', number: '5' },
+      currentUser: { name: '박탐험', grade: '3', class: '1', number: '5', school: 'A초' },
     });
     const tree = StudentDashboardShell({});
     const info = findById(tree, 'student-info');
