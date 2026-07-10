@@ -112,25 +112,9 @@
 
 /* 태블릿 모드 (768px ~ 1024px) - 학생 대시보드 최적화 */
 @media screen and (min-width: 768px) and (max-width: 1024px) {
-    /* 학생 대시보드 헤더 최적화 */
-    #student-dashboard header {
-        padding: var(--mte-legacy-space-0p8rem) var(--mte-legacy-space-1p5rem);
-        margin-bottom: var(--mte-legacy-space-0p8rem);
-        text-align: center;
-    }
-    
-    #student-dashboard header h1 {
-        font-size: var(--mte-legacy-fs-1p6rem);
-        margin-bottom: var(--mte-legacy-space-0p3rem);
-        font-weight: 600;
-    }
-    
-    #student-dashboard header p {
-        font-size: var(--mte-legacy-fs-0p85rem);
-        margin-bottom: var(--mte-legacy-space-0p2rem);
-        opacity: 0.8;
-    }
-    
+    /* (#student-dashboard header 규칙 제거 — 새 학생 홈(2026-07-10)은 header 요소를
+       쓰지 않는다. 히어로 스타일은 src/ui/student-home/student-home.css 소유.) */
+
     /* 모듈 그리드 최적화 - 더 컴팩트하게 */
     .modules-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -155,51 +139,16 @@
         margin: 0 var(--mte-legacy-space-0p3rem);
     }
     
-    /* 전체 화면 높이 최적화 */
-    #student-dashboard {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        overflow: hidden;
-    }
-    
-    /* 메인 컨텐츠 영역 */
-    #student-dashboard .main-content {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: var(--mte-legacy-space-0p5rem) 0;
-    }
-    
-    /* 화면 전체 스크롤 방지 */
-    body.student-dashboard-active {
-        overflow: hidden;
-    }
+    /* (구 대시보드의 no-scroll 고정 레이아웃 규칙 제거 — 2026-07-10 학생 홈 리디자인.
+       새 홈(src/ui/student-home/)은 세로 스크롤 페이지라 #student-dashboard/body의
+       overflow:hidden·flex 중앙정렬이 콘텐츠를 잘라먹는다.) */
 }
 
 /* 태블릿 세로 모드에서도 적용 (회전 오버레이가 없을 때 대비) */
 @media screen and (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
-    /* 세로 모드에서는 더 컴팩트하게 */
-    #student-dashboard header {
-        padding: var(--mte-legacy-space-0p6rem) var(--mte-legacy-space-1rem);
-        margin-bottom: var(--mte-legacy-space-0p6rem);
-        text-align: center;
-    }
-    
-    #student-dashboard header h1 {
-        font-size: var(--mte-legacy-fs-1p4rem);
-        margin-bottom: var(--mte-legacy-space-0p3rem);
-        font-weight: 600;
-    }
-    
-    #student-dashboard header p {
-        font-size: var(--mte-legacy-fs-0p8rem);
-        margin-bottom: var(--mte-legacy-space-0p15rem);
-        opacity: 0.8;
-    }
-    
+    /* (#student-dashboard header 규칙 제거 — 새 학생 홈은 header 요소를 쓰지 않는다.
+       2026-07-10 리디자인, 히어로 스타일은 src/ui/student-home/student-home.css 소유.) */
+
     .modules-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: var(--mte-legacy-space-0p6rem);
@@ -222,27 +171,7 @@
         margin: 0 var(--mte-legacy-space-0p2rem);
     }
     
-    /* 세로 모드에서도 화면 전체 활용 */
-    #student-dashboard {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        overflow: hidden;
-    }
-    
-    #student-dashboard .main-content {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        padding: var(--mte-legacy-space-0p3rem) 0;
-    }
-    
-    /* 세로 모드에서도 스크롤 방지 */
-    body.student-dashboard-active {
-        overflow: hidden;
-    }
+    /* (구 대시보드 no-scroll 규칙 제거 — 2026-07-10 학생 홈 리디자인, 위 가로 모드 블록과 동일 사유.) */
 }
 
 /* 기본 텍스트 처리는 모바일에서만 적용 */

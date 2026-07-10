@@ -299,51 +299,10 @@
     }
 }
 
-/* 모듈 그리드 - 3x2 형태 (한줄에 3개씩 2행)
-   `!important` 제거(2026-07-02): css/13-responsive.css에 있던 경쟁 규칙(.modules-grid/
-   .module-card의 태블릿·모바일 버전)이 전부 특이도가 낮은 죽은 코드였음을 라이브로
-   확인(375px/800px 뷰포트에서 실제로 안 먹히는 것 확인)하고 삭제 — 이 ID 스코프 규칙이
-   경쟁자 없이 항상 이기므로 `!important` 없이도 동일하게 동작한다. */
-#student-dashboard .main-content .modules-grid {
-    display: grid;
-    /* 반응형: 카드 폭에 맞춰 열 수 자동, 행은 내용에 따라 자동 생성 →
-       모듈이 늘어도(9개+) 태블릿에서 깨지지 않고 줄바꿈된다. (고정 2행 제거) */
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: var(--mte-legacy-space-20px);
-    margin-bottom: var(--spacing-xl);
-    max-width: 100%;
-    margin-left: auto;
-    margin-right: auto;
-    justify-content: stretch;
-}
-
-#student-dashboard .modules-grid .module-card {
-    position: relative;
-    background-color: var(--bg-white);
-    border-radius: var(--radius-medium);
-    box-shadow: var(--shadow-light);
-    padding: var(--mte-legacy-space-25px) var(--mte-legacy-space-15px);
-    cursor: pointer;
-    transition: all var(--transition-medium);
-    text-align: center;
-    min-height: 190px;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-/* 교사가 숨긴 모듈 카드(학생 화면 구성). 클래스가 하나 더 붙어(.module-card.is-hidden)
-   특이도가 위 규칙보다 높으므로 `!important` 없이도 항상 이긴다. */
-#student-dashboard .modules-grid .module-card.is-hidden {
-    display: none;
-}
-
-#student-dashboard .modules-grid .module-card:hover {
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-medium);
-}
+/* 모듈 그리드/카드/is-hidden 규칙은 2026-07-10 학생 홈 리디자인으로
+   src/ui/student-home/student-home.css 로 이전(단일 소유). 이 화면(#student-dashboard)의
+   유일한 마크업 소유자는 StudentHome.jsx이며, 같은 특이도의 규칙이 두 파일에 있으면
+   로드 순서에 따라 결과가 흔들려 여기서는 제거했다. */
 
 /* 🔧 모듈 카드 로딩 상태 */
 .module-card.loading {
@@ -390,12 +349,8 @@
     margin: 0;
 }
 
-.dashboard-footer {
-    display: flex;
-    justify-content: center;
-    gap: var(--spacing-md);
-    margin-top: var(--spacing-lg);
-}
+/* .dashboard-footer 는 학생 홈(StudentHome.jsx)만 사용 — 스타일은
+   src/ui/student-home/student-home.css 로 이전(2026-07-10). */
 
 /* =================================================================
    1.5. 감정 기록이 없을 때 스타일
