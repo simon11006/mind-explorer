@@ -1,0 +1,144 @@
+import { describe, it, expect } from 'vitest';
+import { buildDailyQuests, buildTeacherMissionItems } from '../../src/data/daily-quests.js';
+
+const TODAY = '2026-07-10';
+
+describe('daily-quests: buildDailyQuests', () => {
+  it('감정 기록이 없으면 미완료 퀘스트', () => {
+    const quests = buildDailyQuests({ emotions: [], todayYmd: TODAY });
+    const emotion = quests.find((q) => q.id === 'emotion-today');
+    expect(emotion).toBeTruthy();
+    expect(emotion.done).toBe(false);
+    expect(emotion.moduleId).toBe('emotion');
+    expect(emotion.xp).toBe(10);
+  });
+
+  it('오늘 감정 기록이 있으면 완료', () => {
+    const quests = buildDailyQuests({
+      emotions: [{ date: '2026-07-09' }, { date: TODAY }],
+      todayYmd: TODAY,
+    });
+    expect(quests.find((q) => q.id === 'emotion-today').done).toBe(true);
+  });
+
+  it('학급 레벨이 없으면 학습 퀘스트 생략', () => {
+    const quests = buildDailyQuests({ emotions: [], todayYmd: TODAY, classLevel: null });
+    expect(quests.find((q) => q.id === 'emotion-learning')).toBeUndefined();
+  });
+
+  it('학급 레벨보다 통과 레벨이 낮으면 학습 퀘스트 미완료', () => {
+    const quests = buildDailyQuests({
+      emotions: [],
+      todayYmd: TODAY,
+      classLevel: 3,
+      learningProgress: [{ level: 2, passed: true }],
+    });
+    const learning = quests.find((q) => q.id === 'emotion-learning');
+    expect(learning.done).toBe(false);
+    expect(learning.moduleId).toBe('emotion-learning');
+    expect(learning.title).toContain('3');
+  });
+
+  it('학급 레벨까지 통과했으면 학습 퀘스트 완료', () => {
+    const quests = buildDailyQuests({
+      emotions: [],
+      todayYmd: TODAY,
+      classLevel: 2,
+      learningProgress: [{ level: 2, passed: true }],
+    });
+    expect(quests.find((q) => q.id === 'emotion-learning').done).toBe(true);
+  });
+});
+
+describe('daily-quests: buildTeacherMissionItems', () => {
+  const baseMission = {
+    id: 'm1',
+    testId: 'sct',
+    message: '이번 주에 꼭 해보세요',
+    startDate: '2026-07-08',
+    dueDate: '2026-07-12',
+  };
+
+  it('마감이 지난 미션은 제외', () => {
+    const items = buildTeacherMissionItems({
+      missions: [{ ...baseMission, dueDate: '2026-07-09' }],
+      tests: {},
+      emotions: [],
+      todayYmd: TODAY,
+    });
+    expect(items).toHaveLength(0);
+  });
+
+  it('시작일 이후 검사 기록이 있으면 완료', () => {
+    const items = buildTeacherMissionItems({
+      missions: [baseMission],
+      tests: { sct: [{ date: '2026-07-09' }] },
+      emotions: [],
+      todayYmd: TODAY,
+    });
+    expect(items).toHaveLength(1);
+    expect(items[0].done).toBe(true);
+    expect(items[0].testId).toBe('sct');
+  });
+
+  it('시작일 이전 기록만 있으면 미완료', () => {
+    const items = buildTeacherMissionItems({
+      missions: [baseMission],
+      tests: { sct: [{ date: '2026-07-01' }] },
+      emotions: [],
+      todayYmd: TODAY,
+    });
+    expect(items[0].done).toBe(false);
+  });
+
+  it('emotion 미션은 emotions 기록으로 판정', () => {
+    const items = buildTeacherMissionItems({
+      missions: [{ ...baseMission, testId: 'emotion' }],
+      tests: {},
+      emotions: [{ date: '2026-07-09' }],
+      todayYmd: TODAY,
+    });
+    expect(items[0].done).toBe(true);
+  });
+
+  it('relationship 미션은 월(YYYY-MM) 기준으로 판정', () => {
+    const items = buildTeacherMissionItems({
+      missions: [{ ...baseMission, testId: 'relationship' }],
+      tests: { relationship: [{ month: '2026-07' }] },
+      emotions: [],
+      todayYmd: TODAY,
+    });
+    expect(items[0].done).toBe(true);
+
+    const notDone = buildTeacherMissionItems({
+      missions: [{ ...baseMission, testId: 'relationship' }],
+      tests: { relationship: [{ month: '2026-06' }] },
+      emotions: [],
+      todayYmd: TODAY,
+    });
+    expect(notDone[0].done).toBe(false);
+  });
+
+  it('미션 항목에 검사 카드 메타(제목/아이콘)와 디데이가 붙는다', () => {
+    const items = buildTeacherMissionItems({
+      missions: [baseMission],
+      tests: {},
+      emotions: [],
+      todayYmd: TODAY,
+    });
+    expect(items[0].title).toBe('생각 탐험수첩');
+    expect(items[0].icon).toBe('📝');
+    expect(items[0].daysLeft).toBe(2);
+    expect(items[0].moduleId).toBe('sct');
+  });
+
+  it('알 수 없는 testId 미션은 제외(안전)', () => {
+    const items = buildTeacherMissionItems({
+      missions: [{ ...baseMission, testId: 'no-such-test' }],
+      tests: {},
+      emotions: [],
+      todayYmd: TODAY,
+    });
+    expect(items).toHaveLength(0);
+  });
+});
