@@ -401,6 +401,7 @@
 
 #student-dashboard .sh-quest {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 12px;
     padding: 12px 14px;
@@ -434,8 +435,9 @@
 }
 
 #student-dashboard .sh-quest-body {
-    flex: 1;
-    min-width: 0;
+    /* 제목이 세로 한 글자씩 꺾이지 않도록 최소 폭 확보 — 좁으면 칩/버튼이 다음 줄로 감 */
+    flex: 1 1 150px;
+    min-width: 150px;
 }
 
 #student-dashboard .sh-quest-title {
@@ -444,6 +446,7 @@
     font-size: 0.98rem;
     font-weight: 900;
     line-height: 1.25;
+    word-break: keep-all;
 }
 
 #student-dashboard .sh-quest.is-done .sh-quest-title {
@@ -779,23 +782,20 @@
     }
 }
 
+/* 칩/버튼이 다음 줄로 넘어가면 오른쪽 정렬 유지 */
+#student-dashboard .sh-quest-start,
+#student-dashboard .sh-quest-done {
+    margin-left: auto;
+}
+
 @media (max-width: 600px) {
     #student-dashboard .sh-hero-id {
         flex-direction: column;
         align-items: flex-start;
     }
 
-    #student-dashboard .sh-quest {
-        flex-wrap: wrap;
-    }
-
     #student-dashboard .sh-quest-body {
         flex-basis: calc(100% - 56px);
-    }
-
-    #student-dashboard .sh-quest-start,
-    #student-dashboard .sh-quest-done {
-        margin-left: auto;
     }
 
     #student-dashboard .student-home .modules-grid {
