@@ -110,19 +110,19 @@ describe('student-xp: 칭호', () => {
     expect(next).toBeGreaterThan(MAX_STUDENT_LEVEL);
   });
 
-  it('레벨별 칭호', () => {
-    expect(levelTitle(1).title).toBe('마음 새싹');
-    expect(levelTitle(3).title).toBe('마음 발견가');
-    expect(levelTitle(6).title).toBe('감정 탐험가');
-    expect(levelTitle(9).title).toBe('마음 항해사');
-    expect(levelTitle(12).title).toBe('감정 마법사');
-    expect(levelTitle(16).title).toBe('마음 지킴이');
-    expect(levelTitle(25).title).toBe('마음 마스터');
+  it('레벨별 칭호 (마음탐험대 세계관)', () => {
+    expect(levelTitle(1).title).toBe('새싹 탐험가');
+    expect(levelTitle(3).title).toBe('꼬마 탐험가');
+    expect(levelTitle(6).title).toBe('마음 탐험가');
+    expect(levelTitle(9).title).toBe('용감한 항해사');
+    expect(levelTitle(12).title).toBe('마음 지도 제작자');
+    expect(levelTitle(16).title).toBe('별빛 탐험대장');
+    expect(levelTitle(25).title).toBe('전설의 탐험대장');
   });
 
   it('computeLevelInfo가 title/icon을 포함한다', () => {
     const info = computeLevelInfo(0);
-    expect(info.title).toBe('마음 새싹');
+    expect(info.title).toBe('새싹 탐험가');
     expect(typeof info.icon).toBe('string');
     expect(info.icon.length).toBeGreaterThan(0);
   });

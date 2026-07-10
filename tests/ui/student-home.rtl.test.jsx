@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// 학생 홈(StudentHome)의 classic 호환 계약 + 오늘의 할 일 렌더링 테스트.
+// 학생 홈(StudentHome)의 classic 호환 계약 + 오늘의 미션 렌더링 테스트.
 // 계약(설계 문서 D절): 필수 ID/클래스는 로딩 여부와 무관하게 항상 존재해야 하고,
 // .module-card는 Firestore 응답을 기다리지 않고 마운트 즉시 렌더돼야 한다
 // (classic updateStudentDashboard/applyStudentModuleVisibility가 showScreen 시점에 카드를 찾는다).
@@ -41,7 +41,7 @@ const LOADED = {
   data: {
     todayYmd: '2026-07-10',
     xp: { totalXp: 205, breakdown: {} },
-    levelInfo: { level: 4, title: '마음 발견가', icon: '🔍', totalXp: 205, xpInLevel: 25, xpForNext: 100, xpToNext: 75, progressPercent: 25 },
+    levelInfo: { level: 4, title: '꼬마 탐험가', icon: '🎒', totalXp: 205, xpInLevel: 25, xpForNext: 100, xpToNext: 75, progressPercent: 25 },
     streak: 3,
     dailyQuests: [
       { id: 'emotion-today', moduleId: 'emotion', icon: '🧭', title: '오늘 마음 기록하기', description: '감정나침반', xp: 10, done: true },
@@ -84,41 +84,53 @@ describe('StudentHome — classic 호환 계약', () => {
   });
 });
 
-describe('StudentHome — 오늘의 할 일 / 레벨', () => {
-  it('매일 미션과 선생님 미션이 구분되어 렌더된다', () => {
+describe('StudentHome — 오늘의 미션 / 레벨', () => {
+  it('매일/선생님 태그로 구분된 미션 체크리스트가 렌더된다', () => {
     mockHook.mockReturnValue(LOADED);
     const { container } = render(<StudentHome />);
 
-    expect(container.textContent).toContain('매일 미션');
-    expect(container.textContent).toContain('선생님 미션');
+    expect(container.textContent).toContain('오늘의 미션');
+    const dailyTags = container.querySelectorAll('.sh-mission-tag.is-daily');
+    const teacherTags = container.querySelectorAll('.sh-mission-tag.is-teacher');
+    expect(dailyTags.length).toBe(2);
+    expect(teacherTags.length).toBe(1);
     expect(container.textContent).toContain('오늘 마음 기록하기');
     expect(container.textContent).toContain('생각 탐험수첩');
     expect(container.textContent).toContain('이번 주에 해보세요');
     expect(container.textContent).toContain('D-2');
+    expect(container.textContent).toContain('1 / 3 완료');
   });
 
-  it('완료 퀘스트는 완료 표시, 미완료 퀘스트는 시작 버튼', () => {
+  it('완료 미션은 체크 표시 + 비활성, 미완료 미션 행 클릭 시 모듈이 열린다', () => {
     mockHook.mockReturnValue(LOADED);
-    const { container } = render(<StudentHome />);
-
-    const done = container.querySelectorAll('.sh-quest.is-done');
-    expect(done.length).toBe(1);
-    const startButtons = container.querySelectorAll('.sh-quest-start');
-    expect(startButtons.length).toBe(2); // 학습 퀘스트 + 선생님 미션
-  });
-
-  it('시작 버튼이 window.openModule을 호출한다', () => {
-    mockHook.mockReturnValue(LOADED);
-    // StudentHome 마운트 시 installKfdOpenModuleGuard()가 window.openModule을 감싸므로
-    // 원본 스파이 참조로 검증한다(감싼 함수는 non-kfd 호출을 원본으로 통과시킨다).
     const openModuleSpy = vi.fn();
     window.openModule = openModuleSpy;
     const { container } = render(<StudentHome />);
 
-    const startButtons = [...container.querySelectorAll('.sh-quest-start')];
-    fireEvent.click(startButtons[startButtons.length - 1]); // 선생님 미션(sct)
+    expect(container.querySelectorAll('.sh-mission.is-done').length).toBe(1);
+    expect(container.querySelectorAll('.sh-mission-check').length).toBe(1);
+
+    const rows = [...container.querySelectorAll('.sh-mission-row')];
+    fireEvent.click(rows[rows.length - 1]); // 선생님 미션(sct)
     expect(openModuleSpy).toHaveBeenCalledWith('sct');
+
+    openModuleSpy.mockClear();
+    fireEvent.click(rows[0]); // 완료된 emotion 미션 — disabled
+    expect(openModuleSpy).not.toHaveBeenCalled();
     delete window.openModule;
+  });
+
+  it('활동 그리드 카드에 미션/완료 배지가 표시된다', () => {
+    mockHook.mockReturnValue(LOADED);
+    const { container } = render(<StudentHome />);
+
+    const emotionBadge = container.querySelector('.module-card[data-module="emotion"] .module-card-badge');
+    expect(emotionBadge?.classList.contains('is-done')).toBe(true);
+    const learningBadge = container.querySelector('.module-card[data-module="emotion-learning"] .module-card-badge');
+    expect(learningBadge?.classList.contains('is-daily')).toBe(true);
+    const sctBadge = container.querySelector('.module-card[data-module="sct"] .module-card-badge');
+    expect(sctBadge?.classList.contains('is-teacher')).toBe(true);
+    expect(container.querySelector('.module-card[data-module="htp"] .module-card-badge')).toBeNull();
   });
 
   it('레벨/칭호/XP 진행이 표시된다', () => {
@@ -126,7 +138,7 @@ describe('StudentHome — 오늘의 할 일 / 레벨', () => {
     const { container } = render(<StudentHome />);
 
     expect(container.querySelector('.sh-level-value')?.textContent).toBe('4');
-    expect(container.textContent).toContain('마음 발견가');
+    expect(container.textContent).toContain('꼬마 탐험가');
     expect(container.textContent).toContain('25 / 100 XP');
     expect(container.querySelector('.sh-xp-fill')?.style.width).toBe('25%');
   });
@@ -142,10 +154,10 @@ describe('StudentHome — 오늘의 할 일 / 레벨', () => {
 
     mockHook.mockReturnValue({
       ...LOADED,
-      data: { ...LOADED.data, missionItems: [], counseling: null, streak: 0, todayEmotion: null },
+      data: { ...LOADED.data, dailyQuests: [], missionItems: [], counseling: null, streak: 0, todayEmotion: null },
     });
     rerender(<StudentHome />);
-    expect(container.textContent).toContain('아직 새로운 미션이 없어요');
+    expect(container.textContent).toContain('오늘은 미션이 없어요');
   });
 
   it('레벨업 시 축하 오버레이가 1회 표시된다', () => {

@@ -39,8 +39,9 @@ function useKoreanDate() {
 
 // 학생 대시보드 카드. classic(student-dashboard-classic.js)의 네이티브 클릭 배선과
 // 학급별 모듈 숨김(applyStudentModuleVisibility)이 같은 .module-card[data-module]를 읽으므로
-// 이 클래스/데이터 속성 계약은 유지해야 한다.
-function ModuleCard({ collection, index }) {
+// 이 클래스/데이터 속성 계약은 유지해야 한다. badge는 오늘의 미션/완료 상태 표시로,
+// '오늘의 미션' 목록과 이 활동 그리드가 같은 활동을 가리킨다는 걸 시각적으로 잇는다.
+function ModuleCard({ collection, index, badge }) {
   const { icon, i18nKey, title, description, screenId } = collection.ui;
 
   return (
@@ -54,6 +55,15 @@ function ModuleCard({ collection, index }) {
       onClick={() => openStudentModule(collection.id)}
       onKeyDown={(e) => e.key === 'Enter' && openStudentModule(collection.id)}
     >
+      {badge ? (
+        <span className={`module-card-badge is-${badge.variant}`}>
+          {badge.variant === 'done'
+            ? '오늘 완료 ✓'
+            : badge.variant === 'teacher'
+              ? '선생님 미션'
+              : '오늘의 미션'}
+        </span>
+      ) : null}
       <div className="module-icon">{icon}</div>
       <h2 data-i18n={`modules.${i18nKey}.title`}>{title}</h2>
       <p data-i18n={`modules.${i18nKey}.description`}>{description}</p>
@@ -61,31 +71,33 @@ function ModuleCard({ collection, index }) {
   );
 }
 
-function QuestItem({ quest, variant }) {
+function MissionRow({ mission, variant }) {
+  const note = variant === 'teacher' && mission.message ? `“${mission.message}”` : '';
+
   return (
-    <li className={`sh-quest${quest.done ? ' is-done' : ''}`}>
-      <span className="sh-quest-icon" aria-hidden="true">{quest.icon}</span>
-      <div className="sh-quest-body">
-        <p className="sh-quest-title">{quest.title}</p>
-        {variant === 'teacher' && quest.message ? (
-          <p className="sh-quest-note">“{quest.message}”</p>
-        ) : quest.description ? (
-          <p className="sh-quest-note">{quest.description}</p>
-        ) : null}
-      </div>
-      {variant === 'teacher' && !quest.done && quest.daysLeft != null ? (
-        <span className={`sh-quest-due${quest.daysLeft <= 1 ? ' is-urgent' : ''}`}>
-          {quest.daysLeft === 0 ? '오늘까지' : `D-${quest.daysLeft}`}
+    <li className={`sh-mission${mission.done ? ' is-done' : ''}`}>
+      <button
+        type="button"
+        className="sh-mission-row"
+        onClick={() => { if (!mission.done) openStudentModule(mission.moduleId); }}
+        disabled={mission.done}
+      >
+        <span className="sh-mission-icon" aria-hidden="true">{mission.icon}</span>
+        <span className={`sh-mission-tag is-${variant}`}>{variant === 'teacher' ? '선생님' : '매일'}</span>
+        <span className="sh-mission-main">
+          <span className="sh-mission-title">{mission.title}</span>
+          {note ? <span className="sh-mission-note">{note}</span> : null}
         </span>
-      ) : null}
-      <span className="sh-quest-xp">+{quest.xp} XP</span>
-      {quest.done ? (
-        <span className="sh-quest-done" aria-label="완료">✓ 완료</span>
-      ) : (
-        <button type="button" className="sh-quest-start" onClick={() => openStudentModule(quest.moduleId)}>
-          시작하기
-        </button>
-      )}
+        {variant === 'teacher' && !mission.done && mission.daysLeft != null ? (
+          <span className={`sh-mission-due${mission.daysLeft <= 1 ? ' is-urgent' : ''}`}>
+            {mission.daysLeft === 0 ? '오늘까지' : `D-${mission.daysLeft}`}
+          </span>
+        ) : null}
+        <span className="sh-mission-xp">+{mission.xp} XP</span>
+        {mission.done
+          ? <span className="sh-mission-check" aria-label="완료">✓</span>
+          : <span className="sh-mission-go" aria-hidden="true">›</span>}
+      </button>
     </li>
   );
 }
@@ -138,14 +150,24 @@ export function StudentHome() {
   const counseling = data?.counseling || null;
   const stats = data?.stats || null;
 
+  const missionTotal = dailyQuests.length + missionItems.length;
+  const missionDone = dailyQuests.filter((q) => q.done).length + missionItems.filter((m) => m.done).length;
+
+  // 활동 카드에 얹을 미션/완료 배지: 미완료 미션 > 완료 순으로 표시.
+  const badgeByModule = {};
+  for (const q of dailyQuests) {
+    if (q.done) { if (!badgeByModule[q.moduleId]) badgeByModule[q.moduleId] = { variant: 'done' }; }
+    else badgeByModule[q.moduleId] = { variant: 'daily' };
+  }
+  for (const m of missionItems) {
+    if (m.done) { if (!badgeByModule[m.moduleId]) badgeByModule[m.moduleId] = { variant: 'done' }; }
+    else if (!badgeByModule[m.moduleId] || badgeByModule[m.moduleId].variant === 'done') {
+      badgeByModule[m.moduleId] = { variant: 'teacher' };
+    }
+  }
+
   return (
     <div className="student-home">
-      <div className="sh-bg" aria-hidden="true">
-        <span className="sh-blob sh-blob-1" />
-        <span className="sh-blob sh-blob-2" />
-        <span className="sh-blob sh-blob-3" />
-      </div>
-
       {/* classic displayDashboardEmotionStatus()는 '#student-dashboard header'를 찾아 알림을
           주입한다(없으면 조용히 반환). 새 홈은 그 정보를 아래에서 직접 렌더하므로 header
           요소를 쓰지 않는 것으로 주입을 무해화한다. 클래스는 기존 테스트/스타일 호환용. */}
@@ -160,6 +182,11 @@ export function StudentHome() {
               <span id="current-date">{dateStr}</span>
             </p>
             <div className="sh-hero-chips">
+              {!loading && missionTotal > 0 ? (
+                <span className={`sh-chip sh-chip-mission${missionDone === missionTotal ? ' is-all-done' : ''}`}>
+                  {missionDone === missionTotal ? '🎉 오늘 미션 완료!' : `✅ 오늘 미션 ${missionDone}/${missionTotal}`}
+                </span>
+              ) : null}
               {streak > 0 ? <span className="sh-chip sh-chip-streak">🔥 {streak}일 연속 기록</span> : null}
               {todayEmotion ? (
                 <span className="sh-chip sh-chip-emotion">
@@ -183,7 +210,7 @@ export function StudentHome() {
           </div>
           <div className="sh-level-info">
             <p className="sh-level-title">
-              {levelInfo ? `${levelInfo.icon} ${levelInfo.title}` : '모험 준비 중...'}
+              {levelInfo ? `${levelInfo.icon} ${levelInfo.title}` : '탐험 준비 중...'}
             </p>
             <div className="sh-xp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={levelInfo ? levelInfo.progressPercent : 0}>
               <div className="sh-xp-fill" style={{ width: `${levelInfo ? levelInfo.progressPercent : 0}%` }} />
@@ -207,47 +234,38 @@ export function StudentHome() {
       ) : null}
 
       <section className="sh-todo">
-        <h2 className="sh-section-title">✅ 오늘의 할 일</h2>
-        <div className="sh-todo-groups">
-          <div className="sh-todo-group sh-todo-daily">
-            <div className="sh-group-head">
-              <span className="sh-group-tag">매일 미션</span>
-              <span className="sh-group-sub">매일 하면 경험치가 쌓여요</span>
-            </div>
-            <ul className="sh-quest-list">
-              {loading && dailyQuests.length === 0 ? (
-                <li className="sh-quest sh-quest-skeleton" aria-hidden="true" />
-              ) : (
-                dailyQuests.map((q) => <QuestItem key={q.id} quest={q} variant="daily" />)
-              )}
-            </ul>
-          </div>
-
-          <div className="sh-todo-group sh-todo-teacher">
-            <div className="sh-group-head">
-              <span className="sh-group-tag sh-group-tag-teacher">선생님 미션</span>
-              <span className="sh-group-sub">선생님이 우리 반에 내주신 활동</span>
-            </div>
-            <ul className="sh-quest-list">
-              {loading ? (
-                <li className="sh-quest sh-quest-skeleton" aria-hidden="true" />
-              ) : missionItems.length > 0 ? (
-                missionItems.map((m) => <QuestItem key={m.id} quest={m} variant="teacher" />)
-              ) : (
-                <li className="sh-quest-empty">아직 새로운 미션이 없어요 🌈</li>
-              )}
-            </ul>
-          </div>
+        <div className="sh-section-head">
+          <h2 className="sh-section-title">✅ 오늘의 미션</h2>
+          {!loading && missionTotal > 0 ? (
+            <span className="sh-todo-progress">{missionDone} / {missionTotal} 완료</span>
+          ) : null}
         </div>
+        <ul className="sh-mission-list">
+          {loading ? (
+            <li className="sh-mission sh-mission-skeleton" aria-hidden="true" />
+          ) : (
+            <>
+              {dailyQuests.map((q) => <MissionRow key={q.id} mission={q} variant="daily" />)}
+              {missionItems.map((m) => <MissionRow key={m.id} mission={m} variant="teacher" />)}
+              {missionTotal === 0 ? <li className="sh-mission-empty">오늘은 미션이 없어요 🌈</li> : null}
+            </>
+          )}
+        </ul>
       </section>
 
       <section className="sh-modules main-content">
-        <h2 className="sh-section-title">🗺️ 마음 탐험 활동</h2>
+        <div className="sh-section-head">
+          <h2 className="sh-section-title">🗺️ 마음 탐험 활동</h2>
+          <span className="sh-section-sub">미션이 아니어도 언제든 자유롭게 탐험할 수 있어요</span>
+        </div>
         <div className="modules-grid" data-react-rendered="true">
-          {testCollections.map((c, i) => <ModuleCard key={c.id} collection={c} index={i} />)}
+          {testCollections.map((c, i) => (
+            <ModuleCard key={c.id} collection={c} index={i} badge={badgeByModule[c.id]} />
+          ))}
           <ModuleCard
             key="emotion-learning"
             index={testCollections.length}
+            badge={badgeByModule['emotion-learning']}
             collection={{
               id: 'emotion-learning',
               ui: { icon: '📚', i18nKey: 'emotionLearning', screenId: 'emotion-learning', title: '감정 학습하기', description: '감정 단어를 배워봐요' },

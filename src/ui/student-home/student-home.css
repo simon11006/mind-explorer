@@ -1,7 +1,7 @@
 /*
- * 학생 홈(대시보드) — 게이미피케이션 리디자인.
- * 디자인 언어: 감정나침반 플로우(2026-07)의 밝은 글래스 서피스 + 파랑(#2563eb)→청록(#14b8a6)
- * 그라디언트 + Jua 디스플레이 폰트(이미 앱에 로드됨). `!important` 금지.
+ * 학생 홈(대시보드) — 게이미피케이션 리디자인 v2 (2026-07-10 사용자 피드백 반영).
+ * 원칙: 보더라인 없는 서피스(그림자+배경 대비만), 군더더기 없는 컴팩트 레이아웃,
+ * 파랑(#2563eb)→청록(#14b8a6) 액센트, Jua 디스플레이 폰트. `!important` 금지.
  * 학생이 설정에서 고른 테마(--primary 계열)는 액센트로 반영된다.
  */
 
@@ -9,9 +9,9 @@
     position: relative;
     min-height: 100vh;
     background:
-        radial-gradient(1200px 500px at 85% -10%, rgba(45, 212, 191, 0.18), transparent 60%),
-        radial-gradient(900px 480px at -10% 8%, rgba(96, 165, 250, 0.2), transparent 55%),
-        linear-gradient(180deg, #f0f7ff 0%, #f6fbff 45%, #f2fbf8 100%);
+        radial-gradient(1100px 460px at 88% -12%, rgba(45, 212, 191, 0.14), transparent 60%),
+        radial-gradient(900px 460px at -12% 6%, rgba(96, 165, 250, 0.16), transparent 55%),
+        linear-gradient(180deg, #f2f8ff 0%, #f7fbff 45%, #f3fbf8 100%);
 }
 
 /* 구 대시보드는 태블릿에서 no-scroll 고정 레이아웃(13-responsive.css)이었다.
@@ -26,60 +26,11 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: clamp(14px, 2vh, 22px);
-    width: min(1080px, 100%);
+    gap: clamp(12px, 1.8vh, 18px);
+    width: min(1040px, 100%);
     margin: 0 auto;
-    padding: clamp(16px, 3vh, 34px) clamp(14px, 3vw, 30px) clamp(20px, 4vh, 40px);
+    padding: clamp(14px, 2.4vh, 26px) clamp(14px, 3vw, 28px) clamp(18px, 3vh, 32px);
     font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
-}
-
-/* ---------- 떠다니는 배경 블롭 ---------- */
-
-#student-dashboard .sh-bg {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-}
-
-#student-dashboard .sh-blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(48px);
-    opacity: 0.5;
-    animation: sh-float 14s ease-in-out infinite;
-}
-
-#student-dashboard .sh-blob-1 {
-    width: 320px;
-    height: 320px;
-    top: -120px;
-    right: 6%;
-    background: rgba(94, 234, 212, 0.5);
-}
-
-#student-dashboard .sh-blob-2 {
-    width: 260px;
-    height: 260px;
-    top: 30%;
-    left: -110px;
-    background: rgba(147, 197, 253, 0.55);
-    animation-delay: -5s;
-}
-
-#student-dashboard .sh-blob-3 {
-    width: 220px;
-    height: 220px;
-    bottom: -60px;
-    right: 22%;
-    background: rgba(253, 224, 71, 0.35);
-    animation-delay: -9s;
-}
-
-@keyframes sh-float {
-    0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(26px) scale(1.06); }
 }
 
 /* ---------- 공통 등장 애니메이션 ---------- */
@@ -89,38 +40,60 @@
 #student-dashboard .sh-todo,
 #student-dashboard .sh-modules,
 #student-dashboard .student-home .dashboard-footer {
-    animation: sh-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: sh-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-#student-dashboard .sh-counseling { animation-delay: 0.06s; }
-#student-dashboard .sh-todo { animation-delay: 0.12s; }
-#student-dashboard .sh-modules { animation-delay: 0.2s; }
-#student-dashboard .student-home .dashboard-footer { animation-delay: 0.28s; }
+#student-dashboard .sh-counseling { animation-delay: 0.05s; }
+#student-dashboard .sh-todo { animation-delay: 0.1s; }
+#student-dashboard .sh-modules { animation-delay: 0.16s; }
+#student-dashboard .student-home .dashboard-footer { animation-delay: 0.22s; }
 
 @keyframes sh-rise {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 공통 섹션 헤더 ---------- */
+
+#student-dashboard .sh-section-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 10px;
+}
+
+#student-dashboard .sh-section-title {
+    margin: 0;
+    color: #172033;
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    font-size: clamp(1.15rem, 2.2vh, 1.4rem);
+    font-weight: 400;
+}
+
+#student-dashboard .sh-section-sub {
+    color: #7d8ba1;
+    font-size: 0.82rem;
+    font-weight: 600;
 }
 
 /* ---------- 히어로 ---------- */
 
 #student-dashboard .sh-hero {
     display: grid;
-    grid-template-columns: 1.3fr minmax(300px, 1fr);
-    gap: clamp(14px, 2.4vw, 28px);
+    grid-template-columns: 1.35fr minmax(290px, 1fr);
+    gap: clamp(12px, 2vw, 24px);
     align-items: center;
-    padding: clamp(18px, 2.8vh, 28px) clamp(18px, 2.6vw, 30px);
-    border-radius: 26px;
-    background: rgba(255, 255, 255, 0.82);
-    border: 1px solid rgba(96, 165, 250, 0.22);
-    box-shadow: 0 24px 60px rgba(35, 47, 78, 0.12);
-    backdrop-filter: blur(6px);
+    padding: clamp(14px, 2.2vh, 22px) clamp(16px, 2.4vw, 26px);
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 18px 44px rgba(23, 51, 106, 0.1);
 }
 
 #student-dashboard .sh-hero-id {
     display: flex;
     align-items: center;
-    gap: clamp(12px, 1.8vw, 20px);
+    gap: clamp(12px, 1.6vw, 18px);
     min-width: 0;
 }
 
@@ -128,13 +101,12 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: clamp(64px, 9vh, 88px);
-    height: clamp(64px, 9vh, 88px);
-    border-radius: 26px;
-    font-size: clamp(2.2rem, 5vh, 3rem);
-    background: linear-gradient(135deg, #eff6ff, #ecfeff);
-    border: 1px solid rgba(96, 165, 250, 0.25);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 24px rgba(59, 130, 246, 0.12);
+    width: clamp(58px, 8vh, 76px);
+    height: clamp(58px, 8vh, 76px);
+    border-radius: 24px;
+    font-size: clamp(2rem, 4.4vh, 2.6rem);
+    background: linear-gradient(135deg, #eaf3ff, #e7fbf6);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 #student-dashboard .sh-hero-text {
@@ -145,7 +117,7 @@
     margin: 0;
     color: #172033;
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: clamp(1.5rem, 3.2vh, 2.1rem);
+    font-size: clamp(1.4rem, 2.9vh, 1.9rem);
     font-weight: 400;
     line-height: 1.15;
 }
@@ -155,9 +127,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    margin: 4px 0 0;
+    margin: 3px 0 0;
     color: #64748b;
-    font-size: clamp(0.85rem, 1.5vh, 0.98rem);
+    font-size: clamp(0.82rem, 1.4vh, 0.94rem);
     font-weight: 700;
 }
 
@@ -168,34 +140,40 @@
 #student-dashboard .sh-hero-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: clamp(8px, 1.4vh, 12px);
+    gap: 6px;
+    margin-top: clamp(7px, 1.2vh, 10px);
 }
 
 #student-dashboard .sh-chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 5px 12px;
+    padding: 4px 11px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 800;
-    color: #1f3a5f;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.25);
-    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.06);
+    color: #33415c;
+    background: #f1f5f9;
+}
+
+#student-dashboard .sh-chip-mission {
+    color: #1d4ed8;
+    background: #e8f0fe;
+}
+
+#student-dashboard .sh-chip-mission.is-all-done {
+    color: #15803d;
+    background: #e6f8ec;
 }
 
 #student-dashboard .sh-chip-streak {
     color: #b45309;
-    background: linear-gradient(135deg, #fff7ed, #fffbeb);
-    border-color: rgba(251, 146, 60, 0.35);
+    background: #fdf3e3;
 }
 
 #student-dashboard .sh-chip-emotion {
     color: #0f766e;
-    background: linear-gradient(135deg, #f0fdfa, #ecfeff);
-    border-color: rgba(45, 212, 191, 0.35);
+    background: #e6f8f4;
 }
 
 /* 레벨 링 + XP 바 */
@@ -203,32 +181,30 @@
 #student-dashboard .sh-level {
     display: flex;
     align-items: center;
-    gap: clamp(12px, 1.6vw, 18px);
-    padding: clamp(12px, 1.8vh, 16px) clamp(14px, 1.8vw, 18px);
-    border-radius: 22px;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.07), rgba(20, 184, 166, 0.08));
-    border: 1px solid rgba(96, 165, 250, 0.25);
+    gap: clamp(12px, 1.5vw, 16px);
+    padding: clamp(10px, 1.6vh, 14px) clamp(12px, 1.6vw, 16px);
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(20, 184, 166, 0.07));
 }
 
 #student-dashboard .sh-level-ring {
     flex: none;
     display: grid;
     place-items: center;
-    width: clamp(76px, 11vh, 96px);
-    height: clamp(76px, 11vh, 96px);
+    width: clamp(70px, 10vh, 88px);
+    height: clamp(70px, 10vh, 88px);
     border-radius: 50%;
-    background: conic-gradient(var(--primary, #2563eb) var(--sh-progress, 0%), rgba(148, 163, 184, 0.22) 0);
+    background: conic-gradient(var(--primary, #2563eb) var(--sh-progress, 0%), rgba(148, 163, 184, 0.2) 0);
     transition: background 0.6s ease;
 }
 
 #student-dashboard .sh-level-core {
     display: grid;
     place-items: center;
-    width: calc(100% - 14px);
-    height: calc(100% - 14px);
+    width: calc(100% - 12px);
+    height: calc(100% - 12px);
     border-radius: 50%;
     background: #ffffff;
-    box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.08);
     text-align: center;
     line-height: 1;
 }
@@ -236,7 +212,7 @@
 #student-dashboard .sh-level-label {
     display: block;
     color: #64748b;
-    font-size: 0.68rem;
+    font-size: 0.64rem;
     font-weight: 900;
     letter-spacing: 0.08em;
 }
@@ -246,7 +222,7 @@
     margin-top: 2px;
     color: #172033;
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: clamp(1.7rem, 3.4vh, 2.2rem);
+    font-size: clamp(1.55rem, 3.1vh, 2rem);
 }
 
 #student-dashboard .sh-level-info {
@@ -255,17 +231,17 @@
 }
 
 #student-dashboard .sh-level-title {
-    margin: 0 0 7px;
+    margin: 0 0 6px;
     color: #1f3a5f;
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: clamp(1.02rem, 1.9vh, 1.2rem);
+    font-size: clamp(1rem, 1.8vh, 1.15rem);
 }
 
 #student-dashboard .sh-xp-bar {
     position: relative;
-    height: 14px;
+    height: 12px;
     border-radius: 999px;
-    background: rgba(148, 163, 184, 0.22);
+    background: rgba(148, 163, 184, 0.2);
     overflow: hidden;
 }
 
@@ -292,9 +268,9 @@
 }
 
 #student-dashboard .sh-xp-text {
-    margin: 7px 0 0;
+    margin: 6px 0 0;
     color: #475569;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 700;
 }
 
@@ -304,180 +280,153 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 18px;
+    padding: 11px 16px;
     border-radius: 18px;
-    background: linear-gradient(135deg, #eff6ff, #f0fdfa);
-    border: 1px solid rgba(96, 165, 250, 0.3);
-    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.1);
+    background: linear-gradient(135deg, #eaf3ff, #e9fbf5);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.08);
 }
 
 #student-dashboard .sh-counseling-icon {
     display: grid;
     place-items: center;
     flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 13px;
     background: #ffffff;
-    font-size: 1.3rem;
-    box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+    font-size: 1.25rem;
 }
 
 #student-dashboard .sh-counseling p {
     margin: 0;
     color: #1f3a5f;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     font-weight: 800;
 }
 
-/* ---------- 오늘의 할 일 ---------- */
+/* ---------- 오늘의 미션 (컴팩트 체크리스트) ---------- */
 
-#student-dashboard .sh-section-title {
-    margin: 0 0 12px;
-    color: #172033;
-    font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: clamp(1.2rem, 2.4vh, 1.5rem);
-    font-weight: 400;
-}
-
-#student-dashboard .sh-todo-groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: clamp(12px, 1.8vw, 18px);
-}
-
-#student-dashboard .sh-todo-group {
-    padding: clamp(14px, 2vh, 18px);
-    border-radius: 22px;
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.2);
-    box-shadow: 0 16px 38px rgba(35, 47, 78, 0.09);
-    backdrop-filter: blur(5px);
-}
-
-#student-dashboard .sh-todo-daily {
-    border-top: 4px solid var(--primary, #2563eb);
-}
-
-#student-dashboard .sh-todo-teacher {
-    border-top: 4px solid #f59e0b;
-}
-
-#student-dashboard .sh-group-head {
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-#student-dashboard .sh-group-tag {
-    padding: 4px 12px;
-    border-radius: 999px;
-    color: #ffffff;
-    background: linear-gradient(135deg, var(--primary, #2563eb), #38bdf8);
+#student-dashboard .sh-todo-progress {
+    margin-left: auto;
+    color: #1d4ed8;
     font-size: 0.85rem;
     font-weight: 900;
 }
 
-#student-dashboard .sh-group-tag-teacher {
-    background: linear-gradient(135deg, #f59e0b, #fb923c);
-}
-
-#student-dashboard .sh-group-sub {
-    color: #64748b;
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
-#student-dashboard .sh-quest-list {
+#student-dashboard .sh-mission-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
     margin: 0;
-    padding: 0;
+    padding: clamp(8px, 1.2vh, 12px);
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 14px 34px rgba(23, 51, 106, 0.09);
     list-style: none;
 }
 
-#student-dashboard .sh-quest {
+#student-dashboard .sh-mission-row {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: #ffffff;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.05);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
 }
 
-#student-dashboard .sh-quest:not(.is-done):hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 26px rgba(15, 23, 42, 0.1);
+#student-dashboard .sh-mission-row:hover {
+    background: #f2f7ff;
+    transform: translateX(2px);
 }
 
-#student-dashboard .sh-quest.is-done {
-    background: linear-gradient(135deg, #f0fdf4, #f0fdfa);
-    border-color: rgba(74, 222, 128, 0.4);
+#student-dashboard .sh-mission-row:focus-visible {
+    outline: 3px solid var(--primary, #2563eb);
+    outline-offset: -3px;
 }
 
-#student-dashboard .sh-quest-icon {
+#student-dashboard .sh-mission.is-done .sh-mission-row {
+    background: #f2fbf5;
+    cursor: default;
+    transform: none;
+}
+
+#student-dashboard .sh-mission-icon {
     display: grid;
     place-items: center;
     flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #eff6ff, #ecfeff);
-    border: 1px solid rgba(96, 165, 250, 0.2);
-    font-size: 1.45rem;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #eef5ff, #eafcf7);
+    font-size: 1.25rem;
 }
 
-#student-dashboard .sh-quest-body {
-    /* 제목이 세로 한 글자씩 꺾이지 않도록 최소 폭 확보 — 좁으면 칩/버튼이 다음 줄로 감 */
+#student-dashboard .sh-mission-tag {
+    flex: none;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    color: #1d4ed8;
+    background: #e8f0fe;
+}
+
+#student-dashboard .sh-mission-tag.is-teacher {
+    color: #b45309;
+    background: #fdf0dc;
+}
+
+#student-dashboard .sh-mission-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
     flex: 1 1 150px;
     min-width: 150px;
 }
 
-#student-dashboard .sh-quest-title {
-    margin: 0;
+#student-dashboard .sh-mission-title {
     color: #172033;
-    font-size: 0.98rem;
+    font-size: 0.95rem;
     font-weight: 900;
-    line-height: 1.25;
+    line-height: 1.3;
     word-break: keep-all;
 }
 
-#student-dashboard .sh-quest.is-done .sh-quest-title {
-    color: #15803d;
+#student-dashboard .sh-mission.is-done .sh-mission-title {
+    color: #3f9d63;
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+    text-decoration-color: rgba(63, 157, 99, 0.5);
 }
 
-#student-dashboard .sh-quest-note {
-    margin: 3px 0 0;
-    color: #64748b;
+#student-dashboard .sh-mission-note {
+    color: #7d8ba1;
     font-size: 0.8rem;
     font-weight: 600;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    word-break: keep-all;
 }
 
-#student-dashboard .sh-quest-due {
+#student-dashboard .sh-mission-due {
     flex: none;
-    padding: 3px 9px;
+    padding: 2px 9px;
     border-radius: 999px;
     color: #b45309;
-    background: #fff7ed;
-    border: 1px solid rgba(251, 146, 60, 0.35);
-    font-size: 0.75rem;
+    background: #fdf0dc;
+    font-size: 0.74rem;
     font-weight: 900;
 }
 
-#student-dashboard .sh-quest-due.is-urgent {
+#student-dashboard .sh-mission-due.is-urgent {
     color: #ffffff;
     background: linear-gradient(135deg, #f97316, #ef4444);
-    border-color: transparent;
     animation: sh-pulse 1.6s ease-in-out infinite;
 }
 
@@ -486,60 +435,43 @@
     50% { transform: scale(1.07); }
 }
 
-#student-dashboard .sh-quest-xp {
+#student-dashboard .sh-mission-xp {
     flex: none;
-    padding: 3px 10px;
-    border-radius: 999px;
     color: #1d4ed8;
-    background: #eff6ff;
-    border: 1px solid rgba(96, 165, 250, 0.3);
     font-size: 0.78rem;
     font-weight: 900;
     white-space: nowrap;
 }
 
-#student-dashboard .sh-quest.is-done .sh-quest-xp {
-    color: #15803d;
-    background: #f0fdf4;
-    border-color: rgba(74, 222, 128, 0.4);
+#student-dashboard .sh-mission.is-done .sh-mission-xp {
+    color: #3f9d63;
 }
 
-#student-dashboard .sh-quest-start {
+#student-dashboard .sh-mission-check {
+    display: grid;
+    place-items: center;
     flex: none;
-    min-height: 38px;
-    padding: 7px 16px;
-    border: 0;
-    border-radius: 999px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
     color: #ffffff;
-    background: linear-gradient(135deg, var(--primary, #2563eb), #14b8a6);
-    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.24);
-    font-size: 0.88rem;
+    background: #34c377;
+    font-size: 0.85rem;
     font-weight: 900;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-#student-dashboard .sh-quest-start:hover {
-    transform: translateY(-1px) scale(1.03);
-    box-shadow: 0 14px 28px rgba(37, 99, 235, 0.32);
-}
-
-#student-dashboard .sh-quest-start:active {
-    transform: scale(0.97);
-}
-
-#student-dashboard .sh-quest-done {
+#student-dashboard .sh-mission-go {
     flex: none;
-    color: #16a34a;
-    font-size: 0.9rem;
+    width: 26px;
+    color: #b6c2d4;
+    text-align: center;
+    font-size: 1.3rem;
     font-weight: 900;
-    white-space: nowrap;
+    line-height: 1;
 }
 
-#student-dashboard .sh-quest-empty {
-    padding: 18px 14px;
-    border-radius: 16px;
-    border: 1.5px dashed rgba(148, 163, 184, 0.4);
+#student-dashboard .sh-mission-empty {
+    padding: 16px;
     color: #94a3b8;
     text-align: center;
     font-size: 0.9rem;
@@ -547,12 +479,13 @@
     list-style: none;
 }
 
-#student-dashboard .sh-quest-skeleton {
-    height: 68px;
-    border: 0;
+#student-dashboard .sh-mission-skeleton {
+    height: 58px;
+    border-radius: 14px;
     background: linear-gradient(90deg, rgba(226, 232, 240, 0.6) 25%, rgba(241, 245, 249, 0.9) 50%, rgba(226, 232, 240, 0.6) 75%);
     background-size: 200% 100%;
     animation: sh-skeleton 1.4s ease-in-out infinite;
+    list-style: none;
 }
 
 @keyframes sh-skeleton {
@@ -564,8 +497,8 @@
 
 #student-dashboard .student-home .modules-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: clamp(10px, 1.6vw, 16px);
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: clamp(10px, 1.5vw, 14px);
     margin: 0;
 }
 
@@ -575,23 +508,21 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    min-height: 168px;
-    padding: 20px 12px;
+    min-height: 158px;
+    padding: 22px 12px 18px;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    box-shadow: 0 10px 24px rgba(35, 47, 78, 0.07);
+    background: #ffffff;
+    box-shadow: 0 10px 26px rgba(23, 51, 106, 0.07);
     text-align: center;
     cursor: pointer;
-    animation: sh-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(0.24s + var(--sh-i, 0) * 0.05s);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    animation: sh-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(0.18s + var(--sh-i, 0) * 0.04s);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 #student-dashboard .student-home .module-card:hover {
     transform: translateY(-5px);
-    border-color: rgba(96, 165, 250, 0.45);
-    box-shadow: 0 20px 40px rgba(37, 99, 235, 0.16);
+    box-shadow: 0 20px 42px rgba(37, 99, 235, 0.15);
 }
 
 #student-dashboard .student-home .module-card:focus-visible {
@@ -604,31 +535,59 @@
     display: none;
 }
 
+/* 오늘의 미션/완료 배지 — 미션 목록과 활동 그리드가 같은 활동임을 이어준다 */
+#student-dashboard .module-card-badge {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    white-space: nowrap;
+    color: #ffffff;
+    background: linear-gradient(135deg, var(--primary, #2563eb), #38bdf8);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+}
+
+#student-dashboard .module-card-badge.is-teacher {
+    background: linear-gradient(135deg, #f59e0b, #fb923c);
+    box-shadow: 0 6px 14px rgba(245, 158, 11, 0.3);
+}
+
+#student-dashboard .module-card-badge.is-done {
+    color: #15803d;
+    background: #e6f8ec;
+    box-shadow: none;
+}
+
 #student-dashboard .student-home .module-icon {
-    margin-bottom: 10px;
-    font-size: 2.4rem;
+    margin-bottom: 9px;
+    font-size: 2.3rem;
     transition: transform 0.25s ease;
 }
 
 #student-dashboard .student-home .module-card:hover .module-icon {
-    transform: scale(1.18) rotate(-6deg);
+    transform: scale(1.16) rotate(-6deg);
 }
 
 #student-dashboard .student-home .module-card h2 {
-    margin: 0 0 6px;
+    margin: 0 0 5px;
     color: #1f3a5f;
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 400;
     line-height: 1.2;
 }
 
 #student-dashboard .student-home .module-card p {
     margin: 0;
-    color: #64748b;
-    font-size: 0.8rem;
+    color: #7d8ba1;
+    font-size: 0.78rem;
     font-weight: 600;
     line-height: 1.35;
+    word-break: keep-all;
 }
 
 /* ---------- 푸터 ---------- */
@@ -636,20 +595,20 @@
 #student-dashboard .student-home .dashboard-footer {
     display: flex;
     justify-content: center;
-    gap: 12px;
-    margin: 4px 0 0;
+    gap: 10px;
+    margin: 2px 0 0;
     padding: 0;
 }
 
 #student-dashboard .student-home .dashboard-footer .btn {
-    min-height: 46px;
-    padding: 11px 26px;
+    min-height: 44px;
+    padding: 10px 24px;
     border: 0;
     border-radius: 999px;
     color: #ffffff;
     background: linear-gradient(135deg, var(--primary, #2563eb), #14b8a6);
-    box-shadow: 0 14px 30px rgba(37, 99, 235, 0.22);
-    font-size: 0.95rem;
+    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.2);
+    font-size: 0.92rem;
     font-weight: 900;
     cursor: pointer;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -657,14 +616,13 @@
 
 #student-dashboard .student-home .dashboard-footer .btn:hover {
     transform: translateY(-1px);
-    box-shadow: 0 18px 36px rgba(37, 99, 235, 0.3);
+    box-shadow: 0 16px 32px rgba(37, 99, 235, 0.28);
 }
 
 #student-dashboard .student-home .dashboard-footer .btn.btn-secondary {
-    color: #1f3a5f;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.35);
-    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+    color: #33415c;
+    background: #ffffff;
+    box-shadow: 0 10px 22px rgba(23, 51, 106, 0.1);
 }
 
 /* ---------- 레벨업 오버레이 ---------- */
@@ -691,7 +649,6 @@
     padding: 34px 28px 28px;
     border-radius: 28px;
     background: linear-gradient(180deg, #ffffff, #f0f9ff);
-    border: 1px solid rgba(96, 165, 250, 0.3);
     box-shadow: 0 40px 90px rgba(15, 23, 42, 0.4);
     text-align: center;
     animation: sh-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -782,20 +739,13 @@
     }
 }
 
-/* 칩/버튼이 다음 줄로 넘어가면 오른쪽 정렬 유지 */
-#student-dashboard .sh-quest-start,
-#student-dashboard .sh-quest-done {
-    margin-left: auto;
-}
-
 @media (max-width: 600px) {
-    #student-dashboard .sh-hero-id {
-        flex-direction: column;
-        align-items: flex-start;
+    #student-dashboard .sh-mission-row {
+        flex-wrap: wrap;
     }
 
-    #student-dashboard .sh-quest-body {
-        flex-basis: calc(100% - 56px);
+    #student-dashboard .sh-mission-main {
+        flex-basis: calc(100% - 110px);
     }
 
     #student-dashboard .student-home .modules-grid {
@@ -805,9 +755,8 @@
 
 /* 움직임 최소화 선호 시 애니메이션 제거 */
 @media (prefers-reduced-motion: reduce) {
-    #student-dashboard .sh-blob,
     #student-dashboard .sh-xp-fill::after,
-    #student-dashboard .sh-quest-due.is-urgent,
+    #student-dashboard .sh-mission-due.is-urgent,
     #student-dashboard .sh-levelup-icon,
     #student-dashboard .sh-spark {
         animation: none;

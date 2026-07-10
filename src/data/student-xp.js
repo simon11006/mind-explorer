@@ -17,14 +17,15 @@ export const MAX_STUDENT_LEVEL = 30;
 
 const TEST_KEYS = ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship'];
 
+// 칭호는 앱 세계관('마음탐험대')에 맞춰 탐험대 등급으로 성장한다.
 export const LEVEL_BANDS = [
-  { from: 1, to: 2, title: '마음 새싹', icon: '🌱' },
-  { from: 3, to: 4, title: '마음 발견가', icon: '🔍' },
-  { from: 5, to: 7, title: '감정 탐험가', icon: '🧭' },
-  { from: 8, to: 10, title: '마음 항해사', icon: '⛵' },
-  { from: 11, to: 14, title: '감정 마법사', icon: '✨' },
-  { from: 15, to: 19, title: '마음 지킴이', icon: '🛡️' },
-  { from: 20, to: MAX_STUDENT_LEVEL, title: '마음 마스터', icon: '👑' },
+  { from: 1, to: 2, title: '새싹 탐험가', icon: '🌱' },
+  { from: 3, to: 4, title: '꼬마 탐험가', icon: '🎒' },
+  { from: 5, to: 7, title: '마음 탐험가', icon: '🧭' },
+  { from: 8, to: 10, title: '용감한 항해사', icon: '⛵' },
+  { from: 11, to: 14, title: '마음 지도 제작자', icon: '🗺️' },
+  { from: 15, to: 19, title: '별빛 탐험대장', icon: '🌟' },
+  { from: 20, to: MAX_STUDENT_LEVEL, title: '전설의 탐험대장', icon: '👑' },
 ];
 
 export function levelTitle(level) {
