@@ -1,3 +1,28 @@
+- **★★★ PITR/KFD 전문 결과지 + 교우관계 관계망 + 마음 친구 진화 (2026-07-10 심야) ★★★**:
+  사용자 요청 3건. ① **PITR·KFD 결과지 전문화**: 공용 `src/ui/teacher-shared/`
+  AssessmentReportHeader(기관 라인·제목·수검 정보 표·평가 배지·인쇄 버튼) + assessment-report.css
+  (@media print — 모달만 종이에, 절 제목 액센트 바). 교사 리포트 2종에 적용(요약의 중복 배지
+  제거), 학생 결과지 2종도 문서형 헤더/보더리스 카드로 정비(KFD 결과지에 제목·날짜·돌아가기
+  추가, 기록 모달에서도 동일 스타일 적용되도록 #kfd-module 스코프 해제). **빈 검사 문서 방어**:
+  그림 없는 kfd/pitr 문서는 useKfdStatuses/usePitrStatuses/fetchLatestKfdTest/홈 XP 집계에서
+  제외 — 유령 문서가 '최신 검사'를 가로채 교사 리포트가 영구 에러 나던 경로 차단(권율 레벨
+  24→12 정상화). 라이브: 교사 검사결과 탭에서 권율 KFD 리포트(7/8 실검사) 새 문서 헤더로 열림.
+  ② **교우관계 월별 관계망 분석**: `src/data/relationship-network.js`(순수 —
+  availableMonths/buildNetworkModel/diffPairs; choices의 docId→학생번호 매핑, positive 페어
+  집계+상호 판정, 통계) + `src/ui/teacher-relationships/RelationshipNetworkPanel.jsx`
+  (+훅/CSS): 원형 소시오그램 SVG(받은 선택 수만큼 노드 크게, 상호=초록/한쪽=회색/기피=빨강
+  점선, hover 포커스), 월 선택, **전월과 비교**(새 관계 파랑/사라진 관계 점선 + ±증감),
+  통계(참여·상호쌍·기피·인기 top3·선택 못 받은 학생). TeacherRelationshipsView에 삽입
+  (classInfo는 window.TeacherDashboard.teacherInfo — app-classic import 회피). 라이브:
+  26명 학급 실데이터 렌더 확인. ③ **칭호 → '마음 친구' 펫 진화 시스템**(학생 흥미 피드백):
+  LEVEL_BANDS = 마음알🥚→삐악이🐣→통통이🐥→파랑새🐦→지혜 부엉이🦉→하늘왕 독수리🦅→전설의
+  마음 드래곤🐉(+story), computeLevelInfo에 story/nextEvolution, 히어로 레벨 링 중앙에 펫이
+  살고(둥실 애니) "Lv.15이 되면 하늘왕 독수리로 진화해요!" 힌트, 레벨업 오버레이는 밴드가
+  바뀌면 EVOLUTION! 연출. 검증: vitest 1708 전부 통과(신규: relationship-network 7,
+  network panel 4 등), check-syntax/build OK, 학생·교사 라이브 스모크 콘솔 에러 0.
+  ⚠️ kfd_tests의 빈 문서 159건(스모크 사고 잔재)은 코드로 무해화됐지만 여전히 DB에 있음 —
+  사용자 승인 시 일괄 삭제 예정.
+
 - **★★★★ 학생 홈 v3 + 감정 단어 학습 커리큘럼 재설계 (2026-07-10 밤) ★★★★**:
   사용자 피드백 3건 반영. ① **홈에서 '마음 탐험 활동' 그리드 제거** — 심리검사류는 매일 하는
   활동이 아니므로 **선생님 미션으로만 진행**. 홈 = 히어로 + 오늘의 미션 체크리스트 +
