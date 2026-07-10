@@ -1,0 +1,223 @@
+/* 교우관계 관계망(소시오그램) 패널 */
+
+.rnp {
+    margin-bottom: 24px;
+}
+
+.rnp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.rnp-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.rnp-month {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #475569;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.rnp-month select {
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: #172033;
+}
+
+.rnp-compare {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #475569;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.rnp-compare.is-disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.rnp-note {
+    margin: 8px 0;
+    color: #64748b;
+    font-size: 0.92rem;
+}
+
+.rnp-error {
+    color: #dc2626;
+}
+
+.rnp-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.rnp-chart-wrap {
+    min-width: 0;
+}
+
+.rnp-svg {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    background: #fbfdff;
+    border-radius: 16px;
+}
+
+.rnp-node-num {
+    font-size: 12px;
+    font-weight: 800;
+    fill: #12233f;
+    pointer-events: none;
+}
+
+.rnp-node-name {
+    font-size: 11px;
+    font-weight: 700;
+    fill: #5b6b83;
+    pointer-events: none;
+}
+
+.rnp-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+    color: #475569;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.rnp-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.rnp-line {
+    display: inline-block;
+    width: 22px;
+    height: 0;
+    border-top: 2.5px solid #16a34a;
+}
+
+.rnp-line-oneway { border-top: 1.5px solid #94a3b8; }
+.rnp-line-avoid { border-top: 2px dashed #ef4444; }
+.rnp-line-added { border-top: 2.5px solid #2563eb; }
+.rnp-line-removed { border-top: 2px dotted #b6c2d4; }
+
+.rnp-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #dbeafe;
+}
+
+.rnp-dot-unchosen {
+    border: 2.4px solid #f97316;
+}
+
+.rnp-tip {
+    margin: 8px 0 0;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 0.78rem;
+}
+
+/* 우측 통계 */
+
+.rnp-stats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rnp-stat {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.rnp-stat-block {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.rnp-stat-label {
+    color: #64748b;
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.rnp-stat strong {
+    color: #12233f;
+    font-size: 1rem;
+}
+
+.rnp-delta {
+    color: #64748b;
+    font-style: normal;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.rnp-delta-plus { color: #16a34a; }
+.rnp-delta-minus { color: #dc2626; }
+
+.rnp-list {
+    margin: 8px 0 0;
+    padding-left: 20px;
+    color: #33415c;
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.rnp-list em {
+    color: #64748b;
+    font-style: normal;
+    font-size: 0.82rem;
+}
+
+.rnp-list-warn {
+    color: #b45309;
+    font-weight: 700;
+}
+
+.rnp-empty {
+    margin: 8px 0 0;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+    .rnp-body {
+        grid-template-columns: 1fr;
+    }
+}

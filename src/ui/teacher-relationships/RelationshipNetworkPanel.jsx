@@ -1,0 +1,253 @@
+import React, { useMemo, useState } from 'react';
+import { useRelationshipNetwork } from './useRelationshipNetwork.js';
+import './relationship-network.css';
+
+/*
+ * 교우관계 관계망(소시오그램) 패널 — 교사 교우관계 탭.
+ * 원형 배치 SVG: 노드=학생(받은 선택 수만큼 크게), 간선=선택 관계.
+ *  - 상호 선택: 굵은 초록 실선 / 한쪽 선택: 회색 실선 / 기피: 붉은 점선
+ *  - '전월과 비교' 켜면 새로 생긴 관계(파랑)와 사라진 관계(회색 점선)가 함께 표시된다.
+ * 월 선택은 relationshipResults의 month(YYYY-MM) 목록에서 고른다.
+ */
+
+const SIZE = 620;
+const CENTER = SIZE / 2;
+const RADIUS = SIZE / 2 - 74;
+
+function nodePositions(nodes) {
+  const map = new Map();
+  const n = nodes.length || 1;
+  nodes.forEach((node, i) => {
+    const angle = (Math.PI * 2 * i) / n - Math.PI / 2;
+    map.set(node.number, {
+      x: CENTER + RADIUS * Math.cos(angle),
+      y: CENTER + RADIUS * Math.sin(angle),
+      angle,
+    });
+  });
+  return map;
+}
+
+function monthLabel(month) {
+  if (!month) return '';
+  const [y, m] = month.split('-');
+  return `${y}년 ${parseInt(m, 10)}월`;
+}
+
+function Edge({ pair, pos, dimmed, tone }) {
+  const from = pos.get(pair.source);
+  const to = pos.get(pair.target);
+  if (!from || !to) return null;
+
+  // 살짝 휘는 곡선(중심 방향) — 겹치는 간선 구분에 도움.
+  const mx = (from.x + to.x) / 2;
+  const my = (from.y + to.y) / 2;
+  const cx = mx + (CENTER - mx) * 0.18;
+  const cy = my + (CENTER - my) * 0.18;
+
+  const styles = {
+    mutual: { stroke: '#16a34a', strokeWidth: 2.6, dash: '' },
+    oneway: { stroke: '#94a3b8', strokeWidth: 1.3, dash: '' },
+    avoid: { stroke: '#ef4444', strokeWidth: 1.6, dash: '5 4' },
+    added: { stroke: '#2563eb', strokeWidth: 2.4, dash: '' },
+    removed: { stroke: '#b6c2d4', strokeWidth: 1.6, dash: '3 5' },
+  }[tone];
+
+  return (
+    <path
+      d={`M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`}
+      fill="none"
+      stroke={styles.stroke}
+      strokeWidth={styles.strokeWidth}
+      strokeDasharray={styles.dash}
+      opacity={dimmed ? 0.08 : tone === 'oneway' ? 0.55 : 0.9}
+    />
+  );
+}
+
+export function RelationshipNetworkPanel({ classInfo }) {
+  const [selectedMonth, setSelectedMonth] = useState('');
+  const [compare, setCompare] = useState(false);
+  const [focus, setFocus] = useState(null); // 학생 번호 hover/click 포커스
+  const net = useRelationshipNetwork(classInfo, selectedMonth || undefined);
+
+  const pos = useMemo(() => (net.model ? nodePositions(net.model.nodes) : new Map()), [net.model]);
+
+  if (!net.enabled) return null;
+
+  const model = net.model;
+  const stats = model?.stats;
+
+  const touchesFocus = (pair) => focus == null || pair.source === focus || pair.target === focus;
+
+  return (
+    <div className="dashboard-card rnp">
+      <div className="rnp-head">
+        <h3 className="today-section-title">
+          <i className="bx bx-network-chart" /> 관계망 분석
+        </h3>
+        <div className="rnp-controls">
+          <label className="rnp-month">
+            <span>기준 달</span>
+            <select value={net.month || ''} onChange={(e) => setSelectedMonth(e.target.value)}>
+              {net.months.map((m) => (
+                <option key={m} value={m}>{monthLabel(m)}</option>
+              ))}
+            </select>
+          </label>
+          <label className={`rnp-compare${net.prevMonth ? '' : ' is-disabled'}`}>
+            <input
+              type="checkbox"
+              checked={compare && !!net.prevMonth}
+              disabled={!net.prevMonth}
+              onChange={(e) => setCompare(e.target.checked)}
+            />
+            전월({monthLabel(net.prevMonth) || '없음'})과 비교
+          </label>
+        </div>
+      </div>
+
+      {net.loading ? (
+        <p className="rnp-note">관계망 데이터를 불러오는 중...</p>
+      ) : net.error ? (
+        <p className="rnp-note rnp-error">{net.error}</p>
+      ) : !model ? (
+        <p className="rnp-note">아직 교우관계 검사 결과가 없습니다. 학생들이 검사를 완료하면 관계망이 그려집니다.</p>
+      ) : (
+        <div className="rnp-body">
+          <div className="rnp-chart-wrap">
+            <svg
+              className="rnp-svg"
+              viewBox={`0 0 ${SIZE} ${SIZE}`}
+              role="img"
+              aria-label={`${monthLabel(net.month)} 학급 관계망`}
+              onMouseLeave={() => setFocus(null)}
+            >
+              {/* 간선 */}
+              {model.pairs.filter((p) => p.kind === 'avoid').map((p) => (
+                <Edge key={`a${p.source}-${p.target}`} pair={p} pos={pos} tone="avoid" dimmed={!touchesFocus(p)} />
+              ))}
+              {model.pairs.filter((p) => p.kind === 'positive' && !p.mutual).map((p) => (
+                <Edge
+                  key={`p${p.source}-${p.target}`}
+                  pair={p}
+                  pos={pos}
+                  tone={compare && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'oneway'}
+                  dimmed={!touchesFocus(p)}
+                />
+              ))}
+              {model.pairs.filter((p) => p.kind === 'positive' && p.mutual).map((p) => (
+                <Edge
+                  key={`m${p.source}-${p.target}`}
+                  pair={p}
+                  pos={pos}
+                  tone={compare && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'mutual'}
+                  dimmed={!touchesFocus(p)}
+                />
+              ))}
+              {compare && net.diff.removed.map((p) => (
+                <Edge key={`r${p.source}-${p.target}`} pair={p} pos={pos} tone="removed" dimmed={!touchesFocus(p)} />
+              ))}
+
+              {/* 노드 */}
+              {model.nodes.map((node) => {
+                const p = pos.get(node.number);
+                const r = 12 + Math.min(node.received * 2.2, 12);
+                const dimmed = focus != null && focus !== node.number
+                  && !model.pairs.some((pair) => (pair.source === focus && pair.target === node.number) || (pair.target === focus && pair.source === node.number));
+                const labelOut = 1 + (r + 14) / RADIUS;
+                const lx = CENTER + (p.x - CENTER) * labelOut;
+                const ly = CENTER + (p.y - CENTER) * labelOut;
+                return (
+                  <g
+                    key={node.number}
+                    opacity={dimmed ? 0.25 : 1}
+                    onMouseEnter={() => setFocus(node.number)}
+                    onClick={() => setFocus(focus === node.number ? null : node.number)}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r={r}
+                      fill={node.participated ? '#dbeafe' : '#f1f5f9'}
+                      stroke={node.received === 0 && node.participated ? '#f97316' : node.participated ? '#2563eb' : '#cbd5e1'}
+                      strokeWidth={node.received === 0 && node.participated ? 2.4 : 1.6}
+                    />
+                    <text x={p.x} y={p.y + 4} textAnchor="middle" className="rnp-node-num">{node.number}</text>
+                    <text x={lx} y={ly + 4} textAnchor="middle" className="rnp-node-name">{node.name}</text>
+                  </g>
+                );
+              })}
+            </svg>
+            <div className="rnp-legend">
+              <span><i className="rnp-line rnp-line-mutual" /> 서로 선택</span>
+              <span><i className="rnp-line rnp-line-oneway" /> 한쪽 선택</span>
+              <span><i className="rnp-line rnp-line-avoid" /> 기피 관계</span>
+              {compare && net.prevMonth ? (
+                <>
+                  <span><i className="rnp-line rnp-line-added" /> 새로 생긴 관계</span>
+                  <span><i className="rnp-line rnp-line-removed" /> 사라진 관계</span>
+                </>
+              ) : null}
+              <span><i className="rnp-dot rnp-dot-unchosen" /> 선택 못 받음</span>
+            </div>
+            <p className="rnp-tip">학생 원에 마우스를 올리면 그 학생의 관계만 진하게 보여요. 원이 클수록 친구들에게 많이 선택된 학생이에요.</p>
+          </div>
+
+          <div className="rnp-stats">
+            <div className="rnp-stat">
+              <span className="rnp-stat-label">검사 참여</span>
+              <strong>{stats.participatedCount} / {stats.totalCount}명</strong>
+            </div>
+            <div className="rnp-stat">
+              <span className="rnp-stat-label">서로 선택한 쌍</span>
+              <strong>
+                {stats.mutualPairCount}쌍
+                {compare && net.diff.hasPrev ? (
+                  <em className="rnp-delta">
+                    {' '}(전월 {net.prevModel.stats.mutualPairCount}쌍)
+                  </em>
+                ) : null}
+              </strong>
+            </div>
+            <div className="rnp-stat">
+              <span className="rnp-stat-label">기피 관계</span>
+              <strong>{stats.avoidCount}건</strong>
+            </div>
+            {compare && net.diff.hasPrev ? (
+              <div className="rnp-stat">
+                <span className="rnp-stat-label">전월 대비 변화</span>
+                <strong>
+                  <em className="rnp-delta rnp-delta-plus">+{net.diff.added.length}</em>
+                  {' / '}
+                  <em className="rnp-delta rnp-delta-minus">−{net.diff.removed.length}</em>
+                </strong>
+              </div>
+            ) : null}
+            <div className="rnp-stat rnp-stat-block">
+              <span className="rnp-stat-label">많이 선택받은 학생</span>
+              {stats.popularTop.length ? (
+                <ol className="rnp-list">
+                  {stats.popularTop.map((s) => (
+                    <li key={s.number}>{s.number}번 {s.name} <em>({s.received}표)</em></li>
+                  ))}
+                </ol>
+              ) : <p className="rnp-empty">데이터 없음</p>}
+            </div>
+            <div className="rnp-stat rnp-stat-block">
+              <span className="rnp-stat-label">선택받지 못한 학생 (관심 필요)</span>
+              {stats.unchosen.length ? (
+                <ul className="rnp-list rnp-list-warn">
+                  {stats.unchosen.map((s) => (
+                    <li key={s.number}>{s.number}번 {s.name}</li>
+                  ))}
+                </ul>
+              ) : <p className="rnp-empty">모든 학생이 1표 이상 받았어요 🎉</p>}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

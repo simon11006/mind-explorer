@@ -1,4 +1,12 @@
 import React from 'react';
+import { RelationshipNetworkPanel } from './RelationshipNetworkPanel.jsx';
+
+// 교사 학급 정보 — classic이 세팅하는 전역(TeacherDashboard.teacherInfo)에서 읽는다.
+// (app-classic import는 테스트 환경에서 부작용이 커서 피한다.)
+function getTeacherClassInfo() {
+  if (typeof window === 'undefined') return null;
+  return window.TeacherDashboard?.teacherInfo || null;
+}
 
 export function TeacherRelationshipsView({
   needsFilter = false,
@@ -55,6 +63,9 @@ export function TeacherRelationshipsView({
 
       <div className="tab-main-content" style={{ width: '100%', maxWidth: 'none', opacity: 1, visibility: 'visible' }}>
         <div className="monthly-test-status-bottom" id="monthly-test-status-bottom" style={{ marginBottom: 16 }} />
+
+        {/* 월별 관계망(소시오그램) 분석 — 자체 데이터 로딩/월 선택(React 소유) */}
+        <RelationshipNetworkPanel classInfo={getTeacherClassInfo()} />
 
         <div className="relationship-stats-section section-card" style={{ marginTop: 16 }}>
           <div id="relationship-statistics">
