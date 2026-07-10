@@ -1,3 +1,34 @@
+- **★★★★ 학생 홈 게이미피케이션 리디자인 + 선생님 미션 기능 (2026-07-10) ★★★★**:
+  사용자 요청("학생 로그인 후 XP/레벨업 구조 + 첫 화면에서 매일 할 일과 교사 제시 활동을
+  구분 표시 + 완성도 높은 디자인")을 설계→계획→구현→라이브 스모크까지 완료.
+  - 설계/계획: `docs/superpowers/specs/2026-07-10-student-home-gamification-design.md`,
+    `docs/superpowers/plans/2026-07-10-student-home-gamification.md`.
+  - **XP/레벨은 기존 Firestore 기록에서 파생 계산(쓰기 0)** — classic 검사 저장 경로(수정 금지)에
+    훅을 꽂을 수 없어서 선택. `src/data/student-xp.js`(규칙: 감정10/검사30/고민15/학습25/배지20,
+    레벨 곡선 40+(n-1)*20, 최대 30, 칭호 밴드 7개) + `src/data/daily-quests.js`(매일 미션·선생님
+    미션 done 판정, relationship은 YM 기준) + 신규 컬렉션 `classMissions`
+    (`src/data/class-missions-repository.js`, school 쿼리+String 비교 메모리 필터).
+  - **학생 홈 재설계**: `src/ui/student-home/`(StudentHome/useStudentHomeData/LevelUpOverlay/
+    open-module/student-home.css). `StudentDashboardShell`은 마운트 지점만 유지. 히어로(레벨 링·
+    XP 바·스트릭·오늘의 마음 칩) + 오늘의 할 일(매일 미션 vs 선생님 미션 구분) + 상담 알림 +
+    모듈 그리드 + 레벨업 축하(localStorage lastSeenLevel). 디자인: 감정나침반 플로우 언어 계승
+    (글래스 화이트, 파랑→청록 그라디언트, Jua 폰트), `!important` 0, 학생 테마 var(--primary) 반영.
+  - **classic 호환 계약 유지(전부 라이브 확인)**: 필수 ID 5개 + `.modules-grid[data-react-rendered]`
+    + `.module-card[data-module][data-screen]` 즉시 렌더 + `.is-hidden`. `#student-dashboard` 직속
+    `<header>` 제거로 classic `displayDashboardEmotionStatus()` 주입을 무해화(널가드 확인,
+    콘솔 "대시보드 헤더를 찾을 수 없음"만 남고 정상) — 오늘 감정/상담 알림은 React가 자체 렌더.
+    kfd openModule 가드는 `open-module.js`로 이동.
+  - **교사 기능**: '오늘 마음 날씨' 탭에 `ClassMissionsPanel`(우리 반 미션 등록/삭제,
+    `src/ui/teacher-today/`) — TeacherTodayViewManaged가 teacherInfo를 classInfo로 전달.
+  - CSS 정리: 02-dashboards-s.css의 구 대시보드 그리드/카드/푸터 블록과 13-responsive.css의
+    구 no-scroll(overflow:hidden) 제약 제거 — 새 홈은 세로 스크롤 페이지.
+  - 검증: check-syntax OK, **vitest 1692개 전부 통과**(신규 40개: student-xp 14·daily-quests 12·
+    class-missions-repo 5·student-home rtl 9 등), build OK. **라이브 스모크 완료**: 학생(한국초
+    4-1-1, 권율) 로그인→홈 렌더(실데이터 Lv.12 감정 마법사)→감정나침반/프로필/로그아웃,
+    교사(teacher/1006)→미션 등록(생각 탐험수첩 D-7)→학생 홈 '선생님 미션'에 표시+시작하기로
+    sct 모듈 열림, 모바일/태블릿 반응형, 콘솔 에러 0. ⚠️ 스모크로 등록한 미션 1건(생각 탐험수첩,
+    ~2026-07-17)이 한국초 4-1 classMissions에 남아 있음(교사 오늘 탭에서 삭제 가능).
+
 - **★★★★★ §7 클래식 래칫 완주 — app.js + shared/legacy-utils.js 이전, 사실상 종료
   (2026-07-05) ★★★★★**: 오늘 하루 만에 87,817줄 기준선에서 시작해 **206줄까지** 완주.
   마지막 두 파일은 "다른 모든 것보다 나중에"로 미뤄뒀던 항목들.
