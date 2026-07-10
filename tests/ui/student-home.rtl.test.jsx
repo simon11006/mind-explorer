@@ -127,7 +127,7 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     mockHook.mockReturnValue(LOADED);
     const { container } = render(<StudentHome />);
 
-    expect(container.querySelector('.sh-level-value')?.textContent).toBe('4');
+    expect(container.querySelector('.sh-level-value')?.textContent).toBe('Lv.4');
     expect(container.textContent).toContain('꼬마 탐험가');
     expect(container.textContent).toContain('25 / 100 XP');
     expect(container.querySelector('.sh-xp-fill')?.style.width).toBe('25%');

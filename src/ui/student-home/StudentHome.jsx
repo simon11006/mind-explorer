@@ -152,20 +152,22 @@ export function StudentHome() {
           </div>
         </div>
 
+        {/* 마음 친구(펫): 활동으로 XP를 모으면 함께 자라는 친구 — 레벨 링 중앙에 펫이 산다 */}
         <div className="sh-level" data-loading={loading ? 'true' : 'false'}>
           <div
             className="sh-level-ring"
             style={{ '--sh-progress': `${levelInfo ? levelInfo.progressPercent : 0}%` }}
           >
             <div className="sh-level-core">
-              <span className="sh-level-label">Lv</span>
-              <span className="sh-level-value">{levelInfo ? levelInfo.level : '·'}</span>
+              <span className="sh-pet" aria-hidden="true">{levelInfo ? levelInfo.icon : '🥚'}</span>
+              <span className="sh-level-value">Lv.{levelInfo ? levelInfo.level : '·'}</span>
             </div>
           </div>
           <div className="sh-level-info">
             <p className="sh-level-title">
-              {levelInfo ? `${levelInfo.icon} ${levelInfo.title}` : '탐험 준비 중...'}
+              {levelInfo ? `내 마음 친구 · ${levelInfo.title}` : '마음 친구가 오고 있어요...'}
             </p>
+            {levelInfo?.story ? <p className="sh-pet-story">{levelInfo.story}</p> : null}
             <div className="sh-xp-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={levelInfo ? levelInfo.progressPercent : 0}>
               <div className="sh-xp-fill" style={{ width: `${levelInfo ? levelInfo.progressPercent : 0}%` }} />
             </div>
@@ -176,6 +178,11 @@ export function StudentHome() {
                   : `최고 레벨 달성! 총 ${levelInfo.totalXp} XP`
                 : '경험치를 계산하고 있어요'}
             </p>
+            {levelInfo?.nextEvolution ? (
+              <p className="sh-evolution-hint">
+                {levelInfo.nextEvolution.icon} Lv.{levelInfo.nextEvolution.level}이 되면 <strong>{levelInfo.nextEvolution.title}</strong>(으)로 진화해요!
+              </p>
+            ) : null}
           </div>
         </div>
       </section>

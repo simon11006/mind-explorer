@@ -207,20 +207,25 @@
     line-height: 1;
 }
 
-#student-dashboard .sh-level-label {
+#student-dashboard .sh-pet {
     display: block;
-    color: #64748b;
-    font-size: 0.64rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
+    font-size: clamp(1.9rem, 4vh, 2.5rem);
+    line-height: 1;
+    animation: sh-pet-bob 2.6s ease-in-out infinite;
+}
+
+@keyframes sh-pet-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
 }
 
 #student-dashboard .sh-level-value {
     display: block;
-    margin-top: 2px;
-    color: #172033;
-    font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: clamp(1.55rem, 3.1vh, 2rem);
+    margin-top: 3px;
+    color: #64748b;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.04em;
 }
 
 #student-dashboard .sh-level-info {
@@ -270,6 +275,28 @@
     color: #475569;
     font-size: 0.8rem;
     font-weight: 700;
+}
+
+#student-dashboard .sh-pet-story {
+    margin: 0 0 7px;
+    color: #64748b;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+#student-dashboard .sh-evolution-hint {
+    display: inline-block;
+    margin: 7px 0 0;
+    padding: 4px 11px;
+    border-radius: 999px;
+    color: #7c3aed;
+    background: #f3efff;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+#student-dashboard .sh-evolution-hint strong {
+    font-weight: 900;
 }
 
 /* ---------- 상담 알림 ---------- */

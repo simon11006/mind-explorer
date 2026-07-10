@@ -18,15 +18,16 @@ export const MAX_STUDENT_LEVEL = 30;
 
 const TEST_KEYS = ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship'];
 
-// 칭호는 앱 세계관('마음탐험대')에 맞춰 탐험대 등급으로 성장한다.
+// '마음 친구' 진화 시스템 — 활동으로 XP를 모으면 나와 함께하는 마음 친구가 자라난다.
+// (2026-07-10 사용자 피드백: 직함형 칭호보다 학생이 애착을 갖고 키우는 펫이 흥미를 끈다.)
 export const LEVEL_BANDS = [
-  { from: 1, to: 2, title: '새싹 탐험가', icon: '🌱' },
-  { from: 3, to: 4, title: '꼬마 탐험가', icon: '🎒' },
-  { from: 5, to: 7, title: '마음 탐험가', icon: '🧭' },
-  { from: 8, to: 10, title: '용감한 항해사', icon: '⛵' },
-  { from: 11, to: 14, title: '마음 지도 제작자', icon: '🗺️' },
-  { from: 15, to: 19, title: '별빛 탐험대장', icon: '🌟' },
-  { from: 20, to: MAX_STUDENT_LEVEL, title: '전설의 탐험대장', icon: '👑' },
+  { from: 1, to: 2, title: '마음알', icon: '🥚', story: '따뜻하게 품어주면 곧 깨어나요' },
+  { from: 3, to: 4, title: '삐악이', icon: '🐣', story: '알에서 깨어났어요! 매일 마음을 들려주세요' },
+  { from: 5, to: 7, title: '통통이', icon: '🐥', story: '무럭무럭 자라는 중이에요' },
+  { from: 8, to: 10, title: '파랑새', icon: '🐦', story: '드디어 하늘을 날 수 있어요' },
+  { from: 11, to: 14, title: '지혜 부엉이', icon: '🦉', story: '마음을 읽는 지혜가 생겼어요' },
+  { from: 15, to: 19, title: '하늘왕 독수리', icon: '🦅', story: '어떤 마음도 씩씩하게 마주해요' },
+  { from: 20, to: MAX_STUDENT_LEVEL, title: '전설의 마음 드래곤', icon: '🐉', story: '마음의 힘을 모두 깨운 전설의 친구!' },
 ];
 
 export function levelTitle(level) {
@@ -86,6 +87,13 @@ export function computeStudentXp({ emotions, tests, learningProgress, badges, le
   return { totalXp, breakdown };
 }
 
+// 현재 밴드 다음의 진화 정보(마지막 밴드면 null).
+export function nextEvolution(level) {
+  const idx = LEVEL_BANDS.findIndex((b) => level >= b.from && level <= b.to);
+  const next = LEVEL_BANDS[idx + 1];
+  return next ? { level: next.from, title: next.title, icon: next.icon } : null;
+}
+
 export function computeLevelInfo(totalXp) {
   const xp = Number.isFinite(totalXp) && totalXp > 0 ? Math.floor(totalXp) : 0;
 
@@ -102,6 +110,8 @@ export function computeLevelInfo(totalXp) {
       level,
       title: band.title,
       icon: band.icon,
+      story: band.story,
+      nextEvolution: null,
       totalXp: xp,
       xpInLevel: xp - base,
       xpForNext: 0,
@@ -116,6 +126,8 @@ export function computeLevelInfo(totalXp) {
     level,
     title: band.title,
     icon: band.icon,
+    story: band.story,
+    nextEvolution: nextEvolution(level),
     totalXp: xp,
     xpInLevel,
     xpForNext,
