@@ -47,6 +47,12 @@ describe('student-xp: computeStudentXp', () => {
     expect(totalXp).toBe(2 * XP_RULES.learningLevelPassed + XP_RULES.badge);
   });
 
+  it('배운 감정 단어 = 5 XP (맵/배열 모두 허용)', () => {
+    expect(computeStudentXp({ learnedWords: { '기뻐': '2026-07-10', '슬퍼': '2026-07-09' } }).totalXp)
+      .toBe(2 * XP_RULES.learnedWord);
+    expect(computeStudentXp({ learnedWords: ['기뻐'] }).breakdown.words).toBe(XP_RULES.learnedWord);
+  });
+
   it('통과하지 않은 학습 기록은 제외', () => {
     const { totalXp } = computeStudentXp({
       learningProgress: [{ level: 1, passed: false }, { level: 2 }],

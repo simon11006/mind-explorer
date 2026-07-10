@@ -9,7 +9,8 @@ export const XP_RULES = {
   emotionRecord: 10, // 감정나침반 하루 기록(emotions는 결정적 doc id = 하루 1개)
   testComplete: 30, // sct/htp/pitr/kfd/personality/relationship 검사 1건
   worryPost: 15, // 고민망원경 글 1건
-  learningLevelPassed: 25, // 감정 학습 레벨 통과 1건
+  learnedWord: 5, // 감정 단어 1개 학습(emotionWordProgress)
+  learningLevelPassed: 25, // 감정 학습 레벨 통과(한 단계의 단어 전부 학습) 보너스
   badge: 20, // 배지 1개
 };
 
@@ -49,7 +50,13 @@ function countArray(value) {
   return Array.isArray(value) ? value.length : 0;
 }
 
-export function computeStudentXp({ emotions, tests, learningProgress, badges } = {}) {
+function countLearnedWords(learnedWords) {
+  if (Array.isArray(learnedWords)) return learnedWords.length;
+  if (learnedWords && typeof learnedWords === 'object') return Object.keys(learnedWords).length;
+  return 0;
+}
+
+export function computeStudentXp({ emotions, tests, learningProgress, badges, learnedWords } = {}) {
   const emotionXp = countArray(emotions) * XP_RULES.emotionRecord;
 
   let testCount = 0;
@@ -63,6 +70,8 @@ export function computeStudentXp({ emotions, tests, learningProgress, badges } =
     : 0;
   const learningXp = passedCount * XP_RULES.learningLevelPassed;
 
+  const wordXp = countLearnedWords(learnedWords) * XP_RULES.learnedWord;
+
   const badgeXp = countArray(badges) * XP_RULES.badge;
 
   const breakdown = {
@@ -70,9 +79,10 @@ export function computeStudentXp({ emotions, tests, learningProgress, badges } =
     tests: testXp,
     worry: worryXp,
     learning: learningXp,
+    words: wordXp,
     badges: badgeXp,
   };
-  const totalXp = emotionXp + testXp + worryXp + learningXp + badgeXp;
+  const totalXp = emotionXp + testXp + worryXp + learningXp + wordXp + badgeXp;
   return { totalXp, breakdown };
 }
 

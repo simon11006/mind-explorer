@@ -6,10 +6,15 @@
  * 설계: docs/superpowers/specs/2026-07-10-student-home-gamification-design.md
  */
 import { getCollection } from './collections.js';
-import { bestCompletedLevel } from './emotion-learning-progress.js';
 import { XP_RULES } from './student-xp.js';
+import { wordsLearnedOn } from './emotion-word-progress.js';
 
-export function buildDailyQuests({ emotions, todayYmd, learningProgress, classLevel } = {}) {
+/*
+ * 매일 미션 2개: ① 오늘 마음 기록(감정나침반) ② 오늘의 감정 단어 학습(하루 1단어 미니 레슨).
+ * learnedWords: emotionWordProgress의 { 이름: 'YYYY-MM-DD' } 맵.
+ * remainingWordCount: 지금 배울 수 있는 풀에서 아직 안 배운 단어 수(훅이 계산).
+ */
+export function buildDailyQuests({ emotions, todayYmd, classLevel, learnedWords, remainingWordCount } = {}) {
   const quests = [];
 
   const emotionAdapter = getCollection('emotion');
@@ -26,16 +31,29 @@ export function buildDailyQuests({ emotions, todayYmd, learningProgress, classLe
 
   const level = parseInt(classLevel, 10);
   if (Number.isFinite(level) && level >= 1) {
-    const best = bestCompletedLevel(learningProgress);
-    quests.push({
-      id: 'emotion-learning',
-      moduleId: 'emotion-learning',
-      icon: '📚',
-      title: `감정 단어 배우기 — 레벨 ${level}`,
-      description: '새 감정 단어를 배우고 퀴즈에 도전해요',
-      xp: XP_RULES.learningLevelPassed,
-      done: best !== null && best.level >= level,
-    });
+    const remaining = Number.isFinite(remainingWordCount) ? remainingWordCount : 0;
+    const learnedToday = wordsLearnedOn(learnedWords, todayYmd).length;
+    if (remaining > 0) {
+      quests.push({
+        id: 'emotion-learning',
+        moduleId: 'emotion-learning',
+        icon: '📚',
+        title: '오늘의 감정 단어 배우기',
+        description: `새 단어 ${remaining}개가 기다리고 있어요`,
+        xp: XP_RULES.learnedWord,
+        done: learnedToday > 0,
+      });
+    } else {
+      quests.push({
+        id: 'emotion-learning',
+        moduleId: 'emotion-learning',
+        icon: '📚',
+        title: '감정 단어 모두 배웠어요',
+        description: '복습으로 다지면 더 단단해져요',
+        xp: XP_RULES.learnedWord,
+        done: true,
+      });
+    }
   }
 
   return quests;

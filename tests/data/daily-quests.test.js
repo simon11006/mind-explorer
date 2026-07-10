@@ -26,27 +26,43 @@ describe('daily-quests: buildDailyQuests', () => {
     expect(quests.find((q) => q.id === 'emotion-learning')).toBeUndefined();
   });
 
-  it('학급 레벨보다 통과 레벨이 낮으면 학습 퀘스트 미완료', () => {
+  it('남은 단어가 있고 오늘 배운 게 없으면 학습 퀘스트 미완료', () => {
     const quests = buildDailyQuests({
       emotions: [],
       todayYmd: TODAY,
       classLevel: 3,
-      learningProgress: [{ level: 2, passed: true }],
+      learnedWords: { '기뻐': '2026-07-09' },
+      remainingWordCount: 4,
     });
     const learning = quests.find((q) => q.id === 'emotion-learning');
     expect(learning.done).toBe(false);
     expect(learning.moduleId).toBe('emotion-learning');
-    expect(learning.title).toContain('3');
+    expect(learning.title).toContain('오늘의 감정 단어');
+    expect(learning.description).toContain('4개');
   });
 
-  it('학급 레벨까지 통과했으면 학습 퀘스트 완료', () => {
+  it('오늘 단어를 1개라도 배웠으면 학습 퀘스트 완료', () => {
     const quests = buildDailyQuests({
       emotions: [],
       todayYmd: TODAY,
-      classLevel: 2,
-      learningProgress: [{ level: 2, passed: true }],
+      classLevel: 3,
+      learnedWords: { '기뻐': TODAY },
+      remainingWordCount: 3,
     });
     expect(quests.find((q) => q.id === 'emotion-learning').done).toBe(true);
+  });
+
+  it('배울 단어가 없으면 완료 상태의 "모두 배웠어요" 퀘스트', () => {
+    const quests = buildDailyQuests({
+      emotions: [],
+      todayYmd: TODAY,
+      classLevel: 8,
+      learnedWords: {},
+      remainingWordCount: 0,
+    });
+    const learning = quests.find((q) => q.id === 'emotion-learning');
+    expect(learning.done).toBe(true);
+    expect(learning.title).toContain('모두 배웠어요');
   });
 });
 
