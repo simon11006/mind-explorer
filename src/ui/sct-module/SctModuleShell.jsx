@@ -93,7 +93,7 @@ export function SctModuleShell() {
             id="sct-question-back-btn"
             className="btn btn-secondary"
             type="button"
-            style={{ marginLeft: 'auto', backgroundColor: '#6c757d', color: 'white', fontSize: '0.9rem' }}
+            style={{ marginLeft: 'auto', fontSize: '0.9rem' }}
             data-i18n="sct.question.backToDashboard"
             onClick={flow.backToDashboard}
           >

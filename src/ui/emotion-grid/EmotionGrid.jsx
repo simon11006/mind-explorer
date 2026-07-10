@@ -15,8 +15,8 @@ function EmotionButton({ emotion, onSelect, onHover, onLeave, getName, getDescri
       type="button"
       style={{
         '--emotion-color': emotion.color,
-        background: `color-mix(in srgb, ${emotion.color} 72%, white)`,
-        border: `3px solid ${emotion.color}`,
+        background: `color-mix(in srgb, ${emotion.color} 66%, white)`,
+        border: 0,
         transition: 'all 0.3s ease',
       }}
       onClick={() => onSelect?.(emotion.name)}
