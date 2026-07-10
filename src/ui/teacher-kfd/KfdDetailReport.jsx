@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { RiskBadge } from '../teacher-tests/TeacherTestsView.jsx';
+import { AssessmentReportHeader } from '../teacher-shared/AssessmentReportHeader.jsx';
 import './kfd-teacher-report.css';
 
 // 계획서 §A-4/§A-5의 5영역 순서·라벨. kfd-prompts.js/kfd-result-helpers.js의 AREA_KEYS와 일치시킬 것.
@@ -47,7 +48,7 @@ export function KfdDetailReport({ test = {}, analysis = {}, onClose = () => {} }
       onClick={onClose}
     >
       <div
-        className="modal-container kfd-teacher-report-modal-container"
+        className="modal-container kfd-teacher-report-modal-container mxr-print-root"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -59,7 +60,15 @@ export function KfdDetailReport({ test = {}, analysis = {}, onClose = () => {} }
           <i className="bx bx-x" />
         </button>
 
-        <h2 className="kfd-teacher-report-title">👨‍👩‍👧‍👦 가족그림탐험(KFD) 교사용 상세 리포트</h2>
+        <AssessmentReportHeader
+          icon="👨‍👩‍👧‍👦"
+          title="가족그림탐험(KFD) 교사용 상세 리포트"
+          subtitle="Kinetic Family Drawing — 동적 가족화 투사 그림검사"
+          student={test?.studentInfo || {}}
+          date={test?.date}
+          tool="KFD (동적 가족화) + 사후질문"
+          badge={<RiskBadge level={riskLevel} />}
+        />
 
         {safetyNote && (
           <div className="kfd-safety-note" role="note">
@@ -69,9 +78,7 @@ export function KfdDetailReport({ test = {}, analysis = {}, onClose = () => {} }
         )}
 
         <section className="kfd-report-section kfd-report-drawing-section">
-          <div className="kfd-report-drawing-meta">
-            <span className="kfd-report-date">검사일: {test?.date || '-'}</span>
-          </div>
+          <h3>그림 자료</h3>
           {test?.drawing && (
             <img className="kfd-report-drawing" src={test.drawing} alt="학생이 그린 가족 그림" />
           )}
@@ -91,7 +98,6 @@ export function KfdDetailReport({ test = {}, analysis = {}, onClose = () => {} }
         <section className="kfd-report-section">
           <div className="kfd-report-summary-header">
             <h3>종합 요약</h3>
-            <RiskBadge level={riskLevel} />
           </div>
           <p className="kfd-report-summary-text">{summary}</p>
         </section>

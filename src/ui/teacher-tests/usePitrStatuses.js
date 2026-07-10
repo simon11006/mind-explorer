@@ -42,6 +42,8 @@ export function usePitrStatuses(sortedStudents) {
       tests.forEach((test) => {
         const num = test.student?.number;
         if (num === undefined || num === null) return;
+        // 그림 없는 빈 문서(오류/중복 저장 잔재)는 실제 검사를 가리지 않도록 제외.
+        if (!test.drawing?.pitr && !test.drawings?.pitr) return;
         const key = String(num);
         if (!latestByNumber[key] || toTime(test) >= toTime(latestByNumber[key])) {
           latestByNumber[key] = test;

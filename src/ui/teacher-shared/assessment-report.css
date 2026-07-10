@@ -1,0 +1,183 @@
+/*
+ * 교사용 검사 보고서 공용 스타일(.mxr-*) — PITR/KFD 상세 리포트가 공유한다.
+ * 목표: 전문 검사지 문서 느낌(기관 라인, 제목, 수검 정보 표, 절 제목, 인쇄).
+ * 모달 컨테이너에 .mxr-print-root 를 붙이면 @media print 에서 리포트만 종이에 남는다.
+ */
+
+.mxr-head {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #1f3a5f;
+}
+
+.mxr-office-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.mxr-office {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.mxr-print {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+    padding: 5px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #33415c;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.mxr-print:hover {
+    background: #f1f5f9;
+}
+
+.mxr-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: #12233f;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.mxr-title-icon {
+    font-size: 1.2em;
+}
+
+.mxr-subtitle {
+    margin: 4px 0 0;
+    color: #5b6b83;
+    font-size: 0.88rem;
+}
+
+/* 수검 정보 표 */
+.mxr-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+}
+
+.mxr-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1 1 180px;
+    padding: 9px 14px;
+    border: 1px solid #d8e0ea;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.mxr-meta-item dt {
+    color: #64748b;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+}
+
+.mxr-meta-item dd {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    color: #12233f;
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+/* 절 제목 공통(각 리포트 section h3) */
+.mxr-print-root section > h3,
+.mxr-print-root .kfd-report-summary-header h3,
+.mxr-print-root .pitr-summary-head h3,
+.mxr-print-root .kfd-report-list-block h3,
+.mxr-print-root .pitr-teacher-lists h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #12233f;
+    font-size: 1.02rem;
+    font-weight: 800;
+}
+
+.mxr-print-root section > h3::before,
+.mxr-print-root .kfd-report-summary-header h3::before,
+.mxr-print-root .pitr-summary-head h3::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    border-radius: 2px;
+    background: #2563eb;
+}
+
+/* ---------- 인쇄 ---------- */
+
+@media print {
+    body {
+        overflow: visible;
+    }
+
+    body * {
+        visibility: hidden;
+    }
+
+    .mxr-print-root,
+    .mxr-print-root * {
+        visibility: visible;
+    }
+
+    .modal-backdrop:has(> .mxr-print-root) {
+        position: static;
+        display: block;
+        padding: 0;
+        background: none;
+        backdrop-filter: none;
+    }
+
+    .mxr-print-root {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        max-width: none;
+        max-height: none;
+        overflow: visible;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        background: #ffffff;
+    }
+
+    .mxr-print,
+    .kfd-teacher-report-modal-close,
+    .pitr-teacher-report-close {
+        display: none;
+    }
+
+    .mxr-print-root section,
+    .mxr-print-root table tr {
+        break-inside: avoid;
+    }
+
+    .mxr-print-root img {
+        max-height: 90mm;
+    }
+}

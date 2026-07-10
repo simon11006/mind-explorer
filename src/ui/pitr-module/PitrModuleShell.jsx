@@ -185,13 +185,15 @@ function ResultReport({ test, onBack }) {
       <div className="pitr-result-header">
         <span className="pitr-result-icon">☔</span>
         <div>
-          <h2>빗속의 나 결과 보고서</h2>
-          <p>{student.grade}학년 {student.class}반 {student.number}번 {student.name} · {test?.date || ''}</p>
+          <p className="pitr-result-eyebrow">빗속의 나 · 결과지</p>
+          <h2>{student.name ? `${student.name}의 마음 날씨 보고서` : '나의 마음 날씨 보고서'}</h2>
+          <p className="pitr-result-meta">{student.grade}학년 {student.class}반 {student.number}번 {student.name} · 📅 {test?.date || ''}</p>
         </div>
       </div>
 
       {test?.drawing?.pitr && (
         <div className="pitr-drawing-preview">
+          <h3 className="pitr-drawing-title">내가 그린 빗속의 나</h3>
           <img src={test.drawing.pitr} alt="학생이 그린 빗속의 사람 그림" />
         </div>
       )}

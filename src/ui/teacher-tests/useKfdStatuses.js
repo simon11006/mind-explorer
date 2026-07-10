@@ -49,6 +49,8 @@ export function useKfdStatuses(sortedStudents) {
       tests.forEach((test) => {
         const num = test.studentInfo?.number;
         if (num === undefined || num === null) return;
+        // 그림이 없는 빈 문서(오류/중복 저장 잔재)는 실제 검사를 가리지 않도록 제외.
+        if (!test.drawing) return;
         const existing = byNumber[num];
         if (!existing || new Date(test.timestamp) > new Date(existing.timestamp)) {
           byNumber[num] = test;

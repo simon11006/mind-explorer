@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { RiskBadge } from '../teacher-tests/TeacherTestsView.jsx';
+import { AssessmentReportHeader } from '../teacher-shared/AssessmentReportHeader.jsx';
 import './pitr-teacher-report.css';
 
 const AREA_ORDER = ['stress', 'resources', 'selfImage', 'additionalStressors', 'pdi'];
@@ -21,14 +22,19 @@ export function PitrTeacherReport({ test = {}, analysis = {}, onClose = () => {}
 
   return (
     <div className="modal-backdrop pitr-teacher-report-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="modal-container pitr-teacher-report-container" onClick={(event) => event.stopPropagation()}>
+      <div className="modal-container pitr-teacher-report-container mxr-print-root" onClick={(event) => event.stopPropagation()}>
         <button type="button" className="pitr-teacher-report-close" aria-label="닫기" onClick={onClose}>
           <i className="bx bx-x" />
         </button>
-        <h2 className="pitr-teacher-report-title">☔ 빗속의 나(PITR/DAPR) 교사용 상세 리포트</h2>
-        <p className="pitr-teacher-report-meta">
-          {student.grade || '-'}학년 {student.class || '-'}반 {student.number || '-'}번 {student.name || ''} · 검사일 {test.date || '-'}
-        </p>
+        <AssessmentReportHeader
+          icon="☔"
+          title="빗속의 나(PITR) 교사용 상세 리포트"
+          subtitle="Person In The Rain / Draw-A-Person-in-the-Rain — 스트레스·대처자원 투사 그림검사"
+          student={student}
+          date={test.date}
+          tool="PITR (빗속의 사람 그림) + 사후질문(PDI)"
+          badge={<RiskBadge level={analysis.riskLevel || 'normal'} />}
+        />
 
         {analysis.safetyNote && (
           <div className="pitr-safety-note">
@@ -38,6 +44,7 @@ export function PitrTeacherReport({ test = {}, analysis = {}, onClose = () => {}
         )}
 
         <section className="pitr-teacher-section pitr-teacher-drawing-section">
+          <h3>그림 자료</h3>
           {drawing && <img className="pitr-teacher-drawing" src={drawing} alt="학생이 그린 빗속의 사람 그림" />}
           <details className="pitr-teacher-qa" open={qaOpen} onToggle={(event) => setQaOpen(event.currentTarget.open)}>
             <summary>사후질문(PDI) 답변 보기</summary>
@@ -55,7 +62,6 @@ export function PitrTeacherReport({ test = {}, analysis = {}, onClose = () => {}
         <section className="pitr-teacher-section">
           <div className="pitr-summary-head">
             <h3>종합 요약</h3>
-            <RiskBadge level={analysis.riskLevel || 'normal'} />
           </div>
           <p>{analysis.summary}</p>
         </section>

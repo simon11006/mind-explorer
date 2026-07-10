@@ -34,8 +34,10 @@ export async function fetchLatestKfdTest(user, deps) {
     ['studentInfo.number', '==', user.number],
   ];
   const results = await queryTestResults('kfd', conditions, deps);
-  if (!results.length) return null;
-  return results.reduce((latest, cur) => {
+  // 그림 없는 빈 문서(오류/중복 저장 잔재)는 실제 검사를 가리지 않도록 제외.
+  const valid = results.filter((t) => t && t.drawing);
+  if (!valid.length) return null;
+  return valid.reduce((latest, cur) => {
     if (!latest) return cur;
     return new Date(cur.timestamp) > new Date(latest.timestamp) ? cur : latest;
   }, null);

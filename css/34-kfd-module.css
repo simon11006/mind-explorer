@@ -145,47 +145,105 @@
   resize: vertical;
 }
 
-#kfd-module .kfd-result-view {
+/* 학생 결과지 — #kfd-module(검사 직후)과 내 기록 모달(.kfd-history-modal-container)
+   양쪽에서 같은 KfdResultView를 쓰므로 스코프 없이 kfd-result-* 접두어로 통일. */
+.kfd-result-view {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   max-width: 640px;
   margin: 0 auto;
 }
 
-#kfd-module .kfd-result-card {
+.kfd-result-head {
+  padding: 4px 4px 12px;
+  text-align: center;
+  border-bottom: 2px solid #1f3a5f;
+}
+
+.kfd-result-eyebrow {
+  margin: 0 0 4px;
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.kfd-result-title {
+  margin: 0;
+  color: #12233f;
+  font-family: 'Jua', 'Noto Sans KR', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+}
+
+.kfd-result-date {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.kfd-result-card {
   background: #ffffff;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 18px 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 22px rgba(23, 51, 106, 0.08);
 }
 
-#kfd-module .kfd-result-card h3 {
+.kfd-result-card h3 {
   margin: 0 0 10px;
+  color: #12233f;
+  font-size: 1rem;
+  font-weight: 800;
 }
 
-#kfd-module .kfd-result-greeting,
-#kfd-module .kfd-result-cheer {
+.kfd-result-card p {
+  margin: 0;
+  color: #33415c;
+  line-height: 1.65;
+}
+
+.kfd-result-greeting,
+.kfd-result-cheer {
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-#kfd-module .kfd-result-drawing-card {
+.kfd-result-greeting {
+  background: linear-gradient(135deg, #eaf3ff, #e9fbf5);
+}
+
+.kfd-result-cheer {
+  background: linear-gradient(135deg, #fff7e0, #ffeef5);
+}
+
+.kfd-result-drawing-card {
   text-align: center;
 }
 
-#kfd-module .kfd-result-drawing {
+.kfd-result-drawing {
   max-width: 100%;
   max-height: 420px;
   border-radius: 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #e8eef6;
 }
 
-#kfd-module .kfd-result-strengths {
+.kfd-result-strengths {
   margin: 0;
   padding-left: 20px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  color: #33415c;
+  line-height: 1.55;
+}
+
+.kfd-result-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 4px;
 }
 
 @media (max-width: 640px) {

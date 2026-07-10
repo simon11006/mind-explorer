@@ -107,7 +107,12 @@ export function useStudentHomeData(userInfo) {
         settle(fetchNextCounseling(identity, todayYmdLocal()), null, 'counseling'),
       ]);
 
-      const tests = { ...baseTests, kfd };
+      // 그림 없는 빈 검사 문서(오류/중복 저장 잔재)는 XP·미션 판정에서 제외.
+      const tests = {
+        ...baseTests,
+        pitr: (baseTests.pitr || []).filter((t) => t && (t.drawing?.pitr || t.drawings?.pitr)),
+        kfd: kfd.filter((t) => t && t.drawing),
+      };
       const xp = computeStudentXp({ emotions, tests, learningProgress, badges, learnedWords });
       const levelInfo = computeLevelInfo(xp.totalXp);
       const streak = computeConsecutiveWeekdayStreak(emotions);

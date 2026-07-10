@@ -76,6 +76,7 @@ export function KfdHistoryCard() {
               analysis={test.analysis}
               drawing={test.drawing}
               studentName={currentUser?.name || ''}
+              date={test.date || ''}
             />
           </div>
         </div>

@@ -202,6 +202,8 @@ export function KfdModuleShell() {
             analysis={analysis}
             drawing={drawing}
             studentName={AppState?.currentUser?.name || ''}
+            date={new Date().toLocaleDateString('ko-KR')}
+            onBack={goDashboard}
           />
         )}
       </div>
