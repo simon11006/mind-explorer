@@ -1,0 +1,129 @@
+import { describe, it, expect } from 'vitest';
+import {
+  XP_RULES,
+  MAX_STUDENT_LEVEL,
+  xpNeededForLevel,
+  cumulativeXpForLevel,
+  computeStudentXp,
+  computeLevelInfo,
+  LEVEL_BANDS,
+  levelTitle,
+} from '../../src/data/student-xp.js';
+
+describe('student-xp: computeStudentXp', () => {
+  it('빈 입력이면 0 XP', () => {
+    expect(computeStudentXp({}).totalXp).toBe(0);
+    expect(computeStudentXp({ emotions: [], tests: {}, learningProgress: [], badges: [] }).totalXp).toBe(0);
+  });
+
+  it('감정 기록 1일 = 10 XP', () => {
+    const { totalXp, breakdown } = computeStudentXp({ emotions: [{ date: '2026-07-10' }] });
+    expect(totalXp).toBe(XP_RULES.emotionRecord);
+    expect(breakdown.emotions).toBe(10);
+  });
+
+  it('검사 완료 = 30 XP, 고민글 = 15 XP', () => {
+    const tests = {
+      sct: [{ id: 'a' }],
+      htp: [{ id: 'b' }, { id: 'c' }],
+      pitr: [],
+      personality: [],
+      relationship: [],
+      kfd: [{ id: 'd' }],
+      worry: [{ id: 'w1' }, { id: 'w2' }],
+    };
+    const { totalXp, breakdown } = computeStudentXp({ tests });
+    // 검사 4건(sct1+htp2+kfd1) × 30 + 고민 2건 × 15
+    expect(breakdown.tests).toBe(4 * XP_RULES.testComplete);
+    expect(breakdown.worry).toBe(2 * XP_RULES.worryPost);
+    expect(totalXp).toBe(120 + 30);
+  });
+
+  it('감정 학습 통과 = 25 XP, 배지 = 20 XP', () => {
+    const { totalXp } = computeStudentXp({
+      learningProgress: [{ level: 1, passed: true }, { level: 2, passed: true }],
+      badges: [{ type: 'first-step' }],
+    });
+    expect(totalXp).toBe(2 * XP_RULES.learningLevelPassed + XP_RULES.badge);
+  });
+
+  it('통과하지 않은 학습 기록은 제외', () => {
+    const { totalXp } = computeStudentXp({
+      learningProgress: [{ level: 1, passed: false }, { level: 2 }],
+    });
+    expect(totalXp).toBe(0);
+  });
+});
+
+describe('student-xp: 레벨 곡선', () => {
+  it('레벨 n→n+1 필요 XP = 40 + (n-1)*20', () => {
+    expect(xpNeededForLevel(1)).toBe(40);
+    expect(xpNeededForLevel(2)).toBe(60);
+    expect(xpNeededForLevel(5)).toBe(120);
+  });
+
+  it('누적 경계: L1=0, L2=40, L3=100, L4=180', () => {
+    expect(cumulativeXpForLevel(1)).toBe(0);
+    expect(cumulativeXpForLevel(2)).toBe(40);
+    expect(cumulativeXpForLevel(3)).toBe(100);
+    expect(cumulativeXpForLevel(4)).toBe(180);
+  });
+
+  it('computeLevelInfo 경계값', () => {
+    expect(computeLevelInfo(0).level).toBe(1);
+    expect(computeLevelInfo(39).level).toBe(1);
+    expect(computeLevelInfo(40).level).toBe(2);
+    expect(computeLevelInfo(99).level).toBe(2);
+    expect(computeLevelInfo(100).level).toBe(3);
+  });
+
+  it('progressPercent와 xpInLevel/xpForNext', () => {
+    const info = computeLevelInfo(70); // L2, 레벨 내 30/60
+    expect(info.level).toBe(2);
+    expect(info.xpInLevel).toBe(30);
+    expect(info.xpForNext).toBe(60);
+    expect(info.progressPercent).toBe(50);
+  });
+
+  it('최대 레벨 30에서 캡, progress 100%', () => {
+    const info = computeLevelInfo(10 ** 9);
+    expect(info.level).toBe(MAX_STUDENT_LEVEL);
+    expect(info.progressPercent).toBe(100);
+    expect(info.xpToNext).toBe(0);
+  });
+
+  it('음수/비정상 입력은 0으로 취급', () => {
+    expect(computeLevelInfo(-5).level).toBe(1);
+    expect(computeLevelInfo(NaN).level).toBe(1);
+    expect(computeLevelInfo(undefined).level).toBe(1);
+  });
+});
+
+describe('student-xp: 칭호', () => {
+  it('밴드가 레벨 1부터 최대 레벨까지 빈틈없이 이어진다', () => {
+    let next = 1;
+    for (const band of LEVEL_BANDS) {
+      expect(band.from).toBe(next);
+      expect(band.to).toBeGreaterThanOrEqual(band.from);
+      next = band.to + 1;
+    }
+    expect(next).toBeGreaterThan(MAX_STUDENT_LEVEL);
+  });
+
+  it('레벨별 칭호', () => {
+    expect(levelTitle(1).title).toBe('마음 새싹');
+    expect(levelTitle(3).title).toBe('마음 발견가');
+    expect(levelTitle(6).title).toBe('감정 탐험가');
+    expect(levelTitle(9).title).toBe('마음 항해사');
+    expect(levelTitle(12).title).toBe('감정 마법사');
+    expect(levelTitle(16).title).toBe('마음 지킴이');
+    expect(levelTitle(25).title).toBe('마음 마스터');
+  });
+
+  it('computeLevelInfo가 title/icon을 포함한다', () => {
+    const info = computeLevelInfo(0);
+    expect(info.title).toBe('마음 새싹');
+    expect(typeof info.icon).toBe('string');
+    expect(info.icon.length).toBeGreaterThan(0);
+  });
+});
