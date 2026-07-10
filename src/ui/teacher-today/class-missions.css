@@ -1,0 +1,192 @@
+/* 교사 '오늘' 탭 — 우리 반 미션 패널. 기존 .dashboard-card 톤에 맞춘 보조 스타일. */
+
+.class-missions-panel {
+    margin-bottom: 24px;
+}
+
+.class-missions-panel .cm-help {
+    margin: 4px 0 14px;
+    color: #64748b;
+    font-size: 0.88rem;
+}
+
+.class-missions-panel .cm-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+
+.class-missions-panel .cm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 140px;
+}
+
+.class-missions-panel .cm-field-message {
+    flex: 1;
+    min-width: 220px;
+}
+
+.class-missions-panel .cm-field-label {
+    color: #475569;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.class-missions-panel .cm-field select,
+.class-missions-panel .cm-field input {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: #172033;
+}
+
+.class-missions-panel .cm-field select:focus,
+.class-missions-panel .cm-field input:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.35);
+    border-color: #60a5fa;
+}
+
+.class-missions-panel .cm-submit {
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+.class-missions-panel .cm-error {
+    margin: 10px 0 0;
+    color: #dc2626;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.class-missions-panel .cm-loading {
+    margin: 14px 0 0;
+    color: #64748b;
+    font-size: 0.88rem;
+}
+
+.class-missions-panel .cm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.class-missions-panel .cm-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+}
+
+.class-missions-panel .cm-item.is-expired {
+    opacity: 0.6;
+}
+
+.class-missions-panel .cm-item-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #eff6ff;
+    font-size: 1.2rem;
+}
+
+.class-missions-panel .cm-item-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.class-missions-panel .cm-item-title {
+    margin: 0;
+    color: #172033;
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.class-missions-panel .cm-item-sub {
+    margin: 2px 0 0;
+    color: #64748b;
+    font-size: 0.8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.class-missions-panel .cm-item-due {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.class-missions-panel .cm-item-due.is-expired {
+    color: #64748b;
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+}
+
+.class-missions-panel .cm-item-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 999px;
+    color: #dc2626;
+    background: #fef2f2;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.class-missions-panel .cm-item-delete:hover {
+    background: #fee2e2;
+}
+
+.class-missions-panel .cm-empty {
+    margin-top: 14px;
+    padding: 18px;
+    border-radius: 12px;
+    border: 1.5px dashed #cbd5e1;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+@media (max-width: 700px) {
+    .class-missions-panel .cm-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .class-missions-panel .cm-field {
+        min-width: 0;
+    }
+}
