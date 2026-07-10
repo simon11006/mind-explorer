@@ -26,6 +26,7 @@ import {
   emotionNamesByCategory,
 } from './emotion-catalog.js';
 import { mountEmotionLearning, mountEmotionLearningShell } from '../ui/emotion-learning/mount.js';
+import { installStudentEffectiveEmotionLevel } from '../ui/emotion-learning/effective-level.js';
 import { mountStudentRecords } from '../ui/student-records/mount.js';
 import { mountEmotionDiary } from '../ui/emotion-diary/mount.js';
 import { mountGrowthTrend } from '../ui/growth-trend/mount.js';
@@ -240,6 +241,9 @@ import {
 
 // 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).
 window.mountEmotionLearning = mountEmotionLearning;
+// 학생 효과 감정 레벨 래퍼 설치 — 배운 단어(레벨 통과)를 감정나침반에서 쓸 수 있게
+// window.getClassEmotionLevel을 학생 본인 조회에 한해 확장한다(effective-level.js 주석 참고).
+installStudentEffectiveEmotionLevel();
 // 학생 "내 기록" 요약 리액트 island.
 window.mountStudentRecords = mountStudentRecords;
 // 학생 감정 일기 카드 리액트 island.

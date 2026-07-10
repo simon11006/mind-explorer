@@ -38,15 +38,13 @@
 #student-dashboard .sh-hero,
 #student-dashboard .sh-counseling,
 #student-dashboard .sh-todo,
-#student-dashboard .sh-modules,
 #student-dashboard .student-home .dashboard-footer {
     animation: sh-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 #student-dashboard .sh-counseling { animation-delay: 0.05s; }
 #student-dashboard .sh-todo { animation-delay: 0.1s; }
-#student-dashboard .sh-modules { animation-delay: 0.16s; }
-#student-dashboard .student-home .dashboard-footer { animation-delay: 0.22s; }
+#student-dashboard .student-home .dashboard-footer { animation-delay: 0.16s; }
 
 @keyframes sh-rise {
     from { opacity: 0; transform: translateY(14px); }
@@ -493,103 +491,6 @@
     to { background-position: -200% 0; }
 }
 
-/* ---------- 모듈 카드 그리드 (호환 클래스 .modules-grid/.module-card 유지) ---------- */
-
-#student-dashboard .student-home .modules-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-    gap: clamp(10px, 1.5vw, 14px);
-    margin: 0;
-}
-
-#student-dashboard .student-home .module-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 158px;
-    padding: 22px 12px 18px;
-    border-radius: 20px;
-    background: #ffffff;
-    box-shadow: 0 10px 26px rgba(23, 51, 106, 0.07);
-    text-align: center;
-    cursor: pointer;
-    animation: sh-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(0.18s + var(--sh-i, 0) * 0.04s);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-#student-dashboard .student-home .module-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 20px 42px rgba(37, 99, 235, 0.15);
-}
-
-#student-dashboard .student-home .module-card:focus-visible {
-    outline: 3px solid var(--primary, #2563eb);
-    outline-offset: 2px;
-}
-
-/* 교사가 숨긴 모듈(classic applyStudentModuleVisibility가 .is-hidden 토글) */
-#student-dashboard .student-home .module-card.is-hidden {
-    display: none;
-}
-
-/* 오늘의 미션/완료 배지 — 미션 목록과 활동 그리드가 같은 활동임을 이어준다 */
-#student-dashboard .module-card-badge {
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 0.68rem;
-    font-weight: 900;
-    white-space: nowrap;
-    color: #ffffff;
-    background: linear-gradient(135deg, var(--primary, #2563eb), #38bdf8);
-    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
-}
-
-#student-dashboard .module-card-badge.is-teacher {
-    background: linear-gradient(135deg, #f59e0b, #fb923c);
-    box-shadow: 0 6px 14px rgba(245, 158, 11, 0.3);
-}
-
-#student-dashboard .module-card-badge.is-done {
-    color: #15803d;
-    background: #e6f8ec;
-    box-shadow: none;
-}
-
-#student-dashboard .student-home .module-icon {
-    margin-bottom: 9px;
-    font-size: 2.3rem;
-    transition: transform 0.25s ease;
-}
-
-#student-dashboard .student-home .module-card:hover .module-icon {
-    transform: scale(1.16) rotate(-6deg);
-}
-
-#student-dashboard .student-home .module-card h2 {
-    margin: 0 0 5px;
-    color: #1f3a5f;
-    font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: 1.02rem;
-    font-weight: 400;
-    line-height: 1.2;
-}
-
-#student-dashboard .student-home .module-card p {
-    margin: 0;
-    color: #7d8ba1;
-    font-size: 0.78rem;
-    font-weight: 600;
-    line-height: 1.35;
-    word-break: keep-all;
-}
-
 /* ---------- 푸터 ---------- */
 
 #student-dashboard .student-home .dashboard-footer {
@@ -623,6 +524,13 @@
     color: #33415c;
     background: #ffffff;
     box-shadow: 0 10px 22px rgba(23, 51, 106, 0.1);
+}
+
+/* 고민 망원경 빠른 링크 — 검사가 아니라 언제든 여는 나눔 공간 */
+#student-dashboard .student-home .dashboard-footer .btn.sh-quick-worry {
+    color: #0f766e;
+    background: linear-gradient(135deg, #e6f8f4, #eaf3ff);
+    box-shadow: 0 10px 22px rgba(20, 184, 166, 0.16);
 }
 
 /* ---------- 레벨업 오버레이 ---------- */
@@ -747,10 +655,6 @@
     #student-dashboard .sh-mission-main {
         flex-basis: calc(100% - 110px);
     }
-
-    #student-dashboard .student-home .modules-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 }
 
 /* 움직임 최소화 선호 시 애니메이션 제거 */
@@ -765,9 +669,7 @@
     #student-dashboard .sh-hero,
     #student-dashboard .sh-counseling,
     #student-dashboard .sh-todo,
-    #student-dashboard .sh-modules,
-    #student-dashboard .student-home .dashboard-footer,
-    #student-dashboard .student-home .module-card {
+    #student-dashboard .student-home .dashboard-footer {
         animation-duration: 0.01s;
         animation-delay: 0s;
     }

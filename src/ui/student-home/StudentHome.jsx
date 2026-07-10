@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { testCollections } from '../../data/collections.js';
 import { useAppState } from '../../app/AppStateContext.jsx';
 import { getEmotionIcon } from '../../app/legacy-utils-classic.js';
 import { useStudentHomeData } from './useStudentHomeData.js';
@@ -37,42 +36,10 @@ function useKoreanDate() {
   return dateStr;
 }
 
-// 학생 대시보드 카드. classic(student-dashboard-classic.js)의 네이티브 클릭 배선과
-// 학급별 모듈 숨김(applyStudentModuleVisibility)이 같은 .module-card[data-module]를 읽으므로
-// 이 클래스/데이터 속성 계약은 유지해야 한다. badge는 오늘의 미션/완료 상태 표시로,
-// '오늘의 미션' 목록과 이 활동 그리드가 같은 활동을 가리킨다는 걸 시각적으로 잇는다.
-function ModuleCard({ collection, index, badge }) {
-  const { icon, i18nKey, title, description, screenId } = collection.ui;
-
-  return (
-    <div
-      className="module-card"
-      data-module={collection.id}
-      data-screen={screenId}
-      role="button"
-      tabIndex={0}
-      style={{ '--sh-i': index }}
-      onClick={() => openStudentModule(collection.id)}
-      onKeyDown={(e) => e.key === 'Enter' && openStudentModule(collection.id)}
-    >
-      {badge ? (
-        <span className={`module-card-badge is-${badge.variant}`}>
-          {badge.variant === 'done'
-            ? '오늘 완료 ✓'
-            : badge.variant === 'teacher'
-              ? '선생님 미션'
-              : '오늘의 미션'}
-        </span>
-      ) : null}
-      <div className="module-icon">{icon}</div>
-      <h2 data-i18n={`modules.${i18nKey}.title`}>{title}</h2>
-      <p data-i18n={`modules.${i18nKey}.description`}>{description}</p>
-    </div>
-  );
-}
-
 function MissionRow({ mission, variant }) {
-  const note = variant === 'teacher' && mission.message ? `“${mission.message}”` : '';
+  const note = variant === 'teacher'
+    ? (mission.message ? `“${mission.message}”` : '')
+    : (mission.done ? '' : mission.description || '');
 
   return (
     <li className={`sh-mission${mission.done ? ' is-done' : ''}`}>
@@ -152,19 +119,6 @@ export function StudentHome() {
 
   const missionTotal = dailyQuests.length + missionItems.length;
   const missionDone = dailyQuests.filter((q) => q.done).length + missionItems.filter((m) => m.done).length;
-
-  // 활동 카드에 얹을 미션/완료 배지: 미완료 미션 > 완료 순으로 표시.
-  const badgeByModule = {};
-  for (const q of dailyQuests) {
-    if (q.done) { if (!badgeByModule[q.moduleId]) badgeByModule[q.moduleId] = { variant: 'done' }; }
-    else badgeByModule[q.moduleId] = { variant: 'daily' };
-  }
-  for (const m of missionItems) {
-    if (m.done) { if (!badgeByModule[m.moduleId]) badgeByModule[m.moduleId] = { variant: 'done' }; }
-    else if (!badgeByModule[m.moduleId] || badgeByModule[m.moduleId].variant === 'done') {
-      badgeByModule[m.moduleId] = { variant: 'teacher' };
-    }
-  }
 
   return (
     <div className="student-home">
@@ -253,30 +207,18 @@ export function StudentHome() {
         </ul>
       </section>
 
-      <section className="sh-modules main-content">
-        <div className="sh-section-head">
-          <h2 className="sh-section-title">🗺️ 마음 탐험 활동</h2>
-          <span className="sh-section-sub">미션이 아니어도 언제든 자유롭게 탐험할 수 있어요</span>
-        </div>
-        <div className="modules-grid" data-react-rendered="true">
-          {testCollections.map((c, i) => (
-            <ModuleCard key={c.id} collection={c} index={i} badge={badgeByModule[c.id]} />
-          ))}
-          <ModuleCard
-            key="emotion-learning"
-            index={testCollections.length}
-            badge={badgeByModule['emotion-learning']}
-            collection={{
-              id: 'emotion-learning',
-              ui: { icon: '📚', i18nKey: 'emotionLearning', screenId: 'emotion-learning', title: '감정 학습하기', description: '감정 단어를 배워봐요' },
-            }}
-          />
-        </div>
-      </section>
-
+      {/* 검사류는 선생님 미션으로만 진행한다(2026-07-10 피드백) — 활동 그리드 제거.
+          고민망원경은 검사가 아니라 언제든 쓸 수 있는 나눔 공간이라 빠른 링크로 남긴다. */}
       <div className="dashboard-footer">
+        <button
+          type="button"
+          className="btn sh-quick-worry"
+          onClick={() => openStudentModule('worry')}
+        >
+          👀 고민 망원경
+        </button>
         <button id="student-profile-btn" className="btn" data-i18n="dashboard.myRecords" type="button">
-          내 기록 보기
+          📖 내 기록 보기
         </button>
         <button id="student-dashboard-logout-btn" className="btn btn-secondary" data-i18n="dashboard.logout" type="button">
           로그아웃

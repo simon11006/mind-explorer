@@ -109,10 +109,12 @@ describe('StudentDashboardShell', () => {
     expect(findById(tree, 'student-dashboard-logout-btn')).toBeTruthy();
   });
 
-  it('renders a modules grid with data-react-rendered', () => {
+  it('renders mission list (module grid 없음 — 검사류는 선생님 미션으로만)', () => {
     useAppState.mockReturnValue({ currentUser: null });
     const tree = StudentDashboardShell({});
+    const missionList = flatten(tree).find((n) => typeof n.props?.className === 'string' && n.props.className.includes('sh-mission-list'));
+    expect(missionList).toBeTruthy();
     const grid = flatten(tree).find((n) => n.props?.['data-react-rendered'] === 'true');
-    expect(grid).toBeTruthy();
+    expect(grid).toBeUndefined();
   });
 });

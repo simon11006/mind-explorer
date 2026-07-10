@@ -2691,34 +2691,39 @@
         align-items: center;
     }
 
+    /* 빈 공간 정리(2026-07-10): 2컬럼 grid(1fr 행) 대신 남은 높이 안에서
+       수직 중앙 정렬되는 단일 컬럼 — 아래로 늘어지는 여백이 사라진다. */
     #emotion-module .emotion-step-body-intensity {
         flex: 1 1 auto;
-        display: grid;
-        grid-template-columns: minmax(240px, 0.72fr) minmax(420px, 1fr);
-        grid-template-rows: 1fr auto;
-        gap: clamp(14px, 2vw, 26px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
         align-items: center;
-        padding: clamp(18px, 2.4vh, 28px);
+        gap: clamp(14px, 2.2vh, 22px);
+        padding: clamp(18px, 2.6vh, 30px);
     }
 
     #emotion-module .emotion-step-body-intensity .emotion-selected {
-        width: 100%;
+        width: min(100%, 460px);
     }
 
     #emotion-module .intensity-selection {
-        width: 100%;
+        width: min(100%, 560px);
         max-width: none;
         margin: 0;
-        padding: clamp(24px, 3vh, 34px);
+        padding: clamp(20px, 2.6vh, 30px);
         border-radius: 26px;
         background: rgba(248, 250, 252, 0.82);
-        border: 1px solid rgba(96, 165, 250, 0.14);
     }
 
     #emotion-module .intensity-preview-container {
-        grid-column: 1 / 3;
-        height: clamp(58px, 8vh, 86px);
+        width: min(100%, 560px);
         margin: 0;
+    }
+
+    #emotion-module .intensity-preview-container:empty,
+    #emotion-module #intensity-preview:empty {
+        display: none;
     }
 
     #emotion-module #intensity-next-btn,

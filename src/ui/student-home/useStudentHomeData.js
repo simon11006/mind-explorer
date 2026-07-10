@@ -9,6 +9,9 @@ import { fetchStudentEmotionRecords } from '../../data/emotions-repository.js';
 import { fetchStudentRecordTests } from '../../data/student-records-repository.js';
 import { queryTestResults } from '../../data/test-results-repository.js';
 import { fetchStudentEmotionLearningProgress } from '../../data/emotion-learning-progress-repository.js';
+import { bestCompletedLevel } from '../../data/emotion-learning-progress.js';
+import { fetchStudentWordProgress } from '../../data/emotion-word-progress-repository.js';
+import { MAX_LEVEL, nextLevelEmotions } from '../../data/emotion-catalog.js';
 import { fetchClassEmotionLevel } from '../../data/class-settings-repository.js';
 import { fetchClassMissions } from '../../data/class-missions-repository.js';
 import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
@@ -92,11 +95,12 @@ export function useStudentHomeData(userInfo) {
       const identity = { school, grade, class: cls, number };
       const todayYmd = todayYmdLocal();
 
-      const [emotions, baseTests, kfd, learningProgress, badges, classLevel, missions, counseling] = await Promise.all([
+      const [emotions, baseTests, kfd, learningProgress, learnedWords, badges, classLevel, missions, counseling] = await Promise.all([
         settle(fetchStudentEmotionRecords(identity, fsDeps), [], 'emotions'),
         settle(fetchStudentRecordTests(userInfo, fsDeps), {}, 'tests'),
         settle(fetchKfdTests(identity), [], 'kfd'),
         settle(fetchStudentEmotionLearningProgress(identity, fsDeps), [], 'learning'),
+        settle(fetchStudentWordProgress(identity, fsDeps), {}, 'words'),
         settle(fetchBadges(identity), [], 'badges'),
         settle(fetchClassEmotionLevel(identity, fsDeps), null, 'classLevel'),
         settle(fetchClassMissions(identity, fsDeps), [], 'missions'),
@@ -104,10 +108,22 @@ export function useStudentHomeData(userInfo) {
       ]);
 
       const tests = { ...baseTests, kfd };
-      const xp = computeStudentXp({ emotions, tests, learningProgress, badges });
+      const xp = computeStudentXp({ emotions, tests, learningProgress, badges, learnedWords });
       const levelInfo = computeLevelInfo(xp.totalXp);
       const streak = computeConsecutiveWeekdayStreak(emotions);
-      const dailyQuests = buildDailyQuests({ emotions, todayYmd, learningProgress, classLevel });
+
+      // 효과 레벨: 학급 레벨과 "학생이 통과한 레벨+1" 중 큰 값(통과=그 다음 레벨 단어 전부 학습).
+      const best = bestCompletedLevel(learningProgress);
+      const baseLevel = parseInt(classLevel, 10);
+      const effectiveLevel = Number.isFinite(baseLevel)
+        ? Math.min(MAX_LEVEL, Math.max(baseLevel, best ? best.level + 1 : 1))
+        : null;
+      const wordPool = effectiveLevel ? nextLevelEmotions(effectiveLevel) : [];
+      const remainingWordCount = wordPool.filter((e) => !(e.name in learnedWords)).length;
+
+      const dailyQuests = buildDailyQuests({
+        emotions, todayYmd, classLevel: effectiveLevel, learnedWords, remainingWordCount,
+      });
       const missionItems = buildTeacherMissionItems({ missions, tests, emotions, todayYmd });
       const todayEmotion = emotions.find((e) => e.date === todayYmd) || null;
 
