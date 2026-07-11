@@ -27,7 +27,8 @@
     display: flex;
     flex-direction: column;
     gap: clamp(12px, 1.8vh, 18px);
-    width: min(1040px, 100%);
+    /* 넓은 모니터에서 내용이 늘어져 보이지 않도록 초점 폭으로 제한(2026-07-11 피드백) */
+    width: min(920px, 100%);
     margin: 0 auto;
     padding: clamp(14px, 2.4vh, 26px) clamp(14px, 3vw, 28px) clamp(18px, 3vh, 32px);
     font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
@@ -385,18 +386,18 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
     background: linear-gradient(135deg, #eef5ff, #eafcf7);
-    font-size: 1.25rem;
+    font-size: 1.45rem;
 }
 
 #student-dashboard .sh-mission-tag {
     flex: none;
-    padding: 3px 9px;
+    padding: 4px 11px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 900;
     color: #1d4ed8;
     background: #e8f0fe;
@@ -418,7 +419,7 @@
 
 #student-dashboard .sh-mission-title {
     color: #172033;
-    font-size: 0.95rem;
+    font-size: 1.08rem;
     font-weight: 900;
     line-height: 1.3;
     word-break: keep-all;
@@ -433,9 +434,9 @@
 
 #student-dashboard .sh-mission-note {
     color: #7d8ba1;
-    font-size: 0.8rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 1.35;
     word-break: keep-all;
 }
 
@@ -463,7 +464,7 @@
 #student-dashboard .sh-mission-xp {
     flex: none;
     color: #1d4ed8;
-    font-size: 0.78rem;
+    font-size: 0.86rem;
     font-weight: 900;
     white-space: nowrap;
 }

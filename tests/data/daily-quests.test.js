@@ -52,7 +52,7 @@ describe('daily-quests: buildDailyQuests', () => {
     expect(quests.find((q) => q.id === 'emotion-learning').done).toBe(true);
   });
 
-  it('배울 단어가 없으면 완료 상태의 "모두 배웠어요" 퀘스트', () => {
+  it('배울 단어가 없으면 학습 퀘스트를 아예 노출하지 않는다', () => {
     const quests = buildDailyQuests({
       emotions: [],
       todayYmd: TODAY,
@@ -60,9 +60,7 @@ describe('daily-quests: buildDailyQuests', () => {
       learnedWords: {},
       remainingWordCount: 0,
     });
-    const learning = quests.find((q) => q.id === 'emotion-learning');
-    expect(learning.done).toBe(true);
-    expect(learning.title).toContain('모두 배웠어요');
+    expect(quests.find((q) => q.id === 'emotion-learning')).toBeUndefined();
   });
 });
 

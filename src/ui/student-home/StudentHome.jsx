@@ -180,7 +180,7 @@ export function StudentHome() {
             </p>
             {levelInfo?.nextEvolution ? (
               <p className="sh-evolution-hint">
-                {levelInfo.nextEvolution.icon} Lv.{levelInfo.nextEvolution.level}이 되면 <strong>{levelInfo.nextEvolution.title}</strong>(으)로 진화해요!
+                {levelInfo.nextEvolution.icon} Lv.{levelInfo.nextEvolution.level} 달성 시 <strong>{levelInfo.nextEvolution.title}</strong> 진화
               </p>
             ) : null}
           </div>

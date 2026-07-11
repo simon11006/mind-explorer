@@ -29,31 +29,21 @@ export function buildDailyQuests({ emotions, todayYmd, classLevel, learnedWords,
     done: doneToday,
   });
 
+  // 배울 단어가 남아 있을 때만 학습 미션을 노출한다 — 다 배운 학생에게
+  // "모두 배웠어요" 완료 행을 보여주는 건 할 일이 아니라 소음이다(2026-07-11 피드백).
   const level = parseInt(classLevel, 10);
-  if (Number.isFinite(level) && level >= 1) {
-    const remaining = Number.isFinite(remainingWordCount) ? remainingWordCount : 0;
+  const remaining = Number.isFinite(remainingWordCount) ? remainingWordCount : 0;
+  if (Number.isFinite(level) && level >= 1 && remaining > 0) {
     const learnedToday = wordsLearnedOn(learnedWords, todayYmd).length;
-    if (remaining > 0) {
-      quests.push({
-        id: 'emotion-learning',
-        moduleId: 'emotion-learning',
-        icon: '📚',
-        title: '오늘의 감정 단어 배우기',
-        description: `새 단어 ${remaining}개가 기다리고 있어요`,
-        xp: XP_RULES.learnedWord,
-        done: learnedToday > 0,
-      });
-    } else {
-      quests.push({
-        id: 'emotion-learning',
-        moduleId: 'emotion-learning',
-        icon: '📚',
-        title: '감정 단어 모두 배웠어요',
-        description: '복습으로 다지면 더 단단해져요',
-        xp: XP_RULES.learnedWord,
-        done: true,
-      });
-    }
+    quests.push({
+      id: 'emotion-learning',
+      moduleId: 'emotion-learning',
+      icon: '📚',
+      title: '오늘의 감정 단어 배우기',
+      description: `새 단어 ${remaining}개가 기다리고 있어요`,
+      xp: XP_RULES.learnedWord,
+      done: learnedToday > 0,
+    });
   }
 
   return quests;

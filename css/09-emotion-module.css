@@ -615,8 +615,9 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(160px, 1fr));
     grid-template-rows: repeat(3, minmax(0, 1fr));
-    gap: var(--mte-legacy-space-12px);
-    width: min(100%, 780px);
+    gap: clamp(12px, 1.6vw, 18px);
+    /* 카드가 컨테이너를 채우도록 폭 확대 — 좌우 빈 공간 축소(2026-07-11 피드백) */
+    width: min(100%, 1020px);
     min-height: 0;
     align-self: center;
     align-content: center;
@@ -2230,8 +2231,9 @@
     #emotion-module .emotion-family-detail-cards {
         grid-template-columns: repeat(3, minmax(150px, 1fr));
         grid-template-rows: repeat(3, minmax(0, 1fr));
-        gap: clamp(8px, 1.3vh, var(--mte-legacy-space-14px));
-        width: min(100%, 780px);
+        gap: clamp(10px, 1.5vh, var(--mte-legacy-space-16px));
+        /* 카드가 컨테이너를 채우도록 폭 확대 — 좌우 빈 공간 축소(2026-07-11 피드백) */
+        width: min(100%, 1020px);
         justify-content: center;
         align-content: stretch;
     }
@@ -2689,6 +2691,14 @@
     #emotion-module #emotion-reason:not(.hidden),
     #emotion-module #emotion-recommendation:not(.hidden) {
         align-items: center;
+    }
+
+    /* 강도/이유 단계는 내용이 좁고 세로형이라 카드 폭·최소 높이를 줄여
+       좌우·아래 빈 공간을 없앤다(2026-07-11 피드백). */
+    #emotion-module #emotion-intensity:not(.hidden),
+    #emotion-module #emotion-reason:not(.hidden) {
+        width: min(880px, calc(100vw - 40px));
+        min-height: min(560px, calc(100dvh - 94px));
     }
 
     /* 빈 공간 정리(2026-07-10): 2컬럼 grid(1fr 행) 대신 남은 높이 안에서
