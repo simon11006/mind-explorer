@@ -132,4 +132,28 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     fireEvent.click(node1);
     expect(container.textContent).not.toContain('1번 가나의 관계');
   });
+
+  it('포커스 시 한쪽 선택 간선이 방향 색(파랑=선택/주황=피선택)으로 바뀌고 색 안내가 뜬다', () => {
+    mockHook.mockReturnValue(hookState());
+    const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
+
+    // 1번(가나) 포커스: 3→1 한쪽 선택은 "가나를 선택한" 주황(in) 선이 된다
+    const node1 = [...container.querySelectorAll('svg g')].find((g) => g.textContent.includes('가나'));
+    fireEvent.click(node1);
+
+    const inEdge = container.querySelector('svg > path[marker-end="url(#rnp-arrow-in)"]');
+    expect(inEdge).toBeTruthy();
+    expect(inEdge.getAttribute('stroke')).toBe('#f59e0b');
+    expect(container.textContent).toContain('파란 선');
+    expect(container.textContent).toContain('주황 선');
+
+    // 3번(마바) 포커스: 같은 간선이 "마바가 선택한" 파랑(out) 선이 된다
+    fireEvent.click(node1); // 해제
+    const node3 = [...container.querySelectorAll('svg g')].find((g) => g.textContent.includes('마바'));
+    fireEvent.click(node3);
+
+    const outEdge = container.querySelector('svg > path[marker-end="url(#rnp-arrow-out)"]');
+    expect(outEdge).toBeTruthy();
+    expect(outEdge.getAttribute('stroke')).toBe('#2563eb');
+  });
 });

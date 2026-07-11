@@ -54,6 +54,9 @@ function Edge({ pair, pos, dimmed, tone, targetRadius = 0 }) {
   const styles = {
     mutual: { stroke: '#16a34a', strokeWidth: 2.6, dash: '', marker: null },
     oneway: { stroke: '#94a3b8', strokeWidth: 1.4, dash: '', marker: 'url(#rnp-arrow-oneway)' },
+    // 학생 포커스 시 방향을 색으로 구분: out = 그 학생이 선택한 선(파랑), in = 그 학생을 선택한 선(주황).
+    out: { stroke: '#2563eb', strokeWidth: 3, dash: '', marker: 'url(#rnp-arrow-out)' },
+    in: { stroke: '#f59e0b', strokeWidth: 3, dash: '', marker: 'url(#rnp-arrow-in)' },
     avoid: { stroke: '#ef4444', strokeWidth: 1.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid)' },
     added: { stroke: '#2563eb', strokeWidth: 2.4, dash: '', marker: 'url(#rnp-arrow-added)' },
     removed: { stroke: '#b6c2d4', strokeWidth: 1.6, dash: '3 5', marker: 'url(#rnp-arrow-removed)' },
@@ -78,7 +81,7 @@ function Edge({ pair, pos, dimmed, tone, targetRadius = 0 }) {
       strokeWidth={styles.strokeWidth}
       strokeDasharray={styles.dash}
       markerEnd={styles.marker || undefined}
-      opacity={dimmed ? 0.08 : tone === 'oneway' ? 0.65 : 0.9}
+      opacity={dimmed ? 0.08 : tone === 'out' || tone === 'in' ? 1 : tone === 'oneway' ? 0.65 : 0.9}
     />
   );
 }
@@ -86,6 +89,8 @@ function Edge({ pair, pos, dimmed, tone, targetRadius = 0 }) {
 function ArrowDefs() {
   const arrows = [
     ['rnp-arrow-oneway', '#94a3b8'],
+    ['rnp-arrow-out', '#2563eb'],
+    ['rnp-arrow-in', '#f59e0b'],
     ['rnp-arrow-avoid', '#ef4444'],
     ['rnp-arrow-added', '#2563eb'],
     ['rnp-arrow-removed', '#b6c2d4'],
@@ -93,7 +98,7 @@ function ArrowDefs() {
   return (
     <defs>
       {arrows.map(([id, color]) => (
-        <marker key={id} id={id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker key={id} id={id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" fill={color} />
         </marker>
       ))}
@@ -125,11 +130,11 @@ function FocusDetail({ focus, model }) {
     <div className="rnp-focus">
       <p className="rnp-focus-title">{node.number}번 {node.name}의 관계</p>
       <div className="rnp-focus-row">
-        <span className="rnp-focus-label">→ 내가 선택한 친구</span>
+        <span className="rnp-focus-label rnp-focus-out">→ 내가 선택한 친구</span>
         <span>{chose.length ? chose.map((p) => withTypes(p, label(p.target))).join(', ') : '없음'}</span>
       </div>
       <div className="rnp-focus-row">
-        <span className="rnp-focus-label">← 나를 선택한 친구</span>
+        <span className="rnp-focus-label rnp-focus-in">← 나를 선택한 친구</span>
         <span>{chosenBy.length ? chosenBy.map((p) => withTypes(p, label(p.source))).join(', ') : '없음'}</span>
       </div>
       {avoids.length > 0 && (
@@ -221,16 +226,25 @@ export function RelationshipNetworkPanel({ classInfo }) {
                   targetRadius={nodeRadius(model.nodes.find((n) => n.number === p.target)?.received || 0)}
                 />
               ))}
-              {model.pairs.filter((p) => p.kind === 'positive' && !p.mutual).map((p) => (
-                <Edge
-                  key={`p${p.source}-${p.target}`}
-                  pair={p}
-                  pos={pos}
-                  tone={compare && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'oneway'}
-                  dimmed={!touchesFocus(p)}
-                  targetRadius={nodeRadius(model.nodes.find((n) => n.number === p.target)?.received || 0)}
-                />
-              ))}
+              {model.pairs.filter((p) => p.kind === 'positive' && !p.mutual).map((p) => {
+                // 포커스 중에는 방향을 색으로 보여준다: 포커스 학생이 선택한 선=파랑(out),
+                // 포커스 학생을 선택한 선=주황(in). 화살촉만으로는 선이 몰리는 노드 근처에서
+                // 방향이 안 보인다는 피드백(2026-07-11) 반영.
+                let tone = compare && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'oneway';
+                if (focus != null && touchesFocus(p)) {
+                  tone = p.source === focus ? 'out' : 'in';
+                }
+                return (
+                  <Edge
+                    key={`p${p.source}-${p.target}`}
+                    pair={p}
+                    pos={pos}
+                    tone={tone}
+                    dimmed={!touchesFocus(p)}
+                    targetRadius={nodeRadius(model.nodes.find((n) => n.number === p.target)?.received || 0)}
+                  />
+                );
+              })}
               {model.pairs.filter((p) => p.kind === 'positive' && p.mutual).map((p) => (
                 <Edge
                   key={`m${p.source}-${p.target}`}
@@ -296,6 +310,15 @@ export function RelationshipNetworkPanel({ classInfo }) {
               <span><i className="rnp-dot rnp-dot-unchosen" /> 선택 못 받음</span>
             </div>
             <p className="rnp-tip">학생 원을 클릭하면 그 학생이 선택한 친구와 그 학생을 선택한 친구가 아래에 정리돼요. 원이 클수록 많이 선택된 학생이에요.</p>
+            {focus != null ? (() => {
+              const focusName = model.nodes.find((n) => n.number === focus)?.name || `${focus}번`;
+              return (
+                <div className="rnp-direction-note">
+                  <span className="rnp-dir rnp-dir-out">━▶ 파란 선: <strong>{focusName}</strong>이(가) 선택한 친구</span>
+                  <span className="rnp-dir rnp-dir-in">━▶ 주황 선: <strong>{focusName}</strong>을(를) 선택한 친구</span>
+                </div>
+              );
+            })() : null}
             {focus != null ? <FocusDetail focus={focus} model={model} /> : null}
           </div>
 

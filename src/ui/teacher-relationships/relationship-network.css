@@ -168,6 +168,36 @@
     font-size: 0.78rem;
 }
 
+/* 포커스 시 방향 색 안내 — 파랑=그 학생이 선택, 주황=그 학생을 선택 */
+.rnp-direction-note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 18px;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f6f9fd;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.rnp-dir-out {
+    color: #2563eb;
+}
+
+.rnp-dir-in {
+    color: #d97706;
+}
+
+.rnp-focus-out {
+    color: #2563eb;
+}
+
+.rnp-focus-in {
+    color: #d97706;
+}
+
 /* 포커스한 학생의 관계 요약 — 누가 누구를 선택했는지 글로 정리 */
 .rnp-focus {
     margin-top: 12px;
