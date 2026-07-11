@@ -1,3 +1,18 @@
+- **★★ 교사/관리자 설정 화면 재설계 (2026-07-11) ★★**: "보기 어렵다" 피드백으로
+  `TeacherSettingsView.jsx` 전면 재작성 + 신규 `teacher-settings.css`(코로케이트, 인라인
+  스타일 0·!important 0). 레이아웃 = 타이틀 스트립 + **좌측 고정 목차(스크롤 이동, hash 미사용
+  — 화면 라우터가 hash를 씀) | 우측 섹션 카드**. 필드는 라벨(190px)+컨트롤 2열 그리드.
+  교사: 기본 정보/학급 활동/감정 단계/학생 화면/계정 보안(보안질문+비밀번호 통합 섹션)/
+  AI 연동/**위험 구역**(계정 탈퇴를 헤더에서 하단 위험 구역으로 이동). 관리자: 시스템 현황/
+  AI 연동/안내 팝업(2열: 폼|발송 이력)/데이터 정리 도구/관리자 계정. **호환 계약 전부 유지**:
+  폼 id, classic 마운트 지점(#emotion-level-control·#student-module-visibility — 라이브로
+  하이드레이션 확인), #notice-*(track/thumb 인라인 스타일 조작 포함) 전부 동작. **기존 버그
+  수정**: 관리자 시스템 통계가 영원히 '로딩중'이던 문제 — system-stats-repository.js가
+  queryStudents deps에 `where`를 빠뜨림(requireFirestore에서 즉사) → 추가, 실측 통계
+  (교사 19·학생 275·학교 8·감정 5000+) 표시 확인. smooth scrollIntoView가 이 환경에서
+  무동작 → behavior:'auto'. 검증: vitest 1708 전부 통과(설정 노드 테스트 문구/버튼 셀렉터
+  갱신, system-stats mock에 where 추가), check-syntax/build OK, 교사·관리자 라이브 확인.
+
 - **★★★ PITR/KFD 전문 결과지 + 교우관계 관계망 + 마음 친구 진화 (2026-07-10 심야) ★★★**:
   사용자 요청 3건. ① **PITR·KFD 결과지 전문화**: 공용 `src/ui/teacher-shared/`
   AssessmentReportHeader(기관 라인·제목·수검 정보 표·평가 배지·인쇄 버튼) + assessment-report.css
