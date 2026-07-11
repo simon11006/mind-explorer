@@ -1,0 +1,617 @@
+/*
+ * 교사/관리자 설정 화면 (2026-07-11 재설계).
+ * 구조: 상단 타이틀 스트립 + [좌측 고정 목차 | 우측 섹션 카드 목록].
+ * 원칙: 인라인 스타일 0, `!important` 0, 라벨-컨트롤 2열 필드(가독성),
+ *       섹션 카드는 보더 없는 흰 서피스 + 그림자.
+ * 주의: 폼 요소 id와 classic 마운트 지점(#emotion-level-control,
+ *       #student-module-visibility, #notice-* 등)은 기존 계약 그대로다.
+ */
+
+.stx {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-bottom: 40px;
+    font-family: 'Noto Sans KR', sans-serif;
+}
+
+/* ---------- 타이틀 스트립 ---------- */
+
+.stx-title {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #1f3a5f, #14655a);
+    color: #ffffff;
+    box-shadow: 0 14px 32px rgba(23, 51, 106, 0.18);
+}
+
+.stx-title-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.14);
+    font-size: 1.4rem;
+}
+
+.stx-title h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.stx-title p {
+    margin: 3px 0 0;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.85rem;
+}
+
+/* ---------- 좌측 목차 ---------- */
+
+.stx-nav {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 10px 26px rgba(23, 51, 106, 0.08);
+}
+
+.stx-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #475569;
+    text-align: left;
+    font-size: 0.88rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.stx-nav-item i {
+    font-size: 1.05rem;
+    color: #94a3b8;
+}
+
+.stx-nav-item:hover {
+    background: #f1f5f9;
+    color: #12233f;
+}
+
+.stx-nav-item.is-danger,
+.stx-nav-item.is-danger i {
+    color: #b91c1c;
+}
+
+.stx-nav-item.is-danger:hover {
+    background: #fef2f2;
+}
+
+/* ---------- 우측 섹션 목록 ---------- */
+
+.stx-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.stx-section {
+    padding: 20px 24px;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 26px rgba(23, 51, 106, 0.08);
+    scroll-margin-top: 16px;
+}
+
+.stx-section-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.stx-section-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #eaf3ff, #e7fbf6);
+    color: #1d4ed8;
+    font-size: 1.15rem;
+}
+
+.stx-section-head h3 {
+    margin: 0;
+    color: #12233f;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.stx-section-head p {
+    margin: 2px 0 0;
+    color: #7d8ba1;
+    font-size: 0.82rem;
+}
+
+/* 섹션 안의 소구역(예: 보안질문 / 비밀번호 변경) */
+.stx-sub {
+    padding: 16px 0 4px;
+    border-top: 1px solid #eef2f7;
+}
+
+.stx-sub:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.stx-sub-title {
+    margin: 0 0 12px;
+    color: #33415c;
+    font-size: 0.92rem;
+    font-weight: 800;
+}
+
+/* ---------- 필드: 라벨(좌) + 컨트롤(우) ---------- */
+
+.stx-field {
+    display: grid;
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 6px 18px;
+    align-items: center;
+    padding: 9px 0;
+}
+
+.stx-field > label {
+    color: #33415c;
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.stx-field-control {
+    min-width: 0;
+}
+
+.stx-field-hint {
+    grid-column: 2;
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.78rem;
+    line-height: 1.5;
+}
+
+.stx-readonly {
+    display: inline-block;
+    margin-left: 6px;
+    color: #b45309;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.stx input[type="text"],
+.stx input[type="password"],
+.stx input[type="number"],
+.stx input[type="date"],
+.stx select,
+.stx textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #12233f;
+    font-family: inherit;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+}
+
+.stx textarea {
+    line-height: 1.65;
+    resize: vertical;
+}
+
+.stx input:focus,
+.stx select:focus,
+.stx textarea:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.35);
+    border-color: #60a5fa;
+}
+
+.stx input[readonly],
+.stx select:disabled {
+    background: #f5f7fa;
+    color: #7d8ba1;
+}
+
+.stx-control-narrow {
+    max-width: 160px;
+}
+
+/* ---------- 액션/버튼 ---------- */
+
+.stx-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #eef2f7;
+}
+
+.stx .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.stx .btn:hover {
+    transform: translateY(-1px);
+}
+
+.stx .btn-primary {
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb, #14b8a6);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.2);
+}
+
+.stx .btn-secondary {
+    color: #33415c;
+    background: #eef2f7;
+}
+
+.stx .btn-success {
+    color: #ffffff;
+    background: linear-gradient(135deg, #16a34a, #22c55e);
+    box-shadow: 0 8px 18px rgba(22, 163, 74, 0.2);
+}
+
+.stx .btn-warning {
+    color: #7c2d12;
+    background: #ffedd5;
+}
+
+.stx .btn-info {
+    color: #1e40af;
+    background: #dbeafe;
+}
+
+.stx .btn-danger {
+    color: #ffffff;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    box-shadow: 0 8px 18px rgba(220, 38, 38, 0.2);
+}
+
+.stx-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.stx-btn-row .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+}
+
+/* ---------- 안내/경고 박스 ---------- */
+
+.stx-note {
+    margin: 10px 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #f2f7ff;
+    color: #1e3a8a;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.stx-note-warn {
+    background: #fff7e6;
+    color: #92400e;
+}
+
+.stx-note ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+}
+
+/* ---------- 위험 구역 ---------- */
+
+.stx-section-danger {
+    box-shadow: 0 10px 26px rgba(220, 38, 38, 0.08);
+}
+
+.stx-section-danger .stx-section-icon {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.stx-danger-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: #fef7f7;
+}
+
+.stx-danger-row p {
+    margin: 0;
+    color: #7f1d1d;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+/* ---------- 관리자: 시스템 통계 ---------- */
+
+.stx-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+}
+
+.stx-stats .stat-item {
+    padding: 14px 12px;
+    border-radius: 14px;
+    background: #f6f9fd;
+    text-align: center;
+}
+
+.stx-stats .stat-value {
+    color: #12233f;
+    font-size: 1.5rem;
+    font-weight: 900;
+}
+
+.stx-stats .stat-label {
+    margin-top: 3px;
+    color: #7d8ba1;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.stx-stat-loading {
+    color: #94a3b8;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.stx-stat-error {
+    color: #dc2626;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+/* API 상태 라인 */
+.stx .api-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 10px 0 0;
+    color: #64748b;
+    font-size: 0.84rem;
+}
+
+/* ---------- 관리자: 안내 팝업 ---------- */
+
+.stx-notice-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.stx-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: #f6f9fd;
+    margin-bottom: 12px;
+}
+
+.stx-toggle-row-label strong {
+    display: block;
+    color: #12233f;
+    font-size: 0.9rem;
+}
+
+.stx-toggle-row-label span {
+    display: block;
+    margin-top: 2px;
+    color: #94a3b8;
+    font-size: 0.78rem;
+}
+
+/* 토글 — classic(loadNoticeInBackground 등)이 #notice-toggle-track/thumb의
+   인라인 스타일을 직접 조작하므로 기본 배치만 CSS로 잡는다. */
+.stx-toggle {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    width: 52px;
+    height: 28px;
+    cursor: pointer;
+}
+
+.stx-toggle input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+    min-height: 0;
+}
+
+.stx-toggle .stx-toggle-track {
+    position: absolute;
+    inset: 0;
+    background: #cbd5e1;
+    border-radius: 28px;
+    transition: 0.3s;
+}
+
+.stx-toggle .stx-toggle-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    background: #ffffff;
+    border-radius: 50%;
+    transition: 0.3s;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.stx-history {
+    border-left: 1px solid #eef2f7;
+    padding-left: 24px;
+}
+
+.stx-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.stx-history-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #33415c;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.stx-history-count {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.stx-history-actions {
+    display: flex;
+    gap: 6px;
+}
+
+.stx-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border: 1px solid #d8e0ea;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.stx-chip-btn:hover {
+    background: #f1f5f9;
+}
+
+.stx-chip-btn.is-danger {
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+.stx-chip-btn.is-danger:hover {
+    background: #fef2f2;
+}
+
+.stx-history-list {
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.stx-history-empty {
+    padding: 28px 0;
+    color: #b6c2d4;
+    text-align: center;
+    font-size: 0.85rem;
+}
+
+/* classic이 채우는 영역 결과 박스 */
+.stx-result-slot {
+    margin-top: 10px;
+}
+
+/* ---------- 반응형 ---------- */
+
+@media (max-width: 960px) {
+    .stx {
+        grid-template-columns: 1fr;
+    }
+
+    .stx-nav {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .stx-notice-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stx-history {
+        border-left: 0;
+        padding-left: 0;
+        border-top: 1px solid #eef2f7;
+        padding-top: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    .stx-field {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+
+    .stx-field-hint {
+        grid-column: 1;
+    }
+}

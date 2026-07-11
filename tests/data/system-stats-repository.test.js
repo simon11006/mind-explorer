@@ -4,6 +4,7 @@ vi.mock('../../src/app/firebase.js', () => ({
   db: {},
   collection: vi.fn((db, name) => ({ _name: name })),
   query: vi.fn((...args) => args),
+  where: vi.fn((field, op, value) => ({ _where: [field, op, value] })),
   getDocs: vi.fn(),
   limit: vi.fn(n => ({ _limit: n })),
 }));

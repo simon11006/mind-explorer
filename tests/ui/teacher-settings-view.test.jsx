@@ -58,9 +58,9 @@ describe('TeacherSettingsView — teacher mode', () => {
     expect(hasText(tree, '보안 설정')).toBe(true);
   });
 
-  it('renders API 키 설정 section', () => {
+  it('renders AI 연동(API 키) section', () => {
     const tree = TeacherSettingsView({ isAdminMode: false });
-    expect(hasText(tree, 'API 키 설정')).toBe(true);
+    expect(hasText(tree, 'AI 연동 (API 키)')).toBe(true);
   });
 
   it('renders settings-name input with user.name', () => {
@@ -75,7 +75,10 @@ describe('TeacherSettingsView — teacher mode', () => {
     const onDeleteAccount = vi.fn();
     const tree = TeacherSettingsView({ isAdminMode: false, onDeleteAccount });
     const nodes = flatten(tree);
-    const deleteBtn = nodes.find(n => n.type === 'button' && collectText(n).join('').includes('계정 탈퇴'));
+    // 목차에도 '계정 탈퇴' 항목이 있으므로(스크롤 이동용) 위험 구역의 btn-danger 버튼을 집는다.
+    const deleteBtn = nodes.find(n => n.type === 'button'
+      && typeof n.props?.className === 'string' && n.props.className.includes('btn-danger')
+      && collectText(n).join('').includes('계정 탈퇴'));
     deleteBtn.props.onClick();
     expect(onDeleteAccount).toHaveBeenCalled();
   });
@@ -87,9 +90,9 @@ describe('TeacherSettingsView — admin mode', () => {
     expect(hasText(tree, '시스템 관리')).toBe(true);
   });
 
-  it('renders 시스템 통계 section', () => {
+  it('renders 시스템 현황 section', () => {
     const tree = TeacherSettingsView({ isAdminMode: true });
-    expect(hasText(tree, '시스템 통계')).toBe(true);
+    expect(hasText(tree, '시스템 현황')).toBe(true);
   });
 
   it('renders four system stat ID elements', () => {

@@ -1,7 +1,9 @@
-import { db, collection, query, getDocs, limit } from '../app/firebase.js';
+import { db, collection, query, where, getDocs, limit } from '../app/firebase.js';
 import { queryStudents } from './students-repository.js';
 
-const fsDeps = { db, collection, query, getDocs };
+// queryStudents의 requireFirestore가 where까지 요구한다 — 빠뜨리면 통계가 영원히
+// '로딩중'으로 남는 기존 버그가 있었다(2026-07-11 설정 화면 재설계 중 발견·수정).
+const fsDeps = { db, collection, query, where, getDocs };
 
 async function getApproximateCount(collectionRef) {
   let snapshot = await getDocs(query(collectionRef, limit(1000)));
