@@ -140,11 +140,71 @@
     border: 2.4px solid #f97316;
 }
 
+/* 범례의 한쪽 선택/기피 선에 화살촉을 그려 방향 의미를 보여준다 */
+.rnp-line-arrow,
+.rnp-line-arrow-red {
+    position: relative;
+}
+
+.rnp-line-arrow::after,
+.rnp-line-arrow-red::after {
+    content: '';
+    position: absolute;
+    right: -1px;
+    top: -4.5px;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 6px solid #94a3b8;
+}
+
+.rnp-line-arrow-red::after {
+    border-left-color: #ef4444;
+}
+
 .rnp-tip {
     margin: 8px 0 0;
     color: #94a3b8;
     text-align: center;
     font-size: 0.78rem;
+}
+
+/* 포커스한 학생의 관계 요약 — 누가 누구를 선택했는지 글로 정리 */
+.rnp-focus {
+    margin-top: 12px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: #f6f9fd;
+}
+
+.rnp-focus-title {
+    margin: 0 0 8px;
+    color: #12233f;
+    font-size: 0.95rem;
+    font-weight: 900;
+}
+
+.rnp-focus-row {
+    display: flex;
+    gap: 10px;
+    padding: 3px 0;
+    color: #33415c;
+    font-size: 0.88rem;
+    line-height: 1.55;
+}
+
+.rnp-focus-label {
+    flex: none;
+    width: 148px;
+    color: #64748b;
+    font-weight: 800;
+}
+
+.rnp-focus-avoid {
+    color: #b45309;
+}
+
+.rnp-focus-avoid .rnp-focus-label {
+    color: #b45309;
 }
 
 /* 우측 통계 */

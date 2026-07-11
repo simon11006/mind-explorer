@@ -94,4 +94,42 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
     expect(container.textContent).toContain('아직 교우관계 검사 결과가 없습니다');
   });
+
+  it('한쪽 선택/기피 간선에 방향 화살표(marker)가 붙는다', () => {
+    mockHook.mockReturnValue(hookState());
+    const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
+
+    expect(container.querySelector('marker#rnp-arrow-oneway')).toBeTruthy();
+    const arrowPaths = [...container.querySelectorAll('svg path[marker-end]')];
+    // 한쪽 선택(3→1) 1개 + 기피(1→4) 1개
+    expect(arrowPaths.length).toBe(2);
+    // 상호 간선에는 화살표가 없다(svg 직계 간선만 — defs 안 화살촉 path 제외)
+    const markerless = [...container.querySelectorAll('svg > path')].filter((p) => !p.getAttribute('marker-end'));
+    expect(markerless.length).toBe(2); // 1↔2 상호 방향 간선 2개
+    expect(container.textContent).toContain('화살표 = 선택받은 친구');
+  });
+
+  it('학생 클릭 시 누가 누구를 선택했는지 요약이 고정 표시된다', () => {
+    mockHook.mockReturnValue(hookState());
+    const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
+
+    const node1 = [...container.querySelectorAll('svg g')].find((g) => g.textContent.includes('가나'));
+    fireEvent.click(node1);
+
+    expect(container.textContent).toContain('1번 가나의 관계');
+    expect(container.textContent).toContain('내가 선택한 친구');
+    expect(container.textContent).toContain('나를 선택한 친구');
+    expect(container.textContent).toContain('2번 다라'); // 내가 선택(상호)
+    expect(container.textContent).toContain('3번 마바'); // 나를 선택
+    expect(container.textContent).toContain('기피 관계');
+    expect(container.textContent).toContain('4번 사아');
+
+    // 마우스가 SVG를 떠나도(hover 해제) 클릭 고정이라 요약이 유지된다
+    fireEvent.mouseLeave(container.querySelector('svg.rnp-svg'));
+    expect(container.textContent).toContain('1번 가나의 관계');
+
+    // 다시 클릭하면 고정 해제
+    fireEvent.click(node1);
+    expect(container.textContent).not.toContain('1번 가나의 관계');
+  });
 });
