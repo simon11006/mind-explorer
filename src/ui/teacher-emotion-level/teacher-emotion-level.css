@@ -1,0 +1,125 @@
+/*
+ * 감정 단계 관리 컨트롤 (교사 설정 탭).
+ * 내리기/올리기 미리보기 + 저장/취소, 감정 가족 6개 컨테이너.
+ */
+
+/* ---------- 학기 추천 배너 ---------- */
+
+.telc-prompt {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background: #e8f5e9;
+    border-left: 4px solid #43a047;
+    border-radius: 8px;
+}
+
+.telc-prompt-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.telc-prompt-hint {
+    margin-bottom: 8px;
+}
+
+.telc-prompt-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* ---------- 단계 조절 + 저장 ---------- */
+
+.telc-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.telc-level {
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.telc-level-pending {
+    color: #0d9488;
+}
+
+.telc-save-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.telc-dirty-hint {
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #fff7e6;
+    color: #92400e;
+    font-size: 0.85rem;
+}
+
+.telc-hint {
+    margin-bottom: 8px;
+}
+
+/* ---------- 감정 가족 컨테이너 ---------- */
+
+.telc-families-title {
+    margin: 12px 0 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #33415c;
+}
+
+.telc-families {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.telc-family {
+    padding: 10px 12px;
+    border-radius: 12px;
+}
+
+.telc-family-title {
+    margin: 0 0 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.telc-family-count {
+    font-weight: 700;
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+.telc-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.telc-pill {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+    .telc-families {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .telc-families {
+        grid-template-columns: 1fr;
+    }
+}

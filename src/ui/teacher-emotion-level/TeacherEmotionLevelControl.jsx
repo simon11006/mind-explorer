@@ -1,70 +1,113 @@
-import React from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { MAX_LEVEL, emotionsForLevel, nextLevelEmotions } from '../../data/emotion-catalog.js';
+import { groupEmotionsByFamily } from '../../data/emotion-grid.js';
+import './teacher-emotion-level.css';
 
-function EmotionPill({ emotion }) {
-  return (
-    <span style={{ background: '#f1eefc', borderRadius: 999, padding: '2px 10px', fontSize: '0.85rem' }}>
-      {emotion.icon} {emotion.name}
-    </span>
-  );
-}
+/*
+ * 감정 단계 관리 (교사 설정 탭).
+ * - 내리기/올리기는 화면에서 미리보기만 바꾸고, [저장]을 눌러야 실제 반영된다
+ *   (2026-07-11 피드백: 저장 버튼 없이 즉시 반영되는 게 혼란스러움).
+ * - 감정 목록은 감정 나침반과 같은 6개 감정 가족 컨테이너로 묶어 보여준다.
+ * - 단계별 감정은 emotion-catalog(단일 출처)에서 직접 계산한다.
+ */
 
 export function TeacherEmotionLevelControl({
   level,
-  max = 8,
-  emotions = [],
-  next = [],
+  max = MAX_LEVEL,
   showPrompt = false,
   progressSummary = null,
   onAdjust,
   onRaisePrompt,
   onDismissPrompt,
 }) {
+  // pending = 화면에서 고른 단계(미저장). 저장하면 classic이 새 level로 재렌더 → 동기화.
+  const [pending, setPending] = useState(level);
+  useEffect(() => { setPending(level); }, [level]);
+
+  const dirty = pending !== level;
+  const emotions = useMemo(() => emotionsForLevel(pending), [pending]);
+  const next = useMemo(() => nextLevelEmotions(pending), [pending]);
+  const families = useMemo(() => groupEmotionsByFamily(emotions), [emotions]);
+
   return (
     <>
       {showPrompt ? (
-        <div style={{ marginBottom: 12, padding: '10px 12px', background: '#e8f5e9', borderLeft: '4px solid #43a047', borderRadius: 8 }}>
-          <div style={{ fontWeight: 700, marginBottom: 6 }}>새 학기예요!</div>
-          <div className="form-hint" style={{ marginBottom: 8 }}>
+        <div className="telc-prompt">
+          <div className="telc-prompt-title">새 학기예요!</div>
+          <div className="form-hint telc-prompt-hint">
             감정 학습하기로 충분히 익혔다면 다음 단계로 올려보세요. 자동으로 오르지는 않아요.
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="telc-prompt-actions">
             <button className="btn btn-primary" type="button" onClick={onRaisePrompt}>한 단계 올리기</button>
             <button className="btn btn-secondary" type="button" onClick={onDismissPrompt}>이번 학기 그대로</button>
           </div>
         </div>
       ) : null}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 10 }}>
-        <button className="btn btn-secondary" type="button" onClick={() => onAdjust?.(-1)} disabled={level <= 1}>내리기</button>
-        <div style={{ fontWeight: 700, fontSize: '1.05rem' }}>
-          현재 {level}단계 · 감정 {emotions.length}개
+      <div className="telc-controls">
+        <button className="btn btn-secondary" type="button" onClick={() => setPending((p) => Math.max(1, p - 1))} disabled={pending <= 1}>
+          내리기
+        </button>
+        <div className="telc-level">
+          {dirty
+            ? <>현재 {level}단계 → <strong className="telc-level-pending">{pending}단계</strong> · 감정 {emotions.length}개</>
+            : <>현재 {level}단계 · 감정 {emotions.length}개</>}
         </div>
-        <button className="btn btn-primary" type="button" onClick={() => onAdjust?.(1)} disabled={level >= max}>올리기</button>
+        <button className="btn btn-primary" type="button" onClick={() => setPending((p) => Math.min(max, p + 1))} disabled={pending >= max}>
+          올리기
+        </button>
+        {dirty ? (
+          <div className="telc-save-actions">
+            <button className="btn btn-primary telc-save" type="button" onClick={() => onAdjust?.(pending - level)}>
+              저장
+            </button>
+            <button className="btn btn-secondary" type="button" onClick={() => setPending(level)}>
+              취소
+            </button>
+          </div>
+        ) : null}
       </div>
 
-      <div className="form-hint" style={{ marginBottom: 8 }}>
-        감정 학습하기로 충분히 익힌 뒤 단계를 올리면 감정 나침반에 더 많은 감정이 보여요.
-      </div>
-
-      <div>
-        <strong style={{ fontSize: '0.85rem' }}>지금 우리 반 감정</strong>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
-          {emotions.map((emotion) => <EmotionPill key={emotion.name} emotion={emotion} />)}
+      {dirty ? (
+        <div className="telc-dirty-hint">
+          아직 저장되지 않았어요. <strong>저장</strong>을 눌러야 학생 화면에 적용돼요.
         </div>
+      ) : (
+        <div className="form-hint telc-hint">
+          감정 학습하기로 충분히 익힌 뒤 단계를 올리면 감정 나침반에 더 많은 감정이 보여요.
+        </div>
+      )}
+
+      <div className="telc-families-title">
+        {dirty ? `${pending}단계의 감정 가족` : '지금 우리 반 감정 가족'}
+      </div>
+      <div className="telc-families">
+        {families.map((f) => (
+          <section key={f.family} className="telc-family" style={{ background: f.tint }}>
+            <h4 className="telc-family-title" style={{ color: f.accent }}>
+              {f.emoji} {f.title} <span className="telc-family-count">{f.emotions.length}개</span>
+            </h4>
+            <div className="telc-pills">
+              {f.emotions.map((emotion) => (
+                <span key={emotion.name} className="telc-pill">{emotion.icon} {emotion.name}</span>
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
 
       {next.length ? (
-        <div className="form-hint" style={{ marginTop: 10 }}>
+        <div className="form-hint telc-hint">
           다음 단계에서 새로 배울 감정: {next.map((emotion) => emotion.name).join(', ')}
         </div>
       ) : (
-        <div className="form-hint" style={{ marginTop: 10 }}>
+        <div className="form-hint telc-hint">
           최고 단계예요. 모든 감정을 사용할 수 있어요.
         </div>
       )}
 
       {progressSummary ? (
-        <div className="form-hint" style={{ marginTop: 10 }}>
+        <div className="form-hint telc-hint">
           이번 단계 학습 완료: <strong>{progressSummary.completed}명</strong>
           {progressSummary.names?.length ? ` (${progressSummary.names.join(', ')})` : ''}
         </div>

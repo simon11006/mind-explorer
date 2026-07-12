@@ -3,93 +3,96 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import React from 'react';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { TeacherEmotionLevelControl } from '../../src/ui/teacher-emotion-level/TeacherEmotionLevelControl.jsx';
+import { emotionsForLevel, nextLevelEmotions } from '../../src/data/emotion-catalog.js';
+
+/*
+ * 2026-07-11 재설계 반영:
+ * - 내리기/올리기는 미리보기(pending)만 바꾸고 저장 버튼이 onAdjust(delta)를 호출한다.
+ * - 감정 목록은 카탈로그(단일 출처)에서 계산해 6개 감정 가족 컨테이너로 표시한다.
+ */
 
 afterEach(cleanup);
 
-const BASE_EMOTIONS = [
-  { name: '기쁨', icon: '😊' },
-  { name: '슬픔', icon: '😢' },
-  { name: '화남', icon: '😠' },
-];
-const NEXT_EMOTIONS = [
-  { name: '당혹감', icon: '😳' },
-];
+const btn = (container, label) =>
+  [...container.querySelectorAll('button')].find((b) => b.textContent.trim() === label);
 
 describe('TeacherEmotionLevelControl (RTL)', () => {
-  it('renders current level text', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} emotions={BASE_EMOTIONS} />
-    );
+  it('renders current level text with catalog emotion count', () => {
+    const { container } = render(<TeacherEmotionLevelControl level={3} />);
     expect(container.textContent).toContain('현재 3단계');
-    expect(container.textContent).toContain('감정 3개');
+    expect(container.textContent).toContain(`감정 ${emotionsForLevel(3).length}개`);
   });
 
-  it('renders emotion pills for current emotions', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} emotions={BASE_EMOTIONS} />
-    );
-    expect(container.textContent).toContain('기쁨');
-    expect(container.textContent).toContain('슬픔');
-    expect(container.textContent).toContain('화남');
-  });
-
-  it('renders 올리기 and 내리기 buttons', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} max={8} emotions={BASE_EMOTIONS} />
-    );
-    const btns = container.querySelectorAll('button');
-    const labels = Array.from(btns).map(b => b.textContent.trim());
-    expect(labels).toContain('내리기');
-    expect(labels).toContain('올리기');
+  it('renders six emotion family containers with catalog emotions', () => {
+    const { container } = render(<TeacherEmotionLevelControl level={1} />);
+    const families = container.querySelectorAll('.telc-family');
+    expect(families.length).toBe(6);
+    expect(container.textContent).toContain('기쁘고 신나는 마음');
+    expect(container.textContent).toContain('그 밖의 마음');
+    for (const e of emotionsForLevel(1)) {
+      expect(container.textContent).toContain(e.name);
+    }
   });
 
   it('내리기 button is disabled when level=1', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={1} max={8} emotions={[]} />
-    );
-    const downBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes('내리기'));
-    expect(downBtn.disabled).toBe(true);
+    const { container } = render(<TeacherEmotionLevelControl level={1} max={8} />);
+    expect(btn(container, '내리기').disabled).toBe(true);
   });
 
   it('올리기 button is disabled when level=max', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={8} max={8} emotions={BASE_EMOTIONS} />
-    );
-    const upBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes('올리기'));
-    expect(upBtn.disabled).toBe(true);
+    const { container } = render(<TeacherEmotionLevelControl level={8} max={8} />);
+    expect(btn(container, '올리기').disabled).toBe(true);
   });
 
-  it('calls onAdjust(-1) when 내리기 clicked', () => {
+  it('올리기 previews next level without calling onAdjust until 저장', () => {
     const onAdjust = vi.fn();
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} max={8} emotions={BASE_EMOTIONS} onAdjust={onAdjust} />
-    );
-    const downBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes('내리기'));
-    fireEvent.click(downBtn);
-    expect(onAdjust).toHaveBeenCalledWith(-1);
-  });
+    const { container } = render(<TeacherEmotionLevelControl level={2} max={8} onAdjust={onAdjust} />);
 
-  it('calls onAdjust(+1) when 올리기 clicked', () => {
-    const onAdjust = vi.fn();
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} max={8} emotions={BASE_EMOTIONS} onAdjust={onAdjust} />
-    );
-    const upBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes('올리기'));
-    fireEvent.click(upBtn);
+    expect(btn(container, '저장')).toBeUndefined();
+    fireEvent.click(btn(container, '올리기'));
+
+    expect(onAdjust).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('현재 2단계 → 3단계');
+    expect(container.textContent).toContain(`감정 ${emotionsForLevel(3).length}개`);
+    expect(container.textContent).toContain('아직 저장되지 않았어요');
+
+    fireEvent.click(btn(container, '저장'));
     expect(onAdjust).toHaveBeenCalledWith(1);
   });
 
+  it('저장 passes accumulated delta (내리기 두 번 → -2)', () => {
+    const onAdjust = vi.fn();
+    const { container } = render(<TeacherEmotionLevelControl level={4} max={8} onAdjust={onAdjust} />);
+    fireEvent.click(btn(container, '내리기'));
+    fireEvent.click(btn(container, '내리기'));
+    fireEvent.click(btn(container, '저장'));
+    expect(onAdjust).toHaveBeenCalledWith(-2);
+  });
+
+  it('취소 resets the preview back to the saved level', () => {
+    const onAdjust = vi.fn();
+    const { container } = render(<TeacherEmotionLevelControl level={2} max={8} onAdjust={onAdjust} />);
+    fireEvent.click(btn(container, '올리기'));
+    fireEvent.click(btn(container, '취소'));
+    expect(container.textContent).toContain('현재 2단계 · 감정');
+    expect(btn(container, '저장')).toBeUndefined();
+    expect(onAdjust).not.toHaveBeenCalled();
+  });
+
+  it('preview bounds follow pending level (max에서 올리기 비활성)', () => {
+    const { container } = render(<TeacherEmotionLevelControl level={7} max={8} />);
+    fireEvent.click(btn(container, '올리기'));
+    expect(btn(container, '올리기').disabled).toBe(true);
+    expect(btn(container, '내리기').disabled).toBe(false);
+  });
+
   it('does not render showPrompt block when showPrompt=false', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} emotions={BASE_EMOTIONS} showPrompt={false} />
-    );
+    const { container } = render(<TeacherEmotionLevelControl level={3} showPrompt={false} />);
     expect(container.textContent).not.toContain('새 학기예요');
   });
 
   it('renders new semester prompt when showPrompt=true', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} emotions={BASE_EMOTIONS} showPrompt={true} />
-    );
+    const { container } = render(<TeacherEmotionLevelControl level={3} showPrompt={true} />);
     expect(container.textContent).toContain('새 학기예요');
     expect(container.textContent).toContain('한 단계 올리기');
     expect(container.textContent).toContain('이번 학기 그대로');
@@ -97,44 +100,44 @@ describe('TeacherEmotionLevelControl (RTL)', () => {
 
   it('calls onRaisePrompt when 한 단계 올리기 clicked', () => {
     const onRaisePrompt = vi.fn();
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} emotions={BASE_EMOTIONS} showPrompt={true} onRaisePrompt={onRaisePrompt} />
-    );
-    const raiseBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes('한 단계 올리기'));
-    fireEvent.click(raiseBtn);
+    const { container } = render(<TeacherEmotionLevelControl level={3} showPrompt={true} onRaisePrompt={onRaisePrompt} />);
+    fireEvent.click(btn(container, '한 단계 올리기'));
     expect(onRaisePrompt).toHaveBeenCalledTimes(1);
   });
 
   it('calls onDismissPrompt when 이번 학기 그대로 clicked', () => {
     const onDismissPrompt = vi.fn();
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} emotions={BASE_EMOTIONS} showPrompt={true} onDismissPrompt={onDismissPrompt} />
-    );
-    const dismissBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent.includes('이번 학기 그대로'));
-    fireEvent.click(dismissBtn);
+    const { container } = render(<TeacherEmotionLevelControl level={3} showPrompt={true} onDismissPrompt={onDismissPrompt} />);
+    fireEvent.click(btn(container, '이번 학기 그대로'));
     expect(onDismissPrompt).toHaveBeenCalledTimes(1);
   });
 
-  it('renders next level emotions hint', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={3} emotions={BASE_EMOTIONS} next={NEXT_EMOTIONS} />
-    );
-    expect(container.textContent).toContain('당혹감');
+  it('renders next level emotions hint from catalog (preview 반영)', () => {
+    const { container } = render(<TeacherEmotionLevelControl level={2} />);
     expect(container.textContent).toContain('다음 단계에서 새로 배울 감정');
+    for (const e of nextLevelEmotions(2)) {
+      expect(container.textContent).toContain(e.name);
+    }
   });
 
-  it('renders max level message when no next emotions', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={8} max={8} emotions={BASE_EMOTIONS} next={[]} />
-    );
+  it('renders max level message when at MAX_LEVEL', () => {
+    const { container } = render(<TeacherEmotionLevelControl level={8} max={8} />);
     expect(container.textContent).toContain('최고 단계');
   });
 
   it('renders progressSummary when provided', () => {
     const { container } = render(
-      <TeacherEmotionLevelControl level={3} emotions={BASE_EMOTIONS} progressSummary={{ completed: 5, names: ['김민준', '이서연'] }} />
+      <TeacherEmotionLevelControl level={3} progressSummary={{ completed: 5, names: ['김민준', '이서연'] }} />
     );
     expect(container.textContent).toContain('5명');
     expect(container.textContent).toContain('김민준');
+  });
+
+  it('level prop 변경(저장 후 재렌더) 시 미리보기가 새 값으로 동기화된다', () => {
+    const { container, rerender } = render(<TeacherEmotionLevelControl level={2} max={8} />);
+    fireEvent.click(btn(container, '올리기'));
+    rerender(<TeacherEmotionLevelControl level={3} max={8} />);
+    expect(container.textContent).toContain('현재 3단계 · 감정');
+    expect(btn(container, '저장')).toBeUndefined();
   });
 });
