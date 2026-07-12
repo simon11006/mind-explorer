@@ -127,6 +127,9 @@
 .rnp-line-avoid { border-top: 2px dashed #ef4444; }
 .rnp-line-added { border-top: 2.5px solid #2563eb; }
 .rnp-line-removed { border-top: 2px dotted #b6c2d4; }
+.rnp-line-out { border-top: 3px solid #2563eb; }
+.rnp-line-in { border-top: 3px solid #f59e0b; }
+.rnp-line-avoid-in { border-top: 2.6px dashed #9333ea; }
 
 .rnp-dot {
     display: inline-block;
@@ -140,25 +143,43 @@
     border: 2.4px solid #f97316;
 }
 
-/* 범례의 한쪽 선택/기피 선에 화살촉을 그려 방향 의미를 보여준다 */
+/* 범례의 한쪽 선택/기피/포커스 선에 화살촉을 그려 방향 의미를 보여준다 */
 .rnp-line-arrow,
-.rnp-line-arrow-red {
+.rnp-line-arrow-red,
+.rnp-line-arrow-blue,
+.rnp-line-arrow-orange,
+.rnp-line-arrow-purple {
     position: relative;
 }
 
 .rnp-line-arrow::after,
-.rnp-line-arrow-red::after {
+.rnp-line-arrow-red::after,
+.rnp-line-arrow-blue::after,
+.rnp-line-arrow-orange::after,
+.rnp-line-arrow-purple::after {
     content: '';
     position: absolute;
-    right: -1px;
-    top: -4.5px;
-    border-top: 4px solid transparent;
-    border-bottom: 4px solid transparent;
-    border-left: 6px solid #94a3b8;
+    right: -2px;
+    top: -5.5px;
+    border-top: 5px solid transparent;
+    border-bottom: 5px solid transparent;
+    border-left: 8px solid #94a3b8;
 }
 
 .rnp-line-arrow-red::after {
     border-left-color: #ef4444;
+}
+
+.rnp-line-arrow-blue::after {
+    border-left-color: #2563eb;
+}
+
+.rnp-line-arrow-orange::after {
+    border-left-color: #f59e0b;
+}
+
+.rnp-line-arrow-purple::after {
+    border-left-color: #9333ea;
 }
 
 .rnp-tip {
@@ -168,20 +189,7 @@
     font-size: 0.78rem;
 }
 
-/* 포커스 시 방향 색 안내 — 파랑=그 학생이 선택, 주황=그 학생을 선택 */
-.rnp-direction-note {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px 18px;
-    margin-top: 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: #f6f9fd;
-    font-size: 0.82rem;
-    font-weight: 700;
-}
-
+/* 포커스 시 범례 방향 색 안내 — 파랑=그 학생이 선택, 주황=그 학생을 선택 */
 .rnp-dir-out {
     color: #2563eb;
 }
@@ -196,6 +204,24 @@
 
 .rnp-focus-in {
     color: #d97706;
+}
+
+.rnp-dir-avoid-out {
+    color: #dc2626;
+}
+
+.rnp-dir-avoid-in {
+    color: #9333ea;
+}
+
+.rnp-focus-avoid-out,
+.rnp-focus-avoid-out .rnp-focus-label {
+    color: #dc2626;
+}
+
+.rnp-focus-avoid-in,
+.rnp-focus-avoid-in .rnp-focus-label {
+    color: #9333ea;
 }
 
 /* 포커스한 학생의 관계 요약 — 누가 누구를 선택했는지 글로 정리 */
@@ -227,14 +253,6 @@
     width: 148px;
     color: #64748b;
     font-weight: 800;
-}
-
-.rnp-focus-avoid {
-    color: #b45309;
-}
-
-.rnp-focus-avoid .rnp-focus-label {
-    color: #b45309;
 }
 
 /* 우측 통계 */

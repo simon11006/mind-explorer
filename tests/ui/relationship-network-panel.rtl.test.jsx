@@ -144,8 +144,9 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     const inEdge = container.querySelector('svg > path[marker-end="url(#rnp-arrow-in)"]');
     expect(inEdge).toBeTruthy();
     expect(inEdge.getAttribute('stroke')).toBe('#f59e0b');
-    expect(container.textContent).toContain('파란 선');
-    expect(container.textContent).toContain('주황 선');
+    // 포커스 시 범례가 방향별 항목으로 바뀐다 (파랑=선택한, 주황=선택받은)
+    expect(container.textContent).toContain('가나이(가) 선택한 친구');
+    expect(container.textContent).toContain('가나을(를) 선택한 친구');
 
     // 3번(마바) 포커스: 같은 간선이 "마바가 선택한" 파랑(out) 선이 된다
     fireEvent.click(node1); // 해제

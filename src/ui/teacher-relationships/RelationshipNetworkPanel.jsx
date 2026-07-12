@@ -58,6 +58,9 @@ function Edge({ pair, pos, dimmed, tone, targetRadius = 0 }) {
     out: { stroke: '#2563eb', strokeWidth: 3, dash: '', marker: 'url(#rnp-arrow-out)' },
     in: { stroke: '#f59e0b', strokeWidth: 3, dash: '', marker: 'url(#rnp-arrow-in)' },
     avoid: { stroke: '#ef4444', strokeWidth: 1.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid)' },
+    // 기피 관계도 방향이 있다: avoidOut = 그 학생이 어려워하는 친구(빨강), avoidIn = 그 학생을 어려워하는 친구(보라).
+    avoidOut: { stroke: '#ef4444', strokeWidth: 2.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid)' },
+    avoidIn: { stroke: '#9333ea', strokeWidth: 2.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid-in)' },
     added: { stroke: '#2563eb', strokeWidth: 2.4, dash: '', marker: 'url(#rnp-arrow-added)' },
     removed: { stroke: '#b6c2d4', strokeWidth: 1.6, dash: '3 5', marker: 'url(#rnp-arrow-removed)' },
   }[tone];
@@ -81,7 +84,7 @@ function Edge({ pair, pos, dimmed, tone, targetRadius = 0 }) {
       strokeWidth={styles.strokeWidth}
       strokeDasharray={styles.dash}
       markerEnd={styles.marker || undefined}
-      opacity={dimmed ? 0.08 : tone === 'out' || tone === 'in' ? 1 : tone === 'oneway' ? 0.65 : 0.9}
+      opacity={dimmed ? 0.08 : tone === 'out' || tone === 'in' || tone === 'avoidOut' || tone === 'avoidIn' ? 1 : tone === 'oneway' ? 0.65 : 0.9}
     />
   );
 }
@@ -92,14 +95,15 @@ function ArrowDefs() {
     ['rnp-arrow-out', '#2563eb'],
     ['rnp-arrow-in', '#f59e0b'],
     ['rnp-arrow-avoid', '#ef4444'],
+    ['rnp-arrow-avoid-in', '#9333ea'],
     ['rnp-arrow-added', '#2563eb'],
     ['rnp-arrow-removed', '#b6c2d4'],
   ];
   return (
     <defs>
       {arrows.map(([id, color]) => (
-        <marker key={id} id={id} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill={color} />
+        <marker key={id} id={id} viewBox="0 0 10 10" refX="7" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill={color} stroke="#ffffff" strokeWidth="0.6" strokeLinejoin="round" />
         </marker>
       ))}
     </defs>
@@ -124,7 +128,8 @@ function FocusDetail({ focus, model }) {
 
   const chose = model.pairs.filter((p) => p.kind === 'positive' && p.source === focus);
   const chosenBy = model.pairs.filter((p) => p.kind === 'positive' && p.target === focus);
-  const avoids = model.pairs.filter((p) => p.kind === 'avoid' && (p.source === focus || p.target === focus));
+  const avoidsOut = model.pairs.filter((p) => p.kind === 'avoid' && p.source === focus);
+  const avoidsIn = model.pairs.filter((p) => p.kind === 'avoid' && p.target === focus);
 
   return (
     <div className="rnp-focus">
@@ -137,14 +142,16 @@ function FocusDetail({ focus, model }) {
         <span className="rnp-focus-label rnp-focus-in">← 나를 선택한 친구</span>
         <span>{chosenBy.length ? chosenBy.map((p) => withTypes(p, label(p.source))).join(', ') : '없음'}</span>
       </div>
-      {avoids.length > 0 && (
-        <div className="rnp-focus-row rnp-focus-avoid">
-          <span className="rnp-focus-label">⚠ 기피 관계</span>
-          <span>
-            {avoids.map((p) => (p.source === focus
-              ? `${label(p.target)}을(를) 어려워함`
-              : `${label(p.source)}이(가) 어려워함`)).join(', ')}
-          </span>
+      {avoidsOut.length > 0 && (
+        <div className="rnp-focus-row rnp-focus-avoid-out">
+          <span className="rnp-focus-label">⚠ 내가 어려워하는 친구</span>
+          <span>{avoidsOut.map((p) => label(p.target)).join(', ')}</span>
+        </div>
+      )}
+      {avoidsIn.length > 0 && (
+        <div className="rnp-focus-row rnp-focus-avoid-in">
+          <span className="rnp-focus-label">⚠ 나를 어려워하는 친구</span>
+          <span>{avoidsIn.map((p) => label(p.source)).join(', ')}</span>
         </div>
       )}
     </div>
@@ -168,6 +175,7 @@ export function RelationshipNetworkPanel({ classInfo }) {
 
   const model = net.model;
   const stats = model?.stats;
+  const focusName = focus != null ? (model?.nodes.find((n) => n.number === focus)?.name || `${focus}번`) : null;
 
   const touchesFocus = (pair) => focus == null || pair.source === focus || pair.target === focus;
 
@@ -216,16 +224,22 @@ export function RelationshipNetworkPanel({ classInfo }) {
             >
               <ArrowDefs />
               {/* 간선 — 화살촉이 노드에 가리지 않도록 선택받은 쪽 노드 반지름을 넘긴다 */}
-              {model.pairs.filter((p) => p.kind === 'avoid').map((p) => (
-                <Edge
-                  key={`a${p.source}-${p.target}`}
-                  pair={p}
-                  pos={pos}
-                  tone="avoid"
-                  dimmed={!touchesFocus(p)}
-                  targetRadius={nodeRadius(model.nodes.find((n) => n.number === p.target)?.received || 0)}
-                />
-              ))}
+              {model.pairs.filter((p) => p.kind === 'avoid').map((p) => {
+                let tone = 'avoid';
+                if (focus != null && touchesFocus(p)) {
+                  tone = p.source === focus ? 'avoidOut' : 'avoidIn';
+                }
+                return (
+                  <Edge
+                    key={`a${p.source}-${p.target}`}
+                    pair={p}
+                    pos={pos}
+                    tone={tone}
+                    dimmed={!touchesFocus(p)}
+                    targetRadius={nodeRadius(model.nodes.find((n) => n.number === p.target)?.received || 0)}
+                  />
+                );
+              })}
               {model.pairs.filter((p) => p.kind === 'positive' && !p.mutual).map((p) => {
                 // 포커스 중에는 방향을 색으로 보여준다: 포커스 학생이 선택한 선=파랑(out),
                 // 포커스 학생을 선택한 선=주황(in). 화살촉만으로는 선이 몰리는 노드 근처에서
@@ -299,8 +313,22 @@ export function RelationshipNetworkPanel({ classInfo }) {
             </svg>
             <div className="rnp-legend">
               <span><i className="rnp-line rnp-line-mutual" /> 서로 선택</span>
-              <span><i className="rnp-line rnp-line-oneway rnp-line-arrow" /> 한쪽만 선택 (화살표 = 선택받은 친구)</span>
-              <span><i className="rnp-line rnp-line-avoid rnp-line-arrow-red" /> 기피 관계</span>
+              {focus == null ? (
+                <span><i className="rnp-line rnp-line-oneway rnp-line-arrow" /> 한쪽만 선택 (화살표 = 선택받은 친구)</span>
+              ) : (
+                <>
+                  <span className="rnp-dir-out"><i className="rnp-line rnp-line-out rnp-line-arrow-blue" /> {focusName}이(가) 선택한 친구</span>
+                  <span className="rnp-dir-in"><i className="rnp-line rnp-line-in rnp-line-arrow-orange" /> {focusName}을(를) 선택한 친구</span>
+                </>
+              )}
+              {focus == null ? (
+                <span><i className="rnp-line rnp-line-avoid rnp-line-arrow-red" /> 기피 관계</span>
+              ) : (
+                <>
+                  <span className="rnp-dir-avoid-out"><i className="rnp-line rnp-line-avoid rnp-line-arrow-red" /> {focusName}이(가) 어려워하는 친구</span>
+                  <span className="rnp-dir-avoid-in"><i className="rnp-line rnp-line-avoid-in rnp-line-arrow-purple" /> {focusName}을(를) 어려워하는 친구</span>
+                </>
+              )}
               {compare && net.prevMonth ? (
                 <>
                   <span><i className="rnp-line rnp-line-added" /> 새로 생긴 관계</span>
@@ -309,16 +337,11 @@ export function RelationshipNetworkPanel({ classInfo }) {
               ) : null}
               <span><i className="rnp-dot rnp-dot-unchosen" /> 선택 못 받음</span>
             </div>
-            <p className="rnp-tip">학생 원을 클릭하면 그 학생이 선택한 친구와 그 학생을 선택한 친구가 아래에 정리돼요. 원이 클수록 많이 선택된 학생이에요.</p>
-            {focus != null ? (() => {
-              const focusName = model.nodes.find((n) => n.number === focus)?.name || `${focus}번`;
-              return (
-                <div className="rnp-direction-note">
-                  <span className="rnp-dir rnp-dir-out">━▶ 파란 선: <strong>{focusName}</strong>이(가) 선택한 친구</span>
-                  <span className="rnp-dir rnp-dir-in">━▶ 주황 선: <strong>{focusName}</strong>을(를) 선택한 친구</span>
-                </div>
-              );
-            })() : null}
+            <p className="rnp-tip">
+              {focus == null
+                ? '학생 원을 클릭하면 그 학생이 선택한 친구와 그 학생을 선택한 친구가 아래에 정리돼요. 원이 클수록 많이 선택된 학생이에요.'
+                : '화살표는 항상 선택받은 친구를 가리켜요. 다시 클릭하면 포커스가 풀려요.'}
+            </p>
             {focus != null ? <FocusDetail focus={focus} model={model} /> : null}
           </div>
 
