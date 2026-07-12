@@ -117,13 +117,17 @@ async function renderAnalysisTab() {
 
         console.log('🔍 적용된 필터:', { school, grade, classNum });
 
+        // 감정분석 탭 React 렌더 — 학생 목록 로드(await) 전에 먼저 마운트한다.
+        // 뷰의 각 섹션에 자체 로딩 표시가 있어서, 데이터 로드를 기다렸다 마운트하면
+        // 탭 전환용 스피너 화면이 한 번 보였다가 실제 화면으로 바뀌는 2단계 전환이
+        // 생긴다(2026-07-11 피드백). 첫 await 이전에 동기로 마운트하면 스피너가
+        // 화면에 그려지기 전에 실제 화면으로 대체된다.
+        window.mountTeacherAnalysisView(contentArea, { needsFilter: false, onPrevMonth: () => changeEmotionMonth(-1), onNextMonth: () => changeEmotionMonth(1), onShowPatternTab: showPatternTab, onShowCriteria: showCriteria, onRegenerateAI: regenerateAIPredictions, onDownloadScreenshot: downloadAnalysisScreenshot });
+
         // 학생 목록 로드
         console.log('📊 학생 목록 로드 시작...');
         window.AnalysisModule.state.students = await getStudentsByClass(school, grade, classNum);
         console.log(`📊 학생 목록 로드 완료: ${window.AnalysisModule.state.students.length}명`);
-
-        // 감정분석 탭 React 렌더
-        window.mountTeacherAnalysisView(contentArea, { needsFilter: false, onPrevMonth: () => changeEmotionMonth(-1), onNextMonth: () => changeEmotionMonth(1), onShowPatternTab: showPatternTab, onShowCriteria: showCriteria, onRegenerateAI: regenerateAIPredictions, onDownloadScreenshot: downloadAnalysisScreenshot });
 
         // 초기 데이터 로드
         console.log('📊 감정분석 데이터 로드 시작...');
