@@ -362,9 +362,10 @@
     margin-top: 0;
 }
 
-/* 성장 추이 분석 컨테이너 — 상단 패딩 제거로 헤더 위치 통일 */
+/* 성장 추이 분석 컨테이너 — 패딩 제거로 헤더 위치·너비 통일
+   (css/28의 padding 20px 때문에 이 탭만 헤더가 40px 좁았음. 2026-07-11) */
 #teacher-dashboard > .teacher-content .growth-trend-container {
-    padding-top: 0;
+    padding: 0;
     margin-top: 0;
 }
 

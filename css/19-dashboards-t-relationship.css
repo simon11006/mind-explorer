@@ -2755,16 +2755,17 @@
     transition: none;
 }
 
+/* (헤더 크기/여백/제목 크기 오버라이드 제거 — css/33의 전 탭 공통 규칙(117px,
+   2rem 제목, 하단 여백)이 적용되도록 한다. 교우관계 탭만 120px/1.8rem로
+   달랐던 문제 수정. 2026-07-11 탭 헤더 통일) */
 #teacher-dashboard .relationship-container .analysis-header {
     width: 100%;
     max-width: none;
-    margin: 0;
 }
 
 #teacher-dashboard .relationship-container .analysis-header .header-content {
     width: 100%;
     max-width: none;
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-32px);
 }
 
 /* 메인 콘텐츠 너비도 확장 */
@@ -2777,43 +2778,12 @@
     transition: none;
 }
 
-/* 헤더 세로 길이 통일 */
-#teacher-dashboard .relationship-container .analysis-header {
-    min-height: 120px;
-    max-height: 120px;
-    height: 120px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-}
-
-#teacher-dashboard .relationship-container .analysis-header .header-content {
-    padding: var(--mte-legacy-space-24px) var(--mte-legacy-space-32px);
-    min-height: auto;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
-
+/* (120px 고정 높이·1.8rem 제목·헤더 내부 패딩 오버라이드 제거 — css/33의
+   전 탭 공통 117px/2rem 규칙에 맡긴다. 아이콘-제목 간격만 유지. 2026-07-11) */
 #teacher-dashboard .relationship-container .page-title {
-    margin-bottom: var(--mte-legacy-space-8px);
-    font-size: var(--mte-legacy-fs-1p8rem); /* 통일된 크기 */
-    line-height: 1.3; /* 통일된 라인 높이 */
-    font-weight: 700;
-    color: white;
     display: flex;
     align-items: center;
     gap: var(--mte-legacy-space-12px);
-}
-
-#teacher-dashboard .relationship-container .page-subtitle {
-    margin: 0;
-    font-size: var(--mte-legacy-fs-1rem); /* 통일된 크기 */
-    font-weight: 400;
-    line-height: 1.5;
-    opacity: 0.9;
-    color: var(--mte-legacy-rgba-255-255-255-0p9);
 }
 
 /* 교우관계 탭 애니메이션 지연 제거 - 모든 섹션이 동시에 나타나도록 */
