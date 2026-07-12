@@ -64,9 +64,6 @@ export function TeacherRelationshipsView({
       <div className="tab-main-content" style={{ width: '100%', maxWidth: 'none', opacity: 1, visibility: 'visible' }}>
         <div className="monthly-test-status-bottom" id="monthly-test-status-bottom" style={{ marginBottom: 16 }} />
 
-        {/* 월별 관계망(소시오그램) 분석 — 자체 데이터 로딩/월 선택(React 소유) */}
-        <RelationshipNetworkPanel classInfo={getTeacherClassInfo()} />
-
         <div className="relationship-stats-section section-card" style={{ marginTop: 16 }}>
           <div id="relationship-statistics">
             <div className="analysis-loading">
@@ -95,6 +92,11 @@ export function TeacherRelationshipsView({
               <p>AI가 학급 교우관계를 종합적으로 분석하고 있습니다...</p>
             </div>
           </div>
+        </div>
+
+        {/* 월별 관계망(소시오그램) 분석 — 자체 데이터 로딩/월 선택(React 소유) */}
+        <div style={{ marginTop: 8 }}>
+          <RelationshipNetworkPanel classInfo={getTeacherClassInfo()} />
         </div>
 
         <div className="rankings-section section-card" style={{ marginTop: 24 }}>
