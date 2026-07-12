@@ -75,7 +75,7 @@ function Pagination({ page, totalPages, onPageChange }) {
   );
 }
 
-export function WorryBoardList({ userData, role, list, onOpenPost, onWrite }) {
+export function WorryBoardList({ userData, role, list, onOpenPost, onWrite, hideHeader = false }) {
   const [searchType, setSearchType] = useState('title');
   const [searchText, setSearchText] = useState('');
   const showAuthorColumn = role.isRealTeacher || role.isRealAdmin;
@@ -98,21 +98,28 @@ export function WorryBoardList({ userData, role, list, onOpenPost, onWrite }) {
 
   return (
     <div id="worry-list" className="module-content">
-      <div className="worry-module-header">
-        <div className="header-content">
-          <div className="header-icon-container"><span className="header-icon">🔭</span></div>
-          <div className="header-text">
-            <h2>고민 망원경</h2>
-            <p className="module-description">친구들과 고민을 나누고 함께 해결해요! 마음이 무거운 고민은 나눌수록 가벼워져요.</p>
+      {/* 교사 대시보드 탭은 이미 상단 공통 헤더에 같은 제목/설명을 보여주므로 이 미니
+          헤더는 생략한다 — 두 번째로는 .worry-module-header의 그라데이션 배경 규칙이
+          #worry-module/.module-screen 조상에만 걸려 있어(학생 화면 전용), 교사 탭
+          트리에는 조상이 없어 배경 없이 흰 글자만 남아 텍스트가 안 보이는 문제도 있었다
+          (2026-07-11 피드백). */}
+      {!hideHeader && (
+        <div className="worry-module-header">
+          <div className="header-content">
+            <div className="header-icon-container"><span className="header-icon">🔭</span></div>
+            <div className="header-text">
+              <h2>고민 망원경</h2>
+              <p className="module-description">친구들과 고민을 나누고 함께 해결해요! 마음이 무거운 고민은 나눌수록 가벼워져요.</p>
+            </div>
+          </div>
+          <div className="header-decoration">
+            <div className="stars">
+              <span className="star">⭐</span><span className="star">✨</span><span className="star">💫</span>
+              <span className="star">⭐</span><span className="star">✨</span>
+            </div>
           </div>
         </div>
-        <div className="header-decoration">
-          <div className="stars">
-            <span className="star">⭐</span><span className="star">✨</span><span className="star">💫</span>
-            <span className="star">⭐</span><span className="star">✨</span>
-          </div>
-        </div>
-      </div>
+      )}
 
       <div className="board-top-controls">
         <div className="search-container">

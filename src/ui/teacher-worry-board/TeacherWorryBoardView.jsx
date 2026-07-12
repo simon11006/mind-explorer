@@ -64,7 +64,7 @@ export function TeacherWorryBoardViewManaged({ teacherInfo, isAdminMode = false 
 
       <div className="worry-board-content" id="teacher-worry-board">
         {teacherInfo ? (
-          <WorryBoardApp key={`${teacherInfo.school}-${teacherInfo.grade}-${teacherInfo.class}-${teacherInfo.isAdmin}`} userData={teacherInfo} />
+          <WorryBoardApp key={`${teacherInfo.school}-${teacherInfo.grade}-${teacherInfo.class}-${teacherInfo.isAdmin}`} userData={teacherInfo} hideHeader />
         ) : (
           <div className="loading-container">
             <div className="loading-spinner" />

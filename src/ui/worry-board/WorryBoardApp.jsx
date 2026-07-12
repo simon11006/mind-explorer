@@ -12,7 +12,7 @@ import { submitWorryPost } from '../../data/worry-post-actions.js';
  * #worry-module) and the teacher/admin dashboard tab (rendered directly as
  * a React child — see TeacherWorryBoardView.jsx).
  */
-export function WorryBoardApp({ userData, showFooterBack = false, onBack }) {
+export function WorryBoardApp({ userData, showFooterBack = false, onBack, hideHeader = false }) {
   const [view, setView] = useState('list'); // 'list' | 'write' | 'view'
   const [selectedPostId, setSelectedPostId] = useState(null);
   const list = useWorryBoardList({ userData });
@@ -47,6 +47,7 @@ export function WorryBoardApp({ userData, showFooterBack = false, onBack }) {
           list={list}
           onOpenPost={openPost}
           onWrite={() => setView('write')}
+          hideHeader={hideHeader}
         />
       )}
       {view === 'write' && (
