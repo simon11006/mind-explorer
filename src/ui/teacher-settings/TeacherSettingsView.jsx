@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useSystemStatsData } from './useSystemStatsData.js';
 import './teacher-settings.css';
 
 /*
  * 교사/관리자 설정 화면 (2026-07-11 재설계).
- * 레이아웃: 타이틀 스트립 + [좌측 고정 목차 | 우측 섹션 카드].
+ * 레이아웃: 공통 탭 헤더(teacher-header-unified) + 상단 가로 탭 + 섹션 카드.
+ * 탭 전환은 표시/숨김만 — 모든 섹션이 DOM에 남아 classic 마운트 계약이 유지된다.
  * 계약(불변): 모든 폼 요소 id, classic 마운트 지점(#emotion-level-control,
  * #student-module-visibility), 알림 팝업의 #notice-* id(track/thumb 포함 —
  * classic이 인라인 스타일을 직접 조작), 콜백 prop과 window 폴백.
@@ -16,21 +17,33 @@ function StatValue({ value }) {
   return <>{value}</>;
 }
 
-function scrollToSection(id) {
-  // 앵커 href 대신 스크롤만 — location.hash는 화면 라우터(#screenId)가 쓰고 있다.
-  // (smooth는 일부 환경에서 무시되는 것을 확인 → 즉시 스크롤)
-  document.getElementById(id)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+function SettingsHeader({ icon, title, subtitle }) {
+  // 다른 탭들과 동일한 공통 헤더(css/33 teacher-header-unified 규칙 적용 대상)
+  return (
+    <div className="settings-header teacher-header-unified app-shell__teacher-header">
+      <div className="header-content">
+        <div className="title-section">
+          <h2 className="page-title">
+            <i className={`bx ${icon}`} /> {title}
+          </h2>
+          <p className="page-subtitle">{subtitle}</p>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-function SettingsNav({ items }) {
+function SettingsNav({ items, activeId, onSelect }) {
   return (
-    <nav className="stx-nav" aria-label="설정 목차">
+    <nav className="stx-nav" role="tablist" aria-label="설정 탭">
       {items.map((item) => (
         <button
           key={item.id}
           type="button"
-          className={`stx-nav-item${item.danger ? ' is-danger' : ''}`}
-          onClick={() => scrollToSection(item.id)}
+          role="tab"
+          aria-selected={activeId === item.id}
+          className={`stx-nav-item${item.danger ? ' is-danger' : ''}${activeId === item.id ? ' is-active' : ''}`}
+          onClick={() => onSelect(item.id)}
         >
           <i className={`bx ${item.icon}`} /> {item.label}
         </button>
@@ -39,9 +52,9 @@ function SettingsNav({ items }) {
   );
 }
 
-function Section({ id, icon, title, description, danger = false, children }) {
+function Section({ id, icon, title, description, danger = false, active = false, children }) {
   return (
-    <section id={id} className={`stx-section${danger ? ' stx-section-danger' : ''}`}>
+    <section id={id} className={`stx-section${danger ? ' stx-section-danger' : ''}${active ? ' is-active' : ''}`}>
       <div className="stx-section-head">
         <div className="stx-section-icon"><i className={`bx ${icon}`} /></div>
         <div>
@@ -97,20 +110,16 @@ function AdminSettings({
   onStopNotice = () => window.stopCurrentNotice?.(),
   onLoadNoticeHistory = () => window.loadNoticeHistory?.(),
 }) {
+  const [activeTab, setActiveTab] = useState(ADMIN_NAV[0].id);
+
   return (
     <div className="stx">
-      <div className="stx-title">
-        <div className="stx-title-icon"><i className="bx bx-shield-check" /></div>
-        <div>
-          <h2>시스템 관리</h2>
-          <p>시스템 전체 설정과 관리자 도구를 한 곳에서 관리합니다</p>
-        </div>
-      </div>
+      <SettingsHeader icon="bx-shield-check" title="시스템 관리" subtitle="시스템 전체 설정과 관리자 도구를 한 곳에서 관리합니다" />
 
-      <SettingsNav items={ADMIN_NAV} />
+      <SettingsNav items={ADMIN_NAV} activeId={activeTab} onSelect={setActiveTab} />
 
       <div className="stx-sections">
-        <Section id="stx-admin-stats" icon="bx-bar-chart-alt-2" title="시스템 현황" description="전체 시스템 사용 통계">
+        <Section id="stx-admin-stats" icon="bx-bar-chart-alt-2" title="시스템 현황" description="전체 시스템 사용 통계" active={activeTab === 'stx-admin-stats'}>
           <div className="stx-stats stats-grid" id="system-stats">
             <div className="stat-item">
               <div className="stat-value" id="total-teachers"><StatValue value={systemStats?.teachers} /></div>
@@ -136,7 +145,7 @@ function AdminSettings({
           </div>
         </Section>
 
-        <Section id="stx-admin-api" icon="bx-key" title="AI 연동 (API 키)" description="시스템 기본 Gemini API 키">
+        <Section id="stx-admin-api" icon="bx-key" title="AI 연동 (API 키)" description="시스템 기본 Gemini API 키" active={activeTab === 'stx-admin-api'}>
           <Field
             id="system-api-key"
             label="시스템 기본 API 키"
@@ -157,7 +166,7 @@ function AdminSettings({
           </div>
         </Section>
 
-        <Section id="stx-admin-notice" icon="bx-bell" title="안내 팝업 관리" description="로그인 시 학생·교사에게 표시되는 공지 팝업">
+        <Section id="stx-admin-notice" icon="bx-bell" title="안내 팝업 관리" description="로그인 시 학생·교사에게 표시되는 공지 팝업" active={activeTab === 'stx-admin-notice'}>
           <div className="stx-notice-grid">
             <div>
               <div className="stx-toggle-row">
@@ -226,7 +235,7 @@ function AdminSettings({
           </div>
         </Section>
 
-        <Section id="stx-admin-data" icon="bx-data" title="데이터 정리 도구" description="데이터 타입 일관성 및 연결 문제 해결">
+        <Section id="stx-admin-data" icon="bx-data" title="데이터 정리 도구" description="데이터 타입 일관성 및 연결 문제 해결" active={activeTab === 'stx-admin-data'}>
           <div className="stx-sub">
             <p className="stx-sub-title">학생 데이터 재연결</p>
             <p className="stx-field-hint">이름 변경 등으로 연결이 끊어진 학생의 감정기록·검사결과를 다시 연결합니다.</p>
@@ -277,7 +286,7 @@ function AdminSettings({
           <div id="data-cleanup-result" className="stx-result-slot" />
         </Section>
 
-        <Section id="stx-admin-account" icon="bx-user-circle" title="관리자 계정" description="관리자 이름과 비밀번호 변경">
+        <Section id="stx-admin-account" icon="bx-user-circle" title="관리자 계정" description="관리자 이름과 비밀번호 변경" active={activeTab === 'stx-admin-account'}>
           <Field id="admin-name" label="관리자 이름">
             <input type="text" id="admin-name" defaultValue="" placeholder="관리자 이름" />
           </Field>
@@ -338,21 +347,16 @@ function TeacherSettings({
   const navItems = isAdminMode
     ? TEACHER_NAV.filter((item) => !['stx-emotion-level', 'stx-modules'].includes(item.id))
     : TEACHER_NAV;
+  const [activeTab, setActiveTab] = useState(navItems[0].id);
 
   return (
     <div className="stx">
-      <div className="stx-title">
-        <div className="stx-title-icon"><i className="bx bx-cog" /></div>
-        <div>
-          <h2>개인 설정</h2>
-          <p>개인정보 수정, 학급 운영, 보안 설정을 한 곳에서 관리합니다</p>
-        </div>
-      </div>
+      <SettingsHeader icon="bx-cog" title="개인 설정" subtitle="개인정보 수정, 학급 운영, 보안 설정을 한 곳에서 관리합니다" />
 
-      <SettingsNav items={navItems} />
+      <SettingsNav items={navItems} activeId={activeTab} onSelect={setActiveTab} />
 
       <div className="stx-sections">
-        <Section id="stx-basic" icon="bx-user" title="기본 정보" description="이름, 학교, 담당 학급 정보">
+        <Section id="stx-basic" icon="bx-user" title="기본 정보" description="이름, 학교, 담당 학급 정보" active={activeTab === 'stx-basic'}>
           <Field id="settings-name" label="이름">
             <input type="text" id="settings-name" defaultValue={user.name || ''} placeholder="이름을 입력하세요" />
           </Field>
@@ -377,7 +381,7 @@ function TeacherSettings({
           </div>
         </Section>
 
-        <Section id="stx-class" icon="bx-edit-alt" title="학급 활동 설정" description="감정나침반 기록 규칙">
+        <Section id="stx-class" icon="bx-edit-alt" title="학급 활동 설정" description="감정나침반 기록 규칙" active={activeTab === 'stx-class'}>
           <Field
             id="settings-min-reason-length"
             label="감정 이유 최소 글자 수"
@@ -395,16 +399,16 @@ function TeacherSettings({
 
         {!isAdminMode && (
           <>
-            <Section id="stx-emotion-level" icon="bx-list-ol" title="감정 단계 관리" description="우리 반이 감정 나침반·감정 학습하기에서 다루는 감정 수를 조절합니다">
+            <Section id="stx-emotion-level" icon="bx-list-ol" title="감정 단계 관리" description="우리 반이 감정 나침반·감정 학습하기에서 다루는 감정 수를 조절합니다" active={activeTab === 'stx-emotion-level'}>
               <div id="emotion-level-control"><div className="stx-field-hint">불러오는 중...</div></div>
             </Section>
-            <Section id="stx-modules" icon="bx-grid-alt" title="학생 화면 구성" description="학생 대시보드에 보일 활동(모듈)을 선택합니다">
+            <Section id="stx-modules" icon="bx-grid-alt" title="학생 화면 구성" description="학생 대시보드에 보일 활동(모듈)을 선택합니다" active={activeTab === 'stx-modules'}>
               <div id="student-module-visibility"><div className="stx-field-hint">불러오는 중...</div></div>
             </Section>
           </>
         )}
 
-        <Section id="stx-security" icon="bx-shield" title="계정 보안" description="보안질문과 비밀번호 관리">
+        <Section id="stx-security" icon="bx-shield" title="계정 보안" description="보안질문과 비밀번호 관리" active={activeTab === 'stx-security'}>
           <div className="stx-sub">
             <p className="stx-sub-title">보안질문</p>
             <Field id="settings-security-question" label="보안질문">
@@ -444,7 +448,7 @@ function TeacherSettings({
           </div>
         </Section>
 
-        <Section id="stx-api" icon="bx-code-alt" title="AI 연동 (API 키)" description="개인 Gemini API 키 (선택사항)">
+        <Section id="stx-api" icon="bx-code-alt" title="AI 연동 (API 키)" description="개인 Gemini API 키 (선택사항)" active={activeTab === 'stx-api'}>
           <Field id="settings-api-key" label="Google Gemini API 키">
             <input type="password" id="settings-api-key" defaultValue={user.apiKey || ''} placeholder="API 키를 입력하세요" />
           </Field>
@@ -468,7 +472,7 @@ function TeacherSettings({
           </div>
         </Section>
 
-        <Section id="stx-danger" icon="bx-error-circle" title="계정 탈퇴" description="되돌릴 수 없는 작업" danger>
+        <Section id="stx-danger" icon="bx-error-circle" title="계정 탈퇴" description="되돌릴 수 없는 작업" danger active={activeTab === 'stx-danger'}>
           <div className="stx-danger-row">
             <p>계정을 탈퇴하면 교사 계정 정보가 삭제되며 되돌릴 수 없습니다. 신중하게 진행해주세요.</p>
             <button className="btn btn-danger" type="button" onClick={onDeleteAccount}>

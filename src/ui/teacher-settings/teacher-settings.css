@@ -1,6 +1,7 @@
 /*
  * 교사/관리자 설정 화면 (2026-07-11 재설계).
- * 구조: 상단 타이틀 스트립 + [좌측 고정 목차 | 우측 섹션 카드 목록].
+ * 구조: 공통 탭 헤더(teacher-header-unified) + 상단 가로 탭 + 섹션 카드.
+ * 탭은 표시/숨김만 담당 — 모든 섹션이 DOM에 남는다(classic 마운트 계약 유지).
  * 원칙: 인라인 스타일 0, `!important` 0, 라벨-컨트롤 2열 필드(가독성),
  *       섹션 카드는 보더 없는 흰 서피스 + 그림자.
  * 주의: 폼 요소 id와 classic 마운트 지점(#emotion-level-control,
@@ -8,79 +9,35 @@
  */
 
 .stx {
-    display: grid;
-    grid-template-columns: 216px minmax(0, 1fr);
-    gap: 22px;
-    align-items: start;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
     width: 100%;
-    max-width: 1080px;
-    margin: 0 auto;
     padding-bottom: 40px;
     font-family: 'Noto Sans KR', sans-serif;
 }
 
-/* ---------- 타이틀 스트립 ---------- */
-
-.stx-title {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 20px 24px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, #1f3a5f, #14655a);
-    color: #ffffff;
-    box-shadow: 0 14px 32px rgba(23, 51, 106, 0.18);
-}
-
-.stx-title-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.14);
-    font-size: 1.4rem;
-}
-
-.stx-title h2 {
-    margin: 0;
-    color: #ffffff;
-    font-size: 1.3rem;
-    font-weight: 800;
-}
-
-.stx-title p {
-    margin: 3px 0 0;
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 0.85rem;
-}
-
-/* ---------- 좌측 목차 ---------- */
+/* ---------- 상단 가로 탭 ---------- */
 
 .stx-nav {
-    position: sticky;
-    top: 16px;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 4px;
-    padding: 10px;
+    padding: 8px;
     border-radius: 16px;
     background: #ffffff;
     box-shadow: 0 10px 26px rgba(23, 51, 106, 0.08);
 }
 
 .stx-nav-item {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 9px;
-    padding: 9px 12px;
+    gap: 7px;
+    padding: 9px 16px;
     border: 0;
     border-radius: 10px;
     background: transparent;
     color: #475569;
-    text-align: left;
     font-size: 0.88rem;
     font-weight: 700;
     font-family: inherit;
@@ -98,6 +55,15 @@
     color: #12233f;
 }
 
+.stx-nav-item.is-active {
+    background: linear-gradient(135deg, #006a6c, #0d9488);
+    color: #ffffff;
+}
+
+.stx-nav-item.is-active i {
+    color: rgba(255, 255, 255, 0.85);
+}
+
 .stx-nav-item.is-danger,
 .stx-nav-item.is-danger i {
     color: #b91c1c;
@@ -107,7 +73,16 @@
     background: #fef2f2;
 }
 
-/* ---------- 우측 섹션 목록 ---------- */
+.stx-nav-item.is-danger.is-active {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.stx-nav-item.is-danger.is-active i {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* ---------- 섹션 카드 (활성 탭만 표시) ---------- */
 
 .stx-sections {
     display: flex;
@@ -117,11 +92,15 @@
 }
 
 .stx-section {
+    display: none;
     padding: 20px 24px;
     border-radius: 18px;
     background: #ffffff;
     box-shadow: 0 10px 26px rgba(23, 51, 106, 0.08);
-    scroll-margin-top: 16px;
+}
+
+.stx-section.is-active {
+    display: block;
 }
 
 .stx-section-head {
@@ -583,16 +562,6 @@
 /* ---------- 반응형 ---------- */
 
 @media (max-width: 960px) {
-    .stx {
-        grid-template-columns: 1fr;
-    }
-
-    .stx-nav {
-        position: static;
-        flex-direction: row;
-        flex-wrap: wrap;
-    }
-
     .stx-notice-grid {
         grid-template-columns: 1fr;
     }

@@ -1,135 +1,124 @@
-import { describe, expect, it, vi } from 'vitest';
+// @vitest-environment jsdom
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import React from 'react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { TeacherSettingsView } from '../../src/ui/teacher-settings/TeacherSettingsView.jsx';
 
-function collectText(node, acc = []) {
-  if (node == null) return acc;
-  if (typeof node === 'string') { acc.push(node); return acc; }
-  if (typeof node === 'number') { acc.push(String(node)); return acc; }
-  if (Array.isArray(node)) { node.forEach((c) => collectText(c, acc)); return acc; }
-  if (typeof node !== 'object') return acc;
-  if (typeof node.type === 'function') {
-    try { collectText(node.type(node.props || {}), acc); } catch (_) {}
-    return acc;
-  }
-  const ch = node.props?.children;
-  if (ch != null) collectText(ch, acc);
-  return acc;
-}
+/*
+ * 2026-07-11: 설정 화면이 상단 가로 탭 + useState 기반이 되면서
+ * "컴포넌트를 함수처럼 직접 호출"하던 기존 헬퍼가 훅 때문에 못 쓰게 됨 → RTL로 전환.
+ * 탭은 표시/숨김만 담당하므로 모든 섹션이 DOM에 존재한다(classic 마운트 계약).
+ */
 
-function hasText(node, text) {
-  return collectText(node).join('').includes(text);
-}
-
-function flatten(node, out = []) {
-  if (node == null) return out;
-  if (typeof node === 'string' || typeof node === 'number') return out;
-  if (Array.isArray(node)) { node.forEach((c) => flatten(c, out)); return out; }
-  if (typeof node !== 'object') return out;
-  if (typeof node.type === 'function') {
-    try { flatten(node.type(node.props || {}), out); } catch (_) {}
-    return out;
-  }
-  out.push(node);
-  const ch = node.props?.children;
-  if (Array.isArray(ch)) ch.forEach((c) => flatten(c, out));
-  else if (ch != null) flatten(ch, out);
-  return out;
-}
+afterEach(cleanup);
 
 describe('TeacherSettingsView — teacher mode', () => {
   it('renders 개인 설정 heading for teacher', () => {
-    const tree = TeacherSettingsView({ isAdminMode: false });
-    expect(hasText(tree, '개인 설정')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={false} />);
+    expect(container.textContent).toContain('개인 설정');
   });
 
   it('renders 기본 정보 section', () => {
-    const tree = TeacherSettingsView({ isAdminMode: false });
-    expect(hasText(tree, '기본 정보')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={false} />);
+    expect(container.textContent).toContain('기본 정보');
   });
 
   it('renders 비밀번호 변경 section', () => {
-    const tree = TeacherSettingsView({ isAdminMode: false });
-    expect(hasText(tree, '비밀번호 변경')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={false} />);
+    expect(container.textContent).toContain('비밀번호 변경');
   });
 
   it('renders 보안 설정 section', () => {
-    const tree = TeacherSettingsView({ isAdminMode: false });
-    expect(hasText(tree, '보안 설정')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={false} />);
+    expect(container.textContent).toContain('계정 보안');
   });
 
   it('renders AI 연동(API 키) section', () => {
-    const tree = TeacherSettingsView({ isAdminMode: false });
-    expect(hasText(tree, 'AI 연동 (API 키)')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={false} />);
+    expect(container.textContent).toContain('AI 연동 (API 키)');
   });
 
   it('renders settings-name input with user.name', () => {
-    const tree = TeacherSettingsView({ isAdminMode: false, user: { name: '이선생' } });
-    const nodes = flatten(tree);
-    const nameInput = nodes.find(n => n.props?.id === 'settings-name');
+    const { container } = render(<TeacherSettingsView isAdminMode={false} user={{ name: '이선생' }} />);
+    const nameInput = container.querySelector('#settings-name');
     expect(nameInput).toBeTruthy();
-    expect(nameInput.props.defaultValue).toBe('이선생');
+    expect(nameInput.value).toBe('이선생');
+  });
+
+  it('keeps every section mounted in the DOM (classic 마운트 계약)', () => {
+    const { container } = render(<TeacherSettingsView isAdminMode={false} />);
+    expect(container.querySelector('#emotion-level-control')).toBeTruthy();
+    expect(container.querySelector('#student-module-visibility')).toBeTruthy();
+    expect(container.querySelector('#stx-danger')).toBeTruthy();
+  });
+
+  it('shows only the active section and switches on top-tab click', () => {
+    const { container } = render(<TeacherSettingsView isAdminMode={false} />);
+    const basic = container.querySelector('#stx-basic');
+    const security = container.querySelector('#stx-security');
+    expect(basic.classList.contains('is-active')).toBe(true);
+    expect(security.classList.contains('is-active')).toBe(false);
+
+    const securityTab = [...container.querySelectorAll('.stx-nav-item')].find((b) => b.textContent.includes('계정 보안'));
+    fireEvent.click(securityTab);
+    expect(container.querySelector('#stx-basic').classList.contains('is-active')).toBe(false);
+    expect(container.querySelector('#stx-security').classList.contains('is-active')).toBe(true);
   });
 
   it('calls onDeleteAccount when 계정 탈퇴 button clicked', () => {
     const onDeleteAccount = vi.fn();
-    const tree = TeacherSettingsView({ isAdminMode: false, onDeleteAccount });
-    const nodes = flatten(tree);
-    // 목차에도 '계정 탈퇴' 항목이 있으므로(스크롤 이동용) 위험 구역의 btn-danger 버튼을 집는다.
-    const deleteBtn = nodes.find(n => n.type === 'button'
-      && typeof n.props?.className === 'string' && n.props.className.includes('btn-danger')
-      && collectText(n).join('').includes('계정 탈퇴'));
-    deleteBtn.props.onClick();
+    const { container } = render(<TeacherSettingsView isAdminMode={false} onDeleteAccount={onDeleteAccount} />);
+    // 상단 탭에도 '계정 탈퇴' 항목이 있으므로 위험 구역의 btn-danger 버튼을 집는다.
+    const deleteBtn = [...container.querySelectorAll('button.btn-danger')].find((b) => b.textContent.includes('계정 탈퇴'));
+    fireEvent.click(deleteBtn);
     expect(onDeleteAccount).toHaveBeenCalled();
   });
 });
 
 describe('TeacherSettingsView — admin mode', () => {
   it('renders 시스템 관리 heading for admin', () => {
-    const tree = TeacherSettingsView({ isAdminMode: true });
-    expect(hasText(tree, '시스템 관리')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={true} />);
+    expect(container.textContent).toContain('시스템 관리');
   });
 
   it('renders 시스템 현황 section', () => {
-    const tree = TeacherSettingsView({ isAdminMode: true });
-    expect(hasText(tree, '시스템 현황')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={true} />);
+    expect(container.textContent).toContain('시스템 현황');
   });
 
   it('renders four system stat ID elements', () => {
-    const tree = TeacherSettingsView({ isAdminMode: true });
-    const nodes = flatten(tree);
-    expect(nodes.some(n => n.props?.id === 'total-teachers')).toBe(true);
-    expect(nodes.some(n => n.props?.id === 'total-students')).toBe(true);
-    expect(nodes.some(n => n.props?.id === 'total-schools')).toBe(true);
-    expect(nodes.some(n => n.props?.id === 'total-emotions')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={true} />);
+    expect(container.querySelector('#total-teachers')).toBeTruthy();
+    expect(container.querySelector('#total-students')).toBeTruthy();
+    expect(container.querySelector('#total-schools')).toBeTruthy();
+    expect(container.querySelector('#total-emotions')).toBeTruthy();
   });
 
   it('renders 로딩중 when systemStats is null (loading state)', () => {
-    const tree = TeacherSettingsView({ isAdminMode: true, systemStats: null });
-    expect(hasText(tree, '로딩중')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={true} systemStats={null} />);
+    expect(container.textContent).toContain('로딩중');
   });
 
   it('renders stat values from systemStats prop', () => {
     const stats = { teachers: 12, students: 345, schools: 7, emotions: '1000+' };
-    const tree = TeacherSettingsView({ isAdminMode: true, systemStats: stats });
-    expect(hasText(tree, '12')).toBe(true);
-    expect(hasText(tree, '345')).toBe(true);
-    expect(hasText(tree, '7')).toBe(true);
-    expect(hasText(tree, '1000+')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={true} systemStats={stats} />);
+    expect(container.textContent).toContain('12');
+    expect(container.textContent).toContain('345');
+    expect(container.textContent).toContain('7');
+    expect(container.textContent).toContain('1000+');
   });
 
   it('calls onRefreshStats when 새로고침 button clicked in system stats', () => {
     const onRefreshStats = vi.fn();
-    const tree = TeacherSettingsView({ isAdminMode: true, onRefreshStats });
-    const nodes = flatten(tree);
-    const refreshBtns = nodes.filter(n => n.type === 'button' && collectText(n).join('').includes('새로고침'));
-    expect(refreshBtns.length).toBeGreaterThan(0);
-    refreshBtns[0].props.onClick();
+    const { container } = render(<TeacherSettingsView isAdminMode={true} onRefreshStats={onRefreshStats} />);
+    const refreshBtn = [...container.querySelectorAll('#stx-admin-stats button')].find((b) => b.textContent.includes('새로고침'));
+    expect(refreshBtn).toBeTruthy();
+    fireEvent.click(refreshBtn);
     expect(onRefreshStats).toHaveBeenCalled();
   });
 
   it('renders 안내 팝업 관리 section', () => {
-    const tree = TeacherSettingsView({ isAdminMode: true });
-    expect(hasText(tree, '안내 팝업 관리')).toBe(true);
+    const { container } = render(<TeacherSettingsView isAdminMode={true} />);
+    expect(container.textContent).toContain('안내 팝업 관리');
   });
 });
