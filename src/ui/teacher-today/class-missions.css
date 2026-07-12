@@ -4,8 +4,17 @@
     margin-bottom: 24px;
 }
 
+/* 제목(.today-section-title)만 자체 패딩을 갖고 카드에는 패딩이 없어서,
+   본문 요소들이 카드 가장자리에 붙던 문제 — 본문 전체를 패딩 래퍼로 감싼다. */
+.class-missions-panel .cm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 20px 20px;
+}
+
 .class-missions-panel .cm-help {
-    margin: 4px 0 14px;
+    margin: 0;
     color: #64748b;
     font-size: 0.88rem;
 }
@@ -63,14 +72,14 @@
 }
 
 .class-missions-panel .cm-error {
-    margin: 10px 0 0;
+    margin: 0;
     color: #dc2626;
     font-size: 0.85rem;
     font-weight: 600;
 }
 
 .class-missions-panel .cm-loading {
-    margin: 14px 0 0;
+    margin: 0;
     color: #64748b;
     font-size: 0.88rem;
 }
@@ -79,7 +88,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin: 14px 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
 }
@@ -170,7 +179,7 @@
 }
 
 .class-missions-panel .cm-empty {
-    margin-top: 14px;
+    margin: 0;
     padding: 18px;
     border-radius: 12px;
     border: 1.5px dashed #cbd5e1;

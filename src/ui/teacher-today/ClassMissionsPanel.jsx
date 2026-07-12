@@ -104,58 +104,60 @@ export function ClassMissionsPanel({ classInfo }) {
         <i className="bx bx-target-lock" /> 우리 반 미션
         <span className="count-badge">{missions.filter((m) => !m.dueDate || m.dueDate >= today).length}개 진행 중</span>
       </h3>
-      <p className="cm-help">
-        미션을 등록하면 학생 홈 화면의 <strong>‘선생님 미션’</strong>에 표시되고,
-        학생이 기간 안에 활동을 완료하면 자동으로 완료 표시돼요.
-      </p>
+      <div className="cm-body">
+        <p className="cm-help">
+          미션을 등록하면 학생 홈 화면의 <strong>‘선생님 미션’</strong>에 표시되고,
+          학생이 기간 안에 활동을 완료하면 자동으로 완료 표시돼요.
+        </p>
 
-      {!enabled ? (
-        <div className="cm-empty">학급 정보(학교/학년/반)가 있는 교사 계정에서만 미션을 관리할 수 있어요.</div>
-      ) : (
-        <>
-          <form className="cm-form" onSubmit={handleSubmit}>
-            <label className="cm-field">
-              <span className="cm-field-label">활동</span>
-              <select value={testId} onChange={(e) => setTestId(e.target.value)}>
-                {testCollections.map((c) => (
-                  <option key={c.id} value={c.id}>{c.ui.icon} {c.ui.title}</option>
+        {!enabled ? (
+          <div className="cm-empty">학급 정보(학교/학년/반)가 있는 교사 계정에서만 미션을 관리할 수 있어요.</div>
+        ) : (
+          <>
+            <form className="cm-form" onSubmit={handleSubmit}>
+              <label className="cm-field">
+                <span className="cm-field-label">활동</span>
+                <select value={testId} onChange={(e) => setTestId(e.target.value)}>
+                  {testCollections.map((c) => (
+                    <option key={c.id} value={c.id}>{c.ui.icon} {c.ui.title}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="cm-field">
+                <span className="cm-field-label">마감일</span>
+                <input type="date" value={dueDate} min={today} onChange={(e) => setDueDate(e.target.value)} />
+              </label>
+              <label className="cm-field cm-field-message">
+                <span className="cm-field-label">한마디 (선택)</span>
+                <input
+                  type="text"
+                  value={message}
+                  maxLength={60}
+                  placeholder="예: 이번 주 금요일까지 꼭 해보세요!"
+                  onChange={(e) => setMessage(e.target.value)}
+                />
+              </label>
+              <button type="submit" className="btn btn-primary cm-submit" disabled={busy}>
+                {busy ? '등록 중...' : '미션 내주기'}
+              </button>
+            </form>
+            {formError ? <p className="cm-error">{formError}</p> : null}
+            {error ? <p className="cm-error">{error}</p> : null}
+
+            {loading ? (
+              <p className="cm-loading">미션을 불러오는 중...</p>
+            ) : missions.length > 0 ? (
+              <ul className="cm-list">
+                {missions.map((m) => (
+                  <MissionRow key={m.id} mission={m} today={today} onRemove={handleRemove} />
                 ))}
-              </select>
-            </label>
-            <label className="cm-field">
-              <span className="cm-field-label">마감일</span>
-              <input type="date" value={dueDate} min={today} onChange={(e) => setDueDate(e.target.value)} />
-            </label>
-            <label className="cm-field cm-field-message">
-              <span className="cm-field-label">한마디 (선택)</span>
-              <input
-                type="text"
-                value={message}
-                maxLength={60}
-                placeholder="예: 이번 주 금요일까지 꼭 해보세요!"
-                onChange={(e) => setMessage(e.target.value)}
-              />
-            </label>
-            <button type="submit" className="btn btn-primary cm-submit" disabled={busy}>
-              {busy ? '등록 중...' : '미션 내주기'}
-            </button>
-          </form>
-          {formError ? <p className="cm-error">{formError}</p> : null}
-          {error ? <p className="cm-error">{error}</p> : null}
-
-          {loading ? (
-            <p className="cm-loading">미션을 불러오는 중...</p>
-          ) : missions.length > 0 ? (
-            <ul className="cm-list">
-              {missions.map((m) => (
-                <MissionRow key={m.id} mission={m} today={today} onRemove={handleRemove} />
-              ))}
-            </ul>
-          ) : (
-            <div className="cm-empty">아직 등록한 미션이 없어요. 첫 미션을 내주세요! 🎯</div>
-          )}
-        </>
-      )}
+              </ul>
+            ) : (
+              <div className="cm-empty">아직 등록한 미션이 없어요. 첫 미션을 내주세요! 🎯</div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
