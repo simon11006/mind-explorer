@@ -44,7 +44,22 @@ describe('relationship-network: buildNetworkModel', () => {
     expect(mutual.length).toBe(4);
     const avoid = model.pairs.filter((p) => p.kind === 'avoid');
     expect(avoid).toHaveLength(1);
-    expect(avoid[0]).toMatchObject({ source: 1, target: 4, reason: '놀려요' });
+    expect(avoid[0]).toMatchObject({ source: 1, target: 4, reason: '놀려요', mutual: false });
+  });
+
+  it('서로를 어려워하는 상호 기피는 mutual로 표시한다', () => {
+    const model = buildNetworkModel({
+      students: STUDENTS,
+      results: [
+        result(1, '2026-07', { avoid: ['doc2'] }),
+        result(2, '2026-07', { avoid: ['doc1', 'doc3'] }),
+      ],
+      month: '2026-07',
+    });
+    const avoid = model.pairs.filter((p) => p.kind === 'avoid');
+    expect(avoid.find((p) => p.source === 1 && p.target === 2)?.mutual).toBe(true);
+    expect(avoid.find((p) => p.source === 2 && p.target === 1)?.mutual).toBe(true);
+    expect(avoid.find((p) => p.source === 2 && p.target === 3)?.mutual).toBe(false);
   });
 
   it("'none'과 로스터 밖 선택은 무시한다", () => {

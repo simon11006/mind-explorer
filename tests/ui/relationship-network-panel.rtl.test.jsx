@@ -133,6 +133,52 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     expect(container.textContent).not.toContain('1번 가나의 관계');
   });
 
+  it('포커스 상세는 오른쪽 패널(차트 옆)에 있고 선택 해제 버튼으로 닫을 수 있다', () => {
+    mockHook.mockReturnValue(hookState());
+    const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
+
+    const node1 = [...container.querySelectorAll('svg g')].find((g) => g.textContent.includes('가나'));
+    fireEvent.click(node1);
+
+    // 차트는 rnp-chart-wrap에, 포커스 상세는 그 형제인 rnp-side에 위치 — 차트와 나란히,
+    // 아래쪽이 아니다(2026-07-11 피드백: 상세가 아래에 있어 전체 관계망을 다시 보기 어려움).
+    const chartWrap = container.querySelector('.rnp-chart-wrap');
+    const side = container.querySelector('.rnp-side');
+    expect(chartWrap.querySelector('.rnp-focus')).toBeNull();
+    expect(side.querySelector('.rnp-focus')).toBeTruthy();
+    expect(chartWrap.contains(side)).toBe(false);
+    expect(side.contains(chartWrap)).toBe(false);
+
+    const clearBtn = [...container.querySelectorAll('.rnp-focus-clear')].find((b) => b.textContent.includes('선택 해제'));
+    expect(clearBtn).toBeTruthy();
+    fireEvent.click(clearBtn);
+    expect(container.querySelector('.rnp-focus')).toBeNull();
+  });
+
+  it('상호 기피는 빨간 실선으로 그려지고 범례에 서로 어려워함이 표시된다', () => {
+    const mutualAvoidModel = {
+      ...MODEL,
+      pairs: [
+        ...MODEL.pairs,
+        { source: 2, target: 3, kind: 'avoid', mutual: true, reason: '' },
+        { source: 3, target: 2, kind: 'avoid', mutual: true, reason: '' },
+      ],
+    };
+    mockHook.mockReturnValue(hookState({ model: mutualAvoidModel }));
+    const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
+
+    const solidRed = [...container.querySelectorAll('svg > path')]
+      .filter((p) => p.getAttribute('stroke') === '#dc2626' && !p.getAttribute('marker-end') && !p.getAttribute('stroke-dasharray'));
+    expect(solidRed.length).toBe(2); // 2↔3 상호 기피 방향 간선 2개
+    expect(container.textContent).toContain('서로 어려워함');
+  });
+
+  it('상호 기피가 없으면 범례에 서로 어려워함이 없다', () => {
+    mockHook.mockReturnValue(hookState());
+    const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
+    expect(container.textContent).not.toContain('서로 어려워함');
+  });
+
   it('포커스 시 한쪽 선택 간선이 방향 색(파랑=선택/주황=피선택)으로 바뀌고 색 안내가 뜬다', () => {
     mockHook.mockReturnValue(hookState());
     const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
@@ -143,7 +189,8 @@ describe('RelationshipNetworkPanel (RTL)', () => {
 
     const inEdge = container.querySelector('svg > path[marker-end="url(#rnp-arrow-in)"]');
     expect(inEdge).toBeTruthy();
-    expect(inEdge.getAttribute('stroke')).toBe('#f59e0b');
+    // 긍정 방향은 파랑 계열로 통일: out=진한 파랑(#2563eb), in=연한 파랑(#60a5fa)
+    expect(inEdge.getAttribute('stroke')).toBe('#60a5fa');
     // 포커스 시 범례가 방향별 항목으로 바뀐다 (파랑=선택한, 주황=선택받은)
     expect(container.textContent).toContain('가나이(가) 선택한 친구');
     expect(container.textContent).toContain('가나을(를) 선택한 친구');

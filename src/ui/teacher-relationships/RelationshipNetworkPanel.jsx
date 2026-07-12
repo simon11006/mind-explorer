@@ -53,14 +53,16 @@ function Edge({ pair, pos, dimmed, tone, targetRadius = 0 }) {
 
   const styles = {
     mutual: { stroke: '#16a34a', strokeWidth: 2.6, dash: '', marker: null },
+    // 서로를 어려워하는 상호 기피 — 긍정 상호(초록 실선)의 부정 대응, 빨간 실선.
+    avoidMutual: { stroke: '#dc2626', strokeWidth: 2.6, dash: '', marker: null },
     oneway: { stroke: '#94a3b8', strokeWidth: 1.4, dash: '', marker: 'url(#rnp-arrow-oneway)' },
-    // 학생 포커스 시 방향을 색으로 구분: out = 그 학생이 선택한 선(파랑), in = 그 학생을 선택한 선(주황).
+    // 학생 포커스 시 방향을 같은 계열의 진하기로 구분: 긍정은 파랑 계열
+    // (out=진한 파랑, in=연한 파랑), 기피는 빨강 계열(out=진한 빨강, in=연한 빨강).
     out: { stroke: '#2563eb', strokeWidth: 3, dash: '', marker: 'url(#rnp-arrow-out)' },
-    in: { stroke: '#f59e0b', strokeWidth: 3, dash: '', marker: 'url(#rnp-arrow-in)' },
+    in: { stroke: '#60a5fa', strokeWidth: 3, dash: '', marker: 'url(#rnp-arrow-in)' },
     avoid: { stroke: '#ef4444', strokeWidth: 1.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid)' },
-    // 기피 관계도 방향이 있다: avoidOut = 그 학생이 어려워하는 친구(빨강), avoidIn = 그 학생을 어려워하는 친구(보라).
-    avoidOut: { stroke: '#ef4444', strokeWidth: 2.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid)' },
-    avoidIn: { stroke: '#9333ea', strokeWidth: 2.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid-in)' },
+    avoidOut: { stroke: '#dc2626', strokeWidth: 2.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid-out)' },
+    avoidIn: { stroke: '#f87171', strokeWidth: 2.6, dash: '5 4', marker: 'url(#rnp-arrow-avoid-in)' },
     added: { stroke: '#2563eb', strokeWidth: 2.4, dash: '', marker: 'url(#rnp-arrow-added)' },
     removed: { stroke: '#b6c2d4', strokeWidth: 1.6, dash: '3 5', marker: 'url(#rnp-arrow-removed)' },
   }[tone];
@@ -93,9 +95,10 @@ function ArrowDefs() {
   const arrows = [
     ['rnp-arrow-oneway', '#94a3b8'],
     ['rnp-arrow-out', '#2563eb'],
-    ['rnp-arrow-in', '#f59e0b'],
+    ['rnp-arrow-in', '#60a5fa'],
     ['rnp-arrow-avoid', '#ef4444'],
-    ['rnp-arrow-avoid-in', '#9333ea'],
+    ['rnp-arrow-avoid-out', '#dc2626'],
+    ['rnp-arrow-avoid-in', '#f87171'],
     ['rnp-arrow-added', '#2563eb'],
     ['rnp-arrow-removed', '#b6c2d4'],
   ];
@@ -113,7 +116,9 @@ function ArrowDefs() {
 const TYPE_LABELS = { study: '공부', play: '놀이', support: '도움', leader: '리더', trust: '신뢰' };
 
 // 포커스한 학생의 관계를 글로 풀어주는 요약 — "누가 누구를 선택했는지"를 명확히.
-function FocusDetail({ focus, model }) {
+// 오른쪽 패널에 위치해 왼쪽 전체 관계망은 항상 그대로 보인다(2026-07-11: 포커스 상세가
+// 차트 아래에 있어 "전체 관계망을 다시 보려면 어떻게 하냐"는 피드백 반영).
+function FocusDetail({ focus, model, onClear }) {
   const node = model.nodes.find((n) => n.number === focus);
   if (!node) return null;
 
@@ -133,7 +138,12 @@ function FocusDetail({ focus, model }) {
 
   return (
     <div className="rnp-focus">
-      <p className="rnp-focus-title">{node.number}번 {node.name}의 관계</p>
+      <div className="rnp-focus-head">
+        <p className="rnp-focus-title">{node.number}번 {node.name}의 관계</p>
+        <button type="button" className="rnp-focus-clear" onClick={onClear}>
+          ✕ 선택 해제
+        </button>
+      </div>
       <div className="rnp-focus-row">
         <span className="rnp-focus-label rnp-focus-out">→ 내가 선택한 친구</span>
         <span>{chose.length ? chose.map((p) => withTypes(p, label(p.target))).join(', ') : '없음'}</span>
@@ -225,8 +235,9 @@ export function RelationshipNetworkPanel({ classInfo }) {
               <ArrowDefs />
               {/* 간선 — 화살촉이 노드에 가리지 않도록 선택받은 쪽 노드 반지름을 넘긴다 */}
               {model.pairs.filter((p) => p.kind === 'avoid').map((p) => {
-                let tone = 'avoid';
-                if (focus != null && touchesFocus(p)) {
+                // 상호 기피는 방향 구분 없이 빨간 실선(긍정 상호의 초록 실선과 대응).
+                let tone = p.mutual ? 'avoidMutual' : 'avoid';
+                if (!p.mutual && focus != null && touchesFocus(p)) {
                   tone = p.source === focus ? 'avoidOut' : 'avoidIn';
                 }
                 return (
@@ -313,20 +324,23 @@ export function RelationshipNetworkPanel({ classInfo }) {
             </svg>
             <div className="rnp-legend">
               <span><i className="rnp-line rnp-line-mutual" /> 서로 선택</span>
+              {model.pairs.some((p) => p.kind === 'avoid' && p.mutual) ? (
+                <span className="rnp-dir-avoid-out"><i className="rnp-line rnp-line-avoid-mutual" /> 서로 어려워함</span>
+              ) : null}
               {focus == null ? (
                 <span><i className="rnp-line rnp-line-oneway rnp-line-arrow" /> 한쪽만 선택 (화살표 = 선택받은 친구)</span>
               ) : (
                 <>
-                  <span className="rnp-dir-out"><i className="rnp-line rnp-line-out rnp-line-arrow-blue" /> {focusName}이(가) 선택한 친구</span>
-                  <span className="rnp-dir-in"><i className="rnp-line rnp-line-in rnp-line-arrow-orange" /> {focusName}을(를) 선택한 친구</span>
+                  <span className="rnp-dir-out"><i className="rnp-line rnp-line-out rnp-line-arrow-out" /> {focusName}이(가) 선택한 친구</span>
+                  <span className="rnp-dir-in"><i className="rnp-line rnp-line-in rnp-line-arrow-in" /> {focusName}을(를) 선택한 친구</span>
                 </>
               )}
               {focus == null ? (
                 <span><i className="rnp-line rnp-line-avoid rnp-line-arrow-red" /> 기피 관계</span>
               ) : (
                 <>
-                  <span className="rnp-dir-avoid-out"><i className="rnp-line rnp-line-avoid rnp-line-arrow-red" /> {focusName}이(가) 어려워하는 친구</span>
-                  <span className="rnp-dir-avoid-in"><i className="rnp-line rnp-line-avoid-in rnp-line-arrow-purple" /> {focusName}을(를) 어려워하는 친구</span>
+                  <span className="rnp-dir-avoid-out"><i className="rnp-line rnp-line-avoid-strong rnp-line-arrow-avoid-out" /> {focusName}이(가) 어려워하는 친구</span>
+                  <span className="rnp-dir-avoid-in"><i className="rnp-line rnp-line-avoid-in rnp-line-arrow-avoid-in" /> {focusName}을(를) 어려워하는 친구</span>
                 </>
               )}
               {compare && net.prevMonth ? (
@@ -339,61 +353,63 @@ export function RelationshipNetworkPanel({ classInfo }) {
             </div>
             <p className="rnp-tip">
               {focus == null
-                ? '학생 원을 클릭하면 그 학생이 선택한 친구와 그 학생을 선택한 친구가 아래에 정리돼요. 원이 클수록 많이 선택된 학생이에요.'
-                : '화살표는 항상 선택받은 친구를 가리켜요. 다시 클릭하면 포커스가 풀려요.'}
+                ? '학생 원을 클릭하면 그 학생이 선택한 친구와 그 학생을 선택한 친구가 오른쪽에 정리돼요. 원이 클수록 많이 선택된 학생이에요.'
+                : '화살표는 항상 선택받은 친구를 가리켜요. 관계망은 그대로 있고, 오른쪽 상세는 다시 클릭하거나 선택 해제로 닫을 수 있어요.'}
             </p>
-            {focus != null ? <FocusDetail focus={focus} model={model} /> : null}
           </div>
 
-          <div className="rnp-stats">
-            <div className="rnp-stat">
-              <span className="rnp-stat-label">검사 참여</span>
-              <strong>{stats.participatedCount} / {stats.totalCount}명</strong>
-            </div>
-            <div className="rnp-stat">
-              <span className="rnp-stat-label">서로 선택한 쌍</span>
-              <strong>
-                {stats.mutualPairCount}쌍
-                {compare && net.diff.hasPrev ? (
-                  <em className="rnp-delta">
-                    {' '}(전월 {net.prevModel.stats.mutualPairCount}쌍)
-                  </em>
-                ) : null}
-              </strong>
-            </div>
-            <div className="rnp-stat">
-              <span className="rnp-stat-label">기피 관계</span>
-              <strong>{stats.avoidCount}건</strong>
-            </div>
-            {compare && net.diff.hasPrev ? (
+          <div className="rnp-side">
+            {focus != null ? <FocusDetail focus={focus} model={model} onClear={() => setPinned(null)} /> : null}
+            <div className="rnp-stats">
               <div className="rnp-stat">
-                <span className="rnp-stat-label">전월 대비 변화</span>
+                <span className="rnp-stat-label">검사 참여</span>
+                <strong>{stats.participatedCount} / {stats.totalCount}명</strong>
+              </div>
+              <div className="rnp-stat">
+                <span className="rnp-stat-label">서로 선택한 쌍</span>
                 <strong>
-                  <em className="rnp-delta rnp-delta-plus">+{net.diff.added.length}</em>
-                  {' / '}
-                  <em className="rnp-delta rnp-delta-minus">−{net.diff.removed.length}</em>
+                  {stats.mutualPairCount}쌍
+                  {compare && net.diff.hasPrev ? (
+                    <em className="rnp-delta">
+                      {' '}(전월 {net.prevModel.stats.mutualPairCount}쌍)
+                    </em>
+                  ) : null}
                 </strong>
               </div>
-            ) : null}
-            <div className="rnp-stat rnp-stat-block">
-              <span className="rnp-stat-label">많이 선택받은 학생</span>
-              {stats.popularTop.length ? (
-                <ol className="rnp-list">
-                  {stats.popularTop.map((s) => (
-                    <li key={s.number}>{s.number}번 {s.name} <em>({s.received}표)</em></li>
-                  ))}
-                </ol>
-              ) : <p className="rnp-empty">데이터 없음</p>}
-            </div>
-            <div className="rnp-stat rnp-stat-block">
-              <span className="rnp-stat-label">선택받지 못한 학생 (관심 필요)</span>
-              {stats.unchosen.length ? (
-                <ul className="rnp-list rnp-list-warn">
-                  {stats.unchosen.map((s) => (
-                    <li key={s.number}>{s.number}번 {s.name}</li>
-                  ))}
-                </ul>
-              ) : <p className="rnp-empty">모든 학생이 1표 이상 받았어요 🎉</p>}
+              <div className="rnp-stat">
+                <span className="rnp-stat-label">기피 관계</span>
+                <strong>{stats.avoidCount}건</strong>
+              </div>
+              {compare && net.diff.hasPrev ? (
+                <div className="rnp-stat">
+                  <span className="rnp-stat-label">전월 대비 변화</span>
+                  <strong>
+                    <em className="rnp-delta rnp-delta-plus">+{net.diff.added.length}</em>
+                    {' / '}
+                    <em className="rnp-delta rnp-delta-minus">−{net.diff.removed.length}</em>
+                  </strong>
+                </div>
+              ) : null}
+              <div className="rnp-stat rnp-stat-block">
+                <span className="rnp-stat-label">많이 선택받은 학생</span>
+                {stats.popularTop.length ? (
+                  <ol className="rnp-list">
+                    {stats.popularTop.map((s) => (
+                      <li key={s.number}>{s.number}번 {s.name} <em>({s.received}표)</em></li>
+                    ))}
+                  </ol>
+                ) : <p className="rnp-empty">데이터 없음</p>}
+              </div>
+              <div className="rnp-stat rnp-stat-block">
+                <span className="rnp-stat-label">선택받지 못한 학생 (관심 필요)</span>
+                {stats.unchosen.length ? (
+                  <ul className="rnp-list rnp-list-warn">
+                    {stats.unchosen.map((s) => (
+                      <li key={s.number}>{s.number}번 {s.name}</li>
+                    ))}
+                  </ul>
+                ) : <p className="rnp-empty">모든 학생이 1표 이상 받았어요 🎉</p>}
+              </div>
             </div>
           </div>
         </div>
