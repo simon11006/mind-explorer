@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">얄미워하는 얼굴 표정</title>
+  <defs>
+    <linearGradient id="face-resentful" x1="22" y1="16" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffab91"/>
+      <stop offset="1" stop-color="#e64a3f"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="48" fill="url(#face-resentful)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#ffffff" stroke-width="5" opacity=".66"/>
+  <path d="M36 47c6-5 14-5 20-1" fill="none" stroke="#343b48" stroke-width="6" stroke-linecap="round"/>
+  <path d="M72 44c6-2 14 0 19 5" fill="none" stroke="#343b48" stroke-width="6" stroke-linecap="round"/>
+  <path d="M42 60h11" fill="none" stroke="#343b48" stroke-width="6" stroke-linecap="round"/>
+  <path d="M75 58h11" fill="none" stroke="#343b48" stroke-width="6" stroke-linecap="round"/>
+  <path d="M48 85c8 4 20 2 27-4" fill="none" stroke="#343b48" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="38" cy="72" r="7" fill="#ff5d5d" opacity=".4"/>
+  <circle cx="90" cy="72" r="7" fill="#ff5d5d" opacity=".4"/>
+</svg>

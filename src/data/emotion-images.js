@@ -62,6 +62,8 @@ export const EMOTION_IMAGE_SLUGS = [
   'surprised',
   'idle',
   'mixed-up',
+  'resentful',
+  'dreadful',
 ];
 
 export function emotionImagePath(slug) {

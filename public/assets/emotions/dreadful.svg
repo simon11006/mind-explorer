@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">두려워하는 얼굴 표정</title>
+  <defs>
+    <linearGradient id="face-dreadful" x1="22" y1="16" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b39ddb"/>
+      <stop offset="1" stop-color="#5e35b1"/>
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="48" fill="url(#face-dreadful)"/>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#ffffff" stroke-width="5" opacity=".66"/>
+  <path d="M38 46c6-8 16-8 22-2" fill="none" stroke="#2c2540" stroke-width="6" stroke-linecap="round"/>
+  <path d="M68 44c6-6 16-6 22 2" fill="none" stroke="#2c2540" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="47" cy="61" r="6" fill="#2c2540"/>
+  <circle cx="81" cy="61" r="6" fill="#2c2540"/>
+  <circle cx="45" cy="58" r="2" fill="#fff" opacity=".8"/>
+  <circle cx="79" cy="58" r="2" fill="#fff" opacity=".8"/>
+  <ellipse cx="64" cy="86" rx="9" ry="7" fill="#2c2540"/>
+  <path d="M95 40c2 6 0 11-5 14" fill="none" stroke="#dcd0ff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+  <circle cx="38" cy="72" r="7" fill="#fff" opacity=".22"/>
+  <circle cx="90" cy="72" r="7" fill="#fff" opacity=".22"/>
+</svg>

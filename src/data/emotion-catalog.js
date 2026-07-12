@@ -73,6 +73,11 @@ const RAW_EMOTION_CATALOG = [
   { name: '놀라워',   icon: '😮', color: '#FFCC80', category: 'neutral',  coreOf: '궁금해', valence: 1,  energy: 2,  unlockLevel: 8, family: 'neutral' },
   { name: '심심해',   icon: '😶‍🌫️', color: '#90A4AE', category: 'neutral',  coreOf: '지루해', valence: -1, energy: -1, unlockLevel: 8, family: 'neutral' },
   { name: '복잡해',   icon: '🌀', color: '#78909C', category: 'neutral',  coreOf: '고민돼', valence: -1, energy: 1,  unlockLevel: 8, family: 'neutral' },
+  // ── 가족별 단계 균형 보강(2026-07-11): 2→3단계에서 joy(6)만 급증하고 나머지가
+  //    3~4개에 머무는 격차를 좁히기 위해 3단계에 anger·worry를 1개씩 추가.
+  //    기존 54개는 이름/아이콘/가족/단계 전혀 변경 없이 그대로 두고 끝에만 추가한다.
+  { name: '얄미워',   icon: '😾', color: '#EF5350', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 3, family: 'anger' },
+  { name: '두려워',   icon: '😧', color: '#673AB7', category: 'negative', coreOf: '걱정돼', valence: -2, energy: 0,  unlockLevel: 3, family: 'worry' },
 ];
 
 export const EMOTION_CATALOG = RAW_EMOTION_CATALOG.map((emotion, index) => {
