@@ -110,6 +110,9 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     expect(container.textContent).toContain('비교 달');
     expect(container.textContent).toContain('기준 달');
     expect(container.textContent).toContain('긍정 선택 관계');
+    expect(container.textContent).toContain('비교 달 → 기준 달 선택 관계 변화');
+    expect(container.textContent).toContain('새로 생긴 선택1건');
+    expect(container.textContent).toContain('사라진 선택1건');
     expect(container.textContent).toContain('선택이 늘어난 학생');
     expect(container.textContent).toContain('새로 생긴 관계');
     expect(container.textContent).toContain('사라진 관계');

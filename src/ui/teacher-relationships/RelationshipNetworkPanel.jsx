@@ -479,13 +479,18 @@ export function RelationshipNetworkPanel({ classInfo }) {
                 <strong>{stats.avoidCount}건</strong>
               </div>
               {comparing ? (
-                <div className="rnp-stat">
-                  <span className="rnp-stat-label">선택 달 대비 관계 변화</span>
-                  <strong>
-                    <em className="rnp-delta rnp-delta-plus">+{net.diff.added.length}</em>
-                    {' / '}
-                    <em className="rnp-delta rnp-delta-minus">−{net.diff.removed.length}</em>
-                  </strong>
+                <div className="rnp-stat rnp-stat-change">
+                  <span className="rnp-stat-label">비교 달 → 기준 달 선택 관계 변화</span>
+                  <div className="rnp-change-summary">
+                    <span>
+                      <small>새로 생긴 선택</small>
+                      <strong className="rnp-delta-plus">{net.diff.added.length}건</strong>
+                    </span>
+                    <span>
+                      <small>사라진 선택</small>
+                      <strong className="rnp-delta-minus">{net.diff.removed.length}건</strong>
+                    </span>
+                  </div>
                 </div>
               ) : null}
               <div className="rnp-stat rnp-stat-block">

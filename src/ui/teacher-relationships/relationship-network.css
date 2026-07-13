@@ -344,6 +344,39 @@
     align-items: stretch;
 }
 
+.rnp-stat-change {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.rnp-change-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.rnp-change-summary > span {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    padding-top: 7px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.rnp-change-summary small {
+    color: #526077;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.rnp-change-summary strong {
+    flex: none;
+    font-size: 0.9rem;
+}
+
 .rnp-stat-label {
     color: #64748b;
     font-size: 0.8rem;
