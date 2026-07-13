@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   availableMonths,
   buildNetworkModel,
+  compareNetworkModels,
   diffPairs,
 } from '../../src/data/relationship-network.js';
 
@@ -22,6 +23,46 @@ describe('relationship-network: availableMonths', () => {
       { month: '2026-05' }, { month: '2026-07' }, { month: '2026-05' }, { month: '2026-06' },
     ]);
     expect(months).toEqual(['2026-07', '2026-06', '2026-05']);
+  });
+});
+
+describe('relationship-network: compareNetworkModels', () => {
+  const comparisonModel = {
+    nodes: [
+      { number: 1, name: '가나', received: 1 },
+      { number: 2, name: '다라', received: 2 },
+      { number: 3, name: '마바', received: 0 },
+    ],
+    pairs: [
+      { source: 1, target: 2, kind: 'positive' },
+      { source: 2, target: 1, kind: 'positive' },
+      { source: 1, target: 3, kind: 'avoid' },
+    ],
+    stats: { participatedCount: 3, mutualPairCount: 1, avoidCount: 1, unchosen: [{ number: 3, name: '마바' }] },
+  };
+  const baseModel = {
+    nodes: [
+      { number: 1, name: '가나', received: 3 },
+      { number: 2, name: '다라', received: 1 },
+      { number: 3, name: '마바', received: 1 },
+    ],
+    pairs: [
+      { source: 1, target: 2, kind: 'positive' },
+      { source: 3, target: 1, kind: 'positive' },
+    ],
+    stats: { participatedCount: 3, mutualPairCount: 0, avoidCount: 0, unchosen: [] },
+  };
+  const diff = diffPairs(baseModel.pairs, comparisonModel.pairs);
+
+  it('같은 지표를 두 달 값과 변화량으로 정리한다', () => {
+    const comparison = compareNetworkModels(baseModel, comparisonModel, diff);
+    expect(comparison.metrics.find((metric) => metric.key === 'positive')).toMatchObject({ comparisonValue: 2, baseValue: 2, delta: 0 });
+    expect(comparison.metrics.find((metric) => metric.key === 'avoid')).toMatchObject({ comparisonValue: 1, baseValue: 0, delta: -1, trend: 'good' });
+    expect(comparison.gained[0]).toMatchObject({ number: 1, delta: 2 });
+    expect(comparison.declined[0]).toMatchObject({ number: 2, delta: -1 });
+    expect(comparison.reconnected.map((student) => student.number)).toEqual([3]);
+    expect(comparison.addedRelationships).toEqual(['3번 마바 → 1번 가나']);
+    expect(comparison.removedRelationships).toEqual(['2번 다라 → 1번 가나']);
   });
 });
 

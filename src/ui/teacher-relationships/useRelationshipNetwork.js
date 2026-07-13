@@ -1,6 +1,6 @@
 /*
  * 교사 관계망 분석 훅 — 학급 로스터 + relationshipResults를 읽어
- * 선택한 달의 관계망 모델과 전월 대비 변화를 계산한다(읽기 전용).
+ * 선택한 두 달의 관계망 모델과 변화를 계산한다(읽기 전용).
  */
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { db, collection, query, where, getDocs } from '../../app/firebase.js';
@@ -34,7 +34,7 @@ async function fetchResults({ school, grade, class: cls }) {
   return docsFrom(await fsDeps.getDocs(q));
 }
 
-export function useRelationshipNetwork(classInfo, selectedMonth) {
+export function useRelationshipNetwork(classInfo, selectedMonth, selectedComparisonMonth) {
   const school = classInfo?.school || '';
   const grade = classInfo?.grade ?? '';
   const cls = classInfo?.class ?? '';
@@ -68,14 +68,18 @@ export function useRelationshipNetwork(classInfo, selectedMonth) {
     const months = availableMonths(state.results);
     const month = selectedMonth && months.includes(selectedMonth) ? selectedMonth : months[0] || null;
     if (!month) {
-      return { ...state, enabled, months, month: null, model: null, prevModel: null, diff: null, refetch };
+      return { ...state, enabled, months, month: null, comparisonMonth: null, model: null, comparisonModel: null, diff: null, refetch };
     }
-    const prevMonth = months[months.indexOf(month) + 1] || null;
-    const model = buildNetworkModel({ students: state.students, results: state.results, month });
-    const prevModel = prevMonth
-      ? buildNetworkModel({ students: state.students, results: state.results, month: prevMonth })
+    const comparisonMonth = selectedComparisonMonth
+      && selectedComparisonMonth !== month
+      && months.includes(selectedComparisonMonth)
+      ? selectedComparisonMonth
       : null;
-    const diff = diffPairs(model.pairs, prevModel ? prevModel.pairs : null);
-    return { ...state, enabled, months, month, prevMonth, model, prevModel, diff, refetch };
-  }, [state, enabled, selectedMonth, refetch]);
+    const model = buildNetworkModel({ students: state.students, results: state.results, month });
+    const comparisonModel = comparisonMonth
+      ? buildNetworkModel({ students: state.students, results: state.results, month: comparisonMonth })
+      : null;
+    const diff = diffPairs(model.pairs, comparisonModel ? comparisonModel.pairs : null);
+    return { ...state, enabled, months, month, comparisonMonth, model, comparisonModel, diff, refetch };
+  }, [state, enabled, selectedMonth, selectedComparisonMonth, refetch]);
 }

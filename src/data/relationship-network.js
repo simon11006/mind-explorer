@@ -145,3 +145,56 @@ export function diffPairs(currentPairs, prevPairs) {
   const removed = prevPairs.filter((p) => p.kind === 'positive' && !curKeys.has(key(p)));
   return { added, removed, keptCount: cur.length - added.length, hasPrev: true };
 }
+
+function positiveCount(model) {
+  return model?.pairs?.filter((pair) => pair.kind === 'positive').length || 0;
+}
+
+function relationshipLabel(pair, nodeNames) {
+  const source = nodeNames.get(pair.source) || `${pair.source}번`;
+  const target = nodeNames.get(pair.target) || `${pair.target}번`;
+  return `${source} → ${target}`;
+}
+
+export function compareNetworkModels(baseModel, comparisonModel, diff) {
+  if (!baseModel || !comparisonModel || !diff?.hasPrev) return null;
+
+  const metricDefinitions = [
+    ['participated', '검사 참여', comparisonModel.stats.participatedCount, baseModel.stats.participatedCount, '명', false],
+    ['positive', '긍정 선택 관계', positiveCount(comparisonModel), positiveCount(baseModel), '건', false],
+    ['mutual', '서로 선택한 쌍', comparisonModel.stats.mutualPairCount, baseModel.stats.mutualPairCount, '쌍', false],
+    ['avoid', '기피 관계', comparisonModel.stats.avoidCount, baseModel.stats.avoidCount, '건', true],
+    ['unchosen', '선택받지 못한 학생', comparisonModel.stats.unchosen.length, baseModel.stats.unchosen.length, '명', true],
+  ];
+  const metrics = metricDefinitions.map(([key, label, comparisonValue, baseValue, unit, lowerIsBetter]) => {
+    const delta = baseValue - comparisonValue;
+    const trend = delta === 0 ? 'same' : (lowerIsBetter ? delta < 0 : delta > 0) ? 'good' : 'bad';
+    return { key, label, comparisonValue, baseValue, unit, delta, trend };
+  });
+
+  const comparisonReceived = new Map(comparisonModel.nodes.map((node) => [node.number, node.received]));
+  const studentChanges = baseModel.nodes.map((node) => {
+    const before = comparisonReceived.get(node.number) || 0;
+    return { number: node.number, name: node.name, before, current: node.received, delta: node.received - before };
+  });
+  const gained = studentChanges.filter((item) => item.delta > 0).sort((a, b) => b.delta - a.delta || a.number - b.number);
+  const declined = studentChanges.filter((item) => item.delta < 0).sort((a, b) => a.delta - b.delta || a.number - b.number);
+
+  const comparisonUnchosen = new Set(comparisonModel.stats.unchosen.map((student) => student.number));
+  const baseUnchosen = new Set(baseModel.stats.unchosen.map((student) => student.number));
+  const newlyUnchosen = baseModel.nodes.filter((node) => baseUnchosen.has(node.number) && !comparisonUnchosen.has(node.number));
+  const reconnected = baseModel.nodes.filter((node) => comparisonUnchosen.has(node.number) && !baseUnchosen.has(node.number));
+  const nodeNames = new Map(
+    [...comparisonModel.nodes, ...baseModel.nodes].map((node) => [node.number, `${node.number}번 ${node.name}`]),
+  );
+
+  return {
+    metrics,
+    gained,
+    declined,
+    newlyUnchosen,
+    reconnected,
+    addedRelationships: diff.added.map((pair) => relationshipLabel(pair, nodeNames)),
+    removedRelationships: diff.removed.map((pair) => relationshipLabel(pair, nodeNames)),
+  };
+}

@@ -38,16 +38,33 @@ const MODEL = {
   },
 };
 
+const COMPARISON_MODEL = {
+  ...MODEL,
+  month: '2026-06',
+  nodes: MODEL.nodes.map((node) => ({ ...node, received: node.number === 1 ? 1 : node.received })),
+  pairs: [
+    { source: 1, target: 2, kind: 'positive', mutual: true, types: ['play'] },
+    { source: 2, target: 1, kind: 'positive', mutual: true, types: ['play'] },
+    { source: 3, target: 2, kind: 'positive', mutual: false, types: ['study'] },
+  ],
+  stats: {
+    ...MODEL.stats,
+    mutualPairCount: 0,
+    avoidCount: 0,
+    unchosen: [{ number: 3, name: '마바' }, { number: 4, name: '사아' }],
+  },
+};
+
 function hookState(overrides = {}) {
   return {
     loading: false,
     error: '',
     enabled: true,
-    months: ['2026-07', '2026-06'],
+    months: ['2026-07', '2026-06', '2026-05'],
     month: '2026-07',
-    prevMonth: '2026-06',
+    comparisonMonth: null,
     model: MODEL,
-    prevModel: { ...MODEL, stats: { ...MODEL.stats, mutualPairCount: 0 } },
+    comparisonModel: null,
     diff: { added: [{ source: 1, target: 2 }], removed: [{ source: 3, target: 2, kind: 'positive' }], keptCount: 2, hasPrev: true },
     refetch: vi.fn(),
     ...overrides,
@@ -67,7 +84,7 @@ describe('RelationshipNetworkPanel (RTL)', () => {
 
     expect(container.textContent).toContain('관계망 분석');
     const select = container.querySelector('.rnp-month select');
-    expect([...select.options].map((o) => o.value)).toEqual(['2026-07', '2026-06']);
+    expect([...select.options].map((o) => o.value)).toEqual(['2026-07', '2026-06', '2026-05']);
     expect(container.querySelector('svg.rnp-svg')).toBeTruthy();
     // 노드 4개(text 번호 포함), 간선 path 존재
     expect(container.querySelectorAll('svg circle').length).toBe(4);
@@ -78,19 +95,31 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     expect(container.textContent).toContain('가나');
   });
 
-  it('전월과 비교 체크 시 변화 범례와 증감이 표시된다', () => {
-    mockHook.mockReturnValue(hookState());
+  it('비교 달을 직접 선택하면 좌우 지표와 학생·관계 변화가 표시된다', () => {
+    mockHook.mockImplementation((_classInfo, _selectedMonth, comparisonMonth) => hookState({
+      comparisonMonth: comparisonMonth || null,
+      comparisonModel: comparisonMonth ? COMPARISON_MODEL : null,
+    }));
     const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
 
-    fireEvent.click(container.querySelector('.rnp-compare input'));
+    const comparisonSelect = container.querySelector('.rnp-comparison-month select');
+    expect([...comparisonSelect.options].map((option) => option.value)).toEqual(['', '2026-06', '2026-05']);
+    fireEvent.change(comparisonSelect, { target: { value: '2026-06' } });
+
+    expect(container.textContent).toContain('2026년 6월에서 2026년 7월까지');
+    expect(container.textContent).toContain('비교 달');
+    expect(container.textContent).toContain('기준 달');
+    expect(container.textContent).toContain('긍정 선택 관계');
+    expect(container.textContent).toContain('선택이 늘어난 학생');
     expect(container.textContent).toContain('새로 생긴 관계');
     expect(container.textContent).toContain('사라진 관계');
+    expect(container.textContent).toContain('새로 생긴 관계');
     expect(container.textContent).toContain('+1');
     expect(container.textContent).toContain('−1');
   });
 
   it('결과가 없으면 안내 문구를 보여준다', () => {
-    mockHook.mockReturnValue(hookState({ months: [], month: null, model: null, prevModel: null, diff: null }));
+    mockHook.mockReturnValue(hookState({ months: [], month: null, model: null, comparisonModel: null, diff: null }));
     const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
     expect(container.textContent).toContain('아직 교우관계 검사 결과가 없습니다');
   });

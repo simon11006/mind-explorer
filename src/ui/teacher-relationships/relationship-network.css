@@ -51,6 +51,10 @@
     color: #172033;
 }
 
+.rnp-comparison-month.is-disabled {
+    opacity: 0.55;
+}
+
 .rnp-compare {
     display: inline-flex;
     align-items: center;
@@ -386,8 +390,251 @@
     font-size: 0.85rem;
 }
 
+/* 선택한 두 달의 수치와 학생 변화를 같은 행에서 읽는 비교판 */
+.rnp-comparison {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-top: 10px;
+    padding-top: 22px;
+    border-top: 1px solid #dbe3ee;
+}
+
+.rnp-comparison-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+}
+
+.rnp-comparison-head h4 {
+    margin: 0 0 5px;
+    color: #12233f;
+    font-size: 1rem;
+}
+
+.rnp-comparison-head p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.rnp-comparison-period {
+    flex: none;
+    padding: 6px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    color: #334155;
+    background: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.rnp-compare-table {
+    overflow: hidden;
+    border-top: 1px solid #cbd5e1;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.rnp-compare-row {
+    display: grid;
+    grid-template-columns: minmax(150px, 1.5fr) repeat(3, minmax(90px, 1fr));
+    min-height: 42px;
+    border-top: 1px solid #e5eaf1;
+}
+
+.rnp-compare-row:first-child {
+    border-top: 0;
+}
+
+.rnp-compare-row > * {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 9px 12px;
+    border-left: 1px solid #e5eaf1;
+    color: #334155;
+    font-size: 0.86rem;
+    text-align: center;
+}
+
+.rnp-compare-row > :first-child {
+    justify-content: flex-start;
+    border-left: 0;
+    color: #475569;
+    text-align: left;
+}
+
+.rnp-compare-row-head {
+    min-height: 38px;
+    background: #f4f7fb;
+}
+
+.rnp-compare-row-head > * {
+    color: #64748b;
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+.rnp-compare-row:not(.rnp-compare-row-head) > :last-child {
+    color: #12233f;
+    font-weight: 900;
+}
+
+.rnp-metric-change {
+    font-weight: 900;
+}
+
+.rnp-metric-change.is-good,
+.rnp-change-list strong.is-up {
+    color: #15803d;
+}
+
+.rnp-metric-change.is-bad,
+.rnp-change-list strong.is-down {
+    color: #dc2626;
+}
+
+.rnp-metric-change.is-same {
+    color: #64748b;
+}
+
+.rnp-watch-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 14px;
+    border: 1px solid #dbe3ee;
+}
+
+.rnp-watch-strip span {
+    min-width: 0;
+    padding: 10px 12px;
+    color: #475569;
+    font-size: 0.83rem;
+    line-height: 1.45;
+}
+
+.rnp-watch-strip span + span {
+    border-left: 1px solid #dbe3ee;
+}
+
+.rnp-watch-strip strong {
+    margin-right: 8px;
+    color: #12233f;
+}
+
+.rnp-change-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    margin-top: 20px;
+}
+
+.rnp-change-column {
+    min-width: 0;
+    padding-top: 12px;
+    border-top: 3px solid #16a34a;
+}
+
+.rnp-change-column.is-negative {
+    border-top-color: #ef4444;
+}
+
+.rnp-change-column h5 {
+    margin: 0 0 8px;
+    color: #1e293b;
+    font-size: 0.86rem;
+}
+
+.rnp-change-column h5:not(:first-child) {
+    margin-top: 18px;
+}
+
+.rnp-change-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid #e5eaf1;
+}
+
+.rnp-change-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 2px;
+    border-bottom: 1px solid #e5eaf1;
+    color: #475569;
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.rnp-change-list strong {
+    flex: none;
+    font-size: 0.78rem;
+}
+
+.rnp-change-list-relations li {
+    justify-content: flex-start;
+}
+
 @media (max-width: 900px) {
     .rnp-body {
         grid-template-columns: 1fr;
+    }
+
+    .rnp-comparison {
+        grid-column: 1;
+    }
+}
+
+@media (max-width: 640px) {
+    .rnp-controls,
+    .rnp-month {
+        width: 100%;
+    }
+
+    .rnp-controls {
+        padding-right: 0;
+        gap: 8px;
+    }
+
+    .rnp-month {
+        justify-content: space-between;
+    }
+
+    .rnp-month select {
+        width: min(210px, 65%);
+    }
+
+    .rnp-comparison-head {
+        display: block;
+    }
+
+    .rnp-comparison-period {
+        display: inline-block;
+        margin-top: 10px;
+        white-space: normal;
+    }
+
+    .rnp-compare-table {
+        overflow-x: auto;
+    }
+
+    .rnp-compare-row {
+        min-width: 520px;
+    }
+
+    .rnp-watch-strip,
+    .rnp-change-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .rnp-watch-strip span + span {
+        border-top: 1px solid #dbe3ee;
+        border-left: 0;
     }
 }

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { compareNetworkModels } from '../../data/relationship-network.js';
 import { useRelationshipNetwork } from './useRelationshipNetwork.js';
 import './relationship-network.css';
 
@@ -6,7 +7,7 @@ import './relationship-network.css';
  * 교우관계 관계망(소시오그램) 패널 — 교사 교우관계 탭.
  * 원형 배치 SVG: 노드=학생(받은 선택 수만큼 크게), 간선=선택 관계.
  *  - 상호 선택: 굵은 초록 실선 / 한쪽 선택: 회색 실선 / 기피: 붉은 점선
- *  - '전월과 비교' 켜면 새로 생긴 관계(파랑)와 사라진 관계(회색 점선)가 함께 표시된다.
+ *  - 비교 달을 고르면 새로 생긴 관계(파랑)와 사라진 관계(회색 점선)가 함께 표시된다.
  * 월 선택은 relationshipResults의 month(YYYY-MM) 목록에서 고른다.
  */
 
@@ -168,23 +169,109 @@ function FocusDetail({ focus, model, onClear }) {
   );
 }
 
+function deltaText(delta) {
+  if (delta === 0) return '변화 없음';
+  return `${delta > 0 ? '+' : '−'}${Math.abs(delta)}`;
+}
+
+function StudentChangeList({ items, emptyText }) {
+  if (!items.length) return <p className="rnp-empty">{emptyText}</p>;
+  return (
+    <ul className="rnp-change-list">
+      {items.slice(0, 6).map((item) => (
+        <li key={item.number}>
+          <span>{item.number}번 {item.name}</span>
+          <strong className={item.delta > 0 ? 'is-up' : 'is-down'}>
+            {item.before}표 → {item.current}표 ({deltaText(item.delta)})
+          </strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function RelationshipChangeList({ items, emptyText }) {
+  if (!items.length) return <p className="rnp-empty">{emptyText}</p>;
+  return (
+    <ul className="rnp-change-list rnp-change-list-relations">
+      {items.slice(0, 6).map((item) => <li key={item}>{item}</li>)}
+    </ul>
+  );
+}
+
+function NetworkComparison({ baseMonth, comparisonMonth, comparison }) {
+  return (
+    <section className="rnp-comparison" aria-label="월별 관계망 비교">
+      <div className="rnp-comparison-head">
+        <div>
+          <h4>월별 관계 변화 비교</h4>
+          <p>{monthLabel(comparisonMonth)}에서 {monthLabel(baseMonth)}까지의 변화를 같은 기준으로 비교합니다.</p>
+        </div>
+        <span className="rnp-comparison-period">{monthLabel(comparisonMonth)} → {monthLabel(baseMonth)}</span>
+      </div>
+
+      <div className="rnp-compare-table" role="table" aria-label="월별 핵심 지표 비교">
+        <div className="rnp-compare-row rnp-compare-row-head" role="row">
+          <span role="columnheader">지표</span>
+          <span role="columnheader">비교 달</span>
+          <span role="columnheader">변화</span>
+          <span role="columnheader">기준 달</span>
+        </div>
+        {comparison.metrics.map((metric) => (
+          <div className="rnp-compare-row" role="row" key={metric.key}>
+            <strong role="rowheader">{metric.label}</strong>
+            <span role="cell">{metric.comparisonValue}{metric.unit}</span>
+            <span role="cell" className={`rnp-metric-change is-${metric.trend}`}>{deltaText(metric.delta)}{metric.delta ? metric.unit : ''}</span>
+            <span role="cell">{metric.baseValue}{metric.unit}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="rnp-watch-strip">
+        <span><strong>관계 회복</strong> {comparison.reconnected.length ? comparison.reconnected.map((student) => `${student.number}번 ${student.name}`).join(', ') : '없음'}</span>
+        <span><strong>새 관심 필요</strong> {comparison.newlyUnchosen.length ? comparison.newlyUnchosen.map((student) => `${student.number}번 ${student.name}`).join(', ') : '없음'}</span>
+      </div>
+
+      <div className="rnp-change-columns">
+        <div className="rnp-change-column is-positive">
+          <h5>선택이 늘어난 학생</h5>
+          <StudentChangeList items={comparison.gained} emptyText="선택 수가 늘어난 학생이 없습니다." />
+          <h5>새로 생긴 관계</h5>
+          <RelationshipChangeList items={comparison.addedRelationships} emptyText="새로 생긴 관계가 없습니다." />
+        </div>
+        <div className="rnp-change-column is-negative">
+          <h5>선택이 줄어든 학생</h5>
+          <StudentChangeList items={comparison.declined} emptyText="선택 수가 줄어든 학생이 없습니다." />
+          <h5>사라진 관계</h5>
+          <RelationshipChangeList items={comparison.removedRelationships} emptyText="사라진 관계가 없습니다." />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function RelationshipNetworkPanel({ classInfo }) {
   const [selectedMonth, setSelectedMonth] = useState('');
-  const [compare, setCompare] = useState(false);
+  const [selectedComparisonMonth, setSelectedComparisonMonth] = useState('');
   // hover는 스치는 강조, pinned는 클릭 고정 — 고정해 두면 마우스를 떼도 아래 요약이 남는다.
   const [hover, setHover] = useState(null);
   const [pinned, setPinned] = useState(null);
   const focus = hover ?? pinned;
   const setFocusHover = setHover;
   const togglePinned = (n) => setPinned((cur) => (cur === n ? null : n));
-  const net = useRelationshipNetwork(classInfo, selectedMonth || undefined);
+  const net = useRelationshipNetwork(classInfo, selectedMonth || undefined, selectedComparisonMonth || undefined);
 
   const pos = useMemo(() => (net.model ? nodePositions(net.model.nodes) : new Map()), [net.model]);
+  const comparison = useMemo(
+    () => compareNetworkModels(net.model, net.comparisonModel, net.diff),
+    [net.model, net.comparisonModel, net.diff],
+  );
 
   if (!net.enabled) return null;
 
   const model = net.model;
   const stats = model?.stats;
+  const comparing = Boolean(net.comparisonMonth && net.comparisonModel && comparison);
   const focusName = focus != null ? (model?.nodes.find((n) => n.number === focus)?.name || `${focus}번`) : null;
 
   const touchesFocus = (pair) => focus == null || pair.source === focus || pair.target === focus;
@@ -198,20 +285,31 @@ export function RelationshipNetworkPanel({ classInfo }) {
         <div className="rnp-controls">
           <label className="rnp-month">
             <span>기준 달</span>
-            <select value={net.month || ''} onChange={(e) => setSelectedMonth(e.target.value)}>
+            <select
+              value={net.month || ''}
+              onChange={(e) => {
+                const nextMonth = e.target.value;
+                setSelectedMonth(nextMonth);
+                if (selectedComparisonMonth === nextMonth) setSelectedComparisonMonth('');
+              }}
+            >
               {net.months.map((m) => (
                 <option key={m} value={m}>{monthLabel(m)}</option>
               ))}
             </select>
           </label>
-          <label className={`rnp-compare${net.prevMonth ? '' : ' is-disabled'}`}>
-            <input
-              type="checkbox"
-              checked={compare && !!net.prevMonth}
-              disabled={!net.prevMonth}
-              onChange={(e) => setCompare(e.target.checked)}
-            />
-            전월({monthLabel(net.prevMonth) || '없음'})과 비교
+          <label className={`rnp-month rnp-comparison-month${net.months.length < 2 ? ' is-disabled' : ''}`}>
+            <span>비교 달</span>
+            <select
+              value={net.comparisonMonth || ''}
+              disabled={net.months.length < 2}
+              onChange={(e) => setSelectedComparisonMonth(e.target.value)}
+            >
+              <option value="">비교 안 함</option>
+              {net.months.filter((month) => month !== net.month).map((month) => (
+                <option key={month} value={month}>{monthLabel(month)}</option>
+              ))}
+            </select>
           </label>
         </div>
       </div>
@@ -255,7 +353,7 @@ export function RelationshipNetworkPanel({ classInfo }) {
                 // 포커스 중에는 방향을 색으로 보여준다: 포커스 학생이 선택한 선=파랑(out),
                 // 포커스 학생을 선택한 선=주황(in). 화살촉만으로는 선이 몰리는 노드 근처에서
                 // 방향이 안 보인다는 피드백(2026-07-11) 반영.
-                let tone = compare && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'oneway';
+                let tone = comparing && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'oneway';
                 if (focus != null && touchesFocus(p)) {
                   tone = p.source === focus ? 'out' : 'in';
                 }
@@ -275,12 +373,12 @@ export function RelationshipNetworkPanel({ classInfo }) {
                   key={`m${p.source}-${p.target}`}
                   pair={p}
                   pos={pos}
-                  tone={compare && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'mutual'}
+                  tone={comparing && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'mutual'}
                   dimmed={!touchesFocus(p)}
                   targetRadius={nodeRadius(model.nodes.find((n) => n.number === p.target)?.received || 0)}
                 />
               ))}
-              {compare && net.diff.removed.map((p) => (
+              {comparing && net.diff.removed.map((p) => (
                 <Edge
                   key={`r${p.source}-${p.target}`}
                   pair={p}
@@ -343,7 +441,7 @@ export function RelationshipNetworkPanel({ classInfo }) {
                   <span className="rnp-dir-avoid-in"><i className="rnp-line rnp-line-avoid-in rnp-line-arrow-avoid-in" /> {focusName}을(를) 어려워하는 친구</span>
                 </>
               )}
-              {compare && net.prevMonth ? (
+              {comparing ? (
                 <>
                   <span><i className="rnp-line rnp-line-added" /> 새로 생긴 관계</span>
                   <span><i className="rnp-line rnp-line-removed" /> 사라진 관계</span>
@@ -369,9 +467,9 @@ export function RelationshipNetworkPanel({ classInfo }) {
                 <span className="rnp-stat-label">서로 선택한 쌍</span>
                 <strong>
                   {stats.mutualPairCount}쌍
-                  {compare && net.diff.hasPrev ? (
+                  {comparing ? (
                     <em className="rnp-delta">
-                      {' '}(전월 {net.prevModel.stats.mutualPairCount}쌍)
+                      {' '}({monthLabel(net.comparisonMonth)} {net.comparisonModel.stats.mutualPairCount}쌍)
                     </em>
                   ) : null}
                 </strong>
@@ -380,9 +478,9 @@ export function RelationshipNetworkPanel({ classInfo }) {
                 <span className="rnp-stat-label">기피 관계</span>
                 <strong>{stats.avoidCount}건</strong>
               </div>
-              {compare && net.diff.hasPrev ? (
+              {comparing ? (
                 <div className="rnp-stat">
-                  <span className="rnp-stat-label">전월 대비 변화</span>
+                  <span className="rnp-stat-label">선택 달 대비 관계 변화</span>
                   <strong>
                     <em className="rnp-delta rnp-delta-plus">+{net.diff.added.length}</em>
                     {' / '}
@@ -412,6 +510,13 @@ export function RelationshipNetworkPanel({ classInfo }) {
               </div>
             </div>
           </div>
+          {comparing ? (
+            <NetworkComparison
+              baseMonth={net.month}
+              comparisonMonth={net.comparisonMonth}
+              comparison={comparison}
+            />
+          ) : null}
         </div>
       )}
     </div>
