@@ -84,12 +84,16 @@ export function TeacherRelationshipsView({
               <i className="bx bx-refresh" /> 재생성
             </button>
           </div>
+          {/* 초기 상태는 로딩 스피너가 아니라 중립 안내다. classic(relationship-classic.js)이
+              캐시/생성 결과로 이 컨테이너를 채우고, 실제 생성 중에는 그 코드가 스스로 스피너를
+              띄운다. 예전엔 초기값이 스피너라 classic이 채우지 못하는 경로(종합 분석 캐시 없음
+              등)에서 "계속 분석 중"으로 멈춰 보였다(2026-07-13 수정). */}
           <div id="ai-comprehensive-analysis">
-            <div className="analysis-loading">
-              <div className="loading-spinner">
-                <i className="bx bx-loader-alt bx-spin" />
-              </div>
-              <p>AI가 학급 교우관계를 종합적으로 분석하고 있습니다...</p>
+            <div style={{ textAlign: 'center', padding: 40, color: '#6b7280', background: '#f9fafb', border: '1px solid #e5e7eb', borderRadius: 8 }}>
+              <i className="bx bx-brain" style={{ fontSize: 32, marginBottom: 12, color: '#9ca3af' }} />
+              <h4 style={{ marginBottom: 8, color: '#374151' }}>AI 기반 종합 분석</h4>
+              <p style={{ margin: '0 0 16px 0', fontSize: 14 }}>학급 전체의 교우관계를 AI가 종합적으로 분석해드립니다.</p>
+              <p style={{ margin: 0, fontSize: 13, color: '#9ca3af' }}>우측 상단의 <strong>재생성</strong> 버튼을 눌러 분석을 시작하세요.</p>
             </div>
           </div>
         </div>

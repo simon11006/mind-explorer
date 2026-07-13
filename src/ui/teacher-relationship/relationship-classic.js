@@ -5658,10 +5658,10 @@ async function initializeEducationalGuidesWithAI() {
     }
 
     console.log(`📋 ${students.length}명 학생 데이터로 가이드 초기화 (AI 포함)`);
-    
-    // AI 기반 종합 분석은 사용자 요청 시에만 실행
-    console.log('🤖 AI 종합 분석은 사용자가 재생성 버튼을 클릭할 때 실행됩니다');
-    
+
+    // AI 기반 종합 분석은 호출자(initializeDetailedAnalysisWithCache)가 캐시 우선으로
+    // 직접 처리한다. 여기서는 역할·활동 가이드 프롬프트만 초기화한다.
+
     // 가이드들 초기화 (기본 가이드만 표시, AI는 사용자 요청 시에만)
     console.log('🎯 교육적 활용 가이드 기본 초기화 시작');
     
@@ -9599,10 +9599,20 @@ async function initializeDetailedAnalysisWithCache() {
         }
         
         console.log('✅ 전체 학생 참여 확인 - 상세 분석 진행 (파이어베이스 캐시 우선)');
-        
+
+        // AI 기반 종합 분석 — 캐시(메모리/Firebase)가 있으면 즉시 표시하고 없으면 생성한다.
+        // 이 호출이 없으면 종합 분석 컨테이너가 React 초기 안내에 머물러(예전엔 로딩 스피너라
+        // "계속 분석 중"으로 보였음) 완료 학급에서도 분석이 자동 표시되지 않았다.
+        // generateAIComprehensiveAnalysis()는 sociogramData만 확인하고 isComplete는 보지 않으므로,
+        // 미완료 학급(섹션이 숨겨지는 상태)에서 이 함수가 호출되는 경로(예: 2321행)에서 불필요한
+        // API 호출이 나가지 않도록 여기서 isComplete로 게이트한다. 2026-07-13 회귀 수정.
+        if (TeacherRelationship.sociogramData.isComplete) {
+            await generateAIComprehensiveAnalysis();
+        }
+
         // 현재 월 정보 가져오기
         const currentMonth = getCurrentSelectedMonth();
-        
+
         // 1단계: 파이어베이스에서 캐시된 AI 분석 결과 불러오기
         const hasFirebaseCache = await loadAllRelationshipAIAnalysisFromFirebase();
         
