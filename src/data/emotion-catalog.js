@@ -31,53 +31,55 @@ const RAW_EMOTION_CATALOG = [
   { name: '짜증나',   icon: '😤', color: '#E9573F', category: 'negative', coreOf: '화가 나', valence: -1, energy: 2,  unlockLevel: 2, family: 'anger' },
   { name: '포근해',   icon: '🤗', color: '#C5E1A5', category: 'positive', coreOf: '편안해', valence: 2,  energy: -1, unlockLevel: 2, family: 'calm' },
   { name: '긴장돼',   icon: '😬', color: '#7E57C2', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 2,  unlockLevel: 2, family: 'worry' },
-  // ── 단계 3 (+7 → 24) ──
+  // ── 단계별 균형 재배치(2026-07-11): 1·2단계(핵심 12개 포함 17개)는 그대로 두고,
+  //    3~8단계에 걸쳐 있던 37개 단어의 "단계"만 재배정했다(이름/아이콘/색/가족/
+  //    coreOf/valence/energy는 전부 그대로). 3~7단계는 6가족이 정확히 1개씩만
+  //    늘어나도록 맞춰서 joy만 급증하던 문제를 없앴고, 8단계에만 나머지(calm 1·
+  //    sad·anger·worry 각 2개)를 몰아 마무리한다. 최종 가족별 개수는 원래와 동일한
+  //    9개씩(총 54개) — 새 단어를 추가하지 않고 재배치만으로 해결했다.
+  // ── 단계 3 (+6 → 23): 가족당 정확히 1개 ──
   { name: '즐거워',   icon: '😄', color: '#FFCA28', category: 'positive', coreOf: '행복해', valence: 2,  energy: 1,  unlockLevel: 3, family: 'joy' },
   { name: '속상해',   icon: '😞', color: '#5C6BC0', category: 'negative', coreOf: '슬퍼',   valence: -2, energy: 0,  unlockLevel: 3, family: 'sad' },
   { name: '무서워',   icon: '😱', color: '#7E57C2', category: 'negative', coreOf: '걱정돼', valence: -2, energy: 2,  unlockLevel: 3, family: 'worry' },
   { name: '평화로워', icon: '😇', color: '#B2DFDB', category: 'positive', coreOf: '편안해', valence: 2,  energy: -2, unlockLevel: 3, family: 'calm' },
-  // ── 단계 3 계속 ──
-  { name: '설레',     icon: '😍', color: '#FF8A80', category: 'positive', coreOf: '기대돼', valence: 2,  energy: 2,  unlockLevel: 3, family: 'joy' },
-  { name: '서운해',   icon: '🥺', color: '#7986CB', category: 'negative', coreOf: '슬퍼',   valence: -1, energy: -1, unlockLevel: 3, family: 'sad' },
   { name: '억울해',   icon: '😣', color: '#C62828', category: 'negative', coreOf: '화가 나', valence: -2, energy: 1,  unlockLevel: 3, family: 'anger' },
-  // ── 단계 4 (+7 → 31) ──
-  { name: '자랑스러워', icon: '🥳', color: '#43A047', category: 'positive', coreOf: '뿌듯해', valence: 2, energy: 2, unlockLevel: 4, family: 'joy' },
-  { name: '든든해',   icon: '🫶', color: '#9CCC65', category: 'positive', coreOf: '편안해', valence: 2,  energy: 0,  unlockLevel: 4, family: 'calm' },
+  { name: '어색해',   icon: '😐', color: '#B0BEC5', category: 'neutral',  coreOf: '고민돼', valence: -1, energy: 0,  unlockLevel: 3, family: 'neutral' },
+  // ── 단계 4 (+6 → 29): 가족당 정확히 1개 ──
+  { name: '설레',     icon: '😍', color: '#FF8A80', category: 'positive', coreOf: '기대돼', valence: 2,  energy: 2,  unlockLevel: 4, family: 'joy' },
+  { name: '서운해',   icon: '🥺', color: '#7986CB', category: 'negative', coreOf: '슬퍼',   valence: -1, energy: -1, unlockLevel: 4, family: 'sad' },
   { name: '불안해',   icon: '😨', color: '#5E35B1', category: 'negative', coreOf: '걱정돼', valence: -2, energy: 1,  unlockLevel: 4, family: 'worry' },
-  { name: '실망했어', icon: '😟', color: '#546E7A', category: 'negative', coreOf: '슬퍼',   valence: -2, energy: -1, unlockLevel: 4, family: 'sad' },
-  // ── 단계 4 계속 ──
-  { name: '부끄러워', icon: '😳', color: '#EC407A', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 0,  unlockLevel: 4, family: 'worry' },
-  { name: '당황스러워', icon: '😵', color: '#9575CD', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 1, unlockLevel: 4, family: 'worry' },
-  // ── 단계 5~8: 최종 54개(감정 가족별 9개) ──
-  { name: '고마워',   icon: '🥰', color: '#FFD54F', category: 'positive', coreOf: '행복해', valence: 2,  energy: 0,  unlockLevel: 5, family: 'joy' },
-  { name: '미안해',   icon: '😥', color: '#78909C', category: 'negative', coreOf: '슬퍼',   valence: -1, energy: 0,  unlockLevel: 5, family: 'sad' },
-  { name: '쓸쓸해',   icon: '🌧️', color: '#3F51B5', category: 'negative', coreOf: '외로워', valence: -2, energy: -2, unlockLevel: 5, family: 'sad' },
-  { name: '기뻐',     icon: '😁', color: '#FFB74D', category: 'positive', coreOf: '행복해', valence: 2,  energy: 2,  unlockLevel: 5, family: 'joy' },
+  { name: '든든해',   icon: '🫶', color: '#9CCC65', category: 'positive', coreOf: '편안해', valence: 2,  energy: 0,  unlockLevel: 4, family: 'calm' },
+  { name: '분해',     icon: '😡', color: '#D32F2F', category: 'negative', coreOf: '화가 나', valence: -2, energy: 2,  unlockLevel: 4, family: 'anger' },
+  { name: '집중돼',   icon: '🎯', color: '#4DB6AC', category: 'neutral',  coreOf: '궁금해', valence: 1,  energy: 1,  unlockLevel: 4, family: 'neutral' },
+  // ── 단계 5 (+6 → 35): 가족당 정확히 1개 ──
+  { name: '자랑스러워', icon: '🥳', color: '#43A047', category: 'positive', coreOf: '뿌듯해', valence: 2, energy: 2, unlockLevel: 5, family: 'joy' },
+  { name: '실망했어', icon: '😟', color: '#546E7A', category: 'negative', coreOf: '슬퍼',   valence: -2, energy: -1, unlockLevel: 5, family: 'sad' },
+  { name: '부끄러워', icon: '😳', color: '#EC407A', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 0,  unlockLevel: 5, family: 'worry' },
   { name: '차분해',   icon: '🧘', color: '#80CBC4', category: 'positive', coreOf: '편안해', valence: 2,  energy: -1, unlockLevel: 5, family: 'calm' },
-  { name: '안정돼',   icon: '🛡️', color: '#A5D6A7', category: 'positive', coreOf: '편안해', valence: 2,  energy: -1, unlockLevel: 5, family: 'calm' },
-  { name: '여유로워', icon: '🍃', color: '#B2DFDB', category: 'positive', coreOf: '편안해', valence: 2,  energy: -2, unlockLevel: 6, family: 'calm' },
-  { name: '따뜻해',   icon: '☀️', color: '#FFE082', category: 'positive', coreOf: '편안해', valence: 2,  energy: 0,  unlockLevel: 6, family: 'calm' },
-  { name: '눈물나',   icon: '😭', color: '#64B5F6', category: 'negative', coreOf: '슬퍼',   valence: -2, energy: -1, unlockLevel: 6, family: 'sad' },
-  { name: '그리워',   icon: '💭', color: '#7986CB', category: 'negative', coreOf: '외로워', valence: -1, energy: -1, unlockLevel: 6, family: 'sad' },
-  { name: '분해',     icon: '😡', color: '#D32F2F', category: 'negative', coreOf: '화가 나', valence: -2, energy: 2,  unlockLevel: 6, family: 'anger' },
-  { name: '답답해',   icon: '😤', color: '#F4511E', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 6, family: 'anger' },
-  { name: '불공평해', icon: '⚖️', color: '#C62828', category: 'negative', coreOf: '화가 나', valence: -2, energy: 1,  unlockLevel: 7, family: 'anger' },
-  { name: '약올라',   icon: '😠', color: '#E53935', category: 'negative', coreOf: '화가 나', valence: -1, energy: 2,  unlockLevel: 7, family: 'anger' },
-  { name: '못마땅해', icon: '🙄', color: '#BF360C', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 7, family: 'anger' },
-  { name: '질투나',   icon: '😒', color: '#8D6E63', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 7, family: 'anger' },
+  { name: '답답해',   icon: '😤', color: '#F4511E', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 5, family: 'anger' },
+  { name: '놀라워',   icon: '😮', color: '#FFCC80', category: 'neutral',  coreOf: '궁금해', valence: 1,  energy: 2,  unlockLevel: 5, family: 'neutral' },
+  // ── 단계 6 (+6 → 41): 가족당 정확히 1개 ──
+  { name: '고마워',   icon: '🥰', color: '#FFD54F', category: 'positive', coreOf: '행복해', valence: 2,  energy: 0,  unlockLevel: 6, family: 'joy' },
+  { name: '미안해',   icon: '😥', color: '#78909C', category: 'negative', coreOf: '슬퍼',   valence: -1, energy: 0,  unlockLevel: 6, family: 'sad' },
+  { name: '당황스러워', icon: '😵', color: '#9575CD', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 1, unlockLevel: 6, family: 'worry' },
+  { name: '안정돼',   icon: '🛡️', color: '#A5D6A7', category: 'positive', coreOf: '편안해', valence: 2,  energy: -1, unlockLevel: 6, family: 'calm' },
+  { name: '불공평해', icon: '⚖️', color: '#C62828', category: 'negative', coreOf: '화가 나', valence: -2, energy: 1,  unlockLevel: 6, family: 'anger' },
+  { name: '심심해',   icon: '😶‍🌫️', color: '#90A4AE', category: 'neutral',  coreOf: '지루해', valence: -1, energy: -1, unlockLevel: 6, family: 'neutral' },
+  // ── 단계 7 (+6 → 47): 가족당 정확히 1개 — joy·neutral은 여기서 9개로 완료 ──
+  { name: '기뻐',     icon: '😁', color: '#FFB74D', category: 'positive', coreOf: '행복해', valence: 2,  energy: 2,  unlockLevel: 7, family: 'joy' },
+  { name: '쓸쓸해',   icon: '🌧️', color: '#3F51B5', category: 'negative', coreOf: '외로워', valence: -2, energy: -2, unlockLevel: 7, family: 'sad' },
   { name: '조마조마해', icon: '😖', color: '#7E57C2', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 2, unlockLevel: 7, family: 'worry' },
-  { name: '떨려',     icon: '🫨', color: '#9575CD', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 2,  unlockLevel: 7, family: 'worry' },
+  { name: '여유로워', icon: '🍃', color: '#B2DFDB', category: 'positive', coreOf: '편안해', valence: 2,  energy: -2, unlockLevel: 7, family: 'calm' },
+  { name: '약올라',   icon: '😠', color: '#E53935', category: 'negative', coreOf: '화가 나', valence: -1, energy: 2,  unlockLevel: 7, family: 'anger' },
+  { name: '복잡해',   icon: '🌀', color: '#78909C', category: 'neutral',  coreOf: '고민돼', valence: -1, energy: 1,  unlockLevel: 7, family: 'neutral' },
+  // ── 단계 8 (+7 → 54): sad·anger·worry 각 +2, calm +1 — 여기서 전 가족 9개로 완료 ──
+  { name: '눈물나',   icon: '😭', color: '#64B5F6', category: 'negative', coreOf: '슬퍼',   valence: -2, energy: -1, unlockLevel: 8, family: 'sad' },
+  { name: '그리워',   icon: '💭', color: '#7986CB', category: 'negative', coreOf: '외로워', valence: -1, energy: -1, unlockLevel: 8, family: 'sad' },
+  { name: '떨려',     icon: '🫨', color: '#9575CD', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 2,  unlockLevel: 8, family: 'worry' },
   { name: '망설여져', icon: '🤔', color: '#7B1FA2', category: 'negative', coreOf: '걱정돼', valence: -1, energy: 0,  unlockLevel: 8, family: 'worry' },
-  { name: '어색해',   icon: '😐', color: '#B0BEC5', category: 'neutral',  coreOf: '고민돼', valence: -1, energy: 0,  unlockLevel: 8, family: 'neutral' },
-  { name: '집중돼',   icon: '🎯', color: '#4DB6AC', category: 'neutral',  coreOf: '궁금해', valence: 1,  energy: 1,  unlockLevel: 8, family: 'neutral' },
-  { name: '놀라워',   icon: '😮', color: '#FFCC80', category: 'neutral',  coreOf: '궁금해', valence: 1,  energy: 2,  unlockLevel: 8, family: 'neutral' },
-  { name: '심심해',   icon: '😶‍🌫️', color: '#90A4AE', category: 'neutral',  coreOf: '지루해', valence: -1, energy: -1, unlockLevel: 8, family: 'neutral' },
-  { name: '복잡해',   icon: '🌀', color: '#78909C', category: 'neutral',  coreOf: '고민돼', valence: -1, energy: 1,  unlockLevel: 8, family: 'neutral' },
-  // ── 가족별 단계 균형 보강(2026-07-11): 2→3단계에서 joy(6)만 급증하고 나머지가
-  //    3~4개에 머무는 격차를 좁히기 위해 3단계에 anger·worry를 1개씩 추가.
-  //    기존 54개는 이름/아이콘/가족/단계 전혀 변경 없이 그대로 두고 끝에만 추가한다.
-  { name: '얄미워',   icon: '😾', color: '#EF5350', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 3, family: 'anger' },
-  { name: '두려워',   icon: '😧', color: '#673AB7', category: 'negative', coreOf: '걱정돼', valence: -2, energy: 0,  unlockLevel: 3, family: 'worry' },
+  { name: '따뜻해',   icon: '☀️', color: '#FFE082', category: 'positive', coreOf: '편안해', valence: 2,  energy: 0,  unlockLevel: 8, family: 'calm' },
+  { name: '못마땅해', icon: '🙄', color: '#BF360C', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 8, family: 'anger' },
+  { name: '질투나',   icon: '😒', color: '#8D6E63', category: 'negative', coreOf: '화가 나', valence: -1, energy: 1,  unlockLevel: 8, family: 'anger' },
 ];
 
 export const EMOTION_CATALOG = RAW_EMOTION_CATALOG.map((emotion, index) => {
