@@ -19,6 +19,21 @@ import {
     computeMutualSelection as computeMutualSelectionPure,
     computeConflictRisk as computeConflictRiskPure,
 } from '../../data/relationship-class-metrics.js';
+import {
+    buildGroupFormationFallbackStrategy,
+    buildGroupFormationOutputContract,
+    ensureDetailedGroupStrategy,
+} from '../../data/relationship-group-strategy.js';
+import {
+    buildFallbackRoleAssignments,
+    buildRoleAnalysisOutputContract,
+    normalizeRoleAnalysisResult,
+} from '../../data/relationship-role-analysis.js';
+import {
+    buildActivityAnalysisOutputContract,
+    buildFallbackActivityAnalysis,
+    normalizeActivityAnalysisResult,
+} from '../../data/relationship-activity-analysis.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -5533,6 +5548,8 @@ window.closeStatsTooltip = closeStatsTooltip;
 window.showRelationshipStyleTooltip = showRelationshipStyleTooltip;
 window.closeRelationshipStyleTooltip = closeRelationshipStyleTooltip;
 window.generateAIRoleGuide = generateAIRoleGuide;
+window.generateAIRoleGuideWithOptions = generateAIRoleGuideWithOptions;
+window.generateAIActivityGuide = generateAIActivityGuide;
 // window.showStudentTypesTooltip = showStudentTypesTooltip; // 함수가 정의되지 않음
 // window.closeStudentTypesTooltip = closeStudentTypesTooltip; // 함수가 정의되지 않음
 
@@ -6196,32 +6213,14 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
 - "기록자": 모둠 활동 내용을 정리하고 기록하는 학생 (성실성, 꼼꼼함 높은 학생)
 - "도우미": 모둠원들을 돕고 분위기를 좋게 만드는 학생 (친화성 높은 학생)
 
-**중요: 반드시 순수한 JSON 형태로만 응답해주세요. 다른 설명 없이 JSON만 제공해주세요.**
-
-{
-  "groups": [
-    {
-      "groupNumber": 1,
-      "members": [
-        {
-          "studentId": 1,
-          "studentName": "학생명",
-          "role": "모둠장",
-          "reason": "배치 이유"
-        }
-      ],
-      "groupCharacteristics": "이 모둠의 특징",
-      "teachingTips": ["지도 팁"]
-    }
-  ],
-  "overallStrategy": "전체 모둠 구성 전략"
-}
-
-**중요 확인사항:**
-- 전체 ${students.length}명의 학생이 모두 포함되었는지 반드시 확인하세요
-- 각 학생의 studentId와 studentName이 위에 제공된 정보와 정확히 일치하는지 확인하세요
-- role은 "모둠장", "발표자", "기록자", "도우미" 중에서 선택해주세요
-- 모둠 수는 전체 학생 수에 맞게 조정하세요 (${Math.ceil(students.length / groupSize)}개 모둠 예상)
+${buildGroupFormationOutputContract({
+    studentCount: students.length,
+    groupSize,
+    positiveCount: validLinks.filter(link => link.type !== 'avoid').length,
+    avoidCount: validLinks.filter(link => link.type === 'avoid').length,
+    considerGender,
+    considerLearningLevel,
+})}
     `;
     
     try {
@@ -6236,7 +6235,13 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
         while (retryCount < maxRetries) {
             try {
                 console.log(`🤖 AI 모둠 구성 시도 ${retryCount + 1}/${maxRetries}`);
-                response = await callGeminiAPI(prompt, 8000);
+                response = await callGeminiAPI(prompt, {
+                    maxOutputTokens: 8000,
+                    maxRetries: 1,
+                    temperature: 0.2,
+                    responseMimeType: 'application/json',
+                    thinkingBudget: 1024
+                });
                 
                 if (response && response.trim() !== '') {
                     // 응답이 있으면 검증 단계로 진행
@@ -6297,20 +6302,9 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
             // 견고한 파싱: 바로 실패하면 역할 가이드 경로와 동일하게 복구를 시도한다.
             // (gemini 응답이 토큰 한도로 잘리거나 사소한 형식 오류가 있을 때, 곧장
             //  기본 알고리즘 폴백으로 떨어져 "AI가 생성하지 않고 같은 내용만" 보이던 문제를 줄인다.)
-            try {
-                parsedResult = JSON.parse(jsonText);
-            } catch (firstParseError) {
-                console.warn('⚠️ 모둠 JSON 1차 파싱 실패 - 복구 시도:', firstParseError.message);
-                const repaired = attemptJSONRepair(jsonText);
-                try {
-                    parsedResult = JSON.parse(repaired);
-                    console.log('✅ 모둠 JSON 복구 성공');
-                } catch (repairError) {
-                    const extracted = extractValidJSON(response);
-                    if (!extracted) throw firstParseError;
-                    parsedResult = JSON.parse(extracted);
-                    console.log('✅ 모둠 JSON 추출 성공');
-                }
+            parsedResult = parseGeminiJsonResponse(response);
+            if (!parsedResult) {
+                throw new Error('AI response did not contain valid group JSON');
             }
             console.log('✅ JSON 파싱 성공:', parsedResult);
 
@@ -6350,7 +6344,13 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                     const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 다음 학생들이 반드시 포함되어야 합니다: ${missingStudents.map(id => `${id}번`).join(', ')}**`;
                     
                     try {
-                        response = await callGeminiAPI(retryPrompt, 8000);
+                        response = await callGeminiAPI(retryPrompt, {
+                            maxOutputTokens: 8000,
+                            maxRetries: 1,
+                            temperature: 0.2,
+                            responseMimeType: 'application/json',
+                            thinkingBudget: 1024
+                        });
                         continue; // while 루프 계속
                     } catch (retryError) {
                         console.warn('재시도 실패:', retryError.message);
@@ -6371,7 +6371,13 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                     const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 각 학생은 정확히 한 번만 배정되어야 합니다. 중복 배정 금지!**`;
                     
                     try {
-                        response = await callGeminiAPI(retryPrompt, 8000);
+                        response = await callGeminiAPI(retryPrompt, {
+                            maxOutputTokens: 8000,
+                            maxRetries: 1,
+                            temperature: 0.2,
+                            responseMimeType: 'application/json',
+                            thinkingBudget: 1024
+                        });
                         continue; // while 루프 계속
                     } catch (retryError) {
                         console.warn('재시도 실패:', retryError.message);
@@ -6388,7 +6394,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
             break;
             
         } catch (parseError) {
-            console.error('❌ JSON 파싱 실패:', parseError);
+            console.log("AI 모둠 응답을 구조화하지 못해 기본 모둠 구성으로 전환합니다:", parseError.message);
             console.log('원본 응답:', response);
             console.log('정리된 응답:', jsonText);
             
@@ -6400,7 +6406,13 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
                 const retryPrompt = prompt + `\n\n**⚠️ 중요: 반드시 유효한 JSON 형식으로만 응답해주세요. 다른 텍스트는 포함하지 마세요.**`;
                 
                 try {
-                    response = await callGeminiAPI(retryPrompt, 8000);
+                    response = await callGeminiAPI(retryPrompt, {
+                        maxOutputTokens: 8000,
+                        maxRetries: 1,
+                        temperature: 0.2,
+                        responseMimeType: 'application/json',
+                        thinkingBudget: 1024
+                    });
                     continue; // while 루프 계속
                 } catch (retryError) {
                     console.warn('재시도 실패:', retryError.message);
@@ -6413,11 +6425,18 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
         }
         } // while 루프 종료
         
-        return parsedResult;
+        return ensureDetailedGroupStrategy(parsedResult, {
+            studentCount: students.length,
+            groupCount: parsedResult.groups.length,
+            positiveCount: validLinks.filter(link => link.type !== 'avoid').length,
+            avoidCount: validLinks.filter(link => link.type === 'avoid').length,
+            considerGender,
+            considerLearningLevel,
+        });
         
     } catch (error) {
-        console.error('AI 모둠 구성 오류:', error);
-        throw error;
+        console.log("AI 모둠 구성 중 복구 가능한 오류가 있어 기본 모둠 구성으로 전환합니다:", error.message);
+        return await generateAIFallbackGroups();
     }
 }
 
@@ -6500,7 +6519,14 @@ async function generateAIFallbackGroups() {
             groupCharacteristics: group.analysis.expectedOutcome,
             teachingTips: [`균형 점수 ${group.analysis.balanceScore}점의 모둠입니다`]
         })),
-        overallStrategy: "교우관계 데이터를 바탕으로 균형잡힌 모둠을 구성했습니다."
+        overallStrategy: buildGroupFormationFallbackStrategy({
+            studentCount: students.length,
+            groupCount: basicGroups.length,
+            positiveCount: (TeacherRelationship.sociogramData.links || []).filter(link => link.type !== 'avoid').length,
+            avoidCount: (TeacherRelationship.sociogramData.links || []).filter(link => link.type === 'avoid').length,
+            considerGender,
+            considerLearningLevel,
+        })
     };
 }
 
@@ -7405,6 +7431,7 @@ async function generateAIActivityGuide(container, forceRefresh = false) {
         console.log('🔄 강제 새로고침 모드 - 새로운 AI 관계 개선 방안 실행');
     }
     
+    let activityData;
     try {
         container.innerHTML = `
             <div class="analysis-loading">
@@ -7413,10 +7440,10 @@ async function generateAIActivityGuide(container, forceRefresh = false) {
             </div>
         `;
         
-        const activityData = await prepareActivityAnalysisData();
+        activityData = await prepareActivityAnalysisData();
         const aiActivityAnalysis = await callGeminiForActivityAnalysis(activityData);
         
-        const activityHTML = formatAIActivityResult(aiActivityAnalysis);
+        const activityHTML = formatAIActivityResult(aiActivityAnalysis, activityData);
         container.innerHTML = activityHTML;
         
         // 파이어베이스에 분석 결과 저장
@@ -7431,7 +7458,8 @@ async function generateAIActivityGuide(container, forceRefresh = false) {
         
     } catch (error) {
         console.error('AI 관계 개선 방안 오류:', error);
-        container.innerHTML = generateActivityGuideContent(TeacherRelationship.sociogramData.nodes);
+        activityData = activityData || await prepareActivityAnalysisData();
+        container.innerHTML = formatAIActivityResult(buildFallbackActivityAnalysis(activityData), activityData);
     }
 }
 
@@ -7835,122 +7863,45 @@ ${considerLearningLevel ? `
 - 미지정: 성격특성과 교우관계만으로 판단
 ` : ''}
 
-**중요: 반드시 순수한 JSON 형태로만 응답해주세요. 각 학생당 1개의 주요 역할만 추천하고, 설명은 간결하게 작성해주세요.**
-
-{
-  "roleAssignments": [
-    {
-      "studentId": 1,
-      "studentName": "학생명",
-      "recommendedRoles": [
-        {
-          "role": "리더",
-          "priority": "high",
-          "reason": "간결한 분류 이유 (1-2문장)",
-          "expectedEffect": "기대 효과 (1문장)"
-        }
-      ],
-      "personalityMatch": "역할 적합성 (1문장)",
-      "teachingTips": ["지도 방법 (1개)"]
-    }
-  ],
-  "overallStrategy": "전체 전략 (2-3문장)"
-}
+${buildRoleAnalysisOutputContract({
+    studentIds: students.map(student => student.id),
+    considerLearningLevel
+})}
     `;
     
     try {
         console.log('🤖 AI 역할 분담 분석 요청 시작...');
-        const maxTokens = Math.max(4000, students.length * 200); // 학생 수에 따라 동적 조정
+        const maxTokens = Math.max(6000, students.length * 250);
         console.log(`📊 설정된 maxOutputTokens: ${maxTokens} (학생 수: ${students.length}명)`);
         
         const response = await callGeminiAPI(prompt, {
             maxOutputTokens: maxTokens,
-            temperature: 0.7,
-            maxRetries: 2
+            temperature: 0.2,
+            maxRetries: 2,
+            responseMimeType: 'application/json',
+            thinkingBudget: 1024
         });
         
         if (!response) {
             throw new Error('AI 응답이 비어있습니다');
         }
         
-        console.log('📥 AI 원본 응답:', response.substring(0, 200) + '...');
-        
-        // JSON 파싱 시도 (고급 처리)
-        let jsonText = response.trim();
-        
-        // 마크다운 코드 블록 제거
-        if (jsonText.includes('```json')) {
-            const jsonStart = jsonText.indexOf('```json') + 7;
-            const jsonEnd = jsonText.indexOf('```', jsonStart);
-            if (jsonEnd > jsonStart) {
-                jsonText = jsonText.substring(jsonStart, jsonEnd).trim();
-            }
-        } else if (jsonText.includes('```')) {
-            const jsonStart = jsonText.indexOf('```') + 3;
-            const jsonEnd = jsonText.indexOf('```', jsonStart);
-            if (jsonEnd > jsonStart) {
-                jsonText = jsonText.substring(jsonStart, jsonEnd).trim();
-            }
-        }
-        
-        // 추가 정리: 남은 백틱이나 불필요한 문자 제거
-        jsonText = jsonText.replace(/^```json\s*/, '').replace(/```\s*$/, '').trim();
-        
-        // JSON 유효성 검사 및 파싱
-        if (!jsonText.startsWith('{') && !jsonText.startsWith('[')) {
-            // JSON이 아닌 경우 JSON 부분만 추출 시도
-            const jsonMatch = jsonText.match(/\{[\s\S]*\}/);
-            if (jsonMatch) {
-                jsonText = jsonMatch[0];
-            } else {
-                throw new Error('유효한 JSON 형식을 찾을 수 없습니다');
-            }
-        }
-        
-        console.log('🔍 파싱할 JSON 텍스트 길이:', jsonText.length);
-        console.log('🔍 파싱할 JSON 텍스트 시작:', jsonText.substring(0, 200) + '...');
-        console.log('🔍 파싱할 JSON 텍스트 끝:', '...' + jsonText.substring(jsonText.length - 200));
-        
-        // JSON 파싱 전 유효성 검사 및 복구 시도
-        let parsedResult;
-        try {
-            parsedResult = JSON.parse(jsonText);
-        } catch (parseError) {
-            console.warn('⚠️ 초기 JSON 파싱 실패, 복구 시도:', parseError.message);
-            
-            // JSON 복구 시도
-            jsonText = attemptJSONRepair(jsonText);
-            console.log('🔧 복구된 JSON 길이:', jsonText.length);
-            
-            try {
-                parsedResult = JSON.parse(jsonText);
-                console.log('✅ JSON 복구 성공');
-            } catch (repairError) {
-                console.error('❌ JSON 복구 실패:', repairError.message);
-                
-                // 마지막 시도: 더 간단한 방법으로 JSON 추출
-                console.log('🔄 간단한 JSON 추출 시도...');
-                try {
-                    const simpleRepair = extractValidJSON(response);
-                    if (simpleRepair) {
-                        parsedResult = JSON.parse(simpleRepair);
-                        console.log('✅ 간단한 JSON 추출 성공');
-                    } else {
-                        throw new Error('JSON 추출 실패');
-                    }
-                } catch (finalError) {
-                    console.error('❌ 모든 JSON 복구 시도 실패');
-                    throw new Error(`JSON 파싱 실패: ${parseError.message}`);
-                }
-            }
+        const parsedResult = normalizeRoleAnalysisResult(parseGeminiJsonResponse(response), {
+            students,
+            links,
+            considerLearningLevel
+        });
+        if (!parsedResult) {
+            console.log('AI 역할 분담 응답을 구조화하지 못해 기본 역할 분담으로 전환합니다.');
+            return buildFallbackRoleAssignments({ students, links, considerLearningLevel });
         }
         console.log('✅ AI 역할 분담 분석 완료:', parsedResult);
         
         return parsedResult;
         
     } catch (error) {
-        console.error('❌ AI 역할 분담 분석 오류:', error);
-        return generateFallbackRoleAssignments(students);
+        console.log('AI 역할 분담 분석 중 복구 가능한 오류가 있어 기본 역할 분담으로 전환합니다:', error.message);
+        return buildFallbackRoleAssignments({ students, links, considerLearningLevel });
     }
 }
 
@@ -7992,8 +7943,11 @@ function getGenderDisplay(gender) {
  * AI 역할 결과 포맷팅 (상세 버전)
  */
 async function formatAIRoleResult(aiResult) {
-    if (!aiResult || !aiResult.roleAssignments) {
-    return await generateRoleGuideContent(TeacherRelationship.sociogramData.nodes);
+    if (!aiResult || !Array.isArray(aiResult.roleAssignments)) {
+        aiResult = buildFallbackRoleAssignments({
+            students: TeacherRelationship.sociogramData.nodes,
+            links: TeacherRelationship.sociogramData.links || []
+        });
     }
     
     const { roleAssignments, overallStrategy } = aiResult;
@@ -8112,24 +8066,6 @@ async function formatAIRoleResult(aiResult) {
         });
     });
     
-    // 각 카테고리가 너무 비어있지 않도록 균등 분배
-    const totalStudents = roleAssignments.length;
-    const targetPerCategory = Math.ceil(totalStudents / 4);
-    
-    // 비어있는 카테고리에 학생들을 재분배
-    Object.keys(personalityCategories).forEach(category => {
-        if (personalityCategories[category].length === 0) {
-            // 가장 많은 카테고리에서 학생 이동
-            const maxCategory = Object.keys(personalityCategories).reduce((a, b) => 
-                personalityCategories[a].length > personalityCategories[b].length ? a : b
-            );
-            if (personalityCategories[maxCategory].length > 1) {
-                const student = personalityCategories[maxCategory].pop();
-                personalityCategories[category].push(student);
-            }
-        }
-    });
-    
     const categoryCardsHTML = Object.keys(personalityCategories).map(category => {
         const students = personalityCategories[category];
         const studentsHTML = students.length > 0 ? 
@@ -8234,50 +8170,6 @@ async function formatAIRoleResult(aiResult) {
 }
 
 /**
- * 폴백용 기본 역할 분담 생성
- */
-function generateFallbackRoleAssignments(students) {
-    const personalityCategories = ['리더', '의견조율', '관리·정리', '창의·아이디어'];
-    
-    // 각 카테고리에 균등하게 배정
-    const roleAssignments = [];
-    const studentsPerCategory = Math.ceil(students.length / personalityCategories.length);
-    
-    personalityCategories.forEach((category, categoryIndex) => {
-        const startIndex = categoryIndex * studentsPerCategory;
-        const endIndex = Math.min(startIndex + studentsPerCategory, students.length);
-        const categoryStudents = students.slice(startIndex, endIndex);
-        
-        categoryStudents.forEach(student => {
-            const categoryDescriptions = {
-                '리더': '주도적이고 결정력이 있어 다른 학생들을 이끄는 능력이 뛰어남',
-                '의견조율': '갈등을 중재하고 의견을 조율하며 협력을 이끌어내는 능력이 뛰어남',
-                '관리·정리': '체계적이고 책임감이 있어 일을 정리하고 관리하는 능력이 뛰어남',
-                '창의·아이디어': '창의적이고 독창적인 아이디어를 제시하며 새로운 관점을 제공함'
-            };
-            
-            roleAssignments.push({
-                studentId: student.id,
-                studentName: student.name,
-                recommendedRoles: [{
-                    role: category,
-                    priority: 'medium',
-                    reason: categoryDescriptions[category] || '교우관계와 성격 특성을 고려한 기본 분류',
-                    expectedEffect: `${category} 특성을 활용한 학급 활동 참여`
-                }],
-                personalityMatch: `${category} 특성에 적합한 것으로 판단됩니다`,
-                teachingTips: [`${category} 특성을 발휘할 수 있는 기회를 제공해주세요`]
-            });
-        });
-    });
-    
-    return {
-        roleAssignments,
-        overallStrategy: '교우관계 데이터를 바탕으로 기본적인 역할 분담을 제안했습니다. 학생들의 특성을 더 파악한 후 조정해주세요.'
-    };
-}
-
-/**
  * 관계 개선 활동 분석 데이터 준비 (개선된 버전)
  */
 async function prepareActivityAnalysisData() {
@@ -8286,7 +8178,10 @@ async function prepareActivityAnalysisData() {
             totalStudents: 0,
             positiveRelationships: 0,
             mutualRelationships: 0,
+            avoidRelationships: 0,
             isolatedStudents: 0,
+            isolatedStudentIds: [],
+            highlyAvoidedStudents: [],
             popularStudents: 0,
             connectionDensity: 0
         };
@@ -8294,27 +8189,42 @@ async function prepareActivityAnalysisData() {
 
     const nodes = TeacherRelationship.sociogramData.nodes;
     const links = TeacherRelationship.sociogramData.links;
+    const positiveLinks = links.filter(link => link.type !== 'avoid');
+    const avoidLinks = links.filter(link => link.type === 'avoid');
     
     // 기본 통계 계산
     const totalStudents = nodes.length;
     
     // 긍정적 관계 계산 (avoid 제외한 모든 관계)
-    const positiveRelationships = links.filter(link => link.type !== 'avoid').length;
+    const positiveRelationships = positiveLinks.length;
+    const avoidRelationships = avoidLinks.length;
     
     // 상호 관계 계산
     const mutualRelationships = calculateMutualRelationships(links);
     
     // 고립 학생 계산 (긍정적 관계에서 선택받지 못한 학생)
     const positivelySelectedStudents = new Set(
-        links.filter(link => link.type !== 'avoid').map(link => link.target)
+        positiveLinks.map(link => Number(link.target))
     );
-    const isolatedStudents = nodes.filter(node => 
-        !positivelySelectedStudents.has(node.id)
-    ).length;
+    const isolatedStudentIds = nodes
+        .filter(node => !positivelySelectedStudents.has(Number(node.id)))
+        .map(node => Number(node.id));
+    const isolatedStudents = isolatedStudentIds.length;
+
+    const avoidCounts = {};
+    avoidLinks.forEach(link => {
+        const id = Number(link.target);
+        avoidCounts[id] = (avoidCounts[id] || 0) + 1;
+    });
+    const highlyAvoidedStudents = Object.entries(avoidCounts)
+        .map(([id, count]) => ({ id: Number(id), count }))
+        .filter(item => item.count >= 2)
+        .sort((a, b) => b.count - a.count || a.id - b.id)
+        .slice(0, 3);
     
     // 인기 학생 계산 (긍정적 관계에서 3회 이상 선택받은 학생)
     const incomingCounts = {};
-    links.filter(link => link.type !== 'avoid').forEach(link => {
+    positiveLinks.forEach(link => {
         incomingCounts[link.target] = (incomingCounts[link.target] || 0) + 1;
     });
     const popularStudents = Object.values(incomingCounts).filter(count => count >= 3).length;
@@ -8328,19 +8238,25 @@ async function prepareActivityAnalysisData() {
         totalStudents,
         positiveRelationships,
         mutualRelationships,
+        avoidRelationships,
         isolatedStudents,
+        isolatedStudentIds,
+        highlyAvoidedStudents,
         popularStudents,
         connectionDensity,
         totalLinks: links.length,
-        positiveLinks: links.filter(link => link.type !== 'avoid').length,
-        avoidLinks: links.filter(link => link.type === 'avoid').length
+        positiveLinks: positiveLinks.length,
+        avoidLinks: avoidLinks.length
     });
 
     return {
         totalStudents,
         positiveRelationships,
         mutualRelationships,
+        avoidRelationships,
         isolatedStudents,
+        isolatedStudentIds,
+        highlyAvoidedStudents,
         popularStudents,
         connectionDensity
     };
@@ -8391,7 +8307,10 @@ async function callGeminiForActivityAnalysis(data) {
 - 전체 학생 수: ${data.totalStudents}명
 - 긍정적 관계: ${data.positiveRelationships}개
 - 상호 관계: ${data.mutualRelationships}개
+- 회피 관계: ${data.avoidRelationships}개
 - 고립 위험 학생: ${data.isolatedStudents}명
+- 고립 위험 학생 번호: ${data.isolatedStudentIds.join(', ') || '없음'}
+- 회피 선택 집중 학생: ${data.highlyAvoidedStudents.map(item => `${item.id}번(${item.count}회)`).join(', ') || '없음'}
 - 인기 학생: ${data.popularStudents}명
 - 연결 밀도: ${data.connectionDensity}%
 
@@ -8402,77 +8321,36 @@ async function callGeminiForActivityAnalysis(data) {
 각 활동은 초등학생 수준에 맞고, 교실에서 바로 실행 가능하며, 구체적인 진행 방법을 포함해주세요.
 기대 효과는 각 항목을 10-15자 이내로 간단명료하게 작성하고, 마침표로 구분해주세요.
 
-JSON 형식으로 응답해주세요:
-{
-  "activities": [
-    {
-      "category": "소통·협력 증진",
-      "icon": "🤝",
-      "title": "구체적이고 실행 가능한 활동명",
-      "description": "활동의 목적과 진행 방식을 구체적으로 설명 (3-4줄)",
-      "duration": "정확한 소요 시간 (예: 25-30분)",
-      "participants": "구체적 참여 형태 (예: 4명씩 모둠, 2명씩 짝)",
-      "materials": "실제 필요한 준비물들을 구체적으로 나열",
-      "steps": [
-        "구체적인 실행 단계 1 (세부 방법 포함)",
-        "구체적인 실행 단계 2 (세부 방법 포함)",
-        "구체적인 실행 단계 3 (세부 방법 포함)",
-        "구체적인 실행 단계 4 (세부 방법 포함)",
-        "구체적인 실행 단계 5 (세부 방법 포함)"
-      ],
-      "expectedEffect": "학급 관계 개선. 소통 능력 향상. 협력 의식 증진"
-    },
-    {
-      "category": "관계 형성 지원",
-      "icon": "💝",
-      "title": "구체적이고 실행 가능한 활동명",
-      "description": "활동의 목적과 진행 방식을 구체적으로 설명 (3-4줄)",
-      "duration": "정확한 소요 시간 (예: 30-35분)",
-      "participants": "구체적 참여 형태",
-      "materials": "실제 필요한 준비물들을 구체적으로 나열",
-      "steps": [
-        "구체적인 실행 단계 1 (세부 방법 포함)",
-        "구체적인 실행 단계 2 (세부 방법 포함)",
-        "구체적인 실행 단계 3 (세부 방법 포함)",
-        "구체적인 실행 단계 4 (세부 방법 포함)",
-        "구체적인 실행 단계 5 (세부 방법 포함)"
-      ],
-      "expectedEffect": "학급 관계 개선. 소통 능력 향상. 협력 의식 증진"
-    }
-  ],
-  "overallRecommendation": "현재 학급 상황에 맞는 구체적인 추천 이유와 실행 시 주의사항"
-}
+${buildActivityAnalysisOutputContract(data)}
 `;
 
     try {
         const response = await callGeminiAPI(prompt, {
             maxRetries: 2,
-            temperature: 0.8,
-            maxOutputTokens: 2000
+            temperature: 0.3,
+            maxOutputTokens: 5000,
+            responseMimeType: 'application/json',
+            thinkingBudget: 1024
         });
         
-        // JSON 응답에서 마크다운 코드 블록 제거
-        let cleanResponse = response;
-        if (response.includes('```json')) {
-            cleanResponse = response.replace(/```json\s*/g, '').replace(/\s*```/g, '');
-        } else if (response.includes('```')) {
-            cleanResponse = response.replace(/```\s*/g, '').replace(/\s*```/g, '');
+        const result = normalizeActivityAnalysisResult(parseGeminiJsonResponse(response), data);
+        if (!result) {
+            console.log('AI 활동 응답을 구조화하지 못해 기본 활동 추천으로 전환합니다.');
+            return buildFallbackActivityAnalysis(data);
         }
-        
-        const result = JSON.parse(cleanResponse);
         return result;
     } catch (error) {
-        console.error('AI 활동 분석 API 호출 실패:', error);
-        return null;
+        console.log('AI 활동 분석을 완료하지 못해 기본 활동 추천으로 전환합니다:', error.message);
+        return buildFallbackActivityAnalysis(data);
     }
 }
 
 /**
  * AI 활동 결과 포맷팅 (카드 형식)
  */
-function formatAIActivityResult(aiResult) {
+function formatAIActivityResult(aiResult, activityData = {}) {
     if (!aiResult || !aiResult.activities || aiResult.activities.length === 0) {
-        return generateActivityGuideContent(TeacherRelationship.sociogramData.nodes);
+        aiResult = buildFallbackActivityAnalysis(activityData);
     }
 
     const activitiesHTML = aiResult.activities.map((activity, index) => `
@@ -8516,97 +8394,6 @@ function formatAIActivityResult(aiResult) {
             <h5 style="margin: 0 0 8px 0; color: #0c4a6e; font-weight: 600;">🎯 AI 추천 이유</h5>
             <p style="margin: 0; font-size: 0.9rem; color: #0c4a6e; line-height: 1.5; text-align: justify;">
                 ${aiResult.overallRecommendation}
-            </p>
-        </div>
-        
-        <div class="activities-grid-container relationship-improvement" style="grid-template-columns: 1fr 1fr !important; gap: 20px !important; display: grid !important;">
-            ${activitiesHTML}
-        </div>
-    `;
-}
-
-/**
- * 관계 개선 활동 가이드 생성
- */
-function generateActivityGuideContent(students) {
-    const defaultActivities = [
-        {
-            category: "소통·협력 증진",
-            icon: "🤝",
-            title: "짝꿍 미션 챌린지",
-            description: "평소 대화가 적은 학생들을 짝으로 구성하여 함께 해결해야 하는 미션을 수행합니다. 서로 도움을 주고받으며 자연스럽게 친밀감을 형성하고 소통 기회를 늘립니다.",
-            duration: "25-30분",
-            participants: "2명씩 짝 구성",
-            materials: "미션카드, 스티커, 활동 기록지, 타이머",
-            steps: [
-                "평소 대화가 적은 학생들을 의도적으로 짝 구성",
-                "각 짝에게 협력이 필요한 미션카드 배부 (퍼즐 맞추기, 공동 그림 그리기 등)",
-                "10분씩 3라운드로 나누어 다양한 미션 수행",
-                "미션 완료 후 서로에게 칭찬 스티커 붙여주기",
-                "전체 앞에서 짝꿍의 좋은 점 한 가지씩 발표"
-            ],
-            expectedEffect: "새로운 친구와의 관계 형성, 협력을 통한 성취감, 상호 이해 증진"
-        },
-        {
-            category: "관계 형성 지원", 
-            icon: "💝",
-            title: "마음 편지 릴레이",
-            description: "익명으로 서로에게 격려와 응원의 편지를 쓰고 전달하는 활동입니다. 평소 표현하지 못했던 고마운 마음이나 응원 메시지를 전하며 학급 전체의 따뜻한 분위기를 만듭니다.",
-            duration: "35-40분",
-            participants: "전체 학급",
-            materials: "편지지, 색연필, 편지함, 스티커, 음악",
-            steps: [
-                "각자 예쁜 편지지에 학급 친구 중 한 명에게 보낼 격려 편지 작성",
-                "편지에는 그 친구의 좋은 점이나 고마웠던 일 적기 (익명 가능)",
-                "완성된 편지를 학급 편지함에 넣고 음악과 함께 돌리기",
-                "각자 자신에게 온 편지를 받아 조용히 읽어보기",
-                "소감을 나누고 싶은 친구들은 자유롭게 발표"
-            ],
-            expectedEffect: "긍정적 피드백 경험, 자존감 향상, 학급 공동체 의식 강화"
-        }
-    ];
-
-    const activitiesHTML = defaultActivities.map((activity, index) => `
-        <div class="activity-card-compact ${index === 0 ? 'communication' : 'relationship'}">
-            <div class="card-header">
-                <div class="title-row">
-                    <span class="activity-emoji">${activity.icon}</span>
-                    <h4 class="activity-title">${activity.title}</h4>
-                </div>
-                <div class="activity-category">${activity.category}</div>
-            </div>
-            <div class="card-body">
-                <p class="activity-description">${activity.description}</p>
-                
-                <div class="activity-details">
-                    <div class="detail-row">
-                        <span class="detail-label">📋 준비물:</span>
-                        <span class="detail-value">${activity.materials}</span>
-                    </div>
-                </div>
-
-                <div class="activity-steps">
-                    <h5>📝 진행 순서</h5>
-                    <ol style="text-align: justify;">
-                        ${activity.steps.map(step => `<li style="text-align: justify; margin-bottom: 8px;">${step}</li>`).join('')}
-                    </ol>
-                </div>
-
-                <div class="expected-effect">
-                    <h5>✨ 기대 효과</h5>
-                    <div style="display: flex; justify-content: center; align-items: center; gap: 5px; flex-wrap: wrap; margin: 0; padding: 10px 0;">
-                        ${activity.expectedEffect.split('.').filter(effect => effect.trim()).map(effect => `<span style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 20px; padding: 6px 12px; font-size: 0.85rem; color: #0c4a6e; white-space: nowrap;">• ${effect.trim()}</span>`).join('')}
-                    </div>
-                </div>
-            </div>
-        </div>
-    `).join('');
-
-    return `
-        <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
-            <h5 style="margin: 0 0 8px 0; color: #64748b; font-weight: 600;">📝 기본 활동 추천</h5>
-            <p style="margin: 0; font-size: 0.9rem; color: #64748b; line-height: 1.5; text-align: justify;">
-                학급의 교우관계 향상을 위한 기본적인 활동들입니다. 상황에 맞게 조정하여 활용해주세요.
             </p>
         </div>
         
@@ -8909,6 +8696,13 @@ ${data.students.isolatedList.length > 0 ? `- 해당 학생: ${data.students.isol
 ## 회피 관계 상세 사유
 ${data.students.avoidDetails.map(d => `- ${d.from}번 학생이 ${d.to}번 학생을 회피함${d.reason ? ` (사유: ${d.reason})` : ''}`).join('\n') || '회피 관계 상세 사유 없음'}
 
+## 분석 품질 기준
+- overallAssessment는 7~10문장으로 작성하고, 단순 요약이 아니라 학급 관계 구조의 원인과 지도 우선순위를 함께 설명하세요.
+- strengths는 최소 4개를 작성하고, 각각 관찰 근거와 교사가 유지하면 좋은 행동을 포함하세요.
+- concerns는 최소 4개를 작성하고, 위험 신호, 우선 개입 대상, 바로 실행할 지도 방안을 포함하세요.
+- 학생 이름은 쓰지 말고 번호만 사용하세요. 진단처럼 단정하지 말고 교사의 관찰과 지도에 도움이 되는 표현으로 작성하세요.
+- JSON 문자열 안에는 큰따옴표를 쓰지 말고, 필요한 경우 작은따옴표나 괄호를 사용하세요.
+
 **중요: 반드시 순수한 JSON 형태로만 응답해주세요. 마크다운이나 다른 설명 없이 JSON만 제공해주세요.**
 
 {
@@ -8923,45 +8717,21 @@ ${data.students.avoidDetails.map(d => `- ${d.from}번 학생이 ${d.to}번 학�
     try {
         const response = await callGeminiAPI(prompt, {
             temperature: 0.7,
-            maxTokens: 2000
+            maxOutputTokens: 3200
         });
         
         if (!response) {
             throw new Error('AI 응답이 비어있습니다');
         }
         
-        // JSON 파싱 시도 (안전한 방식)
-        try {
-            // 응답에서 JSON 부분만 추출 시도
-            let jsonText = response.trim();
-            
-            // 마크다운 코드 블록이 있다면 제거
-            if (jsonText.includes('```json')) {
-                const jsonStart = jsonText.indexOf('```json') + 7;
-                const jsonEnd = jsonText.indexOf('```', jsonStart);
-                if (jsonEnd > jsonStart) {
-                    jsonText = jsonText.substring(jsonStart, jsonEnd).trim();
-                }
-            } else if (jsonText.includes('```')) {
-                const jsonStart = jsonText.indexOf('```') + 3;
-                const jsonEnd = jsonText.indexOf('```', jsonStart);
-                if (jsonEnd > jsonStart) {
-                    jsonText = jsonText.substring(jsonStart, jsonEnd).trim();
-                }
-            }
-            
-            console.log('🔍 정리된 JSON 텍스트:', jsonText.substring(0, 200) + '...');
-            
-            const parsedResult = JSON.parse(jsonText);
-            console.log('✅ 종합 분석 JSON 파싱 성공:', parsedResult);
-            
-            return parsedResult;
-            
-        } catch (parseError) {
-            console.warn('AI 응답 JSON 파싱 실패, 기본 분석 사용:', parseError);
-            console.log('원본 응답:', response);
+        const parsedResult = parseGeminiJsonResponse(response) || parseRelationshipAnalysisLoose(response, data);
+        if (!parsedResult) {
+            console.log('AI 종합분석 응답을 구조화하지 못해 기본 분석으로 전환합니다.');
             return generateFallbackAnalysis(data);
         }
+        const qualityCheckedResult = ensureRelationshipAnalysisQuality(parsedResult, data);
+        console.log('✅ 종합 분석 JSON 파싱 성공:', qualityCheckedResult);
+        return qualityCheckedResult;
         
     } catch (error) {
         console.error('Gemini API 호출 오류:', error);
@@ -9026,22 +8796,148 @@ function formatAIAnalysisResult(analysis) {
 function generateFallbackAnalysis(data) {
     const isolatedCount = data.students.isolated;
     const mutualRatio = data.relationships.total > 0 ? (data.relationships.mutual * 2 / data.relationships.total * 100).toFixed(1) : 0;
+    const averagePositive = data.classInfo.totalStudents > 0 ? (data.relationships.positive / data.classInfo.totalStudents).toFixed(1) : '0.0';
+    const relationshipDensity = data.classInfo.totalStudents > 1
+        ? (data.relationships.positive / (data.classInfo.totalStudents * (data.classInfo.totalStudents - 1)) * 100).toFixed(1)
+        : '0.0';
+    const isolatedText = data.students.isolatedList.length > 0
+        ? data.students.isolatedList.map(s => `${s.id}번`).join(', ')
+        : '현재 뚜렷하게 확인된 학생 없음';
+    const avoidText = data.relationships.avoid > 0
+        ? `${data.relationships.avoid}건의 회피 관계가 있어 활동 전 자리 배치와 모둠 구성에서 정서적 안전을 먼저 확인해야 합니다.`
+        : '회피 관계가 뚜렷하게 나타나지 않아 공동 활동을 확장하기 좋은 조건입니다.';
     
     return {
-        overallAssessment: `이 학급은 총 ${data.classInfo.totalStudents}명의 학생으로 구성되어 있으며, ${data.relationships.positive}개의 긍정적 관계가 형성되어 있습니다. 학생 1명당 평균 ${(data.relationships.positive / data.classInfo.totalStudents).toFixed(1)}개의 긍정적 관계를 맺고 있으며, 상호 관계 비율은 ${mutualRatio}%입니다. 이는 ${mutualRatio >= 60 ? '매우 안정적이고 건강한' : mutualRatio >= 30 ? '보통 수준의 양호한' : '개선이 필요한'} 교우관계 상태를 나타냅니다. ${data.relationships.mutual}쌍의 상호 선택 관계가 있어 학급 내 유대감이 ${mutualRatio >= 50 ? '강하게' : '적당히'} 형성되어 있습니다.`,
+        overallAssessment: `이 학급은 총 ${data.classInfo.totalStudents}명의 학생으로 구성되어 있으며, ${data.relationships.positive}개의 긍정적 관계가 확인됩니다. 학생 1명당 평균 ${averagePositive}개의 긍정적 선택이 있어 기본적인 교류 기반은 형성되어 있지만, 관계 밀도는 ${relationshipDensity}%로 모든 학생이 고르게 연결되었다고 보기는 어렵습니다. 상호 선택 관계는 ${data.relationships.mutual}쌍이고 상호 관계 비율은 ${mutualRatio}%이므로, 안정적인 친구 관계가 일부 존재하는 동시에 관계가 특정 학생 또는 소그룹에 집중될 가능성을 함께 살펴야 합니다. 고립 위험 학생은 ${isolatedCount}명(${isolatedText})으로 확인되어, 공개적인 지적보다 자연스럽게 함께 성공 경험을 만들 수 있는 짝 활동과 역할 부여가 필요합니다. ${avoidText} 담임 지도에서는 인기 학생 중심의 활동만 반복하기보다 선택을 적게 받은 학생이 부담 없이 참여할 수 있는 짧은 협력 과제를 먼저 배치하는 것이 좋습니다. 다음 2~3주 동안은 모둠 구성, 자리 배치, 공동 목표 활동을 통해 약한 연결을 늘리고, 상호 선택 관계가 생기는지 월별로 비교 관찰하는 것이 우선입니다.`,
         strengths: [
-            `전체 ${data.classInfo.totalStudents}명 중 ${data.classInfo.totalStudents - isolatedCount}명이 긍정적 관계를 형성하고 있음`,
-            `다양한 관계 유형이 균형있게 분포되어 있음`,
-            `학급 내 상호 소통이 활발하게 이루어지고 있음`
+            `전체 ${data.classInfo.totalStudents}명 중 ${data.classInfo.totalStudents - isolatedCount}명이 한 번 이상 긍정적 관계망 안에 들어와 있어 관계 확장의 출발점이 있습니다.`,
+            `${data.relationships.mutual}쌍의 상호 선택 관계가 있어 안정적인 협력 짝을 학습 활동의 지지 기반으로 활용할 수 있습니다.`,
+            `긍정적 선택이 ${data.relationships.positive}건 누적되어 있어 모둠 활동을 설계할 때 완전히 새로 관계를 만들기보다 기존 연결을 다리로 삼을 수 있습니다.`,
+            `관계 유형 데이터가 누적되어 있어 놀이, 학습, 신뢰, 도움 요청처럼 상황별 관계를 나누어 지도할 수 있습니다.`
         ],
-        concerns: isolatedCount > 0 ? [
-            `<span style="font-size: 16px !important; font-weight: 600 !important; color: #dc2626 !important;">${isolatedCount}명의 학생이 사회적 고립 위험에 노출됨</span>`,
-            `일부 학생들의 관계 형성 기회가 제한적임`
-        ] : [
-            `현재 특별한 주의사항은 없으나 지속적인 관찰 필요`,
-            `관계의 깊이를 더욱 발전시킬 여지가 있음`
+        concerns: [
+            isolatedCount > 0 ? `${isolatedText} 학생은 선택받은 경험이 적어 공개 발표나 경쟁 활동보다 안전한 2~3인 협력 활동으로 먼저 연결해야 합니다.` : '현재 뚜렷한 고립 위험 학생은 없지만, 월별 변화에서 선택 수가 급감하는 학생이 있는지 관찰해야 합니다.',
+            data.relationships.avoid > 0 ? `회피 관계 ${data.relationships.avoid}건은 모둠 배정 전에 직접 충돌 가능성을 낮추는 자리 배치와 역할 조정이 필요합니다.` : '회피 관계가 적더라도 친한 친구끼리만 고정되는 패턴은 약한 연결 형성을 방해할 수 있습니다.',
+            `상호 관계 비율 ${mutualRatio}%는 관계의 안정성을 판단하는 핵심 지표이므로, 단순 선택 수보다 서로 선택한 쌍이 늘어나는지 확인해야 합니다.`,
+            `선택을 많이 받은 학생에게 조정 역할이 과도하게 몰리면 피로감이 생길 수 있어, 리더 역할과 도움 역할을 여러 학생에게 분산하는 지도가 필요합니다.`
         ]
     };
+}
+
+function ensureRelationshipAnalysisQuality(analysis, data) {
+    const fallback = generateFallbackAnalysis(data);
+    if (!analysis || typeof analysis !== 'object') return fallback;
+
+    const overallAssessment = cleanLooseJsonText(analysis.overallAssessment || '');
+    const strengths = Array.isArray(analysis.strengths)
+        ? analysis.strengths.map(cleanLooseJsonText).filter(Boolean)
+        : [];
+    const concerns = Array.isArray(analysis.concerns)
+        ? analysis.concerns.map(cleanLooseJsonText).filter(Boolean)
+        : [];
+
+    return {
+        overallAssessment: overallAssessment.length >= 350 ? overallAssessment : fallback.overallAssessment,
+        strengths: strengths.length >= 4 ? strengths : fallback.strengths,
+        concerns: concerns.length >= 4 ? concerns : fallback.concerns
+    };
+}
+
+function normalizeGeminiJsonText(responseText) {
+    let jsonText = String(responseText || '').trim();
+
+    if (jsonText.includes('```json')) {
+        jsonText = jsonText.substring(jsonText.indexOf('```json') + 7).trim();
+    } else if (jsonText.includes('```')) {
+        jsonText = jsonText.substring(jsonText.indexOf('```') + 3).trim();
+    }
+
+    jsonText = jsonText.replace(/```\s*$/g, '').trim();
+
+    const extractedJson = extractValidJSON(jsonText) || extractValidJSON(responseText);
+    if (extractedJson) return extractedJson;
+
+    const jsonMatch = jsonText.match(/\{[\s\S]*\}/);
+    return jsonMatch ? jsonMatch[0] : jsonText;
+}
+
+function parseGeminiJsonResponse(responseText) {
+    const jsonText = normalizeGeminiJsonText(responseText);
+    if (!jsonText || (!jsonText.startsWith('{') && !jsonText.startsWith('['))) {
+        return null;
+    }
+
+    try {
+        return JSON.parse(jsonText);
+    } catch (_firstError) {
+        try {
+            return JSON.parse(attemptJSONRepair(jsonText));
+        } catch (_repairError) {
+            const extracted = extractValidJSON(jsonText) || extractValidJSON(responseText);
+            if (!extracted) return null;
+            try {
+                return JSON.parse(extracted);
+            } catch (_extractError) {
+                return null;
+            }
+        }
+    }
+}
+
+function parseRelationshipAnalysisLoose(text, data) {
+    const fallback = generateFallbackAnalysis(data);
+    const source = String(text || '');
+    const overallAssessment = extractStringBeforeField(source, 'overallAssessment', 'strengths')
+        || extractQuotedField(source, 'overallAssessment')
+        || fallback.overallAssessment;
+    const strengths = extractArrayFieldLoose(source, 'strengths');
+    const concerns = extractArrayFieldLoose(source, 'concerns');
+
+    if (!overallAssessment && strengths.length === 0 && concerns.length === 0) {
+        return null;
+    }
+
+    return {
+        overallAssessment,
+        strengths: strengths.length > 0 ? strengths : fallback.strengths,
+        concerns: concerns.length > 0 ? concerns : fallback.concerns
+    };
+}
+
+function extractStringBeforeField(text, fieldName, nextFieldName) {
+    const pattern = new RegExp(`"${fieldName}"\\s*:\\s*"([\\s\\S]*?)"\\s*,\\s*"${nextFieldName}"\\s*:`);
+    const match = text.match(pattern);
+    return match ? cleanLooseJsonText(match[1]) : '';
+}
+
+function extractQuotedField(text, fieldName) {
+    const pattern = new RegExp(`"${fieldName}"\\s*:\\s*"([\\s\\S]*?)"\\s*(?:,\\s*"\\w+"\\s*:|\\})`);
+    const match = text.match(pattern);
+    return match ? cleanLooseJsonText(match[1]) : '';
+}
+
+function extractArrayFieldLoose(text, fieldName) {
+    const pattern = new RegExp(`"${fieldName}"\\s*:\\s*\\[([\\s\\S]*?)\\]\\s*(?:,\\s*"\\w+"\\s*:|\\})`);
+    const match = text.match(pattern);
+    if (!match) return [];
+
+    const arrayText = `[${match[1]}]`;
+    try {
+        const parsed = JSON.parse(arrayText);
+        return Array.isArray(parsed) ? parsed.map(cleanLooseJsonText).filter(Boolean) : [];
+    } catch (_error) {
+        return [...match[1].matchAll(/"([\s\S]*?)"\s*(?:,|$)/g)]
+            .map((item) => cleanLooseJsonText(item[1]))
+            .filter(Boolean);
+    }
+}
+
+function cleanLooseJsonText(value) {
+    return String(value || '')
+        .replace(/\\"/g, '"')
+        .replace(/\\n/g, '\n')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 
 
@@ -10475,6 +10371,8 @@ function showRelationshipContainers() {
 window.generateGroups = generateGroups;
 window.generateGroupsWithAI = generateGroupsWithAI;
 window.generateAIComprehensiveAnalysis = generateAIComprehensiveAnalysis;
+window.generateAIRoleGuideWithOptions = generateAIRoleGuideWithOptions;
+window.generateAIActivityGuide = generateAIActivityGuide;
 window.onRelationshipMonthChange = onRelationshipMonthChange;
 window.callGeminiForGroupFormation = callGeminiForGroupFormation;
 window.initializeEducationalGuides = initializeEducationalGuides;

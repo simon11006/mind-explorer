@@ -134,6 +134,30 @@ describe('callGeminiAPI', () => {
     expect(body.contents[0].parts[0].text).toBe('my prompt');
   });
 
+  it('passes an optional JSON response MIME type to Gemini', async () => {
+    fetch.mockResolvedValue(makeOkResponse('{"ok":true}'));
+    await callGeminiAPI('json prompt', {
+      maxRetries: 1,
+      _forceApiKey: VALID_KEY,
+      responseMimeType: 'application/json',
+    });
+
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.generationConfig.responseMimeType).toBe('application/json');
+  });
+
+  it('passes an optional thinking budget to Gemini', async () => {
+    fetch.mockResolvedValue(makeOkResponse('{"ok":true}'));
+    await callGeminiAPI('structured prompt', {
+      maxRetries: 1,
+      _forceApiKey: VALID_KEY,
+      thinkingBudget: 1024,
+    });
+
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 1024 });
+  });
+
   it('uses specified model in request URL', async () => {
     fetch.mockResolvedValue(makeOkResponse('ok'));
     await callGeminiAPI('p', { maxRetries: 1, model: 'gemini-pro', _forceApiKey: VALID_KEY });

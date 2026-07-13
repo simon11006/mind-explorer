@@ -97,6 +97,10 @@ async function callGeminiWithKey({ prompt, options, apiKey, model }) {
         topK: options.topK || 40,
         topP: options.topP || 0.95,
         maxOutputTokens: options.maxOutputTokens || 1024,
+        ...(options.responseMimeType ? { responseMimeType: options.responseMimeType } : {}),
+        ...(Number.isFinite(options.thinkingBudget)
+          ? { thinkingConfig: { thinkingBudget: options.thinkingBudget } }
+          : {}),
       },
     }),
   });
