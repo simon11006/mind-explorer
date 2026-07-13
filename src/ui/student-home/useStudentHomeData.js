@@ -17,6 +17,7 @@ import { fetchClassMissions } from '../../data/class-missions-repository.js';
 import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
 import { buildDailyQuests, buildTeacherMissionItems } from '../../data/daily-quests.js';
 import { computeConsecutiveWeekdayStreak } from '../../data/emotion-history-stats.js';
+import { hasCompleteStudentHomeIdentity, normalizeStudentHomeIdentity } from './student-home-identity.js';
 
 const fsDeps = { db, collection, query, where, getDocs, getDoc, setDoc, doc };
 
@@ -87,17 +88,22 @@ export function useStudentHomeData(userInfo) {
   const [state, setState] = useState({ loading: true, error: '', data: null });
 
   const fetchData = useCallback(async () => {
-    if (!userInfo || !userInfo.school) return;
+    if (!userInfo) return;
+
+    const identity = normalizeStudentHomeIdentity(userInfo);
+    if (!hasCompleteStudentHomeIdentity(identity)) {
+      setState({ loading: false, error: '', data: null });
+      return;
+    }
+
     setState((s) => ({ ...s, loading: true, error: '' }));
 
     try {
-      const { school, grade, class: cls, number } = userInfo;
-      const identity = { school, grade, class: cls, number };
       const todayYmd = todayYmdLocal();
 
       const [emotions, baseTests, kfd, learningProgress, learnedWords, badges, classLevel, missions, counseling] = await Promise.all([
         settle(fetchStudentEmotionRecords(identity, fsDeps), [], 'emotions'),
-        settle(fetchStudentRecordTests(userInfo, fsDeps), {}, 'tests'),
+        settle(fetchStudentRecordTests({ ...userInfo, ...identity }, fsDeps), {}, 'tests'),
         settle(fetchKfdTests(identity), [], 'kfd'),
         settle(fetchStudentEmotionLearningProgress(identity, fsDeps), [], 'learning'),
         settle(fetchStudentWordProgress(identity, fsDeps), {}, 'words'),

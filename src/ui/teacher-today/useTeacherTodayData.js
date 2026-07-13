@@ -49,6 +49,17 @@ function buildStudentConditions(school, grade, classNum) {
   return [];
 }
 
+async function fetchStudentsForTodayScope(school, grade, classNum) {
+  const students = await queryStudents(buildStudentConditions(school, grade, classNum), fsDeps);
+  if (students.length || !school || !grade || !classNum) return students;
+
+  return queryStudents([
+    ['school', '==', school],
+    ['grade', '==', String(grade)],
+    ['class', '==', String(classNum)],
+  ], fsDeps);
+}
+
 function getRequestDateStr(req) {
   if (req.requestDate) return req.requestDate.split('T')[0];
   if (req.date) {
@@ -161,7 +172,7 @@ export function useTeacherTodayData(teacherInfo, selectedDate) {
         aiChatSessions,
         scheduledCounseling,
       ] = await Promise.all([
-        queryStudents(buildStudentConditions(school, grade, classNum), fsDeps),
+        fetchStudentsForTodayScope(school, grade, classNum),
         fetchClassEmotionRecordsByDate({ date: selectedDate, ...scope }, fsDeps),
         Promise.all(weekDates.map(date => fetchClassEmotionRecordsByDate({ date, ...scope }, fsDeps))),
         fetchPendingCounselingRequests(scope, fsDeps),

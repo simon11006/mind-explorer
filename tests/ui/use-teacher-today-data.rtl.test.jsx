@@ -65,6 +65,27 @@ describe('useTeacherTodayData', () => {
     expect(result.current.students).toHaveLength(1);
   });
 
+  it('retries the class roster with string grade and class values', async () => {
+    queryStudents
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ id: 's1', name: '학생' }]);
+
+    const { result } = renderHook(() => useTeacherTodayData(TEACHER_INFO, TODAY));
+    await act(async () => {});
+
+    expect(result.current.students).toHaveLength(1);
+    expect(queryStudents).toHaveBeenNthCalledWith(1, [
+      ['school', '==', TEACHER_INFO.school],
+      ['grade', '==', 5],
+      ['class', '==', 1],
+    ], expect.any(Object));
+    expect(queryStudents).toHaveBeenNthCalledWith(2, [
+      ['school', '==', TEACHER_INFO.school],
+      ['grade', '==', '5'],
+      ['class', '==', '1'],
+    ], expect.any(Object));
+  });
+
   it('does not fetch when teacherInfo is null', async () => {
     const { result } = renderHook(() => useTeacherTodayData(null, TODAY));
     await act(async () => {});
