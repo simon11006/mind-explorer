@@ -250,6 +250,36 @@ function NetworkComparison({ baseMonth, comparisonMonth, comparison }) {
   );
 }
 
+function SnapshotStudentList({ students, ordered = false, showVotes = false, warning = false, emptyText }) {
+  if (!students.length) return <p className="rnp-snapshot-empty">{emptyText}</p>;
+  const List = ordered ? 'ol' : 'ul';
+  return (
+    <List className={`rnp-snapshot-list${warning ? ' is-warning' : ''}`}>
+      {students.map((student) => (
+        <li key={student.number}>
+          {student.number}번 {student.name}
+          {showVotes ? <em>{student.received}표</em> : null}
+        </li>
+      ))}
+    </List>
+  );
+}
+
+function MonthStudentComparison({ baseMonth, comparisonMonth, baseStudents, comparisonStudents, ordered, showVotes, warning, emptyText }) {
+  return (
+    <div className="rnp-month-student-comparison">
+      <section>
+        <h6>비교 달 <span>{monthLabel(comparisonMonth)}</span></h6>
+        <SnapshotStudentList students={comparisonStudents} ordered={ordered} showVotes={showVotes} warning={warning} emptyText={emptyText} />
+      </section>
+      <section>
+        <h6>기준 달 <span>{monthLabel(baseMonth)}</span></h6>
+        <SnapshotStudentList students={baseStudents} ordered={ordered} showVotes={showVotes} warning={warning} emptyText={emptyText} />
+      </section>
+    </div>
+  );
+}
+
 export function RelationshipNetworkPanel({ classInfo }) {
   const [selectedMonth, setSelectedMonth] = useState('');
   const [selectedComparisonMonth, setSelectedComparisonMonth] = useState('');
@@ -495,7 +525,17 @@ export function RelationshipNetworkPanel({ classInfo }) {
               ) : null}
               <div className="rnp-stat rnp-stat-block">
                 <span className="rnp-stat-label">많이 선택받은 학생</span>
-                {stats.popularTop.length ? (
+                {comparing ? (
+                  <MonthStudentComparison
+                    baseMonth={net.month}
+                    comparisonMonth={net.comparisonMonth}
+                    baseStudents={stats.popularTop}
+                    comparisonStudents={net.comparisonModel.stats.popularTop}
+                    ordered
+                    showVotes
+                    emptyText="선택 데이터 없음"
+                  />
+                ) : stats.popularTop.length ? (
                   <ol className="rnp-list">
                     {stats.popularTop.map((s) => (
                       <li key={s.number}>{s.number}번 {s.name} <em>({s.received}표)</em></li>
@@ -505,7 +545,16 @@ export function RelationshipNetworkPanel({ classInfo }) {
               </div>
               <div className="rnp-stat rnp-stat-block">
                 <span className="rnp-stat-label">선택받지 못한 학생 (관심 필요)</span>
-                {stats.unchosen.length ? (
+                {comparing ? (
+                  <MonthStudentComparison
+                    baseMonth={net.month}
+                    comparisonMonth={net.comparisonMonth}
+                    baseStudents={stats.unchosen}
+                    comparisonStudents={net.comparisonModel.stats.unchosen}
+                    warning
+                    emptyText="해당 학생 없음"
+                  />
+                ) : stats.unchosen.length ? (
                   <ul className="rnp-list rnp-list-warn">
                     {stats.unchosen.map((s) => (
                       <li key={s.number}>{s.number}번 {s.name}</li>

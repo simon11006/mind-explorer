@@ -412,6 +412,71 @@
     font-size: 0.82rem;
 }
 
+.rnp-month-student-comparison {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 7px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.rnp-month-student-comparison section {
+    min-width: 0;
+    padding: 9px 8px 2px 0;
+}
+
+.rnp-month-student-comparison section + section {
+    padding-right: 0;
+    padding-left: 10px;
+    border-left: 1px solid #e2e8f0;
+}
+
+.rnp-month-student-comparison h6 {
+    margin: 0 0 7px;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.rnp-month-student-comparison h6 span {
+    display: block;
+    margin-top: 1px;
+    color: #7b879a;
+    font-weight: 700;
+}
+
+.rnp-snapshot-list {
+    margin: 0;
+    padding-left: 18px;
+    color: #33415c;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.65;
+}
+
+.rnp-snapshot-list li {
+    padding-left: 1px;
+}
+
+.rnp-snapshot-list em {
+    display: block;
+    color: #64748b;
+    font-style: normal;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.rnp-snapshot-list.is-warning {
+    color: #b45309;
+}
+
+.rnp-snapshot-empty {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
 .rnp-list-warn {
     color: #b45309;
     font-weight: 700;

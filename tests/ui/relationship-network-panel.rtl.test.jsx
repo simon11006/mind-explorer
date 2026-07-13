@@ -33,7 +33,11 @@ const MODEL = {
     participatedCount: 3,
     mutualPairCount: 1,
     avoidCount: 1,
-    popularTop: [{ number: 1, name: '가나', received: 2 }],
+    popularTop: [
+      { number: 1, name: '가나', received: 2 },
+      { number: 2, name: '다라', received: 1 },
+      { number: 3, name: '마바', received: 1 },
+    ],
     unchosen: [{ number: 4, name: '사아' }],
   },
 };
@@ -41,7 +45,10 @@ const MODEL = {
 const COMPARISON_MODEL = {
   ...MODEL,
   month: '2026-06',
-  nodes: MODEL.nodes.map((node) => ({ ...node, received: node.number === 1 ? 1 : node.received })),
+  nodes: MODEL.nodes.map((node) => ({
+    ...node,
+    received: node.number === 1 || node.number === 4 ? 1 : node.number === 2 ? 3 : 0,
+  })),
   pairs: [
     { source: 1, target: 2, kind: 'positive', mutual: true, types: ['play'] },
     { source: 2, target: 1, kind: 'positive', mutual: true, types: ['play'] },
@@ -51,7 +58,12 @@ const COMPARISON_MODEL = {
     ...MODEL.stats,
     mutualPairCount: 0,
     avoidCount: 0,
-    unchosen: [{ number: 3, name: '마바' }, { number: 4, name: '사아' }],
+    popularTop: [
+      { number: 2, name: '다라', received: 3 },
+      { number: 1, name: '가나', received: 1 },
+      { number: 4, name: '사아', received: 1 },
+    ],
+    unchosen: [{ number: 3, name: '마바' }],
   },
 };
 
@@ -113,6 +125,17 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     expect(container.textContent).toContain('비교 달 → 기준 달 선택 관계 변화');
     expect(container.textContent).toContain('새로 생긴 선택1건');
     expect(container.textContent).toContain('사라진 선택1건');
+    const studentComparisons = container.querySelectorAll('.rnp-month-student-comparison');
+    expect(studentComparisons).toHaveLength(2);
+    const popularMonths = studentComparisons[0].querySelectorAll('section');
+    expect(popularMonths[0].textContent).toContain('비교 달 2026년 6월');
+    expect(popularMonths[0].textContent).toContain('2번 다라3표');
+    expect(popularMonths[0].textContent).toContain('4번 사아1표');
+    expect(popularMonths[1].textContent).toContain('기준 달 2026년 7월');
+    expect(popularMonths[1].textContent).toContain('1번 가나2표');
+    const unchosenMonths = studentComparisons[1].querySelectorAll('section');
+    expect(unchosenMonths[0].textContent).toContain('3번 마바');
+    expect(unchosenMonths[1].textContent).toContain('4번 사아');
     expect(container.textContent).toContain('선택이 늘어난 학생');
     expect(container.textContent).toContain('새로 생긴 관계');
     expect(container.textContent).toContain('사라진 관계');
