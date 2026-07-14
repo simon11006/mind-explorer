@@ -4698,6 +4698,37 @@ async function rtrFetchIdRoster(currentTeacher) {
     }
 }
 
+// 🐛 버그 수정(2026-07-14): 교우관계 선택 카테고리 키(trust/study/leader/support/play)가
+// 영어 원본 그대로 AI 프롬프트(relationship-report.js, 수정 금지 파일)와 보고서 화면에 새고
+// 있었다. 그 파일은 절대 수정 불가라, 호출부인 여기서 summarizeRelationshipData가 반환한
+// facts를 AI 호출·화면 렌더 전에 한글로 치환한다 — src/data/relationship-questions-bank.js의
+// 학생용 문항 title(전체 문장)과 별개로, 목록에 인라인으로 붙이기 적당한 짧은 라벨을 쓴다.
+const RTR_CATEGORY_LABELS = {
+    trust: '신뢰', study: '학업', leader: '리더십', support: '지지', play: '놀이',
+};
+
+function rtrCategoryLabel(key) {
+    return RTR_CATEGORY_LABELS[key] || key;
+}
+
+function rtrTranslateCategoryKeys(facts) {
+    const translated = Object.assign({}, facts);
+    if (facts.selectionsByCategory) {
+        const bySelection = {};
+        Object.keys(facts.selectionsByCategory).forEach((key) => {
+            bySelection[rtrCategoryLabel(key)] = facts.selectionsByCategory[key];
+        });
+        translated.selectionsByCategory = bySelection;
+    }
+    if (Array.isArray(facts.incoming)) {
+        translated.incoming = facts.incoming.map((i) => Object.assign({}, i, { category: rtrCategoryLabel(i.category) }));
+    }
+    if (Array.isArray(facts.incomingAvoid)) {
+        translated.incomingAvoid = facts.incomingAvoid.map((i) => Object.assign({}, i, { category: rtrCategoryLabel(i.category) }));
+    }
+    return translated;
+}
+
 // 받은 선택(누가 이 학생을 골랐는지) — 학급 관계 그래프(loadClassRelationshipData) 재사용(source→target=학생번호).
 async function rtrComputeIncoming(studentNumber) {
     try {
@@ -4908,11 +4939,12 @@ async function generateRelationshipReportFor(studentNumber, forceRegenerate = fa
         const studentInfo = await getStudentInfo(currentTeacher, studentNumber);
         const name = (studentInfo && studentInfo.name) || found.rel.name || `${studentNumber}번`;
         const idRoster = await rtrFetchIdRoster(currentTeacher);
-        const facts = window.RelationshipReport.summarizeRelationshipData({ number: studentNumber, name }, found.rel, idRoster);
+        const rawFacts = window.RelationshipReport.summarizeRelationshipData({ number: studentNumber, name }, found.rel, idRoster);
         // 받은 선택(누가 이 학생을 골랐는지)을 facts에 합쳐 프롬프트/표시에 사용
         const incomingData = await rtrComputeIncoming(studentNumber);
-        facts.incoming = incomingData.incoming;
-        facts.incomingAvoid = incomingData.incomingAvoid;
+        rawFacts.incoming = incomingData.incoming;
+        rawFacts.incomingAvoid = incomingData.incomingAvoid;
+        const facts = rtrTranslateCategoryKeys(rawFacts);
         const styleName = (window.RELATIONSHIP_STYLES?.[facts.styleKey]?.name) || '';
 
         const report = await window.RelationshipReport.generateRelationshipReport(facts, { styleName });
