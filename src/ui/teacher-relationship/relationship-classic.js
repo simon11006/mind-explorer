@@ -4672,6 +4672,32 @@ function rtrStudentInfo(currentTeacher, studentNumber, name) {
     return { school: currentTeacher.school, grade: currentTeacher.grade, class: currentTeacher.class, number: studentNumber, name: name || `${studentNumber}번` };
 }
 
+// 🐛 버그 수정(2026-07-14): 학생이 친구를 선택할 때 저장되는 토큰은 학생 문서의 Firestore ID다
+// (relationship-module-classic.js의 classmates.push({ id: studentData.id, ... }) 참고).
+// summarizeRelationshipData(relationship-report.js)는 이 토큰을 이름으로 바꾸는 roster 매개변수를
+// 이미 지원하는데(테스트로 검증됨), 호출부가 roster 없이 null을 넘겨서 "내가 선택한 친구" 목록에
+// 이름 대신 원본 문서 ID가 그대로 노출되던 버그. loadClassRelationshipData가 만드는 로스터는
+// 학생 "번호"로 키가 잡혀 있어(다른 용도) 재사용할 수 없어, 문서 ID 기준 로스터를 따로 조회한다.
+async function rtrFetchIdRoster(currentTeacher) {
+    try {
+        const snap = await window.getDocs(window.query(
+            window.collection(window.db, 'students'),
+            window.where('school', '==', currentTeacher.school),
+            window.where('grade', '==', currentTeacher.grade.toString()),
+            window.where('class', '==', currentTeacher.class.toString())
+        ));
+        const roster = {};
+        snap.forEach(doc => {
+            const data = doc.data();
+            roster[doc.id] = data.name || `${data.studentNumber || data.number || ''}번`;
+        });
+        return roster;
+    } catch (e) {
+        console.warn('교우관계 학급 명단(문서ID 기준) 조회 실패:', e);
+        return {};
+    }
+}
+
 // 받은 선택(누가 이 학생을 골랐는지) — 학급 관계 그래프(loadClassRelationshipData) 재사용(source→target=학생번호).
 async function rtrComputeIncoming(studentNumber) {
     try {
@@ -4881,7 +4907,8 @@ async function generateRelationshipReportFor(studentNumber, forceRegenerate = fa
 
         const studentInfo = await getStudentInfo(currentTeacher, studentNumber);
         const name = (studentInfo && studentInfo.name) || found.rel.name || `${studentNumber}번`;
-        const facts = window.RelationshipReport.summarizeRelationshipData({ number: studentNumber, name }, found.rel, null);
+        const idRoster = await rtrFetchIdRoster(currentTeacher);
+        const facts = window.RelationshipReport.summarizeRelationshipData({ number: studentNumber, name }, found.rel, idRoster);
         // 받은 선택(누가 이 학생을 골랐는지)을 facts에 합쳐 프롬프트/표시에 사용
         const incomingData = await rtrComputeIncoming(studentNumber);
         facts.incoming = incomingData.incoming;
