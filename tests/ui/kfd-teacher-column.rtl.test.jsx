@@ -34,7 +34,7 @@ const BASE_STATUS = {
 };
 
 describe('TeacherTestsView KFD columns', () => {
-  it('완료+리포트 생성된 학생은 위험도 배지와 결과보기 버튼을 보여준다', () => {
+  it('완료+리포트 생성된 학생은 위험도 칩(클릭 가능)을 보여준다', () => {
     mockUseKfdStatuses.mockReturnValue({
       loading: false,
       statuses: {
@@ -46,8 +46,9 @@ describe('TeacherTestsView KFD columns', () => {
       <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={STUDENTS} />
     );
     const row = container.querySelector('tr[data-student-number="1"]');
-    expect(row.textContent).toContain('결과보기');
-    expect(row.textContent).toContain('건강함');
+    const chip = row.querySelector('button.risk-chip');
+    expect(chip).toBeTruthy();
+    expect(chip.textContent).toBe('건강함');
   });
 
   it('KFD 검사를 하지 않은 학생은 "-"/미완료로 표시된다', () => {
@@ -77,7 +78,7 @@ describe('TeacherTestsView KFD columns', () => {
     expect(row.textContent).not.toContain('결과보기');
   });
 
-  it('onOpenKfdReport 콜백이 결과보기 버튼 클릭 시 testId와 함께 호출된다', () => {
+  it('onOpenKfdReport 콜백이 위험도 칩 클릭 시 testId와 함께 호출된다', () => {
     mockUseKfdStatuses.mockReturnValue({
       loading: false,
       statuses: {
@@ -90,12 +91,13 @@ describe('TeacherTestsView KFD columns', () => {
       <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={STUDENTS} onOpenKfdReport={onOpenKfdReport} />
     );
     const row = container.querySelector('tr[data-student-number="1"]');
-    const btn = Array.from(row.querySelectorAll('button')).find((b) => b.textContent.includes('결과보기'));
+    const btn = row.querySelector('button.risk-chip');
+    expect(btn).toBeTruthy();
     btn.click();
     expect(onOpenKfdReport).toHaveBeenCalledWith('kfd1');
   });
 
-  it('테이블 헤더에 KFD 검사/위험도 열이 있다', () => {
+  it('테이블 헤더가 위험도 열 없이 10개이며 KFD 검사 열이 있다', () => {
     mockUseKfdStatuses.mockReturnValue({ loading: false, statuses: {} });
     const stats = SAMPLE_STATS({});
     const { container } = render(
@@ -103,6 +105,6 @@ describe('TeacherTestsView KFD columns', () => {
     );
     expect(container.textContent).toContain('빗속의 나');
     expect(container.textContent).toContain('가족그림탐험');
-    expect(container.querySelectorAll('.test-status-table thead th')).toHaveLength(15);
+    expect(container.querySelectorAll('.test-status-table thead th')).toHaveLength(10);
   });
 });

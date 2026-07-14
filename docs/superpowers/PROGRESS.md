@@ -3850,3 +3850,24 @@
     때는 반드시 (1) `window.X` 참조가 실제로 존재하는지 라이브 브라우저에서 `typeof window.X` 직접 확인,
     (2) 모듈 카드 클릭 후 콘솔 에러 0을 몇 초 대기 후(비동기 에러 포함) 확인, (3) Firestore에 실제 문서가
     쓰였는지 직접 쿼리로 확인 — 이 세 가지를 건너뛰지 말 것.
+
+- **2026-07-14: 교사 "학급 검사 현황" 테이블 위험도 칩 통합 + 통계 카드 리디자인 + AI 위험 감지 확장**
+  (계획: `docs/superpowers/plans/2026-07-14-test-status-risk-chip.md`, 스펙: `docs/superpowers/specs/2026-07-14-test-status-risk-chip-design.md`).
+  - `src/ui/teacher-tests/TeacherTestsView.jsx`: 검사별 결과+위험도 2열을 위험도 색 칩 버튼 1열로
+    통합(15열 → 10열), 칩 클릭 시 기존 결과보기 콜백 그대로 호출. 위험도 범례 추가.
+  - 통계 카드(`SummaryCard`)를 테두리·그림자·아이콘 없는 평면 메트릭 카드로 교체, "AI 위험도 분석" 카드는
+    위험 학생이 1명 이상일 때만 위험색으로 강조.
+  - 신설 `src/ui/teacher-tests/riskAlerts.js`(`computeCombinedRiskAlerts`): "AI 통합 위험 감지 알림"이
+    기존 SCT+HTP 종합분석 위험도만 보던 것을, PITR·KFD 위험 신호도 병합해 감지하도록 확장. classic
+    파일(`overview-classic.js`)은 축소 전용 규칙 때문에 전혀 건드리지 않고, React 쪽에서 병합하는
+    구조로 확장 지점을 마련(향후 다른 검사 종류가 늘어도 이 함수만 확장하면 됨).
+  - **주의**: `priorityStudents` prop이 명시적 배열(빈 배열 포함, classic이 항상 이렇게 넘김)일 때만 병합이
+    실행되고, `null`(진짜 레거시 `riskListHtml` 문자열 폴백)일 때는 병합을 건너뛴다 — 처음에
+    "null일 때만 병합"으로 잘못 구현했다가 실제 운영 경로(항상 배열)에서 병합이 전혀 안 되는 버그를
+    라이브 확인 전에 테스트로 잡아냈음.
+  - 검증: `vitest run`(213 files / 1754 tests) 전부 통과, `check-syntax.mjs` 통과, `npm run build` 통과.
+    기존 `tests/ui/kfd-teacher-column.rtl.test.jsx`가 옛 15열/버튼 구조를 검증하던 걸 새 구조에 맞게 갱신함
+    (그 중 한 테스트는 "결과보기" 문자열이 실제로는 학생 이름 "결과보기학생"과 우연히 일치해 버튼을 전혀
+    검증 못 하고 있었던 것도 같이 발견해 고침).
+  - 다음 할 일: 없음(라이브 눈 확인만 남음). 검사 종류가 8종 이상으로 늘어나면 스펙 §B안(카테고리 탭)
+    검토.
