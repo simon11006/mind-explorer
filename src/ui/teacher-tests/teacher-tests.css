@@ -53,10 +53,31 @@
   margin: 0;
 }
 
+.mte-teacher-tests .summary-card.sct,
+.mte-teacher-tests .summary-card.htp,
+.mte-teacher-tests .summary-card.pitr,
+.mte-teacher-tests .summary-card.kfd {
+  background: color-mix(in srgb, var(--mte-color-brand-400) 10%, var(--mte-bg-surface));
+}
+
+.mte-teacher-tests .summary-card.sct .card-label,
+.mte-teacher-tests .summary-card.htp .card-label,
+.mte-teacher-tests .summary-card.pitr .card-label,
+.mte-teacher-tests .summary-card.kfd .card-label {
+  color: var(--mte-text-brand);
+}
+
+.mte-teacher-tests .summary-card.personality {
+  background: color-mix(in srgb, var(--mte-color-info) 10%, var(--mte-bg-surface));
+}
+
+.mte-teacher-tests .summary-card.personality .card-label {
+  color: var(--mte-color-info);
+}
+
 .mte-teacher-tests .risk-detection-section,
 .mte-teacher-tests .test-status-section {
   background: var(--mte-bg-surface);
-  border: 1px solid var(--mte-border-subtle);
   border-radius: var(--mte-radius-md);
   padding: var(--mte-space-5);
   margin-bottom: var(--mte-space-5);
@@ -153,13 +174,34 @@
   white-space: nowrap;
 }
 
-.mte-teacher-tests .test-status-table td {
-  padding: var(--mte-space-2) var(--mte-space-3);
-  border-bottom: 1px solid var(--mte-border-subtle);
+.mte-teacher-tests .test-status-table th[rowSpan] {
+  vertical-align: middle;
 }
 
-.mte-teacher-tests .test-status-table tbody tr:hover {
+.mte-teacher-tests .test-status-table th.test-status-table-group {
+  text-align: center;
+  font-weight: 500;
+  font-size: var(--mte-font-size-xs);
+}
+
+.mte-teacher-tests .test-status-table td {
+  padding: var(--mte-space-2) var(--mte-space-3);
+}
+
+.mte-teacher-tests .test-status-table tbody tr:nth-child(even) td {
   background: var(--mte-bg-surface-muted);
+}
+
+.mte-teacher-tests .test-status-table tbody tr:nth-child(even) td:first-child {
+  border-radius: var(--mte-radius-sm) 0 0 var(--mte-radius-sm);
+}
+
+.mte-teacher-tests .test-status-table tbody tr:nth-child(even) td:last-child {
+  border-radius: 0 var(--mte-radius-sm) var(--mte-radius-sm) 0;
+}
+
+.mte-teacher-tests .test-status-table tbody tr:hover td {
+  background: color-mix(in srgb, var(--mte-color-brand-400) 10%, var(--mte-bg-surface));
 }
 
 .mte-teacher-tests .incomplete-status {
@@ -183,27 +225,38 @@
   font-weight: 600;
 }
 
-/* 위험도 칩(risk-chip): 배경색은 JSX가 RISK_LEVEL_COLOR로 인라인 지정, 여기선 형태만. */
+/* 위험도 칩 배경색은 JSX가 RISK_LEVEL_COLOR로 인라인 지정, 여기선 3종 칩의 형태만 통일. */
 .mte-teacher-tests .risk-chip,
-.mte-teacher-tests .view-chip {
+.mte-teacher-tests .view-chip,
+.mte-teacher-tests .generate-chip {
   border: none;
   cursor: pointer;
-  padding: var(--mte-space-1) var(--mte-space-2);
+  padding: var(--mte-space-1) var(--mte-space-3);
   border-radius: var(--mte-radius-pill);
   font-size: var(--mte-font-size-xs);
   font-weight: 600;
-  color: var(--mte-text-inverse);
   white-space: nowrap;
   transition: filter var(--mte-motion-normal);
+}
+
+.mte-teacher-tests .risk-chip,
+.mte-teacher-tests .view-chip {
+  color: var(--mte-text-inverse);
 }
 
 .mte-teacher-tests .view-chip {
   background: var(--mte-color-brand-400);
 }
 
+.mte-teacher-tests .generate-chip {
+  background: var(--mte-bg-surface-muted);
+  color: var(--mte-text-secondary);
+}
+
 .mte-teacher-tests .risk-chip:hover,
-.mte-teacher-tests .view-chip:hover {
-  filter: brightness(0.9);
+.mte-teacher-tests .view-chip:hover,
+.mte-teacher-tests .generate-chip:hover {
+  filter: brightness(0.94);
 }
 
 .mte-teacher-tests .risk-legend {
