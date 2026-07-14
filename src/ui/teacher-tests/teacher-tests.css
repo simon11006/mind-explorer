@@ -18,6 +18,7 @@
 .mte-teacher-tests .summary-card {
   display: block;
   background: var(--mte-bg-surface-muted);
+  border: none;
   border-radius: var(--mte-radius-md);
   padding: var(--mte-space-4);
   min-width: 0;
@@ -33,6 +34,13 @@
   background: var(--mte-bg-surface-muted);
 }
 
+/* css/06-dashboards-t-advanced.css의 옛 .test-summary-cards .summary-card.attention이
+   4px 주황 border-right를 넣어두는데(3클래스 특이도), 이 파일의 기본 .summary-card{border:none}은
+   2클래스라 특이도로 못 이긴다 — 컨테이너 클래스까지 포함해 4클래스로 확실히 눌러 제거. */
+.mte-teacher-tests .test-summary-cards .summary-card.attention {
+  border: none;
+}
+
 .mte-teacher-tests .summary-card.attention.has-risk {
   background: color-mix(in srgb, var(--mte-color-danger) 10%, var(--mte-bg-surface));
 }
@@ -40,6 +48,7 @@
 .mte-teacher-tests .summary-card .card-label {
   margin: 0 0 var(--mte-space-1);
   font-size: var(--mte-font-size-sm);
+  font-weight: 700;
   color: var(--mte-text-secondary);
   white-space: nowrap;
 }
