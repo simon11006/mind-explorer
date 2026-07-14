@@ -262,8 +262,10 @@ function SummaryCard({ type, title, value, subtext, hasRisk = false }) {
   return (
     <div className={`summary-card ${type}${hasRisk ? ' has-risk' : ''}`}>
       <p className="card-label">{title}</p>
-      <p className="card-value">{value}</p>
-      {subtext ? <p className="card-subtext">{subtext}</p> : null}
+      <p className="card-value">
+        {value}
+        {subtext ? <span className="card-subtext"> {subtext}</span> : null}
+      </p>
     </div>
   );
 }
@@ -410,7 +412,7 @@ export function TeacherTestsView({
                 <th rowSpan={2}>번호</th>
                 <th rowSpan={2}>이름</th>
                 <th colSpan={4} className="test-status-table-group">개별 검사</th>
-                <th rowSpan={2}>종합분석<br />(SCT, HTP)</th>
+                <th rowSpan={2}>종합분석</th>
                 <th colSpan={2} className="test-status-table-group">추가 검사</th>
               </tr>
               <tr>

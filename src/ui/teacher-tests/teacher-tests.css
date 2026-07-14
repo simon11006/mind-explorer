@@ -10,7 +10,7 @@
 
 .mte-teacher-tests .test-summary-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--mte-space-3);
   margin: var(--mte-space-5) 0;
 }
@@ -19,6 +19,7 @@
   background: var(--mte-bg-surface-muted);
   border-radius: var(--mte-radius-md);
   padding: var(--mte-space-4);
+  min-width: 0;
 }
 
 .mte-teacher-tests .summary-card.attention.has-risk {
@@ -29,6 +30,7 @@
   margin: 0 0 var(--mte-space-1);
   font-size: var(--mte-font-size-sm);
   color: var(--mte-text-secondary);
+  white-space: nowrap;
 }
 
 .mte-teacher-tests .summary-card.attention.has-risk .card-label {
@@ -39,8 +41,9 @@
   font-size: var(--mte-font-size-xl);
   font-weight: 700;
   color: var(--mte-text-primary);
-  line-height: 1;
-  margin: var(--mte-space-1) 0;
+  line-height: 1.3;
+  margin: var(--mte-space-1) 0 0;
+  white-space: nowrap;
 }
 
 .mte-teacher-tests .summary-card.attention.has-risk .card-value {
@@ -49,8 +52,8 @@
 
 .mte-teacher-tests .summary-card .card-subtext {
   font-size: var(--mte-font-size-xs);
+  font-weight: 400;
   color: var(--mte-text-secondary);
-  margin: 0;
 }
 
 .mte-teacher-tests .summary-card.sct,
@@ -170,7 +173,7 @@
   background: var(--mte-bg-surface-muted);
   color: var(--mte-text-secondary);
   font-weight: 600;
-  text-align: left;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -179,7 +182,6 @@
 }
 
 .mte-teacher-tests .test-status-table th.test-status-table-group {
-  text-align: center;
   font-weight: 500;
   font-size: var(--mte-font-size-xs);
 }
