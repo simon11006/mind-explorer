@@ -25,6 +25,8 @@ import {
     calculateComprehensiveScoreFromDomains as calculateComprehensiveScoreFromDomainsPure,
     extractDomainScores as extractDomainScoresPure,
 } from '../../data/comprehensive-score.js';
+import { generateComprehensiveReportV2 } from '../teacher-tests/comprehensiveReport.js';
+import { loadLatestPitrKfdAnalyses } from '../teacher-tests/loadPitrKfdAnalyses.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -1230,153 +1232,22 @@ async function showTestsOverview() {
  * 🎯 종합 전문 보고서 생성 (개선된 SCT+HTP 통합 분석 + 아동심리상담가 관점)
  */
 async function generateComprehensiveReport(student, sctAnalysis, htpAnalysis) {
-
-
-    const grade = parseInt(student.grade);
-
     console.log('종합분석 보고서 생성 시작: 학생 ' + student.name);
-
-    // 🎯 개선된 종합 점수 계산 (아동심리상담가 관점)
-    const comprehensiveScoreResult = calculateComprehensiveScore(student, sctAnalysis, htpAnalysis);
-    const overallScore = comprehensiveScoreResult.score;
-    const overallRiskLevel = getRiskLevelFromScore(overallScore);
-
-    console.log(`✅ 아동심리상담가 관점 종합 점수: ${overallScore}점 (${getRiskLevelText(overallRiskLevel)})`);
-
-    // 단순화된 종합 분석 프롬프트
-    const comprehensivePrompt = `
-당신은 초등학교 전문 교육심리상담사입니다. ${grade}학년 ${student.class}반 ${student.number}번 ${student.name} 학생의 SCT(문장완성검사)와 HTP(그림검사) 결과를 종합분석해주세요.
-
-**검사 결과:**
-- SCT 점수: ${sctAnalysis.totalScore}/10점 (${getRiskLevelText(sctAnalysis.riskLevel)})
-- HTP 점수: ${htpAnalysis.totalScore}/10점 (${getRiskLevelText(htpAnalysis.riskLevel)})
-- 종합 점수: ${overallScore}/10점 (${getRiskLevelText(overallRiskLevel)}) ← 아동심리상담가 관점으로 계산됨
-
-**SCT 분석결과:**
-${sctAnalysis.overallAssessment || 'SCT 분석 결과 없음'}
-
-**HTP 분석결과:**
-${htpAnalysis.overallAssessment || 'HTP 분석 결과 없음'}
-
-다음 3개 섹션으로 나누어 작성해주세요:
-
-===핵심인사이트===
-SCT와 HTP 검사를 종합했을 때 이 학생의 가장 중요한 특징 3가지를 구체적으로 설명해주세요.
-===학생프로필===
-이 학생의 심리적 특성을 다음 4개 영역으로 나누어 분석해주세요. 각 영역마다 **[영역명]** 구분자와 점수를 반드시 사용해주세요:
-**[인지적특성]**
-점수: [1-10점 숫자만]
-SCT와 HTP 결과를 바탕으로 이 학생의 학습능력, 사고방식, 문제해결 접근법을 3-4문장으로 구체적으로 분석해주세요.
-**[정서적특성]**
-점수: [1-10점 숫자만]
-SCT와 HTP 결과를 바탕으로 이 학생의 감정표현, 감정조절, 정서적 안정성을 3-4문장으로 구체적으로 분석해주세요.
-**[사회적특성]**
-점수: [1-10점 숫자만]
-SCT와 HTP 결과를 바탕으로 이 학생의 또래관계, 소통방식, 집단 내 역할을 3-4문장으로 구체적으로 분석해주세요.
-**[자아개념]**
-점수: [1-10점 숫자만]
-SCT와 HTP 결과를 바탕으로 이 학생의 자존감, 자기인식, 미래에 대한 태도를 3-4문장으로 구체적으로 분석해주세요.
-
-각 영역마다 **[영역명]** 표시와 점수를 정확히 사용하고, 3-4문장으로 완전히 작성해주세요.
-
-**중요: 점수 계산 과정이나 수식은 절대 포함하지 말고, 순수한 심리적 특성 분석만 작성해주세요.**
-
-===교실전략===
-담임교사가 수업시간과 일상에서 이 학생을 효과적으로 지도할 수 있는 구체적인 방법을 정확히 4가지만 제시해주세요.
-
-각 섹션은 === 구분자로 명확히 나누어서 작성해주세요.
-`;
-
     try {
-        console.log('🤖 AI 종합분석 요청 시작...');
-        console.log('프롬프트 길이:', comprehensivePrompt.length);
-        
-        // API 키 확인
-        if (typeof callGeminiAPI !== 'function') {
-            throw new Error('AI API 함수가 로드되지 않았습니다. 페이지를 새로고침해주세요.');
-        }
-        
-        const comprehensiveReport = await callGeminiAPI(comprehensivePrompt, 6000);
-
-        console.log('🤖 AI 응답 받음:', {
-            responseExists: !!comprehensiveReport,
-            responseLength: comprehensiveReport ? comprehensiveReport.length : 0,
-            responsePreview: comprehensiveReport ? comprehensiveReport.substring(0, 200) + '...' : 'null'
+        const { pitr, kfd } = await loadLatestPitrKfdAnalyses(student, reportCacheDeps());
+        console.log(`📎 종합분석 보강 검사: PITR=${!!pitr}, KFD=${!!kfd}`);
+        const result = await generateComprehensiveReportV2({
+            student, sct: sctAnalysis, htp: htpAnalysis, pitr, kfd, callGeminiApi: callGeminiAPI,
         });
-
-        if (!comprehensiveReport || comprehensiveReport.trim() === '') {
-            console.error('❌ AI 응답이 비어있음');
-            throw new Error('AI 응답이 비어있습니다. 잠시 후 다시 시도해주세요.');
-        }
-
-        // 응답 내용 검증
-        if (!comprehensiveReport.includes('핵심인사이트') && !comprehensiveReport.includes('학생프로필') && !comprehensiveReport.includes('교실전략')) {
-            console.warn('⚠️ AI 응답이 예상 형식과 다름. 원본 응답 사용');
-        }
-
-        // 안전한 섹션 추출 (기본값 보장)
-        console.log('📊 섹션 추출 시작...');
-        const keyInsights = extractSectionImproved(comprehensiveReport, '핵심인사이트') || '이 학생의 SCT와 HTP 검사 결과를 종합한 주요 특징을 분석하고 있습니다.';
-        const studentProfile = extractSectionImproved(comprehensiveReport, '학생프로필') || '학생의 인지적, 정서적, 사회적, 자아개념 측면을 종합적으로 분석하고 있습니다.';
-        const classroomStrategy = extractSectionImproved(comprehensiveReport, '교실전략') || '담임교사가 활용할 수 있는 구체적인 지도 전략을 준비하고 있습니다.';
-        
-        // 영역별 점수 추출
-        const domainScores = extractDomainScores(comprehensiveReport);
-        
-        // 영역별 점수를 기반으로 종합점수 재계산
-        const recalculatedScore = calculateComprehensiveScoreFromDomains(domainScores, student.grade);
-        const finalOverallScore = recalculatedScore.score;
-        const finalOverallRiskLevel = getRiskLevelFromScore(finalOverallScore);
-
-        console.log('📊 섹션 및 점수 추출 완료:', {
-            keyInsightsLength: keyInsights.length,
-            studentProfileLength: studentProfile.length,
-            classroomStrategyLength: classroomStrategy.length,
-            originalScore: overallScore,
-            recalculatedScore: finalOverallScore,
-            domainScores: domainScores
-        });
-
-        const result = {
-            keyInsights: keyInsights,
-            studentProfile: studentProfile,
-            classroomStrategy: classroomStrategy,
-            overallRiskLevel: finalOverallRiskLevel,
-            overallScore: finalOverallScore,
-            fullReport: comprehensiveReport,
-            reportDate: new Date().toISOString(),
-            sctAnalysis: sctAnalysis || {},
-            htpAnalysis: htpAnalysis || {},
-            // 🎯 점수 계산 설명 추가 (재계산된 점수 기반)
-            scoreExplanation: recalculatedScore.explanation,
-            scoreBreakdown: recalculatedScore.breakdown,
-            // 영역별 점수 추가
-            domainScores: domainScores
-        };
-
         console.log('✅ 종합 보고서 생성 완료:', {
             studentName: student.name,
             overallScore: result.overallScore,
             overallRiskLevel: result.overallRiskLevel,
-            hasAllSections: !!(result.keyInsights && result.studentProfile && result.classroomStrategy),
-            resultKeys: Object.keys(result)
+            testsIncluded: result.testsIncluded,
         });
-        
         return result;
     } catch (error) {
         console.error('❌ 종합 보고서 생성 오류:', error);
-        console.error('❌ 오류 세부사항:', {
-            errorMessage: error.message,
-            errorStack: error.stack,
-            studentName: student.name,
-            studentNumber: student.number,
-            sctAnalysisExists: !!sctAnalysis,
-            htpAnalysisExists: !!htpAnalysis
-        });
-        
-
-        
-        // 사용자에게 구체적인 오류 전달
         if (error.message.includes('API 키') || error.message.includes('인증')) {
             throw new Error(`AI 분석 중 인증 오류가 발생했습니다: ${error.message}`);
         } else if (error.message.includes('한도') || error.message.includes('429')) {
@@ -3483,67 +3354,9 @@ function generateSimpleChecksum(obj) {
         return 'error';
     }
 }
-/**
- * 개선된 섹션 추출 함수
- */
-/**
- * 🧹 계산 내용 제거 함수
- */
-function cleanCalculationContent(text) {
-    return text
-        // 📊 종합점수 계산 패턴 제거
-        .replace(/📊\s*\*\*종합점수\s*계산\s*결과\*\*[\s\S]*?(?=\*\*|\n\n|$)/gi, '')
-        .replace(/📊\s*\*\*종합점수\s*계산[\s\S]*?(?=\*\*|\n\n|$)/gi, '')
-        // 계산식 패턴 제거
-        .replace(/\([가-힣\w\s]*특성\s*\d+\s*[×*]\s*[\d.%]+\)\s*\+[\s\S]*?=\s*[\d.]+/gi, '')
-        .replace(/\(인지적\s*특성\s*\d+\s*[×*]\s*[\d.%]+\)[\s\S]*?=\s*[\d.]+/gi, '')
-        .replace(/\(정서적\s*특성\s*\d+\s*[×*]\s*[\d.%]+\)[\s\S]*?=\s*[\d.]+/gi, '')
-        .replace(/\(사회적\s*특성\s*\d+\s*[×*]\s*[\d.%]+\)[\s\S]*?=\s*[\d.]+/gi, '')
-        .replace(/\(자아개념\s*\d+\s*[×*]\s*[\d.%]+\)[\s\S]*?=\s*[\d.]+/gi, '')
-        // 반올림 설명 제거
-        .replace(/\([^)]*반올림[^)]*\)/gi, '')
-        .replace(/반올림하여\s*\d+/gi, '')
-        // 기타 계산 관련 제거
-        .replace(/[\d.]+\s*\+\s*[\d.]+\s*\+\s*[\d.]+\s*\+\s*[\d.]+\s*=\s*[\d.]+/gi, '')
-        .replace(/\d+\s*\*\s*[\d.%]+\s*=\s*[\d.]+/gi, '')
-        // 여러 줄바꿈 정리
-        .replace(/\n\s*\n\s*\n/g, '\n\n')
-        // 연속된 공백 정리 (줄바꿈 제외)
-        .replace(/[^\S\r\n]+/g, ' ')
-        .trim();
-}
-
-function extractSectionImproved(text, sectionName) {
-    if (!text) return '';
-
-    console.log('섹션 추출 시도:', sectionName);
-    console.log('전체 텍스트:', text.substring(0, 500) + '...');
-
-    // === 구분자로 섹션을 나누어 찾기
-    const sections = text.split('===');
-
-    for (let i = 0; i < sections.length; i++) {
-        const section = sections[i].trim();
-        if (section.includes(sectionName)) {
-            // 다음 섹션의 내용을 반환
-            if (i + 1 < sections.length) {
-                let content = sections[i + 1].trim();
-                
-                // 🔧 계산 내용 제거 (학생프로필 섹션에만 적용)
-                if (sectionName === '학생프로필') {
-                    content = cleanCalculationContent(content);
-                }
-                
-                console.log(`${sectionName} 섹션 추출 성공:`, content.substring(0, 200) + '...');
-                return content;
-            }
-        }
-    }
-
-    console.log(`${sectionName} 섹션 추출 실패`);
-    return '';
-}
-
+// cleanCalculationContent/extractSectionImproved는 src/ui/teacher-tests/comprehensiveReport.js로
+// 이전됨(2026-07-14, 종합분석 4종 검사 확장 Part 2) — classic 파일엔 새 로직 추가가 금지되어
+// 있어 이 로직을 React/ESM으로 옮기면서 여기서는 삭제.
 
 
 
