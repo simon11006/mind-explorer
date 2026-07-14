@@ -30,30 +30,69 @@ export function RiskBadge({ level }) {
   );
 }
 
-// KFD 상태는 studentTestStatus(classic 소유)와 분리된 useKfdStatuses 훅에서 온다.
-// 그래서 legacy status가 아직 로딩 중이어도(kfdStatus는) 독립적으로 렌더할 수 있다.
-function KfdCells({ kfdStatus, kfdLoading, onOpenKfdReport }) {
-  if (!kfdStatus) {
+// 위험도 색이 곧 배경색인 클릭 가능한 칩. 클릭하면 해당 검사의 결과보고서가 열린다.
+export function RiskChipButton({ level, onClick, title }) {
+  const text = RISK_LEVEL_TEXT[level] || level || '-';
+  const color = RISK_LEVEL_COLOR[level] || '#FFC107';
+  return (
+    <button
+      type="button"
+      className="risk-chip"
+      style={{ backgroundColor: color }}
+      onClick={onClick}
+      title={title || `결과보고서 보기 · 위험도: ${text}`}
+    >
+      {text}
+    </button>
+  );
+}
+
+// 검사 1종 = 셀 1개. 상태: 미완료 → 텍스트 / 완료·보고서 없음 → 생성 버튼 / 보고서 있음 → 위험도 칩.
+function TestStatusCell({ completed, reportGenerated, riskLevel, onView, onGenerate, generateTitle }) {
+  if (!completed) return <td><span className="incomplete-status">미완료</span></td>;
+  if (!reportGenerated) {
     return (
-      <>
-        <td><span className="incomplete-status">{kfdLoading ? '상태 확인 중' : '미완료'}</span></td>
-        <td><span className="not-available">-</span></td>
-      </>
+      <td>
+        <button className="btn btn-xs btn-warning" type="button" onClick={onGenerate} title={generateTitle}>
+          <i className="bx bx-brain" /> 생성
+        </button>
+      </td>
     );
   }
-  const { kfdReportGenerated, kfdRiskLevel, kfdTest } = kfdStatus;
+  return <td><RiskChipButton level={riskLevel} onClick={onView} /></td>;
+}
+
+function RiskLegend() {
   return (
-    <>
-      <td>
-        {kfdReportGenerated
-          ? <button className="btn btn-xs btn-secondary" type="button" onClick={() => onOpenKfdReport?.(kfdTest?.id)}>결과보기</button>
-          : <button className="btn btn-xs btn-warning" type="button" onClick={() => onOpenKfdReport?.(kfdTest?.id)} title="KFD 분석 생성"><i className="bx bx-brain" /> 생성</button>}
-      </td>
-      <td>
-        {kfdReportGenerated ? <RiskBadge level={kfdRiskLevel || 'excellent'} /> : <span className="not-available">-</span>}
-      </td>
-    </>
+    <div className="risk-legend">
+      <span className="risk-legend-label">위험도 색상:</span>
+      {Object.keys(RISK_LEVEL_TEXT).map((level) => (
+        <span key={level} className="risk-legend-item">
+          <span className="risk-legend-dot" style={{ backgroundColor: RISK_LEVEL_COLOR[level] }} />
+          {RISK_LEVEL_TEXT[level]}
+        </span>
+      ))}
+    </div>
   );
+}
+
+// KFD 상태는 studentTestStatus(classic 소유)와 분리된 useKfdStatuses 훅에서 온다.
+// 그래서 legacy status가 아직 로딩 중이어도(kfdStatus는) 독립적으로 렌더할 수 있다.
+function KfdCell({ kfdStatus, kfdLoading, onOpenKfdReport }) {
+  if (!kfdStatus) {
+    return <td><span className="incomplete-status">{kfdLoading ? '상태 확인 중' : '미완료'}</span></td>;
+  }
+  const { kfdReportGenerated, kfdRiskLevel, kfdTest } = kfdStatus;
+  if (!kfdReportGenerated) {
+    return (
+      <td>
+        <button className="btn btn-xs btn-warning" type="button" onClick={() => onOpenKfdReport?.(kfdTest?.id)} title="KFD 분석 생성">
+          <i className="bx bx-brain" /> 생성
+        </button>
+      </td>
+    );
+  }
+  return <td><RiskChipButton level={kfdRiskLevel || 'excellent'} onClick={() => onOpenKfdReport?.(kfdTest?.id)} /></td>;
 }
 
 function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenPitrReport, onOpenKfdReport }) {
@@ -69,16 +108,12 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
         <td>{student.number}</td>
         <td>{student.name}</td>
         <td><span className="incomplete-status">상태 확인 중</span></td>
-        <td><span className="not-available">-</span></td>
-        <td><span className="incomplete-status">상태 확인 중</span></td>
-        <td><span className="not-available">-</span></td>
-        <td><span className="incomplete-status">상태 확인 중</span></td>
-        <td><span className="not-available">-</span></td>
-        <td><span className="incomplete-status">상태 확인 중</span></td>
-        <td><span className="not-available">-</span></td>
         <td><span className="incomplete-status">상태 확인 중</span></td>
         <td><span className="incomplete-status">상태 확인 중</span></td>
-        <KfdCells kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <td className="personality-separator"><span className="incomplete-status">상태 확인 중</span></td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <KfdCell kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
       </tr>
     );
   }
@@ -95,65 +130,57 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
       </td>
       <td>{student.number}</td>
       <td>{student.name}</td>
-      <td>
-        {sct ? (sctReportGenerated
-          ? <button className="btn btn-xs btn-primary" type="button" onClick={() => onShowSCTDetail?.(status.sctTest?.id)}>결과보기</button>
-          : <button className="btn btn-xs btn-info" type="button" onClick={() => onGenerateReport?.(student.number, 'sct')} title="SCT 분석 생성"><i className="bx bx-brain" /> 생성</button>)
-          : <span className="incomplete-status">미완료</span>}
-      </td>
-      <td>
-        {sct && sctReportGenerated ? <RiskBadge level={status.sctRiskLevel || 'excellent'} /> : <span className="not-available">-</span>}
-      </td>
-      <td>
-        {htp ? (htpReportGenerated
-          ? <button className="btn btn-xs btn-secondary" type="button" onClick={() => onShowHTPDetail?.(status.htpTest?.id)}>결과보기</button>
-          : <button className="btn btn-xs btn-warning" type="button" onClick={() => onGenerateReport?.(student.number, 'htp')} title="HTP 분석 생성"><i className="bx bx-brain" /> 생성</button>)
-          : <span className="incomplete-status">미완료</span>}
-      </td>
-      <td>
-        {htp && htpReportGenerated ? <RiskBadge level={status.htpRiskLevel || 'excellent'} /> : <span className="not-available">-</span>}
-      </td>
-      <td>
-        {pitr ? (pitrReportGenerated
-          ? <button className="btn btn-xs btn-secondary" type="button" onClick={() => onOpenPitrReport?.(status.pitrTest?.id)}>결과보기</button>
-          : <button className="btn btn-xs btn-warning" type="button" onClick={() => onOpenPitrReport?.(status.pitrTest?.id)} title="PITR 교사용 보고서 생성"><i className="bx bx-brain" /> 생성</button>)
-          : <span className="incomplete-status">미완료</span>}
-      </td>
-      <td>
-        {pitr && pitrReportGenerated ? <RiskBadge level={status.pitrRiskLevel || 'normal'} /> : <span className="not-available">-</span>}
-      </td>
+      <TestStatusCell
+        completed={!!sct}
+        reportGenerated={!!sctReportGenerated}
+        riskLevel={status.sctRiskLevel || 'excellent'}
+        onView={() => onShowSCTDetail?.(status.sctTest?.id)}
+        onGenerate={() => onGenerateReport?.(student.number, 'sct')}
+        generateTitle="SCT 분석 생성"
+      />
+      <TestStatusCell
+        completed={!!htp}
+        reportGenerated={!!htpReportGenerated}
+        riskLevel={status.htpRiskLevel || 'excellent'}
+        onView={() => onShowHTPDetail?.(status.htpTest?.id)}
+        onGenerate={() => onGenerateReport?.(student.number, 'htp')}
+        generateTitle="HTP 분석 생성"
+      />
+      <TestStatusCell
+        completed={!!pitr}
+        reportGenerated={!!pitrReportGenerated}
+        riskLevel={status.pitrRiskLevel || 'normal'}
+        onView={() => onOpenPitrReport?.(status.pitrTest?.id)}
+        onGenerate={() => onOpenPitrReport?.(status.pitrTest?.id)}
+        generateTitle="PITR 교사용 보고서 생성"
+      />
       <td>
         {(sct && htp && sctReportGenerated && htpReportGenerated)
           ? (comprehensiveReportGenerated
-            ? <button className="btn btn-xs btn-success" type="button" onClick={() => onShowProfessionalReport?.(student.number)}>결과보기</button>
+            ? <RiskChipButton level={status.comprehensiveRiskLevel || 'excellent'} onClick={() => onShowProfessionalReport?.(student.number)} />
             : <button className="btn btn-xs btn-success" type="button" onClick={() => onGenerateReport?.(student.number, 'comprehensive')} title="종합분석 생성"><i className="bx bx-analyze" /> 생성</button>)
           : (sct && htp)
             ? <span className="status-pending">개별분석 대기중</span>
             : <span className="not-available">-</span>}
       </td>
-      <td>
-        {(sct && htp && comprehensiveReportGenerated)
-          ? <RiskBadge level={status.comprehensiveRiskLevel || 'excellent'} />
-          : <span className="not-available">-</span>}
-      </td>
       <td className="personality-separator">
         {personalityCompleted
           ? (personalityTeacherReportGenerated
-            ? <button className="btn btn-xs btn-info" type="button" onClick={() => onViewPersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 보기">📋 결과보기</button>
+            ? <button className="view-chip" type="button" onClick={() => onViewPersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 보기">📋 결과보기</button>
             : <button className="btn btn-xs btn-success" type="button" onClick={() => onGeneratePersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 생성">📋 생성</button>)
           : <span className="incomplete-status">미완료</span>}
       </td>
       <td>
         <button className="btn btn-xs btn-success" type="button" onClick={() => onOpenRelationshipReport?.(student.number)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">🤝 보고서</button>
       </td>
-      <KfdCells kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
+      <KfdCell kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
     </tr>
   );
 }
 
 function StudentStatusTable({ sortedStudents, studentTestStatus, pitrStatuses, kfdStatuses, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenPitrReport, onOpenKfdReport }) {
   if (!sortedStudents?.length) {
-    return <tr><td colSpan={15}>데이터를 불러오는 중...</td></tr>;
+    return <tr><td colSpan={10}>데이터를 불러오는 중...</td></tr>;
   }
   return (
     <>
@@ -356,6 +383,7 @@ export function TeacherTestsView({
             </button>
           </div>
         </h3>
+        <RiskLegend />
         <div className="test-status-table-container">
           <table className="test-status-table">
             <thead>
@@ -369,17 +397,12 @@ export function TeacherTestsView({
                 <th>번호</th>
                 <th>이름</th>
                 <th>생각탐험수첩<br />(SCT 검사)</th>
-                <th>위험도<br />(SCT)</th>
                 <th>마음그림여행<br />(HTP 검사)</th>
-                <th>위험도<br />(HTP)</th>
                 <th>빗속의 나<br />(PITR 검사)</th>
-                <th>위험도<br />(PITR)</th>
                 <th>종합분석<br />(SCT, HTP)</th>
-                <th>위험도<br />(종합)</th>
                 <th className="personality-separator">성격돋보기<br />(성격검사)</th>
                 <th>교우관계<br />(교사 보고서)</th>
                 <th>가족그림탐험<br />(KFD 검사)</th>
-                <th>위험도<br />(KFD)</th>
               </tr>
             </thead>
             {sortedStudents !== null
