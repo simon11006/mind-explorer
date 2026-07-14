@@ -48,15 +48,13 @@ export function RiskChipButton({ level, onClick, title }) {
   );
 }
 
-// 검사 1종 = 셀 1개. 상태: 미완료 → 텍스트 / 완료·보고서 없음 → 생성 버튼 / 보고서 있음 → 위험도 칩.
+// 검사 1종 = 셀 1개. 상태: 미완료 → 텍스트 / 완료·보고서 없음 → 생성 칩 / 보고서 있음 → 위험도 칩.
 function TestStatusCell({ completed, reportGenerated, riskLevel, onView, onGenerate, generateTitle }) {
   if (!completed) return <td><span className="incomplete-status">미완료</span></td>;
   if (!reportGenerated) {
     return (
       <td>
-        <button className="btn btn-xs btn-warning" type="button" onClick={onGenerate} title={generateTitle}>
-          <i className="bx bx-brain" /> 생성
-        </button>
+        <button className="generate-chip" type="button" onClick={onGenerate} title={generateTitle}>생성</button>
       </td>
     );
   }
@@ -87,9 +85,7 @@ function KfdCell({ kfdStatus, kfdLoading, onOpenKfdReport }) {
   if (!kfdReportGenerated) {
     return (
       <td>
-        <button className="btn btn-xs btn-warning" type="button" onClick={() => onOpenKfdReport?.(kfdTest?.id)} title="KFD 분석 생성">
-          <i className="bx bx-brain" /> 생성
-        </button>
+        <button className="generate-chip" type="button" onClick={() => onOpenKfdReport?.(kfdTest?.id)} title="KFD 분석 생성">생성</button>
       </td>
     );
   }
@@ -111,10 +107,10 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
         <td><span className="incomplete-status">상태 확인 중</span></td>
         <td><span className="incomplete-status">상태 확인 중</span></td>
         <td><span className="incomplete-status">상태 확인 중</span></td>
-        <td><span className="incomplete-status">상태 확인 중</span></td>
-        <td className="personality-separator"><span className="incomplete-status">상태 확인 중</span></td>
-        <td><span className="incomplete-status">상태 확인 중</span></td>
         <KfdCell kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <td><span className="incomplete-status">상태 확인 중</span></td>
       </tr>
     );
   }
@@ -155,26 +151,26 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
         onGenerate={() => onOpenPitrReport?.(status.pitrTest?.id)}
         generateTitle="PITR 교사용 보고서 생성"
       />
+      <KfdCell kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
       <td>
         {(sct && htp && sctReportGenerated && htpReportGenerated)
           ? (comprehensiveReportGenerated
             ? <RiskChipButton level={status.comprehensiveRiskLevel || 'excellent'} onClick={() => onShowProfessionalReport?.(student.number)} />
-            : <button className="btn btn-xs btn-success" type="button" onClick={() => onGenerateReport?.(student.number, 'comprehensive')} title="종합분석 생성"><i className="bx bx-analyze" /> 생성</button>)
+            : <button className="generate-chip" type="button" onClick={() => onGenerateReport?.(student.number, 'comprehensive')} title="종합분석 생성">생성</button>)
           : (sct && htp)
             ? <span className="status-pending">개별분석 대기중</span>
             : <span className="not-available">-</span>}
       </td>
-      <td className="personality-separator">
+      <td>
         {personalityCompleted
           ? (personalityTeacherReportGenerated
-            ? <button className="view-chip" type="button" onClick={() => onViewPersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 보기">📋 결과보기</button>
-            : <button className="btn btn-xs btn-success" type="button" onClick={() => onGeneratePersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 생성">📋 생성</button>)
+            ? <button className="view-chip" type="button" onClick={() => onViewPersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 보기">보기</button>
+            : <button className="generate-chip" type="button" onClick={() => onGeneratePersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 생성">생성</button>)
           : <span className="incomplete-status">미완료</span>}
       </td>
       <td>
-        <button className="btn btn-xs btn-success" type="button" onClick={() => onOpenRelationshipReport?.(student.number)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">🤝 보고서</button>
+        <button className="view-chip" type="button" onClick={() => onOpenRelationshipReport?.(student.number)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">보기</button>
       </td>
-      <KfdCell kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
     </tr>
   );
 }
@@ -362,6 +358,7 @@ export function TeacherTestsView({
         <SummaryCard type="sct" title="SCT 완료" value={`${stats.sctCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.sctCompletionRate || 0}% 완료`} />
         <SummaryCard type="htp" title="HTP 완료" value={`${stats.htpCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.htpCompletionRate || 0}% 완료`} />
         <SummaryCard type="pitr" title="PITR 완료" value={`${Object.keys(pitrStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="빗속의 나" />
+        <SummaryCard type="kfd" title="KFD 완료" value={`${Object.keys(kfdStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="가족그림탐험" />
         <SummaryCard type="personality" title="성격검사 완료" value={`${stats.personalityCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.personalityCompletionRate || 0}% 완료`} />
         <SummaryCard type="attention" title="AI 위험도 분석" value={stats.highRiskStudents || 0} subtext="명 주의 / 위험" hasRisk={(stats.highRiskStudents || 0) > 0} />
       </div>
@@ -404,21 +401,25 @@ export function TeacherTestsView({
           <table className="test-status-table">
             <thead>
               <tr>
-                <th className="checkbox-column">
+                <th className="checkbox-column" rowSpan={2}>
                   <label className="checkbox-container">
                     <input type="checkbox" id="select-all-tests" onChange={onToggleSelectAll} />
                     <span className="checkmark" />
                   </label>
                 </th>
-                <th>번호</th>
-                <th>이름</th>
+                <th rowSpan={2}>번호</th>
+                <th rowSpan={2}>이름</th>
+                <th colSpan={4} className="test-status-table-group">개별 검사</th>
+                <th rowSpan={2}>종합분석<br />(SCT, HTP)</th>
+                <th colSpan={2} className="test-status-table-group">추가 검사</th>
+              </tr>
+              <tr>
                 <th>생각탐험수첩<br />(SCT 검사)</th>
                 <th>마음그림여행<br />(HTP 검사)</th>
                 <th>빗속의 나<br />(PITR 검사)</th>
-                <th>종합분석<br />(SCT, HTP)</th>
-                <th className="personality-separator">성격돋보기<br />(성격검사)</th>
-                <th>교우관계<br />(교사 보고서)</th>
                 <th>가족그림탐험<br />(KFD 검사)</th>
+                <th>성격돋보기<br />(성격검사)</th>
+                <th>교우관계<br />(교사 보고서)</th>
               </tr>
             </thead>
             {sortedStudents !== null

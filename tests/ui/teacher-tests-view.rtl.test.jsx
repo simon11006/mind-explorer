@@ -39,11 +39,12 @@ describe('TeacherTestsView (RTL)', () => {
     expect(container.textContent).toContain('AI 검사 분석 시스템');
   });
 
-  it('renders 6 summary cards including PITR', () => {
+  it('renders 7 summary cards including PITR and KFD', () => {
     const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
     const cards = container.querySelectorAll('.summary-card');
-    expect(cards.length).toBe(6);
+    expect(cards.length).toBe(7);
     expect(container.textContent).toContain('PITR 완료');
+    expect(container.textContent).toContain('KFD 완료');
   });
 
   it('summary cards render without icon wrapper', () => {
@@ -140,10 +141,12 @@ describe('TeacherTestsView (RTL)', () => {
     return { ...SAMPLE_STATS, studentTestStatus };
   }
 
-  it('renders 10 header columns without separate 위험도 columns', () => {
+  it('renders 10 data columns across a two-row header without separate 위험도 columns', () => {
     const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    const rows = container.querySelectorAll('.test-status-table thead tr');
+    expect(rows.length).toBe(2);
+    expect(rows[1].querySelectorAll('th').length).toBe(6);
     const headers = Array.from(container.querySelectorAll('.test-status-table thead th'));
-    expect(headers.length).toBe(10);
     expect(headers.some((th) => th.textContent.includes('위험도'))).toBe(false);
   });
 
@@ -207,5 +210,51 @@ describe('TeacherTestsView (RTL)', () => {
     const row = container.querySelector('tbody tr');
     expect(row.textContent).toContain('미완료');
     expect(row.querySelectorAll('button.risk-chip').length).toBe(0);
+  });
+
+  it('renders a two-row thead with group headers and no 위험도 columns', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    const theadRows = container.querySelectorAll('.test-status-table thead tr');
+    expect(theadRows.length).toBe(2);
+    expect(theadRows[0].textContent).toContain('개별 검사');
+    expect(theadRows[0].textContent).toContain('추가 검사');
+    expect(theadRows[0].textContent).not.toContain('위험도');
+    expect(theadRows[1].textContent).not.toContain('위험도');
+  });
+
+  it('orders individual test columns SCT, HTP, PITR, KFD before 종합분석', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    const row2Headers = Array.from(container.querySelectorAll('.test-status-table thead tr')[1].querySelectorAll('th')).map((th) => th.textContent);
+    expect(row2Headers[0]).toContain('생각탐험수첩');
+    expect(row2Headers[1]).toContain('마음그림여행');
+    expect(row2Headers[2]).toContain('빗속의 나');
+    expect(row2Headers[3]).toContain('가족그림탐험');
+  });
+
+  it('renders no elements with the legacy personality-separator class', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.querySelectorAll('.personality-separator').length).toBe(0);
+  });
+
+  it('renders a KFD summary card reflecting kfdStatuses count', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={ROW_STUDENTS} />);
+    const cards = Array.from(container.querySelectorAll('.summary-card'));
+    const kfdCard = cards.find((c) => c.className.includes('kfd'));
+    expect(kfdCard).toBeTruthy();
+    expect(kfdCard.textContent).toContain('가족그림탐험');
+    // 이 파일의 useKfdStatuses.js는 정적으로 { loading: false, statuses: {} }를 반환하는
+    // vi.mock으로 고정돼 있으므로, KFD 완료 수는 항상 0이다.
+    expect(kfdCard.textContent).toContain('0/28');
+  });
+
+  it('unifies generate and view buttons under generate-chip/view-chip classes', () => {
+    const stats = rowStats({ 1: { htp: true, htpReportGenerated: false, htpTest: { id: 'htp-1' } } });
+    const { container } = render(<TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={ROW_STUDENTS} />);
+    const row = container.querySelector('tr[data-student-number="1"]');
+    expect(row.querySelector('button.generate-chip')).toBeTruthy();
+    expect(row.querySelector('button.btn-xs')).toBeFalsy();
+    const relationshipBtn = Array.from(row.querySelectorAll('button')).find((b) => b.title.includes('교우관계'));
+    expect(relationshipBtn.className).toContain('view-chip');
+    expect(relationshipBtn.textContent).toBe('보기');
   });
 });
