@@ -147,11 +147,14 @@ KFD 셀은 `useKfdStatuses` 훅 로딩 상태(`상태 확인 중`)를 기존대�
     있는 학생, 그 안에서 번호 오름차순으로 정렬한다.
   - 위험도 등급 판정은 항상 `attention`/`danger`만 "위험"으로 취급한다(기존 comprehensive
     로직과 동일한 임계값 — 새 기준을 만들지 않는다).
-- `TeacherTestsView.jsx`에서 `useMemo`로 `computeCombinedRiskAlerts(...)` 호출, 결과를
-  `priorityStudents` prop 대신 렌더에 사용한다(외부에서 `priorityStudents`를 명시적으로
-  넘긴 테스트/레거시 경로 호환을 위해, prop이 명시적으로 주어지면 그걸 우선 — 즉
-  `priorityStudents !== null`이면 그대로 쓰고, `null`(classic 경로)일 때만 내부 병합 목록을
-  계산해 사용).
+- `TeacherTestsView.jsx`에서 `priorityStudents`(classic이 항상 배열로 내려주는 종합 위험
+  목록 — `buildTestsOverviewMountOptions`의 `priorityStudents: stats.priorityStudents || []`
+  참고, 절대 `null`이 아님)를 `computeCombinedRiskAlerts`의 `classicPriorityStudents` 입력으로
+  그대로 넘겨 PITR/KFD를 병합한 결과를 렌더에 쓴다. `priorityStudents === null`(구조화된
+  데이터가 아예 없는 진짜 레거시 `riskListHtml` 문자열 폴백 경로)일 때만 병합을 건너뛰고
+  기존 `dangerouslySetInnerHTML` 경로를 그대로 쓴다. 훅 디스패처 없이 컴포넌트 함수를 직접
+  호출하는 기존 테스트(`teacher-tests-view.test.jsx`)와의 호환을 위해 `useMemo`는 쓰지 않고
+  매 렌더마다 직접 계산한다(학급당 학생 수가 적어 성능 문제 없음).
 - `RiskList` 컴포넌트를 확장해 학생 하나에 여러 `reasons`가 있으면 전부 나열한다:
   - `comprehensive` 이유 → 기존 문구 "AI 종합 위험도: {등급} ({점수}점)" 유지.
   - `pitr` 이유 → "빗속의 나(PITR) 위험도: {등급}".

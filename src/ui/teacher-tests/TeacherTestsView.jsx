@@ -1,6 +1,7 @@
 import React from 'react';
 import './teacher-tests.css';
 import { useKfdStatuses } from './useKfdStatuses.js';
+import { computeCombinedRiskAlerts } from './riskAlerts.js';
 
 // RISK_LEVEL_TEXT/COLOR/RiskBadge는 KFD 교사 리포트(src/ui/teacher-kfd/KfdDetailReport.jsx)에서도
 // 재사용한다 — riskLevel 표기를 이 파일과 KFD 리포트가 서로 다르게 표시하지 않도록 단일 소스로 유지.
@@ -195,6 +196,12 @@ function StudentStatusTable({ sortedStudents, studentTestStatus, pitrStatuses, k
   );
 }
 
+const RISK_SOURCE_LABEL = {
+  comprehensive: 'AI 종합 위험도',
+  pitr: '빗속의 나(PITR) 위험도',
+  kfd: '가족그림탐험(KFD) 위험도',
+};
+
 function RiskList({ students = [] }) {
   if (!students.length) {
     return (
@@ -208,19 +215,19 @@ function RiskList({ students = [] }) {
   return (
     <>
       {students.map((student) => {
-        const level = student.comprehensiveRisk?.level;
-        const score = student.comprehensiveRisk?.score;
-        const icon = level === 'danger' ? '🚨' : '⚠️';
-        const levelText = RISK_LEVEL_TEXT[level] || level || '';
+        const worstLevel = student.reasons.some((r) => r.level === 'danger') ? 'danger' : 'attention';
+        const icon = worstLevel === 'danger' ? '🚨' : '⚠️';
         return (
-          <div key={student.number} className={`risk-item ${level} ai-enhanced`}>
+          <div key={student.number} className={`risk-item ${worstLevel} ai-enhanced`}>
             <div className="risk-student-info">
               <div className="student-name">{student.number}번 {student.name}</div>
-              <div className="ai-risk-summary">
-                <span className="risk-icon">{icon}</span>
-                <span className="risk-text">AI 종합 위험도: {levelText}</span>
-                <span className="risk-score">({score}점)</span>
-              </div>
+              {student.reasons.map((reason, idx) => (
+                <div className="ai-risk-summary" key={`${reason.source}-${idx}`}>
+                  <span className="risk-icon">{icon}</span>
+                  <span className="risk-text">{RISK_SOURCE_LABEL[reason.source]}: {RISK_LEVEL_TEXT[reason.level] || reason.level}</span>
+                  {reason.score != null ? <span className="risk-score">({reason.score}점)</span> : null}
+                </div>
+              ))}
               <div className="ai-recommendation-preview">전문적 상담과 지속적 관찰이 필요한 학생입니다</div>
             </div>
           </div>
@@ -330,6 +337,20 @@ export function TeacherTestsView({
   // 그래서 첫 렌더 시 나머지 컬럼은 채워져 있어도 KFD 컬럼만 잠깐 "상태 확인 중"으로 보일 수 있다 — 의도된 동작.
   const { statuses: kfdStatuses, loading: kfdLoading } = useKfdStatuses(sortedStudents);
 
+  // AI 통합 위험 감지: classic이 계산해 넘겨준 종합(SCT+HTP) 위험 목록(priorityStudents)에
+  // PITR/KFD 위험 신호를 React 쪽에서 병합한다(riskAlerts.js 참고 — classic-ratchet 때문에
+  // classic 파일은 못 건드림). classic은 항상 배열을 넘기므로(buildTestsOverviewMountOptions
+  // 참고), priorityStudents가 배열이면(빈 배열 포함) 병합하고, 진짜 레거시 HTML 문자열
+  // 폴백 경로(riskListHtml, priorityStudents === null)일 때만 병합을 건너뛴다.
+  // (메모이제이션 없이 직접 계산: 이 컴포넌트는 훅 디스패처 없이 순수 함수로도 호출되므로
+  // useMemo 등 훅을 여기서 새로 쓰지 않는다 — tests/ui/teacher-tests-view.test.jsx 참고)
+  const combinedRiskAlerts = priorityStudents === null ? null : computeCombinedRiskAlerts({
+    classicPriorityStudents: priorityStudents,
+    sortedStudents: sortedStudents || [],
+    pitrStatuses,
+    kfdStatuses,
+  });
+
   if (needsFilter) return <FilterRequired />;
 
   return (
@@ -348,10 +369,10 @@ export function TeacherTestsView({
       <div className="risk-detection-section">
         <h3 className="section-title">
           <i className="bx bx-bell" /> AI 통합 위험 감지 알림
-          <span className="risk-count">{stats.priorityStudents?.length || 0}</span>
+          <span className="risk-count">{combinedRiskAlerts?.length || 0}</span>
         </h3>
         {priorityStudents !== null
-          ? <div className="risk-list"><RiskList students={priorityStudents} /></div>
+          ? <div className="risk-list"><RiskList students={combinedRiskAlerts} /></div>
           : <div className="risk-list" dangerouslySetInnerHTML={{ __html: riskListHtml }} />}
       </div>
 

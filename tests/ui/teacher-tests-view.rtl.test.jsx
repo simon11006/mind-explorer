@@ -107,6 +107,14 @@ describe('TeacherTestsView (RTL)', () => {
     expect(container.textContent).toContain('85점');
   });
 
+  it('merges PITR risk into AI 통합 위험 감지 even when priorityStudents is an empty array (classic path)', () => {
+    const students = [{ id: 's2', number: 2, name: '김온유', school: '한빛초', grade: 4, class: 1 }];
+    const { container } = render(
+      <TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={students} pitrStatuses={{ 2: { pitrReportGenerated: true, pitrRiskLevel: 'danger' } }} />
+    );
+    expect(container.textContent).toContain('빗속의 나(PITR) 위험도');
+  });
+
   it('renders test-status-table with column headers', () => {
     const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
     const table = container.querySelector('.test-status-table');
