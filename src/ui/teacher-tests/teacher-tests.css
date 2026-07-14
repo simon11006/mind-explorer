@@ -204,3 +204,49 @@
   font-size: var(--mte-font-size-xs);
   font-weight: 600;
 }
+
+/* 위험도 칩(risk-chip): 배경색은 JSX가 RISK_LEVEL_COLOR로 인라인 지정, 여기선 형태만. */
+.mte-teacher-tests .risk-chip,
+.mte-teacher-tests .view-chip {
+  border: none;
+  cursor: pointer;
+  padding: var(--mte-space-1) var(--mte-space-2);
+  border-radius: var(--mte-radius-pill);
+  font-size: var(--mte-font-size-xs);
+  font-weight: 600;
+  color: var(--mte-text-inverse);
+  white-space: nowrap;
+  transition: filter var(--mte-motion-normal);
+}
+
+.mte-teacher-tests .view-chip {
+  background: var(--mte-color-brand-400);
+}
+
+.mte-teacher-tests .risk-chip:hover,
+.mte-teacher-tests .view-chip:hover {
+  filter: brightness(0.9);
+}
+
+.mte-teacher-tests .risk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mte-space-3);
+  margin-bottom: var(--mte-space-3);
+  font-size: var(--mte-font-size-xs);
+  color: var(--mte-text-secondary);
+}
+
+.mte-teacher-tests .risk-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mte-space-1);
+}
+
+.mte-teacher-tests .risk-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
