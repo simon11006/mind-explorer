@@ -4755,8 +4755,8 @@ function goBackFromRelationshipReport() {
 }
 window.goBackFromRelationshipReport = goBackFromRelationshipReport;
 
-function printRelationshipReport() { window.print(); }
-window.printRelationshipReport = printRelationshipReport;
+// printRelationshipReport는 2026-07-14 RelationshipDetailReport.jsx 이전 후 삭제됨
+// (AssessmentReportHeader.jsx가 자체 인쇄 버튼 소유, 참조 0건 grep 확인).
 
 // 생성/불러오기 중 표시(전체화면)
 function renderRelationshipReportLoading() {
@@ -4772,93 +4772,27 @@ function renderRelationshipReportLoading() {
 
 // 전체화면 보고서 렌더 — 다른 교사 보고서와 동일 형식(성격 보고서 CSS 클래스 재사용).
 // args: { studentInfo, report, facts, generatedAt, testDate(이미 문자열), saveFailed }
+// renderRelationshipReportScreen(HTML 문자열 템플릿)은 2026-07-14에
+// src/ui/teacher-relationship/RelationshipDetailReport.jsx로 이전됨(전체 화면 재설계 —
+// 영어 카테고리 키 노출 버그, "나를 선택한 친구" 60줄 나열 문제, 전체 레이아웃 정리).
+// 데이터 조회·AI 생성·캐시 저장은 이 파일에 그대로 두고, 화면 렌더만 React로 옮겼다.
 function renderRelationshipReportScreen(args) {
-    const contentArea = document.getElementById('tab-content') || document.querySelector('.main-content') || document.body;
     const si = args.studentInfo || {};
     const f = args.facts || {};
-    const report = args.report || {};
     const styleName = (window.RELATIONSHIP_STYLES?.[f.styleKey]?.name) || f.styleKey || '미분류';
     const styleEmoji = (window.RELATIONSHIP_STYLES?.[f.styleKey]?.emoji) || '🤝';
-    const genAt = args.generatedAt ? new Date(args.generatedAt).toLocaleDateString('ko-KR') : '';
-
-    const byCat = f.selectionsByCategory || {};
-    const selHtml = Object.keys(byCat).length
-        ? Object.keys(byCat).map(cat => `<li><b>${rtrEscape(cat)}</b>: ${byCat[cat].map(rtrEscape).join(', ')}</li>`).join('')
-        : '<li class="rtr-muted">선택 정보 없음</li>';
-    const avoidOut = Array.isArray(f.avoid) ? f.avoid : [];
-    const inc = Array.isArray(f.incoming) ? f.incoming : [];
-    const incAvoid = Array.isArray(f.incomingAvoid) ? f.incomingAvoid : [];
-    const incHtml = inc.length
-        ? inc.map(i => `<li>${rtrEscape(i.fromName)}${i.category ? ` <span class="rtr-muted">(${rtrEscape(i.category)})</span>` : ''}</li>`).join('')
-        : '<li class="rtr-muted">받은 선택 없음(또는 학급 참여 부족)</li>';
-
-    const aiSections = (report.sections || []).map(s => `
-        <div class="analysis-section" style="margin-bottom:5px;">
-            <div class="section-header" style="padding:6px 12px;">
-                <h2 class="section-title" style="margin:0; font-size:1.1rem;">${rtrEscape(s.title)}</h2>
-                <div class="ai-indicator"><span class="ai-badge">AI 생성</span></div>
-            </div>
-            <div class="section-content" style="padding:0 12px 12px;">
-                <div class="analysis-text" style="line-height:1.7; white-space:pre-wrap; color:#34495e;">${rtrEscape(s.body)}</div>
-            </div>
-        </div>`).join('');
-
-    window.mountTeacherReportHtmlView(contentArea, { html: `
-    <div class="personality-professional-report">
-        <div class="compact-report-header screen-only" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); padding:6px 30px; border-radius:12px 12px 0 0;">
-            <div class="compact-header-content" style="display:flex; justify-content:space-between; align-items:center; gap:20px;">
-                <div class="header-left">
-                    <button class="btn btn-back" onclick="goBackFromRelationshipReport()" style="padding:6px 12px; font-size:0.85rem;"><i class='bx bx-arrow-back'></i> 목록으로</button>
-                </div>
-                <div class="compact-header-center" style="text-align:center; flex:1;">
-                    <h1 class="compact-report-title" style="margin:0; font-size:1.5rem; font-weight:700; color:#fff;">🤝 교우관계 교사용 보고서</h1>
-                    <div class="compact-student-info" style="margin:10px 0 0;">
-                        <span class="student-name" style="color:#fff !important; font-size:1.05rem; font-weight:600; text-shadow:0 1px 3px rgba(0,0,0,0.3);">${rtrEscape(si.grade)}학년 ${rtrEscape(si.class)}반 ${rtrEscape(si.number)}번 ${rtrEscape(si.name)}</span>
-                        <span style="color:#fff; margin-left:10px; font-size:0.95rem;">${styleEmoji} ${rtrEscape(styleName)}</span>
-                    </div>
-                    <div class="compact-test-dates" style="margin:8px 0 0; font-size:0.85rem; color:#fff; display:flex; justify-content:center; gap:15px;">
-                        ${args.testDate ? `<span>검사일: ${rtrEscape(args.testDate)}</span>` : ''}${genAt ? `<span>분석일: ${rtrEscape(genAt)}</span>` : ''}
-                    </div>
-                </div>
-                <div class="header-right" style="display:flex; gap:8px;">
-                    <button class="btn btn-secondary" onclick="printRelationshipReport()" style="padding:6px 12px; font-size:0.85rem;"><i class='bx bx-printer'></i> 인쇄</button>
-                    <button class="btn btn-warning" onclick="generateRelationshipReportFor(${si.number}, true)" style="padding:6px 12px; font-size:0.85rem;"><i class='bx bx-refresh'></i> 재분석</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="report-content" style="padding:8px;">
-            ${report.headline ? `<div style="margin:8px 0 10px; padding:12px 16px; background:#eafaf1; border-radius:10px; color:#1f6f54; font-weight:600;">${rtrEscape(report.headline)}</div>` : ''}
-
-            <div class="analysis-section" style="margin-bottom:5px;">
-                <div class="section-header" style="padding:6px 12px;">
-                    <h2 class="section-title" style="margin:0; font-size:1.1rem;">📋 교우관계 검사 데이터</h2>
-                </div>
-                <div class="section-content" style="padding:0 12px 12px;">
-                    <div class="rtr-data-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
-                        <div>
-                            <h4 style="margin:6px 0;">내가 선택한 친구</h4>
-                            <ul style="margin:0; padding-left:18px; color:#34495e;">${selHtml}</ul>
-                            ${avoidOut.length ? `<h4 style="margin:12px 0 6px;">함께 하기 어려운 친구</h4><ul style="margin:0; padding-left:18px; color:#7f8c8d;">${avoidOut.map(a => `<li>${rtrEscape(a.friend)}${a.reason ? ` <span class="rtr-muted">(${rtrEscape(a.reason)})</span>` : ''}</li>`).join('')}</ul>` : ''}
-                        </div>
-                        <div>
-                            <h4 style="margin:6px 0;">나를 선택한 친구 <span class="rtr-muted">(받은 선택 ${inc.length})</span></h4>
-                            <ul style="margin:0; padding-left:18px; color:#34495e;">${incHtml}</ul>
-                            ${incAvoid.length ? `<h4 style="margin:12px 0 6px;">나를 '어려운 친구'로 지목 <span class="rtr-muted">(${incAvoid.length})</span></h4><ul style="margin:0; padding-left:18px; color:#e67e22;">${incAvoid.map(i => `<li>${rtrEscape(i.fromName)}</li>`).join('')}</ul>` : ''}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            ${aiSections}
-
-            <div style="margin:10px 12px; font-size:0.8rem; color:#9aa4b2;">※ AI가 저장된 검사 데이터를 바탕으로 작성한 참고 의견입니다. 교사의 관찰과 함께 판단하세요.</div>
-            ${args.saveFailed ? `<div style="margin:0 12px 12px; font-size:0.82rem; color:#e67e22;">⚠️ 저장에 실패했습니다(다음에 또 생성됨). Firestore 규칙에서 relationshipTeacherReports 쓰기 허용이 필요합니다.</div>` : ''}
-        </div>
-    </div>
-    <style>.personality-professional-report .rtr-muted{color:#9aa4b2;font-weight:400;font-size:0.85em;} @media(max-width:700px){.rtr-data-grid{grid-template-columns:1fr !important;}}</style>
-    ` });
-    if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });
+    window.renderRelationshipReportModal({
+        studentInfo: si,
+        facts: f,
+        report: args.report || {},
+        styleName,
+        styleEmoji,
+        generatedAt: args.generatedAt,
+        testDate: args.testDate,
+        saveFailed: !!args.saveFailed,
+        onClose: goBackFromRelationshipReport,
+        onRegenerate: () => generateRelationshipReportFor(si.number, true),
+    });
 }
 
 // 최신 교우관계 검사 문서 조회 (없으면 null)

@@ -82,6 +82,9 @@ import { mountKfdModuleShell } from '../ui/kfd-module/mount.js';
 // "생성"/"결과보기" 버튼이 호출하는 통합 진입점. named export는 쓰지 않지만 import 자체가
 // mount.js 하단의 window 할당을 실행시킨다(mountKfdModuleShell의 자가 마운트와 동일한 패턴).
 import '../ui/teacher-kfd/mount.js';
+// window.renderRelationshipReportModal(props)/closeRelationshipReportModal 전역 등록(부수효과) —
+// relationship-classic.js가 데이터를 다 갖춘 뒤 호출하는 렌더 진입점. 위 mount.js와 동일한 패턴.
+import '../ui/teacher-relationship/mount.js';
 import { mountHtpResultView, unmountHtpResultView } from '../ui/htp-result/mount.js';
 import { mountPitrModuleShell } from '../ui/pitr-module/mount.js';
 import { mountRelationshipModuleShell } from '../ui/relationship-module/mount.js';
