@@ -3871,3 +3871,25 @@
     검증 못 하고 있었던 것도 같이 발견해 고침).
   - 다음 할 일: 없음(라이브 눈 확인만 남음). 검사 종류가 8종 이상으로 늘어나면 스펙 §B안(카테고리 탭)
     검토.
+
+- **2026-07-14: 검사결과 화면 시각 재설계 (Part 1)** — 계획:
+  `docs/superpowers/plans/2026-07-14-test-results-visual-redesign.md`, 스펙:
+  `docs/superpowers/specs/2026-07-14-test-results-full-redesign-design.md`.
+  - 옛 클래식 CSS(`.personality-separator` 초록 구분선, `.btn.btn-xs.btn-warning/success`)를
+    이 화면(`TeacherTestsView.jsx`)에서 완전히 걷어내고, 위험도 칩/생성 칩/보기 칩 3종을
+    `risk-chip`/`generate-chip`/`view-chip` 하나의 pill 언어로 통일.
+  - 표 테두리(섹션 박스 1px, td 밑줄)를 전부 제거하고 지브라 스트라이핑(짝수 행만 배경 대비)으로
+    행 구분을 대체 — 사용자가 "도드라지는 보더라인"을 싫어한다고 명시.
+  - 헤더를 2행 구조로 바꿔 "개별 검사(SCT·HTP·PITR·KFD, colSpan 4) / 종합분석(rowSpan) /
+    추가 검사(성격·교우관계, colSpan 2)" 3그룹으로 재배치, KFD를 종합분석 앞으로 이동.
+  - 통계 카드에 빠져있던 KFD 완료 카드 추가(총 6개 → 7개), 카드마다 카테고리색 배경(개별
+    검사 4종=청록, 성격=파랑, 위험도=빨강, 전체 학생=무채색)을 옅게 입혀 위계 통일.
+  - 검증: `vitest run`(213 files / 1759 tests) 전부 통과, `check-syntax.mjs` 통과,
+    `npm run build` 통과.
+  - **범위 분리**: 사용자가 같은 요청에서 "종합분석을 이제 4개 검사(SCT+HTP+PITR+KFD)
+    기반으로 만들어야 한다"고 요청했으나, 실제 생성 로직(`overview-classic.js`의
+    `generateComprehensiveReport`, 15곳 넘게 호출됨)이 classic-ratchet 대상 파일에 갇혀 있고
+    운영 중인 AI 생성·Firestore 저장 로직을 건드리는 고위험 작업이라 **Part 2로 분리**
+    (스펙 문서 Part 2에 아키텍처 결정 기록됨 — 아직 미구현). 다음 세션은 Part 2부터.
+  - 다음 할 일: Part 2(종합분석 4종 확장) 구현 — 새 모듈 `src/domain/comprehensive-report.js`
+    신설, `overview-classic.js:1232`의 `generateComprehensiveReport` 본문을 얇은 래퍼로 축소.
