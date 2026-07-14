@@ -255,17 +255,12 @@ function Header({ currentQuarter = 1, onChangeQuarter }) {
   );
 }
 
-function SummaryCard({ type, icon, title, value, subtext }) {
+function SummaryCard({ type, title, value, subtext, hasRisk = false }) {
   return (
-    <div className={`summary-card ${type}`}>
-      <div className="card-icon">
-        <i className={`bx ${icon}`} />
-      </div>
-      <div className="card-content">
-        <h3>{title}</h3>
-        <div className="card-value">{value}</div>
-        <div className="card-subtext">{subtext}</div>
-      </div>
+    <div className={`summary-card ${type}${hasRisk ? ' has-risk' : ''}`}>
+      <p className="card-label">{title}</p>
+      <p className="card-value">{value}</p>
+      {subtext ? <p className="card-subtext">{subtext}</p> : null}
     </div>
   );
 }
@@ -342,12 +337,12 @@ export function TeacherTestsView({
       <Header currentQuarter={currentQuarter} onChangeQuarter={onChangeQuarter} />
 
       <div className="test-summary-cards">
-        <SummaryCard type="total" icon="bx-group" title="전체 학생" value={stats.totalStudents || 0} subtext="명" />
-        <SummaryCard type="sct" icon="bx-edit" title="SCT 완료" value={`${stats.sctCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.sctCompletionRate || 0}% 완료`} />
-        <SummaryCard type="htp" icon="bx-paint" title="HTP 완료" value={`${stats.htpCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.htpCompletionRate || 0}% 완료`} />
-        <SummaryCard type="pitr" icon="bx-cloud-rain" title="PITR 완료" value={`${Object.keys(pitrStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="빗속의 나" />
-        <SummaryCard type="personality" icon="bx-search" title="성격검사 완료" value={`${stats.personalityCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.personalityCompletionRate || 0}% 완료`} />
-        <SummaryCard type="attention" icon="bx-brain" title="AI 위험도 분석" value={stats.highRiskStudents || 0} subtext="명 주의 / 위험" />
+        <SummaryCard type="total" title="전체 학생" value={stats.totalStudents || 0} subtext="명" />
+        <SummaryCard type="sct" title="SCT 완료" value={`${stats.sctCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.sctCompletionRate || 0}% 완료`} />
+        <SummaryCard type="htp" title="HTP 완료" value={`${stats.htpCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.htpCompletionRate || 0}% 완료`} />
+        <SummaryCard type="pitr" title="PITR 완료" value={`${Object.keys(pitrStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="빗속의 나" />
+        <SummaryCard type="personality" title="성격검사 완료" value={`${stats.personalityCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.personalityCompletionRate || 0}% 완료`} />
+        <SummaryCard type="attention" title="AI 위험도 분석" value={stats.highRiskStudents || 0} subtext="명 주의 / 위험" hasRisk={(stats.highRiskStudents || 0) > 0} />
       </div>
 
       <div className="risk-detection-section">

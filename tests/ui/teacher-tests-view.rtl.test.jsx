@@ -4,6 +4,10 @@ import React from 'react';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { TeacherTestsView } from '../../src/ui/teacher-tests/TeacherTestsView.jsx';
 
+vi.mock('../../src/ui/teacher-tests/useKfdStatuses.js', () => ({
+  useKfdStatuses: () => ({ loading: false, statuses: {} }),
+}));
+
 afterEach(cleanup);
 
 const SAMPLE_STATS = {
@@ -40,6 +44,24 @@ describe('TeacherTestsView (RTL)', () => {
     const cards = container.querySelectorAll('.summary-card');
     expect(cards.length).toBe(6);
     expect(container.textContent).toContain('PITR 완료');
+  });
+
+  it('summary cards render without icon wrapper', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.querySelector('.summary-card .card-icon')).toBeFalsy();
+  });
+
+  it('highlights AI risk card when highRiskStudents > 0', () => {
+    const { container } = render(<TeacherTestsView stats={{ ...SAMPLE_STATS, highRiskStudents: 3 }} priorityStudents={[]} sortedStudents={[]} />);
+    const card = container.querySelector('.summary-card.attention');
+    expect(card).toBeTruthy();
+    expect(card.className).toContain('has-risk');
+  });
+
+  it('does not highlight AI risk card when highRiskStudents is 0', () => {
+    const { container } = render(<TeacherTestsView stats={{ ...SAMPLE_STATS, highRiskStudents: 0 }} priorityStudents={[]} sortedStudents={[]} />);
+    const card = container.querySelector('.summary-card.attention');
+    expect(card.className).not.toContain('has-risk');
   });
 
   it('renders totalStudents count in summary card', () => {
@@ -102,5 +124,80 @@ describe('TeacherTestsView (RTL)', () => {
     expect(btn).toBeTruthy();
     fireEvent.click(btn);
     expect(onGenerateBatchReports).toHaveBeenCalledTimes(1);
+  });
+
+  const ROW_STUDENTS = [{ id: 's1', number: 1, name: '권하진', school: '한빛초', grade: 4, class: 1 }];
+
+  function rowStats(studentTestStatus) {
+    return { ...SAMPLE_STATS, studentTestStatus };
+  }
+
+  it('renders 10 header columns without separate 위험도 columns', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    const headers = Array.from(container.querySelectorAll('.test-status-table thead th'));
+    expect(headers.length).toBe(10);
+    expect(headers.some((th) => th.textContent.includes('위험도'))).toBe(false);
+  });
+
+  it('renders risk legend with all five levels', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    const legend = container.querySelector('.risk-legend');
+    expect(legend).toBeTruthy();
+    ['매우 건강함', '건강함', '성장중', '관심 필요', '집중 지원'].forEach((label) => {
+      expect(legend.textContent).toContain(label);
+    });
+  });
+
+  it('renders risk chip for generated SCT report and opens report on click', () => {
+    const onShowSCTDetail = vi.fn();
+    const stats = rowStats({ 1: { sct: true, sctReportGenerated: true, sctRiskLevel: 'good', sctTest: { id: 'sct-1' } } });
+    const { container } = render(
+      <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={ROW_STUDENTS} onShowSCTDetail={onShowSCTDetail} />
+    );
+    const chip = Array.from(container.querySelectorAll('tbody button.risk-chip')).find((b) => b.textContent === '건강함');
+    expect(chip).toBeTruthy();
+    fireEvent.click(chip);
+    expect(onShowSCTDetail).toHaveBeenCalledWith('sct-1');
+  });
+
+  it('renders 생성 button for completed HTP without report', () => {
+    const onGenerateReport = vi.fn();
+    const stats = rowStats({ 1: { htp: true, htpReportGenerated: false, htpTest: { id: 'htp-1' } } });
+    const { container } = render(
+      <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={ROW_STUDENTS} onGenerateReport={onGenerateReport} />
+    );
+    const btn = Array.from(container.querySelectorAll('tbody button')).find((b) => b.title === 'HTP 분석 생성');
+    expect(btn).toBeTruthy();
+    expect(btn.textContent).toContain('생성');
+    fireEvent.click(btn);
+    expect(onGenerateReport).toHaveBeenCalledWith(1, 'htp');
+  });
+
+  it('renders comprehensive risk chip that opens professional report', () => {
+    const onShowProfessionalReport = vi.fn();
+    const stats = rowStats({
+      1: {
+        sct: true, sctReportGenerated: true, sctRiskLevel: 'good', sctTest: { id: 'sct-1' },
+        htp: true, htpReportGenerated: true, htpRiskLevel: 'normal', htpTest: { id: 'htp-1' },
+        comprehensiveReportGenerated: true, comprehensiveRiskLevel: 'attention',
+      },
+    });
+    const { container } = render(
+      <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={ROW_STUDENTS} onShowProfessionalReport={onShowProfessionalReport} />
+    );
+    const chip = Array.from(container.querySelectorAll('tbody button.risk-chip')).find((b) => b.textContent === '관심 필요');
+    expect(chip).toBeTruthy();
+    fireEvent.click(chip);
+    expect(onShowProfessionalReport).toHaveBeenCalledWith(1);
+  });
+
+  it('renders 미완료 for tests the student has not taken', () => {
+    const stats = rowStats({ 1: {} });
+    const { container } = render(
+      <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={ROW_STUDENTS} />
+    );
+    const row = container.querySelector('tbody tr');
+    expect(row.textContent).toContain('미완료');
+    expect(row.querySelectorAll('button.risk-chip').length).toBe(0);
   });
 });

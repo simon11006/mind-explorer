@@ -10,56 +10,29 @@
 
 .mte-teacher-tests .test-summary-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--mte-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: var(--mte-space-3);
   margin: var(--mte-space-5) 0;
 }
 
 .mte-teacher-tests .summary-card {
-  display: flex;
-  align-items: center;
-  gap: var(--mte-space-3);
-  background: var(--mte-bg-surface);
-  border: 1px solid var(--mte-border-subtle);
-  border-left: 4px solid var(--mte-color-brand-400);
+  background: var(--mte-bg-surface-muted);
   border-radius: var(--mte-radius-md);
   padding: var(--mte-space-4);
-  box-shadow: var(--mte-shadow-sm);
-  transition: transform var(--mte-motion-normal), box-shadow var(--mte-motion-normal);
 }
 
-.mte-teacher-tests .summary-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--mte-shadow-md);
+.mte-teacher-tests .summary-card.attention.has-risk {
+  background: color-mix(in srgb, var(--mte-color-danger) 10%, var(--mte-bg-surface));
 }
 
-.mte-teacher-tests .summary-card.attention {
-  border-left-color: var(--mte-color-warning);
-}
-
-.mte-teacher-tests .summary-card .card-icon {
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--mte-radius-pill);
-  background: var(--mte-color-brand-100);
-  color: var(--mte-text-brand);
-  font-size: var(--mte-font-size-lg);
-}
-
-.mte-teacher-tests .summary-card.attention .card-icon {
-  background: color-mix(in srgb, var(--mte-color-warning) 18%, var(--mte-bg-surface));
-  color: var(--mte-color-warning);
-}
-
-.mte-teacher-tests .summary-card .card-content h3 {
+.mte-teacher-tests .summary-card .card-label {
   margin: 0 0 var(--mte-space-1);
   font-size: var(--mte-font-size-sm);
   color: var(--mte-text-secondary);
-  font-weight: 600;
+}
+
+.mte-teacher-tests .summary-card.attention.has-risk .card-label {
+  color: var(--mte-color-danger);
 }
 
 .mte-teacher-tests .summary-card .card-value {
@@ -70,9 +43,14 @@
   margin: var(--mte-space-1) 0;
 }
 
+.mte-teacher-tests .summary-card.attention.has-risk .card-value {
+  color: var(--mte-color-danger);
+}
+
 .mte-teacher-tests .summary-card .card-subtext {
   font-size: var(--mte-font-size-xs);
   color: var(--mte-text-secondary);
+  margin: 0;
 }
 
 .mte-teacher-tests .risk-detection-section,
