@@ -54,6 +54,8 @@
   font-size: var(--mte-font-size-xs);
   font-weight: 400;
   color: var(--mte-text-secondary);
+  margin: 0;
+  white-space: nowrap;
 }
 
 .mte-teacher-tests .summary-card.sct,

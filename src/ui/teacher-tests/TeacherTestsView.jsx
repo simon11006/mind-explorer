@@ -262,10 +262,8 @@ function SummaryCard({ type, title, value, subtext, hasRisk = false }) {
   return (
     <div className={`summary-card ${type}${hasRisk ? ' has-risk' : ''}`}>
       <p className="card-label">{title}</p>
-      <p className="card-value">
-        {value}
-        {subtext ? <span className="card-subtext"> {subtext}</span> : null}
-      </p>
+      <p className="card-value">{value}</p>
+      {subtext ? <p className="card-subtext">{subtext}</p> : null}
     </div>
   );
 }
