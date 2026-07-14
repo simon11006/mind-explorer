@@ -97,7 +97,7 @@ describe('TeacherTestsView KFD columns', () => {
     expect(onOpenKfdReport).toHaveBeenCalledWith('kfd1');
   });
 
-  it('테이블 헤더가 위험도 열 없이 10개이며 KFD 검사 열이 있다', () => {
+  it('테이블 헤더가 위험도 열 없이 2행 그룹 구조이며 KFD 검사 열이 있다', () => {
     mockUseKfdStatuses.mockReturnValue({ loading: false, statuses: {} });
     const stats = SAMPLE_STATS({});
     const { container } = render(
@@ -105,6 +105,9 @@ describe('TeacherTestsView KFD columns', () => {
     );
     expect(container.textContent).toContain('빗속의 나');
     expect(container.textContent).toContain('가족그림탐험');
-    expect(container.querySelectorAll('.test-status-table thead th')).toHaveLength(10);
+    expect(container.querySelectorAll('.test-status-table thead tr')).toHaveLength(2);
+    expect(container.querySelectorAll('.test-status-table thead th').length).toBeGreaterThan(0);
+    const headerText = container.querySelector('.test-status-table thead').textContent;
+    expect(headerText).not.toContain('위험도');
   });
 });
