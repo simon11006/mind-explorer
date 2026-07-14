@@ -16,10 +16,21 @@
 }
 
 .mte-teacher-tests .summary-card {
+  display: block;
   background: var(--mte-bg-surface-muted);
   border-radius: var(--mte-radius-md);
   padding: var(--mte-space-4);
   min-width: 0;
+  box-shadow: none;
+}
+
+/* css/04-dashboards-t-main.css의 옛 전역 .summary-card:hover가 display:flex 카드용으로
+   그림자·이동·그라데이션을 넣어두는데, .mte-teacher-tests가 display를 block으로 되돌린 뒤에도
+   이 hover 효과는 특이도로 눌리지 않고 새어 들어온다 — 명시적으로 무효화. */
+.mte-teacher-tests .summary-card:hover {
+  transform: none;
+  box-shadow: none;
+  background: var(--mte-bg-surface-muted);
 }
 
 .mte-teacher-tests .summary-card.attention.has-risk {
