@@ -1,6 +1,7 @@
 import React from 'react';
 import './teacher-tests.css';
 import { useKfdStatuses } from './useKfdStatuses.js';
+import { useRelationshipStatuses } from './useRelationshipStatuses.js';
 import { computeCombinedRiskAlerts } from './riskAlerts.js';
 
 // RISK_LEVEL_TEXT/COLOR/RiskBadge는 KFD 교사 리포트(src/ui/teacher-kfd/KfdDetailReport.jsx)에서도
@@ -92,7 +93,28 @@ function KfdCell({ kfdStatus, kfdLoading, onOpenKfdReport }) {
   return <td><RiskChipButton level={kfdRiskLevel || 'excellent'} onClick={() => onOpenKfdReport?.(kfdTest?.id)} /></td>;
 }
 
-function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenPitrReport, onOpenKfdReport }) {
+// 교우관계는 위험도 개념이 없어 RiskChipButton 대신 항상 같은 view-chip을 쓰지만, KfdCell과
+// 동일하게 studentTestStatus(classic)와 무관한 useRelationshipStatuses 훅에서 완료·생성 여부를
+// 받아 미완료/생성/보기 3단계를 구분한다(이전에는 상태와 무관하게 항상 "보기"만 떴던 버그).
+function RelationshipCell({ relationshipStatus, relationshipLoading, onOpenRelationshipReport, studentNumber }) {
+  if (!relationshipStatus) {
+    return <td><span className="incomplete-status">{relationshipLoading ? '상태 확인 중' : '미완료'}</span></td>;
+  }
+  if (!relationshipStatus.relationshipReportGenerated) {
+    return (
+      <td>
+        <button className="generate-chip" type="button" onClick={() => onOpenRelationshipReport?.(studentNumber)} title="교우관계 교사용 보고서 생성(클릭 시 안내)">생성</button>
+      </td>
+    );
+  }
+  return (
+    <td>
+      <button className="view-chip" type="button" onClick={() => onOpenRelationshipReport?.(studentNumber)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">보기</button>
+    </td>
+  );
+}
+
+function StudentStatusRow({ student, status, kfdStatus, kfdLoading, relationshipStatus, relationshipLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenPitrReport, onOpenKfdReport }) {
   if (!status) {
     return (
       <tr data-student-id={student.id} data-student-number={student.number}>
@@ -110,7 +132,7 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
         <KfdCell kfdStatus={kfdStatus} kfdLoading={kfdLoading} onOpenKfdReport={onOpenKfdReport} />
         <td><span className="incomplete-status">상태 확인 중</span></td>
         <td><span className="incomplete-status">상태 확인 중</span></td>
-        <td><span className="incomplete-status">상태 확인 중</span></td>
+        <RelationshipCell relationshipStatus={relationshipStatus} relationshipLoading={relationshipLoading} onOpenRelationshipReport={onOpenRelationshipReport} studentNumber={student.number} />
       </tr>
     );
   }
@@ -168,14 +190,12 @@ function StudentStatusRow({ student, status, kfdStatus, kfdLoading, onCheckboxCh
             : <button className="generate-chip" type="button" onClick={() => onGeneratePersonalityReport?.(status.personalityTest?.id)} title="교사용 전문보고서 생성">생성</button>)
           : <span className="incomplete-status">미완료</span>}
       </td>
-      <td>
-        <button className="view-chip" type="button" onClick={() => onOpenRelationshipReport?.(student.number)} title="교우관계 교사용 보고서 보기(없으면 생성 안내)">보기</button>
-      </td>
+      <RelationshipCell relationshipStatus={relationshipStatus} relationshipLoading={relationshipLoading} onOpenRelationshipReport={onOpenRelationshipReport} studentNumber={student.number} />
     </tr>
   );
 }
 
-function StudentStatusTable({ sortedStudents, studentTestStatus, pitrStatuses, kfdStatuses, kfdLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenPitrReport, onOpenKfdReport }) {
+function StudentStatusTable({ sortedStudents, studentTestStatus, pitrStatuses, kfdStatuses, kfdLoading, relationshipStatuses, relationshipLoading, onCheckboxChange, onShowSCTDetail, onGenerateReport, onShowHTPDetail, onShowProfessionalReport, onViewPersonalityReport, onGeneratePersonalityReport, onOpenRelationshipReport, onOpenPitrReport, onOpenKfdReport }) {
   if (!sortedStudents?.length) {
     return <tr><td colSpan={10}>데이터를 불러오는 중...</td></tr>;
   }
@@ -185,7 +205,7 @@ function StudentStatusTable({ sortedStudents, studentTestStatus, pitrStatuses, k
         const baseStatus = studentTestStatus?.[student.number] || {};
         const pitrStatus = pitrStatuses?.[String(student.number)] || pitrStatuses?.[student.number] || {};
         return (
-          <StudentStatusRow key={student.id || student.number} student={student} status={{ ...baseStatus, ...pitrStatus }} kfdStatus={kfdStatuses?.[student.number] || kfdStatuses?.[String(student.number)]} kfdLoading={kfdLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenPitrReport={onOpenPitrReport} onOpenKfdReport={onOpenKfdReport} />
+          <StudentStatusRow key={student.id || student.number} student={student} status={{ ...baseStatus, ...pitrStatus }} kfdStatus={kfdStatuses?.[student.number] || kfdStatuses?.[String(student.number)]} kfdLoading={kfdLoading} relationshipStatus={relationshipStatuses?.[student.number] || relationshipStatuses?.[String(student.number)]} relationshipLoading={relationshipLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenPitrReport={onOpenPitrReport} onOpenKfdReport={onOpenKfdReport} />
         );
       })}
     </>
@@ -332,6 +352,8 @@ export function TeacherTestsView({
   // KFD 컬럼은 이 훅이 별도로 Firestore를 비동기 조회해 채운다(Task 9의 useKfdHistory와 동일 패턴).
   // 그래서 첫 렌더 시 나머지 컬럼은 채워져 있어도 KFD 컬럼만 잠깐 "상태 확인 중"으로 보일 수 있다 — 의도된 동작.
   const { statuses: kfdStatuses, loading: kfdLoading } = useKfdStatuses(sortedStudents);
+  // 교우관계도 KFD와 같은 이유(classic이 채우는 studentTestStatus에 없음)로 별도 훅에서 온다.
+  const { statuses: relationshipStatuses, loading: relationshipLoading } = useRelationshipStatuses(sortedStudents);
 
   // AI 통합 위험 감지: classic이 계산해 넘겨준 종합(SCT+HTP) 위험 목록(priorityStudents)에
   // PITR/KFD 위험 신호를 React 쪽에서 병합한다(riskAlerts.js 참고 — classic-ratchet 때문에
@@ -423,7 +445,7 @@ export function TeacherTestsView({
               </tr>
             </thead>
             {sortedStudents !== null
-              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} pitrStatuses={pitrStatuses} kfdStatuses={kfdStatuses} kfdLoading={kfdLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenPitrReport={onOpenPitrReport} onOpenKfdReport={onOpenKfdReport} /></tbody>
+              ? <tbody><StudentStatusTable sortedStudents={sortedStudents} studentTestStatus={stats.studentTestStatus} pitrStatuses={pitrStatuses} kfdStatuses={kfdStatuses} kfdLoading={kfdLoading} relationshipStatuses={relationshipStatuses} relationshipLoading={relationshipLoading} onCheckboxChange={onCheckboxChange} onShowSCTDetail={onShowSCTDetail} onGenerateReport={onGenerateReport} onShowHTPDetail={onShowHTPDetail} onShowProfessionalReport={onShowProfessionalReport} onViewPersonalityReport={onViewPersonalityReport} onGeneratePersonalityReport={onGeneratePersonalityReport} onOpenRelationshipReport={onOpenRelationshipReport} onOpenPitrReport={onOpenPitrReport} onOpenKfdReport={onOpenKfdReport} /></tbody>
               : <tbody dangerouslySetInnerHTML={{ __html: tableRowsHtml }} />}
           </table>
         </div>

@@ -7,6 +7,9 @@ import React from 'react';
 vi.mock('../../src/ui/teacher-tests/useKfdStatuses.js', () => ({
   useKfdStatuses: () => ({ loading: false, statuses: {} }),
 }));
+vi.mock('../../src/ui/teacher-tests/useRelationshipStatuses.js', () => ({
+  useRelationshipStatuses: () => ({ loading: false, statuses: {} }),
+}));
 
 const { TeacherTestsView } = await import('../../src/ui/teacher-tests/TeacherTestsView.jsx');
 

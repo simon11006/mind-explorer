@@ -8,6 +8,11 @@ vi.mock('../../src/ui/teacher-tests/useKfdStatuses.js', () => ({
   useKfdStatuses: () => ({ loading: false, statuses: {} }),
 }));
 
+const mockUseRelationshipStatuses = vi.fn(() => ({ loading: false, statuses: {} }));
+vi.mock('../../src/ui/teacher-tests/useRelationshipStatuses.js', () => ({
+  useRelationshipStatuses: (...args) => mockUseRelationshipStatuses(...args),
+}));
+
 afterEach(cleanup);
 
 const SAMPLE_STATS = {
@@ -253,8 +258,53 @@ describe('TeacherTestsView (RTL)', () => {
     const row = container.querySelector('tr[data-student-number="1"]');
     expect(row.querySelector('button.generate-chip')).toBeTruthy();
     expect(row.querySelector('button.btn-xs')).toBeFalsy();
-    const relationshipBtn = Array.from(row.querySelectorAll('button')).find((b) => b.title.includes('교우관계'));
+  });
+
+  it('renders 미완료 for relationship when the student has no relationship test result', () => {
+    mockUseRelationshipStatuses.mockReturnValue({ loading: false, statuses: {} });
+    const stats = rowStats({ 1: {} });
+    const { container } = render(<TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={ROW_STUDENTS} />);
+    const row = container.querySelector('tr[data-student-number="1"]');
+    const relationshipBtn = Array.from(row.querySelectorAll('button')).find((b) => b.title?.includes('교우관계'));
+    expect(relationshipBtn).toBeFalsy();
+    expect(row.textContent).toContain('미완료');
+  });
+
+  it('renders generate-chip for relationship when a result exists but no teacher report yet', () => {
+    mockUseRelationshipStatuses.mockReturnValue({
+      loading: false,
+      statuses: { 1: { relationshipCompleted: true, relationshipReportGenerated: false } },
+    });
+    const onOpenRelationshipReport = vi.fn();
+    const stats = rowStats({ 1: {} });
+    const { container } = render(
+      <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={ROW_STUDENTS} onOpenRelationshipReport={onOpenRelationshipReport} />
+    );
+    const row = container.querySelector('tr[data-student-number="1"]');
+    const relationshipBtn = Array.from(row.querySelectorAll('button')).find((b) => b.title?.includes('교우관계'));
+    expect(relationshipBtn.className).toContain('generate-chip');
+    expect(relationshipBtn.textContent).toBe('생성');
+    fireEvent.click(relationshipBtn);
+    expect(onOpenRelationshipReport).toHaveBeenCalledWith(1);
+    mockUseRelationshipStatuses.mockReturnValue({ loading: false, statuses: {} });
+  });
+
+  it('renders view-chip for relationship when a teacher report is already generated', () => {
+    mockUseRelationshipStatuses.mockReturnValue({
+      loading: false,
+      statuses: { 1: { relationshipCompleted: true, relationshipReportGenerated: true } },
+    });
+    const onOpenRelationshipReport = vi.fn();
+    const stats = rowStats({ 1: {} });
+    const { container } = render(
+      <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={ROW_STUDENTS} onOpenRelationshipReport={onOpenRelationshipReport} />
+    );
+    const row = container.querySelector('tr[data-student-number="1"]');
+    const relationshipBtn = Array.from(row.querySelectorAll('button')).find((b) => b.title?.includes('교우관계'));
     expect(relationshipBtn.className).toContain('view-chip');
     expect(relationshipBtn.textContent).toBe('보기');
+    fireEvent.click(relationshipBtn);
+    expect(onOpenRelationshipReport).toHaveBeenCalledWith(1);
+    mockUseRelationshipStatuses.mockReturnValue({ loading: false, statuses: {} });
   });
 });
