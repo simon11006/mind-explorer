@@ -85,7 +85,7 @@ KFD 셀은 `useKfdStatuses` 훅 로딩 상태(`상태 확인 중`)를 기존대�
   props = `{ completed, reportGenerated, riskLevel, onView, onGenerate, generateTitle, loadingText }`.
   검사별 차이(콜백·타이틀)는 호출부에서 주입한다. → 새 검사 추가 시 셀 1개만 추가하면 됨.
 - 스타일은 `src/ui/teacher-tests/teacher-tests.css`에 추가한다. `!important` 사용 금지
-  (파일에 기존 1건 있음 — 이번 작업에서 같이 제거 시도, 제거 불가 사유가 있으면 남기고 주석).
+  (이 파일은 이미 `!important` 0건 — 새로 추가하지 않는 것이 규칙).
 
 ## 8. 데이터 흐름 (불변)
 
