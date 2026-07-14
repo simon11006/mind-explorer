@@ -3893,3 +3893,23 @@
     (스펙 문서 Part 2에 아키텍처 결정 기록됨 — 아직 미구현). 다음 세션은 Part 2부터.
   - 다음 할 일: Part 2(종합분석 4종 확장) 구현 — 새 모듈 `src/domain/comprehensive-report.js`
     신설, `overview-classic.js:1232`의 `generateComprehensiveReport` 본문을 얇은 래퍼로 축소.
+
+- **2026-07-14: 종합분석 4종 검사 확장 (Part 2) — 구현 완료, 라이브 실검증만 남음** — 계획:
+  `docs/superpowers/plans/2026-07-14-comprehensive-report-4-tests.md`.
+  - 신설 `src/ui/teacher-tests/comprehensiveReport.js`: 프롬프트 생성(`buildComprehensivePrompt`,
+    PITR/KFD 있으면 보강 섹션 자동 추가) + AI 호출 오케스트레이션(`generateComprehensiveReportV2`,
+    `callGeminiApi` 주입 가능) + 응답 파싱(`extractSectionImproved`, classic에서 그대로 이전) +
+    위험도 점수 캡(`capScoreByRisk` — danger→≤2, attention→≤4, `RISK_LEVELS` 등급 구간에
+    맞춰 "위험 신호 있는데 등급은 정상" 모순 방지).
+  - 신설 `src/ui/teacher-tests/loadPitrKfdAnalyses.js`: 학생 1명의 최신 PITR/KFD
+    `teacherAnalysis`를 조회(PITR은 `student.*` 필드, KFD는 `studentInfo.*` 필드 — 두 컬렉션
+    필드명이 실제로 다름, 각 훅 파일 패턴 그대로 재사용).
+  - `overview-classic.js`의 `generateComprehensiveReport(student, sctAnalysis, htpAnalysis)`
+    **시그니처 불변** — 본문만 "PITR/KFD 조회 → generateComprehensiveReportV2 호출"로 교체.
+    기존 15개 호출부(개별 생성·일괄 생성·인쇄·재분석 등)는 전혀 수정하지 않고 그대로 4종 검사
+    확장 혜택을 받는다. classic에서만 쓰이던 `extractSectionImproved`/`cleanCalculationContent`는
+    grep으로 0개 외부 참조 재확인 후 삭제(새 모듈로 이전 완료).
+  - 검증: `vitest run`(215 files / 1781 tests) 전부 통과, `check-syntax.mjs` 통과,
+    `npm run build` 통과.
+  - **다음 할 일**: 계획서 Task 6(라이브 검증)만 남음 — 실제 Gemini API 호출 + Firestore 쓰기가
+    발생해 사용자 승인 후에만 진행하기로 함, 아직 미승인.
