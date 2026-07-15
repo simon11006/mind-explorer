@@ -17,6 +17,28 @@
   margin-bottom: var(--mte-space-4);
 }
 
+/* 가장 바깥 컨테이너 — 이전엔 배경/테두리 없이 내용이 페이지에 그냥 떠 있었다.
+   본문 전체를 카드 하나로 감싼다(뒤로가기 버튼은 카드 밖, 위에 유지). */
+.rtr-report-card {
+  background: var(--mte-bg-surface);
+  border-radius: var(--mte-radius-lg);
+  box-shadow: var(--mte-shadow-sm);
+  padding: var(--mte-space-6);
+}
+
+/* 검사 데이터/관계 양상/강점/유의점/담임 지원 제언 각각을 독립된 카드로 — 예전엔 구분선 없이
+   텍스트가 이어져서 "정리 안 된 나열"처럼 보였다. */
+.rtr-report-section {
+  background: var(--mte-bg-surface-muted);
+  border-radius: var(--mte-radius-md);
+  padding: var(--mte-space-5);
+  margin-bottom: var(--mte-space-4);
+}
+
+.rtr-report-section:last-of-type {
+  margin-bottom: 0;
+}
+
 .rtr-report-actions {
   display: flex;
   align-items: center;
@@ -45,10 +67,6 @@
   padding: var(--mte-space-3) var(--mte-space-4);
   margin-bottom: var(--mte-space-4);
   font-size: var(--mte-font-size-sm);
-}
-
-.rtr-report-section {
-  margin-bottom: var(--mte-space-6);
 }
 
 .rtr-report-section h3 {
@@ -110,7 +128,7 @@
   display: flex;
   align-items: center;
   gap: var(--mte-space-2);
-  background: var(--mte-bg-surface-muted);
+  background: var(--mte-bg-surface);
   border-radius: var(--mte-radius-sm);
   padding: var(--mte-space-2) var(--mte-space-3);
   flex-wrap: wrap;

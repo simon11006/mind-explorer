@@ -97,6 +97,15 @@ describe('RelationshipDetailReport', () => {
     expect(container.querySelector('.rtr-report-page')).toBeTruthy();
   });
 
+  it('wraps the report body in an outer card container', () => {
+    const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} />);
+    const card = container.querySelector('.rtr-report-card');
+    expect(card).toBeTruthy();
+    // 헤더/데이터 섹션/AI 섹션이 전부 카드 안에 있어야 한다 — 컨테이너 밖에 떠 있으면 안 됨.
+    expect(card.querySelector('.rtr-headline')).toBeTruthy();
+    expect(card.textContent).toContain('관계 양상');
+  });
+
   it('calls onRegenerate when the 재분석 button is clicked', () => {
     const onRegenerate = vi.fn();
     const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} onRegenerate={onRegenerate} />);

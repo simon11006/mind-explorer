@@ -4730,9 +4730,13 @@ function rtrTranslateCategoryKeys(facts) {
 }
 
 // 받은 선택(누가 이 학생을 골랐는지) — 학급 관계 그래프(loadClassRelationshipData) 재사용(source→target=학생번호).
-async function rtrComputeIncoming(studentNumber) {
+// 🐛 버그 수정(2026-07-15): month 없이(null) 호출하면 그동안의 모든 검사 회차가 합산되어
+// "받은 선택"이 실제보다 훨씬 많이 잡히고(같은 카테고리가 여러 번 겹침), 보고서가 "이번
+// 검사월 현재 상태"가 아니라 "역대 누적"이 되어버린다. 이 학생의 최신 검사와 같은 월로
+// 한정해야 같은 검사 회차 안에서의 상호 선택만 집계된다.
+async function rtrComputeIncoming(studentNumber, month) {
     try {
-        const data = await loadClassRelationshipData(null);
+        const data = await loadClassRelationshipData(month || null);
         const nameByNum = {};
         (data.students || []).forEach(s => { nameByNum[s.id] = s.name; });
         const incoming = [], incomingAvoid = [];
@@ -4879,8 +4883,9 @@ async function generateRelationshipReportFor(studentNumber, forceRegenerate = fa
         const name = (studentInfo && studentInfo.name) || found.rel.name || `${studentNumber}번`;
         const idRoster = await rtrFetchIdRoster(currentTeacher);
         const rawFacts = window.RelationshipReport.summarizeRelationshipData({ number: studentNumber, name }, found.rel, idRoster);
-        // 받은 선택(누가 이 학생을 골랐는지)을 facts에 합쳐 프롬프트/표시에 사용
-        const incomingData = await rtrComputeIncoming(studentNumber);
+        // 받은 선택(누가 이 학생을 골랐는지)을 facts에 합쳐 프롬프트/표시에 사용 — 이 학생의
+        // 최신 검사와 같은 월(found.rel.month)로 한정해 "이번 검사월 기준" 보고서가 되게 한다.
+        const incomingData = await rtrComputeIncoming(studentNumber, found.rel.month);
         rawFacts.incoming = incomingData.incoming;
         rawFacts.incomingAvoid = incomingData.incomingAvoid;
         const facts = rtrTranslateCategoryKeys(rawFacts);

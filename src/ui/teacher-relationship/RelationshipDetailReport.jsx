@@ -54,6 +54,7 @@ export function RelationshipDetailReport({
         </button>
       </div>
 
+      <div className="rtr-report-card">
       <AssessmentReportHeader
         icon="🤝"
         title="교우관계 교사용 보고서"
@@ -137,6 +138,7 @@ export function RelationshipDetailReport({
       ))}
 
       <footer className="rtr-report-disclaimer">{DISCLAIMER}</footer>
+      </div>
     </div>
   );
 }
