@@ -15,23 +15,34 @@ export function AssessmentReportHeader({
   date = '-',
   tool = '',
   badge = null,
+  extraMeta = [],
+  leadingAction = null,
+  centered = false,
 }) {
   const studentLabel = student.grade
     ? `${student.grade}학년 ${student.class}반 ${student.number}번 ${student.name || ''}`.trim()
     : '-';
 
   return (
-    <header className="mxr-head">
+    <header className={`mxr-head${centered ? ' mxr-head-centered' : ''}`}>
       <div className="mxr-office-row">
-        <p className="mxr-office">마음탐험대 · 심리정서 지원 참고자료</p>
+        {leadingAction || <p className="mxr-office">마음탐험대 · 심리정서 지원 참고자료</p>}
+        {centered ? (
+          <h2 className="mxr-title">
+            {icon ? <span className="mxr-title-icon" aria-hidden="true">{icon}</span> : null}
+            {title}
+          </h2>
+        ) : null}
         <button type="button" className="mxr-print" onClick={() => window.print()}>
           <i className="bx bx-printer" /> 인쇄
         </button>
       </div>
-      <h2 className="mxr-title">
-        {icon ? <span className="mxr-title-icon" aria-hidden="true">{icon}</span> : null}
-        {title}
-      </h2>
+      {!centered ? (
+        <h2 className="mxr-title">
+          {icon ? <span className="mxr-title-icon" aria-hidden="true">{icon}</span> : null}
+          {title}
+        </h2>
+      ) : null}
       {subtitle ? <p className="mxr-subtitle">{subtitle}</p> : null}
       <dl className="mxr-meta">
         <div className="mxr-meta-item">
@@ -42,6 +53,12 @@ export function AssessmentReportHeader({
           <dt>검사일</dt>
           <dd>{date || '-'}</dd>
         </div>
+        {extraMeta.map((item) => (
+          <div className="mxr-meta-item" key={item.label}>
+            <dt>{item.label}</dt>
+            <dd>{item.value}</dd>
+          </div>
+        ))}
         <div className="mxr-meta-item">
           <dt>검사 도구</dt>
           <dd>{tool}</dd>

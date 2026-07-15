@@ -146,17 +146,20 @@ export function calcStudentLevelStats(
 
   const results = [];
   Object.values(studentMap).forEach((s) => {
-    if (s.pre.length < 2 && s.post.length < 2) return;
-
     const calcMetrics = (records) => {
-      if (records.length === 0) return { posRate: null, intensity: null, diversity: null, count: 0 };
+      if (records.length === 0) return {
+        posRate: null, negRate: null, intensity: null, diversity: null, diversityRate: null, count: 0,
+      };
       const pos = records.filter((e) => classifyEmotion(e.emotion) === 'positive').length;
+      const neg = records.filter((e) => classifyEmotion(e.emotion) === 'negative').length;
       const intensities = records.map((e) => Number(e.intensity) || 3).filter((v) => v > 0);
       const types = new Set(records.map((e) => e.emotion)).size;
       return {
         posRate: (pos / records.length) * 100,
+        negRate: (neg / records.length) * 100,
         intensity: intensities.length > 0 ? intensities.reduce((a, b) => a + b, 0) / intensities.length : null,
         diversity: types,
+        diversityRate: (types / records.length) * 100,
         count: records.length,
       };
     };
@@ -168,6 +171,9 @@ export function calcStudentLevelStats(
 
     results.push({
       key: s.key, name: s.name, grade: s.grade, classNum: s.classNum,
+      hasPre: s.pre.length > 0,
+      hasPost: s.post.length > 0,
+      pairedEligible: s.pre.length >= 2 && s.post.length >= 2,
       pre: { ...pre, worry: worry.pre, peerSelection: rel.pre },
       post: { ...post, worry: worry.post, peerSelection: rel.post },
     });
@@ -195,7 +201,7 @@ export function calcDescriptiveStats(studentStats, preMonths, postMonths) {
     const sd = Math.sqrt(variance);
     const sorted = [...valid].sort((a, b) => a - b);
     const median = n % 2 === 0 ? (sorted[n / 2 - 1] + sorted[n / 2]) / 2 : sorted[Math.floor(n / 2)];
-    return { m: mean.toFixed(3), sd: sd.toFixed(3), mdn: median.toFixed(3), values: valid };
+    return { m: mean.toFixed(2), sd: sd.toFixed(2), mdn: median.toFixed(2), values: valid };
   };
 
   const rows = DESCRIPTIVE_VARIABLES.map((v) => {
@@ -215,18 +221,18 @@ export function calcDescriptiveStats(studentStats, preMonths, postMonths) {
 }
 
 const PRE_POST_VARIABLES = [
-  { key: 'posRate', label: '긍정 감정 비율(%)' },
-  { key: 'intensity', label: '감정 강도' },
-  { key: 'diversity', label: '감정 다양성' },
-  { key: 'count', label: '감정 기록 빈도' },
-  { key: 'worry', label: '고민 작성 빈도' },
+  { key: 'posRate', label: '긍정 정서 비율(%)', favorable: 'higher', outcome: true },
+  { key: 'negRate', label: '부정 정서 비율(%)', favorable: 'lower', outcome: true },
+  { key: 'intensity', label: '평균 감정 강도(1-5)', favorable: 'neutral', outcome: false },
+  { key: 'diversity', label: '표현한 감정 종류 수', favorable: 'neutral', outcome: false },
+  { key: 'count', label: '감정 기록 수(건)', favorable: 'neutral', outcome: false },
 ];
 
 // Wilcoxon 부호순위 검정 (간략 구현, 정규 근사)
 export function wilcoxonTest(diffs) {
-  const nonZero = diffs.filter((d) => d !== 0);
+  const nonZero = diffs.filter((d) => Number.isFinite(d) && d !== 0);
   const n = nonZero.length;
-  if (n < 3) return { W: 0, p: 1.0 };
+  if (n < 3) return { W: 0, p: 1.0, z: 0, rankBiserial: 0, effectiveN: n };
 
   const ranked = nonZero
     .map((d) => ({ val: d, abs: Math.abs(d) }))
@@ -234,10 +240,13 @@ export function wilcoxonTest(diffs) {
     .map((d, i) => ({ ...d, rank: i + 1 }));
 
   let i = 0;
+  let tieAdjustment = 0;
   while (i < ranked.length) {
     let j = i;
     while (j < ranked.length && ranked[j].abs === ranked[i].abs) j++;
     if (j > i + 1) {
+      const tieSize = j - i;
+      tieAdjustment += tieSize * (tieSize + 1) * (2 * tieSize + 1);
       const avgRank = (ranked[i].rank + ranked[j - 1].rank) / 2;
       for (let k = i; k < j; k++) ranked[k].rank = avgRank;
     }
@@ -249,11 +258,16 @@ export function wilcoxonTest(diffs) {
   const W = Math.min(wPlus, wMinus);
 
   const meanW = (n * (n + 1)) / 4;
-  const sdW = Math.sqrt((n * (n + 1) * (2 * n + 1)) / 24);
-  const z = sdW > 0 ? (W - meanW) / sdW : 0;
+  const varianceW = (n * (n + 1) * (2 * n + 1)) / 24 - tieAdjustment / 48;
+  const sdW = Math.sqrt(Math.max(varianceW, 0));
+  const centered = wPlus - meanW;
+  const continuityCorrection = centered === 0 ? 0 : 0.5 * Math.sign(centered);
+  const z = sdW > 0 ? (centered - continuityCorrection) / sdW : 0;
   const p = 2 * (1 - normalCDF(Math.abs(z)));
+  const totalRank = (n * (n + 1)) / 2;
+  const rankBiserial = totalRank > 0 ? (wPlus - wMinus) / totalRank : 0;
 
-  return { W, p: Math.max(0.001, Math.min(1, p)), z };
+  return { W, p: Math.max(0.001, Math.min(1, p)), z, rankBiserial, effectiveN: n };
 }
 
 export function normalCDF(x) {
@@ -264,10 +278,21 @@ export function normalCDF(x) {
   return x > 0 ? 1 - p : p;
 }
 
+function quantile(values, probability) {
+  const sorted = [...values].sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const position = (sorted.length - 1) * probability;
+  const lowerIndex = Math.floor(position);
+  const upperIndex = Math.ceil(position);
+  if (lowerIndex === upperIndex) return sorted[lowerIndex];
+  const weight = position - lowerIndex;
+  return sorted[lowerIndex] + (sorted[upperIndex] - sorted[lowerIndex]) * weight;
+}
+
 export function calcPrePostComparison(studentStats) {
   return PRE_POST_VARIABLES.map((v) => {
     const pairs = studentStats
-      .filter((s) => s.pre[v.key] !== null && s.post[v.key] !== null)
+      .filter((s) => s.pairedEligible !== false && Number.isFinite(s.pre[v.key]) && Number.isFinite(s.post[v.key]))
       .map((s) => ({ pre: s.pre[v.key], post: s.post[v.key] }));
 
     if (pairs.length < 3) return { label: v.label, key: v.key, n: pairs.length, insufficient: true };
@@ -279,23 +304,50 @@ export function calcPrePostComparison(studentStats) {
     const postSD = Math.sqrt(pairs.reduce((a, p) => a + (p.post - postMean) ** 2, 0) / (pairs.length - 1));
     const diffMean = diffs.reduce((a, b) => a + b, 0) / diffs.length;
 
-    const pooledSD = Math.sqrt((preSD ** 2 + postSD ** 2) / 2);
-    const cohenD = pooledSD > 0 ? diffMean / pooledSD : 0;
+    const median = (values) => {
+      const sorted = [...values].sort((a, b) => a - b);
+      const middle = Math.floor(sorted.length / 2);
+      return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    };
 
+    const preValues = pairs.map((pair) => pair.pre);
+    const postValues = pairs.map((pair) => pair.post);
+    const preQ1 = quantile(preValues, 0.25);
+    const preQ3 = quantile(preValues, 0.75);
+    const postQ1 = quantile(postValues, 0.25);
+    const postQ3 = quantile(postValues, 0.75);
     const wilcoxon = wilcoxonTest(diffs);
 
-    let effectLabel = '무시할 수준';
-    const absD = Math.abs(cohenD);
-    if (absD >= 0.8) effectLabel = '큰 효과';
-    else if (absD >= 0.5) effectLabel = '중간 효과';
-    else if (absD >= 0.2) effectLabel = '작은 효과';
+    let effectLabel = '매우 작음';
+    const absEffect = Math.abs(wilcoxon.rankBiserial);
+    if (absEffect >= 0.5) effectLabel = '큼';
+    else if (absEffect >= 0.3) effectLabel = '중간';
+    else if (absEffect >= 0.1) effectLabel = '작음';
+
+    const rawDirection = diffMean === 0 ? 'same' : diffMean > 0 ? 'higher' : 'lower';
+    const favorableChange = v.favorable === 'neutral' || rawDirection === 'same'
+      ? 'neutral'
+      : rawDirection === v.favorable ? 'favorable' : 'unfavorable';
 
     return {
-      label: v.label, key: v.key, n: pairs.length,
+      label: v.label, key: v.key, n: pairs.length, favorable: v.favorable, outcome: v.outcome,
       preMean, preSD, postMean, postSD, diffMean,
+      preMedian: median(preValues),
+      postMedian: median(postValues),
+      preQ1,
+      preQ3,
+      preIQR: preQ3 - preQ1,
+      postQ1,
+      postQ3,
+      postIQR: postQ3 - postQ1,
+      medianDiff: median(diffs),
       W: wilcoxon.W, p: wilcoxon.p,
       significant: wilcoxon.p < 0.05,
-      cohenD, effectLabel, insufficient: false,
+      z: wilcoxon.z,
+      rankBiserial: wilcoxon.rankBiserial,
+      effectiveN: wilcoxon.effectiveN,
+      favorableChange,
+      effectLabel, insufficient: false,
     };
   });
 }

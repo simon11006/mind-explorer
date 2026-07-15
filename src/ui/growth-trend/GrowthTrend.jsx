@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 const TAB_LABELS = {
   'school-wide': { icon: 'bx bx-building', label: '전체 분석', adminOnly: true },
   'by-grade': { icon: 'bx bx-layer', label: '학년별 분석', adminOnly: true },
-  'research-stats': { icon: 'bx bx-bar-chart-alt-2', label: '연구 통계' },
+  'research-stats': { icon: 'bx bx-bar-chart-alt-2', label: '사전·사후 분석', teacherVisible: true },
   'semester-compare': { icon: 'bx bx-transfer-alt', label: '학기 비교' },
   measurement: { icon: 'bx bx-pulse', label: '마음 지표(새 모델)' },
 };
@@ -77,11 +77,11 @@ export function GrowthTrend({
   children,
 }) {
   const visibleTabs = useMemo(() => Object.entries(TAB_LABELS)
-    .filter(([id, tab]) => (id !== 'measurement' || measureEnabled) && (isAdminMode || !tab.adminOnly)), [isAdminMode, measureEnabled]);
+    .filter(([id, tab]) => (id !== 'measurement' || measureEnabled) && (isAdminMode || tab.teacherVisible)), [isAdminMode, measureEnabled]);
 
   const initialTab = visibleTabs.some(([id]) => id === state.currentSubTab)
     ? state.currentSubTab
-    : visibleTabs[0]?.[0] || 'semester-compare';
+    : visibleTabs[0]?.[0] || 'research-stats';
   const [selectedSchool, setSelectedSchool] = useState(state.selectedSchool || schools[0] || '');
   const [startMonth, setStartMonth] = useState(state.startMonth || '');
   const [endMonth, setEndMonth] = useState(state.endMonth || '');
@@ -121,7 +121,7 @@ export function GrowthTrend({
         <div className="header-top">
           <div>
             <h2 className="page-title"><i className="bx bx-trending-up" />성장 추이 분석</h2>
-            <div className="page-subtitle">학생들의 마음 성장 변화를 기간별로 분석합니다</div>
+            <div className="page-subtitle">동일 학생의 사전·사후 기록을 대응 비교하여 변화의 크기와 통계적 의미를 분석합니다.</div>
           </div>
           <div className="growth-trend-report-actions">
             <button className="report-btn" type="button" onClick={onExportPDF}>
@@ -134,28 +134,29 @@ export function GrowthTrend({
         </div>
       </div>
 
-      <div className="growth-trend-scope">
-        {isAdminMode ? (
+      {isAdminMode ? (
+        <div className="growth-trend-scope">
           <>
             <span className="scope-label">🏫 학교</span>
             <select id="gt-school-select" value={selectedSchool} onChange={(event) => setSelectedSchool(event.target.value)}>
               {schools.map((school) => <option value={school} key={school}>{school}</option>)}
             </select>
           </>
-        ) : (
-          <>
-            <span className="scope-label">🏫 학급</span>
-            <span className="scope-class-badge">{classLabel}</span>
-          </>
-        )}
-        <span className="scope-label">📅 기간</span>
-        <MonthSelector idPrefix="gt-start" value={startMonth} onChange={setStartMonth} />
-        <span className="scope-separator">~</span>
-        <MonthSelector idPrefix="gt-end" value={endMonth} onChange={setEndMonth} />
-        <button className="scope-apply-btn" type="button" onClick={applyScope}>적용</button>
-      </div>
+          <span className="scope-label">📅 기간</span>
+          <MonthSelector idPrefix="gt-start" value={startMonth} onChange={setStartMonth} />
+          <span className="scope-separator">~</span>
+          <MonthSelector idPrefix="gt-end" value={endMonth} onChange={setEndMonth} />
+          <button className="scope-apply-btn" type="button" onClick={applyScope}>적용</button>
+        </div>
+      ) : (
+        <div className="growth-trend-class-context">
+          <i className="bx bx-group" />
+          <span>분석 대상</span>
+          <strong>{classLabel}</strong>
+        </div>
+      )}
 
-      <div className="growth-trend-sub-tabs">
+      {visibleTabs.length > 1 ? <div className="growth-trend-sub-tabs">
         {visibleTabs.map(([id, tab]) => (
           <button
             className={`sub-tab-btn ${activeTab === id ? 'active' : ''}`}
@@ -166,7 +167,7 @@ export function GrowthTrend({
             <i className={tab.icon} /> {tab.label}
           </button>
         ))}
-      </div>
+      </div> : null}
 
       {loading && <LoadingBlock />}
       <div id="gt-sub-content" style={{ display: loading ? 'none' : undefined }}>

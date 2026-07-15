@@ -88,7 +88,14 @@ describe('TeacherTestsView (RTL)', () => {
   it('renders SCT completion stats', () => {
     const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
     expect(container.textContent).toContain('20/28');
-    expect(container.textContent).toContain('71% 완료');
+    expect(container.textContent).toContain('생각탐험수첩');
+  });
+
+  it('renders friendly test names instead of completion percentages for SCT/HTP/personality cards', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.textContent).toContain('마음그림여행');
+    expect(container.textContent).toContain('5요인검사');
+    expect(container.textContent).not.toContain('% 완료');
   });
 
   it('renders quarter select dropdown', () => {

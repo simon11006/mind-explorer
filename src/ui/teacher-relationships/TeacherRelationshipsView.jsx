@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { RelationshipNetworkPanel } from './RelationshipNetworkPanel.jsx';
 
 // 교사 학급 정보 — classic이 세팅하는 전역(TeacherDashboard.teacherInfo)에서 읽는다.
@@ -6,6 +6,71 @@ import { RelationshipNetworkPanel } from './RelationshipNetworkPanel.jsx';
 function getTeacherClassInfo() {
   if (typeof window === 'undefined') return null;
   return window.TeacherDashboard?.teacherInfo || null;
+}
+
+function polishStudentRelationshipDetailModal() {
+  if (typeof document === 'undefined') return;
+
+  const modal = document.getElementById('student-relationship-detail-modal');
+  if (!modal) return;
+
+  modal.classList.add('relationship-detail-modal-polished');
+  modal.style.setProperty('padding', '24px', 'important');
+  modal.style.setProperty('overflow', 'hidden', 'important');
+
+  const modalContainer = modal.querySelector('.modal-container');
+  if (modalContainer) {
+    modalContainer.classList.add('relationship-detail-modal-panel');
+    modalContainer.style.setProperty('max-width', '920px', 'important');
+    modalContainer.style.setProperty('width', 'min(92vw, 920px)', 'important');
+    modalContainer.style.setProperty('max-height', 'calc(100vh - 48px)', 'important');
+    modalContainer.style.setProperty('overflow', 'hidden', 'important');
+    modalContainer.style.setProperty('display', 'flex', 'important');
+    modalContainer.style.setProperty('flex-direction', 'column', 'important');
+    modalContainer.style.setProperty('border-radius', '10px', 'important');
+  }
+
+  const modalContent = modal.querySelector('.modal-content');
+  if (modalContent) {
+    modalContent.classList.add('relationship-detail-modal-scroll');
+    modalContent.style.setProperty('flex', '1 1 auto');
+    modalContent.style.setProperty('align-self', 'stretch', 'important');
+    modalContent.style.setProperty('width', '100%', 'important');
+    modalContent.style.setProperty('max-width', 'none', 'important');
+    modalContent.style.setProperty('min-height', '0');
+    modalContent.style.setProperty('margin', '0', 'important');
+    modalContent.style.setProperty('box-sizing', 'border-box', 'important');
+    modalContent.style.setProperty('overflow-y', 'auto', 'important');
+    modalContent.style.setProperty('padding', '26px 32px 32px', 'important');
+  }
+
+  const closeButton = modal.querySelector('.modal-close');
+  if (closeButton) {
+    closeButton.setAttribute('type', 'button');
+    closeButton.setAttribute('aria-label', '닫기');
+    closeButton.setAttribute('title', '닫기');
+  }
+}
+
+function RelationshipDetailModalPolisher() {
+  useEffect(() => {
+    polishStudentRelationshipDetailModal();
+
+    if (typeof MutationObserver === 'undefined') return undefined;
+
+    const observer = new MutationObserver(() => {
+      polishStudentRelationshipDetailModal();
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  return null;
 }
 
 export function TeacherRelationshipsView({
@@ -45,6 +110,7 @@ export function TeacherRelationshipsView({
 
   return (
     <div className="relationship-container" style={{ minHeight: 'calc(100vh - 250px)', width: '100%', maxWidth: 'none' }}>
+      <RelationshipDetailModalPolisher />
       <div className="analysis-header teacher-header-unified app-shell__teacher-header">
         <div className="header-content">
           <div className="title-section">

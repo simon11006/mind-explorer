@@ -37,6 +37,14 @@ export function buildNetworkModel({ students = [], results = [], month }) {
   const docIdToNumber = new Map(roster.map((s) => [s.docId, s.number]));
   const numbers = new Set(roster.map((s) => s.number));
 
+  const firstResponseMonth = new Map();
+  for (const result of results || []) {
+    const studentNumber = resultStudentNumber(result);
+    if (!Number.isFinite(studentNumber) || !numbers.has(studentNumber) || typeof result?.month !== 'string') continue;
+    const earliest = firstResponseMonth.get(studentNumber);
+    if (!earliest || result.month < earliest) firstResponseMonth.set(studentNumber, result.month);
+  }
+
   const monthResults = (results || []).filter((r) => r?.month === month);
 
   // 방향 선택 집계: positive는 유형 무관 합산, avoid는 별도.
@@ -86,21 +94,26 @@ export function buildNetworkModel({ students = [], results = [], month }) {
     pairs.push({ ...entry, mutual: avoid.has(`${entry.target}>${entry.source}`) });
   }
 
+  // 해당 달에 검사 결과를 제출한 학생만 그 달 관계망의 구성원이다. 현재 명단에만 있고
+  // 당시 검사 기록이 없는 전학생은 과거 달의 미선택 학생이나 노드로 표시하지 않는다.
+  const activePairs = pairs.filter((pair) => participated.has(pair.source) && participated.has(pair.target));
+
   const receivedByNumber = new Map();
-  for (const pair of pairs) {
+  for (const pair of activePairs) {
     if (pair.kind !== 'positive') continue;
     receivedByNumber.set(pair.target, (receivedByNumber.get(pair.target) || 0) + 1);
   }
 
-  const nodes = roster.map((s) => ({
+  const nodes = roster.filter((s) => participated.has(s.number)).map((s) => ({
     number: s.number,
     name: s.name,
-    participated: participated.has(s.number),
+    participated: true,
     received: receivedByNumber.get(s.number) || 0,
+    firstResponseMonth: firstResponseMonth.get(s.number) || month,
   }));
 
   const mutualPairKeys = new Set();
-  for (const pair of pairs) {
+  for (const pair of activePairs) {
     if (pair.kind === 'positive' && pair.mutual) {
       const [a, b] = [pair.source, pair.target].sort((x, y) => x - y);
       mutualPairKeys.add(`${a}-${b}`);
@@ -120,12 +133,12 @@ export function buildNetworkModel({ students = [], results = [], month }) {
   return {
     month,
     nodes,
-    pairs,
+    pairs: activePairs,
     stats: {
       totalCount: nodes.length,
       participatedCount: participated.size,
       mutualPairCount: mutualPairKeys.size,
-      avoidCount: pairs.filter((p) => p.kind === 'avoid').length,
+      avoidCount: activePairs.filter((p) => p.kind === 'avoid').length,
       popularTop,
       unchosen: unchosen.map((n) => ({ number: n.number, name: n.name })),
     },
@@ -172,8 +185,13 @@ export function compareNetworkModels(baseModel, comparisonModel, diff) {
     return { key, label, comparisonValue, baseValue, unit, delta, trend };
   });
 
+  const comparisonNumbers = new Set(comparisonModel.nodes.map((node) => node.number));
+  const transferStudents = baseModel.nodes
+    .filter((node) => !comparisonNumbers.has(node.number) && node.firstResponseMonth > comparisonModel.month)
+    .sort((a, b) => a.number - b.number);
+  const transferNumbers = new Set(transferStudents.map((student) => student.number));
   const comparisonReceived = new Map(comparisonModel.nodes.map((node) => [node.number, node.received]));
-  const studentChanges = baseModel.nodes.map((node) => {
+  const studentChanges = baseModel.nodes.filter((node) => !transferNumbers.has(node.number)).map((node) => {
     const before = comparisonReceived.get(node.number) || 0;
     return { number: node.number, name: node.name, before, current: node.received, delta: node.received - before };
   });
@@ -194,7 +212,10 @@ export function compareNetworkModels(baseModel, comparisonModel, diff) {
     declined,
     newlyUnchosen,
     reconnected,
-    addedRelationships: diff.added.map((pair) => relationshipLabel(pair, nodeNames)),
+    transferStudents,
+    addedRelationships: diff.added
+      .filter((pair) => !transferNumbers.has(pair.source) && !transferNumbers.has(pair.target))
+      .map((pair) => relationshipLabel(pair, nodeNames)),
     removedRelationships: diff.removed.map((pair) => relationshipLabel(pair, nodeNames)),
   };
 }

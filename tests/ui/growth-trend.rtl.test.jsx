@@ -6,7 +6,7 @@ import { GrowthTrend } from '../../src/ui/growth-trend/GrowthTrend.jsx';
 
 afterEach(cleanup);
 
-const BASE_STATE = { currentSubTab: 'semester-compare', selectedSchool: '', startMonth: '', endMonth: '' };
+const BASE_STATE = { currentSubTab: 'research-stats', selectedSchool: '', startMonth: '', endMonth: '' };
 
 describe('GrowthTrend (RTL)', () => {
   it('renders growth trend container', async () => {
@@ -35,7 +35,7 @@ describe('GrowthTrend (RTL)', () => {
     expect(onInitialLoad).toHaveBeenCalledTimes(1);
   });
 
-  it('renders teacher mode scope with 학급 label (not admin)', async () => {
+  it('renders a single teacher analysis context without duplicate scope controls', async () => {
     const onInitialLoad = vi.fn().mockResolvedValue(undefined);
     let container;
     await act(async () => {
@@ -43,8 +43,9 @@ describe('GrowthTrend (RTL)', () => {
         <GrowthTrend state={BASE_STATE} isAdminMode={false} teacherInfo={{ grade: '2', class: '3' }} onInitialLoad={onInitialLoad} />
       ));
     });
-    expect(container.textContent).toContain('학급');
+    expect(container.textContent).toContain('분석 대상');
     expect(container.textContent).toContain('2학년 3반');
+    expect(container.querySelector('.growth-trend-scope')).toBeNull();
   });
 
   it('renders admin mode scope with school dropdown', async () => {
@@ -60,7 +61,7 @@ describe('GrowthTrend (RTL)', () => {
     expect(container.textContent).toContain('A학교');
   });
 
-  it('renders sub-tab buttons (non-admin sees semester-compare and research-stats)', async () => {
+  it('does not render redundant sub-tabs in teacher mode', async () => {
     const onInitialLoad = vi.fn().mockResolvedValue(undefined);
     let container;
     await act(async () => {
@@ -69,10 +70,7 @@ describe('GrowthTrend (RTL)', () => {
       ));
     });
     const tabs = container.querySelectorAll('.sub-tab-btn');
-    expect(tabs.length).toBeGreaterThanOrEqual(2);
-    const tabTexts = Array.from(tabs).map(t => t.textContent);
-    expect(tabTexts.some(t => t.includes('학기 비교'))).toBe(true);
-    expect(tabTexts.some(t => t.includes('연구 통계'))).toBe(true);
+    expect(tabs).toHaveLength(0);
   });
 
   it('active tab has active class', async () => {
@@ -80,12 +78,12 @@ describe('GrowthTrend (RTL)', () => {
     let container;
     await act(async () => {
       ({ container } = render(
-        <GrowthTrend state={{ ...BASE_STATE, currentSubTab: 'semester-compare' }} onInitialLoad={onInitialLoad} />
+        <GrowthTrend state={BASE_STATE} isAdminMode onInitialLoad={onInitialLoad} />
       ));
     });
     const activeTab = container.querySelector('.sub-tab-btn.active');
     expect(activeTab).toBeTruthy();
-    expect(activeTab.textContent).toContain('학기 비교');
+    expect(activeTab.textContent).toContain('사전·사후 분석');
   });
 
   it('clicking a different tab calls onSwitchSubTab', async () => {
@@ -94,15 +92,15 @@ describe('GrowthTrend (RTL)', () => {
     let container;
     await act(async () => {
       ({ container } = render(
-        <GrowthTrend state={BASE_STATE} isAdminMode={false} onInitialLoad={onInitialLoad} onSwitchSubTab={onSwitchSubTab} />
+        <GrowthTrend state={BASE_STATE} isAdminMode onInitialLoad={onInitialLoad} onSwitchSubTab={onSwitchSubTab} />
       ));
     });
     const tabs = container.querySelectorAll('.sub-tab-btn');
-    const researchTab = Array.from(tabs).find(t => t.textContent.includes('연구 통계'));
+    const semesterTab = Array.from(tabs).find(t => t.textContent.includes('학기 비교'));
     await act(async () => {
-      fireEvent.click(researchTab);
+      fireEvent.click(semesterTab);
     });
-    expect(onSwitchSubTab).toHaveBeenCalledWith('research-stats');
+    expect(onSwitchSubTab).toHaveBeenCalledWith('semester-compare');
   });
 
   it('renders PDF and Excel export buttons', async () => {
@@ -128,7 +126,7 @@ describe('GrowthTrend (RTL)', () => {
     let container;
     await act(async () => {
       ({ container } = render(
-        <GrowthTrend state={BASE_STATE} onInitialLoad={onInitialLoad} onApplyScope={onApplyScope} />
+        <GrowthTrend state={BASE_STATE} isAdminMode onInitialLoad={onInitialLoad} onApplyScope={onApplyScope} />
       ));
     });
     const applyBtn = container.querySelector('.scope-apply-btn');

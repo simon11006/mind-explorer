@@ -1,240 +1,579 @@
-import React, { useMemo, useState, useEffect } from 'react';
-import { ChartCanvas } from './ChartCanvas.jsx';
-import { exportResearchExcel } from './export.js';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  calcStudentLevelStats, calcDescriptiveStats, calcPrePostComparison,
-  calcCorrelationMatrix, calcParticipationRate, calcRCI,
+  calcStudentLevelStats,
+  calcDescriptiveStats,
 } from '../../data/growth-trend-stats.js';
-import { buildPrePostConfig, buildParticipationRateConfig, buildRCIChartConfig } from './research-stats-charts.js';
+import { buildAcademicReport } from '../../data/growth-trend-report.js';
+import {
+  pairedNumericResult,
+  holmAdjust,
+  buildBigFiveResults,
+  buildBigFiveReliability,
+  buildRelationshipResults,
+  buildQualitativeResults,
+  buildParticipationResult,
+} from '../../data/research-analysis.js';
 
-function DescriptiveRows({ desc }) {
-  return desc.rows.map((r) => (
-    <tr key={r.label}>
-      <td className="rs-var-name">{r.label}</td>
-      <td>{r.pre.m}</td><td>{r.pre.sd}</td><td>{r.pre.mdn}</td>
-      <td>{r.post.m}</td><td>{r.post.sd}</td><td>{r.post.mdn}</td>
-    </tr>
-  ));
+const INDIVIDUAL_METRICS = [
+  {
+    key: 'posRate',
+    label: '긍정 정서 비율',
+    description: '전체 감정 기록 중 긍정 정서로 분류된 기록의 비율입니다.',
+  },
+  {
+    key: 'negRate',
+    label: '부정 정서 비율',
+    description: '전체 감정 기록 중 부정 정서로 분류된 기록의 비율입니다.',
+  },
+  {
+    key: 'diversityRate',
+    label: '감정 다양성 비율',
+    description: '해당 기간의 기록 수 대비 서로 다른 감정을 선택한 비율입니다. 높고 낮음이 심리 상태의 좋고 나쁨을 뜻하지 않습니다.',
+  },
+];
+
+function formatNumber(value, signed = false) {
+  if (value === null || value === undefined || Number.isNaN(value)) return '-';
+  const prefix = signed && value > 0 ? '+' : '';
+  return `${prefix}${Number(value).toFixed(2)}`;
 }
 
-function PrePostRows({ prepost }) {
-  return prepost.map((r) => {
-    if (r.insufficient) {
+function formatPValue(value) {
+  if (!Number.isFinite(value)) return '-';
+  if (value <= 0.001) return '< .001';
+  return value.toFixed(3);
+}
+
+function resultTone(result) {
+  if (result.insufficient || !result.significant) return 'neutral';
+  if (result.favorableChange === 'favorable') return 'positive';
+  if (result.favorableChange === 'unfavorable') return 'negative';
+  return 'notice';
+}
+
+function resultInterpretation(result) {
+  if (result.insufficient) return `분석 불가 (대응 표본 ${result.n}명)`;
+  if (!result.significant) return '통계적으로 유의한 차이 없음';
+  if (result.favorableChange === 'favorable') return '통계적으로 유의한 긍정 변화';
+  if (result.favorableChange === 'unfavorable') return '통계적으로 유의한 주의 변화';
+  return '통계적으로 유의한 변화';
+}
+
+function PeriodField({ label, value, onChange, description }) {
+  return (
+    <fieldset className="ppa-period-field">
+      <legend>{label}</legend>
+      <label>
+        <span>{description}</span>
+        <input type="month" value={value} onChange={(event) => onChange(event.target.value)} />
+      </label>
+    </fieldset>
+  );
+}
+
+function ResultRows({ results }) {
+  return results.map((result) => {
+    if (result.insufficient) {
       return (
-        <tr key={r.label}>
-          <td className="rs-var-name">{r.label}</td>
-          <td colSpan="8" style={{ color: '#aaa', textAlign: 'center' }}>데이터 부족 (N={r.n})</td>
+        <tr key={result.key}>
+          <th scope="row">{result.label}</th>
+          <td>{result.n}</td>
+          <td colSpan="10" className="ppa-insufficient">대응 자료가 3명 미만이어서 검정을 실시하지 않았습니다.</td>
         </tr>
       );
     }
-    const sigIcon = r.significant ? '✅' : '—';
-    const pStr = r.p < 0.001 ? '<.001' : r.p < 0.01 ? '<.01' : r.p < 0.05 ? '<.05' : r.p.toFixed(3);
-    const effectClass = r.effectLabel === '큰 효과' ? 'large' : r.effectLabel === '중간 효과' ? 'medium' : r.effectLabel === '작은 효과' ? 'small' : 'none';
+    const tone = resultTone(result);
     return (
-      <tr key={r.label} className={r.significant ? 'rs-sig-row' : ''}>
-        <td className="rs-var-name">{r.label}</td>
-        <td>{r.preMean.toFixed(3)}({r.preSD.toFixed(3)})</td>
-        <td>{r.postMean.toFixed(3)}({r.postSD.toFixed(3)})</td>
-        <td className={r.diffMean > 0 ? 'rs-positive' : r.diffMean < 0 ? 'rs-negative' : ''}>{r.diffMean > 0 ? '+' : ''}{r.diffMean.toFixed(3)}</td>
-        <td>{r.W.toFixed(1)}</td>
-        <td>{pStr}</td>
-        <td>{sigIcon}</td>
-        <td>{r.cohenD.toFixed(3)}</td>
-        <td><span className={`rs-effect-badge rs-effect-${effectClass}`}>{r.effectLabel}</span></td>
+      <tr key={result.key} className={result.significant ? `is-${tone}` : ''}>
+        <th scope="row">{result.label}</th>
+        <td>{result.n}</td>
+        <td>{formatNumber(result.preMean)}{Number.isFinite(result.preSD) ? ` (${formatNumber(result.preSD)})` : ''}</td>
+        <td>{formatNumber(result.postMean)}{Number.isFinite(result.postSD) ? ` (${formatNumber(result.postSD)})` : ''}</td>
+        <td className={result.diffMean > 0 ? 'is-up' : result.diffMean < 0 ? 'is-down' : ''}>{formatNumber(result.diffMean, true)}</td>
+        <td>{Number.isFinite(result.ciLow) ? `${formatNumber(result.ciLow)} ~ ${formatNumber(result.ciHigh)}` : '-'}</td>
+        <td><span className="ppa-test-name">{result.testName}</span><small>{Number.isFinite(result.W) ? `W = ${formatNumber(result.W)}` : `불일치쌍 = ${result.discordant || 0}`}</small></td>
+        <td>{formatPValue(result.rawP)}</td>
+        <td>{formatPValue(result.adjustedP)}</td>
+        <td>{Number.isFinite(result.rankBiserial) ? <>{formatNumber(result.rankBiserial)} <small>{result.effectLabel}</small></> : '-'}</td>
+        <td><span className={`ppa-result-label is-${tone}`}>{resultInterpretation(result)}</span></td>
       </tr>
     );
   });
 }
 
-function CorrRows({ corr }) {
-  return corr.matrix.map((row, i) => (
-    <tr key={corr.labels[i]}>
-      <td className="rs-var-name">{corr.labels[i]}</td>
-      {row.map((val, j) => {
-        const cls = i === j ? 'rs-corr-diag'
-          : val >= 0.5 ? 'rs-corr-strong-pos' : val >= 0.3 ? 'rs-corr-mod-pos'
-          : val <= -0.5 ? 'rs-corr-strong-neg' : val <= -0.3 ? 'rs-corr-mod-neg' : '';
-        return <td key={j} className={cls}>{i === j ? '1.00' : val.toFixed(2)}</td>;
-      })}
-    </tr>
-  ));
-}
-
-function MonthSelect({ id, value, onChange, options }) {
+function NumericAnalysisTable({ results }) {
   return (
-    <select id={id} className="rs-month-sel" value={value} onChange={(e) => onChange(e.target.value)}>
-      {options.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
-    </select>
+    <div className="ppa-table-wrap">
+      <table className="ppa-table ppa-research-table">
+        <thead>
+          <tr>
+            <th scope="col">분석 지표</th>
+            <th scope="col">N</th>
+            <th scope="col">사전 M (SD)</th>
+            <th scope="col">사후 M (SD)</th>
+            <th scope="col">변화</th>
+            <th scope="col">변화량 95% CI</th>
+            <th scope="col">검정</th>
+            <th scope="col">원 p</th>
+            <th scope="col">Holm p</th>
+            <th scope="col">효과크기 rᵣᵦ</th>
+            <th scope="col">해석</th>
+          </tr>
+        </thead>
+        <tbody><ResultRows results={results} /></tbody>
+      </table>
+    </div>
   );
 }
 
-// teacher/t-growth-trend.js Sub-Tab D(연구 통계)의 React 이전.
-export function ResearchStatsTab({ data, months, helpers, isAdminMode, teacherInfo, selectedSchool, startMonth, endMonth, researchPeriod, onApplyResearchPeriod, researchPeriods }) {
-  const { emotionData, worryData, relationshipData } = data;
-  const { formatMonth, getMonthFromDate, classifyEmotion } = helpers;
+function SummaryNarrative({ validResults }) {
+  const meaningful = validResults.filter((result) => result.outcome);
+  const favorable = meaningful.filter((result) => result.significant && result.favorableChange === 'favorable');
+  const unfavorable = meaningful.filter((result) => result.significant && result.favorableChange === 'unfavorable');
+  const stable = meaningful.filter((result) => !result.significant);
 
-  const [preStart, setPreStart] = useState(researchPeriod.researchPreStart || months[0] || '');
-  const [preEnd, setPreEnd] = useState(researchPeriod.researchPreEnd || months[0] || '');
-  const [postStart, setPostStart] = useState(researchPeriod.researchPostStart || months[months.length - 1] || '');
-  const [postEnd, setPostEnd] = useState(researchPeriod.researchPostEnd || months[months.length - 1] || '');
+  if (!meaningful.length) {
+    return <p>사전·사후에 모두 참여한 학생이 부족하여 집단 변화에 대한 통계적 결론을 내릴 수 없습니다.</p>;
+  }
+  if (!favorable.length && !unfavorable.length) {
+    return (
+      <p>
+        핵심 정서 지표에서 유의수준 α = .05를 충족하는 집단 변화는 확인되지 않았습니다.
+        이는 변화가 없음을 증명하는 결과가 아니라, 현재 대응 표본과 변동성으로는 일관된 변화를 확인하기 어렵다는 뜻입니다.
+      </p>
+    );
+  }
+  return (
+    <p>
+      핵심 정서 지표 중 <strong>{favorable.length}개는 긍정 방향</strong>, <strong>{unfavorable.length}개는 주의 방향</strong>의
+      통계적으로 유의한 변화를 보였습니다. 유의하지 않은 지표는 {stable.length}개이며, 효과크기와 개인별 변화 분포를 함께 해석해야 합니다.
+    </p>
+  );
+}
+
+export function ResearchStatsTab({
+  data,
+  months,
+  helpers,
+  isAdminMode,
+  teacherInfo,
+  selectedSchool,
+  researchPeriod,
+  onApplyResearchPeriod,
+  researchPeriods,
+}) {
+  const {
+    emotionData, worryData, relationshipData, studentData,
+    personalityTests = [], sctTests = [], htpTests = [],
+  } = data;
+  const { formatMonth, getMonthFromDate, classifyEmotion } = helpers;
+  const firstMonth = months[0] || '';
+  const lastMonth = months[months.length - 1] || '';
+  const [preMonth, setPreMonth] = useState(researchPeriod.researchPreStart || firstMonth);
+  const [postMonth, setPostMonth] = useState(researchPeriod.researchPostStart || lastMonth);
+  const [periodError, setPeriodError] = useState('');
+  const [applying, setApplying] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [individualMetricKey, setIndividualMetricKey] = useState('posRate');
 
   useEffect(() => {
-    if (months.length === 0) return;
-    setPreStart((v) => v || months[0]);
-    setPreEnd((v) => v || months[0]);
-    setPostStart((v) => v || months[months.length - 1]);
-    setPostEnd((v) => v || months[months.length - 1]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [months.length]);
+    if (!firstMonth || !lastMonth) return;
+    setPreMonth((value) => value || firstMonth);
+    setPostMonth((value) => value || lastMonth);
+  }, [firstMonth, lastMonth]);
 
-  const studentStats = useMemo(
-    () => (months.length < 2 ? [] : calcStudentLevelStats({ emotionData, worryData, relationshipData }, researchPeriods, classifyEmotion, getMonthFromDate)),
-    [months.length, emotionData, worryData, relationshipData, researchPeriods]
+  const studentStats = useMemo(() => calcStudentLevelStats(
+    { emotionData, worryData, relationshipData },
+    researchPeriods,
+    classifyEmotion,
+    getMonthFromDate,
+  ), [emotionData, worryData, relationshipData, researchPeriods, classifyEmotion, getMonthFromDate]);
+  const descriptive = useMemo(
+    () => calcDescriptiveStats(studentStats, researchPeriods.preMonths, researchPeriods.postMonths),
+    [studentStats, researchPeriods],
   );
-  const descriptive = useMemo(() => calcDescriptiveStats(studentStats, researchPeriods.preMonths, researchPeriods.postMonths), [studentStats, researchPeriods]);
-  const prepost = useMemo(() => calcPrePostComparison(studentStats), [studentStats]);
-  const corr = useMemo(() => calcCorrelationMatrix(studentStats), [studentStats]);
-  const participation = useMemo(() => calcParticipationRate(months, data.studentData, emotionData, getMonthFromDate), [months, data.studentData, emotionData]);
-  const rciResults = useMemo(() => calcRCI(studentStats), [studentStats]);
-
-  const prepostConfig = useMemo(() => buildPrePostConfig(prepost), [prepost]);
-  const participationConfig = useMemo(() => buildParticipationRateConfig(participation, formatMonth), [participation]);
-  const rciConfig = useMemo(() => buildRCIChartConfig(rciResults), [rciResults]);
-
-  const monthOptions = months.map((m) => ({ value: m, label: formatMonth(m) }));
-
-  if (emotionData.length === 0) {
-    return <div className="growth-trend-empty"><div className="empty-icon">📊</div><h3>분석할 데이터가 없습니다</h3></div>;
-  }
-
+  const pairedStudents = studentStats.filter((student) => student.pairedEligible);
+  const preParticipants = studentStats.filter((student) => student.hasPre).length;
+  const postParticipants = studentStats.filter((student) => student.hasPost).length;
+  const excludedStudents = Math.max(studentData.length - pairedStudents.length, 0);
+  const individualMetric = INDIVIDUAL_METRICS.find((metric) => metric.key === individualMetricKey) || INDIVIDUAL_METRICS[0];
+  const individualChanges = pairedStudents
+    .filter((student) => student.pre[individualMetric.key] !== null && student.post[individualMetric.key] !== null)
+    .map((student) => ({
+      ...student,
+      preValue: student.pre[individualMetric.key],
+      postValue: student.post[individualMetric.key],
+      delta: student.post[individualMetric.key] - student.pre[individualMetric.key],
+    }))
+    .sort((a, b) => b.delta - a.delta);
+  const increasedCount = individualChanges.filter((student) => student.delta > 0).length;
+  const unchangedCount = individualChanges.filter((student) => student.delta === 0).length;
+  const decreasedCount = individualChanges.filter((student) => student.delta < 0).length;
+  const analyses = useMemo(() => {
+    const eligible = studentStats.filter((student) => student.pairedEligible);
+    const pairsFor = (key) => eligible.map((student) => ({ pre: student.pre[key], post: student.post[key] }));
+    const core = [
+      pairedNumericResult({ key: 'posRate', label: '긍정 정서 비율(%)', family: 'core', pairs: pairsFor('posRate'), favorable: 'higher', outcome: true }),
+      pairedNumericResult({ key: 'negRate', label: '부정 정서 비율(%)', family: 'core', pairs: pairsFor('negRate'), favorable: 'lower', outcome: true }),
+      pairedNumericResult({ key: 'diversityRate', label: '감정 다양성 비율(%)', family: 'core', pairs: pairsFor('diversityRate') }),
+    ];
+    const personality = buildBigFiveResults({
+      personalityTests, students: studentData,
+      preMonth: researchPeriods.preMonths[0], postMonth: researchPeriods.postMonths[0], getMonthFromDate,
+    });
+    const personalityReliability = buildBigFiveReliability({
+      personalityTests, students: studentData,
+      preMonth: researchPeriods.preMonths[0], postMonth: researchPeriods.postMonths[0], getMonthFromDate,
+    });
+    const process = [
+      buildParticipationResult({
+        students: studentData, emotionData,
+        preMonth: researchPeriods.preMonths[0], postMonth: researchPeriods.postMonths[0], getMonthFromDate,
+      }),
+      pairedNumericResult({ key: 'recordCount', label: '감정 기록 수(건)', family: 'process', pairs: pairsFor('count') }),
+      pairedNumericResult({ key: 'worryCount', label: '고민 기록 수(건)', family: 'process', pairs: pairsFor('worry') }),
+    ];
+    holmAdjust([...core, ...personality, ...process]);
+    return {
+      core,
+      personality,
+      personalityReliability,
+      process,
+      relationship: buildRelationshipResults({
+        students: studentData, relationshipData,
+        preMonth: researchPeriods.preMonths[0], postMonth: researchPeriods.postMonths[0],
+      }),
+      qualitative: buildQualitativeResults({
+        sctTests, htpTests,
+        preMonth: researchPeriods.preMonths[0], postMonth: researchPeriods.postMonths[0], getMonthFromDate,
+      }),
+    };
+  }, [studentStats, personalityTests, studentData, emotionData, relationshipData, sctTests, htpTests, researchPeriods, getMonthFromDate]);
+  const comparisons = [...analyses.core, ...analyses.personality, ...analyses.process];
+  const validResults = comparisons.filter((result) => !result.insufficient);
+  const coverage = studentData.length ? (pairedStudents.length / studentData.length) * 100 : 0;
+  const significantCount = validResults.filter((result) => result.significant).length;
+  const validationStatus = pairedStudents.length < 3
+    ? { tone: 'invalid', label: '추론분석 불가', detail: '완전 대응표본이 3명 미만입니다. 기술통계만 해석할 수 있습니다.' }
+    : coverage < 80
+      ? { tone: 'caution', label: '결측 편향 확인 필요', detail: `완전 대응률이 ${formatNumber(coverage)}%입니다. 제외 표본의 특성과 탈락 원인을 보고서에 기술하세요.` }
+      : { tone: 'valid', label: '집단 비교 가능', detail: '사전·사후 완전 대응표본이 확보되었습니다. 표의 검정 결과와 효과크기를 함께 해석하세요.' };
   const analysisTarget = (!isAdminMode && teacherInfo?.grade && teacherInfo?.class)
     ? `${selectedSchool} ${teacherInfo.grade}학년 ${teacherInfo.class}반`
     : selectedSchool;
+  const academicReport = useMemo(() => buildAcademicReport({
+    analysisTarget,
+    prePeriod: descriptive.prePeriod,
+    postPeriod: descriptive.postPeriod,
+    totalStudents: studentData.length,
+    preParticipants,
+    postParticipants,
+    pairedN: pairedStudents.length,
+    excludedN: excludedStudents,
+    coverage,
+    comparisons,
+    relationship: analyses.relationship,
+    qualitative: analyses.qualitative,
+    reliability: analyses.personalityReliability,
+  }), [analysisTarget, descriptive, studentData.length, preParticipants, postParticipants, pairedStudents.length, excludedStudents, coverage, comparisons, analyses]);
 
-  function applyPeriod() {
-    onApplyResearchPeriod({
-      researchPreStart: preStart, researchPreEnd: preEnd,
-      researchPostStart: postStart, researchPostEnd: postEnd,
+  async function copyAcademicReport() {
+    try {
+      await navigator.clipboard.writeText(academicReport.fullText);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch (error) {
+      console.warn('보고서 문안을 복사하지 못했습니다.', error);
+    }
+  }
+
+  async function applyPeriod() {
+    if (!preMonth || !postMonth) {
+      setPeriodError('사전 월과 사후 월을 모두 선택해 주세요.');
+      return;
+    }
+    if (preMonth >= postMonth) {
+      setPeriodError('사전 월은 사후 월보다 앞선 시점이어야 합니다.');
+      return;
+    }
+    setPeriodError('');
+    setApplying(true);
+    await onApplyResearchPeriod({
+      researchPreStart: preMonth,
+      researchPreEnd: preMonth,
+      researchPostStart: postMonth,
+      researchPostEnd: postMonth,
     });
+    setApplying(false);
   }
 
   return (
-    <div className="research-stats-container">
-      <div className="rs-section rs-period-selector">
-        <h4 className="rs-section-title"><i className="bx bx-calendar-edit" /> 사전·사후 기간 설정</h4>
-        <div className="rs-period-grid">
-          <div className="rs-period-row">
-            <span className="rs-period-label">사전(Pre)</span>
-            <MonthSelect id="rs-pre-start" value={preStart} onChange={setPreStart} options={monthOptions} />
-            <span className="rs-period-sep">~</span>
-            <MonthSelect id="rs-pre-end" value={preEnd} onChange={setPreEnd} options={monthOptions} />
+    <div className="prepost-analysis-report">
+      <section className="ppa-period-panel" aria-labelledby="ppa-period-title">
+        <div className="ppa-section-heading">
+          <div>
+            <span className="ppa-kicker">분석 설계</span>
+            <h3 id="ppa-period-title">사전·사후 측정 월 지정</h3>
+            <p>논문·사례연구에 사용할 사전 측정 월과 사후 측정 월을 각각 하나씩 지정합니다.</p>
           </div>
-          <div className="rs-period-row">
-            <span className="rs-period-label">사후(Post)</span>
-            <MonthSelect id="rs-post-start" value={postStart} onChange={setPostStart} options={monthOptions} />
-            <span className="rs-period-sep">~</span>
-            <MonthSelect id="rs-post-end" value={postEnd} onChange={setPostEnd} options={monthOptions} />
-          </div>
-          <button type="button" className="rs-period-apply-btn" onClick={applyPeriod}>적용</button>
-        </div>
-      </div>
-
-      <div className="rs-section rs-overview">
-        <h4 className="rs-section-title"><i className="bx bx-info-circle" /> 연구 개요</h4>
-        <div className="rs-overview-grid">
-          <div className="rs-stat-box"><span className="rs-stat-label">분석 대상</span><span className="rs-stat-value">{analysisTarget}</span></div>
-          <div className="rs-stat-box"><span className="rs-stat-label">분석 기간</span><span className="rs-stat-value">{formatMonth(startMonth)} ~ {formatMonth(endMonth)}</span></div>
-          <div className="rs-stat-box"><span className="rs-stat-label">총 참여 학생(N)</span><span className="rs-stat-value">{studentStats.length}명</span></div>
-          <div className="rs-stat-box"><span className="rs-stat-label">총 감정 기록 수</span><span className="rs-stat-value">{emotionData.length}건</span></div>
-          <div className="rs-stat-box"><span className="rs-stat-label">사전 기간</span><span className="rs-stat-value">{descriptive.prePeriod}</span></div>
-          <div className="rs-stat-box"><span className="rs-stat-label">사후 기간</span><span className="rs-stat-value">{descriptive.postPeriod}</span></div>
-        </div>
-      </div>
-
-      <div className="rs-section">
-        <h4 className="rs-section-title"><i className="bx bx-table" /> 1. 기술통계 요약 (Descriptive Statistics)</h4>
-        <p className="rs-section-desc">주요 변수의 사전·사후 평균(M), 표준편차(SD), 중앙값(Mdn)을 비교합니다.</p>
-        <div className="rs-table-wrap">
-          <table className="rs-table">
-            <thead>
-              <tr><th rowSpan="2">변수</th><th colSpan="3">사전(Pre)</th><th colSpan="3">사후(Post)</th></tr>
-              <tr><th>M</th><th>SD</th><th>Mdn</th><th>M</th><th>SD</th><th>Mdn</th></tr>
-            </thead>
-            <tbody><DescriptiveRows desc={descriptive} /></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="rs-section">
-        <h4 className="rs-section-title"><i className="bx bx-transfer-alt" /> 2. 사전-사후 대응 비교 (Paired Comparison)</h4>
-        <p className="rs-section-desc">Wilcoxon 부호순위 검정(비모수)과 Cohen's d 효과크기를 산출합니다. N &lt; 30이므로 비모수 검정이 적절합니다.</p>
-        <div className="rs-table-wrap">
-          <table className="rs-table">
-            <thead>
-              <tr>
-                <th>변수</th><th>사전 M(SD)</th><th>사후 M(SD)</th><th>차이 M</th>
-                <th>W 통계량</th><th>p값</th><th>유의성</th><th>Cohen's d</th><th>효과크기 해석</th>
-              </tr>
-            </thead>
-            <tbody><PrePostRows prepost={prepost} /></tbody>
-          </table>
-        </div>
-        <div className="rs-chart-row"><div className="rs-chart-box"><ChartCanvas id="gt-prepost-chart" config={prepostConfig} /></div></div>
-      </div>
-
-      <div className="rs-section">
-        <h4 className="rs-section-title"><i className="bx bx-check-double" /> 3. 참여율 및 데이터 완성도 (Response Rate)</h4>
-        <p className="rs-section-desc">월별 활성 학생 수와 응답률을 보여줍니다. 연구의 내적 타당성 판단에 활용됩니다.</p>
-        <div className="rs-chart-row"><div className="rs-chart-box"><ChartCanvas id="gt-participation-rate-chart" config={participationConfig} /></div></div>
-      </div>
-
-      <div className="rs-section">
-        <h4 className="rs-section-title"><i className="bx bx-scatter-chart" /> 4. 변수 간 상관분석 (Correlation Matrix)</h4>
-        <p className="rs-section-desc">주요 변수 간 Spearman 순위상관계수(ρ)입니다. 변수 간 관계 강도와 방향을 확인합니다.</p>
-        <div className="rs-table-wrap">
-          <table className="rs-table rs-corr-table">
-            <thead><tr><th />{corr.labels.map((l) => <th key={l}>{l}</th>)}</tr></thead>
-            <tbody><CorrRows corr={corr} /></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div className="rs-section">
-        <h4 className="rs-section-title"><i className="bx bx-trending-up" /> 5. 신뢰할 수 있는 변화 지수 (Reliable Change Index)</h4>
-        <p className="rs-section-desc">개인별 변화가 측정 오차를 넘어 통계적으로 유의한지 판별합니다 (RCI ≥ 1.96: 유의한 변화, p &lt; .05).</p>
-        <div className="rs-rci-summary">
-          <div className="rs-rci-box improved">
-            <span className="rs-rci-count">{rciResults.improved}</span>
-            <span className="rs-rci-label">유의한 호전</span>
-            <span className="rs-rci-pct">({studentStats.length > 0 ? Math.round((rciResults.improved / studentStats.length) * 100) : 0}%)</span>
-          </div>
-          <div className="rs-rci-box stable">
-            <span className="rs-rci-count">{rciResults.stable}</span>
-            <span className="rs-rci-label">변화 없음</span>
-            <span className="rs-rci-pct">({studentStats.length > 0 ? Math.round((rciResults.stable / studentStats.length) * 100) : 0}%)</span>
-          </div>
-          <div className="rs-rci-box worsened">
-            <span className="rs-rci-count">{rciResults.worsened}</span>
-            <span className="rs-rci-label">유의한 악화</span>
-            <span className="rs-rci-pct">({studentStats.length > 0 ? Math.round((rciResults.worsened / studentStats.length) * 100) : 0}%)</span>
-          </div>
-        </div>
-        <div className="rs-chart-row"><div className="rs-chart-box"><ChartCanvas id="gt-rci-chart" config={rciConfig} /></div></div>
-      </div>
-
-      <div className="rs-section">
-        <h4 className="rs-section-title"><i className="bx bx-download" /> 6. 연구용 데이터 내보내기</h4>
-        <p className="rs-section-desc">SPSS, R, Excel 등에서 분석할 수 있는 학생 수준 원자료를 다운로드합니다.</p>
-        <div className="rs-export-btns">
-          <button
-            type="button"
-            className="rs-export-btn"
-            onClick={() => exportResearchExcel({ selectedSchool, startMonth, endMonth, studentStats, prepost, corr, rciResults, descriptive })}
-          >
-            <i className="bx bxs-file-export" /> 연구용 Excel 내보내기 (원자료 + 통계표)
+          <button type="button" className="ppa-run-button" onClick={applyPeriod} disabled={applying}>
+            <i className="bx bx-play-circle" /> {applying ? '분석 중' : '분석 실행'}
           </button>
         </div>
-      </div>
+        <div className="ppa-period-grid">
+          <PeriodField label="사전 측정(Pre)" value={preMonth} onChange={setPreMonth} description="기준 시점" />
+          <i className="bx bx-right-arrow-alt ppa-period-arrow" aria-hidden="true" />
+          <PeriodField label="사후 측정(Post)" value={postMonth} onChange={setPostMonth} description="비교 시점" />
+        </div>
+        {periodError ? <p className="ppa-period-error" role="alert">{periodError}</p> : null}
+      </section>
+
+      {!emotionData.length ? (
+        <section className="ppa-empty">
+          <i className="bx bx-data" />
+          <h3>선택한 기간에 분석할 감정 기록이 없습니다.</h3>
+          <p>사전·사후 기간을 다시 지정해 주세요.</p>
+        </section>
+      ) : (
+        <>
+          <section className="ppa-report-header">
+            <div>
+              <span className="ppa-kicker">통계 분석 보고서</span>
+              <h3>{analysisTarget || '학급'} 사전·사후 변화 분석</h3>
+              <p>{descriptive.prePeriod} 대비 {descriptive.postPeriod}</p>
+            </div>
+            <dl className="ppa-report-meta">
+              <div><dt>분석 단위</dt><dd>동일 학생 대응표본</dd></div>
+              <div><dt>검정 방법</dt><dd>지표별 정확검정</dd></div>
+              <div><dt>다중비교</dt><dd>Holm 보정 · α = .05</dd></div>
+            </dl>
+          </section>
+
+          <section className="ppa-summary" aria-label="분석 요약">
+            <div className="ppa-summary-metrics">
+              <div><span>사전 / 사후 참여</span><strong>{preParticipants} / {postParticipants}명</strong><small>해당 월 기록 보유 학생</small></div>
+              <div><span>완전 대응표본</span><strong>{pairedStudents.length}명</strong><small>전체 {studentData.length}명 중 {formatNumber(coverage)}%</small></div>
+              <div><span>분석 제외</span><strong>{excludedStudents}명</strong><small>한 시점 결측 또는 기록 부족</small></div>
+              <div><span>유의한 집단 변화</span><strong>{significantCount}개</strong><small>p &lt; .05 기준 · {validResults.length}개 지표 분석</small></div>
+            </div>
+            <div className={`ppa-validation-status is-${validationStatus.tone}`}>
+              <strong><i className="bx bx-check-shield" /> 자료 검증 결과: {validationStatus.label}</strong>
+              <span>{validationStatus.detail}</span>
+            </div>
+            <div className="ppa-summary-narrative">
+              <h4><i className="bx bx-message-square-detail" /> 핵심 결론</h4>
+              <SummaryNarrative validResults={validResults} />
+            </div>
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">핵심 집단 분석</span>
+                <h3>핵심 정서 결과</h3>
+                <p>긍정·부정 정서 구성비와 감정 다양성의 동일 학생 변화를 정확검정으로 분석합니다.</p>
+              </div>
+            </div>
+            <NumericAnalysisTable results={analyses.core} />
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">심리검사</span>
+                <h3>Big Five 5요인 대응 비교</h3>
+                <p>동일 학생의 성격검사 영역 점수를 비교합니다. 점수의 증감은 개선·악화를 뜻하지 않으며 탐색적으로 해석합니다.</p>
+              </div>
+            </div>
+            <NumericAnalysisTable results={analyses.personality} />
+            <div className="ppa-reliability-block">
+              <h4>척도 내적 일관성</h4>
+              <p>Cronbach’s α는 해당 월에 44문항 응답이 완전하게 저장된 학생이 3명 이상이고 총점 분산이 있을 때만 산출합니다.</p>
+              <div className="ppa-table-wrap">
+                <table className="ppa-table ppa-compact-table">
+                  <thead><tr><th>영역</th><th>사전 α</th><th>사후 α</th><th>유효 응답 N</th></tr></thead>
+                  <tbody>{analyses.personalityReliability.map((row) => (
+                    <tr key={row.key}>
+                      <th scope="row">{row.label}</th>
+                      <td>{Number.isFinite(row.preAlpha) ? formatNumber(row.preAlpha) : '산출 불가'}</td>
+                      <td>{Number.isFinite(row.postAlpha) ? formatNumber(row.postAlpha) : '산출 불가'}</td>
+                      <td>{row.preN} / {row.postN}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">교우관계</span>
+                <h3>학급 관계망 사전·사후 변화</h3>
+                <p>관계망은 학생 간 값이 독립적이지 않으므로 학급 네트워크의 기술적 변화로 제시하며 p값을 부여하지 않습니다.</p>
+              </div>
+            </div>
+            <div className="ppa-table-wrap">
+              <table className="ppa-table ppa-compact-table">
+                <thead><tr><th>관계망 지표</th><th>사전</th><th>사후</th><th>변화</th><th>해석</th></tr></thead>
+                <tbody>
+                  {analyses.relationship.rows.map((row) => (
+                    <tr key={row.key}>
+                      <th scope="row">{row.label}</th>
+                      <td>{formatNumber(row.pre)}{row.unit}</td>
+                      <td>{formatNumber(row.post)}{row.unit}</td>
+                      <td className={row.delta > 0 ? 'is-up' : row.delta < 0 ? 'is-down' : ''}>{formatNumber(row.delta, true)}{row.unit}</td>
+                      <td>{row.delta === 0 ? '변화 없음' : row.delta > 0 ? '증가' : '감소'} · 교실 관찰과 함께 해석</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">과정지표</span>
+                <h3>참여와 기록 행동 변화</h3>
+                <p>참여 여부는 정확 McNemar 검정, 기록 건수는 정확 부호순위 검정을 적용합니다.</p>
+              </div>
+            </div>
+            <NumericAnalysisTable results={analyses.process} />
+          </section>
+
+          <section className="ppa-section ppa-qualitative-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">질적 자료</span>
+                <h3>SCT·HTP 사전·사후 자료 비교</h3>
+                <p>표준화 점수가 없는 검사이므로 통계적 우열을 산출하지 않고, 저장된 분류와 분석 가능 자료를 비교합니다.</p>
+              </div>
+            </div>
+            <div className="ppa-qualitative-grid">
+              <div>
+                <h4>생각 탐험수첩(SCT)</h4>
+                <p>검사 자료: 사전 {analyses.qualitative.sct.preCount}건 · 사후 {analyses.qualitative.sct.postCount}건</p>
+                <table className="ppa-table ppa-compact-table">
+                  <thead><tr><th>영역</th><th>사전 분류</th><th>사후 분류</th></tr></thead>
+                  <tbody>{analyses.qualitative.sct.domains.map((domain) => <tr key={domain.key}><th>{domain.label}</th><td>{domain.pre}</td><td>{domain.post}</td></tr>)}</tbody>
+                </table>
+              </div>
+              <div>
+                <h4>마음 그림여행(HTP)</h4>
+                <p>검사 자료: 사전 {analyses.qualitative.htp.preCount}건 · 사후 {analyses.qualitative.htp.postCount}건</p>
+                <dl className="ppa-quality-summary">
+                  <div><dt>분석문 보유</dt><dd>사전 {analyses.qualitative.htp.preAnalyzed}건 · 사후 {analyses.qualitative.htp.postAnalyzed}건</dd></div>
+                  <div><dt>분석 원칙</dt><dd>그림과 서술의 반복 주제는 훈련된 평가자의 코딩과 원자료 검토가 필요합니다.</dd></div>
+                  <div><dt>통계 처리</dt><dd>표준화 채점값이 없어 효과크기와 p값을 산출하지 않습니다.</dd></div>
+                </dl>
+              </div>
+            </div>
+          </section>
+
+          <section className="ppa-section ppa-paper-section" aria-labelledby="ppa-paper-title">
+            <div className="ppa-section-heading compact ppa-paper-toolbar">
+              <div>
+                <span className="ppa-kicker">보고서 작성 지원</span>
+                <h3 id="ppa-paper-title">논문·사례연구 보고서용 결과 서술</h3>
+                <p>현재 분석값을 반영한 문안입니다. 연구 맥락과 대상자 특성은 실제 연구 설계에 맞게 보완해 주세요.</p>
+              </div>
+              <button type="button" className="ppa-copy-button" onClick={copyAcademicReport}>
+                <i className={`bx ${copied ? 'bx-check' : 'bx-copy'}`} /> {copied ? '복사됨' : '전체 문안 복사'}
+              </button>
+            </div>
+            <div className="ppa-paper-content">
+              <article className="ppa-paper-block">
+                <h4>연구방법</h4>
+                <p>{academicReport.method}</p>
+              </article>
+              <article className="ppa-paper-block">
+                <h4>자료 검증</h4>
+                <p>{academicReport.validation}</p>
+              </article>
+              <article className="ppa-paper-block ppa-paper-results">
+                <h4>집단 사전·사후 결과</h4>
+                <div>
+                  {academicReport.resultParagraphs.map((paragraph, index) => <p key={comparisons[index].key}>{paragraph}</p>)}
+                </div>
+              </article>
+              <article className="ppa-paper-block">
+                <h4>교우관계 변화</h4>
+                <p>{academicReport.relationshipText}</p>
+              </article>
+              <article className="ppa-paper-block">
+                <h4>질적 검사자료</h4>
+                <p>{academicReport.qualitativeText}</p>
+              </article>
+              <article className="ppa-paper-block">
+                <h4>척도 신뢰도</h4>
+                <p>{academicReport.reliabilityText}</p>
+              </article>
+              <article className="ppa-paper-block">
+                <h4>연구의 제한점</h4>
+                <p>{academicReport.limitations}</p>
+              </article>
+            </div>
+          </section>
+
+          <section className="ppa-section ppa-individual-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">개인 수준 기술통계</span>
+                <h3>학생별 {individualMetric.label} 변화</h3>
+                <p>{individualMetric.description} 개인별 수치는 임상적 개선이나 악화를 판정하는 지표가 아닙니다.</p>
+              </div>
+              <div className="ppa-individual-tools">
+                <div className="ppa-metric-switch" role="group" aria-label="개인 수준 분석 지표 선택">
+                  {INDIVIDUAL_METRICS.map((metric) => (
+                    <button
+                      key={metric.key}
+                      type="button"
+                      className={metric.key === individualMetric.key ? 'is-active' : ''}
+                      aria-pressed={metric.key === individualMetric.key}
+                      onClick={() => setIndividualMetricKey(metric.key)}
+                    >
+                      {metric.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="ppa-direction-summary" aria-label="개인별 변화 분포">
+                  <span className="is-up">증가 {increasedCount}명</span>
+                  <span>동일 {unchangedCount}명</span>
+                  <span className="is-down">감소 {decreasedCount}명</span>
+                </div>
+              </div>
+            </div>
+            <div className="ppa-table-wrap ppa-student-table-wrap">
+              <table className="ppa-table ppa-student-table">
+                <thead><tr><th>학생</th><th>사전</th><th>사후</th><th>변화</th><th>방향</th></tr></thead>
+                <tbody>
+                  {individualChanges.map((student) => (
+                    <tr key={student.key}>
+                      <th scope="row">{student.name}</th>
+                      <td>{formatNumber(student.preValue)}%</td>
+                      <td>{formatNumber(student.postValue)}%</td>
+                      <td>{formatNumber(student.delta, true)}%p</td>
+                      <td><span className={`ppa-direction is-${student.delta > 0 ? 'up' : student.delta < 0 ? 'down' : 'neutral'}`}>{student.delta > 0 ? '증가' : student.delta < 0 ? '감소' : '동일'}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="ppa-method-section">
+            <h3><i className="bx bx-shield-quarter" /> 분석 기준과 해석 유의사항</h3>
+            <ul>
+              <li>지정한 사전 월과 사후 월에 각각 감정 기록이 2건 이상 있는 동일 학생만 완전 대응표본으로 포함했습니다.</li>
+              <li>수치형 대응자료에는 정확 Wilcoxon 부호순위 검정, 참여 여부에는 정확 McNemar 검정을 사용했습니다.</li>
+              <li>다중 수치지표의 가족wise 오류율을 관리하기 위해 Holm 보정 p값을 최종 유의성 판단에 사용했습니다.</li>
+              <li>효과크기 rᵣᵦ의 절댓값은 0.10 미만 매우 작음, 0.10 이상 작음, 0.30 이상 중간, 0.50 이상 큼으로 해석합니다.</li>
+              <li>단일집단 사전·사후 변화는 인과효과를 증명하지 않으며, 상담 기록과 교실 관찰을 함께 검토해야 합니다.</li>
+            </ul>
+          </section>
+        </>
+      )}
     </div>
   );
 }

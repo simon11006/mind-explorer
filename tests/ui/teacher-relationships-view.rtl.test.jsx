@@ -1,10 +1,46 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import React from 'react';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { render, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { TeacherRelationshipsView } from '../../src/ui/teacher-relationships/TeacherRelationshipsView.jsx';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  document.getElementById('student-relationship-detail-modal')?.remove();
+});
+
+describe('TeacherRelationshipsView legacy modal polish', () => {
+  it('polishes the legacy student relationship detail modal when it is inserted', async () => {
+    render(<TeacherRelationshipsView />);
+    document.body.insertAdjacentHTML('beforeend', `
+      <div id="student-relationship-detail-modal" class="modal-backdrop">
+        <div class="modal-container" style="overflow-y: auto !important;">
+          <div class="modal-header">
+            <h3 class="modal-title">학생의 교우관계 검사 기록</h3>
+            <button class="modal-close">×</button>
+          </div>
+          <div class="modal-content" style="padding: 0;"></div>
+          <div class="modal-footer"><button>닫기</button></div>
+        </div>
+      </div>
+    `);
+
+    const modal = document.getElementById('student-relationship-detail-modal');
+    await waitFor(() => expect(modal.classList.contains('relationship-detail-modal-polished')).toBe(true));
+
+    const panel = modal.querySelector('.modal-container');
+    const content = modal.querySelector('.modal-content');
+    const closeButton = modal.querySelector('.modal-close');
+    expect(panel.classList.contains('relationship-detail-modal-panel')).toBe(true);
+    expect(panel.style.overflow).toBe('hidden');
+    expect(content.classList.contains('relationship-detail-modal-scroll')).toBe(true);
+    expect(content.style.width).toBe('100%');
+    expect(content.style.maxWidth).toBe('none');
+    expect(content.style.margin).toBe('0px');
+    expect(content.style.overflowY).toBe('auto');
+    expect(closeButton.getAttribute('aria-label')).toBe('닫기');
+  });
+});
 
 describe('TeacherRelationshipsView (RTL)', () => {
   it('renders needsFilter placeholder when needsFilter=true', () => {

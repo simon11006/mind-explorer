@@ -71,6 +71,7 @@ describe('relationship-network: buildNetworkModel', () => {
     result(1, '2026-07', { study: ['doc2'], play: ['doc2', 'doc3'], avoid: ['doc4'], avoidReasons: { doc4: '놀려요' } }),
     result(2, '2026-07', { play: ['doc1'], trust: ['none'] }),
     result(3, '2026-07', { support: ['doc1'] }),
+    result(4, '2026-07', {}),
   ];
 
   it('로스터를 노드로, 선택을 페어 간선으로 만든다', () => {
@@ -78,7 +79,7 @@ describe('relationship-network: buildNetworkModel', () => {
 
     expect(model.nodes.map((n) => n.number)).toEqual([1, 2, 3, 4]);
     expect(model.nodes[0].participated).toBe(true);
-    expect(model.nodes[3].participated).toBe(false);
+    expect(model.nodes[3].participated).toBe(true);
 
     // 1↔2, 1↔3 상호(방향 간선 4개). 1→4는 avoid.
     const mutual = model.pairs.filter((p) => p.mutual && p.kind === 'positive');
@@ -94,6 +95,7 @@ describe('relationship-network: buildNetworkModel', () => {
       results: [
         result(1, '2026-07', { avoid: ['doc2'] }),
         result(2, '2026-07', { avoid: ['doc1', 'doc3'] }),
+        result(3, '2026-07', {}),
       ],
       month: '2026-07',
     });
@@ -121,13 +123,45 @@ describe('relationship-network: buildNetworkModel', () => {
   it('통계: 참여/상호쌍/선택 못 받은 학생/인기 순위', () => {
     const model = buildNetworkModel({ students: STUDENTS, results, month: '2026-07' });
     expect(model.stats.totalCount).toBe(4);
-    expect(model.stats.participatedCount).toBe(3);
+    expect(model.stats.participatedCount).toBe(4);
     expect(model.stats.mutualPairCount).toBe(2);
     expect(model.stats.avoidCount).toBe(1);
     // 받은 긍정 선택: 1←(2,3)=2, 2←1, 3←1, 4←0
     expect(model.stats.popularTop[0]).toMatchObject({ number: 1, received: 2 });
     // 선택 못 받은 학생(긍정 in-degree 0): 4번
     expect(model.stats.unchosen.map((s) => s.number)).toEqual([4]);
+  });
+  it('excludes a later transfer student from months before their first response', () => {
+    const model = buildNetworkModel({
+      students: STUDENTS,
+      results: [
+        result(1, '2026-03', { play: ['doc2'] }),
+        result(2, '2026-03', { play: ['doc1'] }),
+        result(3, '2026-07', { play: ['doc1'] }),
+      ],
+      month: '2026-03',
+    });
+
+    expect(model.nodes.map((node) => node.number)).toEqual([1, 2]);
+    expect(model.stats.unchosen.map((node) => node.number)).not.toContain(3);
+    expect(model.stats.unchosen.map((node) => node.number)).not.toContain(4);
+  });
+
+  it('marks a later transfer student separately instead of treating their first votes as a gain', () => {
+    const history = [
+      result(1, '2026-03', { play: ['doc2'] }),
+      result(2, '2026-03', { play: ['doc1'] }),
+      result(1, '2026-07', { play: ['doc3'] }),
+      result(2, '2026-07', { play: ['doc3'] }),
+      result(3, '2026-07', { play: ['doc1'] }),
+    ];
+    const current = buildNetworkModel({ students: STUDENTS, results: history, month: '2026-07' });
+    const previous = buildNetworkModel({ students: STUDENTS, results: history, month: '2026-03' });
+    const comparison = compareNetworkModels(current, previous, diffPairs(current.pairs, previous.pairs));
+
+    expect(comparison.transferStudents).toMatchObject([{ number: 3, firstResponseMonth: '2026-07', received: 2 }]);
+    expect(comparison.gained.map((student) => student.number)).not.toContain(3);
+    expect(comparison.addedRelationships.some((label) => label.includes('3번'))).toBe(false);
   });
 });
 

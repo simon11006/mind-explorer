@@ -93,7 +93,7 @@ describe('calcStudentLevelStats', () => {
   const classify = (emotion) => (emotion === 'happy' ? 'positive' : 'negative');
   const getMonth = (date) => date;
 
-  it('computes pre/post metrics per student and excludes students with too few records', () => {
+  it('computes pre/post metrics and flags students with too few paired records', () => {
     const emotionData = [
       { studentId: 's1', date: '2026-01', emotion: 'happy', intensity: 4 },
       { studentId: 's1', date: '2026-01', emotion: 'happy', intensity: 5 },
@@ -107,10 +107,17 @@ describe('calcStudentLevelStats', () => {
       classify,
       getMonth,
     );
-    expect(result).toHaveLength(1);
-    expect(result[0].key).toBe('s1');
-    expect(result[0].pre.posRate).toBe(100);
-    expect(result[0].post.posRate).toBe(0);
+    expect(result).toHaveLength(2);
+    const paired = result.find((student) => student.key === 's1');
+    const incomplete = result.find((student) => student.key === 's2');
+    expect(paired.pre.posRate).toBe(100);
+    expect(paired.post.posRate).toBe(0);
+    expect(paired.pre.negRate).toBe(0);
+    expect(paired.post.negRate).toBe(100);
+    expect(paired.pre.diversityRate).toBe(50);
+    expect(paired.post.diversityRate).toBe(50);
+    expect(paired.pairedEligible).toBe(true);
+    expect(incomplete.pairedEligible).toBe(false);
   });
 
   it('folds in worry and relationship counts by pre/post period', () => {
@@ -148,8 +155,8 @@ describe('calcDescriptiveStats', () => {
     ];
     const desc = calcDescriptiveStats(studentStats, ['2026-01'], ['2026-03']);
     const posRateRow = desc.rows.find((r) => r.key === 'posRate');
-    expect(posRateRow.pre.m).toBe('55.000');
-    expect(posRateRow.post.m).toBe('75.000');
+    expect(posRateRow.pre.m).toBe('55.00');
+    expect(posRateRow.post.m).toBe('75.00');
     expect(desc.prePeriod).toBe('2026년 1월 ~ 2026년 1월');
     expect(desc.postPeriod).toBe('2026년 3월 ~ 2026년 3월');
   });
@@ -165,12 +172,13 @@ describe('calcDescriptiveStats', () => {
 
 describe('wilcoxonTest / normalCDF', () => {
   it('returns a non-significant default for fewer than 3 non-zero diffs', () => {
-    expect(wilcoxonTest([1, -1])).toEqual({ W: 0, p: 1.0 });
+    expect(wilcoxonTest([1, -1])).toMatchObject({ W: 0, p: 1.0, rankBiserial: 0, effectiveN: 2 });
   });
 
   it('computes a small p-value for a consistent, all-positive set of diffs', () => {
     const result = wilcoxonTest([5, 6, 7, 8, 9, 10]);
     expect(result.p).toBeLessThan(0.05);
+    expect(result.rankBiserial).toBe(1);
   });
 
   it('normalCDF approximates the standard normal CDF at 0 and is symmetric', () => {
@@ -191,7 +199,7 @@ describe('calcPrePostComparison', () => {
     expect(posRateResult.n).toBe(2);
   });
 
-  it('computes Cohen\'s d and marks significance with enough consistent improvement', () => {
+  it('computes rank-biserial effect size and favorable direction with consistent improvement', () => {
     const studentStats = Array.from({ length: 6 }, (_, i) => ({
       pre: { posRate: 40, intensity: null, diversity: null, count: null, worry: null },
       post: { posRate: 40 + (i + 1) * 5, intensity: null, diversity: null, count: null, worry: null },
@@ -199,8 +207,23 @@ describe('calcPrePostComparison', () => {
     const result = calcPrePostComparison(studentStats);
     const posRateResult = result.find((r) => r.key === 'posRate');
     expect(posRateResult.insufficient).toBe(false);
-    expect(posRateResult.cohenD).toBeGreaterThan(0);
-    expect(['무시할 수준', '작은 효과', '중간 효과', '큰 효과']).toContain(posRateResult.effectLabel);
+    expect(posRateResult.rankBiserial).toBeGreaterThan(0);
+    expect(posRateResult.favorableChange).toBe('favorable');
+    expect(posRateResult.preMedian).toBe(40);
+    expect(posRateResult.preIQR).toBe(0);
+    expect(posRateResult.postIQR).toBe(12.5);
+    expect(['매우 작음', '작음', '중간', '큼']).toContain(posRateResult.effectLabel);
+  });
+
+  it('excludes students who do not have at least two records in both periods', () => {
+    const studentStats = [
+      { pairedEligible: true, pre: { posRate: 40 }, post: { posRate: 50 } },
+      { pairedEligible: true, pre: { posRate: 45 }, post: { posRate: 55 } },
+      { pairedEligible: true, pre: { posRate: 50 }, post: { posRate: 60 } },
+      { pairedEligible: false, pre: { posRate: 0 }, post: { posRate: 100 } },
+    ];
+    const result = calcPrePostComparison(studentStats).find((row) => row.key === 'posRate');
+    expect(result.n).toBe(3);
   });
 });
 

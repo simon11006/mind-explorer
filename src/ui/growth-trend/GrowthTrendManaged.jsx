@@ -10,8 +10,8 @@ import { exportGrowthTrendPDF, exportGrowthTrendExcel } from './export.js';
 
 function pickInitialTab(isAdminMode, measureEnabled) {
   const visible = Object.entries(TAB_LABELS)
-    .filter(([id, tab]) => (id !== 'measurement' || measureEnabled) && (isAdminMode || !tab.adminOnly));
-  return visible[0]?.[0] || 'semester-compare';
+    .filter(([id, tab]) => (id !== 'measurement' || measureEnabled) && (isAdminMode || tab.teacherVisible));
+  return visible[0]?.[0] || 'research-stats';
 }
 
 // t-growth-trend.js Phase P 완료 — 이 컴포넌트가 useGrowthTrendData로 데이터/스코프/서브탭
@@ -52,6 +52,16 @@ export function GrowthTrendManaged({ isAdminMode = false, teacherInfo = {} }) {
 
   async function handleApplyScope({ selectedSchool, startMonth, endMonth }) {
     await growthData.applyScope({ selectedSchool, startMonth, endMonth });
+  }
+
+  async function handleApplyResearchPeriod(nextPeriod) {
+    const nextScope = {
+      selectedSchool: growthData.scope.selectedSchool,
+      startMonth: [nextPeriod.researchPreStart, nextPeriod.researchPostStart].sort()[0],
+      endMonth: [nextPeriod.researchPreEnd, nextPeriod.researchPostEnd].sort().at(-1),
+    };
+    growthData.applyResearchPeriod(nextPeriod);
+    await growthData.applyScope(nextScope);
   }
 
   async function handleSwitchSubTab(tabName) {
@@ -117,7 +127,7 @@ export function GrowthTrendManaged({ isAdminMode = false, teacherInfo = {} }) {
         data={tabData} months={growthData.months} helpers={growthData.helpers}
         isAdminMode={isAdminMode} teacherInfo={teacherInfo}
         selectedSchool={growthData.scope.selectedSchool} startMonth={growthData.scope.startMonth} endMonth={growthData.scope.endMonth}
-        researchPeriod={growthData.researchPeriod} onApplyResearchPeriod={growthData.applyResearchPeriod}
+        researchPeriod={growthData.researchPeriod} onApplyResearchPeriod={handleApplyResearchPeriod}
         researchPeriods={growthData.researchPeriods}
       />
     );

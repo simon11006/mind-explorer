@@ -91,6 +91,11 @@ describe('RelationshipDetailReport', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('places the 목록으로 button inside the report header', () => {
+    const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} />);
+    expect(container.querySelector('.mxr-head .rtr-back-button')).toBeTruthy();
+  });
+
   it('does not render a modal backdrop (full-page layout, not a modal)', () => {
     const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} />);
     expect(container.querySelector('.modal-backdrop')).toBeNull();
@@ -112,5 +117,18 @@ describe('RelationshipDetailReport', () => {
     const btn = Array.from(container.querySelectorAll('button')).find((b) => b.textContent.includes('재분석'));
     fireEvent.click(btn);
     expect(onRegenerate).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not render an AI generation badge on analysis sections', () => {
+    const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} />);
+    expect(container.querySelector('.rtr-ai-badge')).toBeNull();
+  });
+
+  it('renders a student-centered relationship network from selection facts', () => {
+    const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} />);
+    expect(container.querySelector('.rtr-relationship-map')).toBeTruthy();
+    expect(container.querySelector('.rtr-map-focus')).toBeTruthy();
+    expect(container.querySelector('.rtr-map-difficult')).toBeTruthy();
+    expect(container.querySelectorAll('.rtr-map-mutual').length).toBe(2);
   });
 });

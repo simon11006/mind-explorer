@@ -30,7 +30,7 @@ const DIMENSIONS = [
 const REVERSE_ITEMS = [6, 7, 15, 16, 24, 25, 33]; // 0-based index
 
 export function getPersonalityQuestions() {
-  const questions = (window.t && window.t('personality.questions')) || FALLBACK_QUESTION_TEXTS;
+  const questions = (typeof window !== 'undefined' && window.t && window.t('personality.questions')) || FALLBACK_QUESTION_TEXTS;
   return questions.map((text, index) => ({
     text,
     dimension: DIMENSIONS[index],

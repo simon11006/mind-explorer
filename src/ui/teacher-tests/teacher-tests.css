@@ -84,6 +84,7 @@
 .mte-teacher-tests .summary-card.htp,
 .mte-teacher-tests .summary-card.pitr,
 .mte-teacher-tests .summary-card.kfd,
+.mte-teacher-tests .summary-card.personality,
 .mte-teacher-tests .summary-card.relationship {
   background: color-mix(in srgb, var(--mte-color-brand-400) 10%, var(--mte-bg-surface));
 }
@@ -92,16 +93,9 @@
 .mte-teacher-tests .summary-card.htp .card-label,
 .mte-teacher-tests .summary-card.pitr .card-label,
 .mte-teacher-tests .summary-card.kfd .card-label,
+.mte-teacher-tests .summary-card.personality .card-label,
 .mte-teacher-tests .summary-card.relationship .card-label {
   color: var(--mte-text-brand);
-}
-
-.mte-teacher-tests .summary-card.personality {
-  background: color-mix(in srgb, var(--mte-color-info) 10%, var(--mte-bg-surface));
-}
-
-.mte-teacher-tests .summary-card.personality .card-label {
-  color: var(--mte-color-info);
 }
 
 .mte-teacher-tests .risk-detection-section,
@@ -277,8 +271,8 @@
 }
 
 .mte-teacher-tests .generate-chip {
-  background: var(--mte-bg-surface-muted);
-  color: var(--mte-text-secondary);
+  background: var(--mte-color-accent-500);
+  color: var(--mte-text-inverse);
 }
 
 .mte-teacher-tests .risk-chip:hover,

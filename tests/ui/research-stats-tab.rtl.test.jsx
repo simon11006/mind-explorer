@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import React from 'react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { ResearchStatsTab } from '../../src/ui/growth-trend/ResearchStatsTab.jsx';
+
+afterEach(cleanup);
+
+const months = ['2026-03', '2026-04', '2026-05', '2026-06'];
+const students = Array.from({ length: 3 }, (_, index) => ({
+  id: `s${index + 1}`,
+  studentId: `s${index + 1}`,
+  name: `학생${index + 1}`,
+  grade: 4,
+  class: 1,
+}));
+const emotionData = students.flatMap((student, index) => [
+  { ...student, date: '2026-03', emotion: 'sad', intensity: 2 + index },
+  { ...student, date: '2026-03', emotion: 'happy', intensity: 3 + index },
+  { ...student, date: '2026-06', emotion: 'happy', intensity: 3 + index },
+  { ...student, date: '2026-06', emotion: 'happy', intensity: 4 + index },
+]);
+const props = {
+  data: { studentData: students, emotionData, worryData: [], relationshipData: [] },
+  months,
+  helpers: {
+    formatMonth: (month) => `${month.slice(0, 4)}년 ${Number(month.slice(5))}월`,
+    getMonthFromDate: (date) => date,
+    classifyEmotion: (emotion) => (emotion === 'happy' ? 'positive' : 'negative'),
+  },
+  isAdminMode: false,
+  teacherInfo: { grade: 4, class: 1 },
+  selectedSchool: '마음초',
+  researchPeriod: {
+    researchPreStart: '2026-03', researchPreEnd: '2026-03',
+    researchPostStart: '2026-06', researchPostEnd: '2026-06',
+  },
+  researchPeriods: { preMonths: ['2026-03'], postMonths: ['2026-06'] },
+};
+
+describe('ResearchStatsTab', () => {
+  it('renders one professional pre/post report without legacy duplicate sections', () => {
+    const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
+    expect(container.textContent).toContain('사전·사후 측정 월 지정');
+    expect(container.querySelectorAll('input[type="month"]')).toHaveLength(2);
+    expect(container.textContent).toContain('Wilcoxon 부호순위 검정');
+    expect(container.textContent).toContain('핵심 정서 결과');
+    expect(container.textContent).toContain('Big Five 5요인 대응 비교');
+    expect(container.textContent).toContain('학급 관계망 사전·사후 변화');
+    expect(container.textContent).toContain('참여와 기록 행동 변화');
+    expect(container.textContent).toContain('SCT·HTP 사전·사후 자료 비교');
+    expect(container.textContent).toContain('자료 검증 결과');
+    expect(container.textContent).toContain('효과크기 rᵣᵦ');
+    expect(container.textContent).toContain('논문·사례연구 보고서용 결과 서술');
+    expect(container.textContent).toContain('집단 사전·사후 결과');
+    expect(container.textContent).toContain('전체 문안 복사');
+    expect(container.textContent).toContain('IQR =');
+    expect(container.textContent).not.toContain('상관분석');
+    expect(container.textContent).not.toContain('Reliable Change Index');
+  });
+
+  it('shows report values with at most two decimal places except p-values', () => {
+    const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
+    const row = Array.from(container.querySelectorAll('.ppa-table tbody tr'))
+      .find((item) => item.textContent.includes('긍정 정서 비율'));
+    const cells = row.querySelectorAll('td');
+    expect(cells[1].textContent).toBe('50.00 (0.00)');
+    expect(cells[2].textContent).toBe('100.00 (0.00)');
+    expect(cells[3].textContent).toBe('+50.00');
+    expect(cells[4].textContent).toBe('50.00 ~ 50.00');
+    expect(cells[5].textContent).toContain('정확 Wilcoxon 부호순위 검정');
+    expect(cells[6].textContent).toBe('0.250');
+    expect(cells[7].textContent).toBe('1.000');
+  });
+
+  it('switches the full-height individual table between emotion ratio metrics', () => {
+    const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
+    expect(container.textContent).toContain('학생별 긍정 정서 비율 변화');
+
+    fireEvent.click(Array.from(container.querySelectorAll('.ppa-metric-switch button'))
+      .find((button) => button.textContent === '부정 정서 비율'));
+    expect(container.textContent).toContain('학생별 부정 정서 비율 변화');
+    let firstStudentRow = container.querySelector('.ppa-student-table tbody tr');
+    expect(firstStudentRow.textContent).toContain('50.00%');
+    expect(firstStudentRow.textContent).toContain('0.00%');
+
+    fireEvent.click(Array.from(container.querySelectorAll('.ppa-metric-switch button'))
+      .find((button) => button.textContent === '감정 다양성 비율'));
+    expect(container.textContent).toContain('학생별 감정 다양성 비율 변화');
+    firstStudentRow = container.querySelector('.ppa-student-table tbody tr');
+    expect(firstStudentRow.textContent).toContain('100.00%');
+    expect(firstStudentRow.textContent).toContain('50.00%');
+  });
+
+  it('applies the four selected period boundaries from the single period control', async () => {
+    const onApplyResearchPeriod = vi.fn().mockResolvedValue(undefined);
+    const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={onApplyResearchPeriod} />);
+    await act(async () => {
+      fireEvent.click(Array.from(container.querySelectorAll('button')).find((button) => button.textContent.includes('분석 실행')));
+    });
+    expect(onApplyResearchPeriod).toHaveBeenCalledWith(props.researchPeriod);
+  });
+});

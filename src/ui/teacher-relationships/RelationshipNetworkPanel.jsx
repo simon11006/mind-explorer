@@ -190,6 +190,20 @@ function StudentChangeList({ items, emptyText }) {
   );
 }
 
+function TransferStudentList({ items }) {
+  if (!items.length) return null;
+  return (
+    <ul className="rnp-change-list rnp-transfer-list">
+      {items.map((item) => (
+        <li key={item.number}>
+          <span>{item.number}번 {item.name}<em>전학생</em></span>
+          <strong>비교 달 미재적 · 현재 {item.received}표</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function RelationshipChangeList({ items, emptyText }) {
   if (!items.length) return <p className="rnp-empty">{emptyText}</p>;
   return (
@@ -210,19 +224,24 @@ function NetworkComparison({ baseMonth, comparisonMonth, comparison }) {
         <span className="rnp-comparison-period">{monthLabel(comparisonMonth)} → {monthLabel(baseMonth)}</span>
       </div>
 
+      <p className="rnp-comparison-note">
+        아래 변화는 친구로 선택한 <strong>긍정 선택 관계</strong>만 비교한 결과입니다. ‘어려운 친구’로 지목한 기피 응답은 포함하지 않습니다.
+        비교 달에 재적하지 않았던 전학생은 선택 증가와 새 관계 변화에서 제외하고 별도로 표시합니다.
+      </p>
+
       <div className="rnp-compare-table" role="table" aria-label="월별 핵심 지표 비교">
         <div className="rnp-compare-row rnp-compare-row-head" role="row">
           <span role="columnheader">지표</span>
           <span role="columnheader">비교 달</span>
-          <span role="columnheader">변화</span>
           <span role="columnheader">기준 달</span>
+          <span role="columnheader">변화</span>
         </div>
         {comparison.metrics.map((metric) => (
           <div className="rnp-compare-row" role="row" key={metric.key}>
             <strong role="rowheader">{metric.label}</strong>
             <span role="cell">{metric.comparisonValue}{metric.unit}</span>
-            <span role="cell" className={`rnp-metric-change is-${metric.trend}`}>{deltaText(metric.delta)}{metric.delta ? metric.unit : ''}</span>
             <span role="cell">{metric.baseValue}{metric.unit}</span>
+            <span role="cell" className={`rnp-metric-change is-${metric.trend}`}>{deltaText(metric.delta)}{metric.delta ? metric.unit : ''}</span>
           </div>
         ))}
       </div>
@@ -234,15 +253,19 @@ function NetworkComparison({ baseMonth, comparisonMonth, comparison }) {
 
       <div className="rnp-change-columns">
         <div className="rnp-change-column is-positive">
-          <h5>선택이 늘어난 학생</h5>
+          <h5>선택이 늘어난 학생 <span>(긍정 선택)</span></h5>
           <StudentChangeList items={comparison.gained} emptyText="선택 수가 늘어난 학생이 없습니다." />
-          <h5>새로 생긴 관계</h5>
+          {comparison.transferStudents.length ? <>
+            <h5>비교 달 이후 전학생 <span>(증감 제외)</span></h5>
+            <TransferStudentList items={comparison.transferStudents} />
+          </> : null}
+          <h5>새로 생긴 관계 <span>(긍정 선택)</span></h5>
           <RelationshipChangeList items={comparison.addedRelationships} emptyText="새로 생긴 관계가 없습니다." />
         </div>
         <div className="rnp-change-column is-negative">
-          <h5>선택이 줄어든 학생</h5>
+          <h5>선택이 줄어든 학생 <span>(긍정 선택)</span></h5>
           <StudentChangeList items={comparison.declined} emptyText="선택 수가 줄어든 학생이 없습니다." />
-          <h5>사라진 관계</h5>
+          <h5>사라진 관계 <span>(긍정 선택)</span></h5>
           <RelationshipChangeList items={comparison.removedRelationships} emptyText="사라진 관계가 없습니다." />
         </div>
       </div>
@@ -383,7 +406,7 @@ export function RelationshipNetworkPanel({ classInfo }) {
                 // 포커스 중에는 방향을 색으로 보여준다: 포커스 학생이 선택한 선=파랑(out),
                 // 포커스 학생을 선택한 선=주황(in). 화살촉만으로는 선이 몰리는 노드 근처에서
                 // 방향이 안 보인다는 피드백(2026-07-11) 반영.
-                let tone = comparing && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'oneway';
+                let tone = 'oneway';
                 if (focus != null && touchesFocus(p)) {
                   tone = p.source === focus ? 'out' : 'in';
                 }
@@ -403,22 +426,11 @@ export function RelationshipNetworkPanel({ classInfo }) {
                   key={`m${p.source}-${p.target}`}
                   pair={p}
                   pos={pos}
-                  tone={comparing && net.diff.added.some((a) => a.source === p.source && a.target === p.target) ? 'added' : 'mutual'}
+                  tone="mutual"
                   dimmed={!touchesFocus(p)}
                   targetRadius={nodeRadius(model.nodes.find((n) => n.number === p.target)?.received || 0)}
                 />
               ))}
-              {comparing && net.diff.removed.map((p) => (
-                <Edge
-                  key={`r${p.source}-${p.target}`}
-                  pair={p}
-                  pos={pos}
-                  tone="removed"
-                  dimmed={!touchesFocus(p)}
-                  targetRadius={nodeRadius(model.nodes.find((n) => n.number === p.target)?.received || 0)}
-                />
-              ))}
-
               {/* 노드 */}
               {model.nodes.map((node) => {
                 const p = pos.get(node.number);
@@ -471,12 +483,6 @@ export function RelationshipNetworkPanel({ classInfo }) {
                   <span className="rnp-dir-avoid-in"><i className="rnp-line rnp-line-avoid-in rnp-line-arrow-avoid-in" /> {focusName}을(를) 어려워하는 친구</span>
                 </>
               )}
-              {comparing ? (
-                <>
-                  <span><i className="rnp-line rnp-line-added" /> 새로 생긴 관계</span>
-                  <span><i className="rnp-line rnp-line-removed" /> 사라진 관계</span>
-                </>
-              ) : null}
               <span><i className="rnp-dot rnp-dot-unchosen" /> 선택 못 받음</span>
             </div>
             <p className="rnp-tip">

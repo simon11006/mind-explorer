@@ -382,11 +382,11 @@ export function TeacherTestsView({
 
       <div className="test-summary-cards">
         <SummaryCard type="total" title="전체 학생" value={stats.totalStudents || 0} subtext="명" />
-        <SummaryCard type="sct" title="SCT 완료" value={`${stats.sctCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.sctCompletionRate || 0}% 완료`} />
-        <SummaryCard type="htp" title="HTP 완료" value={`${stats.htpCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.htpCompletionRate || 0}% 완료`} />
+        <SummaryCard type="sct" title="SCT 완료" value={`${stats.sctCompleted || 0}/${stats.totalStudents || 0}`} subtext="생각탐험수첩" />
+        <SummaryCard type="htp" title="HTP 완료" value={`${stats.htpCompleted || 0}/${stats.totalStudents || 0}`} subtext="마음그림여행" />
         <SummaryCard type="pitr" title="PITR 완료" value={`${Object.keys(pitrStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="빗속의 나" />
         <SummaryCard type="kfd" title="KFD 완료" value={`${Object.keys(kfdStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="가족그림탐험" />
-        <SummaryCard type="personality" title="성격검사 완료" value={`${stats.personalityCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.personalityCompletionRate || 0}% 완료`} />
+        <SummaryCard type="personality" title="성격검사 완료" value={`${stats.personalityCompleted || 0}/${stats.totalStudents || 0}`} subtext="5요인검사" />
         <SummaryCard type="relationship" title="교우관계 검사 완료" value={`${relationshipCompletedCount}/${stats.totalStudents || 0}`} subtext="교우관계지도" />
       </div>
 

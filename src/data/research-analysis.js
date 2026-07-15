@@ -1,0 +1,329 @@
+import { buildNetworkModel } from './relationship-network.js';
+import { getPersonalityQuestions } from './personality-questions-bank.js';
+
+const BIG_FIVE = [
+  ['extraversion', '외향성'],
+  ['agreeableness', '친화성'],
+  ['conscientiousness', '성실성'],
+  ['neuroticism', '신경성'],
+  ['openness', '개방성'],
+];
+
+const SCT_DOMAINS = [
+  ['family', '가족'], ['social', '사회'], ['school', '학교'], ['self', '자기'],
+];
+
+function mean(values) {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+}
+
+function sampleSD(values) {
+  if (values.length < 2) return 0;
+  const average = mean(values);
+  return Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / (values.length - 1));
+}
+
+function quantile(values, probability) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const position = (sorted.length - 1) * probability;
+  const lower = Math.floor(position);
+  const upper = Math.ceil(position);
+  if (lower === upper) return sorted[lower];
+  return sorted[lower] + (sorted[upper] - sorted[lower]) * (position - lower);
+}
+
+function median(values) {
+  return quantile(values, 0.5);
+}
+
+function seededRandom(seed) {
+  let state = seed >>> 0;
+  return () => {
+    state = (1664525 * state + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+}
+
+export function pairedMedianBootstrapCI(diffs, iterations = 2000) {
+  const values = diffs.filter(Number.isFinite);
+  if (values.length < 3) return { low: null, high: null, method: '산출 불가' };
+  const seed = values.reduce((acc, value, index) => acc + Math.round(Math.abs(value) * 1000) * (index + 1), values.length * 7919);
+  const random = seededRandom(seed);
+  const estimates = [];
+  for (let iteration = 0; iteration < iterations; iteration++) {
+    const sample = [];
+    for (let index = 0; index < values.length; index++) {
+      sample.push(values[Math.floor(random() * values.length)]);
+    }
+    estimates.push(median(sample));
+  }
+  return {
+    low: quantile(estimates, 0.025),
+    high: quantile(estimates, 0.975),
+    method: '대응 변화량 중앙값 백분위 부트스트랩',
+  };
+}
+
+function averageRanks(values) {
+  const ranked = values.map((value, index) => ({ value, index })).sort((a, b) => a.value - b.value);
+  const output = new Array(values.length);
+  let start = 0;
+  while (start < ranked.length) {
+    let end = start + 1;
+    while (end < ranked.length && ranked[end].value === ranked[start].value) end++;
+    const rank = (start + 1 + end) / 2;
+    for (let index = start; index < end; index++) output[ranked[index].index] = rank;
+    start = end;
+  }
+  return output;
+}
+
+export function exactWilcoxonSignedRank(diffs) {
+  const nonZero = diffs.filter((value) => Number.isFinite(value) && value !== 0);
+  const n = nonZero.length;
+  if (!n) return { W: 0, p: 1, rankBiserial: 0, effectiveN: 0, exact: true };
+  const ranks = averageRanks(nonZero.map(Math.abs));
+  const scaledRanks = ranks.map((rank) => Math.round(rank * 2));
+  const totalScaled = scaledRanks.reduce((sum, rank) => sum + rank, 0);
+  const observedPlus = scaledRanks.reduce((sum, rank, index) => sum + (nonZero[index] > 0 ? rank : 0), 0);
+  const distribution = new Float64Array(totalScaled + 1);
+  distribution[0] = 1;
+  let reachable = 0;
+  for (const rank of scaledRanks) {
+    for (let sum = reachable; sum >= 0; sum--) {
+      if (distribution[sum]) distribution[sum + rank] += distribution[sum];
+    }
+    reachable += rank;
+  }
+  const totalAssignments = 2 ** n;
+  let lower = 0;
+  let upper = 0;
+  for (let sum = 0; sum <= totalScaled; sum++) {
+    if (sum <= observedPlus) lower += distribution[sum];
+    if (sum >= observedPlus) upper += distribution[sum];
+  }
+  const wPlus = observedPlus / 2;
+  const totalRank = totalScaled / 2;
+  const wMinus = totalRank - wPlus;
+  return {
+    W: Math.min(wPlus, wMinus),
+    p: Math.min(1, (2 * Math.min(lower, upper)) / totalAssignments),
+    rankBiserial: totalRank ? (wPlus - wMinus) / totalRank : 0,
+    effectiveN: n,
+    exact: true,
+  };
+}
+
+function effectLabel(value) {
+  const effect = Math.abs(value || 0);
+  if (effect >= 0.5) return '큼';
+  if (effect >= 0.3) return '중간';
+  if (effect >= 0.1) return '작음';
+  return '매우 작음';
+}
+
+export function pairedNumericResult({ key, label, family, pairs, favorable = 'neutral', outcome = false }) {
+  const cleanPairs = pairs.filter((pair) => Number.isFinite(pair.pre) && Number.isFinite(pair.post));
+  if (cleanPairs.length < 3) return { key, label, family, n: cleanPairs.length, insufficient: true };
+  const pre = cleanPairs.map((pair) => pair.pre);
+  const post = cleanPairs.map((pair) => pair.post);
+  const diffs = cleanPairs.map((pair) => pair.post - pair.pre);
+  const test = exactWilcoxonSignedRank(diffs);
+  const ci = pairedMedianBootstrapCI(diffs);
+  const diffMean = mean(diffs);
+  const rawDirection = diffMean === 0 ? 'same' : diffMean > 0 ? 'higher' : 'lower';
+  const favorableChange = favorable === 'neutral' || rawDirection === 'same'
+    ? 'neutral'
+    : rawDirection === favorable ? 'favorable' : 'unfavorable';
+  return {
+    key, label, family, outcome, n: cleanPairs.length, insufficient: false,
+    preMean: mean(pre), preSD: sampleSD(pre), postMean: mean(post), postSD: sampleSD(post), diffMean,
+    preMedian: median(pre), postMedian: median(post), medianDiff: median(diffs),
+    preIQR: quantile(pre, 0.75) - quantile(pre, 0.25),
+    postIQR: quantile(post, 0.75) - quantile(post, 0.25),
+    ciLow: ci.low, ciHigh: ci.high, ciMethod: ci.method,
+    W: test.W, p: test.p, rawP: test.p, adjustedP: test.p,
+    rankBiserial: test.rankBiserial, effectLabel: effectLabel(test.rankBiserial),
+    effectiveN: test.effectiveN, testName: '정확 Wilcoxon 부호순위 검정',
+    favorableChange, significant: test.p < 0.05,
+  };
+}
+
+export function holmAdjust(results) {
+  const eligible = results.filter((result) => !result.insufficient && Number.isFinite(result.rawP));
+  const sorted = [...eligible].sort((a, b) => a.rawP - b.rawP);
+  let previous = 0;
+  sorted.forEach((result, index) => {
+    const adjusted = Math.min(1, result.rawP * (sorted.length - index));
+    result.adjustedP = Math.max(previous, adjusted);
+    result.significant = result.adjustedP < 0.05;
+    previous = result.adjustedP;
+  });
+  return results;
+}
+
+function binomialCoefficient(n, k) {
+  let result = 1;
+  for (let index = 1; index <= k; index++) result = (result * (n - index + 1)) / index;
+  return result;
+}
+
+export function exactMcNemar(preFlags, postFlags) {
+  let preOnly = 0;
+  let postOnly = 0;
+  for (let index = 0; index < Math.min(preFlags.length, postFlags.length); index++) {
+    if (preFlags[index] && !postFlags[index]) preOnly++;
+    if (!preFlags[index] && postFlags[index]) postOnly++;
+  }
+  const discordant = preOnly + postOnly;
+  if (!discordant) return { preOnly, postOnly, discordant, p: 1 };
+  const tail = Math.min(preOnly, postOnly);
+  let probability = 0;
+  for (let count = 0; count <= tail; count++) probability += binomialCoefficient(discordant, count) * (0.5 ** discordant);
+  return { preOnly, postOnly, discordant, p: Math.min(1, probability * 2) };
+}
+
+function canonicalStudentKey(record, students) {
+  const studentId = record?.studentId;
+  const matched = studentId ? students.find((student) => student.id === studentId) : null;
+  const source = matched || record?.student || record?.studentInfo || record || {};
+  const grade = source.grade ?? record?.grade;
+  const classNum = source.class ?? record?.class;
+  const number = source.number ?? source.studentNumber ?? record?.studentNumber ?? record?.number;
+  return `${grade || ''}-${classNum || ''}-${number || ''}`;
+}
+
+function latestByStudent(records, month, students, getMonthFromDate) {
+  const selected = new Map();
+  records.filter((record) => getMonthFromDate(record.date || record.createdAt || record.timestamp) === month)
+    .sort((a, b) => String(a.timestamp || a.createdAt || a.date || '').localeCompare(String(b.timestamp || b.createdAt || b.date || '')))
+    .forEach((record) => selected.set(canonicalStudentKey(record, students), record));
+  return selected;
+}
+
+export function buildBigFiveResults({ personalityTests, students, preMonth, postMonth, getMonthFromDate }) {
+  const pre = latestByStudent(personalityTests, preMonth, students, getMonthFromDate);
+  const post = latestByStudent(personalityTests, postMonth, students, getMonthFromDate);
+  return BIG_FIVE.map(([key, label]) => {
+    const pairs = [];
+    pre.forEach((preRecord, studentKey) => {
+      const postRecord = post.get(studentKey);
+      if (postRecord) pairs.push({ pre: Number(preRecord.scores?.[key]), post: Number(postRecord.scores?.[key]) });
+    });
+    return pairedNumericResult({ key: `big5-${key}`, label, family: 'personality', pairs });
+  });
+}
+
+function cronbachAlpha(rows) {
+  if (rows.length < 3 || rows[0]?.length < 2) return null;
+  const itemCount = rows[0].length;
+  const itemVariances = Array.from({ length: itemCount }, (_, itemIndex) => sampleSD(rows.map((row) => row[itemIndex])) ** 2);
+  const totals = rows.map((row) => row.reduce((sum, value) => sum + value, 0));
+  const totalVariance = sampleSD(totals) ** 2;
+  if (!Number.isFinite(totalVariance) || totalVariance === 0) return null;
+  return (itemCount / (itemCount - 1)) * (1 - itemVariances.reduce((sum, value) => sum + value, 0) / totalVariance);
+}
+
+function reliabilityForRecords(records) {
+  const questions = getPersonalityQuestions();
+  return BIG_FIVE.map(([key, label]) => {
+    const indices = questions.map((question, index) => ({ ...question, index })).filter((question) => question.dimension === key);
+    const rows = records.map((record) => {
+      const answers = Array.isArray(record.answers) ? record.answers : [];
+      const values = indices.map((question) => {
+        const raw = Number(answers[question.index]);
+        return question.reverse && Number.isFinite(raw) ? 6 - raw : raw;
+      });
+      return values.every((value) => Number.isFinite(value) && value >= 1 && value <= 5) ? values : null;
+    }).filter(Boolean);
+    return { key, label, n: rows.length, alpha: cronbachAlpha(rows) };
+  });
+}
+
+export function buildBigFiveReliability({ personalityTests, students, preMonth, postMonth, getMonthFromDate }) {
+  const pre = [...latestByStudent(personalityTests, preMonth, students, getMonthFromDate).values()];
+  const post = [...latestByStudent(personalityTests, postMonth, students, getMonthFromDate).values()];
+  const preReliability = new Map(reliabilityForRecords(pre).map((row) => [row.key, row]));
+  const postReliability = new Map(reliabilityForRecords(post).map((row) => [row.key, row]));
+  return BIG_FIVE.map(([key, label]) => ({
+    key, label,
+    preN: preReliability.get(key).n,
+    postN: postReliability.get(key).n,
+    preAlpha: preReliability.get(key).alpha,
+    postAlpha: postReliability.get(key).alpha,
+  }));
+}
+
+export function buildRelationshipResults({ students, relationshipData, preMonth, postMonth }) {
+  const pre = buildNetworkModel({ students, results: relationshipData, month: preMonth });
+  const post = buildNetworkModel({ students, results: relationshipData, month: postMonth });
+  const positiveCount = (model) => model.pairs.filter((pair) => pair.kind === 'positive').length;
+  const reciprocity = (model) => {
+    const positive = positiveCount(model);
+    return positive ? (model.stats.mutualPairCount * 2 / positive) * 100 : 0;
+  };
+  const rows = [
+    { key: 'reciprocity', label: '상호선택 비율', pre: reciprocity(pre), post: reciprocity(post), unit: '%' },
+    { key: 'positive', label: '긍정 선택 관계', pre: positiveCount(pre), post: positiveCount(post), unit: '건' },
+    { key: 'avoid', label: '부정 지목 관계', pre: pre.stats.avoidCount, post: post.stats.avoidCount, unit: '건' },
+  ].map((row) => ({ ...row, delta: row.post - row.pre }));
+  return { rows, preParticipants: pre.stats.participatedCount, postParticipants: post.stats.participatedCount };
+}
+
+function statusDistribution(records, domain) {
+  const counts = { excellent: 0, good: 0, needs_attention: 0, needs_support: 0 };
+  records.forEach((record) => {
+    const status = record.analysis?.categoryStatus?.[domain];
+    if (status in counts) counts[status]++;
+  });
+  return counts;
+}
+
+function formatStatusDistribution(counts) {
+  const labels = { excellent: '강점', good: '양호', needs_attention: '관찰', needs_support: '지원' };
+  const parts = Object.entries(counts).filter(([, count]) => count > 0).map(([key, count]) => `${labels[key]} ${count}명`);
+  return parts.join(' · ') || '분류 자료 없음';
+}
+
+export function buildQualitativeResults({ sctTests, htpTests, preMonth, postMonth, getMonthFromDate }) {
+  const inMonth = (records, month) => records.filter((record) => getMonthFromDate(record.date || record.createdAt || record.timestamp) === month);
+  const preSct = inMonth(sctTests, preMonth);
+  const postSct = inMonth(sctTests, postMonth);
+  const preHtp = inMonth(htpTests, preMonth);
+  const postHtp = inMonth(htpTests, postMonth);
+  return {
+    sct: {
+      preCount: preSct.length,
+      postCount: postSct.length,
+      domains: SCT_DOMAINS.map(([key, label]) => ({
+        key, label,
+        pre: formatStatusDistribution(statusDistribution(preSct, key)),
+        post: formatStatusDistribution(statusDistribution(postSct, key)),
+      })),
+    },
+    htp: {
+      preCount: preHtp.length,
+      postCount: postHtp.length,
+      preAnalyzed: preHtp.filter((record) => record.analysis?.comprehensive).length,
+      postAnalyzed: postHtp.filter((record) => record.analysis?.comprehensive).length,
+    },
+  };
+}
+
+export function buildParticipationResult({ students, emotionData, preMonth, postMonth, getMonthFromDate }) {
+  const preKeys = new Set(emotionData.filter((record) => getMonthFromDate(record.date) === preMonth).map((record) => canonicalStudentKey(record, students)));
+  const postKeys = new Set(emotionData.filter((record) => getMonthFromDate(record.date) === postMonth).map((record) => canonicalStudentKey(record, students)));
+  const rosterKeys = students.map((student) => canonicalStudentKey(student, students));
+  const preFlags = rosterKeys.map((key) => preKeys.has(key));
+  const postFlags = rosterKeys.map((key) => postKeys.has(key));
+  const test = exactMcNemar(preFlags, postFlags);
+  const preRate = students.length ? (preFlags.filter(Boolean).length / students.length) * 100 : 0;
+  const postRate = students.length ? (postFlags.filter(Boolean).length / students.length) * 100 : 0;
+  return {
+    key: 'participation', label: '감정 기록 참여율', family: 'process', n: students.length,
+    preMean: preRate, postMean: postRate, diffMean: postRate - preRate,
+    rawP: test.p, adjustedP: test.p, p: test.p, significant: test.p < 0.05,
+    testName: '정확 McNemar 검정', discordant: test.discordant, insufficient: students.length < 3,
+  };
+}
