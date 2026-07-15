@@ -328,6 +328,19 @@ async function initRelationshipTab() {
             console.log('📋 기존 분석 결과 캐시 발견 - 재분석 건너뛰기');
             console.log('📊 캐시된 월:', window.RelationshipAICache.lastMonth);
 
+            // 🔧 수정: 조회월 선택기(#relationship-month-select)와 학급 검사 현황
+            // (#monthly-test-status-bottom)은 이 캐시 분기가 다시 채워주지 않던 DOM이다.
+            // 이 두 노드는 TeacherRelationshipsView.jsx가 매번 새 React 트리로 마운트하며
+            // 비운 상태로 새로 생성하므로(공유 루트 재사용 — dom-root-registry.js), AI 분석
+            // 캐시(TeacherRelationship.sociogramData 등)는 여전히 유효해도 화면에는 빈 채로
+            // 남아있었다("검사결과 탭에서 교우관계 보고서를 보고 목록으로 돌아온 뒤 교우관계
+            // 탭을 다시 누르면 조회월/현황이 비어보이는" 버그의 원인). 캐시된 데이터로 다시
+            // 그려준다(재조회 없이 화면만 복원).
+            await initializeRelationshipMonthSelector();
+            if (TeacherRelationship.sociogramData) {
+                updateMonthlyStatusDisplay(TeacherRelationship.sociogramData);
+            }
+
             // 기존 분석 결과 표시
             await initRelationshipAnalysisDashboard();
             await displayCachedAnalysis();
@@ -1308,9 +1321,6 @@ function updateMonthlyStatusDisplay(monthlyStatus) {
                     학급 교우관계 검사 현황
                 </h4>
                 <div class="section-actions">
-                    <button class="btn btn-success btn-sm" id="rtr-batch-btn" onclick="generateAllRelationshipReports(false)" title="완료 학생들의 교사용 보고서를 한 번에 생성·저장" style="margin-right: 8px;">
-                        <i class='bx bx-file'></i> 교사 보고서 일괄 생성
-                    </button>
                     <button class="btn btn-primary btn-sm" id="save-learning-levels" onclick="saveLearningLevels()" style="margin-right: 8px;">
                         <i class='bx bx-save'></i> 학습수준 저장
                     </button>
@@ -4234,7 +4244,6 @@ function generateStudentParticipationTable(studentsStatus) {
                         <th>학습수준</th>
                         <th>교우관계검사</th>
                         <th>교우관계 스타일 <span onclick="showRelationshipStyleTooltip()" style="cursor: pointer; color: #3b82f6; font-size: 16px; margin-left: 6px; font-weight: bold; text-decoration: none; border: 1px solid #3b82f6; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; background: #eff6ff;" title="교우관계 스타일 설명 보기">?</span></th>
-                        <th>교사 보고서</th>
                         <th>완료일</th>
                         <th>검사기록</th>
                         <th>기록 삭제</th>
@@ -4306,15 +4315,6 @@ function generateStudentParticipationRow(status) {
         <span class="not-available" style="color: #9ca3af; font-size: 12px;">미완료</span>
     `;
     
-    // 교사용 교우관계 보고서 버튼 (완료된 학생만)
-    const reportButton = status.hasCompleted ? `
-        <button class="btn btn-success btn-sm" onclick="openRelationshipTeacherReport(${studentNumber})" title="교사용 교우관계 보고서 보기" style="padding: 4px 8px; font-size: 12px; line-height: 1.2;">
-            <i class='bx bx-file' style="font-size: 12px;"></i> 보고서
-        </button>
-    ` : `
-        <span class="not-available">-</span>
-    `;
-
     // 완료일 (날짜만, 연도 제외)
     const completedDate = status.hasCompleted && status.relationshipData?.completedAt ?
         new Date(status.relationshipData.completedAt).toLocaleDateString('ko-KR', {
@@ -4360,7 +4360,6 @@ function generateStudentParticipationRow(status) {
             <td class="text-center">${learningLevel}</td>
             <td class="text-center">${relationshipStatus}</td>
             <td class="text-center">${studentStyle}</td>
-            <td class="text-center">${reportButton}</td>
             <td class="text-center">${completedDate}</td>
             <td class="text-center">${detailButton}</td>
             <td class="text-center">${deleteButton}</td>
@@ -4847,7 +4846,7 @@ async function openRelationshipTeacherReport(studentNumber) {
             renderRelationshipReportScreen({ studentInfo: si, report: cached.report, facts: cached.facts, generatedAt: cached.createdAt, testDate: rtrDateStr(found.rel.testDate || found.rel.completedAt || found.rel.date) });
             return;
         }
-        if (confirm('아직 이 학생의 교사용 보고서가 없습니다. 지금 생성할까요?\n(상단 "교사 보고서 일괄 생성"으로 여러 명을 한 번에 만들 수도 있어요.)')) {
+        if (confirm('아직 이 학생의 교사용 보고서가 없습니다. 지금 생성할까요?')) {
             await generateRelationshipReportFor(studentNumber, false, false);
         }
     } catch (e) {
@@ -4916,34 +4915,8 @@ async function generateRelationshipReportFor(studentNumber, forceRegenerate = fa
 }
 window.generateRelationshipReportFor = generateRelationshipReportFor;
 
-// 일괄 생성: 표에서 '완료'인 학생들에 대해 보고서를 생성·저장한다. force면 전체 재생성.
-async function generateAllRelationshipReports(force = false) {
-    const rows = Array.from(document.querySelectorAll('.participation-table tbody tr.completed'));
-    const numbers = rows.map(r => parseInt(r.getAttribute('data-student-number'), 10)).filter(n => !isNaN(n));
-    if (numbers.length === 0) { (window.showToast || alert)('완료한 학생이 없습니다.'); return; }
-    if (!confirm(`${force ? '전체 ' : '아직 없는 '}교사 보고서를 최대 ${numbers.length}명에 대해 생성합니다.\nAI 호출이라 시간이 걸릴 수 있어요. 진행할까요?`)) return;
-
-    const btn = document.getElementById('rtr-batch-btn');
-    if (btn) btn.disabled = true;
-    let done = 0, made = 0, failGen = 0, failSave = 0, skipped = 0;
-    for (const n of numbers) {
-        done++;
-        if (btn) btn.innerHTML = `<i class='bx bx-loader-alt bx-spin'></i> 생성 중... (${done}/${numbers.length})`;
-        const r = await generateRelationshipReportFor(n, force, true);
-        if (!r.ok) failGen++;
-        else if (r.cached) skipped++;
-        else if (!r.saved) { failSave++; made++; }
-        else made++;
-        await new Promise(res => setTimeout(res, 400)); // rate-limit 완화
-    }
-    if (btn) { btn.disabled = false; btn.innerHTML = `<i class='bx bx-file'></i> 교사 보고서 일괄 생성`; }
-    let msg = `보고서 ${made}건 생성`;
-    if (skipped) msg += `, 기존 ${skipped}건 유지`;
-    if (failGen) msg += `, 생성실패 ${failGen}`;
-    if (failSave) msg += `, 저장실패 ${failSave}(Firestore 규칙에서 relationshipTeacherReports 쓰기 허용 필요)`;
-    (window.showToast || alert)(msg);
-}
-window.generateAllRelationshipReports = generateAllRelationshipReports;
+// generateAllRelationshipReports(일괄 생성 버튼용)는 검사결과 탭과 중복이라 버튼과 함께 삭제됨
+// (개별 보기/생성은 검사결과 탭의 RelationshipCell이 담당).
 
 async function showStudentRelationshipDetailModal(studentNumber, studentInfo, relationshipData) {
     // 기존 모달 제거
