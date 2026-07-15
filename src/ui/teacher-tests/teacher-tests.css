@@ -18,7 +18,7 @@
 .mte-teacher-tests .summary-card {
   display: block;
   background: var(--mte-bg-surface-muted);
-  border: none;
+  border: 1px solid var(--mte-border-subtle);
   border-radius: var(--mte-radius-md);
   padding: var(--mte-space-4);
   min-width: 0;
@@ -34,11 +34,13 @@
   background: var(--mte-bg-surface-muted);
 }
 
-/* css/06-dashboards-t-advanced.css의 옛 .test-summary-cards .summary-card.attention이
-   4px 주황 border-right를 넣어두는데(3클래스 특이도), 이 파일의 기본 .summary-card{border:none}은
-   2클래스라 특이도로 못 이긴다 — 컨테이너 클래스까지 포함해 4클래스로 확실히 눌러 제거. */
+/* css/06-dashboards-t-advanced.css의 옛 .test-summary-cards .summary-card.total/.attention이
+   border:none(총학생 카드)과 4px 주황 border-right(위험도 카드)를 넣어두는데(3클래스 특이도),
+   이 파일의 기본 .summary-card 테두리는 2클래스라 특이도로 못 이긴다 — 컨테이너 클래스까지
+   포함해 4클래스로 확실히 눌러 일반 카드와 같은 얇은 테두리로 되돌린다. */
+.mte-teacher-tests .test-summary-cards .summary-card.total,
 .mte-teacher-tests .test-summary-cards .summary-card.attention {
-  border: none;
+  border: 1px solid var(--mte-border-subtle);
 }
 
 .mte-teacher-tests .summary-card.attention.has-risk {
