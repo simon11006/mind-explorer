@@ -57,17 +57,26 @@ describe('TeacherTestsView (RTL)', () => {
     expect(container.querySelector('.summary-card .card-icon')).toBeFalsy();
   });
 
-  it('highlights AI risk card when highRiskStudents > 0', () => {
-    const { container } = render(<TeacherTestsView stats={{ ...SAMPLE_STATS, highRiskStudents: 3 }} priorityStudents={[]} sortedStudents={[]} />);
-    const card = container.querySelector('.summary-card.attention');
+  it('renders a relationship summary card instead of the AI risk card', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    expect(container.querySelector('.summary-card.attention')).toBeFalsy();
+    expect(container.textContent).not.toContain('AI 위험도 분석');
+    const card = container.querySelector('.summary-card.relationship');
     expect(card).toBeTruthy();
-    expect(card.className).toContain('has-risk');
+    expect(card.textContent).toContain('교우관계 검사 완료');
   });
 
-  it('does not highlight AI risk card when highRiskStudents is 0', () => {
-    const { container } = render(<TeacherTestsView stats={{ ...SAMPLE_STATS, highRiskStudents: 0 }} priorityStudents={[]} sortedStudents={[]} />);
-    const card = container.querySelector('.summary-card.attention');
-    expect(card.className).not.toContain('has-risk');
+  it('reflects relationshipStatuses count in the relationship summary card, ignoring students outside the current roster', () => {
+    // 학생 3번은 전학 등으로 현재 명단(sortedStudents)에는 없지만 옛 교우관계 기록이 남아있는
+    // 경우를 흉내낸다 — 분모(전체 학생)를 넘는 "3/28" 같은 표시가 나오지 않아야 한다.
+    mockUseRelationshipStatuses.mockReturnValueOnce({ loading: false, statuses: { 1: {}, 2: {}, 3: {} } });
+    const students = [
+      { number: 1, name: '학생1' },
+      { number: 2, name: '학생2' },
+    ];
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={students} />);
+    const card = container.querySelector('.summary-card.relationship');
+    expect(card.textContent).toContain('2/28');
   });
 
   it('renders totalStudents count in summary card', () => {

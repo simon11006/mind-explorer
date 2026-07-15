@@ -354,6 +354,11 @@ export function TeacherTestsView({
   const { statuses: kfdStatuses, loading: kfdLoading } = useKfdStatuses(sortedStudents);
   // 교우관계도 KFD와 같은 이유(classic이 채우는 studentTestStatus에 없음)로 별도 훅에서 온다.
   const { statuses: relationshipStatuses, loading: relationshipLoading } = useRelationshipStatuses(sortedStudents);
+  // useRelationshipStatuses는 월/분기 필터 없이 "학교/학년/반 일치"만으로 조회하므로(훅 자체 주석
+  // 참고), 전학 등으로 현재 명단에는 없는 옛 학생의 기록까지 셀 수 있다(예: 완료 17/전체 16처럼
+  // 분모를 넘는 표시). 통계 카드는 현재 명단(sortedStudents) 기준으로만 세어 비율이 100%를
+  // 넘지 않게 한다 — 행별 셀은 각 학생 번호로만 조회하므로 이 영향을 받지 않아 그대로 둔다.
+  const relationshipCompletedCount = (sortedStudents || []).filter((s) => relationshipStatuses?.[s.number]).length;
 
   // AI 통합 위험 감지: classic이 계산해 넘겨준 종합(SCT+HTP) 위험 목록(priorityStudents)에
   // PITR/KFD 위험 신호를 React 쪽에서 병합한다(riskAlerts.js 참고 — classic-ratchet 때문에
@@ -382,7 +387,7 @@ export function TeacherTestsView({
         <SummaryCard type="pitr" title="PITR 완료" value={`${Object.keys(pitrStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="빗속의 나" />
         <SummaryCard type="kfd" title="KFD 완료" value={`${Object.keys(kfdStatuses || {}).length}/${stats.totalStudents || 0}`} subtext="가족그림탐험" />
         <SummaryCard type="personality" title="성격검사 완료" value={`${stats.personalityCompleted || 0}/${stats.totalStudents || 0}`} subtext={`${stats.personalityCompletionRate || 0}% 완료`} />
-        <SummaryCard type="attention" title="AI 위험도 분석" value={stats.highRiskStudents || 0} subtext="명 주의 / 위험" hasRisk={(stats.highRiskStudents || 0) > 0} />
+        <SummaryCard type="relationship" title="교우관계 검사 완료" value={`${relationshipCompletedCount}/${stats.totalStudents || 0}`} subtext="교우관계지도" />
       </div>
 
       <div className="risk-detection-section">

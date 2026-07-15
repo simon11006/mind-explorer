@@ -83,14 +83,16 @@
 .mte-teacher-tests .summary-card.sct,
 .mte-teacher-tests .summary-card.htp,
 .mte-teacher-tests .summary-card.pitr,
-.mte-teacher-tests .summary-card.kfd {
+.mte-teacher-tests .summary-card.kfd,
+.mte-teacher-tests .summary-card.relationship {
   background: color-mix(in srgb, var(--mte-color-brand-400) 10%, var(--mte-bg-surface));
 }
 
 .mte-teacher-tests .summary-card.sct .card-label,
 .mte-teacher-tests .summary-card.htp .card-label,
 .mte-teacher-tests .summary-card.pitr .card-label,
-.mte-teacher-tests .summary-card.kfd .card-label {
+.mte-teacher-tests .summary-card.kfd .card-label,
+.mte-teacher-tests .summary-card.relationship .card-label {
   color: var(--mte-text-brand);
 }
 
