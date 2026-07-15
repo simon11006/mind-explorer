@@ -169,6 +169,20 @@
     margin: 0 0 var(--mte-legacy-space-22px) 0;
 }
 
+#teacher-dashboard .growth-trend-header .header-top {
+    width: 100%;
+}
+
+#teacher-dashboard .growth-trend-header .growth-trend-report-actions {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+#teacher-dashboard .growth-trend-header .page-subtitle {
+    color: var(--mte-legacy-rgba-255-255-255-0p88);
+    -webkit-text-fill-color: var(--mte-legacy-rgba-255-255-255-0p88);
+}
+
 /* 4. 카드 — 부드러운 흰 카드 + 틸 그림자, 둥근 모서리 ------- */
 #teacher-dashboard .analysis-card,
 #teacher-dashboard .action-card {
