@@ -1612,6 +1612,10 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
 
     // 🎯 점수 계산 설명 (방어적 코딩)
     const scoreExplanation = (report && report.scoreExplanation) || '점수 계산 설명이 준비되고 있습니다.';
+    // 실제 반영된 검사 종류에 맞춘 라벨(PITR/KFD가 있으면 함께 표시, 없으면 기존 SCT+HTP 그대로)
+    const testsIncludedLabel = (report && Array.isArray(report.testsIncluded) && report.testsIncluded.length > 0)
+        ? report.testsIncluded.map(t => t.toUpperCase()).join('+')
+        : 'SCT+HTP';
     // 수정된 종합 보고서 UI 렌더링
     window.mountTeacherReportHtmlView(contentArea, { html: `
         <div class="comprehensive-report-enhanced" id="comprehensive-printable-area">
@@ -1713,7 +1717,7 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
             <!-- 핵심 인사이트 섹션 -->
             <div class="comprehensive-analysis-section">
                 <div class="section-header">
-                    <h2><i class='bx bx-brain'></i> 핵심 인사이트 (SCT+HTP 통합 분석)</h2>
+                    <h2><i class='bx bx-brain'></i> 핵심 인사이트 (${testsIncludedLabel} 통합 분석)</h2>
                 </div>
                 <div class="analysis-content-simple" style="padding: 0 20px; margin: 0 10px;">
                     ${formatGuideContent((report && report.keyInsights) || '핵심 인사이트를 분석하고 있습니다.')}
