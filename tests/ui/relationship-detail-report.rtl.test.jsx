@@ -43,6 +43,22 @@ describe('RelationshipDetailReport', () => {
     expect(jangIsuRow.textContent).toContain('2회 선택');
   });
 
+  it('collapses repeated same-category selections into a single tag with a ×N count', () => {
+    const factsWithDuplicateCategory = {
+      ...FACTS,
+      incoming: [
+        { fromName: '이효준', category: '리더십' },
+        { fromName: '이효준', category: '리더십' },
+        { fromName: '이효준', category: '리더십' },
+      ],
+    };
+    const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={factsWithDuplicateCategory} report={REPORT} />);
+    const row = Array.from(container.querySelectorAll('.rtr-grouped-row')).find((r) => r.textContent.includes('이효준'));
+    const tags = row.querySelectorAll('.rtr-tag');
+    expect(tags.length).toBe(1);
+    expect(tags[0].textContent).toBe('리더십 ×3');
+  });
+
   it('renders the headline banner when report.headline is present', () => {
     const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} />);
     expect(container.querySelector('.rtr-headline').textContent).toContain('창의적 리더형');
@@ -67,11 +83,18 @@ describe('RelationshipDetailReport', () => {
     expect(withoutWarning.querySelector('.rtr-save-warning')).toBeNull();
   });
 
-  it('calls onClose when the close button is clicked', () => {
+  it('calls onClose when the 목록으로 button is clicked', () => {
     const onClose = vi.fn();
     const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} onClose={onClose} />);
-    fireEvent.click(container.querySelector('.rtr-teacher-report-modal-close'));
+    const btn = Array.from(container.querySelectorAll('button')).find((b) => b.textContent.includes('목록으로'));
+    fireEvent.click(btn);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not render a modal backdrop (full-page layout, not a modal)', () => {
+    const { container } = render(<RelationshipDetailReport studentInfo={STUDENT} facts={FACTS} report={REPORT} />);
+    expect(container.querySelector('.modal-backdrop')).toBeNull();
+    expect(container.querySelector('.rtr-report-page')).toBeTruthy();
   });
 
   it('calls onRegenerate when the 재분석 button is clicked', () => {

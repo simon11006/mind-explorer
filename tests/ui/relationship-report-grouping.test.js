@@ -10,8 +10,21 @@ describe('groupIncomingByStudent', () => {
     ];
     const result = groupIncomingByStudent(incoming);
     const jangIsu = result.find((r) => r.name === '장이수');
-    expect(jangIsu.categories).toEqual(['신뢰', '놀이']);
+    expect(jangIsu.categories).toEqual([{ category: '신뢰', count: 1 }, { category: '놀이', count: 1 }]);
     expect(jangIsu.count).toBe(2);
+  });
+
+  it('collapses repeated selections of the same category into one entry with a count', () => {
+    const incoming = [
+      { fromName: '이효준', category: '리더십' },
+      { fromName: '이효준', category: '리더십' },
+      { fromName: '이효준', category: '리더십' },
+      { fromName: '이효준', category: '놀이' },
+    ];
+    const result = groupIncomingByStudent(incoming);
+    const leeHyojun = result.find((r) => r.name === '이효준');
+    expect(leeHyojun.categories).toEqual([{ category: '리더십', count: 3 }, { category: '놀이', count: 1 }]);
+    expect(leeHyojun.count).toBe(4);
   });
 
   it('sorts by selection count descending', () => {
