@@ -4745,10 +4745,15 @@ async function rtrComputeIncoming(studentNumber) {
     } catch (e) { console.warn('받은 선택 계산 실패:', e); return { incoming: [], incomingAvoid: [] }; }
 }
 
-// 다른 교사 보고서(성격)와 동일하게 검사결과/교우관계 탭으로 복귀
+// 🐛 버그 수정(2026-07-15): 이 보고서는 "검사 결과" 탭(TeacherTestsView의 교우관계 열)과
+// "교우관계" 탭 양쪽에서 다 열릴 수 있는데, 예전엔 'relationships'로 고정 복귀해서 검사 결과
+// 탭에서 열었을 때도 교우관계 탭으로 튕겨나가는 문제가 있었다. 보고서를 보여주는 동안
+// TeacherDashboard.currentTab을 건드리지 않으므로, 닫을 때 그 시점의 currentTab으로
+// 돌아가면 항상 원래 있던 탭으로 복귀한다.
 function goBackFromRelationshipReport() {
+    const originTab = window.TeacherDashboard?.currentTab || 'relationships';
     if (window.TeacherDashboard && typeof window.TeacherDashboard.showTab === 'function') {
-        window.TeacherDashboard.showTab('relationships');
+        window.TeacherDashboard.showTab(originTab);
     } else if (typeof navigateToScreen === 'function') {
         navigateToScreen('teacher-dashboard');
     }

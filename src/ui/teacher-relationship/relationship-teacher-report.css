@@ -5,8 +5,10 @@
  * src/design/tokens.css의 --mte-* 토큰만 사용한다. `!important` 0건.
  */
 
+/* 성격/종합분석 등 다른 교사 보고서(.personality-professional-report, max-width:1200px)와
+   가로 폭을 맞춘다. */
 .rtr-report-page {
-  max-width: 900px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: var(--mte-space-5);
 }
