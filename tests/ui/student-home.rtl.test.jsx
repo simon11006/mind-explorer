@@ -211,6 +211,8 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.querySelector('.sh-level-ring')?.getAttribute('aria-valuenow')).toBe('25');
     const infoChildren = [...container.querySelector('.sh-level-info').children];
     expect(infoChildren.at(-1).classList.contains('sh-evolution-hint')).toBe(true);
+    expect(container.querySelector('.sh-top-card > .sh-hero')).toBeTruthy();
+    expect(container.querySelector('.sh-top-card > .sh-level')).toBeTruthy();
   });
 
   it('스트릭/오늘의 마음/상담 알림/빈 미션 상태가 렌더된다', () => {

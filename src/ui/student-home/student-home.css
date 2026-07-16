@@ -40,7 +40,7 @@
 
 /* 학생들은 주로 태블릿으로 쓴다 — 가로 화면(≥900px)에서는 세로 한 줄 쌓기 대신
    2열 그리드로 배치해 스크롤 없이 한 화면에 들어가게 한다(2026-07-16 피드백).
-   [인사 | 마음 친구] / [상담 알림(전체 폭)] / [오늘의 미션 | 선생님 안내] / [푸터(전체 폭)]
+   [인사 + 마음 친구(전체 폭)] / [상담 알림(전체 폭)] / [오늘의 미션 | 선생님 안내] / [푸터(전체 폭)]
    (2026-07-17: 오늘의 미션·선생님 안내 좌우 순서 교체)
    grid-column 숫자만으로 배치하면 뒤 항목(teacher, col2)보다 앞 항목의 열 번호가 더 클 때
    자동배치 커서가 같은 행에 넣어주지 않고 다음 행으로 넘겨버리는 그리드 스펙 동작 때문에
@@ -52,7 +52,7 @@
         align-items: stretch;
         width: min(1120px, 100%);
         grid-template-areas:
-            "hero level"
+            "top top"
             "counseling counseling"
             "todo todo"
             "footer footer";
@@ -61,14 +61,13 @@
     /* 선생님 안내가 있을 때만 미션 옆에 자리를 만든다(없으면 위 기본 템플릿대로 미션이 전체 폭). */
     #student-dashboard .student-home.has-teacher-items {
         grid-template-areas:
-            "hero level"
+            "top top"
             "counseling counseling"
             "todo teacher"
             "footer footer";
     }
 
-    #student-dashboard .sh-hero { grid-area: hero; }
-    #student-dashboard .sh-level { grid-area: level; }
+    #student-dashboard .sh-top-card { grid-area: top; }
     #student-dashboard .sh-counseling { grid-area: counseling; }
     #student-dashboard .sh-todo { grid-area: todo; }
     #student-dashboard .sh-teacher-activities { grid-area: teacher; }
@@ -77,8 +76,7 @@
 
 /* ---------- 공통 등장 애니메이션 ---------- */
 
-#student-dashboard .sh-hero,
-#student-dashboard .sh-level,
+#student-dashboard .sh-top-card,
 #student-dashboard .sh-counseling,
 #student-dashboard .sh-teacher-activities,
 #student-dashboard .sh-todo,
@@ -86,7 +84,6 @@
     animation: sh-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-#student-dashboard .sh-level { animation-delay: 0.04s; }
 #student-dashboard .sh-counseling { animation-delay: 0.08s; }
 #student-dashboard .sh-teacher-activities { animation-delay: 0.1s; }
 #student-dashboard .sh-todo { animation-delay: 0.14s; }
@@ -126,13 +123,25 @@
 /* 모든 섹션이 공유하는 카드 문법: 흰 서피스 + 24px 모서리 + 동일 그림자.
    (이전엔 선생님 안내만 8px 민트 박스, 오늘의 미션은 맨바닥 등 제각각이라
    화면이 눈에 잘 안 들어온다는 피드백 — 2026-07-16) */
+#student-dashboard .sh-top-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(350px, 0.8fr);
+    align-items: stretch;
+    overflow: hidden;
+    border-radius: 24px;
+    background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(236, 252, 250, 0.08)),
+        url('/assets/student-home-explorer-map.png') center / cover no-repeat;
+    box-shadow: 0 18px 44px rgba(23, 51, 106, 0.1);
+}
+
 #student-dashboard .sh-hero {
+    position: relative;
     display: flex;
     align-items: center;
-    padding: clamp(14px, 2.2vh, 22px) clamp(16px, 2.4vw, 26px);
-    border-radius: 24px;
-    background: #ffffff;
-    box-shadow: 0 18px 44px rgba(23, 51, 106, 0.1);
+    min-height: 190px;
+    padding: clamp(18px, 2.8vh, 28px) clamp(20px, 3vw, 34px);
+    background: transparent;
 }
 
 #student-dashboard .sh-hero-id {
@@ -221,18 +230,22 @@
     background: #e6f8f4;
 }
 
-/* 레벨 링 — 히어로에서 분리된 전용 가로 카드. 흰 카드 위에 은은한
-   파랑→청록 틴트를 얹어 다른 카드와 같은 문법을 유지하면서 살짝 구분한다. */
+/* 레벨 정보 — 합쳐진 상단 카드의 오른쪽 끝에 정렬한다. */
 #student-dashboard .sh-level {
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     gap: clamp(14px, 2vw, 22px);
+    align-self: center;
+    width: calc(100% - 28px);
+    max-width: 430px;
+    margin: 14px 14px 14px auto;
     padding: clamp(14px, 2vh, 20px) clamp(16px, 2.4vw, 26px);
-    border-radius: 24px;
-    background:
-        linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(20, 184, 166, 0.06)),
-        #ffffff;
-    box-shadow: 0 18px 44px rgba(23, 51, 106, 0.1);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.68);
+    box-shadow: 0 12px 30px rgba(39, 78, 108, 0.12);
+    backdrop-filter: blur(12px) saturate(1.08);
+    -webkit-backdrop-filter: blur(12px) saturate(1.08);
 }
 
 #student-dashboard .sh-level-ring {
@@ -279,7 +292,7 @@
 }
 
 #student-dashboard .sh-level-info {
-    flex: 1;
+    flex: 0 1 280px;
     min-width: 0;
 }
 
@@ -837,8 +850,15 @@
 /* ---------- 반응형 ---------- */
 
 @media (max-width: 600px) {
+    #student-dashboard .sh-top-card { grid-template-columns: 1fr; }
+    #student-dashboard .sh-top-card { background-position: 42% center; }
+    #student-dashboard .sh-hero { min-height: 180px; }
     #student-dashboard .sh-level {
         flex-direction: column;
+        justify-content: center;
+        width: calc(100% - 28px);
+        max-width: none;
+        margin: 0 14px 14px;
         text-align: center;
     }
 
@@ -863,7 +883,7 @@
         animation: none;
     }
 
-    #student-dashboard .sh-hero,
+    #student-dashboard .sh-top-card,
     #student-dashboard .sh-counseling,
     #student-dashboard .sh-todo,
     #student-dashboard .student-home .dashboard-footer {

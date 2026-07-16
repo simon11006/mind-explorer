@@ -177,67 +177,69 @@ export function StudentHome() {
       {/* classic displayDashboardEmotionStatus()는 '#student-dashboard header'를 찾아 알림을
           주입한다(없으면 조용히 반환). 새 홈은 그 정보를 아래에서 직접 렌더하므로 header
           요소를 쓰지 않는 것으로 주입을 무해화한다. 클래스는 기존 테스트/스타일 호환용. */}
-      <section className="sh-hero app-shell__student-header">
-        <div className="sh-hero-id">
-          <div className="sh-avatar" aria-hidden="true">{avatarEmoji}</div>
-          <div className="sh-hero-text">
-            <h1 id="dashboard-greeting">{greeting}</h1>
-            <p className="sh-hero-meta">
-              <span id="student-info">{studentInfo}</span>
-              <span className="sh-meta-dot" aria-hidden="true">·</span>
-              <span id="current-date">{dateStr}</span>
-            </p>
-            <div className="sh-hero-chips">
-              {!loading && missionTotal > 0 ? (
-                <span className={`sh-chip sh-chip-mission${missionDone === missionTotal ? ' is-all-done' : ''}`}>
-                  {missionDone === missionTotal ? '🎉 오늘 미션 완료!' : `✅ 오늘 미션 ${missionDone}/${missionTotal}`}
-                </span>
-              ) : null}
-              {streak > 0 ? <span className="sh-chip sh-chip-streak">🔥 {streak}일 연속 기록</span> : null}
-              {todayEmotion ? (
-                <span className="sh-chip sh-chip-emotion">
-                  오늘의 마음 {getEmotionIcon(todayEmotion.emotion)} {todayEmotion.emotion}
-                </span>
-              ) : null}
-              {stats ? <span className="sh-chip sh-chip-badges">🏅 배지 {stats.badgeCount}개</span> : null}
+      <section className="sh-top-card">
+        <div className="sh-hero app-shell__student-header">
+          <div className="sh-hero-id">
+            <div className="sh-avatar" aria-hidden="true">{avatarEmoji}</div>
+            <div className="sh-hero-text">
+              <h1 id="dashboard-greeting">{greeting}</h1>
+              <p className="sh-hero-meta">
+                <span id="student-info">{studentInfo}</span>
+                <span className="sh-meta-dot" aria-hidden="true">·</span>
+                <span id="current-date">{dateStr}</span>
+              </p>
+              <div className="sh-hero-chips">
+                {!loading && missionTotal > 0 ? (
+                  <span className={`sh-chip sh-chip-mission${missionDone === missionTotal ? ' is-all-done' : ''}`}>
+                    {missionDone === missionTotal ? '🎉 오늘 미션 완료!' : `✅ 오늘 미션 ${missionDone}/${missionTotal}`}
+                  </span>
+                ) : null}
+                {streak > 0 ? <span className="sh-chip sh-chip-streak">🔥 {streak}일 연속 기록</span> : null}
+                {todayEmotion ? (
+                  <span className="sh-chip sh-chip-emotion">
+                    오늘의 마음 {getEmotionIcon(todayEmotion.emotion)} {todayEmotion.emotion}
+                  </span>
+                ) : null}
+                {stats ? <span className="sh-chip sh-chip-badges">🏅 배지 {stats.badgeCount}개</span> : null}
+              </div>
             </div>
           </div>
         </div>
-      </section>
 
-      {/* 마음 친구(펫): 원형 링 하나로 현재 레벨의 XP 진행을 표시한다. */}
-      <section className="sh-level" data-loading={loading ? 'true' : 'false'}>
-        <div
-          className="sh-level-ring"
-          style={{ '--sh-progress': `${levelInfo ? levelInfo.progressPercent : 0}%` }}
-          role="progressbar"
-          aria-label="현재 레벨 경험치"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={levelInfo ? levelInfo.progressPercent : 0}
-        >
-          <div className="sh-level-core">
-            <span className="sh-pet" aria-hidden="true">{levelInfo ? levelInfo.icon : '🥚'}</span>
-            <span className="sh-level-value">Lv.{levelInfo ? levelInfo.level : '·'}</span>
+        {/* 마음 친구(펫): 합쳐진 헤더의 오른쪽에서 현재 XP와 다음 진화를 보여준다. */}
+        <div className="sh-level" data-loading={loading ? 'true' : 'false'}>
+          <div
+            className="sh-level-ring"
+            style={{ '--sh-progress': `${levelInfo ? levelInfo.progressPercent : 0}%` }}
+            role="progressbar"
+            aria-label="현재 레벨 경험치"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={levelInfo ? levelInfo.progressPercent : 0}
+          >
+            <div className="sh-level-core">
+              <span className="sh-pet" aria-hidden="true">{levelInfo ? levelInfo.icon : '🥚'}</span>
+              <span className="sh-level-value">Lv.{levelInfo ? levelInfo.level : '·'}</span>
+            </div>
           </div>
-        </div>
-        <div className="sh-level-info">
-          <p className="sh-level-title">
-            {levelInfo ? `내 마음 친구 · ${levelInfo.title}` : '마음 친구가 오고 있어요...'}
-          </p>
-          {levelInfo?.story ? <p className="sh-pet-story">{levelInfo.story}</p> : null}
-          <p className="sh-xp-text">
-            {levelInfo
-              ? levelInfo.xpForNext > 0
-                ? `${levelInfo.xpInLevel} / ${levelInfo.xpForNext} XP — 다음 레벨까지 ${levelInfo.xpToNext} XP`
-                : `최고 레벨 달성! 총 ${levelInfo.totalXp} XP`
-              : '경험치를 계산하고 있어요'}
-          </p>
-          {levelInfo?.nextEvolution ? (
-            <p className="sh-evolution-hint">
-              {levelInfo.nextEvolution.icon} Lv.{levelInfo.nextEvolution.level} 달성 시 <strong>{levelInfo.nextEvolution.title}</strong> 진화
+          <div className="sh-level-info">
+            <p className="sh-level-title">
+              {levelInfo ? `내 마음 친구 · ${levelInfo.title}` : '마음 친구가 오고 있어요...'}
             </p>
-          ) : null}
+            {levelInfo?.story ? <p className="sh-pet-story">{levelInfo.story}</p> : null}
+            <p className="sh-xp-text">
+              {levelInfo
+                ? levelInfo.xpForNext > 0
+                  ? `${levelInfo.xpInLevel} / ${levelInfo.xpForNext} XP — 다음 레벨까지 ${levelInfo.xpToNext} XP`
+                  : `최고 레벨 달성! 총 ${levelInfo.totalXp} XP`
+                : '경험치를 계산하고 있어요'}
+            </p>
+            {levelInfo?.nextEvolution ? (
+              <p className="sh-evolution-hint">
+                {levelInfo.nextEvolution.icon} Lv.{levelInfo.nextEvolution.level} 달성 시 <strong>{levelInfo.nextEvolution.title}</strong> 진화
+              </p>
+            ) : null}
+          </div>
         </div>
       </section>
 
