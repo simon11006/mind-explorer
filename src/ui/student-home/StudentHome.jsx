@@ -5,6 +5,7 @@ import { useStudentHomeData } from './useStudentHomeData.js';
 import { openStudentModule, installKfdOpenModuleGuard } from './open-module.js';
 import { LevelUpOverlay } from './LevelUpOverlay.jsx';
 import { ClassExplorerRanking } from './ClassExplorerRanking.jsx';
+import { resolveStudentHeaderBackground } from '../../data/student-header-backgrounds.js';
 import './student-home.css';
 
 // student-dashboard-classic.js applyUserAvatar의 아바타 id→이모지 매핑과 동일(읽기 전용 복제).
@@ -165,6 +166,7 @@ export function StudentHome() {
   }).concat(missionItems.filter((item) => !representedMissionIds.has(item.id)));
 
   const hasTeacherItems = !loading && teacherItems.length > 0;
+  const headerBackground = resolveStudentHeaderBackground(currentUser?.headerBackground);
 
   function openDailyMission(mission) {
     if (mission.completion !== 'daily-visit' || !worryVisitKey) return;
@@ -177,7 +179,7 @@ export function StudentHome() {
       {/* classic displayDashboardEmotionStatus()는 '#student-dashboard header'를 찾아 알림을
           주입한다(없으면 조용히 반환). 새 홈은 그 정보를 아래에서 직접 렌더하므로 header
           요소를 쓰지 않는 것으로 주입을 무해화한다. 클래스는 기존 테스트/스타일 호환용. */}
-      <section className="sh-top-card">
+      <section className="sh-top-card" style={{ '--sh-header-background': `url(${headerBackground.image})` }}>
         <div className="sh-hero app-shell__student-header">
           <div className="sh-hero-id">
             <div className="sh-avatar" aria-hidden="true">{avatarEmoji}</div>
@@ -254,7 +256,6 @@ export function StudentHome() {
         <section className="sh-teacher-activities">
           <div className="sh-section-head">
             <div>
-              <p className="sh-section-kicker">선생님 안내</p>
               <h2 className="sh-section-title"><i className="bx bx-send" /> 선생님이 준비했어요</h2>
             </div>
             <span className="sh-teacher-count">{teacherItems.length}개</span>

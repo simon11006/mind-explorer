@@ -1,6 +1,8 @@
 import React from 'react';
 import { useAppState } from '../../app/AppStateContext.jsx';
 import { useActivityStats } from './useActivityStats.js';
+import { HeaderBackgroundPicker } from './HeaderBackgroundPicker.jsx';
+import './student-profile-backgrounds.css';
 
 const COLORS = [
   { value: 'mint', title: '민트색', i18n: 'profile.settings.theme.colors.mint', defaultActive: true },
@@ -156,6 +158,7 @@ export function StudentProfileShell() {
                   ))}
                 </div>
               </div>
+              <HeaderBackgroundPicker student={currentUser} />
               <button className="btn save-theme-btn" data-i18n="profile.settings.theme.saveButton">
                 내 테마 저장하기
               </button>

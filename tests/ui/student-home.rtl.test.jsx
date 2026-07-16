@@ -213,6 +213,14 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(infoChildren.at(-1).classList.contains('sh-evolution-hint')).toBe(true);
     expect(container.querySelector('.sh-top-card > .sh-hero')).toBeTruthy();
     expect(container.querySelector('.sh-top-card > .sh-level')).toBeTruthy();
+    expect(container.querySelector('.sh-top-card').style.getPropertyValue('--sh-header-background')).toContain('student-header-garden.png');
+  });
+
+  it('keeps only the main teacher-activities heading without the duplicate kicker', () => {
+    mockHook.mockReturnValue(LOADED);
+    const { container } = render(<StudentHome />);
+    expect(container.querySelector('.sh-section-kicker')).toBeNull();
+    expect(container.textContent).toContain('선생님이 준비했어요');
   });
 
   it('스트릭/오늘의 마음/상담 알림/빈 미션 상태가 렌더된다', () => {

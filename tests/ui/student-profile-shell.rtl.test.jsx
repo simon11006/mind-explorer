@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent, waitFor } from '@testing-library/react';
 
 vi.mock('../../src/app/AppStateContext.jsx', () => ({
   useAppState: () => ({
@@ -14,6 +14,10 @@ vi.mock('../../src/ui/student-profile/useActivityStats.js', () => ({
     loading: false,
     counts: { emotionCount: 5, sctCount: 2, htpCount: 1, postCount: 3, personalityCount: 1, friendshipCount: 0 },
   }),
+}));
+
+vi.mock('../../src/data/student-header-background-repository.js', () => ({
+  saveStudentHeaderBackground: vi.fn(async (_student, backgroundId) => backgroundId),
 }));
 
 import { StudentProfileShell } from '../../src/ui/student-profile/StudentProfileShell.jsx';
@@ -54,6 +58,24 @@ describe('StudentProfileShell (RTL)', () => {
     const { container } = render(<StudentProfileShell />);
     const avatarBtns = container.querySelectorAll('.avatar-btn');
     expect(avatarBtns.length).toBe(16);
+  });
+
+  it('renders six selectable main-screen backgrounds including the exploration map', () => {
+    const { container } = render(<StudentProfileShell />);
+    const options = container.querySelectorAll('.profile-background-option');
+    expect(options).toHaveLength(6);
+    expect(container.textContent).toContain('옥상 정원');
+    expect(container.textContent).toContain('탐험 지도');
+    expect(container.textContent).toContain('노을 언덕');
+  });
+
+  it('saves a background as soon as the student selects it', async () => {
+    const { container } = render(<StudentProfileShell />);
+    const coast = [...container.querySelectorAll('.profile-background-option')]
+      .find((option) => option.textContent.includes('바닷가 탐험'));
+    fireEvent.click(coast);
+    await waitFor(() => expect(coast.getAttribute('aria-pressed')).toBe('true'));
+    expect(container.textContent).toContain('메인 화면 배경이 바뀌었어요');
   });
 
   it('renders activity stats counts from hook', () => {
