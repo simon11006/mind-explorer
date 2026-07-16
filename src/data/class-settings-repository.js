@@ -1,6 +1,8 @@
 import {
   classSettingsDocId,
   normalizeHiddenModules,
+  normalizeStudentHomeItems,
+  normalizeStudentHomeLinks,
   resolveEmotionLevel,
 } from './class-settings.js';
 import { MAX_LEVEL, getDefaultLevel } from './emotion-catalog.js';
@@ -66,6 +68,34 @@ export async function saveClassHiddenModules({ school, grade, class: cls, hidden
     hiddenModules: normalizeHiddenModules(hiddenModules, allowedIds),
     updatedAt: now || new Date().toISOString(),
   }, { merge: true });
+}
+
+export async function fetchClassStudentHomeConfig(args, deps, allowedModuleIds = []) {
+  const data = await fetchClassSettings(args, deps);
+  const links = normalizeStudentHomeLinks(data?.studentHomeLinks);
+  return {
+    links,
+    items: normalizeStudentHomeItems(data?.studentHomeItems, allowedModuleIds, links),
+  };
+}
+
+export async function saveClassStudentHomeConfig({
+  school, grade, class: cls, links, items, allowedModuleIds = [], now,
+}, deps) {
+  const fs = requireFirestore(deps);
+  const normalizedLinks = normalizeStudentHomeLinks(links);
+  const normalizedItems = normalizeStudentHomeItems(items, allowedModuleIds, normalizedLinks);
+  const id = classSettingsDocId(school, grade, cls);
+  const ref = fs.doc(fs.db, CLASS_SETTINGS_COLLECTION, id);
+  await fs.setDoc(ref, {
+    school,
+    grade,
+    class: cls,
+    studentHomeLinks: normalizedLinks,
+    studentHomeItems: normalizedItems,
+    updatedAt: now || new Date().toISOString(),
+  }, { merge: true });
+  return { links: normalizedLinks, items: normalizedItems };
 }
 
 export async function saveClassEmotionLevel({ school, grade, class: cls, level, now }, deps) {

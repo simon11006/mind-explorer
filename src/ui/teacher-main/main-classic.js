@@ -1204,8 +1204,6 @@ async function renderSettingsTab() {
             setupSettingsEvents();
             // 감정 단계 관리 컨트롤 렌더(비관리자 교사 설정에만 존재)
             if (typeof renderEmotionLevelControl === 'function') renderEmotionLevelControl();
-            // 학생 화면 구성(모듈 노출) 컨트롤 렌더
-            if (typeof renderStudentModuleVisibility === 'function') renderStudentModuleVisibility();
         }
 
     } catch (error) {

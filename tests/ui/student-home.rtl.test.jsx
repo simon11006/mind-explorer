@@ -94,7 +94,7 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     const { container } = render(<StudentHome />);
 
     expect(container.textContent).toContain('오늘의 미션');
-    expect(container.textContent).toContain('선생님이 보냈어요');
+    expect(container.textContent).toContain('선생님이 준비했어요');
     expect(container.querySelector('.sh-teacher-activities')).toBeTruthy();
     expect(container.querySelectorAll('.sh-mission-tag.is-daily').length).toBe(2);
     expect(container.querySelectorAll('.sh-mission-tag.is-teacher').length).toBe(1);
@@ -140,6 +140,23 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(openSpy).toHaveBeenCalledWith('https://example.com/', '_blank', 'noopener,noreferrer');
     expect(container.textContent).toContain('사이트');
     openSpy.mockRestore();
+  });
+
+  it('saved home layout is shown in the configured order', () => {
+    mockHook.mockReturnValue({
+      ...LOADED,
+      data: {
+        ...LOADED.data,
+        missionItems: [],
+        homeItems: [
+          { key: 'link:science', type: 'link', icon: '🔗', title: '과학관', url: 'https://example.com/' },
+          { key: 'module:sct', type: 'module', moduleId: 'sct', icon: '📝', title: '생각 탐험수첩' },
+        ],
+      },
+    });
+    const { container } = render(<StudentHome />);
+    const titles = [...container.querySelectorAll('.sh-teacher-list .sh-mission-title')].map((element) => element.textContent);
+    expect(titles).toEqual(['과학관', '생각 탐험수첩']);
   });
 
   it('레벨/칭호/XP 진행이 표시된다', () => {

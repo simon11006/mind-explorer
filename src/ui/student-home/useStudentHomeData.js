@@ -12,7 +12,8 @@ import { fetchStudentEmotionLearningProgress } from '../../data/emotion-learning
 import { bestCompletedLevel } from '../../data/emotion-learning-progress.js';
 import { fetchStudentWordProgress } from '../../data/emotion-word-progress-repository.js';
 import { MAX_LEVEL, nextLevelEmotions } from '../../data/emotion-catalog.js';
-import { fetchClassEmotionLevel } from '../../data/class-settings-repository.js';
+import { fetchClassEmotionLevel, fetchClassStudentHomeConfig } from '../../data/class-settings-repository.js';
+import { STUDENT_HOME_MODULE_IDS, materializeStudentHomeItems } from '../../data/student-home-config.js';
 import { fetchClassMissions } from '../../data/class-missions-repository.js';
 import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
 import { buildDailyQuests, buildTeacherMissionItems } from '../../data/daily-quests.js';
@@ -101,7 +102,7 @@ export function useStudentHomeData(userInfo) {
     try {
       const todayYmd = todayYmdLocal();
 
-      const [emotions, baseTests, kfd, learningProgress, learnedWords, badges, classLevel, missions, counseling] = await Promise.all([
+      const [emotions, baseTests, kfd, learningProgress, learnedWords, badges, classLevel, homeConfig, missions, counseling] = await Promise.all([
         settle(fetchStudentEmotionRecords(identity, fsDeps), [], 'emotions'),
         settle(fetchStudentRecordTests({ ...userInfo, ...identity }, fsDeps), {}, 'tests'),
         settle(fetchKfdTests(identity), [], 'kfd'),
@@ -109,6 +110,7 @@ export function useStudentHomeData(userInfo) {
         settle(fetchStudentWordProgress(identity, fsDeps), {}, 'words'),
         settle(fetchBadges(identity), [], 'badges'),
         settle(fetchClassEmotionLevel(identity, fsDeps), null, 'classLevel'),
+        settle(fetchClassStudentHomeConfig(identity, fsDeps, STUDENT_HOME_MODULE_IDS), { links: [], items: [] }, 'studentHomeConfig'),
         settle(fetchClassMissions(identity, fsDeps), [], 'missions'),
         settle(fetchNextCounseling(identity, todayYmdLocal()), null, 'counseling'),
       ]);
@@ -136,6 +138,7 @@ export function useStudentHomeData(userInfo) {
         emotions, todayYmd, classLevel: effectiveLevel, learnedWords, remainingWordCount,
       });
       const missionItems = buildTeacherMissionItems({ missions, tests, emotions, todayYmd });
+      const homeItems = materializeStudentHomeItems(homeConfig);
       const todayEmotion = emotions.find((e) => e.date === todayYmd) || null;
 
       const testCount = ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship']
@@ -151,6 +154,7 @@ export function useStudentHomeData(userInfo) {
           streak,
           dailyQuests,
           missionItems,
+          homeItems,
           todayEmotion,
           counseling,
           stats: {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ClassMissionsPanel } from '../teacher-today/ClassMissionsPanel.jsx';
+import { StudentHomeComposer } from './StudentHomeComposer.jsx';
 import { useSystemStatsData } from './useSystemStatsData.js';
 import './teacher-settings.css';
 
@@ -404,17 +405,15 @@ function TeacherSettings({
               <div id="emotion-level-control"><div className="stx-field-hint">불러오는 중...</div></div>
             </Section>
             <Section id="stx-modules" icon="bx-grid-alt" title="학생 화면 및 활동" description="학생 첫 화면의 기본 활동과 선생님이 보낼 활동을 관리합니다" active={activeTab === 'stx-modules'}>
-              <div className="stx-composition-block">
-                <div className="stx-composition-heading">
-                  <div>
-                    <h4>기본 활동 노출</h4>
-                    <p>체크한 활동만 학생이 사용할 수 있습니다.</p>
-                  </div>
-                </div>
-                <div id="student-module-visibility"><div className="stx-field-hint">불러오는 중...</div></div>
+              <div id="student-module-visibility" className="stx-composition-block">
+                <StudentHomeComposer classInfo={user} />
               </div>
               <div className="stx-composition-block">
-                <ClassMissionsPanel classInfo={user} />
+                <details className="stx-timed-activities">
+                  <summary>마감일이 있는 활동 보내기</summary>
+                  <p>특정 날짜까지 완료해야 하는 검사나 사이트는 별도로 보낼 수 있습니다.</p>
+                  <ClassMissionsPanel classInfo={user} />
+                </details>
               </div>
             </Section>
           </>

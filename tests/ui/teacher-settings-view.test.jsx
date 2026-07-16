@@ -52,12 +52,11 @@ describe('TeacherSettingsView — teacher mode', () => {
     expect(container.querySelector('#stx-danger')).toBeTruthy();
   });
 
-  it('places teacher-sent activity management inside student screen settings', () => {
+  it('places the drag-and-drop home composer inside student screen settings', () => {
     const { container } = render(<TeacherSettingsView isAdminMode={false} />);
     const studentSection = container.querySelector('#stx-modules');
-    expect(studentSection.textContent).toContain('기본 활동 노출');
-    expect(studentSection.textContent).toContain('선생님이 보낸 활동');
-    expect(studentSection.querySelector('.class-missions-panel')).toBeTruthy();
+    expect(studentSection.querySelector('.student-home-composer')).toBeTruthy();
+    expect(studentSection.textContent).toContain('마감일이 있는 활동 보내기');
   });
 
   it('shows only the active section and switches on top-tab click', () => {

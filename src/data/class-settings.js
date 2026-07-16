@@ -45,3 +45,33 @@ export function visibleModuleIds(moduleIds, hiddenModules) {
   const hidden = new Set(normalizeHiddenModules(hiddenModules, moduleIds));
   return moduleIds.filter((id) => !hidden.has(String(id)));
 }
+
+export function normalizeStudentHomeLinks(links) {
+  if (!Array.isArray(links)) return [];
+  const seen = new Set();
+  return links.flatMap((link) => {
+    const id = typeof link?.id === 'string' ? link.id.trim() : '';
+    const title = typeof link?.title === 'string' ? link.title.trim() : '';
+    const url = typeof link?.url === 'string' ? link.url.trim() : '';
+    if (!id || !title || !/^https?:\/\//i.test(url) || seen.has(id)) return [];
+    seen.add(id);
+    return [{ id, title, url }];
+  });
+}
+
+export function normalizeStudentHomeItems(items, allowedModuleIds = [], links = []) {
+  if (!Array.isArray(items)) return [];
+  const modules = new Set(allowedModuleIds.map(String));
+  const linkIds = new Set(normalizeStudentHomeLinks(links).map((link) => link.id));
+  const seen = new Set();
+  return items.flatMap((item) => {
+    const type = item?.type === 'link' ? 'link' : 'module';
+    const id = String(type === 'link' ? item?.linkId || '' : item?.moduleId || '').trim();
+    const key = `${type}:${id}`;
+    if (!id || seen.has(key)) return [];
+    if (type === 'module' && !modules.has(id)) return [];
+    if (type === 'link' && !linkIds.has(id)) return [];
+    seen.add(key);
+    return [type === 'link' ? { type, linkId: id } : { type, moduleId: id }];
+  });
+}

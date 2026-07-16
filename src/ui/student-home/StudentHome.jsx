@@ -39,7 +39,7 @@ function useKoreanDate() {
 function MissionRow({ mission, variant }) {
   const isExternal = mission.type === 'link';
   const note = variant === 'teacher'
-    ? (mission.message ? `“${mission.message}”` : '')
+    ? (mission.message ? `“${mission.message}”` : mission.description || '')
     : (mission.done ? '' : mission.description || '');
 
   return (
@@ -118,12 +118,21 @@ export function StudentHome() {
   const streak = data?.streak || 0;
   const dailyQuests = data?.dailyQuests || [];
   const missionItems = data?.missionItems || [];
+  const homeItems = data?.homeItems || [];
   const todayEmotion = data?.todayEmotion || null;
   const counseling = data?.counseling || null;
   const stats = data?.stats || null;
 
   const missionTotal = dailyQuests.length;
   const missionDone = dailyQuests.filter((q) => q.done).length;
+  const timedByModule = new Map(missionItems.filter((item) => item.moduleId).map((item) => [item.moduleId, item]));
+  const representedMissionIds = new Set();
+  const teacherItems = homeItems.map((item) => {
+    const timed = item.moduleId ? timedByModule.get(item.moduleId) : null;
+    if (!timed) return item;
+    representedMissionIds.add(timed.id);
+    return { ...item, ...timed, key: item.key };
+  }).concat(missionItems.filter((item) => !representedMissionIds.has(item.id)));
 
   return (
     <div className="student-home">
@@ -199,17 +208,17 @@ export function StudentHome() {
         </section>
       ) : null}
 
-      {!loading && missionItems.length > 0 ? (
+      {!loading && teacherItems.length > 0 ? (
         <section className="sh-teacher-activities">
           <div className="sh-section-head">
             <div>
               <p className="sh-section-kicker">선생님 안내</p>
-              <h2 className="sh-section-title"><i className="bx bx-send" /> 선생님이 보냈어요</h2>
+              <h2 className="sh-section-title"><i className="bx bx-send" /> 선생님이 준비했어요</h2>
             </div>
-            <span className="sh-teacher-count">{missionItems.length}개</span>
+            <span className="sh-teacher-count">{teacherItems.length}개</span>
           </div>
           <ul className="sh-mission-list sh-teacher-list">
-            {missionItems.map((mission) => <MissionRow key={mission.id} mission={mission} variant="teacher" />)}
+            {teacherItems.map((mission) => <MissionRow key={mission.key || mission.id} mission={mission} variant="teacher" />)}
           </ul>
         </section>
       ) : null}

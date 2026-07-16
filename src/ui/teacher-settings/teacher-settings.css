@@ -179,6 +179,358 @@
     font-size: 0.8rem;
 }
 
+.student-home-composer {
+    min-width: 0;
+}
+
+.shc-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 16px;
+}
+
+.shc-toolbar h4 {
+    margin: 0;
+    color: #243551;
+    font-size: 1rem;
+}
+
+.shc-toolbar p,
+.shc-library-heading p {
+    margin: 3px 0 0;
+    color: #7d8ba1;
+    font-size: 0.78rem;
+}
+
+.shc-save {
+    flex: none;
+}
+
+.shc-error,
+.shc-form-error {
+    margin: 6px 0;
+    color: #b42318;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.shc-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.shc-library {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.shc-library-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.shc-library-heading span {
+    color: #243551;
+    font-size: 0.88rem;
+    font-weight: 800;
+}
+
+.shc-library-heading small {
+    margin-left: 7px;
+    color: #178378;
+    font-size: 0.72rem;
+}
+
+.shc-library-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.shc-library-card {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 30px;
+    gap: 8px;
+    align-items: center;
+    min-height: 64px;
+    padding: 9px 8px;
+    border-radius: 6px;
+    background: #f4f7fa;
+    cursor: grab;
+}
+
+.shc-library-card:active {
+    cursor: grabbing;
+}
+
+.shc-library-card.is-selected {
+    background: #e9f5f2;
+    cursor: default;
+}
+
+.shc-library-icon,
+.shc-preview-icon {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: #ffffff;
+    font-size: 1.05rem;
+}
+
+.shc-library-copy,
+.shc-preview-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.shc-library-copy strong,
+.shc-preview-copy strong {
+    overflow: hidden;
+    color: #21324d;
+    font-size: 0.8rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shc-library-copy small,
+.shc-preview-copy small {
+    overflow: hidden;
+    margin-top: 2px;
+    color: #8290a3;
+    font-size: 0.68rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.shc-icon-button,
+.shc-site-form button,
+.shc-preview-actions button,
+.shc-delete-site {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #147d75;
+    cursor: pointer;
+}
+
+.shc-icon-button:disabled,
+.shc-preview-actions button:disabled {
+    color: #aab5c2;
+    cursor: default;
+}
+
+.shc-site-form {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.7fr) minmax(180px, 1.3fr) 34px;
+    gap: 7px;
+    margin-bottom: 9px;
+}
+
+.shc-site-form input {
+    min-width: 0;
+    height: 36px;
+    padding: 7px 9px;
+    border: 1px solid #d8e1ea;
+    border-radius: 5px;
+    font: inherit;
+    font-size: 0.78rem;
+}
+
+.shc-site-card {
+    position: relative;
+    min-width: 0;
+}
+
+.shc-site-card .shc-library-card {
+    padding-right: 38px;
+}
+
+.shc-delete-site {
+    position: absolute;
+    right: 5px;
+    bottom: 4px;
+    width: 24px;
+    height: 24px;
+    color: #b42318;
+    background: transparent;
+}
+
+.shc-library-empty {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 14px;
+    color: #94a3b8;
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.shc-preview {
+    position: sticky;
+    top: 12px;
+    min-height: 420px;
+    padding: 18px;
+    border-radius: 8px;
+    background: #edf8f7;
+    outline: 2px dashed transparent;
+    outline-offset: -8px;
+}
+
+.shc-preview.is-empty {
+    outline-color: #abd8d1;
+}
+
+.shc-preview-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.shc-preview-head div {
+    display: flex;
+    flex-direction: column;
+}
+
+.shc-preview-head span,
+.shc-preview-head small {
+    color: #41847c;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.shc-preview-head strong {
+    margin-top: 3px;
+    color: #173f3a;
+    font-size: 0.94rem;
+}
+
+.shc-preview-list {
+    margin: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.82);
+    list-style: none;
+}
+
+.shc-preview-row {
+    display: grid;
+    grid-template-columns: 22px 34px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    min-height: 58px;
+    padding: 9px 8px;
+    cursor: grab;
+}
+
+.shc-preview-row + .shc-preview-row {
+    border-top: 1px solid #d9ece9;
+}
+
+.shc-drag-handle {
+    color: #91aaa7;
+}
+
+.shc-preview-actions {
+    display: flex;
+    gap: 3px;
+}
+
+.shc-preview-actions button:last-child {
+    color: #b42318;
+}
+
+.shc-drop-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    min-height: 310px;
+    color: #66928d;
+    text-align: center;
+}
+
+.shc-drop-empty i {
+    margin-bottom: 10px;
+    font-size: 2rem;
+}
+
+.shc-drop-empty strong {
+    font-size: 0.86rem;
+}
+
+.shc-drop-empty span {
+    margin-top: 4px;
+    font-size: 0.72rem;
+}
+
+.shc-empty {
+    padding: 30px;
+    color: #8290a3;
+    text-align: center;
+}
+
+.stx-timed-activities summary {
+    color: #34445f;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.stx-timed-activities > p {
+    margin: 5px 0 14px;
+    color: #8290a3;
+    font-size: 0.78rem;
+}
+
+@media (max-width: 1050px) {
+    .shc-workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .shc-preview {
+        position: static;
+        min-height: 320px;
+    }
+}
+
+@media (max-width: 640px) {
+    .shc-toolbar,
+    .shc-library-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .shc-library-grid,
+    .shc-site-form {
+        grid-template-columns: 1fr;
+    }
+
+    .shc-site-form button {
+        width: 100%;
+    }
+
+    .shc-preview-actions button:nth-child(-n + 2) {
+        display: none;
+    }
+}
+
 /* ---------- 필드: 라벨(좌) + 컨트롤(우) ---------- */
 
 .stx-field {

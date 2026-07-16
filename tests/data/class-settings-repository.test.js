@@ -4,8 +4,10 @@ import {
   fetchClassEmotionInfo,
   fetchClassEmotionLevel,
   fetchClassHiddenModules,
+  fetchClassStudentHomeConfig,
   saveClassEmotionLevel,
   saveClassHiddenModules,
+  saveClassStudentHomeConfig,
   saveEmotionLevelPrompted,
 } from '../../src/data/class-settings-repository.js';
 
@@ -97,6 +99,37 @@ describe('class settings repository', () => {
       expect.any(Object),
       expect.objectContaining({ emotionLevel: 8 }),
       { merge: true }
+    );
+  });
+
+  it('reads and saves a normalized student home layout', async () => {
+    const deps = fakeDeps({
+      studentHomeLinks: [{ id: 'science', title: '과학관', url: 'https://example.com/' }],
+      studentHomeItems: [
+        { type: 'module', moduleId: 'sct' },
+        { type: 'link', linkId: 'science' },
+        { type: 'module', moduleId: 'unknown' },
+      ],
+    });
+    await expect(fetchClassStudentHomeConfig(
+      { school: 'A초', grade: 3, class: '2반' }, deps, ['sct'],
+    )).resolves.toEqual({
+      links: [{ id: 'science', title: '과학관', url: 'https://example.com/' }],
+      items: [{ type: 'module', moduleId: 'sct' }, { type: 'link', linkId: 'science' }],
+    });
+
+    await saveClassStudentHomeConfig({
+      school: 'A초', grade: 3, class: '2반', allowedModuleIds: ['sct'], now: 'now',
+      links: [{ id: 'science', title: ' 과학관 ', url: 'https://example.com/' }],
+      items: [{ type: 'link', linkId: 'science' }, { type: 'module', moduleId: 'sct' }],
+    }, deps);
+    expect(deps.setDoc).toHaveBeenLastCalledWith(
+      expect.any(Object),
+      expect.objectContaining({
+        studentHomeLinks: [{ id: 'science', title: '과학관', url: 'https://example.com/' }],
+        studentHomeItems: [{ type: 'link', linkId: 'science' }, { type: 'module', moduleId: 'sct' }],
+      }),
+      { merge: true },
     );
   });
 });
