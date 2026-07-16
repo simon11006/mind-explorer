@@ -38,6 +38,33 @@
     font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif;
 }
 
+/* 학생들은 주로 태블릿으로 쓴다 — 가로 화면(≥900px)에서는 세로 한 줄 쌓기 대신
+   2열 그리드로 배치해 스크롤 없이 한 화면에 들어가게 한다(2026-07-16 피드백).
+   [인사 | 마음 친구] / [상담 알림(전체 폭)] / [선생님 안내 | 오늘의 미션] / [푸터(전체 폭)] */
+@media (min-width: 900px) {
+    #student-dashboard .student-home {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+        width: min(1120px, 100%);
+    }
+
+    #student-dashboard .sh-counseling,
+    #student-dashboard .sh-todo,
+    #student-dashboard .student-home .dashboard-footer {
+        grid-column: 1 / -1;
+    }
+
+    /* 선생님 안내가 있을 때만 미션과 좌우로 나란히 — 없으면 미션이 전체 폭을 쓴다. */
+    #student-dashboard .sh-teacher-activities {
+        grid-column: 1;
+    }
+
+    #student-dashboard .sh-teacher-activities ~ .sh-todo {
+        grid-column: 2;
+    }
+}
+
 /* ---------- 공통 등장 애니메이션 ---------- */
 
 #student-dashboard .sh-hero,
