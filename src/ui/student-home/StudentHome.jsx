@@ -73,8 +73,8 @@ function MissionRow({ mission, variant, onOpen }) {
         }}
         disabled={mission.done}
       >
-        <span className="sh-mission-icon" aria-hidden="true">{mission.icon}</span>
-        <span className={`sh-mission-tag is-${variant}`}>{variant === 'teacher' ? (isExternal ? '사이트' : '검사') : '매일'}</span>
+        {variant === 'daily' ? <span className="sh-mission-icon" aria-hidden="true">{mission.icon}</span> : null}
+        {variant === 'teacher' ? <span className="sh-mission-tag is-teacher">{isExternal ? '사이트' : '검사'}</span> : null}
         <span className="sh-mission-main">
           <span className="sh-mission-title">{mission.title}</span>
           {note ? <span className="sh-mission-note">{note}</span> : null}

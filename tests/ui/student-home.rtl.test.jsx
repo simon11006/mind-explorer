@@ -122,8 +122,10 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.textContent).toContain('오늘의 미션');
     expect(container.textContent).toContain('선생님이 준비했어요');
     expect(container.querySelector('.sh-teacher-activities')).toBeTruthy();
-    expect(container.querySelectorAll('.sh-mission-tag.is-daily').length).toBe(3);
+    expect(container.querySelectorAll('.sh-todo .sh-mission-tag').length).toBe(0);
     expect(container.querySelectorAll('.sh-mission-tag.is-teacher').length).toBe(1);
+    expect(container.querySelectorAll('.sh-teacher-list .sh-mission-icon').length).toBe(0);
+    expect(container.querySelectorAll('.sh-todo .sh-mission-icon').length).toBe(3);
     expect(container.textContent).toContain('오늘 마음 기록하기');
     expect(container.textContent).toContain('오늘의 감정 단어 배우기');
     expect(container.textContent).toContain('친구들의 고민 살펴보기');
