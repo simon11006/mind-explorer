@@ -214,6 +214,14 @@ function effectLabel(value) {
   return '매우 작음';
 }
 
+function hedgesEffectLabel(value) {
+  const effect = Math.abs(value || 0);
+  if (effect >= 0.8) return '큼';
+  if (effect >= 0.5) return '중간';
+  if (effect >= 0.2) return '작음';
+  return '매우 작음';
+}
+
 // Welch-type partially overlapping samples test (Derrick et al., 2017).
 export function partiallyOverlappingNumericResult({ key, label, family, observations, favorable = 'neutral', outcome = false }) {
   const clean = observations.map((observation) => ({
@@ -234,7 +242,7 @@ export function partiallyOverlappingNumericResult({ key, label, family, observat
     preOnlyN: preOnly.length,
     postOnlyN: postOnly.length,
   };
-  if (paired.length < 2 || pre.length < 2 || post.length < 2 || (!preOnly.length && !postOnly.length)) {
+  if (pre.length < 2 || post.length < 2) {
     return { ...base, insufficient: true };
   }
 
@@ -242,51 +250,68 @@ export function partiallyOverlappingNumericResult({ key, label, family, observat
   const postVariance = sampleVariance(post);
   const preSD = Math.sqrt(preVariance);
   const postSD = Math.sqrt(postVariance);
-  const correlation = pearsonCorrelation(
+  const hasUsablePairing = paired.length >= 2;
+  const correlation = hasUsablePairing ? pearsonCorrelation(
     paired.map((observation) => observation.pre),
     paired.map((observation) => observation.post),
-  );
+  ) : 0;
   const covarianceTerm = (2 * correlation * paired.length * preSD * postSD) / (pre.length * post.length);
   const standardErrorSquared = (preVariance / pre.length) + (postVariance / post.length) - covarianceTerm;
   const standardError = Math.sqrt(Math.max(standardErrorSquared, 0));
   const diffMean = mean(post) - mean(pre);
+  const nonInferential = standardError <= Number.EPSILON && diffMean !== 0;
   const statistic = standardError ? diffMean / standardError : (diffMean === 0 ? 0 : Math.sign(diffMean) * Infinity);
   const preComponent = preVariance / pre.length;
   const postComponent = postVariance / post.length;
   const welchDf = ((preComponent + postComponent) ** 2)
     / (((preComponent ** 2) / (pre.length - 1)) + ((postComponent ** 2) / (post.length - 1)));
   const unpairedN = preOnly.length + postOnly.length;
-  const degreesOfFreedom = (paired.length - 1)
-    + (((welchDf - paired.length + 1) / (unpairedN + (2 * paired.length))) * unpairedN);
-  const rawP = Number.isFinite(statistic)
-    ? Math.min(1, 2 * (1 - studentTCDF(Math.abs(statistic), degreesOfFreedom)))
-    : 0;
+  const degreesOfFreedom = hasUsablePairing
+    ? unpairedN
+      ? (paired.length - 1)
+        + (((welchDf - paired.length + 1) / (unpairedN + (2 * paired.length))) * unpairedN)
+      : paired.length - 1
+    : welchDf;
+  const rawP = nonInferential
+    ? null
+    : Number.isFinite(statistic)
+      ? Math.min(1, 2 * (1 - studentTCDF(Math.abs(statistic), degreesOfFreedom)))
+      : 0;
   const critical = studentTCritical(0.975, degreesOfFreedom);
   const pooledScale = Math.sqrt((preVariance + postVariance) / 2);
   const correction = 1 - (3 / ((4 * (pre.length + post.length)) - 9));
-  const hedgesG = pooledScale ? correction * (diffMean / pooledScale) : 0;
+  const hedgesG = pooledScale ? correction * (diffMean / pooledScale) : (diffMean === 0 ? 0 : null);
   const rawDirection = diffMean === 0 ? 'same' : diffMean > 0 ? 'higher' : 'lower';
   const favorableChange = favorable === 'neutral' || rawDirection === 'same'
     ? 'neutral'
     : rawDirection === favorable ? 'favorable' : 'unfavorable';
 
+  const testName = nonInferential
+    ? '분산 0 · 추론 불가'
+    : !hasUsablePairing
+    ? 'Welch 독립표본 t 검정'
+    : unpairedN
+      ? 'Welch형 부분중첩 표본 t 검정'
+      : '대응표본 t 검정';
+
   return {
     ...base,
     insufficient: false,
     preMean: mean(pre), preSD, postMean: mean(post), postSD, diffMean,
-    ciLow: diffMean - (critical * standardError),
-    ciHigh: diffMean + (critical * standardError),
-    t: statistic,
+    ciLow: nonInferential ? null : diffMean - (critical * standardError),
+    ciHigh: nonInferential ? null : diffMean + (critical * standardError),
+    t: nonInferential ? null : statistic,
     df: degreesOfFreedom,
     rawP,
     p: rawP,
     adjustedP: rawP,
     hedgesG,
-    effectLabel: effectLabel(hedgesG),
+    effectLabel: Number.isFinite(hedgesG) ? hedgesEffectLabel(hedgesG) : '산출 불가',
     correlation,
-    testName: 'Welch형 부분중첩 표본 t 검정',
+    testName,
+    nonInferential,
     favorableChange,
-    significant: rawP < 0.05,
+    significant: Number.isFinite(rawP) && rawP < 0.05,
   };
 }
 

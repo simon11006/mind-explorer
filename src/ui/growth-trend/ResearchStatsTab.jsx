@@ -55,6 +55,7 @@ function resultTone(result) {
 
 function resultInterpretation(result) {
   if (result.insufficient) return `분석 불가 (대응 표본 ${result.n}명)`;
+  if (result.nonInferential) return '추론 불가 (분산 0)';
   if (!result.significant) return '통계적으로 유의한 차이 없음';
   if (result.favorableChange === 'favorable') return '통계적으로 유의한 긍정 변화';
   if (result.favorableChange === 'unfavorable') return '통계적으로 유의한 주의 변화';
@@ -143,7 +144,7 @@ function CompositionAnalysisTable({ results }) {
             <th scope="col">검정</th>
             <th scope="col">원 p</th>
             <th scope="col">Holm p</th>
-            <th scope="col">효과크기 g</th>
+            <th scope="col">효과크기 Hedges' g</th>
             <th scope="col">해석</th>
           </tr>
         </thead>
@@ -154,7 +155,7 @@ function CompositionAnalysisTable({ results }) {
                 <tr key={result.key}>
                   <th scope="row">{result.label}</th>
                   <td colSpan="10" className="ppa-insufficient">
-                    부분중첩 검정에는 대응 관측 2명 이상과 한 시점에만 존재하는 관측이 필요합니다.
+                    사전과 사후 집단에 각각 2명 이상의 유효 관측이 필요합니다.
                   </td>
                 </tr>
               );
@@ -167,7 +168,7 @@ function CompositionAnalysisTable({ results }) {
                 <td>{result.postN}명 · {formatNumber(result.postMean)} ({formatNumber(result.postSD)})</td>
                 <td>{result.pairedN} / {result.preOnlyN} / {result.postOnlyN}</td>
                 <td className={result.diffMean > 0 ? 'is-up' : result.diffMean < 0 ? 'is-down' : ''}>{formatNumber(result.diffMean, true)}</td>
-                <td>{formatNumber(result.ciLow)} ~ {formatNumber(result.ciHigh)}</td>
+                <td>{Number.isFinite(result.ciLow) && Number.isFinite(result.ciHigh) ? `${formatNumber(result.ciLow)} ~ ${formatNumber(result.ciHigh)}` : '-'}</td>
                 <td><span className="ppa-test-name">{result.testName}</span><small>t = {formatNumber(result.t)}, df = {formatNumber(result.df)}</small></td>
                 <td>{formatPValue(result.rawP)}</td>
                 <td>{formatPValue(result.adjustedP)}</td>
@@ -254,7 +255,7 @@ export function ResearchStatsTab({
   const continuingStudents = studentStats.filter((student) => student.hasPre && student.hasPost).length;
   const preOnlyStudents = studentStats.filter((student) => student.hasPre && !student.hasPost).length;
   const postOnlyStudents = studentStats.filter((student) => !student.hasPre && student.hasPost).length;
-  const excludedStudents = Math.max(studentData.length - pairedStudents.length, 0);
+  const observedStudents = studentStats.length;
   const individualMetric = INDIVIDUAL_METRICS.find((metric) => metric.key === individualMetricKey) || INDIVIDUAL_METRICS[0];
   const individualChanges = pairedStudents
     .filter((student) => student.pre[individualMetric.key] !== null && student.post[individualMetric.key] !== null)
@@ -305,9 +306,14 @@ export function ResearchStatsTab({
       pairedNumericResult({ key: 'recordCount', label: '감정 기록 수(건)', family: 'process', pairs: pairsFor('count') }),
       pairedNumericResult({ key: 'worryCount', label: '고민 기록 수(건)', family: 'process', pairs: pairsFor('worry') }),
     ];
+    const processComposition = [
+      partiallyOverlappingNumericResult({ key: 'composition-recordCount', label: '감정 기록 수(건)', family: 'process-composition', observations: compositionObservations('count') }),
+      partiallyOverlappingNumericResult({ key: 'composition-worryCount', label: '고민 기록 수(건)', family: 'process-composition', observations: compositionObservations('worry') }),
+    ];
     holmAdjust([...core, ...personality, ...process]);
     holmAdjust(composition);
     holmAdjust(personalityComposition);
+    holmAdjust(processComposition);
     return {
       core,
       composition,
@@ -315,6 +321,7 @@ export function ResearchStatsTab({
       personalityComposition,
       personalityReliability,
       process,
+      processComposition,
       relationship: buildRelationshipResults({
         students: studentData, relationshipData,
         preMonth: researchPeriods.preMonths[0], postMonth: researchPeriods.postMonths[0],
@@ -325,15 +332,18 @@ export function ResearchStatsTab({
       }),
     };
   }, [studentStats, personalityTests, studentData, emotionData, relationshipData, sctTests, htpTests, researchPeriods, getMonthFromDate]);
-  const comparisons = [...analyses.core, ...analyses.personality, ...analyses.process];
-  const validResults = comparisons.filter((result) => !result.insufficient);
-  const coverage = studentData.length ? (pairedStudents.length / studentData.length) * 100 : 0;
+  const groupComparisons = [...analyses.composition, ...analyses.personalityComposition, ...analyses.processComposition];
+  const pairedComparisons = [...analyses.core, ...analyses.personality, ...analyses.process];
+  const validResults = groupComparisons.filter((result) => !result.insufficient);
+  const overlapRate = Math.max(preParticipants, postParticipants)
+    ? (continuingStudents / Math.max(preParticipants, postParticipants)) * 100
+    : 0;
   const significantCount = validResults.filter((result) => result.significant).length;
-  const validationStatus = pairedStudents.length < 3
-    ? { tone: 'invalid', label: '추론분석 불가', detail: '완전 대응표본이 3명 미만입니다. 기술통계만 해석할 수 있습니다.' }
-    : coverage < 80
-      ? { tone: 'caution', label: '결측 편향 확인 필요', detail: `완전 대응률이 ${formatNumber(coverage)}%입니다. 제외 표본의 특성과 탈락 원인을 보고서에 기술하세요.` }
-      : { tone: 'valid', label: '집단 비교 가능', detail: '사전·사후 완전 대응표본이 확보되었습니다. 표의 검정 결과와 효과크기를 함께 해석하세요.' };
+  const validationStatus = Math.min(preParticipants, postParticipants) < 2
+    ? { tone: 'invalid', label: '추론분석 불가', detail: '사전 또는 사후 집단이 2명 미만입니다. 기술통계만 해석할 수 있습니다.' }
+    : preOnlyStudents || postOnlyStudents
+      ? { tone: 'valid', label: '구성 변동 반영 완료', detail: `사전만 관측 ${preOnlyStudents}명과 사후만 관측 ${postOnlyStudents}명을 제외하지 않고 집단 분석에 포함했습니다.` }
+      : { tone: 'valid', label: '집단 비교 가능', detail: '두 시점의 학급 전체 자료를 사용했으며, 반복 관측의 상관을 검정에 반영했습니다.' };
   const analysisTarget = (!isAdminMode && teacherInfo?.grade && teacherInfo?.class)
     ? `${selectedSchool} ${teacherInfo.grade}학년 ${teacherInfo.class}반`
     : selectedSchool;
@@ -341,20 +351,19 @@ export function ResearchStatsTab({
     analysisTarget,
     prePeriod: descriptive.prePeriod,
     postPeriod: descriptive.postPeriod,
-    totalStudents: studentData.length,
+    totalStudents: observedStudents,
     preParticipants,
     postParticipants,
     pairedN: pairedStudents.length,
-    excludedN: excludedStudents,
     preOnlyN: preOnlyStudents,
     postOnlyN: postOnlyStudents,
-    coverage,
-    comparisons,
-    compositionComparisons: [...analyses.composition, ...analyses.personalityComposition].filter((result) => !result.insufficient),
+    coverage: overlapRate,
+    comparisons: groupComparisons,
+    pairedComparisons,
     relationship: analyses.relationship,
     qualitative: analyses.qualitative,
     reliability: analyses.personalityReliability,
-  }), [analysisTarget, descriptive, studentData.length, preParticipants, postParticipants, pairedStudents.length, excludedStudents, preOnlyStudents, postOnlyStudents, coverage, comparisons, analyses]);
+  }), [analysisTarget, descriptive, observedStudents, preParticipants, postParticipants, pairedStudents.length, preOnlyStudents, postOnlyStudents, overlapRate, groupComparisons, pairedComparisons, analyses]);
 
   async function copyAcademicReport() {
     try {
@@ -422,17 +431,17 @@ export function ResearchStatsTab({
               <p>{descriptive.prePeriod} 대비 {descriptive.postPeriod}</p>
             </div>
             <dl className="ppa-report-meta">
-              <div><dt>분석 단위</dt><dd>동일 학생 대응표본</dd></div>
-              <div><dt>검정 방법</dt><dd>지표별 정확검정</dd></div>
+              <div><dt>주 분석 단위</dt><dd>시점별 학급 전체 집단</dd></div>
+              <div><dt>검정 방법</dt><dd>표본 중첩 구조별 자동 적용</dd></div>
               <div><dt>다중비교</dt><dd>Holm 보정 · α = .05</dd></div>
             </dl>
           </section>
 
           <section className="ppa-summary" aria-label="분석 요약">
             <div className="ppa-summary-metrics">
-              <div><span>사전 / 사후 참여</span><strong>{preParticipants} / {postParticipants}명</strong><small>해당 월 기록 보유 학생</small></div>
-              <div><span>완전 대응표본</span><strong>{pairedStudents.length}명</strong><small>전체 {studentData.length}명 중 {formatNumber(coverage)}%</small></div>
-              <div><span>학급 구성 변동</span><strong>+{postOnlyStudents} / -{preOnlyStudents}명</strong><small>사후 신규 관측 / 사전만 관측</small></div>
+              <div><span>사전 집단</span><strong>{preParticipants}명</strong><small>사전 월 유효 기록 학생</small></div>
+              <div><span>사후 집단</span><strong>{postParticipants}명</strong><small>사후 월 유효 기록 학생</small></div>
+              <div><span>집단 구성</span><strong>{continuingStudents}명 중첩</strong><small>사후 신규 {postOnlyStudents}명 · 사전만 {preOnlyStudents}명</small></div>
               <div><span>유의한 집단 변화</span><strong>{significantCount}개</strong><small>p &lt; .05 기준 · {validResults.length}개 지표 분석</small></div>
             </div>
             <div className={`ppa-validation-status is-${validationStatus.tone}`}>
@@ -448,25 +457,14 @@ export function ResearchStatsTab({
           <section className="ppa-section">
             <div className="ppa-section-heading compact">
               <div>
-                <span className="ppa-kicker">핵심 집단 분석</span>
-                <h3>핵심 정서 결과</h3>
-                <p>긍정·부정 정서 구성비와 감정 다양성의 동일 학생 변화를 정확검정으로 분석합니다.</p>
-              </div>
-            </div>
-            <NumericAnalysisTable results={analyses.core} />
-          </section>
-
-          <section className="ppa-section">
-            <div className="ppa-section-heading compact">
-              <div>
-                <span className="ppa-kicker">학급 구성 포함 보조 분석</span>
-                <h3>사전·사후 학급 전체 변화</h3>
-                <p>사전 {preParticipants}명과 사후 {postParticipants}명의 자료를 모두 사용하면서, 두 시점에 참여한 {continuingStudents}명의 반복측정 상관을 함께 반영합니다.</p>
+                <span className="ppa-kicker">주 분석 · 학급 전체</span>
+                <h3>학급 집단 핵심 정서 변화</h3>
+                <p>사전과 사후에 측정된 학생을 모두 포함하여 긍정·부정 정서 구성비와 감정 다양성의 집단 평균 차이를 분석합니다.</p>
               </div>
             </div>
             <div className="ppa-composition-note">
-              <strong><i className="bx bx-info-circle" /> 이 결과가 답하는 질문</strong>
-              <p>신규 관측 {postOnlyStudents}명과 사전만 관측된 {preOnlyStudents}명을 포함했을 때 학급 전체의 평균 구성이 달라졌는지를 보여줍니다. 신규 학생에게 사전 자료가 없으므로 이 표는 개인의 향상이나 교육활동의 인과 효과를 뜻하지 않으며, 동일 학생 변화는 위의 핵심 집단 분석을 기준으로 해석해야 합니다.</p>
+              <strong><i className="bx bx-group" /> 전입·전출 학생을 제외하지 않습니다</strong>
+              <p>사전 {preParticipants}명과 사후 {postParticipants}명의 자료를 모두 사용합니다. 두 시점에 참여한 {continuingStudents}명의 반복측정 상관은 반영하고, 사후 신규 {postOnlyStudents}명과 사전만 관측된 {preOnlyStudents}명도 각 시점 집단에 포함합니다.</p>
             </div>
             <CompositionAnalysisTable results={analyses.composition} />
           </section>
@@ -474,17 +472,32 @@ export function ResearchStatsTab({
           <section className="ppa-section">
             <div className="ppa-section-heading compact">
               <div>
-                <span className="ppa-kicker">심리검사</span>
-                <h3>Big Five 5요인 대응 비교</h3>
-                <p>동일 학생의 성격검사 영역 점수를 비교합니다. 점수의 증감은 개선·악화를 뜻하지 않으며 탐색적으로 해석합니다.</p>
+                <span className="ppa-kicker">보조 분석 · 지속 재학생</span>
+                <h3>동일 학생 개인 내 변화</h3>
+                <p>두 시점에 모두 유효한 기록이 있는 {pairedStudents.length}명의 변화만 별도로 확인합니다. 학급 전체 결론은 위의 주 집단 분석을 기준으로 합니다.</p>
               </div>
             </div>
-            <NumericAnalysisTable results={analyses.personality} />
-            {analyses.personalityComposition.some((result) => !result.insufficient) ? (
+            <div className="ppa-composition-note">
+              <strong><i className="bx bx-info-circle" /> 참고 분석으로만 해석</strong>
+              <p>이 표는 지속 재학생의 개인 내 변화 방향을 보여주지만 전입·전출 학생을 포함하지 않습니다. 따라서 실제 학급 구성 전체를 대표하는 주 결과로 사용하지 않습니다.</p>
+            </div>
+            <NumericAnalysisTable results={analyses.core} />
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">심리검사</span>
+                <h3>Big Five 5요인 집단 비교</h3>
+                <p>각 시점에 성격검사를 실시한 학생 전체의 5요인 평균을 비교합니다. 점수의 증감은 개선·악화를 뜻하지 않으며 탐색적으로 해석합니다.</p>
+              </div>
+            </div>
+            <CompositionAnalysisTable results={analyses.personalityComposition} />
+            {analyses.personality.some((result) => !result.insufficient) ? (
               <div className="ppa-secondary-analysis">
-                <h4>학급 구성 포함 Big Five 보조 분석</h4>
-                <p>사전 또는 사후에만 검사한 학생도 포함한 시점별 학급 전체 비교입니다. 개인의 성격 변화가 아니라 검사 참여자 구성까지 반영된 평균 차이로 해석합니다.</p>
-                <CompositionAnalysisTable results={analyses.personalityComposition} />
+                <h4>지속 재학생 Big Five 참고 분석</h4>
+                <p>두 시점에 모두 검사한 동일 학생의 개인 내 변화입니다. 학급 전체의 성격 특성 차이는 위 집단 비교를 기준으로 해석합니다.</p>
+                <NumericAnalysisTable results={analyses.personality} />
               </div>
             ) : null}
             <div className="ppa-reliability-block">
@@ -536,11 +549,11 @@ export function ResearchStatsTab({
             <div className="ppa-section-heading compact">
               <div>
                 <span className="ppa-kicker">과정지표</span>
-                <h3>참여와 기록 행동 변화</h3>
-                <p>참여 여부는 정확 McNemar 검정, 기록 건수는 정확 부호순위 검정을 적용합니다.</p>
+                <h3>학급 집단 기록 행동 변화</h3>
+                <p>각 시점의 유효 참여 학생 전체를 대상으로 감정 기록 수와 고민 기록 수의 집단 평균 차이를 분석합니다.</p>
               </div>
             </div>
-            <NumericAnalysisTable results={analyses.process} />
+            <CompositionAnalysisTable results={analyses.processComposition} />
           </section>
 
           <section className="ppa-section ppa-qualitative-section">
@@ -595,13 +608,13 @@ export function ResearchStatsTab({
               <article className="ppa-paper-block ppa-paper-results">
                 <h4>집단 사전·사후 결과</h4>
                 <div>
-                  {academicReport.resultParagraphs.map((paragraph, index) => <p key={comparisons[index].key}>{paragraph}</p>)}
+                  {academicReport.resultParagraphs.map((paragraph, index) => <p key={groupComparisons[index].key}>{paragraph}</p>)}
                 </div>
               </article>
-              <article className="ppa-paper-block">
-                <h4>학급 구성 포함 보조 분석</h4>
-                <p className="ppa-preserve-lines">{academicReport.compositionText}</p>
-              </article>
+              {academicReport.pairedText ? <article className="ppa-paper-block">
+                <h4>지속 재학생 참고 분석</h4>
+                <p className="ppa-preserve-lines">{academicReport.pairedText}</p>
+              </article> : null}
               <article className="ppa-paper-block">
                 <h4>교우관계 변화</h4>
                 <p>{academicReport.relationshipText}</p>
@@ -624,8 +637,8 @@ export function ResearchStatsTab({
           <section className="ppa-section ppa-individual-section">
             <div className="ppa-section-heading compact">
               <div>
-                <span className="ppa-kicker">개인 수준 기술통계</span>
-                <h3>학생별 {individualMetric.label} 변화</h3>
+                <span className="ppa-kicker">지속 재학생 참고 자료</span>
+                <h3>동일 학생별 {individualMetric.label} 변화</h3>
                 <p>{individualMetric.description} 개인별 수치는 임상적 개선이나 악화를 판정하는 지표가 아닙니다.</p>
               </div>
               <div className="ppa-individual-tools">
@@ -670,11 +683,11 @@ export function ResearchStatsTab({
           <section className="ppa-method-section">
             <h3><i className="bx bx-shield-quarter" /> 분석 기준과 해석 유의사항</h3>
             <ul>
-              <li>지정한 사전 월과 사후 월에 각각 감정 기록이 2건 이상 있는 동일 학생만 완전 대응표본으로 포함했습니다.</li>
-              <li>수치형 대응자료에는 정확 Wilcoxon 부호순위 검정, 참여 여부에는 정확 McNemar 검정을 사용했습니다.</li>
+              <li>주 분석에는 지정한 각 측정 월에 감정 기록이 2건 이상 있는 학생을 시점별 학급 집단으로 각각 포함했습니다.</li>
+              <li>전입·전출 학생을 제외하지 않으며, 표본의 중첩 구조에 따라 부분중첩·독립·대응 t 검정을 자동 적용합니다.</li>
               <li>다중 수치지표의 가족wise 오류율을 관리하기 위해 Holm 보정 p값을 최종 유의성 판단에 사용했습니다.</li>
-              <li>효과크기 rᵣᵦ의 절댓값은 0.10 미만 매우 작음, 0.10 이상 작음, 0.30 이상 중간, 0.50 이상 큼으로 해석합니다.</li>
-              <li>단일집단 사전·사후 변화는 인과효과를 증명하지 않으며, 상담 기록과 교실 관찰을 함께 검토해야 합니다.</li>
+              <li>주 분석의 Hedges' g는 0.20 전후 작음, 0.50 전후 중간, 0.80 이상 큰 차이의 참고 기준으로 해석합니다.</li>
+              <li>집단 구성 변화와 시점 효과가 함께 반영되므로 결과는 개인의 평균 성장이나 교육활동의 인과효과를 뜻하지 않습니다.</li>
             </ul>
           </section>
         </>

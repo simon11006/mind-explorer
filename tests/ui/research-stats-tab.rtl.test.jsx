@@ -44,13 +44,13 @@ describe('ResearchStatsTab', () => {
     expect(container.textContent).toContain('사전·사후 측정 월 지정');
     expect(container.querySelectorAll('input[type="month"]')).toHaveLength(2);
     expect(container.textContent).toContain('Wilcoxon 부호순위 검정');
-    expect(container.textContent).toContain('핵심 정서 결과');
-    expect(container.textContent).toContain('Big Five 5요인 대응 비교');
+    expect(container.textContent).toContain('학급 집단 핵심 정서 변화');
+    expect(container.textContent).toContain('Big Five 5요인 집단 비교');
     expect(container.textContent).toContain('학급 관계망 사전·사후 변화');
-    expect(container.textContent).toContain('참여와 기록 행동 변화');
+    expect(container.textContent).toContain('학급 집단 기록 행동 변화');
     expect(container.textContent).toContain('SCT·HTP 사전·사후 자료 비교');
     expect(container.textContent).toContain('자료 검증 결과');
-    expect(container.textContent).toContain('효과크기 rᵣᵦ');
+    expect(container.textContent).toContain("효과크기 Hedges' g");
     expect(container.textContent).toContain('논문·사례연구 보고서용 결과 서술');
     expect(container.textContent).toContain('집단 사전·사후 결과');
     expect(container.textContent).toContain('전체 문안 복사');
@@ -61,19 +61,20 @@ describe('ResearchStatsTab', () => {
 
   it('shows report values with at most two decimal places except p-values', () => {
     const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
-    const row = Array.from(container.querySelectorAll('.ppa-table tbody tr'))
+    const row = Array.from(container.querySelectorAll('.ppa-composition-table tbody tr'))
       .find((item) => item.textContent.includes('긍정 정서 비율'));
     const cells = row.querySelectorAll('td');
-    expect(cells[1].textContent).toBe('50.00 (0.00)');
-    expect(cells[2].textContent).toBe('100.00 (0.00)');
+    expect(cells[0].textContent).toBe('3명 · 50.00 (0.00)');
+    expect(cells[1].textContent).toBe('3명 · 100.00 (0.00)');
+    expect(cells[2].textContent).toBe('3 / 0 / 0');
     expect(cells[3].textContent).toBe('+50.00');
-    expect(cells[4].textContent).toBe('50.00 ~ 50.00');
-    expect(cells[5].textContent).toContain('정확 Wilcoxon 부호순위 검정');
-    expect(cells[6].textContent).toBe('0.250');
-    expect(cells[7].textContent).toBe('1.000');
+    expect(cells[4].textContent).toBe('-');
+    expect(cells[5].textContent).toContain('분산 0 · 추론 불가');
+    expect(cells[6].textContent).toBe('-');
+    expect(cells[7].textContent).toBe('-');
   });
 
-  it('includes newcomers in a separate partially overlapping class comparison', () => {
+  it('includes newcomers in the primary partially overlapping class comparison', () => {
     const newcomers = Array.from({ length: 7 }, (_, index) => ({
       id: `new-${index + 1}`, studentId: `new-${index + 1}`, name: `신규${index + 1}`,
       grade: 4, class: 1,
@@ -92,8 +93,8 @@ describe('ResearchStatsTab', () => {
     };
     const { container } = render(<ResearchStatsTab {...turnoverProps} onApplyResearchPeriod={vi.fn()} />);
 
-    expect(container.textContent).toContain('학급 구성 포함 보조 분석');
-    expect(container.textContent).toContain('+7 / -0명');
+    expect(container.textContent).toContain('주 분석 · 학급 전체');
+    expect(container.textContent).toContain('사후 신규 7명 · 사전만 0명');
     expect(container.textContent).toContain('사전 3명과 사후 10명의 자료를 모두 사용');
     expect(container.textContent).toContain('Welch형 부분중첩 표본 t 검정');
     expect(container.querySelector('.ppa-composition-table').textContent).toContain('3 / 0 / 7');
@@ -101,7 +102,7 @@ describe('ResearchStatsTab', () => {
 
   it('switches the full-height individual table between emotion ratio metrics', () => {
     const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
-    expect(container.textContent).toContain('학생별 긍정 정서 비율 변화');
+    expect(container.textContent).toContain('동일 학생별 긍정 정서 비율 변화');
 
     fireEvent.click(Array.from(container.querySelectorAll('.ppa-metric-switch button'))
       .find((button) => button.textContent === '부정 정서 비율'));

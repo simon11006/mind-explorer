@@ -50,6 +50,39 @@ describe('research analysis engine', () => {
     expect(result.rawP).toBeLessThanOrEqual(1);
   });
 
+  it('uses all students when the pre and post cohorts do not overlap', () => {
+    const result = partiallyOverlappingNumericResult({
+      key: 'independent-cohorts', label: '비중첩 집단', family: 'core',
+      observations: [
+        { pre: 10, post: null }, { pre: 12, post: null }, { pre: 14, post: null },
+        { pre: null, post: 15 }, { pre: null, post: 18 }, { pre: null, post: 21 },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      preN: 3, postN: 3, pairedN: 0, preOnlyN: 3, postOnlyN: 3,
+      insufficient: false, testName: 'Welch 독립표본 t 검정',
+    });
+    expect(result.rawP).toBeGreaterThanOrEqual(0);
+    expect(result.rawP).toBeLessThanOrEqual(1);
+  });
+
+  it('does not claim significance when both cohorts have zero variance', () => {
+    const result = partiallyOverlappingNumericResult({
+      key: 'zero-variance', label: '분산 없음', family: 'core',
+      observations: [
+        { pre: 10, post: 20 }, { pre: 10, post: 20 }, { pre: 10, post: 20 },
+      ],
+    });
+
+    expect(result).toMatchObject({
+      nonInferential: true, significant: false, rawP: null,
+      testName: '분산 0 · 추론 불가',
+    });
+    expect(result.ciLow).toBeNull();
+    expect(result.hedgesG).toBeNull();
+  });
+
   it('applies monotonic Holm adjustment', () => {
     const rows = [{ rawP: 0.01 }, { rawP: 0.03 }, { rawP: 0.04 }].map((row, index) => ({ ...row, key: index }));
     holmAdjust(rows);
