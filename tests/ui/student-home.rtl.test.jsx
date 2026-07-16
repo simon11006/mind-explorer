@@ -88,6 +88,21 @@ describe('StudentHome — classic 호환 계약', () => {
   });
 });
 
+describe('StudentHome — 태블릿 2열 배치(has-teacher-items)', () => {
+  it('선생님 안내가 있으면 루트에 has-teacher-items 클래스를 붙인다(미션 옆에 자리를 만들기 위함)', () => {
+    mockHook.mockReturnValue(LOADED);
+    const { container } = render(<StudentHome />);
+    expect(container.querySelector('.student-home.has-teacher-items')).toBeTruthy();
+  });
+
+  it('선생님 안내가 없으면 has-teacher-items가 붙지 않는다(미션이 전체 폭을 쓰도록)', () => {
+    mockHook.mockReturnValue({ ...LOADED, data: { ...LOADED.data, missionItems: [], homeItems: [] } });
+    const { container } = render(<StudentHome />);
+    expect(container.querySelector('.student-home.has-teacher-items')).toBeNull();
+    expect(container.querySelector('.student-home')).toBeTruthy();
+  });
+});
+
 describe('StudentHome — 오늘의 미션 / 레벨', () => {
   it('선생님 활동과 오늘의 기본 미션을 별도 구역으로 렌더한다', () => {
     mockHook.mockReturnValue(LOADED);

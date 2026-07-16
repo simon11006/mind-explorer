@@ -40,29 +40,39 @@
 
 /* 학생들은 주로 태블릿으로 쓴다 — 가로 화면(≥900px)에서는 세로 한 줄 쌓기 대신
    2열 그리드로 배치해 스크롤 없이 한 화면에 들어가게 한다(2026-07-16 피드백).
-   [인사 | 마음 친구] / [상담 알림(전체 폭)] / [선생님 안내 | 오늘의 미션] / [푸터(전체 폭)] */
+   [인사 | 마음 친구] / [상담 알림(전체 폭)] / [오늘의 미션 | 선생님 안내] / [푸터(전체 폭)]
+   (2026-07-17: 오늘의 미션·선생님 안내 좌우 순서 교체)
+   grid-column 숫자만으로 배치하면 뒤 항목(teacher, col2)보다 앞 항목의 열 번호가 더 클 때
+   자동배치 커서가 같은 행에 넣어주지 않고 다음 행으로 넘겨버리는 그리드 스펙 동작 때문에
+   두 카드가 나란히 붙지 않고 세로로 밀려 다시 스크롤이 생겼다 — named area로 명시 배치한다. */
 @media (min-width: 900px) {
     #student-dashboard .student-home {
         display: grid;
         grid-template-columns: 1fr 1fr;
         align-items: stretch;
         width: min(1120px, 100%);
+        grid-template-areas:
+            "hero level"
+            "counseling counseling"
+            "todo todo"
+            "footer footer";
     }
 
-    #student-dashboard .sh-counseling,
-    #student-dashboard .sh-todo,
-    #student-dashboard .student-home .dashboard-footer {
-        grid-column: 1 / -1;
+    /* 선생님 안내가 있을 때만 미션 옆에 자리를 만든다(없으면 위 기본 템플릿대로 미션이 전체 폭). */
+    #student-dashboard .student-home.has-teacher-items {
+        grid-template-areas:
+            "hero level"
+            "counseling counseling"
+            "todo teacher"
+            "footer footer";
     }
 
-    /* 선생님 안내가 있을 때만 미션과 좌우로 나란히 — 없으면 미션이 전체 폭을 쓴다. */
-    #student-dashboard .sh-teacher-activities {
-        grid-column: 1;
-    }
-
-    #student-dashboard .sh-teacher-activities ~ .sh-todo {
-        grid-column: 2;
-    }
+    #student-dashboard .sh-hero { grid-area: hero; }
+    #student-dashboard .sh-level { grid-area: level; }
+    #student-dashboard .sh-counseling { grid-area: counseling; }
+    #student-dashboard .sh-todo { grid-area: todo; }
+    #student-dashboard .sh-teacher-activities { grid-area: teacher; }
+    #student-dashboard .student-home .dashboard-footer { grid-area: footer; }
 }
 
 /* ---------- 공통 등장 애니메이션 ---------- */

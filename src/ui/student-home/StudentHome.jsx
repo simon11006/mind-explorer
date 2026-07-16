@@ -134,8 +134,10 @@ export function StudentHome() {
     return { ...item, ...timed, key: item.key };
   }).concat(missionItems.filter((item) => !representedMissionIds.has(item.id)));
 
+  const hasTeacherItems = !loading && teacherItems.length > 0;
+
   return (
-    <div className="student-home">
+    <div className={`student-home${hasTeacherItems ? ' has-teacher-items' : ''}`}>
       {/* classic displayDashboardEmotionStatus()는 '#student-dashboard header'를 찾아 알림을
           주입한다(없으면 조용히 반환). 새 홈은 그 정보를 아래에서 직접 렌더하므로 header
           요소를 쓰지 않는 것으로 주입을 무해화한다. 클래스는 기존 테스트/스타일 호환용. */}
@@ -212,7 +214,7 @@ export function StudentHome() {
         </section>
       ) : null}
 
-      {!loading && teacherItems.length > 0 ? (
+      {hasTeacherItems ? (
         <section className="sh-teacher-activities">
           <div className="sh-section-head">
             <div>
