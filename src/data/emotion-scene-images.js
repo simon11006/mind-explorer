@@ -1,3 +1,4 @@
+const LEVEL_1 = '/assets/emotion-scenes/level-1-scenes.png';
 const LEVEL_2 = '/assets/emotion-scenes/level-2-scenes.png';
 const LEVEL_3 = '/assets/emotion-scenes/level-3-scenes.png';
 const LEVEL_4 = '/assets/emotion-scenes/level-4-scenes.png';
@@ -7,6 +8,16 @@ const LEVEL_7 = '/assets/emotion-scenes/level-7-scenes.png';
 const LEVEL_8 = '/assets/emotion-scenes/level-8-scenes.png';
 
 const SCENES = {
+  '행복해': [LEVEL_1, 5, 2, 0, 0],
+  '기대돼': [LEVEL_1, 5, 2, 1, 0],
+  '편안해': [LEVEL_1, 5, 2, 2, 0],
+  '만족해': [LEVEL_1, 5, 2, 3, 0],
+  '슬퍼': [LEVEL_1, 5, 2, 4, 0],
+  '화가 나': [LEVEL_1, 5, 2, 0, 1],
+  '걱정돼': [LEVEL_1, 5, 2, 1, 1],
+  '지루해': [LEVEL_1, 5, 2, 2, 1],
+  '궁금해': [LEVEL_1, 5, 2, 3, 1],
+  '피곤해': [LEVEL_1, 5, 2, 4, 1],
   '뿌듯해': [LEVEL_2, 4, 2, 0, 0],
   '외로워': [LEVEL_2, 4, 2, 1, 0],
   '고민돼': [LEVEL_2, 4, 2, 2, 0],

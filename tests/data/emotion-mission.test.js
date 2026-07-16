@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildEmotionMission } from '../../src/data/emotion-mission.js';
-import { emotionsAtLevel, nextLevelEmotions } from '../../src/data/emotion-catalog.js';
+import { EMOTION_CATALOG, emotionsAtLevel, nextLevelEmotions } from '../../src/data/emotion-catalog.js';
 
 describe('emotion detective missions', () => {
   it('builds elementary-level clues, labels, actions, and a situation illustration', () => {
@@ -30,8 +30,18 @@ describe('emotion detective missions', () => {
   it('gives every level-one preparation emotion a three-sentence story', () => {
     emotionsAtLevel(1).forEach((emotion) => {
       const mission = buildEmotionMission({ emotion, level: 1 });
+      expect(mission.scene?.src, emotion.name).toContain('level-1-scenes.png');
       expect(mission.story, emotion.name).toHaveLength(3);
       expect(mission.story.join(' '), emotion.name).not.toContain('{name}');
+    });
+  });
+
+  it('keeps story and situation art for every catalog emotion', () => {
+    EMOTION_CATALOG.forEach((emotion) => {
+      const mission = buildEmotionMission({ emotion, level: emotion.unlockLevel });
+      expect(mission.scene, emotion.name).toBeTruthy();
+      expect(mission.story, emotion.name).toHaveLength(3);
+      expect(mission.story.every((line) => line.length >= 18), emotion.name).toBe(true);
     });
   });
 });
