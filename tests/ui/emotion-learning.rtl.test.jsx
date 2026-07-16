@@ -51,7 +51,20 @@ describe('EmotionLearning 마음 탐정 미션', () => {
     expect(container.querySelector('.el-scene-illustration')).toBeTruthy();
     expect(container.querySelector('.el-scene-illustration').getAttribute('aria-label')).toContain('상황 그림');
     expect(container.querySelectorAll('.el-mission-progress li')).toHaveLength(4);
+    expect(container.querySelectorAll('.el-story-lines p')).toHaveLength(3);
     expect(container.textContent).toContain('단서 찾으러 가기');
+  });
+
+  it('단서와 감정 이름 단계까지 사건 그림과 짧은 이야기를 유지한다', async () => {
+    const { container } = await renderLearning();
+    fireEvent.click(buttonByText(container, '단서 찾으러 가기'));
+    expect(container.querySelector('.el-story-scene.is-compact .el-scene-illustration')).toBeTruthy();
+    expect(container.querySelectorAll('.el-story-scene.is-compact .el-story-lines p')).toHaveLength(3);
+
+    fireEvent.click(container.querySelector('.el-quiz-option'));
+    fireEvent.click(buttonByText(container, '마음 이름 찾기'));
+    expect(container.querySelector('.el-story-scene.is-compact .el-scene-illustration')).toBeTruthy();
+    expect(container.textContent).toContain('사건 다시 보기');
   });
 
   it('이미 배운 단어를 건너뛰고 다음 감정의 상황 그림을 보여준다', async () => {
@@ -59,7 +72,7 @@ describe('EmotionLearning 마음 탐정 미션', () => {
     const { container } = await renderLearning({}, makeIo({ words: { [pool[0].name]: '2026-07-01' } }));
     const illustration = container.querySelector('.el-scene-illustration');
     expect(illustration).toBeTruthy();
-    expect(illustration.getAttribute('aria-label')).toContain(pool[1].name === '외로워' ? '같이 놀 친구가 없을 때' : '상황');
+    expect(illustration.getAttribute('aria-label')).toContain(pool[1].name === '외로워' ? '벤치에 혼자 앉아' : '상황');
   });
 
   it('다른 단서를 골라도 꾸짖지 않고 설명한 뒤 계속 진행한다', async () => {

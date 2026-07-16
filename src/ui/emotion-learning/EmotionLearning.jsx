@@ -84,6 +84,34 @@ function MissionProgress({ step }) {
   );
 }
 
+function MissionStoryPanel({ mission, compact = false }) {
+  return (
+    <section className={`el-story-scene${compact ? ' is-compact' : ''}`} style={{ '--el-accent': mission.emotion.color }}>
+      {mission.scene ? (
+        <div
+          className="el-scene-illustration"
+          style={mission.scene.style}
+          role="img"
+          aria-label={`${mission.story.join(' ')} 상황 그림`}
+        />
+      ) : (
+        <div className="el-scene-character">
+          <EmotionImage emotion={mission.emotion} className="el-scene-image" alt={`${mission.character}이의 표정`} />
+          <strong>{mission.character}</strong>
+        </div>
+      )}
+      <div className="el-scene-dialogue">
+        <div className="el-scene-setting"><span>{mission.settingIcon}</span>{mission.setting}</div>
+        <small>{compact ? '사건 다시 보기' : `${mission.character}이에게 이런 일이 있었어요.`}</small>
+        <div className="el-story-lines">
+          {mission.story.map((line) => <p key={line}>{line}</p>)}
+        </div>
+        {!compact ? <span>{mission.thought}</span> : null}
+      </div>
+    </section>
+  );
+}
+
 export function EmotionLearning({
   grade,
   level,
@@ -221,27 +249,7 @@ export function EmotionLearning({
           </p>
         </div>
         <MissionProgress step={0} />
-        <section className="el-story-scene" style={{ '--el-accent': word.color }}>
-          {mission.scene ? (
-            <div
-              className="el-scene-illustration"
-              style={mission.scene.style}
-              role="img"
-              aria-label={`${mission.situation} 상황 그림`}
-            />
-          ) : (
-            <div className="el-scene-character">
-              <EmotionImage emotion={word} className="el-scene-image" alt={`${mission.character}이의 표정`} />
-              <strong>{mission.character}</strong>
-            </div>
-          )}
-          <div className="el-scene-dialogue">
-            <div className="el-scene-setting"><span>{mission.settingIcon}</span>{mission.setting}</div>
-            <small>{mission.character}이에게 이런 일이 있었어요.</small>
-            <p>“{mission.situation}”</p>
-            <span>{mission.thought}</span>
-          </div>
-        </section>
+        <MissionStoryPanel mission={mission} />
         <p className="el-guide-copy">표정과 몸의 느낌을 살펴보고 마음의 단서를 찾아봐요.</p>
         <div className="el-actions">
           <button className="el-quiz-btn" onClick={() => moveTo('clue')}>단서 찾으러 가기</button>
@@ -259,6 +267,7 @@ export function EmotionLearning({
           <h2 className="el-title">몸과 생각은 어떤 신호를 보낼까요?</h2>
         </div>
         <MissionProgress step={1} />
+        <MissionStoryPanel mission={mission} compact />
         <div className="el-mission-card">
           <p className="el-mission-prompt">{mission.character}이에게 가장 잘 맞는 단서를 골라보세요.</p>
           <div className="el-choice-list">
@@ -297,6 +306,7 @@ export function EmotionLearning({
           <p className="el-subtitle">마음에는 여러 이름이 있을 수 있어요. 오늘 사건에 가장 가까운 말을 골라봐요.</p>
         </div>
         <MissionProgress step={2} />
+        <MissionStoryPanel mission={mission} compact />
         <div className="el-mission-card">
           <div className="el-label-options">
             {mission.labelOptions.map((option) => (

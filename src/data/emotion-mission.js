@@ -1,6 +1,7 @@
 import { MAX_LEVEL, emotionsForLevel } from './emotion-catalog.js';
 import { getEmotionContent } from './emotion-content.js';
 import { getEmotionScene } from './emotion-scene-images.js';
+import { getEmotionStory } from './emotion-stories.js';
 
 const FAMILY_GUIDES = {
   joy: {
@@ -70,13 +71,15 @@ export function buildEmotionMission({ emotion, level, random = Math.random }) {
   const guide = FAMILY_GUIDES[emotion.family] || FAMILY_GUIDES.neutral;
   const situation = content.examples?.[0] || content.meaning;
   const character = Number.isFinite(Number(level)) && Number(level) >= 5 ? '지우' : '하진';
+  const story = getEmotionStory(emotion.name, character);
   return {
     emotion,
     scene: getEmotionScene(emotion.name),
     character,
-    setting: guide.setting,
-    settingIcon: guide.settingIcon,
+    setting: story?.setting || guide.setting,
+    settingIcon: story?.settingIcon || guide.settingIcon,
     situation,
+    story: story?.lines || [situation],
     thought: `“내 마음이 왜 이러지?”`,
     meaning: content.meaning,
     clueOptions: shuffled(guide.clues.map((text, index) => ({ text, correct: index === 0 })), random),

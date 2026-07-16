@@ -270,7 +270,9 @@
 
 .el-scene-setting span { font-size: 1.1rem; }
 .el-scene-dialogue small { color: #708095; font-size: 0.76rem; font-weight: 800; }
-.el-scene-dialogue p { margin: 8px 0 15px; color: #17233b; font-size: 1.08rem; font-weight: 850; line-height: 1.65; }
+.el-story-lines { margin: 8px 0 15px; }
+.el-story-lines p { margin: 0 0 8px; color: #17233b; font-size: 0.94rem; font-weight: 720; line-height: 1.65; }
+.el-story-lines p:last-child { margin-bottom: 0; }
 .el-scene-dialogue > span { color: #7d4d20; font-size: 0.9rem; font-weight: 800; }
 
 .el-scene-character {
@@ -285,6 +287,19 @@
 
 .el-scene-image { width: 150px; height: 150px; object-fit: contain; }
 .el-guide-copy { margin: 16px auto 0; color: #526477; text-align: center; font-size: 0.9rem; }
+
+.el-story-scene.is-compact {
+  grid-template-columns: minmax(180px, 0.65fr) minmax(0, 1.35fr);
+  max-width: 680px;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 18px rgba(34, 55, 82, 0.08);
+}
+
+.el-story-scene.is-compact .el-scene-illustration { min-height: 190px; }
+.el-story-scene.is-compact .el-scene-dialogue { padding: 16px 18px; }
+.el-story-scene.is-compact .el-scene-setting { margin-bottom: 7px; }
+.el-story-scene.is-compact .el-story-lines { margin: 5px 0 0; }
+.el-story-scene.is-compact .el-story-lines p { margin-bottom: 4px; font-size: 0.78rem; line-height: 1.45; }
 
 .el-mission-card { padding: 24px; }
 .el-mission-prompt { margin: 0 0 16px; color: #364b64; font-size: 0.93rem; font-weight: 800; text-align: center; }
@@ -368,4 +383,6 @@
   .el-label-option { min-height: 88px; flex-direction: row; }
   .el-label-image { width: 58px; height: 58px; }
   .el-mission-progress li { gap: 3px; font-size: 0.7rem; }
+  .el-story-scene.is-compact { grid-template-columns: 1fr; }
+  .el-story-scene.is-compact .el-scene-illustration { min-height: 180px; }
 }
