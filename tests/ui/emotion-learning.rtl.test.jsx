@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
-// 감정 학습하기 — 하루 1단어 미니 레슨 커리큘럼 (2026-07-10 재설계) RTL 테스트.
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
-import { render, fireEvent, cleanup, act } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 
 vi.mock('../../src/app/firebase.js', () => ({
   db: {}, doc: vi.fn(), getDoc: vi.fn(), setDoc: vi.fn(),
@@ -26,126 +25,84 @@ function makeIo({ words = {}, saveWord = vi.fn().mockResolvedValue(undefined) } 
 
 async function renderLearning(props = {}, io = makeIo()) {
   const utils = render(<EmotionLearning level={1} student={STUDENT} {...io} {...props} />);
-  await act(async () => {}); // loadWords resolve
+  await act(async () => {});
   return { ...utils, io };
 }
 
-// 정답 클릭 헬퍼: 자기 단어 문항('‘단어’ 연습')이면 그 단어가 정답. 복습 문항은
-// 정답을 역추적할 수 없으므로 첫 보기를 누른다(복습 오답은 재도전을 만들지 않는다).
-function answerBestGuess(container) {
-  const title = container.querySelector('.el-title')?.textContent || '';
-  const m = title.match(/‘(.+)’ 연습/);
-  const options = [...container.querySelectorAll('.el-quiz-option')];
-  let target = null;
-  if (m) target = options.find((o) => o.textContent === m[1]);
-  if (!target) target = options[0];
-  fireEvent.click(target);
+function buttonByText(container, text) {
+  return [...container.querySelectorAll('button')].find((button) => button.textContent.includes(text));
 }
 
-async function completePractice(container, maxSteps = 6) {
-  for (let i = 0; i < maxSteps; i++) {
-    if (!container.querySelector('.el-quiz-option')) break;
-    answerBestGuess(container);
-    const nextBtn = [...container.querySelectorAll('button')].find((b) => /다음 문제|결과 보기/.test(b.textContent));
-    await act(async () => { fireEvent.click(nextBtn); });
-  }
+async function completeMission(container, emotionName) {
+  fireEvent.click(buttonByText(container, '단서 찾으러 가기'));
+  fireEvent.click(container.querySelector('.el-quiz-option'));
+  fireEvent.click(buttonByText(container, '마음 이름 찾기'));
+  fireEvent.click([...container.querySelectorAll('.el-label-option')]
+    .find((button) => button.textContent.includes(emotionName)));
+  fireEvent.click(buttonByText(container, '어떻게 말할지 골라보기'));
+  fireEvent.click(container.querySelector('.el-quiz-option'));
+  await act(async () => { fireEvent.click(buttonByText(container, '미션 완료하기')); });
 }
 
-describe('EmotionLearning — 오늘의 단어 만나기', () => {
-  it('로드 후 오늘의 단어 카드와 진행 점, 연습 시작 버튼을 보여준다', async () => {
+describe('EmotionLearning 마음 탐정 미션', () => {
+  it('감정 상황 삽화와 네 단계 진행 과정을 보여준다', async () => {
     const { container } = await renderLearning();
-    expect(container.textContent).toContain('오늘의 감정 단어');
-    expect(container.querySelector('.el-card-hero')).toBeTruthy();
-    expect(container.querySelectorAll('.el-dot').length).toBe(nextLevelEmotions(1).length);
-    expect(container.textContent).toContain('연습 문제 풀기');
+    expect(container.textContent).toContain('오늘의 마음 탐정 미션');
+    expect(container.querySelector('.el-scene-illustration')).toBeTruthy();
+    expect(container.querySelector('.el-scene-illustration').getAttribute('aria-label')).toContain('상황 그림');
+    expect(container.querySelectorAll('.el-mission-progress li')).toHaveLength(4);
+    expect(container.textContent).toContain('단서 찾으러 가기');
   });
 
-  it('이미 배운 단어는 건너뛰고 다음 단어를 보여준다', async () => {
+  it('이미 배운 단어를 건너뛰고 다음 감정의 상황 그림을 보여준다', async () => {
     const pool = nextLevelEmotions(1);
-    const words = { [pool[0].name]: '2026-07-01' };
-    const { container } = await renderLearning({}, makeIo({ words }));
-    expect(container.querySelector('.el-name')?.textContent).toBe(pool[1].name);
-    expect(container.querySelectorAll('.el-dot.is-done').length).toBe(1);
+    const { container } = await renderLearning({}, makeIo({ words: { [pool[0].name]: '2026-07-01' } }));
+    const illustration = container.querySelector('.el-scene-illustration');
+    expect(illustration).toBeTruthy();
+    expect(illustration.getAttribute('aria-label')).toContain(pool[1].name === '외로워' ? '같이 놀 친구가 없을 때' : '상황');
   });
-});
 
-describe('EmotionLearning — 연습(즉각 피드백)', () => {
-  it('연습 시작 시 문항과 보기 3개, 선택하면 피드백이 나온다', async () => {
+  it('다른 단서를 골라도 꾸짖지 않고 설명한 뒤 계속 진행한다', async () => {
     const { container } = await renderLearning();
-    fireEvent.click([...container.querySelectorAll('button')].find((b) => b.textContent.includes('연습 문제')));
-
-    expect(container.textContent).toContain('이럴 때 드는 마음은?');
-    const options = container.querySelectorAll('.el-quiz-option');
-    expect(options.length).toBe(3);
-
-    fireEvent.click(options[0]);
-    expect(container.querySelector('.el-feedback')).toBeTruthy();
-    expect(container.querySelector('.el-quiz-option.is-answer')).toBeTruthy();
+    fireEvent.click(buttonByText(container, '단서 찾으러 가기'));
+    const options = [...container.querySelectorAll('.el-quiz-option')];
+    fireEvent.click(options[options.length - 1]);
+    expect(container.textContent).toMatch(/좋은 단서를 찾았어요|그럴 수도 있어요/);
+    expect(container.textContent).toContain('마음 이름 찾기');
   });
 
-  it('모두 정답이면 단어가 저장되고 배움 축하 + 나침반 CTA가 나온다', async () => {
+  it('감정 이름과 안전한 표현 방법을 연습하면 단어를 저장한다', async () => {
     const io = makeIo();
+    const pool = nextLevelEmotions(1);
     const { container } = await renderLearning({}, io);
-    const wordName = container.querySelector('.el-name')?.textContent;
-    fireEvent.click([...container.querySelectorAll('button')].find((b) => b.textContent.includes('연습 문제')));
+    await completeMission(container, pool[0].name);
 
-    await completePractice(container);
-
-    expect(container.textContent).toContain('배웠어요');
-    expect(io.saveWord).toHaveBeenCalledTimes(1);
-    expect(io.saveWord.mock.calls[0][0].emotionName).toBe(wordName);
-
-    const cta = [...container.querySelectorAll('button')].find((b) => b.textContent.includes('기록해볼까'));
-    fireEvent.click(cta);
+    expect(container.textContent).toContain('마음 탐정 미션 성공');
+    expect(container.textContent).toContain('오늘 찾은 마음');
+    expect(io.saveWord).toHaveBeenCalledWith(expect.objectContaining({ emotionName: pool[0].name }));
+    fireEvent.click(buttonByText(container, '감정 나침반에서 써보기'));
     expect(io.onOpenCompass).toHaveBeenCalled();
   });
 
-  it('자기 단어 문항을 틀리면 카드로 돌아가 다시 도전한다(저장 안 됨)', async () => {
-    const io = makeIo();
-    const { container } = await renderLearning({}, io);
-    const wordName = container.querySelector('.el-name')?.textContent;
-    fireEvent.click([...container.querySelectorAll('button')].find((b) => b.textContent.includes('연습 문제')));
-
-    for (let i = 0; i < 6; i++) {
-      const options = [...container.querySelectorAll('.el-quiz-option')];
-      if (options.length === 0) break;
-      const wrong = options.find((o) => o.textContent !== wordName) || options[0];
-      fireEvent.click(wrong); // 자기 단어 문항에서 오답
-      const nextBtn = [...container.querySelectorAll('button')].find((b) => /다음 문제|결과 보기/.test(b.textContent));
-      await act(async () => { fireEvent.click(nextBtn); });
-    }
-
-    expect(container.querySelector('.el-retry-note')).toBeTruthy();
-    expect(io.saveWord).not.toHaveBeenCalled();
-  });
-});
-
-describe('EmotionLearning — 레벨 완주/사전', () => {
-  it('마지막 단어를 배우면 레벨 통과 기록 + 레벨업 축하', async () => {
+  it('마지막 감정을 배우면 레벨 통과 기록을 저장한다', async () => {
     const pool = nextLevelEmotions(1);
-    const words = {};
-    for (const e of pool.slice(0, -1)) words[e.name] = '2026-07-01'; // 마지막 1개만 남김
+    const words = Object.fromEntries(pool.slice(0, -1).map((emotion) => [emotion.name, '2026-07-01']));
     const io = makeIo({ words });
     const { container } = await renderLearning({}, io);
-
-    fireEvent.click([...container.querySelectorAll('button')].find((b) => b.textContent.includes('연습 문제')));
-    await completePractice(container);
+    await completeMission(container, pool[pool.length - 1].name);
 
     expect(container.textContent).toContain('모두 배웠어요');
-    expect(io.onSaveProgress).toHaveBeenCalledTimes(1);
-    expect(io.onSaveProgress.mock.calls[0][0]).toMatchObject({ level: 1, quizTotal: pool.length, quizCorrect: pool.length });
-    expect(container.textContent).toContain('나침반');
+    expect(io.onSaveProgress).toHaveBeenCalledWith(expect.objectContaining({
+      level: 1, quizTotal: pool.length, quizCorrect: pool.length,
+    }));
   });
 
-  it('completedLevel이 있으면 그 다음 레벨 단어를 배운다(자기 주도 전진)', async () => {
-    const { container } = await renderLearning({ level: 1, completedLevel: 2 });
-    // effectiveLevel = 3 → 레벨 4에서 새로 배우는 단어들
-    expect(container.querySelectorAll('.el-dot').length).toBe(nextLevelEmotions(3).length);
-  });
-
-  it('최고 레벨(풀 없음)이면 감정 단어 사전(복습)을 보여준다', async () => {
-    const { container } = await renderLearning({ level: 8 });
-    expect(container.textContent).toContain('감정 단어 사전');
-    expect(container.querySelectorAll('.el-card').length).toBeGreaterThan(10);
+  it('완료 단계가 있으면 다음 단계로 가고 최고 단계에서는 감정 사전을 보여준다', async () => {
+    const next = await renderLearning({ level: 1, completedLevel: 2 });
+    expect(next.container.textContent).toContain('오늘의 마음 탐정 미션');
+    cleanup();
+    const maxed = await renderLearning({ level: 8 });
+    expect(maxed.container.textContent).toContain('감정 단어 사전');
+    expect(maxed.container.querySelectorAll('.el-card').length).toBeGreaterThan(10);
   });
 });

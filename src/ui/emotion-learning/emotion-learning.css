@@ -171,3 +171,201 @@
 @media (prefers-reduced-motion: reduce) {
   .el-celebrate-icon { animation: none; }
 }
+
+/* ---------- 마음 탐정 미션 ---------- */
+.el-root-mission {
+  width: min(100%, 780px);
+  margin: 0 auto;
+  padding: 20px 18px 36px;
+}
+
+.el-mission-kicker {
+  display: block;
+  margin-bottom: 5px;
+  color: #16756d;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.el-root-mission .el-title {
+  color: #17233b;
+  font-size: 1.55rem;
+}
+
+.el-mission-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.el-mission-progress li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  color: #8190a4;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.el-mission-progress li span {
+  display: inline-grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8edf3;
+  font-size: 0.72rem;
+}
+
+.el-mission-progress li.is-now { color: #156e67; }
+.el-mission-progress li.is-now span { background: #1b9b8d; color: #fff; }
+.el-mission-progress li.is-done { color: #547267; }
+.el-mission-progress li.is-done span { background: #dff3ea; color: #16756d; }
+
+.el-story-scene,
+.el-mission-card {
+  overflow: hidden;
+  max-width: 680px;
+  margin: 0 auto;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(34, 55, 82, 0.1);
+}
+
+.el-story-scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(250px, 0.8fr);
+}
+
+.el-scene-illustration {
+  min-height: 320px;
+  background-repeat: no-repeat;
+  background-color: #eef5f4;
+}
+
+.el-scene-dialogue {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+  background: #f7fbfa;
+}
+
+.el-scene-setting {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  margin-bottom: 24px;
+  color: #31625d;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.el-scene-setting span { font-size: 1.1rem; }
+.el-scene-dialogue small { color: #708095; font-size: 0.76rem; font-weight: 800; }
+.el-scene-dialogue p { margin: 8px 0 15px; color: #17233b; font-size: 1.08rem; font-weight: 850; line-height: 1.65; }
+.el-scene-dialogue > span { color: #7d4d20; font-size: 0.9rem; font-weight: 800; }
+
+.el-scene-character {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #eaf6f4;
+}
+
+.el-scene-image { width: 150px; height: 150px; object-fit: contain; }
+.el-guide-copy { margin: 16px auto 0; color: #526477; text-align: center; font-size: 0.9rem; }
+
+.el-mission-card { padding: 24px; }
+.el-mission-prompt { margin: 0 0 16px; color: #364b64; font-size: 0.93rem; font-weight: 800; text-align: center; }
+.el-choice-list { display: grid; gap: 10px; }
+
+.el-root-mission .el-quiz-option {
+  min-height: 56px;
+  padding: 13px 16px;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-radius: 6px;
+  background: #f3f6f9;
+  color: #25384f;
+  font-size: 0.94rem;
+  font-weight: 750;
+  line-height: 1.5;
+  text-align: left;
+}
+
+.el-root-mission .el-quiz-option:hover { border-left-color: #1b9b8d; background: #edf7f5; }
+.el-root-mission .el-quiz-option.is-answer { border-left-color: #218c64; background: #e9f7f0; box-shadow: none; }
+.el-root-mission .el-quiz-option.is-wrong { border-left-color: #d37a42; background: #fff5eb; box-shadow: none; }
+
+.el-label-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.el-label-option {
+  display: flex;
+  min-width: 0;
+  min-height: 145px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #f3f6f9;
+  color: #25384f;
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.el-label-option:hover { background: #eaf5f3; }
+.el-label-option.is-answer { background: #e6f7ef; color: #176548; }
+.el-label-option.is-wrong { background: #fff2e7; color: #9a4e20; }
+.el-label-image { width: 76px; height: 76px; object-fit: contain; }
+
+.el-root-mission .el-feedback {
+  margin-top: 18px;
+  border-radius: 6px;
+  background: #fff7ed;
+}
+.el-root-mission .el-feedback.is-correct { background: #edf8f3; }
+.el-skill-tip { margin: 10px 0 14px; color: #365f58; font-size: 0.88rem; font-weight: 800; line-height: 1.55; }
+
+.el-learned-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 10px 18px;
+  border-left: 4px solid var(--el-accent);
+  background: #f4f7f9;
+  text-align: left;
+}
+.el-learned-image { width: 56px; height: 56px; object-fit: contain; }
+.el-learned-word small { display: block; color: #77869a; font-size: 0.72rem; }
+.el-learned-word strong { display: block; color: #17233b; font-size: 1.15rem; }
+.el-life-sentence { margin: 16px 0 0; color: #29495e; font-size: 0.94rem; font-weight: 750; line-height: 1.6; }
+
+@media (max-width: 680px) {
+  .el-story-scene { grid-template-columns: 1fr; }
+  .el-scene-illustration { min-height: 235px; }
+  .el-scene-dialogue { padding: 19px; }
+  .el-scene-setting { margin-bottom: 14px; }
+  .el-label-options { grid-template-columns: 1fr; }
+  .el-label-option { min-height: 88px; flex-direction: row; }
+  .el-label-image { width: 58px; height: 58px; }
+  .el-mission-progress li { gap: 3px; font-size: 0.7rem; }
+}

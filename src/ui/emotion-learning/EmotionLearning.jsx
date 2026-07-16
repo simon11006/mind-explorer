@@ -1,10 +1,6 @@
-// 감정 학습하기 — 하루 1단어 미니 레슨 커리큘럼 (2026-07-10 사용자 피드백으로 재설계).
-//
-// 초등 학습 원리: ① 소단위(한 번에 1단어) ② 인출 연습(상황→단어 고르기, 문제당 즉각 피드백)
-// ③ 간격 반복(이전에 배운 단어 복습 문항 1개) ④ 배운 즉시 사용(감정나침반 기록 CTA).
-// 흐름: 오늘의 단어 만나기 → 연습 3문제(내 단어 2 + 복습 1) → 배움 저장(+5 XP) →
-//       다음 단어 or 나침반 CTA. 한 레벨의 단어를 전부 배우면 레벨 통과 기록(교사 추적 유지)
-//       → effective-level 래퍼가 감정나침반에서 그 단어들을 열어준다.
+// 감정 학습하기 — 초등학생용 마음 탐정 미션.
+// 실제 생활 장면에서 몸의 단서, 감정 이름, 안전한 표현 방법을 차례로 찾아본 뒤
+// 감정 나침반에서 바로 사용한다. 정답 암기보다 이유를 이해하고 표현하는 데 초점을 둔다.
 //
 // classic(app-classic.js)이 넘기는 props 계약 유지: { grade, level, completedLevel, student, onSaveProgress }.
 // level은 effective-level 래퍼를 거친 값(학급 레벨과 학생 통과 레벨의 최대)이다.
@@ -16,10 +12,9 @@ import {
   getDefaultLevel,
 } from '../../data/emotion-catalog.js';
 import { getEmotionContent } from '../../data/emotion-content.js';
-import { buildWordLesson } from '../../data/emotion-lesson.js';
+import { buildEmotionMission } from '../../data/emotion-mission.js';
 import {
   normalizeWordMap,
-  learnedNames,
   wordsLearnedOn,
   nextWordToLearn,
 } from '../../data/emotion-word-progress.js';
@@ -76,6 +71,19 @@ function WordCard({ emotion, retry }) {
   );
 }
 
+function MissionProgress({ step }) {
+  const labels = ['사건', '단서', '감정', '행동'];
+  return (
+    <ol className="el-mission-progress" aria-label={`마음 탐정 미션 ${step + 1}단계`}>
+      {labels.map((label, index) => (
+        <li key={label} className={index < step ? 'is-done' : index === step ? 'is-now' : ''}>
+          <span>{index < step ? '✓' : index + 1}</span>{label}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 export function EmotionLearning({
   grade,
   level,
@@ -98,11 +106,7 @@ export function EmotionLearning({
   const [words, setWords] = useState(null); // null = 로딩
   const [view, setView] = useState('loading');
   const [word, setWord] = useState(null);
-  const [questions, setQuestions] = useState([]);
-  const [qi, setQi] = useState(0);
   const [picked, setPicked] = useState(null);
-  const [wrongOwn, setWrongOwn] = useState(false);
-  const [retry, setRetry] = useState(false);
   const [justLeveled, setJustLeveled] = useState(false);
 
   useEffect(() => {
@@ -135,23 +139,14 @@ export function EmotionLearning({
 
   const learnedTodayCount = words ? wordsLearnedOn(words, todayYmd()).length : 0;
   const learnedInPool = words ? pool.filter((e) => e.name in words).length : 0;
+  const mission = useMemo(
+    () => (word ? buildEmotionMission({ emotion: word, level: effectiveLevel }) : null),
+    [word, effectiveLevel],
+  );
 
-  function startPractice(targetWord = word) {
-    const qs = buildWordLesson({
-      emotionName: targetWord.name,
-      level: effectiveLevel,
-      learnedNames: learnedNames(words),
-    });
-    if (qs.length === 0) {
-      // 콘텐츠가 없는 단어는 만나기만으로 학습 처리(안전).
-      finishWord(targetWord);
-      return;
-    }
-    setQuestions(qs);
-    setQi(0);
+  function moveTo(nextView) {
     setPicked(null);
-    setWrongOwn(false);
-    setView('practice');
+    setView(nextView);
   }
 
   async function finishWord(targetWord) {
@@ -188,30 +183,12 @@ export function EmotionLearning({
   function pick(option) {
     if (picked !== null) return;
     setPicked(option);
-    const q = questions[qi];
-    if (option !== q.answer && q.kind !== 'review') setWrongOwn(true);
-  }
-
-  function advance() {
-    if (qi + 1 < questions.length) {
-      setQi(qi + 1);
-      setPicked(null);
-      return;
-    }
-    if (wrongOwn) {
-      setRetry(true);
-      setView('meet');
-      return;
-    }
-    setRetry(false);
-    finishWord(word);
   }
 
   function nextWord() {
     const next = nextWordToLearn(pool, words);
     if (!next) { setView('levelup'); return; }
     setWord(next);
-    setRetry(false);
     setView('meet');
   }
 
@@ -226,61 +203,148 @@ export function EmotionLearning({
     );
   }
 
-  if (view === 'meet' && word) {
+  if (view === 'meet' && word && mission) {
     return (
-      <div className="el-root el-root-narrow">
+      <div className="el-root el-root-mission">
         <div className="el-header">
-          <h2 className="el-title">오늘의 감정 단어</h2>
+          <span className="el-mission-kicker">오늘의 마음 탐정 미션</span>
+          <h2 className="el-title">{mission.character}이의 마음을 찾아주세요</h2>
           <p className="el-subtitle">
-            레벨 {Math.min(effectiveLevel + 1, MAX_LEVEL)} 단어 {pool.length}개 중 {Math.min(learnedInPool + 1, pool.length)}번째
+            단어 {pool.length}개 중 {Math.min(learnedInPool + 1, pool.length)}번째
             {learnedTodayCount > 0 ? ` · 오늘 ${learnedTodayCount}개째!` : ''}
           </p>
-          <div className="el-progress-dots" aria-hidden="true">
-            {pool.map((e) => (
-              <span key={e.name} className={`el-dot${words && e.name in words ? ' is-done' : ''}${e.name === word.name ? ' is-now' : ''}`} />
-            ))}
-          </div>
         </div>
-        <WordCard emotion={word} retry={retry} />
+        <MissionProgress step={0} />
+        <section className="el-story-scene" style={{ '--el-accent': word.color }}>
+          {mission.scene ? (
+            <div
+              className="el-scene-illustration"
+              style={mission.scene.style}
+              role="img"
+              aria-label={`${mission.situation} 상황 그림`}
+            />
+          ) : (
+            <div className="el-scene-character">
+              <EmotionImage emotion={word} className="el-scene-image" alt={`${mission.character}이의 표정`} />
+              <strong>{mission.character}</strong>
+            </div>
+          )}
+          <div className="el-scene-dialogue">
+            <div className="el-scene-setting"><span>{mission.settingIcon}</span>{mission.setting}</div>
+            <small>{mission.character}이에게 이런 일이 있었어요.</small>
+            <p>“{mission.situation}”</p>
+            <span>{mission.thought}</span>
+          </div>
+        </section>
+        <p className="el-guide-copy">표정과 몸의 느낌을 살펴보고 마음의 단서를 찾아봐요.</p>
         <div className="el-actions">
-          <button className="el-quiz-btn" onClick={() => startPractice()}>연습 문제 풀기 (3문제)</button>
+          <button className="el-quiz-btn" onClick={() => moveTo('clue')}>단서 찾으러 가기</button>
         </div>
       </div>
     );
   }
 
-  if (view === 'practice' && questions.length > 0) {
-    const q = questions[qi];
-    const isCorrect = picked !== null && picked === q.answer;
+  if (view === 'clue' && mission) {
+    const selected = mission.clueOptions.find((option) => option.text === picked);
     return (
-      <div className="el-root el-root-narrow">
+      <div className="el-root el-root-mission">
         <div className="el-header">
-          <h2 className="el-title">{q.kind === 'review' ? '복습 문제' : `‘${word.name}’ 연습`}</h2>
-          <p className="el-subtitle">{qi + 1} / {questions.length}</p>
+          <span className="el-mission-kicker">단서 1</span>
+          <h2 className="el-title">몸과 생각은 어떤 신호를 보낼까요?</h2>
         </div>
-        <div className="el-quiz-card">
-          <p className="el-quiz-q">이럴 때 드는 마음은?</p>
-          <p className="el-quiz-situation">“{q.situation}”</p>
-          <div className="el-quiz-options">
-            {q.options.map((o) => {
+        <MissionProgress step={1} />
+        <div className="el-mission-card">
+          <p className="el-mission-prompt">{mission.character}이에게 가장 잘 맞는 단서를 골라보세요.</p>
+          <div className="el-choice-list">
+            {mission.clueOptions.map((option) => {
               let cls = 'el-quiz-option';
               if (picked !== null) {
-                if (o === q.answer) cls += ' is-answer';
-                else if (o === picked) cls += ' is-wrong';
+                if (option.correct) cls += ' is-answer';
+                else if (option.text === picked) cls += ' is-wrong';
                 else cls += ' is-dim';
               }
               return (
-                <button key={o} className={cls} disabled={picked !== null} onClick={() => pick(o)}>{o}</button>
+                <button key={option.text} className={cls} disabled={picked !== null} onClick={() => pick(option.text)}>{option.text}</button>
               );
             })}
           </div>
           {picked !== null && (
-            <div className={`el-feedback${isCorrect ? ' is-correct' : ''}`}>
-              <p className="el-feedback-head">{isCorrect ? '🎉 딩동댕! 정답이에요' : `아쉬워요! 정답은 ‘${q.answer}’`}</p>
-              <p className="el-feedback-body">‘{q.answer}’ — {q.meaning}</p>
-              <button className="el-quiz-btn" onClick={advance}>
-                {qi + 1 < questions.length ? '다음 문제' : '결과 보기'}
+            <div className={`el-feedback${selected?.correct ? ' is-correct' : ''}`}>
+              <p className="el-feedback-head">{selected?.correct ? '좋은 단서를 찾았어요!' : '그럴 수도 있어요. 이 장면에서는 이 단서가 더 가까워요.'}</p>
+              <p className="el-feedback-body">{mission.clueOptions.find((option) => option.correct)?.text}</p>
+              <button className="el-quiz-btn" onClick={() => moveTo('label')}>마음 이름 찾기</button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'label' && mission) {
+    const selected = mission.labelOptions.find((option) => option.name === picked);
+    const isCorrect = selected?.name === word.name;
+    return (
+      <div className="el-root el-root-mission">
+        <div className="el-header">
+          <span className="el-mission-kicker">단서 2</span>
+          <h2 className="el-title">이 마음과 가장 가까운 이름은?</h2>
+          <p className="el-subtitle">마음에는 여러 이름이 있을 수 있어요. 오늘 사건에 가장 가까운 말을 골라봐요.</p>
+        </div>
+        <MissionProgress step={2} />
+        <div className="el-mission-card">
+          <div className="el-label-options">
+            {mission.labelOptions.map((option) => (
+              <button
+                key={option.name}
+                className={`el-label-option${picked !== null && option.name === word.name ? ' is-answer' : ''}${picked === option.name && option.name !== word.name ? ' is-wrong' : ''}`}
+                disabled={picked !== null}
+                onClick={() => pick(option.name)}
+              >
+                <EmotionImage emotion={option} className="el-label-image" />
+                <span>{option.name}</span>
               </button>
+            ))}
+          </div>
+          {picked !== null && (
+            <div className={`el-feedback${isCorrect ? ' is-correct' : ''}`}>
+              <p className="el-feedback-head">{isCorrect ? `맞아요. ‘${word.name}’에 가까워요!` : `‘${picked}’일 수도 있어요. 오늘은 ‘${word.name}’를 더 알아봐요.`}</p>
+              <p className="el-feedback-body"><strong>{word.name}</strong> - {mission.meaning}</p>
+              <button className="el-quiz-btn" onClick={() => moveTo('action')}>어떻게 말할지 골라보기</button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'action' && mission) {
+    const selected = mission.actionOptions.find((option) => option.text === picked);
+    const helpful = mission.actionOptions.find((option) => option.helpful);
+    return (
+      <div className="el-root el-root-mission">
+        <div className="el-header">
+          <span className="el-mission-kicker">마지막 단서</span>
+          <h2 className="el-title">이 마음을 어떻게 말하면 좋을까요?</h2>
+          <p className="el-subtitle">내 마음도 지키고 다른 사람도 다치지 않는 방법을 찾아봐요.</p>
+        </div>
+        <MissionProgress step={3} />
+        <div className="el-mission-card">
+          <div className="el-choice-list">
+            {mission.actionOptions.map((option) => (
+              <button
+                key={option.text}
+                className={`el-quiz-option${picked !== null && option.helpful ? ' is-answer' : ''}${picked === option.text && !option.helpful ? ' is-wrong' : ''}`}
+                disabled={picked !== null}
+                onClick={() => pick(option.text)}
+              >{option.text}</button>
+            ))}
+          </div>
+          {picked !== null && (
+            <div className={`el-feedback${selected?.helpful ? ' is-correct' : ''}`}>
+              <p className="el-feedback-head">{selected?.helpful ? '마음을 잘 돌보는 방법이에요!' : '잠깐 멈추고, 이렇게 말해보면 더 좋아요.'}</p>
+              {!selected?.helpful ? <p className="el-feedback-body">{helpful?.text}</p> : null}
+              <p className="el-skill-tip">탐정의 발견: {mission.skill}</p>
+              <button className="el-quiz-btn" onClick={() => finishWord(word)}>미션 완료하기</button>
             </div>
           )}
         </div>
@@ -293,12 +357,17 @@ export function EmotionLearning({
       <div className="el-root el-root-narrow">
         <div className="el-celebrate">
           <div className="el-celebrate-icon">🌟</div>
-          <h2 className="el-title">‘{word.name}’를 배웠어요!</h2>
+          <h2 className="el-title">마음 탐정 미션 성공!</h2>
           <p className="el-subtitle">+{XP_RULES.learnedWord} XP · 오늘 배운 단어 {learnedTodayCount}개</p>
-          <p className="el-cta-copy">배운 단어는 감정 나침반에서 바로 써볼 수 있어요.</p>
+          <div className="el-learned-word" style={{ '--el-accent': word.color }}>
+            <EmotionImage emotion={word} className="el-learned-image" />
+            <div><small>오늘 찾은 마음</small><strong>{word.name}</strong></div>
+          </div>
+          {mission ? <blockquote className="el-life-sentence">{mission.sentence}</blockquote> : null}
+          <p className="el-cta-copy">오늘 비슷한 마음이 생기면 이 문장을 떠올려보세요.</p>
           <div className="el-actions el-actions-col">
-            <button className="el-quiz-btn" onClick={onOpenCompass}>🧭 오늘 기분, 이 단어로 기록해볼까?</button>
-            <button className="el-quiz-btn el-quiz-btn--ghost" onClick={nextWord}>한 단어 더 배우기</button>
+            <button className="el-quiz-btn" onClick={onOpenCompass}>감정 나침반에서 써보기</button>
+            <button className="el-quiz-btn el-quiz-btn--ghost" onClick={nextWord}>새 사건 맡기</button>
           </div>
         </div>
       </div>
