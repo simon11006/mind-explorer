@@ -151,6 +151,15 @@ describe('emotionsForLevel 단계별 누적 개수', () => {
     const l8 = new Set(names(emotionsForLevel(8)));
     for (const n of l1) expect(l8.has(n)).toBe(true);
   });
+
+  it('학급 단계 밖이라도 학생이 배운 단어만 개인 목록에 추가한다', () => {
+    const access = new Number(1);
+    access.learnedEmotionNames = ['서운해'];
+    const available = names(emotionsForLevel(access));
+    expect(available).toContain('서운해');
+    expect(available).not.toContain('불안해');
+    expect(available).toHaveLength(emotionsForLevel(1).length + 1);
+  });
 });
 
 describe('nextLevelEmotions 다음 단계에서 새로 등장하는 감정', () => {

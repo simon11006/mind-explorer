@@ -26,6 +26,7 @@ describe('TeacherEmotionLevelControl (RTL)', () => {
     expect(container.textContent).toContain('표현하기');
     expect(container.textContent).toContain('마음 돌보기');
     expect(container.textContent).toContain('공식 RULER 교육과정 또는 인증 프로그램은 아닙니다');
+    expect(container.textContent).toContain('배운 새 단어는 그 학생의 감정 나침반에만 바로 추가됩니다');
     expect(container.querySelector('.telc-ruler-source')?.getAttribute('href')).toContain('medicine.yale.edu');
   });
 

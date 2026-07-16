@@ -103,7 +103,8 @@ function clampLevel(level) {
 // 해당 단계까지 열린 감정(누적).
 export function emotionsForLevel(level) {
   const lvl = clampLevel(level);
-  return EMOTION_CATALOG.filter((e) => e.unlockLevel <= lvl);
+  const learned = Array.isArray(level?.learnedEmotionNames) ? new Set(level.learnedEmotionNames) : null;
+  return EMOTION_CATALOG.filter((emotion) => emotion.unlockLevel <= lvl || learned?.has(emotion.name));
 }
 
 // 다음 단계(level+1)에서 새로 등장하는 감정(감정 학습하기가 가르칠 대상). 최고 단계면 빈 배열.

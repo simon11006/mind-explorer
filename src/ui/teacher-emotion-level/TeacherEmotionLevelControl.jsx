@@ -72,6 +72,10 @@ export function TeacherEmotionLevelControl({
         <p className="telc-ruler-note">
           Yale Center for Emotional Intelligence가 공개한 RULER 감정 기술 체계를 참고한 자체 학습 활동이며, 공식 RULER 교육과정 또는 인증 프로그램은 아닙니다.
         </p>
+        <div className="telc-personal-access">
+          <i className="bx bx-user-check" aria-hidden="true" />
+          <span><strong>학생별 단어 적용:</strong> 아래 학급 단계는 모두에게 보이는 기본 단어입니다. 학생이 마음 탐정 미션에서 배운 새 단어는 그 학생의 감정 나침반에만 바로 추가됩니다.</span>
+        </div>
       </section>
 
       <div className="telc-controls">

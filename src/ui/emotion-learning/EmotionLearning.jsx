@@ -108,6 +108,7 @@ export function EmotionLearning({
   const [word, setWord] = useState(null);
   const [picked, setPicked] = useState(null);
   const [justLeveled, setJustLeveled] = useState(false);
+  const [learnedWordAvailable, setLearnedWordAvailable] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -153,11 +154,16 @@ export function EmotionLearning({
     const ymd = todayYmd();
     const newWords = { ...(words || {}), [targetWord.name]: ymd };
     setWords(newWords);
+    let savedForCompass = false;
     try {
-      if (student?.school) await saveWord({ student, emotionName: targetWord.name, ymd });
+      if (student?.school) {
+        await saveWord({ student, emotionName: targetWord.name, ymd });
+        savedForCompass = true;
+      }
     } catch (e) {
       console.error('감정 단어 학습 저장 실패:', e);
     }
+    setLearnedWordAvailable(savedForCompass);
 
     const remaining = nextWordToLearn(pool, newWords);
     if (!remaining) {
@@ -364,9 +370,13 @@ export function EmotionLearning({
             <div><small>오늘 찾은 마음</small><strong>{word.name}</strong></div>
           </div>
           {mission ? <blockquote className="el-life-sentence">{mission.sentence}</blockquote> : null}
-          <p className="el-cta-copy">오늘 비슷한 마음이 생기면 이 문장을 떠올려보세요.</p>
+          <p className="el-cta-copy">
+            {learnedWordAvailable
+              ? '이 단어가 내 감정 나침반에 추가됐어요. 오늘 비슷한 마음이 생기면 직접 써보세요.'
+              : '오늘 비슷한 마음이 생기면 이 문장을 떠올려보세요.'}
+          </p>
           <div className="el-actions el-actions-col">
-            <button className="el-quiz-btn" onClick={onOpenCompass}>감정 나침반에서 써보기</button>
+            {learnedWordAvailable ? <button className="el-quiz-btn" onClick={onOpenCompass}>감정 나침반에서 써보기</button> : null}
             <button className="el-quiz-btn el-quiz-btn--ghost" onClick={nextWord}>새 사건 맡기</button>
           </div>
         </div>

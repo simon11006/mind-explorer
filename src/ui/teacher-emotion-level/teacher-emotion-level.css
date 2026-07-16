@@ -121,6 +121,27 @@
     line-height: 1.5;
 }
 
+.telc-personal-access {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 11px;
+    padding-top: 11px;
+    border-top: 1px solid #d8ebe6;
+    color: #42635f;
+    font-size: 0.76rem;
+    line-height: 1.5;
+}
+
+.telc-personal-access i {
+    flex: none;
+    margin-top: 1px;
+    color: #197d73;
+    font-size: 1rem;
+}
+
+.telc-personal-access strong { color: #1c5650; }
+
 /* ---------- 단계 조절 + 저장 ---------- */
 
 .telc-controls {

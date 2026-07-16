@@ -84,6 +84,16 @@ describe('EmotionLearning 마음 탐정 미션', () => {
     expect(io.onOpenCompass).toHaveBeenCalled();
   });
 
+  it('학습 단어 저장에 실패하면 나침반에서 쓸 수 있다고 안내하지 않는다', async () => {
+    const io = makeIo({ saveWord: vi.fn().mockRejectedValue(new Error('save failed')) });
+    const pool = nextLevelEmotions(1);
+    const { container } = await renderLearning({}, io);
+    await completeMission(container, pool[0].name);
+
+    expect(container.textContent).not.toContain('내 감정 나침반에 추가됐어요');
+    expect(buttonByText(container, '감정 나침반에서 써보기')).toBeUndefined();
+  });
+
   it('마지막 감정을 배우면 레벨 통과 기록을 저장한다', async () => {
     const pool = nextLevelEmotions(1);
     const words = Object.fromEntries(pool.slice(0, -1).map((emotion) => [emotion.name, '2026-07-01']));
