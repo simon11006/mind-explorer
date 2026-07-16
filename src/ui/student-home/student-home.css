@@ -221,7 +221,7 @@
     background: #e6f8f4;
 }
 
-/* 레벨 링 + XP 바 — 히어로에서 분리된 전용 가로 카드. 흰 카드 위에 은은한
+/* 레벨 링 — 히어로에서 분리된 전용 가로 카드. 흰 카드 위에 은은한
    파랑→청록 틴트를 얹어 다른 카드와 같은 문법을 유지하면서 살짝 구분한다. */
 #student-dashboard .sh-level {
     display: flex;
@@ -233,15 +233,6 @@
         linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(20, 184, 166, 0.06)),
         #ffffff;
     box-shadow: 0 18px 44px rgba(23, 51, 106, 0.1);
-}
-
-#student-dashboard .sh-level-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 6px 12px;
-    margin-bottom: 4px;
 }
 
 #student-dashboard .sh-level-ring {
@@ -293,51 +284,21 @@
 }
 
 #student-dashboard .sh-level-title {
-    margin: 0;
+    margin: 0 0 4px;
     color: #1f3a5f;
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
     font-size: clamp(1.05rem, 2vh, 1.25rem);
 }
 
-#student-dashboard .sh-xp-bar {
-    position: relative;
-    height: 12px;
-    border-radius: 999px;
-    background: rgba(148, 163, 184, 0.2);
-    overflow: hidden;
-}
-
-#student-dashboard .sh-xp-fill {
-    position: relative;
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, var(--primary, #2563eb), #14b8a6);
-    transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#student-dashboard .sh-xp-fill::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
-    background-size: 220% 100%;
-    animation: sh-shine 2.4s ease-in-out infinite;
-}
-
-@keyframes sh-shine {
-    from { background-position: 130% 0; }
-    to { background-position: -90% 0; }
-}
-
 #student-dashboard .sh-xp-text {
-    margin: 6px 0 0;
+    margin: 7px 0 0;
     color: #475569;
     font-size: 0.8rem;
     font-weight: 700;
 }
 
 #student-dashboard .sh-pet-story {
-    margin: 0 0 7px;
+    margin: 0;
     color: #64748b;
     font-size: 0.8rem;
     font-weight: 600;
@@ -345,7 +306,7 @@
 
 #student-dashboard .sh-evolution-hint {
     display: inline-block;
-    margin: 0;
+    margin: 10px 0 0;
     padding: 4px 11px;
     border-radius: 999px;
     color: #7c3aed;
@@ -885,10 +846,6 @@
         width: 100%;
     }
 
-    #student-dashboard .sh-level-head {
-        justify-content: center;
-    }
-
     #student-dashboard .sh-mission-row {
         flex-wrap: wrap;
     }
@@ -900,7 +857,6 @@
 
 /* 움직임 최소화 선호 시 애니메이션 제거 */
 @media (prefers-reduced-motion: reduce) {
-    #student-dashboard .sh-xp-fill::after,
     #student-dashboard .sh-mission-due.is-urgent,
     #student-dashboard .sh-levelup-icon,
     #student-dashboard .sh-spark {

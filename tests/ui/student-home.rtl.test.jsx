@@ -47,7 +47,11 @@ const LOADED = {
   data: {
     todayYmd: '2026-07-10',
     xp: { totalXp: 205, breakdown: {} },
-    levelInfo: { level: 4, title: '꼬마 탐험가', icon: '🎒', totalXp: 205, xpInLevel: 25, xpForNext: 100, xpToNext: 75, progressPercent: 25 },
+    levelInfo: {
+      level: 4, title: '꼬마 탐험가', icon: '🎒', totalXp: 205,
+      xpInLevel: 25, xpForNext: 100, xpToNext: 75, progressPercent: 25,
+      nextEvolution: { level: 5, title: '통통이', icon: '🐥' },
+    },
     streak: 3,
     dailyQuests: [
       { id: 'emotion-today', moduleId: 'emotion', icon: '🧭', title: '오늘 마음 기록하기', description: '감정나침반', xp: 10, done: true },
@@ -203,7 +207,10 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.querySelector('.sh-level-value')?.textContent).toBe('Lv.4');
     expect(container.textContent).toContain('꼬마 탐험가');
     expect(container.textContent).toContain('25 / 100 XP');
-    expect(container.querySelector('.sh-xp-fill')?.style.width).toBe('25%');
+    expect(container.querySelector('.sh-xp-bar')).toBeNull();
+    expect(container.querySelector('.sh-level-ring')?.getAttribute('aria-valuenow')).toBe('25');
+    const infoChildren = [...container.querySelector('.sh-level-info').children];
+    expect(infoChildren.at(-1).classList.contains('sh-evolution-hint')).toBe(true);
   });
 
   it('스트릭/오늘의 마음/상담 알림/빈 미션 상태가 렌더된다', () => {
