@@ -4,6 +4,7 @@ import {
   MAX_LEVEL,
   emotionsForLevel,
   nextLevelEmotions,
+  emotionsAtLevel,
   getDefaultLevel,
   emotionCategoryOf,
   emotionNamesByCategory,
@@ -182,6 +183,17 @@ describe('nextLevelEmotions 다음 단계에서 새로 등장하는 감정', () 
     expect(nextLevelEmotions(5)).toHaveLength(6);
     expect(nextLevelEmotions(6)).toHaveLength(6);
     expect(nextLevelEmotions(7)).toHaveLength(7);
+  });
+});
+
+describe('emotionsAtLevel 해당 단계 학습 묶음', () => {
+  it('1단계 준비 학습은 기본 감정 10개를 반환한다', () => {
+    expect(emotionsAtLevel(1)).toHaveLength(10);
+    expect(names(emotionsAtLevel(1))).toContain('행복해');
+  });
+
+  it('2단계부터는 그 단계에서 새로 추가되는 감정만 반환한다', () => {
+    expect(names(emotionsAtLevel(2)).sort()).toEqual(names(nextLevelEmotions(1)).sort());
   });
 });
 

@@ -9,6 +9,7 @@ import {
   saveClassHiddenModules,
   saveClassStudentHomeConfig,
   saveEmotionLevelPrompted,
+  saveClassEmotionCurriculumMode,
 } from '../../src/data/class-settings-repository.js';
 
 function fakeDeps(data = null) {
@@ -31,8 +32,21 @@ describe('class settings repository', () => {
     await expect(fetchClassEmotionInfo({ school: 'A초', grade: 3, class: '2반' }, deps)).resolves.toEqual({
       level: 4,
       promptedSemester: '2026-1',
+      curriculumMode: 'legacy',
     });
     expect(deps.doc).toHaveBeenCalledWith(deps.db, CLASS_SETTINGS_COLLECTION, 'A초_3_2반');
+  });
+
+  it('saves the initial emotion curriculum choice with merge semantics', async () => {
+    const deps = fakeDeps();
+    await saveClassEmotionCurriculumMode({
+      school: 'A초', grade: 3, class: '2반', mode: 'level-one-preparing', now: 'now',
+    }, deps);
+    expect(deps.setDoc).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ emotionCurriculumMode: 'level-one-preparing', updatedAt: 'now' }),
+      { merge: true },
+    );
   });
 
   it('falls back to grade default when no settings document exists', async () => {

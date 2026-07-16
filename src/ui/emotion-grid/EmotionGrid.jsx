@@ -84,6 +84,20 @@ export function EmotionGrid({
     }
   }
 
+  if (emotions.length === 0) {
+    return (
+      <section className="emotion-learning-lock" aria-labelledby="emotion-learning-lock-title">
+        <div className="emotion-learning-lock-icon" aria-hidden="true">📚</div>
+        <div>
+          <span>1단계 준비 학습</span>
+          <h3 id="emotion-learning-lock-title">기본 감정을 먼저 배우고 있어요</h3>
+          <p>마음 탐정 미션에서 1단계 감정을 모두 배우면 감정 나침반이 열려요.</p>
+        </div>
+        <button type="button" onClick={() => window.openModule?.('emotion-learning')}>감정 학습하러 가기</button>
+      </section>
+    );
+  }
+
   if (canUseFamilies) {
     if (activeGroup) {
       return (

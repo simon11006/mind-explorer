@@ -144,6 +144,30 @@
 
 /* ---------- 단계 조절 + 저장 ---------- */
 
+.telc-onboarding {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: #f5f7fb;
+}
+
+.telc-onboarding.is-preparing { grid-template-columns: minmax(0, 1fr) auto auto; background: #eef8f5; }
+.telc-onboarding.is-active { background: #edf8f1; }
+.telc-onboarding-copy span { color: #0f766e; font-size: 0.72rem; font-weight: 900; }
+.telc-onboarding-copy h3 { margin: 3px 0 5px; color: #18364a; font-size: 1rem; letter-spacing: 0; }
+.telc-onboarding-copy p { margin: 0; color: #637381; font-size: 0.8rem; line-height: 1.5; }
+.telc-onboarding-options { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.telc-onboarding-progress { min-width: 130px; text-align: right; }
+.telc-onboarding-progress small { display: block; color: #6b7f82; font-size: 0.72rem; }
+.telc-onboarding-progress strong { color: #116b60; font-size: 1.35rem; }
+.telc-onboarding-progress p { max-width: 230px; margin: 4px 0 0; color: #64767a; font-size: 0.72rem; line-height: 1.4; }
+.telc-onboarding-action { white-space: nowrap; }
+.telc-onboarding-badge { color: #176c50; font-size: 0.82rem; font-weight: 850; white-space: nowrap; }
+
 .telc-controls {
     display: flex;
     align-items: center;
@@ -237,6 +261,10 @@
 }
 
 @media (max-width: 640px) {
+    .telc-onboarding,
+    .telc-onboarding.is-preparing { grid-template-columns: 1fr; }
+    .telc-onboarding-progress { text-align: left; }
+    .telc-onboarding-options { justify-content: flex-start; }
     .telc-ruler-head {
         flex-direction: column;
         gap: 8px;

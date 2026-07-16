@@ -8,7 +8,7 @@ vi.mock('../../src/app/firebase.js', () => ({
 }));
 
 import { EmotionLearning } from '../../src/ui/emotion-learning/EmotionLearning.jsx';
-import { nextLevelEmotions } from '../../src/data/emotion-catalog.js';
+import { emotionsAtLevel, nextLevelEmotions } from '../../src/data/emotion-catalog.js';
 
 afterEach(cleanup);
 
@@ -53,6 +53,27 @@ describe('EmotionLearning 마음 탐정 미션', () => {
     expect(container.querySelectorAll('.el-mission-progress li')).toHaveLength(4);
     expect(container.querySelectorAll('.el-story-lines p')).toHaveLength(3);
     expect(container.textContent).toContain('단서 찾으러 가기');
+  });
+
+  it('준비 학습은 1단계 기본 감정부터 시작하고 실제 1단계 완료로 기록한다', async () => {
+    const pool = emotionsAtLevel(1);
+    const words = Object.fromEntries(pool.slice(0, -1).map((emotion) => [emotion.name, '2026-07-01']));
+    const io = makeIo({ words });
+    const access = new Number(1);
+    access.curriculumMode = 'level-one-preparing';
+    const { container } = await renderLearning({ level: access }, io);
+    expect(container.textContent).toContain(`단어 ${pool.length}개 중 ${pool.length}번째`);
+    await completeMission(container, pool[pool.length - 1].name);
+    expect(io.onSaveProgress).toHaveBeenCalledWith(expect.objectContaining({ level: 1 }));
+    expect(container.textContent).toContain('선생님이 학급의 1단계를 시작하면');
+  });
+
+  it('준비 학습을 마친 학생은 교사가 1단계를 시작할 때까지 기다린다', async () => {
+    const access = new Number(1);
+    access.curriculumMode = 'level-one-preparing';
+    const { container } = await renderLearning({ level: access, completedLevel: 1 });
+    expect(container.textContent).toContain('1단계 준비를 모두 마쳤어요');
+    expect(container.textContent).toContain('선생님이 우리 반의 1단계를 시작하면');
   });
 
   it('단서와 감정 이름 단계까지 사건 그림과 짧은 이야기를 유지한다', async () => {

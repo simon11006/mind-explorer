@@ -8,9 +8,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   MAX_LEVEL,
   emotionsForLevel,
+  emotionsAtLevel,
   nextLevelEmotions,
   getDefaultLevel,
 } from '../../data/emotion-catalog.js';
+import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
 import { getEmotionContent } from '../../data/emotion-content.js';
 import { buildEmotionMission } from '../../data/emotion-mission.js';
 import {
@@ -122,13 +124,26 @@ export function EmotionLearning({
   saveWord = defaultSaveWord,
   onOpenCompass = defaultOpenCompass,
 }) {
+  const curriculumMode = level?.curriculumMode || EMOTION_CURRICULUM_MODES.LEGACY;
+  const guidedCurriculum = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
+    || curriculumMode === EMOTION_CURRICULUM_MODES.ACTIVE;
   const baseLevel = Number.isFinite(parseInt(level, 10)) ? parseInt(level, 10) : getDefaultLevel(grade);
   // level prop이 이미 effective지만, 래퍼가 없어도 통과 기록으로 스스로 전진하도록 방어적으로 한 번 더.
   const effectiveLevel = Math.min(
     MAX_LEVEL,
     Math.max(baseLevel, Number.isFinite(completedLevel) ? completedLevel + 1 : 1),
   );
-  const pool = useMemo(() => nextLevelEmotions(effectiveLevel), [effectiveLevel]);
+  const targetLevel = guidedCurriculum
+    ? Math.min(MAX_LEVEL + 1, Number.isFinite(completedLevel)
+      ? completedLevel + 1
+      : curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING ? 1 : 2)
+    : effectiveLevel;
+  const waitingForTeacher = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
+    && Number.isFinite(completedLevel) && completedLevel >= 1;
+  const pool = useMemo(
+    () => (guidedCurriculum ? emotionsAtLevel(targetLevel) : nextLevelEmotions(effectiveLevel)),
+    [guidedCurriculum, targetLevel, effectiveLevel],
+  );
   const isMaxed = pool.length === 0;
 
   const [words, setWords] = useState(null); // null = 로딩
@@ -149,6 +164,10 @@ export function EmotionLearning({
       }
       if (!alive) return;
       setWords(map);
+      if (waitingForTeacher) {
+        setView('waiting');
+        return;
+      }
       if (isMaxed) {
         setView('review');
         return;
@@ -169,8 +188,8 @@ export function EmotionLearning({
   const learnedTodayCount = words ? wordsLearnedOn(words, todayYmd()).length : 0;
   const learnedInPool = words ? pool.filter((e) => e.name in words).length : 0;
   const mission = useMemo(
-    () => (word ? buildEmotionMission({ emotion: word, level: effectiveLevel }) : null),
-    [word, effectiveLevel],
+    () => (word ? buildEmotionMission({ emotion: word, level: targetLevel }) : null),
+    [word, targetLevel],
   );
 
   function moveTo(nextView) {
@@ -186,7 +205,7 @@ export function EmotionLearning({
     try {
       if (student?.school) {
         await saveWord({ student, emotionName: targetWord.name, ymd });
-        savedForCompass = true;
+        savedForCompass = !guidedCurriculum || targetLevel > 1;
       }
     } catch (e) {
       console.error('감정 단어 학습 저장 실패:', e);
@@ -197,12 +216,13 @@ export function EmotionLearning({
     if (!remaining) {
       // 이 레벨의 단어를 모두 학습 → 레벨 통과 기록(교사 추적/나침반 해금).
       setJustLeveled(true);
-      if (student?.school && !(Number.isFinite(completedLevel) && completedLevel >= effectiveLevel)) {
+      const progressLevel = guidedCurriculum ? targetLevel : effectiveLevel;
+      if (student?.school && !(Number.isFinite(completedLevel) && completedLevel >= progressLevel)) {
         try {
           await onSaveProgress?.({
             school: student.school, grade: student.grade, class: student.class,
             number: student.number, name: student.name,
-            level: effectiveLevel, quizTotal: pool.length, quizCorrect: pool.length,
+            level: progressLevel, quizTotal: pool.length, quizCorrect: pool.length,
           });
         } catch (e) {
           console.error('감정 학습 레벨 기록 실패:', e);
@@ -395,17 +415,36 @@ export function EmotionLearning({
   }
 
   if (view === 'levelup') {
-    const unlockedLevel = Math.min(effectiveLevel + 1, MAX_LEVEL);
+    const unlockedLevel = guidedCurriculum ? targetLevel : Math.min(effectiveLevel + 1, MAX_LEVEL);
     return (
       <div className="el-root el-root-narrow">
         <div className="el-celebrate">
           <div className="el-celebrate-icon">🏆</div>
           <h2 className="el-title">레벨 {unlockedLevel} 단어를 모두 배웠어요!</h2>
           {justLeveled && <p className="el-subtitle">감정 단어 {pool.length}개 완성 · 보너스 +{XP_RULES.learningLevelPassed} XP</p>}
-          <p className="el-cta-copy">이제 감정 나침반에서 이 단어들을 고를 수 있어요.</p>
+          <p className="el-cta-copy">
+            {curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
+              ? '선생님이 학급의 1단계를 시작하면 감정 나침반이 열려요.'
+              : '이제 감정 나침반에서 이 단어들을 고를 수 있어요.'}
+          </p>
           <div className="el-actions el-actions-col">
-            <button className="el-quiz-btn" onClick={onOpenCompass}>🧭 나침반에서 새 단어 써보기</button>
+            {curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
+              ? null
+              : <button className="el-quiz-btn" onClick={onOpenCompass}>🧭 나침반에서 새 단어 써보기</button>}
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === 'waiting') {
+    return (
+      <div className="el-root el-root-narrow">
+        <div className="el-celebrate">
+          <div className="el-celebrate-icon">🌱</div>
+          <h2 className="el-title">1단계 준비를 모두 마쳤어요!</h2>
+          <p className="el-cta-copy">선생님이 우리 반의 1단계를 시작하면 감정 나침반을 사용할 수 있어요.</p>
+          <div className="el-waiting-note">기본 감정 10개 학습 완료</div>
         </div>
       </div>
     );

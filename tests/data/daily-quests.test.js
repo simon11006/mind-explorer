@@ -21,6 +21,15 @@ describe('daily-quests: buildDailyQuests', () => {
     expect(quests.find((q) => q.id === 'emotion-today').done).toBe(true);
   });
 
+  it('1단계 준비 학습 중에는 감정 기록보다 학습 미션만 보여준다', () => {
+    const quests = buildDailyQuests({
+      emotions: [], todayYmd: TODAY, classLevel: 1, learnedWords: {}, remainingWordCount: 10,
+      emotionLocked: true,
+    });
+    expect(quests.find((q) => q.id === 'emotion-today')).toBeUndefined();
+    expect(quests.find((q) => q.id === 'emotion-learning')).toBeTruthy();
+  });
+
   it('학급 레벨이 없으면 학습 퀘스트 생략', () => {
     const quests = buildDailyQuests({ emotions: [], todayYmd: TODAY, classLevel: null });
     expect(quests.find((q) => q.id === 'emotion-learning')).toBeUndefined();

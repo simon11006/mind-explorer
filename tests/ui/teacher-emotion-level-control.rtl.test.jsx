@@ -36,6 +36,33 @@ describe('TeacherEmotionLevelControl (RTL)', () => {
     expect(container.textContent).toContain(`감정 ${emotionsForLevel(3).length}개`);
   });
 
+  it('lets the teacher choose level-one preparation before starting the class level', () => {
+    const onCurriculumModeChange = vi.fn();
+    const { container } = render(
+      <TeacherEmotionLevelControl level={1} onCurriculumModeChange={onCurriculumModeChange} />
+    );
+    expect(container.textContent).toContain('1단계를 어떻게 시작할까요?');
+    fireEvent.click(btn(container, '기본 감정 먼저 학습'));
+    expect(onCurriculumModeChange).toHaveBeenCalledWith('level-one-preparing');
+  });
+
+  it('shows preparation completion and starts level one only on teacher action', () => {
+    const onCurriculumModeChange = vi.fn();
+    const { container } = render(
+      <TeacherEmotionLevelControl
+        level={1}
+        curriculumMode="level-one-preparing"
+        progressSummary={{ completed: 2, names: ['김민준', '이서연'] }}
+        onCurriculumModeChange={onCurriculumModeChange}
+      />
+    );
+    expect(container.textContent).toContain('기본 감정 10개를 먼저 배우고 있어요');
+    expect(container.textContent).toContain('2명');
+    expect(btn(container, '올리기').disabled).toBe(true);
+    fireEvent.click(btn(container, '1단계 시작'));
+    expect(onCurriculumModeChange).toHaveBeenCalledWith('level-one-active');
+  });
+
   it('renders six emotion family containers with catalog emotions', () => {
     const { container } = render(<TeacherEmotionLevelControl level={1} />);
     const families = container.querySelectorAll('.telc-family');

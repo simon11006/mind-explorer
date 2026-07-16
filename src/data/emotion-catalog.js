@@ -102,9 +102,17 @@ function clampLevel(level) {
 
 // 해당 단계까지 열린 감정(누적).
 export function emotionsForLevel(level) {
+  if (level?.initialLearningRequired) return [];
   const lvl = clampLevel(level);
   const learned = Array.isArray(level?.learnedEmotionNames) ? new Set(level.learnedEmotionNames) : null;
   return EMOTION_CATALOG.filter((emotion) => emotion.unlockLevel <= lvl || learned?.has(emotion.name));
+}
+
+// 해당 단계에서 처음 추가되는 감정만 반환한다. 1단계 준비 학습과 이후 단계별
+// 새 단어 학습이 같은 규칙을 쓰도록 한 단일 출처다.
+export function emotionsAtLevel(level) {
+  const lvl = clampLevel(level);
+  return EMOTION_CATALOG.filter((emotion) => emotion.unlockLevel === lvl);
 }
 
 // 다음 단계(level+1)에서 새로 등장하는 감정(감정 학습하기가 가르칠 대상). 최고 단계면 빈 배열.

@@ -17,6 +17,8 @@ import { bestCompletedLevel } from '../../data/emotion-learning-progress.js';
 import { fetchStudentEmotionLearningProgress } from '../../data/emotion-learning-progress-repository.js';
 import { learnedNames } from '../../data/emotion-word-progress.js';
 import { fetchStudentWordProgress } from '../../data/emotion-word-progress-repository.js';
+import { fetchClassEmotionInfo } from '../../data/class-settings-repository.js';
+import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
 import { db, doc, collection, query, where, getDoc, getDocs, setDoc } from '../../app/firebase.js';
 
 const fsDeps = { db, doc, collection, query, where, getDoc, getDocs, setDoc };
@@ -33,20 +35,27 @@ async function studentPassedLevel(user) {
   return best ? best.level : 0;
 }
 
-export function buildStudentEmotionAccess(baseLevel, passedLevel, words) {
-  const effectiveLevel = Math.min(MAX_LEVEL, Math.max(Number(baseLevel) || 1, passedLevel > 0 ? passedLevel + 1 : 1));
+export function buildStudentEmotionAccess(baseLevel, passedLevel, words, curriculumMode = EMOTION_CURRICULUM_MODES.LEGACY) {
+  const guided = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
+    || curriculumMode === EMOTION_CURRICULUM_MODES.ACTIVE;
+  const effectiveLevel = guided
+    ? Math.min(MAX_LEVEL, Math.max(Number(baseLevel) || 1, passedLevel || 1))
+    : Math.min(MAX_LEVEL, Math.max(Number(baseLevel) || 1, passedLevel > 0 ? passedLevel + 1 : 1));
   const access = new Number(effectiveLevel);
-  access.learnedEmotionNames = learnedNames(words);
+  access.curriculumMode = curriculumMode;
+  access.initialLearningRequired = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING;
+  access.learnedEmotionNames = access.initialLearningRequired ? [] : learnedNames(words);
   return access;
 }
 
 async function studentEmotionAccess(baseLevel, user) {
   const identity = { school: user.school, grade: user.grade, class: user.class, number: user.number };
-  const [passed, words] = await Promise.all([
+  const [passed, words, info] = await Promise.all([
     studentPassedLevel(user),
     fetchStudentWordProgress(identity, fsDeps),
+    fetchClassEmotionInfo(identity, fsDeps),
   ]);
-  return buildStudentEmotionAccess(baseLevel, passed, words);
+  return buildStudentEmotionAccess(baseLevel, passed, words, info.curriculumMode);
 }
 
 export function installStudentEffectiveEmotionLevel() {

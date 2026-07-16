@@ -58,9 +58,10 @@ const SAMPLE_CONFIG = {
 describe('EmotionGrid', () => {
   afterEach(() => cleanup());
 
-  it('renders empty grid when no emotions', () => {
+  it('guides students to level-one learning when the compass is locked', () => {
     const { container } = render(<EmotionGrid emotions={[]} />);
-    expect(container).toBeTruthy();
+    expect(container.textContent).toContain('기본 감정을 먼저 배우고 있어요');
+    expect(container.querySelector('.emotion-learning-lock')).toBeTruthy();
   });
 
   it('renders flat buttons when useFamilies=false', () => {

@@ -14,20 +14,22 @@ import { wordsLearnedOn } from './emotion-word-progress.js';
  * learnedWords: emotionWordProgress의 { 이름: 'YYYY-MM-DD' } 맵.
  * remainingWordCount: 지금 배울 수 있는 풀에서 아직 안 배운 단어 수(훅이 계산).
  */
-export function buildDailyQuests({ emotions, todayYmd, classLevel, learnedWords, remainingWordCount } = {}) {
+export function buildDailyQuests({ emotions, todayYmd, classLevel, learnedWords, remainingWordCount, emotionLocked = false } = {}) {
   const quests = [];
 
   const emotionAdapter = getCollection('emotion');
   const doneToday = (emotions || []).some((e) => emotionAdapter.getYMD(e) === todayYmd);
-  quests.push({
-    id: 'emotion-today',
-    moduleId: 'emotion',
-    icon: '🧭',
-    title: '오늘 마음 기록하기',
-    description: '감정나침반으로 지금 기분을 남겨요',
-    xp: XP_RULES.emotionRecord,
-    done: doneToday,
-  });
+  if (!emotionLocked) {
+    quests.push({
+      id: 'emotion-today',
+      moduleId: 'emotion',
+      icon: '🧭',
+      title: '오늘 마음 기록하기',
+      description: '감정나침반으로 지금 기분을 남겨요',
+      xp: XP_RULES.emotionRecord,
+      done: doneToday,
+    });
+  }
 
   // 배울 단어가 남아 있을 때만 학습 미션을 노출한다 — 다 배운 학생에게
   // "모두 배웠어요" 완료 행을 보여주는 건 할 일이 아니라 소음이다(2026-07-11 피드백).

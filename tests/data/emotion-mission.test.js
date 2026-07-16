@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildEmotionMission } from '../../src/data/emotion-mission.js';
-import { nextLevelEmotions } from '../../src/data/emotion-catalog.js';
+import { emotionsAtLevel, nextLevelEmotions } from '../../src/data/emotion-catalog.js';
 
 describe('emotion detective missions', () => {
   it('builds elementary-level clues, labels, actions, and a situation illustration', () => {
@@ -25,5 +25,13 @@ describe('emotion detective missions', () => {
         expect(mission.story.join(' '), emotion.name).not.toContain('{name}');
       });
     }
+  });
+
+  it('gives every level-one preparation emotion a three-sentence story', () => {
+    emotionsAtLevel(1).forEach((emotion) => {
+      const mission = buildEmotionMission({ emotion, level: 1 });
+      expect(mission.story, emotion.name).toHaveLength(3);
+      expect(mission.story.join(' '), emotion.name).not.toContain('{name}');
+    });
   });
 });

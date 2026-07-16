@@ -11,8 +11,9 @@ import { queryTestResults } from '../../data/test-results-repository.js';
 import { fetchStudentEmotionLearningProgress } from '../../data/emotion-learning-progress-repository.js';
 import { bestCompletedLevel } from '../../data/emotion-learning-progress.js';
 import { fetchStudentWordProgress } from '../../data/emotion-word-progress-repository.js';
-import { MAX_LEVEL, nextLevelEmotions } from '../../data/emotion-catalog.js';
-import { fetchClassEmotionLevel, fetchClassStudentHomeConfig } from '../../data/class-settings-repository.js';
+import { MAX_LEVEL, emotionsAtLevel, nextLevelEmotions } from '../../data/emotion-catalog.js';
+import { fetchClassEmotionInfo, fetchClassStudentHomeConfig } from '../../data/class-settings-repository.js';
+import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
 import { STUDENT_HOME_MODULE_IDS, materializeStudentHomeItems } from '../../data/student-home-config.js';
 import { fetchClassMissions } from '../../data/class-missions-repository.js';
 import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
@@ -109,7 +110,7 @@ export function useStudentHomeData(userInfo) {
         settle(fetchStudentEmotionLearningProgress(identity, fsDeps), [], 'learning'),
         settle(fetchStudentWordProgress(identity, fsDeps), {}, 'words'),
         settle(fetchBadges(identity), [], 'badges'),
-        settle(fetchClassEmotionLevel(identity, fsDeps), null, 'classLevel'),
+        settle(fetchClassEmotionInfo(identity, fsDeps), null, 'classLevel'),
         settle(fetchClassStudentHomeConfig(identity, fsDeps, STUDENT_HOME_MODULE_IDS), { links: [], items: [] }, 'studentHomeConfig'),
         settle(fetchClassMissions(identity, fsDeps), [], 'missions'),
         settle(fetchNextCounseling(identity, todayYmdLocal()), null, 'counseling'),
@@ -127,15 +128,29 @@ export function useStudentHomeData(userInfo) {
 
       // 효과 레벨: 학급 레벨과 "학생이 통과한 레벨+1" 중 큰 값(통과=그 다음 레벨 단어 전부 학습).
       const best = bestCompletedLevel(learningProgress);
-      const baseLevel = parseInt(classLevel, 10);
+      const baseLevel = parseInt(classLevel?.level, 10);
+      const curriculumMode = classLevel?.curriculumMode || EMOTION_CURRICULUM_MODES.LEGACY;
+      const guided = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
+        || curriculumMode === EMOTION_CURRICULUM_MODES.ACTIVE;
       const effectiveLevel = Number.isFinite(baseLevel)
-        ? Math.min(MAX_LEVEL, Math.max(baseLevel, best ? best.level + 1 : 1))
+        ? Math.min(MAX_LEVEL, Math.max(baseLevel, best ? best.level + (guided ? 0 : 1) : 1))
         : null;
-      const wordPool = effectiveLevel ? nextLevelEmotions(effectiveLevel) : [];
+      const targetLevel = guided
+        ? (best ? best.level + 1 : curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING ? 1 : 2)
+        : effectiveLevel;
+      const waitingForTeacher = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING && !!best;
+      const wordPool = waitingForTeacher
+        ? []
+        : guided ? emotionsAtLevel(targetLevel) : effectiveLevel ? nextLevelEmotions(effectiveLevel) : [];
       const remainingWordCount = wordPool.filter((e) => !(e.name in learnedWords)).length;
 
       const dailyQuests = buildDailyQuests({
-        emotions, todayYmd, classLevel: effectiveLevel, learnedWords, remainingWordCount,
+        emotions,
+        todayYmd,
+        classLevel: targetLevel,
+        learnedWords,
+        remainingWordCount,
+        emotionLocked: curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING,
       });
       const missionItems = buildTeacherMissionItems({ missions, tests, emotions, todayYmd });
       const homeItems = materializeStudentHomeItems(homeConfig);

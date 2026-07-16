@@ -4,6 +4,8 @@ import {
   normalizeStudentHomeItems,
   normalizeStudentHomeLinks,
   resolveEmotionLevel,
+  resolveEmotionCurriculumMode,
+  EMOTION_CURRICULUM_MODES,
 } from './class-settings.js';
 import { MAX_LEVEL, getDefaultLevel } from './emotion-catalog.js';
 
@@ -36,7 +38,25 @@ export async function fetchClassEmotionInfo(args, deps) {
   return {
     level: resolveEmotionLevel(data, args.grade),
     promptedSemester: data?.emotionLevelPromptedSemester || null,
+    curriculumMode: resolveEmotionCurriculumMode(data),
   };
+}
+
+export async function saveClassEmotionCurriculumMode({ school, grade, class: cls, mode, now }, deps) {
+  const fs = requireFirestore(deps);
+  const normalizedMode = Object.values(EMOTION_CURRICULUM_MODES).includes(mode)
+    ? mode
+    : EMOTION_CURRICULUM_MODES.LEGACY;
+  const id = classSettingsDocId(school, grade, cls);
+  const ref = fs.doc(fs.db, CLASS_SETTINGS_COLLECTION, id);
+  await fs.setDoc(ref, {
+    school,
+    grade,
+    class: cls,
+    emotionCurriculumMode: normalizedMode,
+    updatedAt: now || new Date().toISOString(),
+  }, { merge: true });
+  return normalizedMode;
 }
 
 export async function saveEmotionLevelPrompted({ school, grade, class: cls, semesterKey, now }, deps) {

@@ -1,6 +1,19 @@
 // 학급 설정(감정 단계 등) 순수 헬퍼. Firestore 접근은 클래식 래퍼(class-emotion-level.js)에서 한다.
 import { MAX_LEVEL, getDefaultLevel } from './emotion-catalog.js';
 
+export const EMOTION_CURRICULUM_MODES = Object.freeze({
+  LEGACY: 'legacy',
+  PREPARING: 'level-one-preparing',
+  ACTIVE: 'level-one-active',
+});
+
+export function resolveEmotionCurriculumMode(settingData) {
+  const mode = settingData?.emotionCurriculumMode;
+  return Object.values(EMOTION_CURRICULUM_MODES).includes(mode)
+    ? mode
+    : EMOTION_CURRICULUM_MODES.LEGACY;
+}
+
 // 학급 설정 문서 id: 학교_학년_반 (특수문자 제거 — comprehensive_reports와 동일한 정규화 규칙).
 export function classSettingsDocId(school, grade, cls) {
   const san = (v) => String(v == null ? '' : v).replace(/[^a-zA-Z0-9가-힣]/g, '');

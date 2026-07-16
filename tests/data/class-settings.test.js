@@ -2,9 +2,21 @@ import { describe, it, expect } from 'vitest';
 import {
   classSettingsDocId,
   normalizeHiddenModules,
+  resolveEmotionCurriculumMode,
+  EMOTION_CURRICULUM_MODES,
   resolveEmotionLevel,
   visibleModuleIds,
 } from '../../src/data/class-settings.js';
+
+describe('resolveEmotionCurriculumMode', () => {
+  it('기존 학급은 현재 운영을 유지하고 명시한 준비/시작 상태를 보존한다', () => {
+    expect(resolveEmotionCurriculumMode(null)).toBe(EMOTION_CURRICULUM_MODES.LEGACY);
+    expect(resolveEmotionCurriculumMode({ emotionCurriculumMode: EMOTION_CURRICULUM_MODES.PREPARING }))
+      .toBe(EMOTION_CURRICULUM_MODES.PREPARING);
+    expect(resolveEmotionCurriculumMode({ emotionCurriculumMode: EMOTION_CURRICULUM_MODES.ACTIVE }))
+      .toBe(EMOTION_CURRICULUM_MODES.ACTIVE);
+  });
+});
 
 describe('classSettingsDocId', () => {
   it('학교_학년_반 형식', () => {

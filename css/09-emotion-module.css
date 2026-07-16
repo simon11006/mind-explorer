@@ -401,10 +401,30 @@
 }
 @media (max-width: 600px) {
     #emotion-buttons.emotion-family-panels { grid-template-columns: 1fr; }
+    .emotion-learning-lock { grid-template-columns: 1fr; text-align: center; }
+    .emotion-learning-lock-icon { margin: 0 auto; }
 }
 .emotion-family-panel { border: 1px solid var(--mte-legacy-rgba-0-0-0-0p06); border-radius: 14px; padding: var(--mte-legacy-space-10px); }
 .emotion-family-label { font-size: var(--mte-legacy-fs-0p9rem); font-weight: 800; color: var(--mte-legacy-37474f); margin: 0 var(--mte-legacy-space-2px) var(--mte-legacy-space-8px); }
 .emotion-family-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--fam-card-min, 72px), 1fr)); gap: var(--mte-legacy-space-6px); }
+.emotion-learning-lock {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    min-height: 230px;
+    padding: 28px;
+    border-radius: 12px;
+    background: #eef8f5;
+    color: #23434c;
+}
+.emotion-learning-lock-icon { display: grid; width: 64px; height: 64px; place-items: center; border-radius: 50%; background: #ffffff; font-size: 2rem; }
+.emotion-learning-lock span { color: #13766d; font-size: 0.76rem; font-weight: 900; }
+.emotion-learning-lock h3 { margin: 4px 0 7px; font-size: 1.15rem; letter-spacing: 0; }
+.emotion-learning-lock p { margin: 0; color: #63777d; font-size: 0.88rem; line-height: 1.6; }
+.emotion-learning-lock button { padding: 11px 17px; border: 0; border-radius: 7px; background: #178b7f; color: #ffffff; font: inherit; font-size: 0.84rem; font-weight: 850; cursor: pointer; white-space: nowrap; }
 .emotion-family-stage {
     grid-column: 1 / -1;
     display: flex;

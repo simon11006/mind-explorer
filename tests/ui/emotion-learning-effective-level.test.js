@@ -7,6 +7,7 @@ vi.mock('../../src/app/firebase.js', () => ({
 }));
 
 import { buildStudentEmotionAccess } from '../../src/ui/emotion-learning/effective-level.js';
+import { emotionsForLevel } from '../../src/data/emotion-catalog.js';
 
 describe('student-specific emotion access', () => {
   beforeEach(() => vi.clearAllMocks());
@@ -21,5 +22,14 @@ describe('student-specific emotion access', () => {
     const access = buildStudentEmotionAccess(1, 2, { '서운해': '2026-07-16' });
     expect(Number(access)).toBe(3);
     expect(access.learnedEmotionNames).toEqual(['서운해']);
+  });
+
+  it('locks the compass during level-one preparation and opens it after the teacher starts', () => {
+    const preparing = buildStudentEmotionAccess(1, 1, { '행복해': '2026-07-16' }, 'level-one-preparing');
+    expect(emotionsForLevel(preparing)).toEqual([]);
+
+    const active = buildStudentEmotionAccess(1, 1, { '행복해': '2026-07-16' }, 'level-one-active');
+    expect(Number(active)).toBe(1);
+    expect(emotionsForLevel(active).map((emotion) => emotion.name)).toContain('행복해');
   });
 });
