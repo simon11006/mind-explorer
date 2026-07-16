@@ -46,6 +46,20 @@ function buildResultParagraph(result) {
     + `${effect}.${practicalMeaning}`;
 }
 
+function buildCompositionResultParagraph(result) {
+  if (result.insufficient) {
+    return `${result.label}은 부분중첩 표본 검정에 필요한 대응 관측 또는 한 시점 관측이 부족하여 산출하지 못했다.`;
+  }
+  const direction = result.diffMean > 0 ? '증가' : result.diffMean < 0 ? '감소' : '동일';
+  const significance = result.significant ? '통계적으로 유의하였다' : '통계적으로 유의하지 않았다';
+  return `${result.label}은 사전 전체 ${result.preN}명(M = ${formatStat(result.preMean)}, SD = ${formatStat(result.preSD)})에서 `
+    + `사후 전체 ${result.postN}명(M = ${formatStat(result.postMean)}, SD = ${formatStat(result.postSD)})으로 ${direction}하였으며, `
+    + `Welch형 부분중첩 표본 t 검정 결과 차이는 ${significance}(t(${formatStat(result.df)}) = ${formatStat(result.t)}, `
+    + `${formatAcademicP(result.rawP)}, Holm 보정 ${formatAcademicP(result.adjustedP)}, Hedges' g = ${formatStat(result.hedgesG)}, `
+    + `평균 차이의 95% CI [${formatStat(result.ciLow)}, ${formatStat(result.ciHigh)}]). `
+    + `분석에는 대응 관측 ${result.pairedN}명, 사전만 관측 ${result.preOnlyN}명, 사후만 관측 ${result.postOnlyN}명이 포함되었다.`;
+}
+
 export function buildAcademicReport({
   analysisTarget,
   prePeriod,
@@ -55,8 +69,11 @@ export function buildAcademicReport({
   postParticipants,
   pairedN,
   excludedN,
+  preOnlyN = 0,
+  postOnlyN = 0,
   coverage,
   comparisons,
+  compositionComparisons = [],
   relationship,
   qualitative,
   reliability,
@@ -70,9 +87,16 @@ export function buildAcademicReport({
   const biasText = coverage < 80
     ? ' 완전 대응률이 80% 미만이므로 제외 사례의 특성과 결측 양상을 검토하고, 결측 편향 가능성을 연구의 제한점에 기술할 필요가 있다.'
     : '';
-  const validation = `전체 등록 학생 ${totalStudents}명 중 사전 측정 참여자는 ${preParticipants}명, 사후 측정 참여자는 ${postParticipants}명이었으며, 두 시점의 포함 기준을 모두 충족한 학생은 ${pairedN}명이었다. 한 시점 결측 또는 기록 부족으로 제외된 학생은 ${excludedN}명이었다. ${coverageText}${biasText}`;
+  const turnoverText = preOnlyN || postOnlyN
+    ? ` 사전만 관측된 ${preOnlyN}명과 사후만 관측된 ${postOnlyN}명은 동일 학생 대응분석에서는 제외하되, 학급 구성 포함 보조 분석에는 포함하였다.`
+    : '';
+  const validation = `전체 등록 학생 ${totalStudents}명 중 사전 측정 참여자는 ${preParticipants}명, 사후 측정 참여자는 ${postParticipants}명이었으며, 두 시점의 포함 기준을 모두 충족한 학생은 ${pairedN}명이었다. 주 대응분석에서 한 시점 결측 또는 기록 부족으로 제외된 학생은 ${excludedN}명이었다.${turnoverText} ${coverageText}${biasText}`;
 
   const resultParagraphs = comparisons.map(buildResultParagraph);
+  const compositionParagraphs = compositionComparisons.map(buildCompositionResultParagraph);
+  const compositionText = compositionParagraphs.length
+    ? `학급 구성 변동을 포함한 보조 분석에는 Welch형 부분중첩 표본 t 검정을 적용하였다. 이 분석은 대응 관측의 상관을 반영하면서 한 시점에만 관측된 학생의 자료도 사용한다. 다만 학급 구성 변화가 시점 효과와 함께 반영되므로, 개인 내 변화나 교육활동의 인과 효과가 아니라 각 시점 학급 전체의 평균 차이로 해석하였다.\n\n${compositionParagraphs.join('\n\n')}`
+    : '';
   const relationshipText = relationship
     ? `교우관계 자료는 한 학급 관계망의 상호의존적 구조를 고려하여 추론통계량을 산출하지 않고 기술적으로 비교하였다. 사전·사후 관계망 참여자는 각각 ${relationship.preParticipants}명과 ${relationship.postParticipants}명이었다. ${relationship.rows.map((row) => `${row.label}은 ${formatStat(row.pre)}${row.unit}에서 ${formatStat(row.post)}${row.unit}로 ${row.delta > 0 ? '증가' : row.delta < 0 ? '감소' : '유지'}하였다`).join(', ')}.`
     : '';
@@ -87,11 +111,12 @@ export function buildAcademicReport({
     `연구방법\n${method}`,
     `자료 검증\n${validation}`,
     `집단 사전·사후 결과\n${resultParagraphs.join('\n\n')}`,
+    compositionText ? `학급 구성 포함 보조 분석\n${compositionText}` : '',
     relationshipText ? `교우관계 변화\n${relationshipText}` : '',
     qualitativeText ? `질적 검사자료\n${qualitativeText}` : '',
     `척도 신뢰도\n${reliabilityText}`,
     `연구의 제한점\n${limitations}`,
   ].filter(Boolean).join('\n\n');
 
-  return { method, validation, resultParagraphs, relationshipText, qualitativeText, reliabilityText, limitations, fullText };
+  return { method, validation, resultParagraphs, compositionText, relationshipText, qualitativeText, reliabilityText, limitations, fullText };
 }

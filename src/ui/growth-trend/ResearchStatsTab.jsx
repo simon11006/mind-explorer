@@ -6,8 +6,10 @@ import {
 import { buildAcademicReport } from '../../data/growth-trend-report.js';
 import {
   pairedNumericResult,
+  partiallyOverlappingNumericResult,
   holmAdjust,
   buildBigFiveResults,
+  buildBigFiveCompositionResults,
   buildBigFiveReliability,
   buildRelationshipResults,
   buildQualitativeResults,
@@ -126,6 +128,60 @@ function NumericAnalysisTable({ results }) {
   );
 }
 
+function CompositionAnalysisTable({ results }) {
+  return (
+    <div className="ppa-table-wrap">
+      <table className="ppa-table ppa-research-table ppa-composition-table">
+        <thead>
+          <tr>
+            <th scope="col">분석 지표</th>
+            <th scope="col">사전 N · M (SD)</th>
+            <th scope="col">사후 N · M (SD)</th>
+            <th scope="col">대응 / 사전만 / 사후만</th>
+            <th scope="col">전체 평균 차이</th>
+            <th scope="col">95% CI</th>
+            <th scope="col">검정</th>
+            <th scope="col">원 p</th>
+            <th scope="col">Holm p</th>
+            <th scope="col">효과크기 g</th>
+            <th scope="col">해석</th>
+          </tr>
+        </thead>
+        <tbody>
+          {results.map((result) => {
+            if (result.insufficient) {
+              return (
+                <tr key={result.key}>
+                  <th scope="row">{result.label}</th>
+                  <td colSpan="10" className="ppa-insufficient">
+                    부분중첩 검정에는 대응 관측 2명 이상과 한 시점에만 존재하는 관측이 필요합니다.
+                  </td>
+                </tr>
+              );
+            }
+            const tone = resultTone(result);
+            return (
+              <tr key={result.key} className={result.significant ? `is-${tone}` : ''}>
+                <th scope="row">{result.label}</th>
+                <td>{result.preN}명 · {formatNumber(result.preMean)} ({formatNumber(result.preSD)})</td>
+                <td>{result.postN}명 · {formatNumber(result.postMean)} ({formatNumber(result.postSD)})</td>
+                <td>{result.pairedN} / {result.preOnlyN} / {result.postOnlyN}</td>
+                <td className={result.diffMean > 0 ? 'is-up' : result.diffMean < 0 ? 'is-down' : ''}>{formatNumber(result.diffMean, true)}</td>
+                <td>{formatNumber(result.ciLow)} ~ {formatNumber(result.ciHigh)}</td>
+                <td><span className="ppa-test-name">{result.testName}</span><small>t = {formatNumber(result.t)}, df = {formatNumber(result.df)}</small></td>
+                <td>{formatPValue(result.rawP)}</td>
+                <td>{formatPValue(result.adjustedP)}</td>
+                <td>{formatNumber(result.hedgesG)} <small>{result.effectLabel}</small></td>
+                <td><span className={`ppa-result-label is-${tone}`}>{resultInterpretation(result)}</span></td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function SummaryNarrative({ validResults }) {
   const meaningful = validResults.filter((result) => result.outcome);
   const favorable = meaningful.filter((result) => result.significant && result.favorableChange === 'favorable');
@@ -195,6 +251,9 @@ export function ResearchStatsTab({
   const pairedStudents = studentStats.filter((student) => student.pairedEligible);
   const preParticipants = studentStats.filter((student) => student.hasPre).length;
   const postParticipants = studentStats.filter((student) => student.hasPost).length;
+  const continuingStudents = studentStats.filter((student) => student.hasPre && student.hasPost).length;
+  const preOnlyStudents = studentStats.filter((student) => student.hasPre && !student.hasPost).length;
+  const postOnlyStudents = studentStats.filter((student) => !student.hasPre && student.hasPost).length;
   const excludedStudents = Math.max(studentData.length - pairedStudents.length, 0);
   const individualMetric = INDIVIDUAL_METRICS.find((metric) => metric.key === individualMetricKey) || INDIVIDUAL_METRICS[0];
   const individualChanges = pairedStudents
@@ -217,7 +276,20 @@ export function ResearchStatsTab({
       pairedNumericResult({ key: 'negRate', label: '부정 정서 비율(%)', family: 'core', pairs: pairsFor('negRate'), favorable: 'lower', outcome: true }),
       pairedNumericResult({ key: 'diversityRate', label: '감정 다양성 비율(%)', family: 'core', pairs: pairsFor('diversityRate') }),
     ];
+    const compositionObservations = (key) => studentStats.map((student) => ({
+      pre: student.pre.count >= 2 ? student.pre[key] : null,
+      post: student.post.count >= 2 ? student.post[key] : null,
+    }));
+    const composition = [
+      partiallyOverlappingNumericResult({ key: 'composition-posRate', label: '긍정 정서 비율(%)', family: 'composition', observations: compositionObservations('posRate'), favorable: 'higher', outcome: true }),
+      partiallyOverlappingNumericResult({ key: 'composition-negRate', label: '부정 정서 비율(%)', family: 'composition', observations: compositionObservations('negRate'), favorable: 'lower', outcome: true }),
+      partiallyOverlappingNumericResult({ key: 'composition-diversityRate', label: '감정 다양성 비율(%)', family: 'composition', observations: compositionObservations('diversityRate') }),
+    ];
     const personality = buildBigFiveResults({
+      personalityTests, students: studentData,
+      preMonth: researchPeriods.preMonths[0], postMonth: researchPeriods.postMonths[0], getMonthFromDate,
+    });
+    const personalityComposition = buildBigFiveCompositionResults({
       personalityTests, students: studentData,
       preMonth: researchPeriods.preMonths[0], postMonth: researchPeriods.postMonths[0], getMonthFromDate,
     });
@@ -234,9 +306,13 @@ export function ResearchStatsTab({
       pairedNumericResult({ key: 'worryCount', label: '고민 기록 수(건)', family: 'process', pairs: pairsFor('worry') }),
     ];
     holmAdjust([...core, ...personality, ...process]);
+    holmAdjust(composition);
+    holmAdjust(personalityComposition);
     return {
       core,
+      composition,
       personality,
+      personalityComposition,
       personalityReliability,
       process,
       relationship: buildRelationshipResults({
@@ -270,12 +346,15 @@ export function ResearchStatsTab({
     postParticipants,
     pairedN: pairedStudents.length,
     excludedN: excludedStudents,
+    preOnlyN: preOnlyStudents,
+    postOnlyN: postOnlyStudents,
     coverage,
     comparisons,
+    compositionComparisons: [...analyses.composition, ...analyses.personalityComposition].filter((result) => !result.insufficient),
     relationship: analyses.relationship,
     qualitative: analyses.qualitative,
     reliability: analyses.personalityReliability,
-  }), [analysisTarget, descriptive, studentData.length, preParticipants, postParticipants, pairedStudents.length, excludedStudents, coverage, comparisons, analyses]);
+  }), [analysisTarget, descriptive, studentData.length, preParticipants, postParticipants, pairedStudents.length, excludedStudents, preOnlyStudents, postOnlyStudents, coverage, comparisons, analyses]);
 
   async function copyAcademicReport() {
     try {
@@ -353,7 +432,7 @@ export function ResearchStatsTab({
             <div className="ppa-summary-metrics">
               <div><span>사전 / 사후 참여</span><strong>{preParticipants} / {postParticipants}명</strong><small>해당 월 기록 보유 학생</small></div>
               <div><span>완전 대응표본</span><strong>{pairedStudents.length}명</strong><small>전체 {studentData.length}명 중 {formatNumber(coverage)}%</small></div>
-              <div><span>분석 제외</span><strong>{excludedStudents}명</strong><small>한 시점 결측 또는 기록 부족</small></div>
+              <div><span>학급 구성 변동</span><strong>+{postOnlyStudents} / -{preOnlyStudents}명</strong><small>사후 신규 관측 / 사전만 관측</small></div>
               <div><span>유의한 집단 변화</span><strong>{significantCount}개</strong><small>p &lt; .05 기준 · {validResults.length}개 지표 분석</small></div>
             </div>
             <div className={`ppa-validation-status is-${validationStatus.tone}`}>
@@ -380,12 +459,34 @@ export function ResearchStatsTab({
           <section className="ppa-section">
             <div className="ppa-section-heading compact">
               <div>
+                <span className="ppa-kicker">학급 구성 포함 보조 분석</span>
+                <h3>사전·사후 학급 전체 변화</h3>
+                <p>사전 {preParticipants}명과 사후 {postParticipants}명의 자료를 모두 사용하면서, 두 시점에 참여한 {continuingStudents}명의 반복측정 상관을 함께 반영합니다.</p>
+              </div>
+            </div>
+            <div className="ppa-composition-note">
+              <strong><i className="bx bx-info-circle" /> 이 결과가 답하는 질문</strong>
+              <p>신규 관측 {postOnlyStudents}명과 사전만 관측된 {preOnlyStudents}명을 포함했을 때 학급 전체의 평균 구성이 달라졌는지를 보여줍니다. 신규 학생에게 사전 자료가 없으므로 이 표는 개인의 향상이나 교육활동의 인과 효과를 뜻하지 않으며, 동일 학생 변화는 위의 핵심 집단 분석을 기준으로 해석해야 합니다.</p>
+            </div>
+            <CompositionAnalysisTable results={analyses.composition} />
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
                 <span className="ppa-kicker">심리검사</span>
                 <h3>Big Five 5요인 대응 비교</h3>
                 <p>동일 학생의 성격검사 영역 점수를 비교합니다. 점수의 증감은 개선·악화를 뜻하지 않으며 탐색적으로 해석합니다.</p>
               </div>
             </div>
             <NumericAnalysisTable results={analyses.personality} />
+            {analyses.personalityComposition.some((result) => !result.insufficient) ? (
+              <div className="ppa-secondary-analysis">
+                <h4>학급 구성 포함 Big Five 보조 분석</h4>
+                <p>사전 또는 사후에만 검사한 학생도 포함한 시점별 학급 전체 비교입니다. 개인의 성격 변화가 아니라 검사 참여자 구성까지 반영된 평균 차이로 해석합니다.</p>
+                <CompositionAnalysisTable results={analyses.personalityComposition} />
+              </div>
+            ) : null}
             <div className="ppa-reliability-block">
               <h4>척도 내적 일관성</h4>
               <p>Cronbach’s α는 해당 월에 44문항 응답이 완전하게 저장된 학생이 3명 이상이고 총점 분산이 있을 때만 산출합니다.</p>
@@ -496,6 +597,10 @@ export function ResearchStatsTab({
                 <div>
                   {academicReport.resultParagraphs.map((paragraph, index) => <p key={comparisons[index].key}>{paragraph}</p>)}
                 </div>
+              </article>
+              <article className="ppa-paper-block">
+                <h4>학급 구성 포함 보조 분석</h4>
+                <p className="ppa-preserve-lines">{academicReport.compositionText}</p>
               </article>
               <article className="ppa-paper-block">
                 <h4>교우관계 변화</h4>

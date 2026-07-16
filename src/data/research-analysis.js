@@ -23,6 +23,97 @@ function sampleSD(values) {
   return Math.sqrt(values.reduce((sum, value) => sum + (value - average) ** 2, 0) / (values.length - 1));
 }
 
+function sampleVariance(values) {
+  const sd = sampleSD(values);
+  return sd * sd;
+}
+
+function pearsonCorrelation(left, right) {
+  if (left.length < 2 || left.length !== right.length) return 0;
+  const leftMean = mean(left);
+  const rightMean = mean(right);
+  const numerator = left.reduce((sum, value, index) => sum + ((value - leftMean) * (right[index] - rightMean)), 0);
+  const leftSS = left.reduce((sum, value) => sum + ((value - leftMean) ** 2), 0);
+  const rightSS = right.reduce((sum, value) => sum + ((value - rightMean) ** 2), 0);
+  const denominator = Math.sqrt(leftSS * rightSS);
+  return denominator ? numerator / denominator : 0;
+}
+
+function logGamma(value) {
+  const coefficients = [
+    676.5203681218851, -1259.1392167224028, 771.3234287776531,
+    -176.6150291621406, 12.507343278686905, -0.13857109526572012,
+    9.984369578019572e-6, 1.5056327351493116e-7,
+  ];
+  if (value < 0.5) return Math.log(Math.PI) - Math.log(Math.sin(Math.PI * value)) - logGamma(1 - value);
+  let x = 0.9999999999998099;
+  const z = value - 1;
+  coefficients.forEach((coefficient, index) => { x += coefficient / (z + index + 1); });
+  const t = z + coefficients.length - 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + ((z + 0.5) * Math.log(t)) - t + Math.log(x);
+}
+
+function betaContinuedFraction(a, b, x) {
+  const maxIterations = 200;
+  const epsilon = 3e-12;
+  const floor = 1e-30;
+  const qab = a + b;
+  const qap = a + 1;
+  const qam = a - 1;
+  let c = 1;
+  let d = 1 - ((qab * x) / qap);
+  if (Math.abs(d) < floor) d = floor;
+  d = 1 / d;
+  let result = d;
+  for (let iteration = 1; iteration <= maxIterations; iteration++) {
+    const even = 2 * iteration;
+    let numerator = (iteration * (b - iteration) * x) / ((qam + even) * (a + even));
+    d = 1 + (numerator * d);
+    if (Math.abs(d) < floor) d = floor;
+    c = 1 + (numerator / c);
+    if (Math.abs(c) < floor) c = floor;
+    d = 1 / d;
+    result *= d * c;
+
+    numerator = -((a + iteration) * (qab + iteration) * x) / ((a + even) * (qap + even));
+    d = 1 + (numerator * d);
+    if (Math.abs(d) < floor) d = floor;
+    c = 1 + (numerator / c);
+    if (Math.abs(c) < floor) c = floor;
+    d = 1 / d;
+    const delta = d * c;
+    result *= delta;
+    if (Math.abs(delta - 1) < epsilon) break;
+  }
+  return result;
+}
+
+function regularizedBeta(x, a, b) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const front = Math.exp(logGamma(a + b) - logGamma(a) - logGamma(b)
+    + (a * Math.log(x)) + (b * Math.log(1 - x)));
+  if (x < (a + 1) / (a + b + 2)) return (front * betaContinuedFraction(a, b, x)) / a;
+  return 1 - ((front * betaContinuedFraction(b, a, 1 - x)) / b);
+}
+
+function studentTCDF(value, degreesOfFreedom) {
+  if (!Number.isFinite(value) || !Number.isFinite(degreesOfFreedom) || degreesOfFreedom <= 0) return null;
+  const beta = regularizedBeta(degreesOfFreedom / (degreesOfFreedom + (value * value)), degreesOfFreedom / 2, 0.5);
+  return value >= 0 ? 1 - (beta / 2) : beta / 2;
+}
+
+function studentTCritical(probability, degreesOfFreedom) {
+  let low = 0;
+  let high = 20;
+  for (let iteration = 0; iteration < 100; iteration++) {
+    const midpoint = (low + high) / 2;
+    if (studentTCDF(midpoint, degreesOfFreedom) < probability) low = midpoint;
+    else high = midpoint;
+  }
+  return (low + high) / 2;
+}
+
 function quantile(values, probability) {
   if (!values.length) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -123,6 +214,82 @@ function effectLabel(value) {
   return '매우 작음';
 }
 
+// Welch-type partially overlapping samples test (Derrick et al., 2017).
+export function partiallyOverlappingNumericResult({ key, label, family, observations, favorable = 'neutral', outcome = false }) {
+  const clean = observations.map((observation) => ({
+    pre: Number.isFinite(observation.pre) ? observation.pre : null,
+    post: Number.isFinite(observation.post) ? observation.post : null,
+  })).filter((observation) => observation.pre !== null || observation.post !== null);
+  const paired = clean.filter((observation) => observation.pre !== null && observation.post !== null);
+  const preOnly = clean.filter((observation) => observation.pre !== null && observation.post === null).map((observation) => observation.pre);
+  const postOnly = clean.filter((observation) => observation.pre === null && observation.post !== null).map((observation) => observation.post);
+  const pre = [...paired.map((observation) => observation.pre), ...preOnly];
+  const post = [...paired.map((observation) => observation.post), ...postOnly];
+  const base = {
+    key, label, family, outcome,
+    n: clean.length,
+    preN: pre.length,
+    postN: post.length,
+    pairedN: paired.length,
+    preOnlyN: preOnly.length,
+    postOnlyN: postOnly.length,
+  };
+  if (paired.length < 2 || pre.length < 2 || post.length < 2 || (!preOnly.length && !postOnly.length)) {
+    return { ...base, insufficient: true };
+  }
+
+  const preVariance = sampleVariance(pre);
+  const postVariance = sampleVariance(post);
+  const preSD = Math.sqrt(preVariance);
+  const postSD = Math.sqrt(postVariance);
+  const correlation = pearsonCorrelation(
+    paired.map((observation) => observation.pre),
+    paired.map((observation) => observation.post),
+  );
+  const covarianceTerm = (2 * correlation * paired.length * preSD * postSD) / (pre.length * post.length);
+  const standardErrorSquared = (preVariance / pre.length) + (postVariance / post.length) - covarianceTerm;
+  const standardError = Math.sqrt(Math.max(standardErrorSquared, 0));
+  const diffMean = mean(post) - mean(pre);
+  const statistic = standardError ? diffMean / standardError : (diffMean === 0 ? 0 : Math.sign(diffMean) * Infinity);
+  const preComponent = preVariance / pre.length;
+  const postComponent = postVariance / post.length;
+  const welchDf = ((preComponent + postComponent) ** 2)
+    / (((preComponent ** 2) / (pre.length - 1)) + ((postComponent ** 2) / (post.length - 1)));
+  const unpairedN = preOnly.length + postOnly.length;
+  const degreesOfFreedom = (paired.length - 1)
+    + (((welchDf - paired.length + 1) / (unpairedN + (2 * paired.length))) * unpairedN);
+  const rawP = Number.isFinite(statistic)
+    ? Math.min(1, 2 * (1 - studentTCDF(Math.abs(statistic), degreesOfFreedom)))
+    : 0;
+  const critical = studentTCritical(0.975, degreesOfFreedom);
+  const pooledScale = Math.sqrt((preVariance + postVariance) / 2);
+  const correction = 1 - (3 / ((4 * (pre.length + post.length)) - 9));
+  const hedgesG = pooledScale ? correction * (diffMean / pooledScale) : 0;
+  const rawDirection = diffMean === 0 ? 'same' : diffMean > 0 ? 'higher' : 'lower';
+  const favorableChange = favorable === 'neutral' || rawDirection === 'same'
+    ? 'neutral'
+    : rawDirection === favorable ? 'favorable' : 'unfavorable';
+
+  return {
+    ...base,
+    insufficient: false,
+    preMean: mean(pre), preSD, postMean: mean(post), postSD, diffMean,
+    ciLow: diffMean - (critical * standardError),
+    ciHigh: diffMean + (critical * standardError),
+    t: statistic,
+    df: degreesOfFreedom,
+    rawP,
+    p: rawP,
+    adjustedP: rawP,
+    hedgesG,
+    effectLabel: effectLabel(hedgesG),
+    correlation,
+    testName: 'Welch형 부분중첩 표본 t 검정',
+    favorableChange,
+    significant: rawP < 0.05,
+  };
+}
+
 export function pairedNumericResult({ key, label, family, pairs, favorable = 'neutral', outcome = false }) {
   const cleanPairs = pairs.filter((pair) => Number.isFinite(pair.pre) && Number.isFinite(pair.post));
   if (cleanPairs.length < 3) return { key, label, family, n: cleanPairs.length, insufficient: true };
@@ -213,6 +380,25 @@ export function buildBigFiveResults({ personalityTests, students, preMonth, post
     });
     return pairedNumericResult({ key: `big5-${key}`, label, family: 'personality', pairs });
   });
+}
+
+export function buildBigFiveCompositionResults({ personalityTests, students, preMonth, postMonth, getMonthFromDate }) {
+  const pre = latestByStudent(personalityTests, preMonth, students, getMonthFromDate);
+  const post = latestByStudent(personalityTests, postMonth, students, getMonthFromDate);
+  const studentKeys = new Set([...pre.keys(), ...post.keys()]);
+  const scoreOf = (record, key) => {
+    const value = record?.scores?.[key];
+    return value === null || value === undefined || value === '' ? null : Number(value);
+  };
+  return BIG_FIVE.map(([key, label]) => partiallyOverlappingNumericResult({
+    key: `composition-big5-${key}`,
+    label,
+    family: 'personality-composition',
+    observations: [...studentKeys].map((studentKey) => ({
+      pre: scoreOf(pre.get(studentKey), key),
+      post: scoreOf(post.get(studentKey), key),
+    })),
+  }));
 }
 
 function cronbachAlpha(rows) {

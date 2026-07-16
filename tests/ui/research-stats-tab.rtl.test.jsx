@@ -73,6 +73,32 @@ describe('ResearchStatsTab', () => {
     expect(cells[7].textContent).toBe('1.000');
   });
 
+  it('includes newcomers in a separate partially overlapping class comparison', () => {
+    const newcomers = Array.from({ length: 7 }, (_, index) => ({
+      id: `new-${index + 1}`, studentId: `new-${index + 1}`, name: `신규${index + 1}`,
+      grade: 4, class: 1,
+    }));
+    const newcomerEmotions = newcomers.flatMap((student) => [
+      { ...student, date: '2026-06', emotion: 'happy', intensity: 4 },
+      { ...student, date: '2026-06', emotion: 'happy', intensity: 5 },
+    ]);
+    const turnoverProps = {
+      ...props,
+      data: {
+        ...props.data,
+        studentData: [...students, ...newcomers],
+        emotionData: [...emotionData, ...newcomerEmotions],
+      },
+    };
+    const { container } = render(<ResearchStatsTab {...turnoverProps} onApplyResearchPeriod={vi.fn()} />);
+
+    expect(container.textContent).toContain('학급 구성 포함 보조 분석');
+    expect(container.textContent).toContain('+7 / -0명');
+    expect(container.textContent).toContain('사전 3명과 사후 10명의 자료를 모두 사용');
+    expect(container.textContent).toContain('Welch형 부분중첩 표본 t 검정');
+    expect(container.querySelector('.ppa-composition-table').textContent).toContain('3 / 0 / 7');
+  });
+
   it('switches the full-height individual table between emotion ratio metrics', () => {
     const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
     expect(container.textContent).toContain('학생별 긍정 정서 비율 변화');

@@ -988,6 +988,28 @@
     margin-bottom: 16px;
 }
 
+.ppa-composition-note {
+    margin: 0 0 16px;
+    padding: 14px 16px;
+    border-left: 3px solid #2a7f9e;
+    background: #eef7fa;
+    color: #28455a;
+}
+
+.ppa-composition-note strong {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #153c52;
+    font-size: 0.82rem;
+}
+
+.ppa-composition-note p {
+    margin: 5px 0 0;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
 .ppa-kicker {
     display: block;
     margin-bottom: 5px;
@@ -1491,6 +1513,33 @@
 
 .ppa-research-table {
     min-width: 1120px;
+}
+
+.ppa-composition-table {
+    min-width: 1320px;
+}
+
+.ppa-preserve-lines {
+    white-space: pre-line;
+}
+
+.ppa-secondary-analysis {
+    margin-top: 20px;
+    padding-top: 18px;
+    border-top: 1px solid #dbe3ec;
+}
+
+.ppa-secondary-analysis h4 {
+    margin: 0;
+    color: #173a50;
+    font-size: 0.92rem;
+}
+
+.ppa-secondary-analysis > p {
+    margin: 5px 0 14px;
+    color: #65758a;
+    font-size: 0.8rem;
+    line-height: 1.55;
 }
 
 .ppa-test-name {

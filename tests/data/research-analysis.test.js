@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   exactWilcoxonSignedRank, pairedNumericResult, holmAdjust, exactMcNemar,
   buildBigFiveResults, buildRelationshipResults, buildQualitativeResults,
-  buildBigFiveReliability,
+  buildBigFiveReliability, buildBigFiveCompositionResults, partiallyOverlappingNumericResult,
 } from '../../src/data/research-analysis.js';
 
 describe('research analysis engine', () => {
@@ -23,6 +23,33 @@ describe('research analysis engine', () => {
     expect(result.ciHigh).toBe(2);
   });
 
+  it('uses paired and unpaired observations in a partially overlapping comparison', () => {
+    const pre = new Map([[1, 73], [2, 82], [3, 74], [4, 59], [5, 49], [7, 42], [8, 71], [10, 39], [15, 59], [16, 85]]);
+    const post = new Map([[1, 72], [3, 89], [4, 78], [5, 64], [6, 83], [7, 42], [8, 76], [9, 79], [10, 89], [11, 67], [12, 82], [13, 85], [14, 92], [15, 63]]);
+    const ids = new Set([...pre.keys(), ...post.keys()]);
+    const result = partiallyOverlappingNumericResult({
+      key: 'partial', label: '부분중첩', family: 'core',
+      observations: [...ids].map((id) => ({ pre: pre.get(id), post: post.get(id) })),
+    });
+
+    expect(result).toMatchObject({ preN: 10, postN: 14, pairedN: 8, preOnlyN: 2, postOnlyN: 6 });
+    expect(result.t).toBeCloseTo(2.276, 2);
+    expect(result.df).toBeCloseTo(10.365, 2);
+    expect(result.rawP).toBeCloseTo(0.045, 2);
+  });
+
+  it('supports a class that has newcomers only at post measurement', () => {
+    const observations = Array.from({ length: 15 }, (_, index) => ({ pre: index + 1, post: index + 2 }));
+    observations.push(...Array.from({ length: 7 }, (_, index) => ({ pre: null, post: 17 + index })));
+    const result = partiallyOverlappingNumericResult({
+      key: 'newcomers', label: '신규 학생 포함', family: 'core', observations,
+    });
+
+    expect(result).toMatchObject({ preN: 15, postN: 22, pairedN: 15, preOnlyN: 0, postOnlyN: 7, insufficient: false });
+    expect(result.rawP).toBeGreaterThanOrEqual(0);
+    expect(result.rawP).toBeLessThanOrEqual(1);
+  });
+
   it('applies monotonic Holm adjustment', () => {
     const rows = [{ rawP: 0.01 }, { rawP: 0.03 }, { rawP: 0.04 }].map((row, index) => ({ ...row, key: index }));
     holmAdjust(rows);
@@ -41,6 +68,21 @@ describe('research analysis engine', () => {
     })));
     const rows = buildBigFiveResults({ personalityTests: records, students: [], preMonth: '2026-03', postMonth: '2026-07', getMonthFromDate: (date) => date.slice(0, 7) });
     expect(rows.find((row) => row.key === 'big5-extraversion')).toMatchObject({ n: 3, preMean: 3, postMean: 4 });
+  });
+
+  it('includes post-only students in the Big Five composition comparison', () => {
+    const scores = { extraversion: 3, agreeableness: 3, conscientiousness: 3, neuroticism: 3, openness: 3 };
+    const records = [1, 2, 3].flatMap((studentNumber) => [
+      { studentNumber, grade: 4, class: 1, timestamp: '2026-03-01', scores },
+      { studentNumber, grade: 4, class: 1, timestamp: '2026-07-01', scores: { ...scores, extraversion: 4 } },
+    ]);
+    records.push({ studentNumber: 4, grade: 4, class: 1, timestamp: '2026-07-01', scores: { ...scores, extraversion: 5 } });
+    const rows = buildBigFiveCompositionResults({
+      personalityTests: records, students: [], preMonth: '2026-03', postMonth: '2026-07', getMonthFromDate: (date) => date.slice(0, 7),
+    });
+
+    expect(rows.find((row) => row.key === 'composition-big5-extraversion'))
+      .toMatchObject({ preN: 3, postN: 4, pairedN: 3, preOnlyN: 0, postOnlyN: 1, insufficient: false });
   });
 
   it('reports reliability as unavailable when item responses are missing', () => {
