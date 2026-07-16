@@ -155,4 +155,19 @@ describe('daily-quests: buildTeacherMissionItems', () => {
     });
     expect(items).toHaveLength(0);
   });
+
+  it('추천 사이트를 완료 판정 없는 외부 링크 활동으로 만든다', () => {
+    const items = buildTeacherMissionItems({
+      missions: [{
+        id: 'link-1', type: 'link', title: '어린이과학관', url: 'https://example.com/',
+        message: '수업 자료예요', dueDate: '2026-07-12',
+      }],
+      tests: {}, emotions: [], todayYmd: TODAY,
+    });
+
+    expect(items).toEqual([expect.objectContaining({
+      id: 'link-1', type: 'link', title: '어린이과학관', url: 'https://example.com/',
+      xp: 0, done: false, daysLeft: 2,
+    })]);
+  });
 });

@@ -1,7 +1,7 @@
 /*
  * 학생 홈 "오늘의 할 일" 빌더(순수).
  * - 매일 미션: 감정나침반 오늘 기록 + (학급 감정 레벨 미통과 시) 감정 단어 배우기.
- * - 선생님 미션: classMissions 문서 → 검사 기록(YMD ≥ startDate)으로 완료 판정.
+ * - 선생님 활동: 검사 완료 판정 또는 교사가 지정한 외부 사이트 링크.
  *   relationship은 일 단위 날짜가 없어(month만) YM 기준으로 판정한다.
  * 설계: docs/superpowers/specs/2026-07-10-student-home-gamification-design.md
  */
@@ -75,6 +75,24 @@ function daysBetween(fromYmd, toYmd) {
 export function buildTeacherMissionItems({ missions, tests, emotions, todayYmd } = {}) {
   const items = [];
   for (const mission of missions || []) {
+    const isLink = mission.type === 'link';
+    if (isLink) {
+      if (!mission.url || !mission.title) continue;
+      if (mission.dueDate && String(mission.dueDate) < String(todayYmd)) continue;
+      items.push({
+        id: mission.id,
+        type: 'link',
+        icon: '🔗',
+        title: mission.title,
+        url: mission.url,
+        message: mission.message || '',
+        dueDate: mission.dueDate || '',
+        daysLeft: mission.dueDate ? daysBetween(todayYmd, mission.dueDate) : null,
+        xp: 0,
+        done: false,
+      });
+      continue;
+    }
     const adapter = getCollection(mission.testId);
     if (!adapter) continue; // 알 수 없는 검사는 표시하지 않는다(안전)
     if (mission.dueDate && String(mission.dueDate) < String(todayYmd)) continue; // 마감 지난 미션 숨김
@@ -88,6 +106,7 @@ export function buildTeacherMissionItems({ missions, tests, emotions, todayYmd }
         : XP_RULES.testComplete;
     items.push({
       id: mission.id,
+      type: 'test',
       testId: mission.testId,
       moduleId: mission.testId,
       icon: adapter.ui.icon,

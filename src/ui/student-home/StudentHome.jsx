@@ -37,6 +37,7 @@ function useKoreanDate() {
 }
 
 function MissionRow({ mission, variant }) {
+  const isExternal = mission.type === 'link';
   const note = variant === 'teacher'
     ? (mission.message ? `“${mission.message}”` : '')
     : (mission.done ? '' : mission.description || '');
@@ -46,11 +47,15 @@ function MissionRow({ mission, variant }) {
       <button
         type="button"
         className="sh-mission-row"
-        onClick={() => { if (!mission.done) openStudentModule(mission.moduleId); }}
+        onClick={() => {
+          if (mission.done) return;
+          if (isExternal) window.open(mission.url, '_blank', 'noopener,noreferrer');
+          else openStudentModule(mission.moduleId);
+        }}
         disabled={mission.done}
       >
         <span className="sh-mission-icon" aria-hidden="true">{mission.icon}</span>
-        <span className={`sh-mission-tag is-${variant}`}>{variant === 'teacher' ? '선생님' : '매일'}</span>
+        <span className={`sh-mission-tag is-${variant}`}>{variant === 'teacher' ? (isExternal ? '사이트' : '검사') : '매일'}</span>
         <span className="sh-mission-main">
           <span className="sh-mission-title">{mission.title}</span>
           {note ? <span className="sh-mission-note">{note}</span> : null}
@@ -60,7 +65,7 @@ function MissionRow({ mission, variant }) {
             {mission.daysLeft === 0 ? '오늘까지' : `D-${mission.daysLeft}`}
           </span>
         ) : null}
-        <span className="sh-mission-xp">+{mission.xp} XP</span>
+        {mission.xp > 0 ? <span className="sh-mission-xp">+{mission.xp} XP</span> : null}
         {mission.done
           ? <span className="sh-mission-check" aria-label="완료">✓</span>
           : <span className="sh-mission-go" aria-hidden="true">›</span>}
@@ -117,8 +122,8 @@ export function StudentHome() {
   const counseling = data?.counseling || null;
   const stats = data?.stats || null;
 
-  const missionTotal = dailyQuests.length + missionItems.length;
-  const missionDone = dailyQuests.filter((q) => q.done).length + missionItems.filter((m) => m.done).length;
+  const missionTotal = dailyQuests.length;
+  const missionDone = dailyQuests.filter((q) => q.done).length;
 
   return (
     <div className="student-home">
@@ -194,6 +199,21 @@ export function StudentHome() {
         </section>
       ) : null}
 
+      {!loading && missionItems.length > 0 ? (
+        <section className="sh-teacher-activities">
+          <div className="sh-section-head">
+            <div>
+              <p className="sh-section-kicker">선생님 안내</p>
+              <h2 className="sh-section-title"><i className="bx bx-send" /> 선생님이 보냈어요</h2>
+            </div>
+            <span className="sh-teacher-count">{missionItems.length}개</span>
+          </div>
+          <ul className="sh-mission-list sh-teacher-list">
+            {missionItems.map((mission) => <MissionRow key={mission.id} mission={mission} variant="teacher" />)}
+          </ul>
+        </section>
+      ) : null}
+
       <section className="sh-todo">
         <div className="sh-section-head">
           <h2 className="sh-section-title">✅ 오늘의 미션</h2>
@@ -207,7 +227,6 @@ export function StudentHome() {
           ) : (
             <>
               {dailyQuests.map((q) => <MissionRow key={q.id} mission={q} variant="daily" />)}
-              {missionItems.map((m) => <MissionRow key={m.id} mission={m} variant="teacher" />)}
               {missionTotal === 0 ? <li className="sh-mission-empty">오늘은 미션이 없어요 🌈</li> : null}
             </>
           )}

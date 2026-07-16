@@ -35,8 +35,8 @@ export function useClassMissions(classInfo) {
     refetch();
   }, [refetch]);
 
-  const create = useCallback(async ({ testId, message, dueDate }) => {
-    await createClassMission({ school, grade, class: cls, testId, message, dueDate }, fsDeps);
+  const create = useCallback(async ({ type, testId, title, url, message, dueDate }) => {
+    await createClassMission({ school, grade, class: cls, type, testId, title, url, message, dueDate }, fsDeps);
     await refetch();
   }, [school, grade, cls, refetch]);
 

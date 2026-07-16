@@ -31,6 +31,12 @@ describe('TeacherTodayView (RTL)', () => {
     expect(container.textContent).toContain('3');
   });
 
+  it('does not render class mission management in today weather', () => {
+    const { container } = render(<TeacherTodayView stats={BASE_STATS} classInfo={{ school: '한국초', grade: 4, class: 1 }} />);
+    expect(container.querySelector('.class-missions-panel')).toBeNull();
+    expect(container.textContent).not.toContain('우리 반 미션');
+  });
+
   it('renders needsFilter placeholder when needsFilter=true', () => {
     const { container } = render(<TeacherTodayView needsFilter={true} />);
     expect(container.querySelector('.today-dashboard')).toBeFalsy();

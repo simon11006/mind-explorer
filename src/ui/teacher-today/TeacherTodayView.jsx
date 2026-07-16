@@ -3,7 +3,6 @@ import { useTeacherTodayData } from './useTeacherTodayData.js';
 import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault, parseStudentId } from '../../app/legacy-utils-classic.js';
 import { checkSessionEmergency } from '../../data/ai-chat-safety.js';
 import { downloadTodayWeatherScreenshot } from './screenshot.js';
-import { ClassMissionsPanel } from './ClassMissionsPanel.jsx';
 
 function getTodayKST() {
   const now = new Date();
@@ -317,7 +316,6 @@ export function TeacherTodayView({
   onScheduleFromToday = (id) => window.scheduleFromToday?.(id),
   onDownloadScreenshot = () => downloadTodayWeatherScreenshot(),
   onRefreshAI = () => window.refreshAIRecommendation?.(),
-  classInfo = null,
 }) {
   if (needsFilter) return <FilterRequired />;
 
@@ -347,8 +345,6 @@ export function TeacherTodayView({
           subtext={totalStudents === 0 ? '등록된 학생 없음' : '미참여 학생'}
         />
       </div>
-
-      {classInfo ? <ClassMissionsPanel classInfo={classInfo} /> : null}
 
       <div className="alerts-section">
         <h3 className="section-title">
@@ -562,7 +558,6 @@ export function TeacherTodayViewManaged({ teacherInfo }) {
       onPrevDate={onPrevDate}
       onNextDate={onNextDate}
       onDateClick={() => {}}
-      classInfo={teacherInfo}
     />
   );
 }

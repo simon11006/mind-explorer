@@ -25,6 +25,18 @@ function missionMeta(testId) {
   return found ? found.ui : { icon: '📌', title: testId };
 }
 
+function normalizeExternalUrl(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const withProtocol = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(withProtocol);
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.href : '';
+  } catch (_) {
+    return '';
+  }
+}
+
 function daysLeftLabel(dueDate, today) {
   if (!dueDate) return '';
   if (dueDate < today) return '기간 종료';
@@ -33,7 +45,10 @@ function daysLeftLabel(dueDate, today) {
 }
 
 function MissionRow({ mission, today, onRemove }) {
-  const meta = missionMeta(mission.testId);
+  const isLink = mission.type === 'link';
+  const meta = isLink
+    ? { icon: '🔗', title: mission.title || '추천 사이트' }
+    : missionMeta(mission.testId);
   const expired = mission.dueDate && mission.dueDate < today;
   const label = daysLeftLabel(mission.dueDate, today);
 
@@ -43,7 +58,7 @@ function MissionRow({ mission, today, onRemove }) {
       <div className="cm-item-body">
         <p className="cm-item-title">{meta.title}</p>
         <p className="cm-item-sub">
-          {mission.startDate} ~ {mission.dueDate}
+          {isLink ? mission.url : `${mission.startDate} ~ ${mission.dueDate}`}
           {mission.message ? ` · “${mission.message}”` : ''}
         </p>
       </div>
@@ -63,6 +78,9 @@ function MissionRow({ mission, today, onRemove }) {
 export function ClassMissionsPanel({ classInfo }) {
   const { loading, error, missions, enabled, create, remove } = useClassMissions(classInfo);
   const [testId, setTestId] = useState('sct');
+  const [activityType, setActivityType] = useState('test');
+  const [linkTitle, setLinkTitle] = useState('');
+  const [url, setUrl] = useState('');
   const [dueDate, setDueDate] = useState(() => plusDaysYmd(7));
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -77,10 +95,24 @@ export function ClassMissionsPanel({ classInfo }) {
       setFormError('마감일은 오늘 이후 날짜로 선택해주세요.');
       return;
     }
+    const normalizedUrl = activityType === 'link' ? normalizeExternalUrl(url) : '';
+    if (activityType === 'link' && (!linkTitle.trim() || !normalizedUrl)) {
+      setFormError('사이트 이름과 올바른 웹 주소를 입력해 주세요.');
+      return;
+    }
     setBusy(true);
     try {
-      await create({ testId, message: message.trim(), dueDate });
+      await create({
+        type: activityType,
+        testId: activityType === 'test' ? testId : '',
+        title: activityType === 'link' ? linkTitle.trim() : '',
+        url: normalizedUrl,
+        message: message.trim(),
+        dueDate,
+      });
       setMessage('');
+      setLinkTitle('');
+      setUrl('');
     } catch (err) {
       console.error('미션 등록 오류:', err);
       setFormError(err.message || '미션 등록에 실패했습니다.');
@@ -99,15 +131,18 @@ export function ClassMissionsPanel({ classInfo }) {
   }
 
   return (
-    <div className="dashboard-card class-missions-panel">
-      <h3 className="today-section-title">
-        <i className="bx bx-target-lock" /> 우리 반 미션
+    <div className="class-missions-panel">
+      <div className="cm-heading">
+        <div>
+          <h4><i className="bx bx-send" /> 선생님이 보낸 활동</h4>
+          <p>검사나 수업에 필요한 사이트를 학생 첫 화면에 제시합니다.</p>
+        </div>
         <span className="count-badge">{missions.filter((m) => !m.dueDate || m.dueDate >= today).length}개 진행 중</span>
-      </h3>
+      </div>
       <div className="cm-body">
         <p className="cm-help">
-          미션을 등록하면 학생 홈 화면의 <strong>‘선생님 미션’</strong>에 표시되고,
-          학생이 기간 안에 활동을 완료하면 자동으로 완료 표시돼요.
+          등록한 항목은 학생 홈의 <strong>‘선생님이 보냈어요’</strong> 구역에 표시됩니다.
+          검사는 완료 여부가 자동 반영되고, 사이트는 새 창에서 열립니다.
         </p>
 
         {!enabled ? (
@@ -115,6 +150,15 @@ export function ClassMissionsPanel({ classInfo }) {
         ) : (
           <>
             <form className="cm-form" onSubmit={handleSubmit}>
+              <div className="cm-type-switch" role="group" aria-label="활동 종류">
+                <button type="button" className={activityType === 'test' ? 'is-active' : ''} onClick={() => setActivityType('test')}>
+                  <i className="bx bx-clipboard" /> 검사
+                </button>
+                <button type="button" className={activityType === 'link' ? 'is-active' : ''} onClick={() => setActivityType('link')}>
+                  <i className="bx bx-link-external" /> 사이트
+                </button>
+              </div>
+              {activityType === 'test' ? (
               <label className="cm-field">
                 <span className="cm-field-label">활동</span>
                 <select value={testId} onChange={(e) => setTestId(e.target.value)}>
@@ -123,6 +167,18 @@ export function ClassMissionsPanel({ classInfo }) {
                   ))}
                 </select>
               </label>
+              ) : (
+                <>
+                  <label className="cm-field cm-field-title">
+                    <span className="cm-field-label">사이트 이름</span>
+                    <input type="text" value={linkTitle} maxLength={40} placeholder="국립어린이과학관" onChange={(e) => setLinkTitle(e.target.value)} />
+                  </label>
+                  <label className="cm-field cm-field-url">
+                    <span className="cm-field-label">웹 주소</span>
+                    <input type="url" value={url} placeholder="https://..." onChange={(e) => setUrl(e.target.value)} />
+                  </label>
+                </>
+              )}
               <label className="cm-field">
                 <span className="cm-field-label">마감일</span>
                 <input type="date" value={dueDate} min={today} onChange={(e) => setDueDate(e.target.value)} />
@@ -138,7 +194,7 @@ export function ClassMissionsPanel({ classInfo }) {
                 />
               </label>
               <button type="submit" className="btn btn-primary cm-submit" disabled={busy}>
-                {busy ? '등록 중...' : '미션 내주기'}
+                {busy ? '등록 중...' : '학생 화면에 보내기'}
               </button>
             </form>
             {formError ? <p className="cm-error">{formError}</p> : null}
@@ -153,7 +209,7 @@ export function ClassMissionsPanel({ classInfo }) {
                 ))}
               </ul>
             ) : (
-              <div className="cm-empty">아직 등록한 미션이 없어요. 첫 미션을 내주세요! 🎯</div>
+              <div className="cm-empty">아직 보낸 활동이 없습니다.</div>
             )}
           </>
         )}

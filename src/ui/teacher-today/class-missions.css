@@ -1,7 +1,27 @@
-/* 교사 '오늘' 탭 — 우리 반 미션 패널. 기존 .dashboard-card 톤에 맞춘 보조 스타일. */
+/* 설정 탭의 학생 화면 구성 — 선생님이 보낸 활동 관리. */
 
 .class-missions-panel {
-    margin-bottom: 24px;
+    min-width: 0;
+}
+
+.class-missions-panel .cm-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.class-missions-panel .cm-heading h4 {
+    margin: 0;
+    color: #243551;
+    font-size: 0.94rem;
+}
+
+.class-missions-panel .cm-heading p {
+    margin: 3px 0 0;
+    color: #7d8ba1;
+    font-size: 0.8rem;
 }
 
 /* 제목(.today-section-title)만 자체 패딩을 갖고 카드에는 패딩이 없어서,
@@ -10,7 +30,7 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 16px 20px 20px;
+    padding: 0;
 }
 
 .class-missions-panel .cm-help {
@@ -25,9 +45,48 @@
     align-items: flex-end;
     gap: 12px;
     padding: 14px;
-    border-radius: 12px;
+    border-radius: 8px;
     background: #f8fafc;
     border: 1px solid #e2e8f0;
+}
+
+.class-missions-panel .cm-type-switch {
+    display: inline-flex;
+    align-self: flex-end;
+    padding: 3px;
+    border-radius: 7px;
+    background: #e9eef3;
+}
+
+.class-missions-panel .cm-type-switch button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #607086;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.class-missions-panel .cm-type-switch button.is-active {
+    background: #ffffff;
+    color: #086b60;
+    box-shadow: 0 1px 4px rgba(23, 51, 106, 0.12);
+}
+
+.class-missions-panel .cm-field-title {
+    min-width: 180px;
+}
+
+.class-missions-panel .cm-field-url {
+    flex: 1;
+    min-width: 240px;
 }
 
 .class-missions-panel .cm-field {
@@ -98,9 +157,9 @@
     align-items: center;
     gap: 12px;
     padding: 10px 12px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 0;
 }
 
 .class-missions-panel .cm-item.is-expired {
@@ -190,6 +249,11 @@
 }
 
 @media (max-width: 700px) {
+    .class-missions-panel .cm-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
     .class-missions-panel .cm-form {
         flex-direction: column;
         align-items: stretch;

@@ -89,11 +89,13 @@ describe('StudentHome — classic 호환 계약', () => {
 });
 
 describe('StudentHome — 오늘의 미션 / 레벨', () => {
-  it('매일/선생님 태그로 구분된 미션 체크리스트가 렌더된다', () => {
+  it('선생님 활동과 오늘의 기본 미션을 별도 구역으로 렌더한다', () => {
     mockHook.mockReturnValue(LOADED);
     const { container } = render(<StudentHome />);
 
     expect(container.textContent).toContain('오늘의 미션');
+    expect(container.textContent).toContain('선생님이 보냈어요');
+    expect(container.querySelector('.sh-teacher-activities')).toBeTruthy();
     expect(container.querySelectorAll('.sh-mission-tag.is-daily').length).toBe(2);
     expect(container.querySelectorAll('.sh-mission-tag.is-teacher').length).toBe(1);
     expect(container.textContent).toContain('오늘 마음 기록하기');
@@ -101,7 +103,7 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.textContent).toContain('생각 탐험수첩');
     expect(container.textContent).toContain('이번 주에 해보세요');
     expect(container.textContent).toContain('D-2');
-    expect(container.textContent).toContain('1 / 3 완료');
+    expect(container.textContent).toContain('1 / 2 완료');
   });
 
   it('완료 미션은 체크 표시 + 비활성, 미완료 미션 행 클릭 시 모듈이 열린다', () => {
@@ -113,14 +115,31 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.querySelectorAll('.sh-mission.is-done').length).toBe(1);
     expect(container.querySelectorAll('.sh-mission-check').length).toBe(1);
 
-    const rows = [...container.querySelectorAll('.sh-mission-row')];
-    fireEvent.click(rows[rows.length - 1]); // 선생님 미션(sct)
+    const teacherRow = container.querySelector('.sh-teacher-list .sh-mission-row');
+    fireEvent.click(teacherRow);
     expect(openModuleSpy).toHaveBeenCalledWith('sct');
 
     openModuleSpy.mockClear();
-    fireEvent.click(rows[0]); // 완료된 emotion 미션 — disabled
+    fireEvent.click(container.querySelector('.sh-todo .sh-mission-row')); // 완료된 emotion 미션 — disabled
     expect(openModuleSpy).not.toHaveBeenCalled();
     delete window.openModule;
+  });
+
+  it('선생님이 보낸 사이트를 새 창으로 연다', () => {
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    mockHook.mockReturnValue({
+      ...LOADED,
+      data: {
+        ...LOADED.data,
+        missionItems: [{ id: 'link-1', type: 'link', icon: '🔗', title: '어린이과학관', url: 'https://example.com/', message: '수업 자료예요', xp: 0, done: false }],
+      },
+    });
+    const { container } = render(<StudentHome />);
+
+    fireEvent.click(container.querySelector('.sh-teacher-list .sh-mission-row'));
+    expect(openSpy).toHaveBeenCalledWith('https://example.com/', '_blank', 'noopener,noreferrer');
+    expect(container.textContent).toContain('사이트');
+    openSpy.mockRestore();
   });
 
   it('레벨/칭호/XP 진행이 표시된다', () => {

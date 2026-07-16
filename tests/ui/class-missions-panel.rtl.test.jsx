@@ -47,7 +47,7 @@ describe('ClassMissionsPanel (RTL)', () => {
     expect(select).toBeTruthy();
     expect(select.querySelectorAll('option').length).toBeGreaterThan(5);
     expect(container.querySelector('input[type="date"]')).toBeTruthy();
-    expect(container.textContent).toContain('미션 내주기');
+    expect(container.textContent).toContain('학생 화면에 보내기');
   });
 
   it('등록된 미션 목록과 삭제 버튼을 렌더한다', () => {
@@ -92,7 +92,27 @@ describe('ClassMissionsPanel (RTL)', () => {
     fireEvent.submit(container.querySelector('.cm-form'));
 
     await Promise.resolve();
-    expect(state.create).toHaveBeenCalledWith({ testId: 'htp', message: '꼭 해보기', dueDate: '2099-12-31' });
+    expect(state.create).toHaveBeenCalledWith({
+      type: 'test', testId: 'htp', title: '', url: '', message: '꼭 해보기', dueDate: '2099-12-31',
+    });
+  });
+
+  it('추천 사이트 이름과 URL을 등록한다', async () => {
+    const state = hookState();
+    mockHook.mockReturnValue(state);
+    const { container } = render(<ClassMissionsPanel classInfo={CLASS_INFO} />);
+
+    fireEvent.click([...container.querySelectorAll('.cm-type-switch button')].find((button) => button.textContent.includes('사이트')));
+    const textInputs = container.querySelectorAll('input[type="text"]');
+    fireEvent.change(textInputs[0], { target: { value: '어린이과학관' } });
+    fireEvent.change(container.querySelector('input[type="url"]'), { target: { value: 'example.com' } });
+    fireEvent.change(container.querySelector('input[type="date"]'), { target: { value: '2099-12-31' } });
+    fireEvent.submit(container.querySelector('.cm-form'));
+
+    await Promise.resolve();
+    expect(state.create).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'link', testId: '', title: '어린이과학관', url: 'https://example.com/',
+    }));
   });
 
   it('과거 마감일이면 create를 호출하지 않고 오류를 보여준다', async () => {

@@ -52,6 +52,14 @@ describe('TeacherSettingsView — teacher mode', () => {
     expect(container.querySelector('#stx-danger')).toBeTruthy();
   });
 
+  it('places teacher-sent activity management inside student screen settings', () => {
+    const { container } = render(<TeacherSettingsView isAdminMode={false} />);
+    const studentSection = container.querySelector('#stx-modules');
+    expect(studentSection.textContent).toContain('기본 활동 노출');
+    expect(studentSection.textContent).toContain('선생님이 보낸 활동');
+    expect(studentSection.querySelector('.class-missions-panel')).toBeTruthy();
+  });
+
   it('shows only the active section and switches on top-tab click', () => {
     const { container } = render(<TeacherSettingsView isAdminMode={false} />);
     const basic = container.querySelector('#stx-basic');

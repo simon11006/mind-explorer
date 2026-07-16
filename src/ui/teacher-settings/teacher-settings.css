@@ -153,6 +153,32 @@
     font-weight: 800;
 }
 
+.stx-composition-block {
+    padding: 18px 0;
+    border-top: 1px solid #e8edf3;
+}
+
+.stx-composition-block:first-of-type {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.stx-composition-heading {
+    margin-bottom: 12px;
+}
+
+.stx-composition-heading h4 {
+    margin: 0;
+    color: #243551;
+    font-size: 0.94rem;
+}
+
+.stx-composition-heading p {
+    margin: 3px 0 0;
+    color: #7d8ba1;
+    font-size: 0.8rem;
+}
+
 /* ---------- 필드: 라벨(좌) + 컨트롤(우) ---------- */
 
 .stx-field {

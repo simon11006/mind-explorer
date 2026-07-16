@@ -1,6 +1,6 @@
 /*
  * 선생님 미션(classMissions) 레포지토리.
- * 문서: { school, grade, class, testId, message, startDate, dueDate, createdAt }
+ * 문서: { school, grade, class, type, testId, title, url, message, startDate, dueDate, createdAt }
  * grade/class는 계정마다 문자열/숫자가 섞여 있어(기존 관행) school만 서버 쿼리하고
  * 나머지는 String() 비교로 메모리 필터한다.
  * 설계: docs/superpowers/specs/2026-07-10-student-home-gamification-design.md
@@ -39,9 +39,12 @@ export async function fetchClassMissions({ school, grade, class: cls }, deps) {
 }
 
 export async function createClassMission(mission, deps) {
-  const { school, grade, class: cls, testId, message, startDate, dueDate, now } = mission || {};
-  if (!school || grade == null || cls == null || !testId || !dueDate) {
-    throw new Error('classMission 필수 필드 누락(school/grade/class/testId/dueDate)');
+  const {
+    school, grade, class: cls, type = 'test', testId, title, url, message, startDate, dueDate, now,
+  } = mission || {};
+  const isLink = type === 'link';
+  if (!school || grade == null || cls == null || !dueDate || (isLink ? (!title || !url) : !testId)) {
+    throw new Error('classMission 필수 필드 누락');
   }
   const fs = requireFirestore(deps, ['db', 'collection', 'addDoc']);
 
@@ -50,7 +53,10 @@ export async function createClassMission(mission, deps) {
     school,
     grade,
     class: cls,
-    testId,
+    type: isLink ? 'link' : 'test',
+    testId: isLink ? '' : testId,
+    title: isLink ? title : '',
+    url: isLink ? url : '',
     message: message || '',
     startDate: startDate || createdAt.substring(0, 10),
     dueDate,

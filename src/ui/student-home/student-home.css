@@ -330,6 +330,43 @@
     font-weight: 800;
 }
 
+/* ---------- 선생님이 보낸 활동 ---------- */
+
+#student-dashboard .sh-teacher-activities {
+    margin-top: 24px;
+    padding: 20px 24px 10px;
+    border-radius: 8px;
+    background: #edf8f7;
+}
+
+#student-dashboard .sh-section-kicker {
+    margin: 0 0 3px;
+    color: #178378;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+#student-dashboard .sh-teacher-activities .sh-section-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+#student-dashboard .sh-teacher-count {
+    color: #18786f;
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+#student-dashboard .sh-teacher-list {
+    margin-top: 8px;
+    background: rgba(255, 255, 255, 0.78);
+}
+
+#student-dashboard .sh-teacher-list .sh-mission + .sh-mission {
+    border-top-color: #d9ece9;
+}
+
 /* ---------- 오늘의 미션 (컴팩트 체크리스트) ---------- */
 
 #student-dashboard .sh-todo-progress {

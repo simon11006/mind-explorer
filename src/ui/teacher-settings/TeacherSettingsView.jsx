@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ClassMissionsPanel } from '../teacher-today/ClassMissionsPanel.jsx';
 import { useSystemStatsData } from './useSystemStatsData.js';
 import './teacher-settings.css';
 
@@ -402,8 +403,19 @@ function TeacherSettings({
             <Section id="stx-emotion-level" icon="bx-list-ol" title="감정 단계 관리" description="우리 반이 감정 나침반·감정 학습하기에서 다루는 감정 수를 조절합니다" active={activeTab === 'stx-emotion-level'}>
               <div id="emotion-level-control"><div className="stx-field-hint">불러오는 중...</div></div>
             </Section>
-            <Section id="stx-modules" icon="bx-grid-alt" title="학생 화면 구성" description="학생 대시보드에 보일 활동(모듈)을 선택합니다" active={activeTab === 'stx-modules'}>
-              <div id="student-module-visibility"><div className="stx-field-hint">불러오는 중...</div></div>
+            <Section id="stx-modules" icon="bx-grid-alt" title="학생 화면 및 활동" description="학생 첫 화면의 기본 활동과 선생님이 보낼 활동을 관리합니다" active={activeTab === 'stx-modules'}>
+              <div className="stx-composition-block">
+                <div className="stx-composition-heading">
+                  <div>
+                    <h4>기본 활동 노출</h4>
+                    <p>체크한 활동만 학생이 사용할 수 있습니다.</p>
+                  </div>
+                </div>
+                <div id="student-module-visibility"><div className="stx-field-hint">불러오는 중...</div></div>
+              </div>
+              <div className="stx-composition-block">
+                <ClassMissionsPanel classInfo={user} />
+              </div>
             </Section>
           </>
         )}

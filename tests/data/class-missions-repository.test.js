@@ -69,13 +69,29 @@ describe('class-missions-repository', () => {
       school: '한국초',
       grade: '4',
       class: '1',
+      type: 'test',
       testId: 'sct',
+      title: '',
+      url: '',
       message: '해보자',
       startDate: '2026-07-10',
       dueDate: '2026-07-12',
       createdAt: '2026-07-10T09:00:00.000Z',
     });
     expect(calls.added[0].ref).toEqual({ name: CLASS_MISSIONS_COLLECTION });
+  });
+
+  it('createClassMission: 추천 사이트 payload 구성', async () => {
+    const { deps, calls } = makeFakeDeps([]);
+    await createClassMission({
+      school: '한국초', grade: '4', class: '1', type: 'link',
+      title: '어린이과학관', url: 'https://example.com/', dueDate: '2026-07-20',
+      now: '2026-07-10T09:00:00.000Z',
+    }, deps);
+
+    expect(calls.added[0].data).toMatchObject({
+      type: 'link', testId: '', title: '어린이과학관', url: 'https://example.com/',
+    });
   });
 
   it('createClassMission: 필수 필드 누락 시 에러', async () => {
