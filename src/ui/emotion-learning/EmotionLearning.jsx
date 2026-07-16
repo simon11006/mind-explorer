@@ -270,7 +270,7 @@ export function EmotionLearning({
         </div>
         <MissionProgress step={0} />
         <MissionStoryPanel mission={mission} />
-        <p className="el-guide-copy">표정과 몸의 느낌을 살펴보고 마음의 단서를 찾아봐요.</p>
+        <p className="el-guide-copy">그림 속 표정과 몸짓을 살펴보고 마음의 단서를 찾아봐요.</p>
         <div className="el-actions">
           <button className="el-quiz-btn" onClick={() => moveTo('clue')}>단서 찾으러 가기</button>
         </div>
@@ -284,12 +284,12 @@ export function EmotionLearning({
       <div className="el-root el-root-mission">
         <div className="el-header">
           <span className="el-mission-kicker">단서 1</span>
-          <h2 className="el-title">몸과 생각은 어떤 신호를 보낼까요?</h2>
+          <h2 className="el-title">표정과 몸짓은 어떤 마음을 보여줄까요?</h2>
         </div>
         <MissionProgress step={1} />
         <MissionStoryPanel mission={mission} compact />
         <div className="el-mission-card">
-          <p className="el-mission-prompt">{mission.character}이에게 가장 잘 맞는 단서를 골라보세요.</p>
+          <p className="el-mission-prompt">그림에서 {mission.character}이의 마음 단서를 찾아보세요.</p>
           <div className="el-choice-list">
             {mission.clueOptions.map((option) => {
               let cls = 'el-quiz-option';

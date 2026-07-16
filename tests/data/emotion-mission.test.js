@@ -44,4 +44,23 @@ describe('emotion detective missions', () => {
       expect(mission.story.every((line) => line.length >= 18), emotion.name).toBe(true);
     });
   });
+
+  it('uses a unique, visible scene clue for every catalog emotion', () => {
+    const correctClues = EMOTION_CATALOG.map((emotion) => {
+      const mission = buildEmotionMission({ emotion, level: emotion.unlockLevel, random: () => 0.4 });
+      return mission.clueOptions.find((option) => option.correct)?.text;
+    });
+
+    expect(correctClues.every(Boolean)).toBe(true);
+    expect(new Set(correctClues).size).toBe(EMOTION_CATALOG.length);
+  });
+
+  it('describes the supportive friend shown in the 든든해 scene', () => {
+    const emotion = EMOTION_CATALOG.find((item) => item.name === '든든해');
+    const mission = buildEmotionMission({ emotion, level: emotion.unlockLevel, random: () => 0.4 });
+    const clue = mission.clueOptions.find((option) => option.correct)?.text;
+
+    expect(clue).toContain('친구가 어깨에 손을 얹고');
+    expect(clue).not.toContain('몸의 힘이 풀려요');
+  });
 });

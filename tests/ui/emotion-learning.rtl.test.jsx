@@ -81,6 +81,7 @@ describe('EmotionLearning 마음 탐정 미션', () => {
     fireEvent.click(buttonByText(container, '단서 찾으러 가기'));
     expect(container.querySelector('.el-story-scene.is-compact .el-scene-illustration')).toBeTruthy();
     expect(container.querySelectorAll('.el-story-scene.is-compact .el-story-lines p')).toHaveLength(3);
+    expect(container.textContent).toContain('그림에서 하진이의 마음 단서를 찾아보세요.');
 
     fireEvent.click(container.querySelector('.el-quiz-option'));
     fireEvent.click(buttonByText(container, '마음 이름 찾기'));
