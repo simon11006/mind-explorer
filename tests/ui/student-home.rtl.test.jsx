@@ -4,7 +4,7 @@
 // 필수 ID(#dashboard-greeting 등)는 로딩 여부와 무관하게 항상 존재해야 한다.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import React from 'react';
-import { render, cleanup, fireEvent } from '@testing-library/react';
+import { render, cleanup, fireEvent, waitFor } from '@testing-library/react';
 
 vi.mock('../../src/app/AppStateContext.jsx', () => ({
   useAppState: () => ({
@@ -19,6 +19,13 @@ vi.mock('../../src/app/app-classic.js', () => ({
 const mockHook = vi.hoisted(() => vi.fn());
 vi.mock('../../src/ui/student-home/useStudentHomeData.js', () => ({
   useStudentHomeData: mockHook,
+}));
+
+vi.mock('../../src/data/class-explorer-ranking-repository.js', () => ({
+  fetchClassExplorerRanking: vi.fn().mockResolvedValue([
+    { rank: 1, number: '2', name: '지우', totalXp: 260, levelInfo: { level: 5, title: '통통이', icon: '🐥' } },
+    { rank: 2, number: '1', name: '권율', totalXp: 205, levelInfo: { level: 4, title: '삐악이', icon: '🐣' } },
+  ]),
 }));
 
 import { StudentHome } from '../../src/ui/student-home/StudentHome.jsx';
@@ -45,6 +52,7 @@ const LOADED = {
     dailyQuests: [
       { id: 'emotion-today', moduleId: 'emotion', icon: '🧭', title: '오늘 마음 기록하기', description: '감정나침반', xp: 10, done: true },
       { id: 'emotion-learning', moduleId: 'emotion-learning', icon: '📚', title: '오늘의 감정 단어 배우기', description: '새 단어 3개가 기다리고 있어요', xp: 5, done: false },
+      { id: 'worry-friends', moduleId: 'worry', icon: '👀', title: '친구들의 고민 살펴보기', description: '친구들의 이야기를 읽어봐요', xp: 0, done: false, completion: 'daily-visit' },
     ],
     missionItems: [
       { id: 'm1', testId: 'sct', moduleId: 'sct', icon: '📝', title: '생각 탐험수첩', message: '이번 주에 해보세요', dueDate: '2026-07-12', daysLeft: 2, xp: 30, done: false },
@@ -73,18 +81,17 @@ describe('StudentHome — classic 호환 계약', () => {
     expect(container.querySelector('header')).toBeNull();
     // 검사류 활동 그리드는 없다(선생님 미션으로만 진행)
     expect(container.querySelector('.modules-grid')).toBeNull();
-    expect(container.querySelector('.sh-quick-worry')).toBeTruthy();
+    expect(container.querySelector('.sh-quick-ranking')).toBeTruthy();
   });
 
-  it('고민 망원경 빠른 링크가 worry 모듈을 연다', () => {
+  it('우리 반 탐험대 버튼이 레벨 순위 화면을 연다', async () => {
     mockHook.mockReturnValue(LOADED);
-    const openModuleSpy = vi.fn();
-    window.openModule = openModuleSpy;
     const { container } = render(<StudentHome />);
 
-    fireEvent.click(container.querySelector('.sh-quick-worry'));
-    expect(openModuleSpy).toHaveBeenCalledWith('worry');
-    delete window.openModule;
+    fireEvent.click(container.querySelector('.sh-quick-ranking'));
+    expect(container.textContent).toContain('우리 반 탐험대');
+    await waitFor(() => expect(container.querySelectorAll('.sh-ranking-list li').length).toBe(2));
+    expect(container.textContent).toContain('나의 현재 위치');
   });
 });
 
@@ -111,14 +118,29 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.textContent).toContain('오늘의 미션');
     expect(container.textContent).toContain('선생님이 준비했어요');
     expect(container.querySelector('.sh-teacher-activities')).toBeTruthy();
-    expect(container.querySelectorAll('.sh-mission-tag.is-daily').length).toBe(2);
+    expect(container.querySelectorAll('.sh-mission-tag.is-daily').length).toBe(3);
     expect(container.querySelectorAll('.sh-mission-tag.is-teacher').length).toBe(1);
     expect(container.textContent).toContain('오늘 마음 기록하기');
     expect(container.textContent).toContain('오늘의 감정 단어 배우기');
+    expect(container.textContent).toContain('친구들의 고민 살펴보기');
     expect(container.textContent).toContain('생각 탐험수첩');
     expect(container.textContent).toContain('이번 주에 해보세요');
     expect(container.textContent).toContain('D-2');
-    expect(container.textContent).toContain('1 / 2 완료');
+    expect(container.textContent).toContain('1 / 3 완료');
+  });
+
+  it('친구 고민 미션을 열면 오늘 방문 완료로 바뀌고 worry 모듈을 연다', () => {
+    mockHook.mockReturnValue(LOADED);
+    const openModuleSpy = vi.fn();
+    window.openModule = openModuleSpy;
+    const { container } = render(<StudentHome />);
+    const worryRow = [...container.querySelectorAll('.sh-todo .sh-mission')]
+      .find((row) => row.textContent.includes('친구들의 고민 살펴보기'));
+    fireEvent.click(worryRow.querySelector('button'));
+    expect(openModuleSpy).toHaveBeenCalledWith('worry');
+    expect(worryRow.classList.contains('is-done')).toBe(true);
+    expect(window.localStorage.getItem('maum:worryVisit:한국초_4_1_1:2026-07-10')).toBe('1');
+    delete window.openModule;
   });
 
   it('완료 미션은 체크 표시 + 비활성, 미완료 미션 행 클릭 시 모듈이 열린다', () => {

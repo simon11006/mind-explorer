@@ -70,11 +70,11 @@ describe('StudentDashboardShell (RTL)', () => {
     expect(container.querySelector('.modules-grid')).toBeNull();
   });
 
-  it('renders dashboard footer with 내 기록 보기/로그아웃/고민망원경 buttons', () => {
+  it('renders dashboard footer with 내 기록 보기/로그아웃/우리 반 탐험대 buttons', () => {
     const { container } = render(<StudentDashboardShell />);
     expect(container.querySelector('#student-profile-btn')).toBeTruthy();
     expect(container.querySelector('#student-dashboard-logout-btn')).toBeTruthy();
-    expect(container.querySelector('.sh-quick-worry')).toBeTruthy();
+    expect(container.querySelector('.sh-quick-ranking')).toBeTruthy();
   });
 
   it('installs the kfd openModule guard on mount (classic 네이티브 경로 무해화)', () => {

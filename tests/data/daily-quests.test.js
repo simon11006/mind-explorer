@@ -13,6 +13,16 @@ describe('daily-quests: buildDailyQuests', () => {
     expect(emotion.xp).toBe(10);
   });
 
+  it('친구들의 고민을 살펴보는 하루 방문 미션을 항상 포함한다', () => {
+    const quests = buildDailyQuests({ emotions: [], todayYmd: TODAY });
+    expect(quests.find((quest) => quest.id === 'worry-friends')).toEqual(expect.objectContaining({
+      moduleId: 'worry',
+      title: '친구들의 고민 살펴보기',
+      completion: 'daily-visit',
+      xp: 0,
+    }));
+  });
+
   it('오늘 감정 기록이 있으면 완료', () => {
     const quests = buildDailyQuests({
       emotions: [{ date: '2026-07-09' }, { date: TODAY }],

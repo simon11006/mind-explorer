@@ -4,6 +4,7 @@ import { getEmotionIcon } from '../../app/legacy-utils-classic.js';
 import { useStudentHomeData } from './useStudentHomeData.js';
 import { openStudentModule, installKfdOpenModuleGuard } from './open-module.js';
 import { LevelUpOverlay } from './LevelUpOverlay.jsx';
+import { ClassExplorerRanking } from './ClassExplorerRanking.jsx';
 import './student-home.css';
 
 // student-dashboard-classic.js applyUserAvatar의 아바타 id→이모지 매핑과 동일(읽기 전용 복제).
@@ -13,6 +14,22 @@ const AVATAR_EMOJIS = {
   musician: '🎵', athlete: '🏃‍♂️', bear: '🐻', gamer: '🎮',
   wizard: '🧙‍♂️', ninja: '🥷', cat: '🐱', dog: '🐶',
 };
+
+function readLocalFlag(key) {
+  try {
+    return !!(key && typeof window.localStorage?.getItem === 'function' && window.localStorage.getItem(key));
+  } catch (_) {
+    return false;
+  }
+}
+
+function writeLocalFlag(key) {
+  try {
+    if (key && typeof window.localStorage?.setItem === 'function') window.localStorage.setItem(key, '1');
+  } catch (_) {
+    // 방문 표시는 보조 상태이므로 저장 불가 환경에서도 모듈 진입을 계속한다.
+  }
+}
 
 function useKoreanDate() {
   const [dateStr, setDateStr] = useState('');
@@ -36,7 +53,7 @@ function useKoreanDate() {
   return dateStr;
 }
 
-function MissionRow({ mission, variant }) {
+function MissionRow({ mission, variant, onOpen }) {
   const isExternal = mission.type === 'link';
   const note = variant === 'teacher'
     ? (mission.message ? `“${mission.message}”` : mission.description || '')
@@ -49,6 +66,7 @@ function MissionRow({ mission, variant }) {
         className="sh-mission-row"
         onClick={() => {
           if (mission.done) return;
+          onOpen?.(mission);
           if (isExternal) window.open(mission.url, '_blank', 'noopener,noreferrer');
           else openStudentModule(mission.moduleId);
         }}
@@ -88,6 +106,8 @@ export function StudentHome() {
   const { currentUser } = useAppState();
   const dateStr = useKoreanDate();
   const { loading, data } = useStudentHomeData(currentUser && currentUser.school ? currentUser : null);
+  const [worryVisited, setWorryVisited] = useState(false);
+  const [rankingOpen, setRankingOpen] = useState(false);
 
   useEffect(() => {
     installKfdOpenModuleGuard();
@@ -116,7 +136,17 @@ export function StudentHome() {
   const studentKey = currentUser?.school ? `${currentUser.school}_${grade}_${cls}_${number}` : '';
   const levelInfo = data?.levelInfo || null;
   const streak = data?.streak || 0;
-  const dailyQuests = data?.dailyQuests || [];
+  const worryVisitKey = data?.todayYmd && studentKey
+    ? `maum:worryVisit:${studentKey}:${data.todayYmd}`
+    : '';
+
+  useEffect(() => {
+    setWorryVisited(readLocalFlag(worryVisitKey));
+  }, [worryVisitKey]);
+
+  const dailyQuests = (data?.dailyQuests || []).map((quest) => (
+    quest.completion === 'daily-visit' ? { ...quest, done: worryVisited } : quest
+  ));
   const missionItems = data?.missionItems || [];
   const homeItems = data?.homeItems || [];
   const todayEmotion = data?.todayEmotion || null;
@@ -135,6 +165,12 @@ export function StudentHome() {
   }).concat(missionItems.filter((item) => !representedMissionIds.has(item.id)));
 
   const hasTeacherItems = !loading && teacherItems.length > 0;
+
+  function openDailyMission(mission) {
+    if (mission.completion !== 'daily-visit' || !worryVisitKey) return;
+    writeLocalFlag(worryVisitKey);
+    setWorryVisited(true);
+  }
 
   return (
     <div className={`student-home${hasTeacherItems ? ' has-teacher-items' : ''}`}>
@@ -241,22 +277,22 @@ export function StudentHome() {
             <li className="sh-mission sh-mission-skeleton" aria-hidden="true" />
           ) : (
             <>
-              {dailyQuests.map((q) => <MissionRow key={q.id} mission={q} variant="daily" />)}
+              {dailyQuests.map((q) => <MissionRow key={q.id} mission={q} variant="daily" onOpen={openDailyMission} />)}
               {missionTotal === 0 ? <li className="sh-mission-empty">오늘은 미션이 없어요 🌈</li> : null}
             </>
           )}
         </ul>
       </section>
 
-      {/* 검사류는 선생님 미션으로만 진행한다(2026-07-10 피드백) — 활동 그리드 제거.
-          고민망원경은 검사가 아니라 언제든 쓸 수 있는 나눔 공간이라 빠른 링크로 남긴다. */}
+      {/* 검사류는 선생님 미션으로만 진행한다. 고민망원경은 오늘의 방문 미션으로 옮기고,
+          하단에는 학급의 레벨 성장을 함께 보는 탐험대 순위를 둔다. */}
       <div className="dashboard-footer">
         <button
           type="button"
-          className="btn sh-quick-worry"
-          onClick={() => openStudentModule('worry')}
+          className="btn sh-quick-ranking"
+          onClick={() => setRankingOpen(true)}
         >
-          👀 고민 망원경
+          🧭 우리 반 탐험대
         </button>
         <button id="student-profile-btn" className="btn" data-i18n="dashboard.myRecords" type="button">
           📖 내 기록 보기
@@ -265,6 +301,14 @@ export function StudentHome() {
           로그아웃
         </button>
       </div>
+
+      {rankingOpen && currentUser ? (
+        <ClassExplorerRanking
+          identity={{ school: currentUser.school, grade, class: cls }}
+          currentNumber={number}
+          onClose={() => setRankingOpen(false)}
+        />
+      ) : null}
 
       <LevelUpOverlay levelInfo={loading ? null : levelInfo} studentKey={studentKey} />
     </div>

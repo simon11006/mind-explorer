@@ -48,6 +48,17 @@ export function buildDailyQuests({ emotions, todayYmd, classLevel, learnedWords,
     });
   }
 
+  quests.push({
+    id: 'worry-friends',
+    moduleId: 'worry',
+    icon: '👀',
+    title: '친구들의 고민 살펴보기',
+    description: '고민망원경에서 친구들의 이야기를 읽어봐요',
+    xp: 0,
+    done: false,
+    completion: 'daily-visit',
+  });
+
   return quests;
 }
 
