@@ -15,10 +15,14 @@
 }
 
 /* 구 대시보드는 태블릿에서 no-scroll 고정 레이아웃(13-responsive.css)이었다.
-   새 홈은 세로로 긴 스크롤 페이지 — .screen 클래스를 더한 특이도로 그 규칙을 이긴다. */
+   새 홈은 세로로 긴 스크롤 페이지 — .screen 클래스를 더한 특이도로 그 규칙을 이긴다.
+   max-width: 01-foundation.css의 .screen{max-width:1200px}가 배경 그라데이션까지 1200px로
+   잘라 넓은 모니터에서 양옆에 흰 띠가 생겼다(2026-07-16 피드백) — 배경은 화면 전체를
+   채우고, 내용 폭은 아래 .student-home이 따로 제한한다. */
 #student-dashboard.screen {
     display: block;
     overflow: visible;
+    max-width: none;
 }
 
 #student-dashboard .student-home {
@@ -37,15 +41,19 @@
 /* ---------- 공통 등장 애니메이션 ---------- */
 
 #student-dashboard .sh-hero,
+#student-dashboard .sh-level,
 #student-dashboard .sh-counseling,
+#student-dashboard .sh-teacher-activities,
 #student-dashboard .sh-todo,
 #student-dashboard .student-home .dashboard-footer {
     animation: sh-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-#student-dashboard .sh-counseling { animation-delay: 0.05s; }
-#student-dashboard .sh-todo { animation-delay: 0.1s; }
-#student-dashboard .student-home .dashboard-footer { animation-delay: 0.16s; }
+#student-dashboard .sh-level { animation-delay: 0.04s; }
+#student-dashboard .sh-counseling { animation-delay: 0.08s; }
+#student-dashboard .sh-teacher-activities { animation-delay: 0.1s; }
+#student-dashboard .sh-todo { animation-delay: 0.14s; }
+#student-dashboard .student-home .dashboard-footer { animation-delay: 0.2s; }
 
 @keyframes sh-rise {
     from { opacity: 0; transform: translateY(14px); }
@@ -78,10 +86,11 @@
 
 /* ---------- 히어로 ---------- */
 
+/* 모든 섹션이 공유하는 카드 문법: 흰 서피스 + 24px 모서리 + 동일 그림자.
+   (이전엔 선생님 안내만 8px 민트 박스, 오늘의 미션은 맨바닥 등 제각각이라
+   화면이 눈에 잘 안 들어온다는 피드백 — 2026-07-16) */
 #student-dashboard .sh-hero {
-    display: grid;
-    grid-template-columns: 1.35fr minmax(290px, 1fr);
-    gap: clamp(12px, 2vw, 24px);
+    display: flex;
     align-items: center;
     padding: clamp(14px, 2.2vh, 22px) clamp(16px, 2.4vw, 26px);
     border-radius: 24px;
@@ -175,15 +184,27 @@
     background: #e6f8f4;
 }
 
-/* 레벨 링 + XP 바 */
-
+/* 레벨 링 + XP 바 — 히어로에서 분리된 전용 가로 카드. 흰 카드 위에 은은한
+   파랑→청록 틴트를 얹어 다른 카드와 같은 문법을 유지하면서 살짝 구분한다. */
 #student-dashboard .sh-level {
     display: flex;
     align-items: center;
-    gap: clamp(12px, 1.5vw, 16px);
-    padding: clamp(10px, 1.6vh, 14px) clamp(12px, 1.6vw, 16px);
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), rgba(20, 184, 166, 0.07));
+    gap: clamp(14px, 2vw, 22px);
+    padding: clamp(14px, 2vh, 20px) clamp(16px, 2.4vw, 26px);
+    border-radius: 24px;
+    background:
+        linear-gradient(135deg, rgba(37, 99, 235, 0.05), rgba(20, 184, 166, 0.06)),
+        #ffffff;
+    box-shadow: 0 18px 44px rgba(23, 51, 106, 0.1);
+}
+
+#student-dashboard .sh-level-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-bottom: 4px;
 }
 
 #student-dashboard .sh-level-ring {
@@ -235,10 +256,10 @@
 }
 
 #student-dashboard .sh-level-title {
-    margin: 0 0 6px;
+    margin: 0;
     color: #1f3a5f;
     font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-size: clamp(1rem, 1.8vh, 1.15rem);
+    font-size: clamp(1.05rem, 2vh, 1.25rem);
 }
 
 #student-dashboard .sh-xp-bar {
@@ -287,7 +308,7 @@
 
 #student-dashboard .sh-evolution-hint {
     display: inline-block;
-    margin: 7px 0 0;
+    margin: 0;
     padding: 4px 11px;
     border-radius: 999px;
     color: #7c3aed;
@@ -330,13 +351,19 @@
     font-weight: 800;
 }
 
-/* ---------- 선생님이 보낸 활동 ---------- */
+/* ---------- 선생님이 보낸 활동 / 오늘의 미션 — 동일한 카드 문법 ---------- */
 
+#student-dashboard .sh-teacher-activities,
+#student-dashboard .sh-todo {
+    padding: clamp(16px, 2.2vh, 22px) clamp(16px, 2.4vw, 26px) clamp(10px, 1.6vh, 14px);
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 18px 44px rgba(23, 51, 106, 0.1);
+}
+
+/* 선생님 카드만 아주 옅은 민트 틴트로 구분(모양·그림자는 동일) */
 #student-dashboard .sh-teacher-activities {
-    margin-top: 24px;
-    padding: 20px 24px 10px;
-    border-radius: 8px;
-    background: #edf8f7;
+    background: linear-gradient(180deg, #f4fbfa, #ffffff 55%);
 }
 
 #student-dashboard .sh-section-kicker {
@@ -353,6 +380,7 @@
 }
 
 #student-dashboard .sh-teacher-count {
+    margin-left: auto;
     color: #18786f;
     font-size: 0.82rem;
     font-weight: 800;
@@ -360,11 +388,6 @@
 
 #student-dashboard .sh-teacher-list {
     margin-top: 8px;
-    background: rgba(255, 255, 255, 0.78);
-}
-
-#student-dashboard .sh-teacher-list .sh-mission + .sh-mission {
-    border-top-color: #d9ece9;
 }
 
 /* ---------- 오늘의 미션 (컴팩트 체크리스트) ---------- */
@@ -376,16 +399,22 @@
     font-weight: 900;
 }
 
+/* 섹션 자체가 카드가 되었으므로 리스트는 평평하게 — 행 사이는 옅은 구분선만. */
 #student-dashboard .sh-mission-list {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 2px;
     margin: 0;
-    padding: clamp(8px, 1.2vh, 12px);
-    border-radius: 20px;
-    background: #ffffff;
-    box-shadow: 0 14px 34px rgba(23, 51, 106, 0.09);
+    padding: 0;
     list-style: none;
+}
+
+#student-dashboard .sh-mission + .sh-mission {
+    border-top: 1px solid #eef3f8;
+}
+
+#student-dashboard .sh-teacher-list .sh-mission + .sh-mission {
+    border-top-color: #e3f1ee;
 }
 
 #student-dashboard .sh-mission-row {
@@ -706,13 +735,20 @@
 
 /* ---------- 반응형 ---------- */
 
-@media (max-width: 900px) {
-    #student-dashboard .sh-hero {
-        grid-template-columns: 1fr;
-    }
-}
-
 @media (max-width: 600px) {
+    #student-dashboard .sh-level {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    #student-dashboard .sh-level-info {
+        width: 100%;
+    }
+
+    #student-dashboard .sh-level-head {
+        justify-content: center;
+    }
+
     #student-dashboard .sh-mission-row {
         flex-wrap: wrap;
     }
