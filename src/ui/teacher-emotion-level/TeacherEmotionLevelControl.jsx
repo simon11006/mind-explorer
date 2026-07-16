@@ -44,6 +44,36 @@ export function TeacherEmotionLevelControl({
         </div>
       ) : null}
 
+      <section className="telc-ruler" aria-labelledby="telc-ruler-title">
+        <div className="telc-ruler-head">
+          <div>
+            <span className="telc-ruler-kicker">감정 학습 설계</span>
+            <h3 id="telc-ruler-title">RULER의 5가지 감정 기술을 참고해요</h3>
+          </div>
+          <a
+            href="https://medicine.yale.edu/childstudy/services/community-and-schools-programs/center-for-emotional-intelligence/ruler/"
+            target="_blank"
+            rel="noreferrer"
+            className="telc-ruler-source"
+          >
+            Yale 소개 보기 <i className="bx bx-link-external" aria-hidden="true" />
+          </a>
+        </div>
+        <p className="telc-ruler-intro">
+          학생은 마음 탐정 미션에서 상황을 보고 감정을 알아차린 뒤, 까닭을 생각하고 정확한 이름과 안전한 표현 방법을 연습합니다.
+        </p>
+        <ol className="telc-ruler-steps">
+          <li><b>R</b><span><strong>알아차리기</strong><small>표정과 몸의 단서 찾기</small></span></li>
+          <li><b>U</b><span><strong>이해하기</strong><small>무슨 일 때문에 생겼는지 생각하기</small></span></li>
+          <li><b>L</b><span><strong>이름 붙이기</strong><small>가장 가까운 감정 단어 고르기</small></span></li>
+          <li><b>E</b><span><strong>표현하기</strong><small>나와 친구를 지키는 말 고르기</small></span></li>
+          <li><b>R</b><span><strong>마음 돌보기</strong><small>도움받기와 조절 방법 써보기</small></span></li>
+        </ol>
+        <p className="telc-ruler-note">
+          Yale Center for Emotional Intelligence가 공개한 RULER 감정 기술 체계를 참고한 자체 학습 활동이며, 공식 RULER 교육과정 또는 인증 프로그램은 아닙니다.
+        </p>
+      </section>
+
       <div className="telc-controls">
         <button className="btn btn-secondary" type="button" onClick={() => setPending((p) => Math.max(1, p - 1))} disabled={pending <= 1}>
           내리기

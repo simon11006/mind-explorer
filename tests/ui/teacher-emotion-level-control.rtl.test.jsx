@@ -17,6 +17,18 @@ const btn = (container, label) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent.trim() === label);
 
 describe('TeacherEmotionLevelControl (RTL)', () => {
+  it('explains the RULER-informed learning flow without claiming certification', () => {
+    const { container } = render(<TeacherEmotionLevelControl level={3} />);
+    expect(container.textContent).toContain('RULER의 5가지 감정 기술을 참고해요');
+    expect(container.textContent).toContain('알아차리기');
+    expect(container.textContent).toContain('이해하기');
+    expect(container.textContent).toContain('이름 붙이기');
+    expect(container.textContent).toContain('표현하기');
+    expect(container.textContent).toContain('마음 돌보기');
+    expect(container.textContent).toContain('공식 RULER 교육과정 또는 인증 프로그램은 아닙니다');
+    expect(container.querySelector('.telc-ruler-source')?.getAttribute('href')).toContain('medicine.yale.edu');
+  });
+
   it('renders current level text with catalog emotion count', () => {
     const { container } = render(<TeacherEmotionLevelControl level={3} />);
     expect(container.textContent).toContain('현재 3단계');

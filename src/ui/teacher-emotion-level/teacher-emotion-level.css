@@ -28,6 +28,99 @@
     flex-wrap: wrap;
 }
 
+/* ---------- 감정 학습 근거 안내 ---------- */
+
+.telc-ruler {
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    border-radius: 8px;
+    background: #f1f8f6;
+}
+
+.telc-ruler-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.telc-ruler-kicker {
+    display: block;
+    margin-bottom: 3px;
+    color: #16756d;
+    font-size: 0.72rem;
+    font-weight: 900;
+}
+
+.telc-ruler h3 {
+    margin: 0;
+    color: #173b46;
+    font-size: 1rem;
+    letter-spacing: 0;
+}
+
+.telc-ruler-source {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: 4px;
+    color: #2f665f;
+    font-size: 0.75rem;
+    font-weight: 750;
+    text-decoration: none;
+}
+
+.telc-ruler-source:hover { text-decoration: underline; }
+
+.telc-ruler-intro {
+    margin: 9px 0 13px;
+    color: #4e6670;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.telc-ruler-steps {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.telc-ruler-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+.telc-ruler-steps b {
+    display: grid;
+    width: 23px;
+    height: 23px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: #197d73;
+    color: #ffffff;
+    font-size: 0.72rem;
+}
+
+.telc-ruler-steps span { min-width: 0; }
+.telc-ruler-steps strong { display: block; color: #274b52; font-size: 0.76rem; }
+.telc-ruler-steps small { display: block; margin-top: 3px; color: #73858d; font-size: 0.68rem; line-height: 1.4; }
+
+.telc-ruler-note {
+    margin: 11px 0 0;
+    color: #75858d;
+    font-size: 0.7rem;
+    line-height: 1.5;
+}
+
 /* ---------- 단계 조절 + 저장 ---------- */
 
 .telc-controls {
@@ -113,12 +206,25 @@
 }
 
 @media (max-width: 1100px) {
+    .telc-ruler-steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
     .telc-families {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
 @media (max-width: 640px) {
+    .telc-ruler-head {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .telc-ruler-steps {
+        grid-template-columns: 1fr;
+    }
+
     .telc-families {
         grid-template-columns: 1fr;
     }
