@@ -149,3 +149,11 @@ const _familyByName = new Map(EMOTION_CATALOG.map((e) => [e.name, e.family]));
 export function emotionFamilyOf(name) {
   return _familyByName.get(name) || 'neutral';
 }
+
+const _iconByName = new Map(EMOTION_CATALOG.map((e) => [e.name, e.icon]));
+
+// 감정 이름 → 카탈로그 아이콘. 카탈로그에 없으면 중립 이모지 폴백
+// (classic getEmotionIcon은 기본 감정만 알아서 확장 감정이 전부 😐로 나온다).
+export function emotionIconOf(name) {
+  return _iconByName.get(name) || '😐';
+}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { getEmotionIcon } from '../../app/legacy-utils-classic.js';
+import { emotionIconOf } from '../../data/emotion-catalog.js';
 
 // 학생 1명의 감정기록 카드 — "오늘의 감정 분포"(가족별) 클릭 모달과 "오늘의 감정 기록"
 // 전체보기 그리드 양쪽에서 재사용한다. 클래식 emotion-modal의 .student-emotion-card
@@ -13,7 +13,7 @@ export function StudentEmotionRecordCard({ record }) {
       <div className="student-basic-info">
         <span className="student-number">{studentNumber}번</span>
         <span className="student-name">{studentName}</span>
-        <span className="student-emotion-badge">{getEmotionIcon(emotion)} {emotion}</span>
+        <span className="student-emotion-badge">{emotionIconOf(emotion)} {emotion}</span>
       </div>
       <div className="emotion-intensity">
         <span className="intensity-label">강도:</span>

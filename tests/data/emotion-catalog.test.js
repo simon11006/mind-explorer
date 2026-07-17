@@ -9,6 +9,7 @@ import {
   emotionCategoryOf,
   emotionNamesByCategory,
   emotionFamilyOf,
+  emotionIconOf,
 } from '../../src/data/emotion-catalog.js';
 
 const names = (arr) => arr.map((e) => e.name);
@@ -242,6 +243,14 @@ describe('emotion images', () => {
 
   it('감정마다 고유 이미지를 사용한다', () => {
     expect(new Set(EMOTION_CATALOG.map((emotion) => emotion.image)).size).toBe(54);
+  });
+});
+
+describe('emotionIconOf', () => {
+  it('카탈로그 아이콘을 반환하고, 없는 감정은 😐 폴백한다', () => {
+    expect(emotionIconOf('행복해')).toBe('😊');
+    expect(emotionIconOf('따뜻해')).not.toBe('😐');
+    expect(emotionIconOf('없는감정')).toBe('😐');
   });
 });
 
