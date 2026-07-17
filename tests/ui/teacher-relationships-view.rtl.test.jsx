@@ -89,5 +89,8 @@ describe('TeacherRelationshipsView (RTL)', () => {
   it('renders 주의깊게 살펴볼 영역 section', () => {
     const { container } = render(<TeacherRelationshipsView />);
     expect(container.textContent).toContain('주의깊게 살펴볼 영역');
+    expect(container.querySelector('.attention-overview-section')).toBeTruthy();
+    expect(container.querySelector('.attention-summary-grid')).toBeTruthy();
+    expect(container.querySelectorAll('.attention-summary-card')).toHaveLength(2);
   });
 });

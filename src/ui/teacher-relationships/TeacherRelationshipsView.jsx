@@ -185,15 +185,17 @@ export function TeacherRelationshipsView({
       </div>
 
       <div className="detailed-analysis-section">
-        <div className="section">
+        <div className="section attention-overview-section">
           <h2 className="section-title">
             <i className="bx bx-shield-alt-2" /> 주의깊게 살펴볼 영역
           </h2>
           <div className="attention-analysis-container">
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+            <div className="attention-summary-grid">
               <div className="attention-summary-card high-priority">
                 <div className="attention-header">
-                  <div className="attention-icon">🚨</div>
+                  <div className="attention-icon" aria-hidden="true">
+                    <i className="bx bx-user-x" />
+                  </div>
                   <div className="attention-info">
                     <h4>사회적 고립 위험</h4>
                     <div className="attention-summary">
@@ -207,7 +209,9 @@ export function TeacherRelationshipsView({
 
               <div className="attention-summary-card medium-priority">
                 <div className="attention-header">
-                  <div className="attention-icon">⚠️</div>
+                  <div className="attention-icon" aria-hidden="true">
+                    <i className="bx bx-link" />
+                  </div>
                   <div className="attention-info">
                     <h4>과도한 의존 관계</h4>
                     <div className="attention-summary">

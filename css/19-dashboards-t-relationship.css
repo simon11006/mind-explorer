@@ -3571,31 +3571,67 @@
 }
 
 /* 한 줄로 표현된 주의 영역 스타일 */
+#teacher-dashboard .detailed-analysis-section .attention-overview-section {
+    padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px);
+}
+
+#teacher-dashboard .attention-overview-section > .section-title {
+    margin: 0 0 var(--mte-legacy-space-14px);
+    padding: 0 0 var(--mte-legacy-space-12px);
+    border-bottom: 1px solid var(--mte-legacy-e2e8f0);
+    background: transparent;
+}
+
+#teacher-dashboard .attention-analysis-container {
+    margin-bottom: 0;
+}
+
+#teacher-dashboard .attention-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--mte-legacy-space-12px);
+}
+
 #teacher-dashboard .attention-summary-card {
-    background: white;
-    border: 1px solid var(--mte-legacy-e2e8f0);
-    border-radius: 12px;
-    padding: var(--mte-legacy-space-20px);
-    box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
+    min-width: 0;
+    border: 0;
+    border-radius: 8px;
+    padding: var(--mte-legacy-space-14px) var(--mte-legacy-space-16px);
+    box-shadow: none;
 }
 
 #teacher-dashboard .attention-summary-card.high-priority {
-    border-left: 4px solid var(--mte-legacy-ef4444);
+    background: var(--mte-legacy-fef2f2);
 }
 
 #teacher-dashboard .attention-summary-card.medium-priority {
-    border-left: 4px solid var(--mte-legacy-f59e0b);
+    background: var(--mte-legacy-fffbeb);
 }
 
 #teacher-dashboard .attention-summary-card .attention-header {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--mte-legacy-space-12px);
 }
 
 #teacher-dashboard .attention-summary-card .attention-icon {
-    font-size: var(--mte-legacy-fs-1p5rem);
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: var(--mte-legacy-fs-1p25rem);
     flex-shrink: 0;
+}
+
+#teacher-dashboard .attention-summary-card.high-priority .attention-icon {
+    background: var(--mte-legacy-fee2e2);
+    color: var(--mte-legacy-dc2626);
+}
+
+#teacher-dashboard .attention-summary-card.medium-priority .attention-icon {
+    background: var(--mte-legacy-fef3c7);
+    color: var(--mte-legacy-b45309);
 }
 
 #teacher-dashboard .attention-summary-card .attention-info {
@@ -3603,8 +3639,8 @@
 }
 
 #teacher-dashboard .attention-summary-card h4 {
-    margin: 0 0 var(--mte-legacy-space-8px) 0;
-    font-size: var(--mte-legacy-fs-1p3rem);
+    margin: 0 0 var(--mte-legacy-space-4px) 0;
+    font-size: var(--mte-legacy-fs-1rem);
     font-weight: 700;
     color: var(--mte-legacy-1e293b);
 }
@@ -3613,13 +3649,14 @@
     display: flex;
     align-items: center;
     gap: var(--mte-legacy-space-4px);
-    margin-bottom: var(--mte-legacy-space-8px);
+    margin-bottom: var(--mte-legacy-space-4px);
     font-size: var(--mte-legacy-fs-0p9rem);
     color: var(--mte-legacy-64748b);
+    line-height: 1.4;
 }
 
 #teacher-dashboard .attention-summary .attention-count {
-    font-size: var(--mte-legacy-fs-1p8rem);
+    font-size: var(--mte-legacy-fs-1p25rem);
     font-weight: 700;
     color: var(--mte-legacy-1e293b);
 }
@@ -3629,6 +3666,16 @@
     color: var(--mte-legacy-000000);
     line-height: 1.5;
     font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    #teacher-dashboard .detailed-analysis-section .attention-overview-section {
+        padding: var(--mte-legacy-space-16px);
+    }
+
+    #teacher-dashboard .attention-summary-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* 감정분석탭과 같은 통계 카드 호버 효과 */
@@ -3671,12 +3718,7 @@
 [class*="isolated"] strong,
 [class*="dependency"] strong,
 [id*="isolated"] strong,
-[id*="dependency"] strong,
-.attention-analysis-container span,
-[class*="isolated"] span,
-[class*="dependency"] span,
-[id*="isolated"] span,
-[id*="dependency"] span {
+[id*="dependency"] strong {
     font-size: var(--mte-legacy-fs-18px);
     font-weight: 700;
     color: var(--mte-legacy-dc2626);
