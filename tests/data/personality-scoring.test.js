@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   cleanMarkdownSymbols, getTopTraits, computeBig5Scores, computeAnswerPatternAnalysis,
+  computeBig5FacetScores, computeResponseValidity,
   getPersonalityDescription, getDetailedPersonalityDescription,
   getImprovedPersonalityDescription, generateImprovedTraitDescriptionsFallback,
   generatePersonalityAnalysisFallback,
@@ -84,6 +85,64 @@ describe('computeAnswerPatternAnalysis', () => {
     const result = computeAnswerPatternAnalysis(answers, questions);
     expect(result).toContain('가장 일관된 영역: 활발한 성격');
     expect(result).toContain('가장 다양한 영역: 새로운 것을 좋아하는 성격');
+  });
+});
+
+describe('computeBig5FacetScores', () => {
+  it('averages per-facet scores with reverse scoring', () => {
+    const questions = [
+      { dimension: 'extraversion', facet: 'sociability', reverse: false },
+      { dimension: 'extraversion', facet: 'sociability', reverse: true },
+      { dimension: 'extraversion', facet: 'assertiveness', reverse: false },
+    ];
+    const answers = [5, 1, 2]; // sociability: (5, 6-1=5) -> 5; assertiveness: 2
+    const facets = computeBig5FacetScores(questions, answers);
+    expect(facets.extraversion.sociability).toBe(5);
+    expect(facets.extraversion.assertiveness).toBe(2);
+  });
+
+  it('skips legacy questions without facet metadata', () => {
+    const questions = [{ dimension: 'extraversion', reverse: false }];
+    expect(computeBig5FacetScores(questions, [5])).toEqual({});
+  });
+});
+
+describe('computeResponseValidity', () => {
+  it('measures longest identical-answer run, extreme/mid rates, and acquiescence', () => {
+    const questions = Array(6).fill({ dimension: 'extraversion' });
+    const validity = computeResponseValidity([5, 5, 5, 3, 1, 4], questions);
+    expect(validity.longestRun).toBe(3);
+    expect(validity.extremeRate).toBeCloseTo(4 / 6);
+    expect(validity.midRate).toBeCloseTo(1 / 6);
+    expect(validity.acquiescence).toBeCloseTo(23 / 6);
+    expect(validity.missingCount).toBe(0);
+  });
+
+  it('counts missing answers', () => {
+    const questions = Array(3).fill({ dimension: 'extraversion' });
+    const validity = computeResponseValidity([4, undefined, null], questions);
+    expect(validity.answeredCount).toBe(1);
+    expect(validity.missingCount).toBe(2);
+  });
+});
+
+describe('computeAnswerPatternAnalysis — facet/validity 확장', () => {
+  it('includes a facet profile line when questions carry facet metadata', () => {
+    const questions = [
+      { dimension: 'extraversion', facet: 'sociability', reverse: false },
+      { dimension: 'extraversion', facet: 'assertiveness', reverse: false },
+    ];
+    const result = computeAnswerPatternAnalysis([5, 2], questions);
+    expect(result).toContain('하위요인 점수');
+    expect(result).toContain('사교성 5.0');
+    expect(result).toContain('자기주장 2.0');
+  });
+
+  it('flags straight-line responding in the caution line', () => {
+    const questions = Array(10).fill({ dimension: 'extraversion' });
+    const result = computeAnswerPatternAnalysis(Array(10).fill(3), questions);
+    expect(result).toContain('해석 유의점');
+    expect(result).toContain('연속');
   });
 });
 

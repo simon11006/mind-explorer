@@ -62,6 +62,87 @@ const DIMENSION_NAMES = {
   openness: '새로운 것을 좋아하는 성격',
 };
 
+// BFI-2 하위요인(facet) 한국어 이름 — v2 문항은행의 facet 키와 1:1.
+const FACET_NAMES = {
+  sociability: '사교성',
+  assertiveness: '자기주장',
+  energy: '활력',
+  compassion: '연민(공감)',
+  respectfulness: '공손·화합',
+  trust: '신뢰',
+  organization: '정리정돈',
+  productiveness: '과제수행',
+  responsibility: '책임감',
+  anxiety: '불안',
+  depression: '침울',
+  volatility: '감정기복',
+  curiosity: '지적 호기심',
+  aesthetics: '심미성',
+  imagination: '창의적 상상',
+};
+
+// 하위요인별 평균(1~5). facet 정보가 없는 문항(레거시 v1)은 건너뛰므로 v1 답안에는
+// 빈 객체가 나온다. 반환 형태: { extraversion: { sociability: 4.2, ... }, ... }
+export function computeBig5FacetScores(questions, answers) {
+  const buckets = {};
+  questions.forEach((question, index) => {
+    const answer = answers[index];
+    if (answer === undefined || answer === null || !question.dimension || !question.facet) return;
+    const score = question.reverse ? 6 - answer : answer;
+    if (!buckets[question.dimension]) buckets[question.dimension] = {};
+    if (!buckets[question.dimension][question.facet]) buckets[question.dimension][question.facet] = [];
+    buckets[question.dimension][question.facet].push(score);
+  });
+
+  const facetScores = {};
+  Object.keys(buckets).forEach((dimension) => {
+    facetScores[dimension] = {};
+    Object.keys(buckets[dimension]).forEach((facet) => {
+      const values = buckets[dimension][facet];
+      facetScores[dimension][facet] = values.reduce((a, b) => a + b, 0) / values.length;
+    });
+  });
+  return facetScores;
+}
+
+// 응답 타당도 지표. AI 분석 프롬프트와 교사용 해석에서 "이 결과를 얼마나 믿을 수 있는가"를
+// 판단하는 근거로 쓴다.
+// - longestRun: 같은 값 연속 최장 길이(일렬 찍기 탐지)
+// - extremeRate/midRate: 1·5 응답 비율, 3 응답 비율
+// - acquiescence: 역채점 반영 전 원응답 평균(1~5). 3.8 이상이면 예-편향 의심.
+// - missingCount: 무응답 수
+export function computeResponseValidity(answers, questions) {
+  const valid = [];
+  let missingCount = 0;
+  for (let i = 0; i < questions.length; i++) {
+    const answer = answers[i];
+    if (answer >= 1 && answer <= 5) valid.push(answer);
+    else missingCount++;
+  }
+
+  let longestRun = 0;
+  let run = 0;
+  let previous = null;
+  valid.forEach((answer) => {
+    run = answer === previous ? run + 1 : 1;
+    previous = answer;
+    if (run > longestRun) longestRun = run;
+  });
+
+  const extremeCount = valid.filter((a) => a === 1 || a === 5).length;
+  const midCount = valid.filter((a) => a === 3).length;
+  const mean = valid.length > 0 ? valid.reduce((a, b) => a + b, 0) / valid.length : 0;
+
+  return {
+    answeredCount: valid.length,
+    missingCount,
+    longestRun,
+    extremeRate: valid.length > 0 ? extremeCount / valid.length : 0,
+    midRate: valid.length > 0 ? midCount / valid.length : 0,
+    acquiescence: mean,
+  };
+}
+
 // 답변 분포(극단값/중간값 선호)와 영역별 일관성(표준편차)을 분석한 텍스트.
 export function computeAnswerPatternAnalysis(answers, questions) {
   const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -111,6 +192,33 @@ export function computeAnswerPatternAnalysis(answers, questions) {
 
   if (leastConsistent && leastConsistent[1] > 1.0) {
     patternAnalysis += `- 가장 다양한 영역: ${DIMENSION_NAMES[leastConsistent[0]] || leastConsistent[0]} (상황에 따라 다른 반응)\n`;
+  }
+
+  // 하위요인(facet) 프로파일 — v2 문항은행에서만 산출된다. 같은 요인 점수라도 어떤
+  // 하위요인이 끌어올렸는지/내렸는지를 AI 분석이 구분할 수 있게 한다.
+  const facetScores = computeBig5FacetScores(questions, answers);
+  const facetLines = [];
+  Object.keys(facetScores).forEach((dimension) => {
+    const parts = Object.entries(facetScores[dimension])
+      .map(([facet, score]) => `${FACET_NAMES[facet] || facet} ${score.toFixed(1)}`);
+    if (parts.length > 0) {
+      facetLines.push(`  · ${DIMENSION_NAMES[dimension] || dimension}: ${parts.join(', ')}`);
+    }
+  });
+  if (facetLines.length > 0) {
+    patternAnalysis += `- 하위요인 점수(1~5):\n${facetLines.join('\n')}\n`;
+  }
+
+  // 응답 타당도 — 해석 신뢰도에 영향을 주는 신호만 표기한다.
+  const validity = computeResponseValidity(answers, questions);
+  const cautions = [];
+  if (validity.longestRun >= 8) cautions.push(`같은 답 ${validity.longestRun}개 연속(무성의 응답 가능성)`);
+  if (validity.midRate >= 0.5) cautions.push('중간(보통) 응답이 절반 이상(신중 또는 회피 경향)');
+  if (validity.extremeRate >= 0.8) cautions.push('거의 모든 문항에 극단값 응답');
+  if (validity.acquiescence >= 3.8) cautions.push('전반적 동의 경향(예-편향) 가능성');
+  if (validity.missingCount > 0) cautions.push(`무응답 ${validity.missingCount}개`);
+  if (cautions.length > 0) {
+    patternAnalysis += `- 해석 유의점: ${cautions.join(' / ')}\n`;
   }
 
   return patternAnalysis;
