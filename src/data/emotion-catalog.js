@@ -142,3 +142,10 @@ export function emotionCategoryOf(name) {
 export function emotionNamesByCategory(category) {
   return EMOTION_CATALOG.filter((e) => e.category === category).map((e) => e.name);
 }
+
+const _familyByName = new Map(EMOTION_CATALOG.map((e) => [e.name, e.family]));
+
+// 감정 이름 → family(joy/calm/sad/anger/worry/neutral). 카탈로그에 없으면 neutral.
+export function emotionFamilyOf(name) {
+  return _familyByName.get(name) || 'neutral';
+}

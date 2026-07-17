@@ -8,6 +8,7 @@ import {
   getDefaultLevel,
   emotionCategoryOf,
   emotionNamesByCategory,
+  emotionFamilyOf,
 } from '../../src/data/emotion-catalog.js';
 
 const names = (arr) => arr.map((e) => e.name);
@@ -241,5 +242,17 @@ describe('emotion images', () => {
 
   it('감정마다 고유 이미지를 사용한다', () => {
     expect(new Set(EMOTION_CATALOG.map((emotion) => emotion.image)).size).toBe(54);
+  });
+});
+
+describe('emotionFamilyOf', () => {
+  it('알려진 감정의 가족을 반환한다', () => {
+    expect(emotionFamilyOf('슬퍼')).toBe('sad');
+    expect(emotionFamilyOf('행복해')).toBe('joy');
+    expect(emotionFamilyOf('걱정돼')).toBe('worry');
+  });
+
+  it('카탈로그에 없는 감정은 neutral로 안전 폴백한다', () => {
+    expect(emotionFamilyOf('없는감정')).toBe('neutral');
   });
 });
