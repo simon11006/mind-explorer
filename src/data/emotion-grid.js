@@ -1,7 +1,7 @@
 // 감정 나침반 그리드 배치(순수). 감정을 분류 구역으로 묶고, 개수에 따른 밀도 티어를 정한다.
 // 설계: docs/superpowers/specs/2026-06-16-emotion-compass-responsive-grid-design.md
 
-const FAMILY_ORDER = ['joy', 'calm', 'sad', 'anger', 'worry', 'neutral'];
+export const FAMILY_ORDER = ['joy', 'calm', 'sad', 'anger', 'worry', 'neutral'];
 const FAMILY_LABELS = {
   joy: '😊 기쁘고 신나는 마음',
   calm: '😌 편안하고 차분한 마음',
@@ -10,7 +10,7 @@ const FAMILY_LABELS = {
   worry: '😰 걱정되고 무서운 마음',
   neutral: '🤔 그 밖의 마음',
 };
-const FAMILY_TITLES = {
+export const FAMILY_TITLES = {
   joy: '기쁘고 신나는 마음',
   calm: '편안하고 차분한 마음',
   sad: '슬프고 외로운 마음',
@@ -28,7 +28,7 @@ const FAMILY_TINTS = {
   neutral: '#F3F3F3',
 };
 
-const FAMILY_ACCENTS = {
+export const FAMILY_ACCENTS = {
   joy: '#F59E0B',
   calm: '#10B981',
   sad: '#3B82F6',
@@ -46,7 +46,7 @@ const FAMILY_SUMMARIES = {
   neutral: '궁금함, 피곤함, 복잡함처럼 한쪽으로 정하기 어려운 마음',
 };
 
-const FAMILY_EMOJIS = {
+export const FAMILY_EMOJIS = {
   joy: '😊',
   calm: '😌',
   sad: '😢',
