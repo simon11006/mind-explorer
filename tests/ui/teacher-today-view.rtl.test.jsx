@@ -125,4 +125,30 @@ describe('TeacherTodayView (RTL)', () => {
     fireEvent.click(container.querySelector('#screenshot-download-btn-unique'));
     expect(onDownloadScreenshot).toHaveBeenCalled();
   });
+
+  it('renders the family emotion chart card instead of a raw canvas element', () => {
+    window.Chart = class { constructor() {} destroy() {} };
+    try {
+      const stats = { totalStudents: 2, participatedStudents: 1, emotionGroups: { '슬퍼': [{ studentNumber: 1, studentName: '가', emotion: '슬퍼', intensity: 3 }] } };
+      const { container } = render(<TeacherTodayView stats={stats} />);
+      expect(container.querySelector('.chart-canvas-wrapper canvas')).toBeTruthy();
+    } finally {
+      delete window.Chart;
+    }
+  });
+
+  it('renders a card for every student in todayEmotions, sorted by student number', () => {
+    const todayEmotions = [
+      { studentNumber: 5, studentName: '나중학생', emotion: '슬퍼', intensity: 2 },
+      { studentNumber: 2, studentName: '먼저학생', emotion: '행복해', intensity: 4 },
+    ];
+    const { container } = render(<TeacherTodayView stats={{}} todayEmotions={todayEmotions} />);
+    const names = [...container.querySelectorAll('.today-emotion-cards-grid .student-name')].map((el) => el.textContent);
+    expect(names).toEqual(['먼저학생', '나중학생']);
+  });
+
+  it('shows an empty message under the AI recommendation section when no emotions were recorded today', () => {
+    const { container } = render(<TeacherTodayView stats={{}} todayEmotions={[]} />);
+    expect(container.querySelector('.today-emotion-cards-grid').textContent).toContain('오늘 기록된 감정이 없습니다');
+  });
 });

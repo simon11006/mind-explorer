@@ -3,6 +3,9 @@ import { useTeacherTodayData } from './useTeacherTodayData.js';
 import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault, parseStudentId } from '../../app/legacy-utils-classic.js';
 import { checkSessionEmergency } from '../../data/ai-chat-safety.js';
 import { downloadTodayWeatherScreenshot } from './screenshot.js';
+import { TodayFamilyEmotionChart } from './TodayFamilyEmotionChart.jsx';
+import { StudentEmotionRecordCard } from './StudentEmotionRecordCard.jsx';
+import './family-emotion.css';
 
 function getTodayKST() {
   const now = new Date();
@@ -302,6 +305,7 @@ export function TeacherTodayView({
   counselingRequests = [],
   aiChatCount = 0,
   hasEmotions = false,
+  todayEmotions = [],
   onPrevDate = () => window.navigateDate?.('prev'),
   onNextDate = () => window.navigateDate?.('next'),
   onDateClick = () => window.showDatePicker?.(),
@@ -328,6 +332,7 @@ export function TeacherTodayView({
     return timeA.localeCompare(timeB);
   });
   const sortedAiChatSessions = [...aiChatSessions].sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
+  const sortedTodayEmotions = [...todayEmotions].sort((a, b) => Number(a.studentNumber) - Number(b.studentNumber));
 
   return (
     <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
@@ -370,7 +375,7 @@ export function TeacherTodayView({
             <span className="count-badge">{stats.participatedStudents || 0}명</span>
           </h3>
           <div className="chart-container">
-            <canvas id="today-emotion-chart" />
+            <TodayFamilyEmotionChart emotionGroups={stats.emotionGroups} />
           </div>
         </div>
 
@@ -490,6 +495,27 @@ export function TeacherTodayView({
           </div>
         )}
       </div>
+
+      <div className="today-emotion-cards-section">
+        <h3 className="section-title">
+          <i className="bx bx-smile" /> 오늘의 감정 기록
+          <span className="alert-count">{sortedTodayEmotions.length}</span>
+        </h3>
+        <div className="today-emotion-cards-grid">
+          {sortedTodayEmotions.length > 0 ? (
+            sortedTodayEmotions.map((record) => (
+              <StudentEmotionRecordCard
+                key={record.id ?? `${record.studentNumber}-${record.emotion}`}
+                record={record}
+              />
+            ))
+          ) : (
+            <div className="empty-ai-chat-message">
+              <p>😊 오늘 기록된 감정이 없습니다.</p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -503,7 +529,6 @@ export function TeacherTodayViewManaged({ teacherInfo }) {
     window.currentStats = hookData.stats;
     window.currentEmotions = hookData.todayEmotions;
     const t1 = setTimeout(() => {
-      window.drawTodayEmotionChart?.(hookData.stats?.emotionGroups);
       window.drawWeekEmotionTrend?.(hookData.weekEmotions);
     }, 50);
     const t2 = hookData.todayEmotions.length > 0
@@ -553,6 +578,7 @@ export function TeacherTodayViewManaged({ teacherInfo }) {
       counselingRequests={hookData.counselingRequests}
       aiChatCount={hookData.aiChatSessions.length}
       hasEmotions={hookData.todayEmotions.length > 0}
+      todayEmotions={hookData.todayEmotions}
       aiChatSessions={hookData.aiChatSessions}
       scheduledCounselings={hookData.scheduledCounseling}
       onPrevDate={onPrevDate}
