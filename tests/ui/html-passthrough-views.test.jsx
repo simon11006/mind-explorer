@@ -1,26 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { PersonalityResultView } from '../../src/ui/personality-result/PersonalityResultView.jsx';
 import { HtpResultView } from '../../src/ui/htp-result/HtpResultView.jsx';
 import { RelationshipResultView } from '../../src/ui/relationship-result/RelationshipResultView.jsx';
 import { WorryGeneratedView } from '../../src/ui/worry-generated/WorryGeneratedView.jsx';
 import { TestHistorySectionView } from '../../src/ui/test-history-section/TestHistorySectionView.jsx';
 
+// PersonalityResultView는 훅(insight 패널 삽입)을 쓰므로 직접 호출 대신 서버 렌더로 검증한다.
 describe('PersonalityResultView', () => {
   it('renders div with personality-result-react class', () => {
-    const tree = PersonalityResultView({});
-    expect(tree.type).toBe('div');
-    expect(tree.props.className).toBe('personality-result-react');
+    const html = renderToStaticMarkup(React.createElement(PersonalityResultView, {}));
+    expect(html).toContain('class="personality-result-react"');
   });
 
   it('passes html to dangerouslySetInnerHTML', () => {
-    const tree = PersonalityResultView({ html: '<p>결과</p>' });
-    expect(tree.props.dangerouslySetInnerHTML.__html).toBe('<p>결과</p>');
+    const html = renderToStaticMarkup(React.createElement(PersonalityResultView, { html: '<p>결과</p>' }));
+    expect(html).toContain('<p>결과</p>');
   });
 
   it('defaults to empty html', () => {
-    const tree = PersonalityResultView({});
-    expect(tree.props.dangerouslySetInnerHTML.__html).toBe('');
+    const html = renderToStaticMarkup(React.createElement(PersonalityResultView, {}));
+    expect(html).toContain('class="personality-result-react"></div>');
   });
 });
 

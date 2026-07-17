@@ -143,6 +143,62 @@ export function computeResponseValidity(answers, questions) {
   };
 }
 
+// 정채점 문항 평균과 역채점 문항(재코딩 후) 평균의 요인별 차이 평균(0~4).
+// 솔직한 응답이면 두 값이 비슷해 0에 가깝고, 문항 내용과 무관하게 같은 답을 고르는
+// 예-편향/무성의 응답이면 커진다(예: 전부 5 선택 → 차이 4). 균형 잡힌 역채점 문항이
+// 있어야 계산 가능한, v2 문항은행의 핵심 타당도 지표다.
+export function computeKeyedInconsistency(answers, questions) {
+  const byDimension = {};
+  questions.forEach((question, index) => {
+    const answer = answers[index];
+    if (!(answer >= 1 && answer <= 5) || !question.dimension) return;
+    if (!byDimension[question.dimension]) byDimension[question.dimension] = { pos: [], rev: [] };
+    if (question.reverse) byDimension[question.dimension].rev.push(6 - answer);
+    else byDimension[question.dimension].pos.push(answer);
+  });
+
+  const diffs = [];
+  Object.values(byDimension).forEach(({ pos, rev }) => {
+    if (pos.length === 0 || rev.length === 0) return;
+    const posMean = pos.reduce((a, b) => a + b, 0) / pos.length;
+    const revMean = rev.reduce((a, b) => a + b, 0) / rev.length;
+    diffs.push(Math.abs(posMean - revMean));
+  });
+  return diffs.length > 0 ? diffs.reduce((a, b) => a + b, 0) / diffs.length : null;
+}
+
+// 응답 신뢰도 종합 판정. grade: 'high'(믿을 수 있음) | 'medium'(참고) | 'low'(재검사 권장).
+// reasons는 코드 배열 — 표시 문구는 UI/번역이 소유한다.
+export function computeReliabilityReport(answers, questions) {
+  const validity = computeResponseValidity(answers, questions);
+  const keyedInconsistency = computeKeyedInconsistency(answers, questions);
+  const reasons = [];
+  let grade = 'high';
+  const flag = (code, level) => {
+    reasons.push(code);
+    if (level === 'low') grade = 'low';
+    else if (grade !== 'low') grade = 'medium';
+  };
+
+  if (validity.missingCount > 0) {
+    flag('missing', validity.missingCount / questions.length > 0.1 ? 'low' : 'medium');
+  }
+  if (validity.longestRun >= 12) flag('straightline', 'low');
+  else if (validity.longestRun >= 8) flag('straightline', 'medium');
+  if (validity.midRate >= 0.9) flag('midrate', 'low');
+  else if (validity.midRate >= 0.6) flag('midrate', 'medium');
+  if (validity.extremeRate >= 0.9) flag('extreme', 'medium');
+  if (validity.acquiescence >= 4.2 || (validity.answeredCount > 0 && validity.acquiescence <= 1.8)) {
+    flag('acquiescence', 'medium');
+  }
+  if (keyedInconsistency !== null) {
+    if (keyedInconsistency >= 2.2) flag('inconsistent', 'low');
+    else if (keyedInconsistency >= 1.4) flag('inconsistent', 'medium');
+  }
+
+  return { grade, reasons, indicators: { ...validity, keyedInconsistency } };
+}
+
 // 답변 분포(극단값/중간값 선호)와 영역별 일관성(표준편차)을 분석한 텍스트.
 export function computeAnswerPatternAnalysis(answers, questions) {
   const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };

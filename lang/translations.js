@@ -1069,6 +1069,43 @@ window.TranslationData = {
         "neuroticism": "정서성",
         "openness": "개방성"
       },
+      "insight": {
+        "facetTitle": "성격을 더 자세히 들여다보면",
+        "strengthsTitle": "가장 두드러진 모습",
+        "level": { "high": "높음", "mid": "보통", "low": "낮음" },
+        "reliabilityTitle": "이 결과, 얼마나 믿을 수 있을까요?",
+        "reliabilityHigh": "믿을 수 있는 결과예요",
+        "reliabilityHighDesc": "문항마다 내용을 잘 읽고 일관되게 답했어요. 결과를 믿고 활용해도 좋아요.",
+        "reliabilityMedium": "참고해서 보면 좋아요",
+        "reliabilityMediumDesc": "응답 습관 때문에 결과가 실제 모습과 조금 다를 수 있어요. 아래 이유를 확인해 보세요.",
+        "reliabilityLow": "다시 검사해 보는 게 좋아요",
+        "reliabilityLowDesc": "응답 패턴을 보면 이번 결과는 실제 성격과 다를 수 있어요. 마음이 편할 때 천천히 다시 해보세요.",
+        "reasons": {
+          "straightline": "같은 답을 연속으로 아주 많이 골랐어요",
+          "midrate": "'보통이다'를 매우 많이 골랐어요",
+          "extreme": "양 끝의 답만 주로 골랐어요",
+          "acquiescence": "문항 내용과 상관없이 한쪽으로 치우친 답이 많아요",
+          "inconsistent": "서로 반대되는 문항에 비슷한 답을 했어요",
+          "missing": "답하지 않은 문항이 있어요"
+        },
+        "facets": {
+          "sociability": { "name": "사교성", "high": "친구들과 어울리며 힘을 얻는 모습이 커요" },
+          "assertiveness": { "name": "자기주장", "high": "자기 생각을 또렷하게 말할 줄 알아요" },
+          "energy": { "name": "활력", "high": "에너지가 넘치고 활동을 즐겨요" },
+          "compassion": { "name": "연민(공감)", "high": "친구의 마음을 잘 알아차리고 도와줘요" },
+          "respectfulness": { "name": "공손·화합", "high": "예의 바르고 다툼을 잘 풀어가요" },
+          "trust": { "name": "신뢰", "high": "사람을 믿는 따뜻한 마음이 있어요" },
+          "organization": { "name": "정리정돈", "high": "물건과 할 일을 잘 정리해요" },
+          "productiveness": { "name": "과제수행", "high": "할 일을 미루지 않고 끝까지 해내요" },
+          "responsibility": { "name": "책임감", "high": "맡은 일과 약속을 잘 지켜요" },
+          "anxiety": { "name": "불안", "high": "걱정을 자주 느끼는 편이에요" },
+          "depression": { "name": "침울", "high": "마음이 가라앉는 날이 있는 편이에요" },
+          "volatility": { "name": "감정기복", "high": "기분 변화를 크게 느끼는 편이에요" },
+          "curiosity": { "name": "지적 호기심", "high": "궁금한 것을 스스로 파고들어요" },
+          "aesthetics": { "name": "심미성", "high": "아름다운 것에 마음이 움직여요" },
+          "imagination": { "name": "창의적 상상", "high": "새로운 것을 상상하고 만들어내요" }
+        }
+      },
       "questions": [
         "나는 새로운 친구를 쉽게 사귄다",
         "힘들어하는 친구를 보면 도와주고 싶다",
@@ -2292,6 +2329,43 @@ window.TranslationData = {
         "agreeableness": "Agreeableness",
         "neuroticism": "Emotional Stability",
         "openness": "Openness"
+      },
+      "insight": {
+        "facetTitle": "A closer look at your personality",
+        "strengthsTitle": "What stands out most",
+        "level": { "high": "High", "mid": "Medium", "low": "Low" },
+        "reliabilityTitle": "How much can we trust this result?",
+        "reliabilityHigh": "You can trust this result",
+        "reliabilityHighDesc": "You read each question carefully and answered consistently. Feel free to use this result.",
+        "reliabilityMedium": "Use this result as a reference",
+        "reliabilityMediumDesc": "Your answering habits may make the result a little different from your real self. Check the reasons below.",
+        "reliabilityLow": "It would be good to retake the test",
+        "reliabilityLowDesc": "Your answer pattern suggests this result may not match your real personality. Try again slowly when you feel relaxed.",
+        "reasons": {
+          "straightline": "You chose the same answer many times in a row",
+          "midrate": "You chose 'Neutral' very often",
+          "extreme": "You mostly chose only the two end answers",
+          "acquiescence": "Many answers leaned to one side regardless of the question",
+          "inconsistent": "You gave similar answers to opposite questions",
+          "missing": "Some questions were left unanswered"
+        },
+        "facets": {
+          "sociability": { "name": "Sociability", "high": "You gain energy from being with friends" },
+          "assertiveness": { "name": "Assertiveness", "high": "You can express your ideas clearly" },
+          "energy": { "name": "Energy", "high": "You are full of energy and enjoy being active" },
+          "compassion": { "name": "Compassion", "high": "You notice friends' feelings and help them" },
+          "respectfulness": { "name": "Respectfulness", "high": "You are polite and good at resolving conflicts" },
+          "trust": { "name": "Trust", "high": "You have a warm heart that trusts people" },
+          "organization": { "name": "Organization", "high": "You keep your things and tasks in order" },
+          "productiveness": { "name": "Productiveness", "high": "You finish tasks without putting them off" },
+          "responsibility": { "name": "Responsibility", "high": "You keep your duties and promises" },
+          "anxiety": { "name": "Anxiety", "high": "You tend to worry often" },
+          "depression": { "name": "Low mood", "high": "You have days when you feel down" },
+          "volatility": { "name": "Emotional ups and downs", "high": "You feel big changes in your mood" },
+          "curiosity": { "name": "Curiosity", "high": "You dig into things you wonder about" },
+          "aesthetics": { "name": "Aesthetic sense", "high": "Beautiful things move your heart" },
+          "imagination": { "name": "Creative imagination", "high": "You imagine and create new things" }
+        }
       },
       "questions": [
         "I make new friends easily",
@@ -4140,6 +4214,43 @@ window.TranslationData = {
         "agreeableness": "ความเป็นมิตร",
         "neuroticism": "ความมั่นคงทางอารมณ์",
         "openness": "ความเปิดกว้าง"
+      },
+      "insight": {
+        "facetTitle": "มองบุคลิกภาพของคุณให้ละเอียดขึ้น",
+        "strengthsTitle": "สิ่งที่โดดเด่นที่สุด",
+        "level": { "high": "สูง", "mid": "ปานกลาง", "low": "ต่ำ" },
+        "reliabilityTitle": "ผลนี้เชื่อถือได้แค่ไหน?",
+        "reliabilityHigh": "ผลนี้เชื่อถือได้",
+        "reliabilityHighDesc": "คุณอ่านคำถามอย่างตั้งใจและตอบอย่างสม่ำเสมอ สามารถใช้ผลนี้ได้อย่างมั่นใจ",
+        "reliabilityMedium": "ควรใช้ผลนี้เป็นข้อมูลอ้างอิง",
+        "reliabilityMediumDesc": "นิสัยการตอบอาจทำให้ผลต่างจากตัวตนจริงเล็กน้อย ลองดูเหตุผลด้านล่าง",
+        "reliabilityLow": "แนะนำให้ทำแบบทดสอบอีกครั้ง",
+        "reliabilityLowDesc": "รูปแบบการตอบชี้ว่าผลครั้งนี้อาจไม่ตรงกับบุคลิกจริง ลองทำใหม่ช้าๆ เมื่อรู้สึกสบายใจ",
+        "reasons": {
+          "straightline": "คุณเลือกคำตอบเดิมติดต่อกันหลายข้อมาก",
+          "midrate": "คุณเลือก 'เฉยๆ' บ่อยมาก",
+          "extreme": "คุณเลือกเฉพาะคำตอบสองขั้วเป็นส่วนใหญ่",
+          "acquiescence": "คำตอบเอนเอียงไปข้างเดียวโดยไม่เกี่ยวกับเนื้อหาคำถาม",
+          "inconsistent": "คุณตอบคำถามที่ตรงข้ามกันด้วยคำตอบคล้ายกัน",
+          "missing": "มีคำถามที่ยังไม่ได้ตอบ"
+        },
+        "facets": {
+          "sociability": { "name": "ความชอบเข้าสังคม", "high": "คุณได้พลังจากการอยู่กับเพื่อนๆ" },
+          "assertiveness": { "name": "ความกล้าแสดงความคิด", "high": "คุณพูดความคิดของตัวเองได้ชัดเจน" },
+          "energy": { "name": "พลังงาน", "high": "คุณมีพลังเต็มเปี่ยมและชอบทำกิจกรรม" },
+          "compassion": { "name": "ความเห็นอกเห็นใจ", "high": "คุณรับรู้ความรู้สึกของเพื่อนและช่วยเหลือ" },
+          "respectfulness": { "name": "ความสุภาพปรองดอง", "high": "คุณสุภาพและคลี่คลายความขัดแย้งได้ดี" },
+          "trust": { "name": "ความไว้วางใจ", "high": "คุณมีใจอบอุ่นที่เชื่อใจผู้คน" },
+          "organization": { "name": "ความเป็นระเบียบ", "high": "คุณจัดของและงานได้เรียบร้อย" },
+          "productiveness": { "name": "การทำงานให้สำเร็จ", "high": "คุณทำงานเสร็จโดยไม่ผัดวันประกันพรุ่ง" },
+          "responsibility": { "name": "ความรับผิดชอบ", "high": "คุณรักษาหน้าที่และคำสัญญา" },
+          "anxiety": { "name": "ความกังวล", "high": "คุณมักมีเรื่องกังวลบ่อย" },
+          "depression": { "name": "ความหม่นหมอง", "high": "บางวันคุณรู้สึกใจหม่นๆ" },
+          "volatility": { "name": "อารมณ์ขึ้นลง", "high": "อารมณ์ของคุณเปลี่ยนแปลงมาก" },
+          "curiosity": { "name": "ความใฝ่รู้", "high": "คุณค้นหาคำตอบของสิ่งที่สงสัยด้วยตัวเอง" },
+          "aesthetics": { "name": "ความซาบซึ้งในความงาม", "high": "สิ่งสวยงามทำให้ใจคุณเคลื่อนไหว" },
+          "imagination": { "name": "จินตนาการสร้างสรรค์", "high": "คุณจินตนาการและสร้างสิ่งใหม่ๆ" }
+        }
       },
       "questions": [
         "ฉันทำความรู้จักกับเพื่อนใหม่ได้ง่าย",

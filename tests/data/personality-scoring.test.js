@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   cleanMarkdownSymbols, getTopTraits, computeBig5Scores, computeAnswerPatternAnalysis,
   computeBig5FacetScores, computeResponseValidity,
+  computeKeyedInconsistency, computeReliabilityReport,
   getPersonalityDescription, getDetailedPersonalityDescription,
   getImprovedPersonalityDescription, generateImprovedTraitDescriptionsFallback,
   generatePersonalityAnalysisFallback,
@@ -123,6 +124,72 @@ describe('computeResponseValidity', () => {
     const validity = computeResponseValidity([4, undefined, null], questions);
     expect(validity.answeredCount).toBe(1);
     expect(validity.missingCount).toBe(2);
+  });
+});
+
+describe('computeKeyedInconsistency', () => {
+  const questions = [
+    { dimension: 'extraversion', reverse: false },
+    { dimension: 'extraversion', reverse: true },
+  ];
+
+  it('is near 0 for honest responding (positive high, reversed low)', () => {
+    // pos 5, rev raw 1 -> recoded 5 -> diff 0
+    expect(computeKeyedInconsistency([5, 1], questions)).toBe(0);
+  });
+
+  it('is large for yes-saying (same answer regardless of keying)', () => {
+    // pos 5, rev raw 5 -> recoded 1 -> diff 4
+    expect(computeKeyedInconsistency([5, 5], questions)).toBe(4);
+  });
+
+  it('returns null when no domain has both keyed types', () => {
+    expect(computeKeyedInconsistency([5], [{ dimension: 'extraversion', reverse: false }])).toBe(null);
+  });
+});
+
+describe('computeReliabilityReport', () => {
+  const makeQuestions = () => Array.from({ length: 20 }, (_, i) => ({
+    dimension: 'extraversion',
+    reverse: i % 4 === 3,
+  }));
+
+  it('grades consistent, varied responding as high with no reasons', () => {
+    const questions = makeQuestions();
+    let n = 0;
+    const answers = questions.map((q) => {
+      if (q.reverse) return 2; // recoded 4 — matches positives
+      n++;
+      return n % 2 === 0 ? 5 : 4;
+    });
+    const report = computeReliabilityReport(answers, questions);
+    expect(report.grade).toBe('high');
+    expect(report.reasons).toEqual([]);
+  });
+
+  it('grades an all-identical answer sheet as low (straightline + inconsistent)', () => {
+    const questions = makeQuestions();
+    const report = computeReliabilityReport(Array(20).fill(5), questions);
+    expect(report.grade).toBe('low');
+    expect(report.reasons).toContain('straightline');
+    expect(report.reasons).toContain('inconsistent');
+  });
+
+  it('flags heavy midpoint responding', () => {
+    const questions = makeQuestions();
+    const report = computeReliabilityReport(Array(20).fill(3), questions);
+    expect(report.reasons).toContain('midrate');
+  });
+
+  it('flags missing answers as low when over 10%', () => {
+    const questions = makeQuestions();
+    const answers = Array(20).fill(4);
+    answers[0] = undefined;
+    answers[1] = undefined;
+    answers[2] = undefined;
+    const report = computeReliabilityReport(answers, questions);
+    expect(report.reasons).toContain('missing');
+    expect(report.grade).toBe('low');
   });
 });
 

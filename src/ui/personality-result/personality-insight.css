@@ -1,0 +1,145 @@
+/* 성격돋보기 결과 화면 React 삽입 패널(하위요인 프로파일 + 응답 신뢰도).
+   classic 결과 마크업(17-personality-module.css) 사이에 들어가므로 pi- 접두사로 격리한다. */
+
+.personality-insight-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.personality-insight-panel .pi-section {
+  background: #fff;
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.personality-insight-panel .pi-section > h3 {
+  margin: 0 0 15px;
+  font-size: 1.15rem;
+  color: #333;
+}
+
+/* ── 하위요인 프로파일 ─────────────────────────────────────────── */
+
+.pi-strengths {
+  background: #fff8e6;
+  border: 1px solid #ffe2a8;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+}
+
+.pi-strengths-title {
+  font-weight: 700;
+  color: #8a6100;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.pi-strengths ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #5c4a12;
+  line-height: 1.7;
+}
+
+.pi-facet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.pi-facet-domain {
+  background: #f8f9fd;
+  border: 1px solid #e8ebf5;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.pi-facet-domain h4 {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  color: #4a4a68;
+}
+
+.pi-facet-row {
+  display: grid;
+  grid-template-columns: 78px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pi-facet-row:last-child {
+  margin-bottom: 0;
+}
+
+.pi-facet-name {
+  font-size: 0.82rem;
+  color: #555;
+}
+
+.pi-facet-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #e6e9f2;
+  overflow: hidden;
+}
+
+.pi-facet-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: #9aa7c7;
+  transition: width 0.4s ease;
+}
+
+.pi-facet-fill--high { background: #667eea; }
+.pi-facet-fill--low { background: #c3cbe0; }
+
+.pi-facet-level {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: right;
+  color: #8a93a8;
+}
+
+.pi-facet-level--high { color: #4a5cc7; }
+.pi-facet-level--low { color: #a0a8bd; }
+
+/* ── 응답 신뢰도 ──────────────────────────────────────────────── */
+
+.pi-reliability--high { border-left: 6px solid #4caf50; }
+.pi-reliability--medium { border-left: 6px solid #ff9f43; }
+.pi-reliability--low { border-left: 6px solid #ef5350; }
+
+.pi-reliability-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.pi-reliability-emoji {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.pi-reliability-label {
+  font-size: 1.05rem;
+  color: #333;
+}
+
+.pi-reliability-desc {
+  margin: 4px 0 0;
+  color: #666;
+  line-height: 1.6;
+}
+
+.pi-reliability-reasons {
+  margin: 12px 0 0;
+  padding-left: 20px;
+  color: #7a6a4a;
+  line-height: 1.7;
+  font-size: 0.9rem;
+}
