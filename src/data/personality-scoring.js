@@ -63,7 +63,7 @@ const DIMENSION_NAMES = {
 };
 
 // BFI-2 하위요인(facet) 한국어 이름 — v2 문항은행의 facet 키와 1:1.
-const FACET_NAMES = {
+export const FACET_NAMES = {
   sociability: '사교성',
   assertiveness: '자기주장',
   energy: '활력',

@@ -13,6 +13,8 @@
 import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey, callGeminiAPI } from '../../app/legacy-globals.js';
 import { getPersonalityQuestionsForAnswerCount } from '../../data/personality-questions-bank.js';
+import { buildTeacherReportPrompt } from '../../data/personality-teacher-prompt.js';
+import { buildPersonalityInsightHTML } from '../../ui/personality-result/insight-html.js';
 import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from '../../data/test-results-repository.js';
 import {
     createPersonalityTeacherReport, deletePersonalityTeacherReportsByResultId,
@@ -2833,57 +2835,17 @@ async function generateTeacherReportAIAnalysis(scores, testData) {
             openness: Math.round(((scores.openness - 1) / 4) * 100)
         };
 
-        const prompt = `
-초등교육 전문가로서 다음 학생의 Big Five 성격검사 결과를 바탕으로 교사용 전문 분석을 작성해주세요.
-
-**학생 정보:** ${testData.name} (${testData.grade}학년 ${testData.class}반)
-
-**Big Five 성격 점수 (100점 만점):**
-- 외향성: ${convertedScores.extraversion}점
-- 친화성: ${convertedScores.agreeableness}점  
-- 성실성: ${convertedScores.conscientiousness}점
-- 정서안정성: ${convertedScores.neuroticism}점
-- 개방성: ${convertedScores.openness}점
-
-⚠️ 점수 해석 가이드라인 ⚠️
-- 0-25점: 매우 낮음 (해당 특성이 매우 약함)
-- 26-45점: 낮음 (해당 특성이 약함)  
-- 46-55점: 보통 (해당 특성이 평균적)
-- 56-75점: 높음 (해당 특성이 강함)
-- 76-100점: 매우 높음 (해당 특성이 매우 강함)
-
-중요한 해석 예시:
-- 외향성 30점: "내향적인 성격" (외향성이 낮아 조용하고 신중함)
-- 정서안정성 33점: "감정이 풍부한 성격" (정서안정성이 낮아 감정 표현이 풍부함)
-- 친화성 70점: "다정한 성격" (친화성이 높아 따뜻하고 배려심이 많음)
-
-다음 4개 섹션으로 나누어 전문적으로 분석해주세요:
-
-**1. 전체적인 성격특성**
-이 학생의 Big Five 점수를 종합하여 전반적인 성격 특성을 2-3문단으로 분석해주세요. 각 영역의 점수가 어떻게 상호작용하는지, 특히 두드러지는 강점과 특성은 무엇인지 구체적으로 설명해주세요.
-
-**2. 교실에서 예상되는 모습**  
-학습 태도, 참여 방식, 친구들과의 관계 형성 패턴, 교사와의 상호작용 특성 등을 2-3문단으로 구체적으로 기술해주세요. 실제 교실 상황에서 어떤 모습을 보일지 예측해주세요.
-
-**3. 성장가능성과 지원방향**
-이 학생이 가진 잠재력과 성장 가능성을 파악하고, 효과적인 지도 방향과 접근법을 2-3문단으로 제시해주세요. 특별히 주의하거나 격려해야 할 부분도 포함해주세요.
-
-**4. 가정연계 지원방안**
-학부모와의 상담 시 활용할 수 있는 구체적인 지원방안을 4-5가지 제시해주세요. 
-반드시 다음과 같은 형식으로 각 방안을 작성해주세요:
-
-1. **방안제목**
-   - 이유: (이 방안이 왜 필요한지 성격 점수를 근거로 2-3줄 설명)
-   - 실행방법: (가정에서 구체적으로 어떻게 실천할지 2-3줄 설명)
-
-2. **방안제목**
-   - 이유: (이 방안이 왜 필요한지 성격 점수를 근거로 2-3줄 설명)
-   - 실행방법: (가정에서 구체적으로 어떻게 실천할지 2-3줄 설명)
-
-위 형식을 정확히 지켜서 작성해주세요. 각 번호와 **제목**, "이유:", "실행방법:" 키워드를 반드시 포함해야 합니다.
-
-각 섹션은 교사가 학생을 이해하고 지도하는 데 실질적으로 도움이 되는 전문적이고 구체적인 내용으로 작성해주세요.
-        `;
+        // 프롬프트는 ESM(personality-teacher-prompt.js)이 단일 출처 — 하위요인 프로파일과
+        // 응답 신뢰도 판정을 포함하며, 답안 길이에 맞는 문항표 버전으로 계산한다.
+        const promptAnswers = Array.isArray(testData.answers) ? testData.answers : [];
+        const prompt = buildTeacherReportPrompt({
+            studentName: testData.name,
+            grade: testData.grade,
+            className: testData.class,
+            convertedScores,
+            answers: promptAnswers,
+            questions: getPersonalityQuestionsForAnswerCount(promptAnswers.length),
+        });
 
         const apiKey = await getActiveApiKey();
         if (!apiKey) {
@@ -3097,6 +3059,9 @@ async function displayTeacherReport(reportData) {
                         </div>
                     </div>
                 </div>
+
+                <!-- 하위요인 프로파일 + 응답 신뢰도 (React 컴포넌트 정적 렌더, 답안 없으면 빈 문자열) -->
+                ${buildPersonalityInsightHTML(reportData.answers)}
 
                 <!-- 3. 교실에서 예상되는 모습 -->
                 <div class="analysis-section" style="margin-bottom: 5px !important;">
