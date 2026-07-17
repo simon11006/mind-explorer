@@ -58,7 +58,7 @@ function parseFamilySupportItems(familyContent) {
   }
 
   if (supportItems.length > 0) {
-    return supportItems.slice(0, 5);
+    return supportItems.slice(0, 3);
   }
 
   // 새 형식으로 파싱이 안되면 줄 단위 폴백 방식 사용
@@ -66,7 +66,7 @@ function parseFamilySupportItems(familyContent) {
     .split(/\n/)
     .filter((line) => line.trim().match(/^\d+\.|\-|•/) && line.trim().length > 10)
     .map((s) => s.replace(/^\d+\.|\-|•/, '').trim())
-    .slice(0, 5);
+    .slice(0, 3);
 }
 
 export function parseAIAnalysis(analysisText) {
@@ -104,7 +104,7 @@ export function parseAIAnalysis(analysisText) {
     if (!result.overallPersonality) result.overallPersonality = DEFAULT_SECTION_TEXT;
     if (!result.classroomBehavior) result.classroomBehavior = DEFAULT_SECTION_TEXT;
     if (!result.growthPotential) result.growthPotential = DEFAULT_SECTION_TEXT;
-    if (result.familySupport.length === 0) result.familySupport = [...DEFAULT_FAMILY_SUPPORT];
+    if (result.familySupport.length === 0) result.familySupport = DEFAULT_FAMILY_SUPPORT.slice(0, 3);
   } catch (error) {
     console.error('AI 분석 파싱 오류:', error);
   }

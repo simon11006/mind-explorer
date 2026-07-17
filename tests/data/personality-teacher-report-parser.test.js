@@ -78,15 +78,14 @@ describe('parseAIAnalysis', () => {
       '가정에서도 학교와 일관된 접근 방식을 유지해주세요.',
       '학생의 성격 특성을 이해하고 강점을 격려해주세요.',
       '규칙적인 생활 습관과 충분한 휴식 시간을 제공해주세요.',
-      '학생과의 충분한 대화 시간을 갖고 감정을 공유해주세요.',
     ]);
   });
 
-  it('caps family support items at 5', () => {
+  it('caps family support items at 3', () => {
     const items = Array.from({ length: 8 }, (_, i) => `${i + 1}. **항목${i + 1}** - 이유: 설명 - 실행방법: 방법`).join('\n');
     const text = `**4. 가정연계 지원방안**\n${items}`;
     const result = parseAIAnalysis(text);
-    expect(result.familySupport.length).toBe(5);
+    expect(result.familySupport.length).toBe(3);
   });
 
   it('does not throw on non-string input (catches the error, returns the empty-init shape)', () => {

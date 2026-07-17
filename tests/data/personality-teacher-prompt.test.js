@@ -28,6 +28,7 @@ describe('buildTeacherReportPrompt', () => {
     expect(prompt).toContain('학습 참여: 과제 시작·지속·마무리');
     expect(prompt).toContain('관찰 지표: 지원이 효과적인지 2~4주 동안 확인');
     expect(prompt).toContain('실행방법에는 가정에서 사용할 말이나 행동');
+    expect(prompt).toContain('정확히 3가지 제시');
   });
 
   it('v2(60문항) 답안이면 하위요인 프로파일과 응답 신뢰도를 포함한다', () => {

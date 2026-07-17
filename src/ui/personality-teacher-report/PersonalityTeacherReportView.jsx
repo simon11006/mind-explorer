@@ -112,15 +112,17 @@ function FamilySupport({ items = [] }) {
   if (!items.length) return <p className="pfr-empty">가정 연계 제안을 생성 중입니다.</p>;
   return (
     <div className="pfr-support-list">
-      {items.map((item, index) => {
+      {items.slice(0, 3).map((item, index) => {
         const lines = String(item).split('\n').filter(Boolean);
         return (
           <article key={`${index}-${lines[0]}`}>
-            <span>{index + 1}</span>
-            <div>
+            <header>
+              <span>{index + 1}</span>
               <h3>{lines[0]?.replace(/^\d+\.\s*/, '')}</h3>
+            </header>
+            <div className="pfr-support-copy">
               {lines.slice(1).map((line) => {
-                const cleanLine = line.replace(/^[-•*]\s*/, '').replace(/\*\*/g, '').trim();
+                const cleanLine = line.trim().replace(/^[-•*]+\s*/, '').replace(/\*\*/g, '').trim();
                 const labelMatch = cleanLine.match(/^(이유|실행방법)\s*[:：]\s*(.*)$/);
                 return labelMatch
                   ? <p key={line}><strong>{labelMatch[1]}:</strong> {labelMatch[2]}</p>

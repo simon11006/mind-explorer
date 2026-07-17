@@ -14,7 +14,7 @@ const REPORT = {
     overallPersonality: '여러 성격 요인이 균형 있게 상호작용합니다.',
     classroomBehavior: '모둠 활동에서 의견을 표현하며 참여할 가능성이 있습니다.',
     growthPotential: '계획을 작은 단계로 나누어 지원합니다.',
-    familySupport: ['준비 시간 확보\n• 이유: 새로운 상황을 살펴볼 시간이 필요합니다.\n• 실행방법: 전날 일정을 함께 확인합니다.'],
+    familySupport: ['준비 시간 확보\n   * 이유: 새로운 상황을 살펴볼 시간이 필요합니다.\n   * 실행방법: 전날 일정을 함께 확인합니다.'],
   },
 };
 
@@ -52,6 +52,8 @@ describe('PersonalityTeacherReportView', () => {
     expect(container.textContent).toContain('교실에서 확인');
     expect(container.textContent).toContain('지도할 때');
     expect(Array.from(container.querySelectorAll('.pfr-support-list strong')).map((node) => node.textContent)).toEqual(['이유:', '실행방법:']);
+    expect(container.querySelectorAll('.pfr-support-list article > header')).toHaveLength(1);
+    expect(container.querySelectorAll('.pfr-support-copy')).toHaveLength(1);
   });
 
   it('새 분석의 구조화된 항목명을 굵은 소제목으로 표시한다', () => {
@@ -98,5 +100,18 @@ describe('PersonalityTeacherReportView', () => {
     const { container } = render(<PersonalityTeacherReportView reportData={legacy} />);
     expect(container.querySelectorAll('.pfr-facet')).toHaveLength(0);
     expect(container.textContent).toContain('하위요인 문항이 없는 이전 버전');
+  });
+
+  it('가정 연계 지원방안은 기존 데이터가 많아도 최대 3개만 표시한다', () => {
+    const manySupports = {
+      ...REPORT,
+      aiAnalysis: {
+        ...REPORT.aiAnalysis,
+        familySupport: Array.from({ length: 5 }, (_, index) => `지원 ${index + 1}\n• 이유: 이유 ${index + 1}\n• 실행방법: 방법 ${index + 1}`),
+      },
+    };
+    const { container } = render(<PersonalityTeacherReportView reportData={manySupports} />);
+    expect(container.querySelectorAll('.pfr-support-list article')).toHaveLength(3);
+    expect(container.textContent).not.toContain('지원 4');
   });
 });
