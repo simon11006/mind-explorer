@@ -5,7 +5,7 @@
 .pfr-header h1 { margin: 0; color: #fff; font-size: clamp(1.55rem, 3vw, 2rem); line-height: 1.25; }
 .pfr-header strong { display: block; margin-top: 7px; font-size: .94rem; }
 .pfr-command, .pfr-icon-command { border: 0; border-radius: 6px; color: #173448; background: #fff; font: inherit; font-size: .82rem; font-weight: 800; cursor: pointer; }
-.pfr-command { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 7px 11px; }
+.pfr-command { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 5px; min-height: 34px; padding: 7px 11px; white-space: nowrap; }
 .pfr-icon-command { width: 34px; height: 34px; font-size: 1rem; }
 .pfr-header-actions { display: flex; justify-content: flex-end; gap: 7px; }
 .pfr-meta { display: grid; grid-template-columns: 1.3fr .8fr .8fr .8fr; background: #f3f7f8; box-shadow: 0 8px 20px rgba(36, 62, 78, .1); }
