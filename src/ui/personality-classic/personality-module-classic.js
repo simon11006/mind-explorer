@@ -14,7 +14,6 @@ import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey, callGeminiAPI } from '../../app/legacy-globals.js';
 import { getPersonalityQuestionsForAnswerCount } from '../../data/personality-questions-bank.js';
 import { buildTeacherReportPrompt } from '../../data/personality-teacher-prompt.js';
-import { buildPersonalityInsightHTML } from '../../ui/personality-result/insight-html.js';
 import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from '../../data/test-results-repository.js';
 import {
     createPersonalityTeacherReport, deletePersonalityTeacherReportsByResultId,
@@ -3060,9 +3059,6 @@ async function displayTeacherReport(reportData) {
                     </div>
                 </div>
 
-                <!-- 하위요인 프로파일 + 응답 신뢰도 (React 컴포넌트 정적 렌더, 답안 없으면 빈 문자열) -->
-                ${buildPersonalityInsightHTML(reportData.answers)}
-
                 <!-- 3. 교실에서 예상되는 모습 -->
                 <div class="analysis-section" style="margin-bottom: 5px !important;">
                     <div class="section-header" style="padding: 6px 12px !important;">
@@ -3197,11 +3193,13 @@ async function displayTeacherReport(reportData) {
 
     // 현재 화면을 보고서로 교체
     // 🔧 Phase 12: #tab-content는 다른 교사 탭들이 공유하는 React 루트라, raw innerHTML
-    // 대신 window.mountTeacherReportHtmlView로 그려 그 루트를 React가 계속 소유하게 한다.
-    // reportHTML 자체(AI 자유 텍스트 포함)는 기존과 동일하게 classic JS가 그대로 생성한다.
+    // 대신 window.mountPersonalityTeacherReportView로 그려 그 루트를 React가 계속 소유하게
+    // 한다. reportHTML 자체(AI 자유 텍스트 포함)는 기존과 동일하게 classic JS가 그대로
+    // 생성하고, 하위요인/신뢰도 패널(PersonalityInsightPanel)은 그 React 컴포넌트가
+    // reportData.answers로 자체 삽입한다(classic은 answers만 넘길 뿐 패널 마크업을 모른다).
     const contentArea = document.getElementById('tab-content') || document.querySelector('.main-content') || document.body;
-    if (typeof window.mountTeacherReportHtmlView === 'function' && contentArea.id === 'tab-content') {
-        window.mountTeacherReportHtmlView(contentArea, { html: reportHTML });
+    if (typeof window.mountPersonalityTeacherReportView === 'function' && contentArea.id === 'tab-content') {
+        window.mountPersonalityTeacherReportView(contentArea, { html: reportHTML, answers: reportData.answers });
     } else {
         contentArea.innerHTML = reportHTML;
     }
