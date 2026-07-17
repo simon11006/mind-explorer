@@ -181,7 +181,10 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
 
     fireEvent.click(container.querySelector('.sh-site-tile'));
     expect(openSpy).toHaveBeenCalledWith('https://example.com/', '_blank', 'noopener,noreferrer');
-    expect(container.querySelector('.sh-site-icon img')?.getAttribute('src')).toBe('https://example.com/favicon.ico');
+    const favicon = container.querySelector('.sh-site-icon img');
+    expect(favicon?.getAttribute('src')).toBe('https://example.com/favicon.ico');
+    fireEvent.error(favicon);
+    expect(container.querySelector('.sh-site-icon img')?.getAttribute('src')).toContain('google.com/s2/favicons');
     openSpy.mockRestore();
   });
 
@@ -201,6 +204,7 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.querySelector('.sh-site-title')?.textContent).toBe('과학관');
     expect(container.querySelector('.sh-site-icon .bx-test-tube')).toBeTruthy();
     expect(container.querySelector('.sh-teacher-list .sh-mission-title')?.textContent).toBe('생각 탐험수첩');
+    expect(container.querySelector('.sh-teacher-list').compareDocumentPosition(container.querySelector('.sh-site-section')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('레벨/칭호/XP 진행이 표시된다', () => {

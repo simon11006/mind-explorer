@@ -17,11 +17,15 @@ export function resolveStudentHomeSiteIcon(icon) {
   return STUDENT_HOME_SITE_ICONS.find((item) => item.id === normalized) || STUDENT_HOME_SITE_ICONS[0];
 }
 
-export function getStudentHomeFaviconUrl(url) {
+export function getStudentHomeFaviconCandidates(url) {
   try {
-    return `${new URL(url).origin}/favicon.ico`;
+    const parsed = new URL(url);
+    return [
+      `${parsed.origin}/favicon.ico`,
+      `https://www.google.com/s2/favicons?sz=128&domain_url=${encodeURIComponent(parsed.origin)}`,
+    ];
   } catch (_) {
-    return '';
+    return [];
   }
 }
 

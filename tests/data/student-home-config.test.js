@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { materializeStudentHomeItems, STUDENT_HOME_MODULE_IDS } from '../../src/data/student-home-config.js';
+import {
+  getStudentHomeFaviconCandidates,
+  materializeStudentHomeItems,
+  STUDENT_HOME_MODULE_IDS,
+} from '../../src/data/student-home-config.js';
 
 describe('student home config', () => {
   it('materializes ordered modules and registered links', () => {
@@ -19,5 +23,13 @@ describe('student home config', () => {
     expect(STUDENT_HOME_MODULE_IDS).toContain('emotion');
     expect(STUDENT_HOME_MODULE_IDS).toContain('relationship');
     expect(STUDENT_HOME_MODULE_IDS).toContain('emotion-learning');
+  });
+
+  it('provides a direct favicon and a domain-based fallback for automatic icons', () => {
+    expect(getStudentHomeFaviconCandidates('https://example.com/path')).toEqual([
+      'https://example.com/favicon.ico',
+      'https://www.google.com/s2/favicons?sz=128&domain_url=https%3A%2F%2Fexample.com',
+    ]);
+    expect(getStudentHomeFaviconCandidates('not-a-url')).toEqual([]);
   });
 });

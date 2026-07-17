@@ -284,15 +284,18 @@ export function StudentHome() {
             </div>
             <span className="sh-teacher-count">{teacherItems.length}개</span>
           </div>
-          {teacherSites.length ? (
-            <ul className="sh-site-grid" aria-label="선생님 추천 사이트">
-              {teacherSites.map((site) => <TeacherSiteTile key={site.key || site.id} site={site} />)}
-            </ul>
-          ) : null}
           {teacherActivities.length ? (
-            <ul className={`sh-mission-list sh-teacher-list${teacherSites.length ? ' has-sites' : ''}`}>
+            <ul className="sh-mission-list sh-teacher-list">
               {teacherActivities.map((mission) => <MissionRow key={mission.key || mission.id} mission={mission} variant="teacher" />)}
             </ul>
+          ) : null}
+          {teacherSites.length ? (
+            <div className={`sh-site-section${teacherActivities.length ? ' has-activities' : ''}`}>
+              <p className="sh-site-section-title">참고 사이트</p>
+              <ul className="sh-site-grid" aria-label="선생님 추천 사이트">
+                {teacherSites.map((site) => <TeacherSiteTile key={site.key || site.id} site={site} />)}
+              </ul>
+            </div>
           ) : null}
         </section>
       ) : null}
