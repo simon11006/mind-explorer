@@ -337,13 +337,19 @@
 }
 
 .shc-site-form {
-    display: grid;
-    grid-template-columns: minmax(120px, 0.7fr) minmax(180px, 1.3fr) 34px;
-    gap: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
     margin-bottom: 9px;
 }
 
-.shc-site-form input {
+.shc-site-inputs {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.7fr) minmax(180px, 1.3fr) 34px;
+    gap: 7px;
+}
+
+.shc-site-inputs input {
     min-width: 0;
     height: 36px;
     padding: 7px 9px;
@@ -351,6 +357,81 @@
     border-radius: 5px;
     font: inherit;
     font-size: 0.78rem;
+}
+
+.shc-site-icon-picker {
+    margin: 0;
+    padding: 9px 10px 10px;
+    border: 1px solid #d8e1ea;
+    border-radius: 6px;
+    background: #ffffff;
+}
+
+.shc-site-icon-picker legend {
+    padding: 0 5px;
+    color: #53627a;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.shc-site-icon-options {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(34px, 1fr));
+    gap: 6px;
+}
+
+.shc-site-icon-options button {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    height: 38px;
+    padding: 0;
+    border: 1px solid #d8e1ea;
+    border-radius: 6px;
+    color: #4f6077;
+    background: #ffffff;
+    cursor: pointer;
+}
+
+.shc-site-icon-options button:hover {
+    border-color: #8fc9bf;
+    color: #147d75;
+}
+
+.shc-site-icon-options button.is-selected {
+    border-color: #147d75;
+    color: #0f6b64;
+    background: #eaf6f3;
+    box-shadow: 0 0 0 1px #147d75;
+}
+
+.shc-site-icon-options i {
+    font-size: 1.35rem;
+}
+
+.shc-site-icon-picker small {
+    display: block;
+    margin-top: 7px;
+    color: #8290a3;
+    font-size: 0.68rem;
+}
+
+.shc-library-icon.shc-site-icon,
+.shc-preview-icon.shc-site-icon {
+    overflow: hidden;
+    color: #147d75;
+}
+
+.shc-library-icon.shc-site-icon img,
+.shc-preview-icon.shc-site-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.shc-library-icon.shc-site-icon i,
+.shc-preview-icon.shc-site-icon i {
+    font-size: 1.55rem;
 }
 
 .shc-site-card {
@@ -960,5 +1041,17 @@
 
     .stx-field-hint {
         grid-column: 1;
+    }
+
+    .shc-site-inputs {
+        grid-template-columns: 1fr 34px;
+    }
+
+    .shc-site-inputs input:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .shc-site-icon-options {
+        grid-template-columns: repeat(4, minmax(38px, 1fr));
     }
 }

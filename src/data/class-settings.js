@@ -59,6 +59,15 @@ export function visibleModuleIds(moduleIds, hiddenModules) {
   return moduleIds.filter((id) => !hidden.has(String(id)));
 }
 
+export const STUDENT_HOME_SITE_ICON_IDS = Object.freeze([
+  'auto', 'link', 'book', 'search', 'science', 'art', 'school', 'globe',
+]);
+
+export function normalizeStudentHomeSiteIcon(icon) {
+  const value = typeof icon === 'string' ? icon.trim() : '';
+  return STUDENT_HOME_SITE_ICON_IDS.includes(value) ? value : 'auto';
+}
+
 export function normalizeStudentHomeLinks(links) {
   if (!Array.isArray(links)) return [];
   const seen = new Set();
@@ -68,7 +77,8 @@ export function normalizeStudentHomeLinks(links) {
     const url = typeof link?.url === 'string' ? link.url.trim() : '';
     if (!id || !title || !/^https?:\/\//i.test(url) || seen.has(id)) return [];
     seen.add(id);
-    return [{ id, title, url }];
+    const icon = normalizeStudentHomeSiteIcon(link?.icon);
+    return [{ id, title, url, ...(icon === 'auto' ? {} : { icon }) }];
   });
 }
 

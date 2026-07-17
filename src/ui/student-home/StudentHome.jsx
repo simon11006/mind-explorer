@@ -5,6 +5,7 @@ import { useStudentHomeData } from './useStudentHomeData.js';
 import { openStudentModule, installKfdOpenModuleGuard } from './open-module.js';
 import { LevelUpOverlay } from './LevelUpOverlay.jsx';
 import { ClassExplorerRanking } from './ClassExplorerRanking.jsx';
+import { StudentHomeSiteIcon } from './StudentHomeSiteIcon.jsx';
 import { resolveStudentHeaderBackground } from '../../data/student-header-backgrounds.js';
 import './student-home.css';
 
@@ -93,6 +94,27 @@ function MissionRow({ mission, variant, onOpen }) {
   );
 }
 
+function TeacherSiteTile({ site }) {
+  return (
+    <li className="sh-site-item">
+      <button
+        type="button"
+        className="sh-site-tile"
+        onClick={() => window.open(site.url, '_blank', 'noopener,noreferrer')}
+        title={`${site.title} 새 창에서 열기`}
+      >
+        <StudentHomeSiteIcon icon={site.icon} url={site.url} className="sh-site-icon" />
+        <span className="sh-site-title">{site.title}</span>
+        {site.daysLeft != null ? (
+          <span className={`sh-site-due${site.daysLeft <= 1 ? ' is-urgent' : ''}`}>
+            {site.daysLeft === 0 ? '오늘까지' : `D-${site.daysLeft}`}
+          </span>
+        ) : null}
+      </button>
+    </li>
+  );
+}
+
 function formatCounselingLabel(counseling) {
   const date = counseling.ymd || '';
   const [, m, d] = date.split('-');
@@ -164,6 +186,8 @@ export function StudentHome() {
     representedMissionIds.add(timed.id);
     return { ...item, ...timed, key: item.key };
   }).concat(missionItems.filter((item) => !representedMissionIds.has(item.id)));
+  const teacherSites = teacherItems.filter((item) => item.type === 'link');
+  const teacherActivities = teacherItems.filter((item) => item.type !== 'link');
 
   const hasTeacherItems = !loading && teacherItems.length > 0;
   const headerBackground = resolveStudentHeaderBackground(currentUser?.headerBackground);
@@ -260,9 +284,16 @@ export function StudentHome() {
             </div>
             <span className="sh-teacher-count">{teacherItems.length}개</span>
           </div>
-          <ul className="sh-mission-list sh-teacher-list">
-            {teacherItems.map((mission) => <MissionRow key={mission.key || mission.id} mission={mission} variant="teacher" />)}
-          </ul>
+          {teacherSites.length ? (
+            <ul className="sh-site-grid" aria-label="선생님 추천 사이트">
+              {teacherSites.map((site) => <TeacherSiteTile key={site.key || site.id} site={site} />)}
+            </ul>
+          ) : null}
+          {teacherActivities.length ? (
+            <ul className={`sh-mission-list sh-teacher-list${teacherSites.length ? ' has-sites' : ''}`}>
+              {teacherActivities.map((mission) => <MissionRow key={mission.key || mission.id} mission={mission} variant="teacher" />)}
+            </ul>
+          ) : null}
         </section>
       ) : null}
 

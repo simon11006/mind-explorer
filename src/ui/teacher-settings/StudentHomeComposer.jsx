@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { STUDENT_HOME_MODULES, materializeStudentHomeItems } from '../../data/student-home-config.js';
+import {
+  STUDENT_HOME_MODULES,
+  STUDENT_HOME_SITE_ICONS,
+  materializeStudentHomeItems,
+} from '../../data/student-home-config.js';
+import { StudentHomeSiteIcon } from '../student-home/StudentHomeSiteIcon.jsx';
 import { useStudentHomeComposer } from './useStudentHomeComposer.js';
 
 const DRAG_TYPE = 'application/x-student-home-item';
@@ -21,6 +26,7 @@ function itemKey(item) {
 }
 
 function LibraryCard({ icon, title, description, item, selected, onAdd }) {
+  const isLink = item.type === 'link';
   return (
     <div
       className={`shc-library-card${selected ? ' is-selected' : ''}`}
@@ -30,7 +36,11 @@ function LibraryCard({ icon, title, description, item, selected, onAdd }) {
         event.dataTransfer.setData(DRAG_TYPE, JSON.stringify({ source: 'library', item }));
       }}
     >
-      <span className="shc-library-icon" aria-hidden="true">{icon}</span>
+      {isLink ? (
+        <StudentHomeSiteIcon icon={icon} url={item.url} className="shc-library-icon shc-site-icon" />
+      ) : (
+        <span className="shc-library-icon" aria-hidden="true">{icon}</span>
+      )}
       <span className="shc-library-copy">
         <strong>{title}</strong>
         {description ? <small>{description}</small> : null}
@@ -55,7 +65,11 @@ function PreviewRow({ item, index, total, onMove, onRemove, onDropAt }) {
       onDrop={(event) => { event.preventDefault(); event.stopPropagation(); onDropAt(event, index); }}
     >
       <span className="shc-drag-handle" title="끌어서 순서 변경"><i className="bx bx-grid-vertical" /></span>
-      <span className="shc-preview-icon" aria-hidden="true">{item.icon}</span>
+      {item.type === 'link' ? (
+        <StudentHomeSiteIcon icon={item.icon} url={item.url} className="shc-preview-icon shc-site-icon" />
+      ) : (
+        <span className="shc-preview-icon" aria-hidden="true">{item.icon}</span>
+      )}
       <span className="shc-preview-copy">
         <strong>{item.title}</strong>
         <small>{item.type === 'link' ? '참고 사이트' : '웹앱 활동'}</small>
@@ -75,6 +89,7 @@ export function StudentHomeComposer({ classInfo }) {
   const [items, setItems] = useState([]);
   const [siteTitle, setSiteTitle] = useState('');
   const [siteUrl, setSiteUrl] = useState('');
+  const [siteIcon, setSiteIcon] = useState('auto');
   const [formError, setFormError] = useState('');
   const [saved, setSaved] = useState(false);
 
@@ -135,9 +150,10 @@ export function StudentHomeComposer({ classInfo }) {
       return;
     }
     const id = `site-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    setLinks((current) => [...current, { id, title, url }]);
+    setLinks((current) => [...current, { id, title, url, ...(siteIcon === 'auto' ? {} : { icon: siteIcon }) }]);
     setSiteTitle('');
     setSiteUrl('');
+    setSiteIcon('auto');
     setFormError('');
     setSaved(false);
   }
@@ -191,9 +207,29 @@ export function StudentHomeComposer({ classInfo }) {
               <p>자주 쓰는 수업 사이트를 등록</p>
             </div>
             <form className="shc-site-form" onSubmit={registerSite}>
-              <input aria-label="사이트 이름" value={siteTitle} maxLength={40} placeholder="사이트 이름" onChange={(event) => setSiteTitle(event.target.value)} />
-              <input aria-label="웹 주소" value={siteUrl} placeholder="https://..." onChange={(event) => setSiteUrl(event.target.value)} />
-              <button type="submit" title="사이트 등록"><i className="bx bx-plus" /></button>
+              <div className="shc-site-inputs">
+                <input aria-label="사이트 이름" value={siteTitle} maxLength={40} placeholder="사이트 이름" onChange={(event) => setSiteTitle(event.target.value)} />
+                <input aria-label="웹 주소" value={siteUrl} placeholder="https://..." onChange={(event) => setSiteUrl(event.target.value)} />
+                <button type="submit" title="사이트 등록"><i className="bx bx-plus" /></button>
+              </div>
+              <fieldset className="shc-site-icon-picker">
+                <legend>학생 화면 아이콘</legend>
+                <div className="shc-site-icon-options">
+                  {STUDENT_HOME_SITE_ICONS.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={siteIcon === option.id ? 'is-selected' : ''}
+                      aria-label={option.label}
+                      aria-pressed={siteIcon === option.id}
+                      onClick={() => setSiteIcon(option.id)}
+                    >
+                      <i className={option.className} />
+                    </button>
+                  ))}
+                </div>
+                <small>자동을 선택하면 사이트의 아이콘을 불러옵니다.</small>
+              </fieldset>
             </form>
             {formError ? <p className="shc-form-error">{formError}</p> : null}
             <div className="shc-library-grid">
@@ -201,7 +237,7 @@ export function StudentHomeComposer({ classInfo }) {
                 const item = { type: 'link', linkId: link.id };
                 return (
                   <div className="shc-site-card" key={link.id}>
-                    <LibraryCard icon="🔗" title={link.title} description={link.url} item={item} selected={selectedKeys.has(itemKey(item))} onAdd={addItem} />
+                    <LibraryCard icon={link.icon || 'auto'} title={link.title} description={link.url} item={{ ...item, url: link.url }} selected={selectedKeys.has(itemKey(item))} onAdd={addItem} />
                     <button type="button" className="shc-delete-site" onClick={() => removeLink(link.id)} title="등록 사이트 삭제"><i className="bx bx-trash" /></button>
                   </div>
                 );

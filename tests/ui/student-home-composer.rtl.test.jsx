@@ -67,6 +67,7 @@ describe('StudentHomeComposer', () => {
 
     fireEvent.change(container.querySelector('[aria-label="사이트 이름"]'), { target: { value: '어린이과학관' } });
     fireEvent.change(container.querySelector('[aria-label="웹 주소"]'), { target: { value: 'example.com' } });
+    fireEvent.click(container.querySelector('[aria-label="과학"]'));
     fireEvent.submit(container.querySelector('.shc-site-form'));
     const siteCard = [...container.querySelectorAll('.shc-library-card')].find((card) => card.textContent.includes('어린이과학관'));
     fireEvent.click(siteCard.querySelector('.shc-icon-button'));
@@ -74,9 +75,17 @@ describe('StudentHomeComposer', () => {
 
     await Promise.resolve();
     expect(state.save).toHaveBeenCalledWith({
-      links: [expect.objectContaining({ title: '어린이과학관', url: 'https://example.com/' })],
+      links: [expect.objectContaining({ title: '어린이과학관', url: 'https://example.com/', icon: 'science' })],
       items: [expect.objectContaining({ type: 'link' })],
     });
+  });
+
+  it('shows the site icon picker with automatic favicon selected by default', () => {
+    mockComposer.mockReturnValue(hookState());
+    const { container } = render(<StudentHomeComposer classInfo={{ school: '한국초', grade: 4, class: 1 }} />);
+
+    expect(container.querySelectorAll('.shc-site-icon-options button')).toHaveLength(8);
+    expect(container.querySelector('[aria-label="사이트 아이콘 자동"]')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('supports keyboard-friendly ordering and removal controls', () => {

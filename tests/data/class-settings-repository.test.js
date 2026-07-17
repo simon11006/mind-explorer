@@ -146,4 +146,23 @@ describe('class settings repository', () => {
       { merge: true },
     );
   });
+
+  it('preserves a supported student home site icon and drops an unknown icon', async () => {
+    const deps = fakeDeps({
+      studentHomeLinks: [
+        { id: 'science', title: '과학관', url: 'https://example.com/', icon: 'science' },
+        { id: 'unknown-icon', title: '검색', url: 'https://search.example.com/', icon: 'sparkle' },
+      ],
+      studentHomeItems: [],
+    });
+
+    const result = await fetchClassStudentHomeConfig(
+      { school: 'A초', grade: 3, class: '2반' }, deps, [],
+    );
+
+    expect(result.links).toEqual([
+      { id: 'science', title: '과학관', url: 'https://example.com/', icon: 'science' },
+      { id: 'unknown-icon', title: '검색', url: 'https://search.example.com/' },
+    ]);
+  });
 });

@@ -1,4 +1,29 @@
 import { testCollections } from './collections.js';
+import { normalizeStudentHomeSiteIcon } from './class-settings.js';
+
+export const STUDENT_HOME_SITE_ICONS = Object.freeze([
+  { id: 'auto', label: '사이트 아이콘 자동', className: 'bx bx-globe-alt' },
+  { id: 'link', label: '링크', className: 'bx bx-link' },
+  { id: 'book', label: '책과 학습', className: 'bx bx-book-open' },
+  { id: 'search', label: '검색', className: 'bx bx-search-alt-2' },
+  { id: 'science', label: '과학', className: 'bx bx-test-tube' },
+  { id: 'art', label: '미술', className: 'bx bx-palette' },
+  { id: 'school', label: '학교', className: 'bx bx-building-house' },
+  { id: 'globe', label: '웹사이트', className: 'bx bx-world' },
+]);
+
+export function resolveStudentHomeSiteIcon(icon) {
+  const normalized = normalizeStudentHomeSiteIcon(icon);
+  return STUDENT_HOME_SITE_ICONS.find((item) => item.id === normalized) || STUDENT_HOME_SITE_ICONS[0];
+}
+
+export function getStudentHomeFaviconUrl(url) {
+  try {
+    return `${new URL(url).origin}/favicon.ico`;
+  } catch (_) {
+    return '';
+  }
+}
 
 export const STUDENT_HOME_MODULES = [
   ...testCollections.map((collection) => ({
@@ -26,7 +51,7 @@ export function materializeStudentHomeItems({ items = [], links = [] } = {}) {
       return link ? [{
         key: `link:${link.id}`,
         type: 'link',
-        icon: '🔗',
+        icon: normalizeStudentHomeSiteIcon(link.icon),
         title: link.title,
         url: link.url,
       }] : [];

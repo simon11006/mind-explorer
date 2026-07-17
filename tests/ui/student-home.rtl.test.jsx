@@ -179,9 +179,9 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     });
     const { container } = render(<StudentHome />);
 
-    fireEvent.click(container.querySelector('.sh-teacher-list .sh-mission-row'));
+    fireEvent.click(container.querySelector('.sh-site-tile'));
     expect(openSpy).toHaveBeenCalledWith('https://example.com/', '_blank', 'noopener,noreferrer');
-    expect(container.textContent).toContain('사이트');
+    expect(container.querySelector('.sh-site-icon img')?.getAttribute('src')).toBe('https://example.com/favicon.ico');
     openSpy.mockRestore();
   });
 
@@ -192,14 +192,15 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
         ...LOADED.data,
         missionItems: [],
         homeItems: [
-          { key: 'link:science', type: 'link', icon: '🔗', title: '과학관', url: 'https://example.com/' },
+          { key: 'link:science', type: 'link', icon: 'science', title: '과학관', url: 'https://example.com/' },
           { key: 'module:sct', type: 'module', moduleId: 'sct', icon: '📝', title: '생각 탐험수첩' },
         ],
       },
     });
     const { container } = render(<StudentHome />);
-    const titles = [...container.querySelectorAll('.sh-teacher-list .sh-mission-title')].map((element) => element.textContent);
-    expect(titles).toEqual(['과학관', '생각 탐험수첩']);
+    expect(container.querySelector('.sh-site-title')?.textContent).toBe('과학관');
+    expect(container.querySelector('.sh-site-icon .bx-test-tube')).toBeTruthy();
+    expect(container.querySelector('.sh-teacher-list .sh-mission-title')?.textContent).toBe('생각 탐험수첩');
   });
 
   it('레벨/칭호/XP 진행이 표시된다', () => {

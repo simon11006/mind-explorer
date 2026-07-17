@@ -402,6 +402,104 @@
     margin-top: 8px;
 }
 
+#student-dashboard .sh-site-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 10px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+#student-dashboard .sh-site-item {
+    min-width: 0;
+}
+
+#student-dashboard .sh-site-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 7px;
+    width: 100%;
+    min-height: 112px;
+    padding: 10px 8px;
+    border: 1px solid #d9e5ec;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #172033;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+#student-dashboard .sh-site-tile:hover {
+    border-color: #8fc9bf;
+    box-shadow: 0 7px 16px rgba(32, 55, 82, 0.1);
+    transform: translateY(-2px);
+}
+
+#student-dashboard .sh-site-tile:focus-visible {
+    outline: 3px solid var(--primary, #2563eb);
+    outline-offset: 2px;
+}
+
+#student-dashboard .sh-site-icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    overflow: hidden;
+    border-radius: 7px;
+    color: #247f76;
+    background: #f7fbfc;
+}
+
+#student-dashboard .sh-site-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#student-dashboard .sh-site-icon i {
+    font-size: 2.6rem;
+}
+
+#student-dashboard .sh-site-title {
+    overflow: hidden;
+    width: 100%;
+    color: #243551;
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#student-dashboard .sh-site-due {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: #9a5a09;
+    background: #fff3db;
+    font-size: 0.66rem;
+    font-weight: 900;
+}
+
+#student-dashboard .sh-site-due.is-urgent {
+    color: #ffffff;
+    background: #ef5b38;
+}
+
+#student-dashboard .sh-teacher-list.has-sites {
+    margin-top: 12px;
+    padding-top: 5px;
+    border-top: 1px solid #e3efed;
+}
+
 /* ---------- 오늘의 미션 (컴팩트 체크리스트) ---------- */
 
 #student-dashboard .sh-todo-progress {
@@ -873,6 +971,16 @@
 
     #student-dashboard .sh-mission-main {
         flex-basis: calc(100% - 110px);
+    }
+
+    #student-dashboard .sh-site-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 390px) {
+    #student-dashboard .sh-site-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
