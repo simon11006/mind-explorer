@@ -88,7 +88,7 @@ describe('StudentHomeComposer', () => {
     const automaticButton = container.querySelector('[aria-label="사이트 아이콘 자동"]');
     expect(automaticButton?.getAttribute('aria-pressed')).toBe('true');
     expect(automaticButton?.textContent).toBe('자동');
-    expect(container.querySelector('.shc-site-icon-picker small')?.textContent).toContain('사이트의 실제 아이콘');
+    expect(container.querySelector('.shc-site-icon-picker small')?.textContent).toContain('검색 서비스에 등록된 해당 사이트의 아이콘');
   });
 
   it('accepts a small custom image and selects it as the site icon', async () => {

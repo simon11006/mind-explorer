@@ -276,7 +276,7 @@ export function StudentHomeComposer({ classInfo }) {
                   aria-label="사이트 아이콘 이미지 추가"
                   onChange={uploadCustomIcon}
                 />
-                <small><strong>자동</strong> 선택 시 사이트의 실제 아이콘을 불러옵니다.</small>
+                <small><strong>자동</strong> 선택 시 검색 서비스에 등록된 해당 사이트의 아이콘을 불러옵니다.</small>
               </fieldset>
             </form>
             {formError ? <p className="shc-form-error">{formError}</p> : null}
