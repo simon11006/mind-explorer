@@ -12,6 +12,7 @@
 
 import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey, callGeminiAPI } from '../../app/legacy-globals.js';
+import { getPersonalityQuestionsForAnswerCount } from '../../data/personality-questions-bank.js';
 import { createTestResult, fetchTestResult, queryTestResults, updateTestResult } from '../../data/test-results-repository.js';
 import {
     createPersonalityTeacherReport, deletePersonalityTeacherReportsByResultId,
@@ -76,62 +77,9 @@ const PersonalityModule = {
     lastResultId: null
 };
 
-// Big Five 성격검사 44문항 구성
-const PERSONALITY_QUESTIONS = [
-    // Extraversion (외향성) - 9문항
-    { text: "나는 새로운 친구를 쉽게 사귄다", dimension: "extraversion", reverse: false },
-    { text: "여러 사람들과 함께 있을 때 기분이 좋다", dimension: "extraversion", reverse: false },
-    { text: "모임이나 조별 활동에서 활발하게 참여한다", dimension: "extraversion", reverse: false },
-    { text: "먼저 다른 사람에게 말을 건다", dimension: "extraversion", reverse: false },
-    { text: "큰 소리로 웃고 떠드는 것을 좋아한다", dimension: "extraversion", reverse: false },
-    { text: "조용한 활동보다 활발한 활동을 좋아한다", dimension: "extraversion", reverse: false },
-    { text: "많은 사람 앞에서 발표하는 것이 어렵다", dimension: "extraversion", reverse: true },
-    { text: "혼자 있는 시간을 더 좋아한다", dimension: "extraversion", reverse: true },
-    { text: "새로운 사람들과 만나는 것이 즐겁다", dimension: "extraversion", reverse: false },
-
-    // Agreeableness (친화성) - 9문항
-    { text: "친구가 도움을 요청하면 기꺼이 도와준다", dimension: "agreeableness", reverse: false },
-    { text: "다른 사람의 기분을 잘 이해할 수 있다", dimension: "agreeableness", reverse: false },
-    { text: "친구와 싸우면 먼저 화해하려고 한다", dimension: "agreeableness", reverse: false },
-    { text: "다른 사람을 비판하기보다 좋은 점을 찾는다", dimension: "agreeableness", reverse: false },
-    { text: "친구들의 고민을 들어주는 것을 좋아한다", dimension: "agreeableness", reverse: false },
-    { text: "모든 사람을 공평하게 대하려고 노력한다", dimension: "agreeableness", reverse: false },
-    { text: "다른 사람을 믿기 어렵다", dimension: "agreeableness", reverse: true },
-    { text: "내 것을 다른 사람과 나누기 싫다", dimension: "agreeableness", reverse: true },
-    { text: "친구를 돕는 것이 즐겁다", dimension: "agreeableness", reverse: false },
-
-    // Conscientiousness (성실성) - 9문항
-    { text: "숙제를 미루지 않고 바로 한다", dimension: "conscientiousness", reverse: false },
-    { text: "내 물건을 깔끔하게 정리한다", dimension: "conscientiousness", reverse: false },
-    { text: "계획을 세우고 실행하는 것을 좋아한다", dimension: "conscientiousness", reverse: false },
-    { text: "약속 시간을 잘 지킨다", dimension: "conscientiousness", reverse: false },
-    { text: "맡은 일을 끝까지 완성한다", dimension: "conscientiousness", reverse: false },
-    { text: "규칙을 잘 따른다", dimension: "conscientiousness", reverse: false },
-    { text: "일을 대충대충 하는 편이다", dimension: "conscientiousness", reverse: true },
-    { text: "자주 물건을 잃어버린다", dimension: "conscientiousness", reverse: true },
-    { text: "목표를 정하고 노력한다", dimension: "conscientiousness", reverse: false },
-
-    // Neuroticism (신경증) - 9문항
-    { text: "걱정을 많이 하는 편이다", dimension: "neuroticism", reverse: false },
-    { text: "기분이 자주 바뀐다", dimension: "neuroticism", reverse: false },
-    { text: "작은 일에도 스트레스를 받는다", dimension: "neuroticism", reverse: false },
-    { text: "실수할까 봐 불안해한다", dimension: "neuroticism", reverse: false },
-    { text: "화가 나면 진정하기 어렵다", dimension: "neuroticism", reverse: false },
-    { text: "무서운 생각이 자주 든다", dimension: "neuroticism", reverse: false },
-    { text: "마음이 쉽게 상한다", dimension: "neuroticism", reverse: false },
-    { text: "스트레스를 잘 이겨낸다", dimension: "neuroticism", reverse: true },
-    { text: "남들보다 긴장을 많이 한다", dimension: "neuroticism", reverse: false },
-
-    // Openness (개방성) - 8문항
-    { text: "상상하는 것을 좋아한다", dimension: "openness", reverse: false },
-    { text: "새로운 것을 배우는 것이 재미있다", dimension: "openness", reverse: false },
-    { text: "상상력이 풍부하다", dimension: "openness", reverse: false },
-    { text: "예술 작품을 감상하는 것을 좋아한다", dimension: "openness", reverse: false },
-    { text: "호기심이 많다", dimension: "openness", reverse: false },
-    { text: "창의적인 활동을 좋아한다", dimension: "openness", reverse: false },
-    { text: "새로운 아이디어에 관심이 많다", dimension: "openness", reverse: false },
-    { text: "익숙한 것보다 새로운 것을 선호한다", dimension: "openness", reverse: false }
-];
+// 문항표는 src/data/personality-questions-bank.js가 단일 출처다. 저장된 결과의
+// answers 길이(44=구버전, 60=현행)에 맞는 문항표를 돌려받아 구버전 답안이 현행
+// 문항표로 잘못 채점되는 것을 막는다.
 
 /**
  * 성격돋보기 모듈 초기화
@@ -575,7 +523,7 @@ async function viewPersonalityResult(testId) {
         if (testData.answers && testData.answers.length > 0) {
             console.log('✅ 답변 데이터 복원:', testData.answers.length, '개 답변');
             PersonalityModule.answers = testData.answers;
-            PersonalityModule.questions = [...PERSONALITY_QUESTIONS];
+            PersonalityModule.questions = getPersonalityQuestionsForAnswerCount(testData.answers.length);
             PersonalityModule.lastResultId = testId;
             PersonalityModule.lastTestId = testId;
         } else {
@@ -1184,7 +1132,7 @@ function analyzeAnswerPatterns() {
         return "개별 답변 데이터가 없어 패턴 분석을 생략합니다.";
     }
 
-    return computeAnswerPatternAnalysis(PersonalityModule.answers, PersonalityModule.questions || PERSONALITY_QUESTIONS);
+    return computeAnswerPatternAnalysis(PersonalityModule.answers, PersonalityModule.questions || getPersonalityQuestionsForAnswerCount((PersonalityModule.answers || []).length));
 }
 
 /**
@@ -2502,7 +2450,7 @@ async function retakePersonalityTest() {
                     if (latestResult.answers && latestResult.answers.length > 0) {
                         console.log('✅ 저장된 답변 데이터 복원:', latestResult.answers.length, '개 답변');
                         PersonalityModule.answers = latestResult.answers;
-        PersonalityModule.questions = [...PERSONALITY_QUESTIONS];
+        PersonalityModule.questions = getPersonalityQuestionsForAnswerCount(latestResult.answers.length);
                         
                         // 복원된 데이터로 점수 계산
                         scores = calculateBig5Scores();

@@ -1,5 +1,5 @@
 import { buildNetworkModel } from './relationship-network.js';
-import { getPersonalityQuestions } from './personality-questions-bank.js';
+import { getPersonalityQuestionsForAnswerCount } from './personality-questions-bank.js';
 
 const BIG_FIVE = [
   ['extraversion', '외향성'],
@@ -436,18 +436,28 @@ function cronbachAlpha(rows) {
   return (itemCount / (itemCount - 1)) * (1 - itemVariances.reduce((sum, value) => sum + value, 0) / totalVariance);
 }
 
+// 레코드별 answers 길이로 문항표 버전(44=구버전, 60=현행)을 해석해 채점한다.
+// Cronbach α는 문항 수가 같은 행끼리만 계산할 수 있으므로, 버전이 섞여 있으면
+// 행 수가 가장 많은 버전 그룹으로 계산한다.
 function reliabilityForRecords(records) {
-  const questions = getPersonalityQuestions();
   return BIG_FIVE.map(([key, label]) => {
-    const indices = questions.map((question, index) => ({ ...question, index })).filter((question) => question.dimension === key);
-    const rows = records.map((record) => {
+    const rowGroups = new Map(); // itemCount -> rows
+    records.forEach((record) => {
       const answers = Array.isArray(record.answers) ? record.answers : [];
-      const values = indices.map((question) => {
-        const raw = Number(answers[question.index]);
-        return question.reverse && Number.isFinite(raw) ? 6 - raw : raw;
-      });
-      return values.every((value) => Number.isFinite(value) && value >= 1 && value <= 5) ? values : null;
-    }).filter(Boolean);
+      const questions = getPersonalityQuestionsForAnswerCount(answers.length);
+      if (questions.length !== answers.length) return;
+      const values = questions
+        .map((question, index) => ({ question, index }))
+        .filter(({ question }) => question.dimension === key)
+        .map(({ question, index }) => {
+          const raw = Number(answers[index]);
+          return question.reverse && Number.isFinite(raw) ? 6 - raw : raw;
+        });
+      if (!values.every((value) => Number.isFinite(value) && value >= 1 && value <= 5)) return;
+      if (!rowGroups.has(values.length)) rowGroups.set(values.length, []);
+      rowGroups.get(values.length).push(values);
+    });
+    const rows = [...rowGroups.values()].sort((a, b) => b.length - a.length)[0] || [];
     return { key, label, n: rows.length, alpha: cronbachAlpha(rows) };
   });
 }

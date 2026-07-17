@@ -502,7 +502,7 @@ export function ResearchStatsTab({
             ) : null}
             <div className="ppa-reliability-block">
               <h4>척도 내적 일관성</h4>
-              <p>Cronbach’s α는 해당 월에 44문항 응답이 완전하게 저장된 학생이 3명 이상이고 총점 분산이 있을 때만 산출합니다.</p>
+              <p>Cronbach’s α는 해당 월에 전체 문항 응답이 완전하게 저장된 학생이 3명 이상이고 총점 분산이 있을 때만 산출합니다(문항 구성이 같은 검사 버전끼리만 계산).</p>
               <div className="ppa-table-wrap">
                 <table className="ppa-table ppa-compact-table">
                   <thead><tr><th>영역</th><th>사전 α</th><th>사후 α</th><th>유효 응답 N</th></tr></thead>
