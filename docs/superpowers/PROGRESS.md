@@ -1,3 +1,16 @@
+- **★ 클래식 래칫 위반 수정 — 교사 보고서 insight 패널 (2026-07-17 후속3) ★**: 사용자가
+  "클래식 파일은 수정 대신 새 파일로"를 재확인 — 직전 커밋이 `personality-module-classic.js`
+  템플릿 문자열 안에 `buildPersonalityInsightHTML()` 호출을 끼워 넣어 **-classic ESM 축소전용
+  규칙(§3-7) 위반**(화면 기능 추가는 React로 새로 짜서 교체해야 함, classic 직접 수정 불가).
+  신규 `PersonalityTeacherReportView`(학생용 `PersonalityResultView`와 동일한 portal 패턴)가
+  패널 삽입을 전담 — classic 마크업에 이미 있던 `.profile-grid`를 앵커로 재사용해 새 마크업도
+  추가하지 않음. classic 쪽 변경은 마운트 함수를 `mountTeacherReportHtmlView`(범용)→
+  `mountPersonalityTeacherReportView`(personality 전용, `answers` 추가 전달)로 교체한 것뿐 —
+  **순변화 -2줄**(직전 커밋의 -35줄과 합쳐 누적 감소). 이제 불필요해진 `insight-html.js`
+  문자열 어댑터와 그 테스트는 삭제. 검증: check-syntax OK(258파일), vitest 1912 전부 통과,
+  build OK, 교사 라이브 — 패널이 `.profile-grid` 섹션 바로 뒤(의도한 위치)에 정확히 삽입됨
+  확인.
+
 - **★ 성격돋보기 교사용 보고서 — 하위요인 + 신뢰도 반영 (2026-07-17 후속2) ★**:
   "교사용 결과보고서도?" 확인 요청 — 반영 안 돼 있어 추가. ① AI 프롬프트를 classic에서
   `src/data/personality-teacher-prompt.js`(ESM)로 이전(+50줄 순감)하면서 하위요인 프로파일,
