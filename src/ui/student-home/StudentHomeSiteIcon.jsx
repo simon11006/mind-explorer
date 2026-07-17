@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { getStudentHomeFaviconCandidates, resolveStudentHomeSiteIcon } from '../../data/student-home-config.js';
 
-export function StudentHomeSiteIcon({ icon = 'auto', url = '', className = '' }) {
+export function StudentHomeSiteIcon({ icon = 'auto', customIcon = '', url = '', className = '' }) {
   const [candidateIndex, setCandidateIndex] = useState(0);
   const resolved = resolveStudentHomeSiteIcon(icon);
   const faviconCandidates = resolved.id === 'auto' ? getStudentHomeFaviconCandidates(url) : [];
@@ -20,7 +20,9 @@ export function StudentHomeSiteIcon({ icon = 'auto', url = '', className = '' })
 
   return (
     <span className={className} aria-hidden="true">
-      {faviconUrl ? (
+      {resolved.id === 'custom' && customIcon ? (
+        <img src={customIcon} alt="" />
+      ) : faviconUrl ? (
         <img src={faviconUrl} alt="" onLoad={handleFaviconLoad} onError={useNextCandidate} />
       ) : (
         <i className={resolved.id === 'auto' ? 'bx bx-world' : resolved.className} />

@@ -60,8 +60,15 @@ export function visibleModuleIds(moduleIds, hiddenModules) {
 }
 
 export const STUDENT_HOME_SITE_ICON_IDS = Object.freeze([
-  'auto', 'link', 'book', 'search', 'science', 'art', 'school', 'globe',
+  'auto', 'link', 'book', 'search', 'science', 'art', 'school', 'custom', 'globe',
 ]);
+
+const STUDENT_HOME_CUSTOM_ICON_MAX_LENGTH = 140_000;
+
+export function normalizeStudentHomeCustomIcon(value) {
+  if (typeof value !== 'string' || value.length > STUDENT_HOME_CUSTOM_ICON_MAX_LENGTH) return '';
+  return /^data:image\/(?:png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : '';
+}
 
 export function normalizeStudentHomeSiteIcon(icon) {
   const value = typeof icon === 'string' ? icon.trim() : '';
@@ -77,8 +84,16 @@ export function normalizeStudentHomeLinks(links) {
     const url = typeof link?.url === 'string' ? link.url.trim() : '';
     if (!id || !title || !/^https?:\/\//i.test(url) || seen.has(id)) return [];
     seen.add(id);
-    const icon = normalizeStudentHomeSiteIcon(link?.icon);
-    return [{ id, title, url, ...(icon === 'auto' ? {} : { icon }) }];
+    let icon = normalizeStudentHomeSiteIcon(link?.icon);
+    const customIcon = normalizeStudentHomeCustomIcon(link?.customIcon);
+    if (icon === 'custom' && !customIcon) icon = 'globe';
+    return [{
+      id,
+      title,
+      url,
+      ...(icon === 'auto' ? {} : { icon }),
+      ...(icon === 'custom' ? { customIcon } : {}),
+    }];
   });
 }
 

@@ -9,6 +9,7 @@ export const STUDENT_HOME_SITE_ICONS = Object.freeze([
   { id: 'science', label: '과학', className: 'bx bx-test-tube' },
   { id: 'art', label: '미술', className: 'bx bx-palette' },
   { id: 'school', label: '학교', className: 'bx bx-building-house' },
+  { id: 'custom', label: '아이콘 직접 추가', className: 'bx bx-plus' },
   { id: 'globe', label: '웹사이트', className: 'bx bx-world' },
 ]);
 
@@ -56,6 +57,7 @@ export function materializeStudentHomeItems({ items = [], links = [] } = {}) {
         key: `link:${link.id}`,
         type: 'link',
         icon: normalizeStudentHomeSiteIcon(link.icon),
+        customIcon: link.customIcon || '',
         title: link.title,
         url: link.url,
       }] : [];

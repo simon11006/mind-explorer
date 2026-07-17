@@ -376,7 +376,7 @@
 
 .shc-site-icon-options {
     display: grid;
-    grid-template-columns: repeat(8, minmax(34px, 1fr));
+    grid-template-columns: repeat(9, minmax(34px, 1fr));
     gap: 6px;
 }
 
@@ -407,6 +407,22 @@
 
 .shc-site-icon-options i {
     font-size: 1.35rem;
+}
+
+.shc-site-icon-options img {
+    width: 100%;
+    height: 100%;
+    padding: 3px;
+    object-fit: contain;
+}
+
+.shc-custom-icon-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
 }
 
 .shc-site-icon-options .shc-auto-icon-label {

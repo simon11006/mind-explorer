@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   STUDENT_HOME_MODULES,
   STUDENT_HOME_SITE_ICONS,
@@ -37,7 +37,7 @@ function LibraryCard({ icon, title, description, item, selected, onAdd }) {
       }}
     >
       {isLink ? (
-        <StudentHomeSiteIcon icon={icon} url={item.url} className="shc-library-icon shc-site-icon" />
+        <StudentHomeSiteIcon icon={icon} customIcon={item.customIcon} url={item.url} className="shc-library-icon shc-site-icon" />
       ) : (
         <span className="shc-library-icon" aria-hidden="true">{icon}</span>
       )}
@@ -66,7 +66,7 @@ function PreviewRow({ item, index, total, onMove, onRemove, onDropAt }) {
     >
       <span className="shc-drag-handle" title="끌어서 순서 변경"><i className="bx bx-grid-vertical" /></span>
       {item.type === 'link' ? (
-        <StudentHomeSiteIcon icon={item.icon} url={item.url} className="shc-preview-icon shc-site-icon" />
+        <StudentHomeSiteIcon icon={item.icon} customIcon={item.customIcon} url={item.url} className="shc-preview-icon shc-site-icon" />
       ) : (
         <span className="shc-preview-icon" aria-hidden="true">{item.icon}</span>
       )}
@@ -90,8 +90,10 @@ export function StudentHomeComposer({ classInfo }) {
   const [siteTitle, setSiteTitle] = useState('');
   const [siteUrl, setSiteUrl] = useState('');
   const [siteIcon, setSiteIcon] = useState('auto');
+  const [siteCustomIcon, setSiteCustomIcon] = useState('');
   const [formError, setFormError] = useState('');
   const [saved, setSaved] = useState(false);
+  const customIconInputRef = useRef(null);
 
   useEffect(() => {
     setLinks(config.links || []);
@@ -150,12 +152,41 @@ export function StudentHomeComposer({ classInfo }) {
       return;
     }
     const id = `site-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-    setLinks((current) => [...current, { id, title, url, ...(siteIcon === 'auto' ? {} : { icon: siteIcon }) }]);
+    setLinks((current) => [...current, {
+      id,
+      title,
+      url,
+      ...(siteIcon === 'auto' ? {} : { icon: siteIcon }),
+      ...(siteIcon === 'custom' ? { customIcon: siteCustomIcon } : {}),
+    }]);
     setSiteTitle('');
     setSiteUrl('');
     setSiteIcon('auto');
+    setSiteCustomIcon('');
     setFormError('');
     setSaved(false);
+  }
+
+  function uploadCustomIcon(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setFormError('아이콘은 PNG, JPG, WebP 파일만 사용할 수 있습니다.');
+      return;
+    }
+    if (file.size > 100_000) {
+      setFormError('아이콘 파일은 100KB 이하로 선택해 주세요.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setSiteCustomIcon(String(reader.result || ''));
+      setSiteIcon('custom');
+      setFormError('');
+    };
+    reader.onerror = () => setFormError('아이콘 파일을 읽지 못했습니다.');
+    reader.readAsDataURL(file);
   }
 
   function removeLink(linkId) {
@@ -222,16 +253,29 @@ export function StudentHomeComposer({ classInfo }) {
                       className={siteIcon === option.id ? 'is-selected' : ''}
                       aria-label={option.label}
                       aria-pressed={siteIcon === option.id}
-                      onClick={() => setSiteIcon(option.id)}
+                      onClick={() => {
+                        if (option.id === 'custom' && !siteCustomIcon) customIconInputRef.current?.click();
+                        else setSiteIcon(option.id);
+                      }}
                     >
                       {option.id === 'auto' ? (
                         <span className="shc-auto-icon-label">자동</span>
+                      ) : option.id === 'custom' && siteCustomIcon ? (
+                        <img src={siteCustomIcon} alt="" />
                       ) : (
                         <i className={option.className} />
                       )}
                     </button>
                   ))}
                 </div>
+                <input
+                  ref={customIconInputRef}
+                  className="shc-custom-icon-input"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  aria-label="사이트 아이콘 이미지 추가"
+                  onChange={uploadCustomIcon}
+                />
                 <small><strong>자동</strong> 선택 시 사이트의 실제 아이콘을 불러옵니다.</small>
               </fieldset>
             </form>
@@ -241,7 +285,7 @@ export function StudentHomeComposer({ classInfo }) {
                 const item = { type: 'link', linkId: link.id };
                 return (
                   <div className="shc-site-card" key={link.id}>
-                    <LibraryCard icon={link.icon || 'auto'} title={link.title} description={link.url} item={{ ...item, url: link.url }} selected={selectedKeys.has(itemKey(item))} onAdd={addItem} />
+                    <LibraryCard icon={link.icon || 'auto'} title={link.title} description={link.url} item={{ ...item, url: link.url, customIcon: link.customIcon }} selected={selectedKeys.has(itemKey(item))} onAdd={addItem} />
                     <button type="button" className="shc-delete-site" onClick={() => removeLink(link.id)} title="등록 사이트 삭제"><i className="bx bx-trash" /></button>
                   </div>
                 );

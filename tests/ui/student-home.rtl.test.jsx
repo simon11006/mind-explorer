@@ -211,6 +211,21 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.querySelector('.sh-site-icon img')?.getAttribute('src')).toContain('google.com/s2/favicons');
   });
 
+  it('shows a teacher-uploaded image as the site icon', () => {
+    const customIcon = 'data:image/png;base64,aWNvbg==';
+    mockHook.mockReturnValue({
+      ...LOADED,
+      data: {
+        ...LOADED.data,
+        missionItems: [],
+        homeItems: [{ key: 'link:class', type: 'link', icon: 'custom', customIcon, title: '학급 사이트', url: 'https://example.com/' }],
+      },
+    });
+    const { container } = render(<StudentHome />);
+
+    expect(container.querySelector('.sh-site-icon img')?.getAttribute('src')).toBe(customIcon);
+  });
+
   it('saved home layout is shown in the configured order', () => {
     mockHook.mockReturnValue({
       ...LOADED,

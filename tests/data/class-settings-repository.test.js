@@ -165,4 +165,24 @@ describe('class settings repository', () => {
       { id: 'unknown-icon', title: '검색', url: 'https://search.example.com/' },
     ]);
   });
+
+  it('preserves a valid uploaded site icon and replaces an invalid one with globe', async () => {
+    const customIcon = 'data:image/png;base64,aWNvbg==';
+    const deps = fakeDeps({
+      studentHomeLinks: [
+        { id: 'valid', title: '학급 사이트', url: 'https://example.com/', icon: 'custom', customIcon },
+        { id: 'invalid', title: '다른 사이트', url: 'https://other.example.com/', icon: 'custom', customIcon: '<svg />' },
+      ],
+      studentHomeItems: [],
+    });
+
+    const result = await fetchClassStudentHomeConfig(
+      { school: 'A초', grade: 3, class: '2반' }, deps, [],
+    );
+
+    expect(result.links).toEqual([
+      { id: 'valid', title: '학급 사이트', url: 'https://example.com/', icon: 'custom', customIcon },
+      { id: 'invalid', title: '다른 사이트', url: 'https://other.example.com/', icon: 'globe' },
+    ]);
+  });
 });

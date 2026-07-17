@@ -103,7 +103,7 @@ function TeacherSiteTile({ site }) {
         onClick={() => window.open(site.url, '_blank', 'noopener,noreferrer')}
         title={`${site.title} 새 창에서 열기`}
       >
-        <StudentHomeSiteIcon icon={site.icon} url={site.url} className="sh-site-icon" />
+        <StudentHomeSiteIcon icon={site.icon} customIcon={site.customIcon} url={site.url} className="sh-site-icon" />
         <span className="sh-site-title">{site.title}</span>
         {site.daysLeft != null ? (
           <span className={`sh-site-due${site.daysLeft <= 1 ? ' is-urgent' : ''}`}>

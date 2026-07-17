@@ -32,4 +32,14 @@ describe('student home config', () => {
     ]);
     expect(getStudentHomeFaviconCandidates('not-a-url')).toEqual([]);
   });
+
+  it('materializes a teacher-uploaded site icon', () => {
+    const customIcon = 'data:image/png;base64,aWNvbg==';
+    const [result] = materializeStudentHomeItems({
+      links: [{ id: 'class-site', title: '학급 사이트', url: 'https://example.com/', icon: 'custom', customIcon }],
+      items: [{ type: 'link', linkId: 'class-site' }],
+    });
+
+    expect(result).toMatchObject({ icon: 'custom', customIcon });
+  });
 });

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 
 const mockComposer = vi.hoisted(() => vi.fn());
 vi.mock('../../src/ui/teacher-settings/useStudentHomeComposer.js', () => ({
@@ -84,11 +84,22 @@ describe('StudentHomeComposer', () => {
     mockComposer.mockReturnValue(hookState());
     const { container } = render(<StudentHomeComposer classInfo={{ school: '한국초', grade: 4, class: 1 }} />);
 
-    expect(container.querySelectorAll('.shc-site-icon-options button')).toHaveLength(8);
+    expect(container.querySelectorAll('.shc-site-icon-options button')).toHaveLength(9);
     const automaticButton = container.querySelector('[aria-label="사이트 아이콘 자동"]');
     expect(automaticButton?.getAttribute('aria-pressed')).toBe('true');
     expect(automaticButton?.textContent).toBe('자동');
     expect(container.querySelector('.shc-site-icon-picker small')?.textContent).toContain('사이트의 실제 아이콘');
+  });
+
+  it('accepts a small custom image and selects it as the site icon', async () => {
+    mockComposer.mockReturnValue(hookState());
+    const { container } = render(<StudentHomeComposer classInfo={{ school: '한국초', grade: 4, class: 1 }} />);
+    const file = new File(['icon'], 'class-icon.png', { type: 'image/png' });
+
+    fireEvent.change(container.querySelector('[aria-label="사이트 아이콘 이미지 추가"]'), { target: { files: [file] } });
+
+    await waitFor(() => expect(container.querySelector('[aria-label="아이콘 직접 추가"]')?.getAttribute('aria-pressed')).toBe('true'));
+    expect(container.querySelector('[aria-label="아이콘 직접 추가"] img')?.getAttribute('src')).toContain('data:image/png;base64,');
   });
 
   it('supports keyboard-friendly ordering and removal controls', () => {
