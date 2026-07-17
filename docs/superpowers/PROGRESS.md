@@ -1,3 +1,19 @@
+- **★ 성격돋보기 결과보고서 — 하위요인 프로파일 + 응답 신뢰도 (2026-07-17 후속) ★**:
+  "성격특성이 잘 드러나게 + 믿을 만한 결과인지 제시" 요청. 신규
+  `PersonalityInsightPanel`(React)을 classic 보고서 HTML의 상세분석 섹션 앞에 **portal로
+  삽입**(`.personality-traits-detail` 앵커, classic 마크업 무수정 — 래칫 준수). 내용:
+  ① 하위요인 15개 막대(요인별 카드 5개, 높음/보통/낮음 칩) + "가장 두드러진 모습" TOP 3
+  (정서성 하위요인은 강점에서 제외), ② 응답 신뢰도 판정 카드 — `computeReliabilityReport`
+  (순수 함수: 연속 동일응답·중간/극단 과다·묵인·**정채점↔역채점 불일치**(균형 키잉 덕에
+  가능해진 핵심 지표)·무응답 → high/medium/low + 이유 코드). ko/en/th 번역
+  `personality.insight.*` 추가, 신규 colocated `personality-insight.css`(!important 0).
+  **함정 발견**: `dangerouslySetInnerHTML` 요소는 같은 html이라도 재렌더마다 innerHTML을
+  다시 써서 수동 삽입한 slot이 지워짐 → html 섬을 `React.memo`로 감싸 재렌더 차단.
+  구버전(44문항·답안 없음) 결과에는 facet 섹션/패널을 조건부 생략. 직접 함수 호출하던
+  html-passthrough 테스트는 renderToStaticMarkup로 교체. 검증: vitest 1913 전부 통과,
+  build OK, 학생(권율) 라이브 — 저장 결과 보기 경로에서 패널 삽입·위치·신뢰도 판정 확인
+  (자동응답의 방향 무시 패턴을 "서로 반대되는 문항에 비슷한 답" medium으로 정확히 탐지).
+
 - **★★ 성격돋보기 Big Five v2 재설계 (2026-07-17) ★★**: "검사가 정확하지 않다" 피드백으로
   문항·분석을 이론 기반 재설계(스펙: specs/2026-07-17-personality-big5-v2-design.md).
   ① **채점 버그 발견·수정**: React 이전 때 REVERSE_ITEMS 인덱스가 한 칸 밀려
