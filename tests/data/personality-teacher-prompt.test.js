@@ -22,7 +22,9 @@ describe('buildTeacherReportPrompt', () => {
     expect(prompt).toContain('- 외향성: 38점');
     expect(prompt).toContain('**1. 전체적인 성격특성**');
     expect(prompt).toContain('**4. 가정연계 지원방안**');
-    expect(prompt).toContain('점수 해석 가이드라인');
+    expect(prompt).toContain('점수 해석 원칙');
+    expect(prompt).toContain('또래 규준의 백분위나 표준점수가 아닙니다');
+    expect(prompt).toContain('두 개 이상의 요인이 실제 학습·관계 상황에서 어떻게 함께 작용');
   });
 
   it('v2(60문항) 답안이면 하위요인 프로파일과 응답 신뢰도를 포함한다', () => {

@@ -30,10 +30,6 @@ import {
     formatRecommendationCards as formatRecommendationCardsPure,
 } from '../../data/personality-recommendations.js';
 import { parseAIAnalysis } from '../../data/personality-teacher-report-parser.js';
-import {
-  getDomainInfo, getLevelText as getLevelTextPure, get7LevelCategoryForReport,
-  get7LevelDetailedInfo as get7LevelDetailedInfoPure,
-} from '../../data/personality-domain-info.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -2919,306 +2915,34 @@ async function viewPersonalityTeacherReport(testId) {
  * 교사용 보고서 표시
  */
 async function displayTeacherReport(reportData) {
-    // 실제 성격돋보기 검사 데이터에서 검사일 가져오기
     let testDate = 'Unknown';
     try {
         if (reportData.personalityResultId) {
             const personalityData = await fetchTestResult('personality', reportData.personalityResultId, {
                 db: window.db, doc: window.doc, getDoc: window.getDoc
             });
-
-            if (personalityData) {
-                if (personalityData.timestamp) {
-                    testDate = new Date(personalityData.timestamp).toLocaleDateString('ko-KR');
-                }
+            if (personalityData?.timestamp) {
+                testDate = new Date(personalityData.timestamp).toLocaleDateString('ko-KR');
             }
         }
     } catch (error) {
         console.warn('성격돋보기 검사일 조회 실패:', error);
-        testDate = 'Unknown';
     }
-    const convertedScores = {
-        extraversion: Math.round(((reportData.scores.extraversion - 1) / 4) * 100),
-        agreeableness: Math.round(((reportData.scores.agreeableness - 1) / 4) * 100),
-        conscientiousness: Math.round(((reportData.scores.conscientiousness - 1) / 4) * 100),
-        neuroticism: Math.round(((5 - reportData.scores.neuroticism) / 4) * 100), // 정서안정성으로 역산
-        openness: Math.round(((reportData.scores.openness - 1) / 4) * 100)
-    };
 
-    // 새로운 구조에서는 AI 분석이 각 섹션별로 나뉘어 표시됨
-    
-    const reportHTML = `
-        <div class="personality-professional-report">
-
-            <!-- 화면 헤더 -->
-            <div class="compact-report-header screen-only" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 6px 30px !important; min-height: auto !important; height: auto !important; border-radius: 12px 12px 0 0;">
-                <div class="compact-header-content" style="display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: auto !important;">
-                    <div class="header-left">
-                        <button class="btn btn-back" onclick="goBackToPersonalityList()" style="padding: 6px 12px !important; font-size: 0.85rem !important; height: auto !important; min-height: auto !important;">
-                            <i class='bx bx-arrow-back'></i> 목록으로
-                        </button>
-                    </div>
-                    <div class="compact-header-center" style="text-align: center; flex: 1;">
-                        <h1 class="compact-report-title" style="margin: 0; font-size: 1.6rem; font-weight: 700; color: white; line-height: 1.3; white-space: nowrap;">🔍 성격돋보기 교사용 전문분석 보고서</h1>
-                        <div class="compact-student-info" style="margin: 12px 0 0 0; font-size: 1.1rem; font-weight: 600;">
-                            <span class="student-name" style="color: #FFFFFF !important; font-size: 1.1rem !important; font-weight: 600 !important; text-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;">${reportData.studentInfo.grade}학년 ${reportData.studentInfo.class}반 ${reportData.studentInfo.number}번 ${reportData.studentInfo.name}</span>
-                        </div>
-                        <div class="compact-test-dates" style="margin: 12px 0 0 0; font-size: 0.9rem; color: #FFFFFF !important; display: flex; justify-content: center; gap: 15px;">
-                            <span style="color: #FFFFFF !important;">검사일: ${testDate}</span>
-                            <span style="color: #FFFFFF !important;">분석일: ${new Date(reportData.generatedAt || reportData.timestamp).toLocaleDateString('ko-KR')}</span>
-                        </div>
-                    </div>
-                    <div class="header-right" style="display: flex; gap: 8px; align-items: center;">
-                        <button class="btn btn-secondary" onclick="printPersonalityTeacherReport()" style="padding: 6px 12px !important; font-size: 0.85rem !important; height: auto !important; min-height: auto !important;">
-                            <i class='bx bx-printer'></i> 인쇄
-                        </button>
-                        <button class="btn btn-warning" onclick="regeneratePersonalityTeacherReport('${reportData.personalityResultId}')" style="padding: 6px 12px !important; font-size: 0.85rem !important; height: auto !important; min-height: auto !important;">
-                            <i class='bx bx-refresh'></i> 재분석
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 인쇄용 헤더 (화면에서는 숨김) -->
-            <div class="print-only-header" style="display: none;">
-                <div style="text-align: center; margin-bottom: 30px; padding: 20px; border-bottom: 2px solid #333;">
-                    <h1 style="margin: 0 0 10px 0; font-size: 24px; color: #333;">🔍 성격돋보기 교사용 전문분석 보고서</h1>
-                    <div style="font-size: 18px; font-weight: 600; color: #666; margin-bottom: 10px;">
-                        ${reportData.studentInfo.school || ''} ${reportData.studentInfo.grade}학년 ${reportData.studentInfo.class}반 ${reportData.studentInfo.number}번
-                    </div>
-                    <div style="font-size: 20px; font-weight: 700; color: #333; margin-bottom: 15px;">
-                        ${reportData.studentInfo.name}
-                    </div>
-                    <div style="font-size: 14px; color: #888;">
-                        <span style="margin-right: 20px;">검사일: ${testDate}</span>
-                        <span>분석일: ${new Date(reportData.generatedAt || reportData.timestamp).toLocaleDateString('ko-KR')}</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 메인 콘텐츠 -->
-            <div class="report-content" style="padding: 8px !important;">
-                <!-- 1. 전체적인 성격특성 -->
-                <div class="analysis-section" style="margin-bottom: 5px !important;">
-                    <div class="section-header" style="padding: 6px 12px !important;">
-                        <h2 class="section-title" style="margin: 0 !important; font-size: 1.1rem !important;">🧭 1. 전체적인 성격특성</h2>
-                        <div class="ai-indicator">
-                            <span class="ai-badge">AI 생성</span>
-                        </div>
-                    </div>
-                    <div class="section-content" style="padding: 0px 12px 12px 12px !important;">
-                        <div class="comprehensive-analysis" style="padding: 0px 12px 12px 12px !important; margin: 0 !important;">
-                            <div class="analysis-text" style="padding: 0px 12px 12px 12px !important; margin: 0 !important;">
-                                ${(reportData.aiAnalysis && reportData.aiAnalysis.overallPersonality) 
-                                    ? reportData.aiAnalysis.overallPersonality
-                                    : 'AI 분석을 생성 중입니다. 잠시 후 다시 확인해주세요.'
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 2. 영역별 분석 -->
-                <div class="analysis-section" style="margin-bottom: 5px !important;">
-                    <div class="section-header" style="padding: 6px 12px !important;">
-                        <h2 class="section-title" style="margin: 0 !important; font-size: 1.1rem !important;">📊 2. 영역별 분석</h2>
-                    </div>
-                    <div class="section-content" style="padding: 0px 12px 12px 12px !important;">
-                        <div class="profile-grid">
-                            ${Object.entries(convertedScores).map(([key, score]) => {
-                                const domainInfo = getDomainInfo(key);
-                                const level = get7LevelCategoryForReport(score);
-                                const levelText = getLevelText(level);
-                                const levelInfo = get7LevelDetailedInfoPure(key, level, score, window.t);
-                                return `
-                                    <div class="profile-card ${key}">
-                                        <div class="profile-header">
-                                            <div class="profile-title-section">
-                                                <span class="profile-icon">${domainInfo.icon}</span>
-                                                <span class="profile-name">${domainInfo.name}</span>
-                                            </div>
-                                            <span class="profile-score-small">${score}점</span>
-                                        </div>
-                                        <div class="profile-level-badge ${level}">${levelText}</div>
-                                        <div class="profile-bar">
-                                            <div class="profile-fill" style="width: ${score}%"></div>
-                                        </div>
-                                        <div class="profile-details">
-                                            <div class="profile-description">${levelInfo.description}</div>
-                                            <div class="profile-characteristics">
-                                                <strong>주요 특징:</strong>
-                                                <ul>
-                                                    ${levelInfo.characteristics.map(char => `<li>${char}</li>`).join('')}
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    </div>
-                                `;
-                            }).join('')}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. 교실에서 예상되는 모습 -->
-                <div class="analysis-section" style="margin-bottom: 5px !important;">
-                    <div class="section-header" style="padding: 6px 12px !important;">
-                        <h2 class="section-title" style="margin: 0 !important; font-size: 1.1rem !important;">🏫 3. 교실에서 예상되는 모습</h2>
-                        <div class="ai-indicator">
-                            <span class="ai-badge">AI 생성</span>
-                        </div>
-                    </div>
-                    <div class="section-content" style="padding: 0px 12px 12px 12px !important;">
-                        <div class="comprehensive-analysis" style="padding: 0px 12px 12px 12px !important; margin: 0 !important;">
-                            <div class="analysis-text" style="padding: 0px 12px 12px 12px !important; margin: 0 !important;">
-                                ${(reportData.aiAnalysis && reportData.aiAnalysis.classroomBehavior) 
-                                    ? reportData.aiAnalysis.classroomBehavior
-                                    : 'AI 분석을 생성 중입니다. 잠시 후 다시 확인해주세요.'
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 4. 성장가능성과 지원방향 -->
-                <div class="analysis-section" style="margin-bottom: 5px !important;">
-                    <div class="section-header" style="padding: 6px 12px !important;">
-                        <h2 class="section-title" style="margin: 0 !important; font-size: 1.1rem !important;">🌱 4. 성장가능성과 지원방향</h2>
-                        <div class="ai-indicator">
-                            <span class="ai-badge">AI 생성</span>
-                        </div>
-                    </div>
-                    <div class="section-content" style="padding: 0px 12px 12px 12px !important;">
-                        <div class="comprehensive-analysis" style="padding: 0px 12px 12px 12px !important; margin: 0 !important;">
-                            <div class="analysis-text" style="padding: 0px 12px 12px 12px !important; margin: 0 !important;">
-                                ${(reportData.aiAnalysis && reportData.aiAnalysis.growthPotential) 
-                                    ? reportData.aiAnalysis.growthPotential
-                                    : 'AI 분석을 생성 중입니다. 잠시 후 다시 확인해주세요.'
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 5. 가정연계 지원방안 -->
-                <div class="analysis-section" style="margin-bottom: 5px !important;">
-                    <div class="section-header" style="padding: 6px 12px !important;">
-                        <h2 class="section-title">🏠 5. 가정연계 지원방안</h2>
-                        <div class="ai-indicator">
-                            <span class="ai-badge">AI 생성</span>
-                        </div>
-                    </div>
-                    <div class="section-content">
-                        <div class="family-support-cards">
-                            ${(reportData.aiAnalysis && reportData.aiAnalysis.familySupport && reportData.aiAnalysis.familySupport.length > 0) 
-                                ? reportData.aiAnalysis.familySupport.slice(0, 3).map((support, index) => {
-                                    // 제목, 이유, 실행방법 파싱
-                                    const lines = support.split('\n');
-                                    const title = lines[0].replace(/^\d+\.\s*/, '').trim();
-                                    const reasonLine = lines.find(line => line.includes('이유:'));
-                                    const methodLine = lines.find(line => line.includes('실행방법:'));
-                                    
-                                    const reason = reasonLine ? reasonLine.replace(/.*이유:\s*/, '').trim() : '';
-                                    const method = methodLine ? methodLine.replace(/.*실행방법:\s*/, '').trim() : '';
-                                    
-                                    return `
-                                        <div class="family-support-card">
-                                            <div class="card-header">
-                                                <div class="card-number">${index + 1}</div>
-                                                <h4 class="family-card-title">${title}</h4>
-                                            </div>
-                                            <div class="card-content">
-                                                ${reason ? `
-                                                    <div class="reason-section">
-                                                        <div class="section-label">💡 왜 필요한가요?</div>
-                                                        <div class="section-text">${reason}</div>
-                                                    </div>
-                                                ` : ''}
-                                                ${method ? `
-                                                    <div class="method-section">
-                                                        <div class="section-label">🏃‍♀️ 어떻게 실천할까요?</div>
-                                                        <div class="section-text">${method}</div>
-                                                    </div>
-                                                ` : ''}
-                                                ${!reason && !method ? `
-                                                    <div class="simple-content">
-                                                        <div class="section-text">${support}</div>
-                                                    </div>
-                                                ` : ''}
-                                            </div>
-                                        </div>
-                                    `;
-                                }).join('')
-                                : `
-                                    <div class="family-support-card">
-                                        <div class="card-header">
-                                            <div class="card-number">1</div>
-                                            <h4 class="family-card-title">AI 분석 준비중</h4>
-                                        </div>
-                                        <div class="card-content">
-                                            <div class="simple-content">
-                                                <div class="section-text">AI 분석을 생성 중입니다. 잠시 후 다시 확인해주세요.</div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                `
-                            }
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 검사 결과 활용 안내 -->
-                <div class="teacher-disclaimer">
-                    <div class="disclaimer-header">
-                        <span>⚠️ 검사 결과 활용 시 주의사항</span>
-                    </div>
-                    <div class="disclaimer-content">
-                        <ul>
-                            <li>본 AI 분석 결과는 학생 이해를 위한 보조자료로만 활용해주시기 바랍니다</li>
-                            <li>정확한 심리진단은 자격을 갖춘 전문상담사의 직접 검사가 필요합니다</li>
-                            <li>학생에게 우려사항이 발견될 경우 학교 전문상담교사나 외부 전문기관 연계를 권장합니다</li>
-                            <li>검사 결과는 학급 지도 참고용으로만 사용하시고, 학생 낙인효과 방지에 주의해주세요</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- 목록으로 돌아가기 버튼 -->
-                <div style="text-align: center; margin: 30px 0; padding: 20px;">
-                    <button class="btn btn-primary" onclick="goBackToPersonalityList()" style="padding: 12px 30px; font-size: 1.1rem;">
-                        <i class='bx bx-arrow-back'></i> 목록으로 돌아가기
-                    </button>
-                </div>
-            </div>
-        </div>
-    `;
-
-    // 현재 화면을 보고서로 교체
-    // 🔧 Phase 12: #tab-content는 다른 교사 탭들이 공유하는 React 루트라, raw innerHTML
-    // 대신 window.mountPersonalityTeacherReportView로 그려 그 루트를 React가 계속 소유하게
-    // 한다. reportHTML 자체(AI 자유 텍스트 포함)는 기존과 동일하게 classic JS가 그대로
-    // 생성하고, 하위요인/신뢰도 패널(PersonalityInsightPanel)은 그 React 컴포넌트가
-    // reportData.answers로 자체 삽입한다(classic은 answers만 넘길 뿐 패널 마크업을 모른다).
     const contentArea = document.getElementById('tab-content') || document.querySelector('.main-content') || document.body;
-    if (typeof window.mountPersonalityTeacherReportView === 'function' && contentArea.id === 'tab-content') {
-        window.mountPersonalityTeacherReportView(contentArea, { html: reportHTML, answers: reportData.answers });
-    } else {
-        contentArea.innerHTML = reportHTML;
+    if (typeof window.mountPersonalityTeacherReportView !== 'function') {
+        throw new Error('성격 5요인 교사용 보고서 화면을 불러오지 못했습니다.');
     }
 
-    // 스크롤을 맨 위로
+    window.mountPersonalityTeacherReportView(contentArea, {
+        reportData,
+        testDate,
+        onBack: goBackToPersonalityList,
+        onPrint: printPersonalityTeacherReport,
+        onRegenerate: regeneratePersonalityTeacherReport,
+    });
     window.scrollTo(0, 0);
 }
-
-/**
- * 도메인 정보 반환
- */
-/**
- * 레벨 텍스트 반환
- */
-function getLevelText(level) {
-    return getLevelTextPure(level, window.t);
-}
-
-
 
 /**
  * 목록으로 돌아가기

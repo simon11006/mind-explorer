@@ -1,63 +1,146 @@
-import React, { memo, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { getPersonalityQuestionsForAnswerCount } from '../../data/personality-questions-bank.js';
-import { PersonalityInsightPanel } from '../personality-result/PersonalityInsightPanel.jsx';
+import React from 'react';
+import { buildPersonalityTeacherReportModel } from '../../data/personality-teacher-report-model.js';
+import './personality-teacher-report.css';
 
-/*
- * personality-module-classic.js's displayTeacherReport() still owns building the report
- * HTML string (AI free text mixed with markup) and mounts it here via
- * window.mountPersonalityTeacherReportView, following the same TeacherReportHtmlView
- * passthrough pattern used for other teacher reports. This wrapper additionally portals
- * the hub/facet + reliability panel (shared with the student report — PersonalityInsightPanel)
- * into the existing "2. 영역별 분석" section, using the .profile-grid class that section
- * already renders — no classic markup changes needed to add the anchor.
- */
-const ReportHtmlIsland = memo(function ReportHtmlIsland({ html, hostRef }) {
+const formatDate = (value) => {
+  if (!value) return '확인되지 않음';
+  const date = value?.toDate ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString('ko-KR');
+};
+
+const reliabilityMeta = {
+  high: ['해석 가능', '응답이 비교적 일관되어 결과를 학생 이해 자료로 활용할 수 있습니다.'],
+  medium: ['참고 해석', '응답 습관의 영향이 일부 보여 관찰 자료와 함께 해석해야 합니다.'],
+  low: ['해석 유보', '응답 신뢰도가 낮아 재검사를 우선 권하며 아래 내용은 참고용입니다.'],
+};
+
+function ScoreBar({ score, compact = false }) {
   return (
-    <div
-      ref={hostRef}
-      className="teacher-report-html"
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <div className={`pfr-score-track${compact ? ' is-compact' : ''}`} aria-label={`${score}점`}>
+      <span className="pfr-score-mid" />
+      <span className="pfr-score-fill" style={{ width: `${score}%` }} />
+      <span className="pfr-score-dot" style={{ left: `${score}%` }} />
+    </div>
   );
-});
+}
 
-export function PersonalityTeacherReportView({ html = '', answers }) {
-  const hostRef = useRef(null);
-  const [insight, setInsight] = useState(null); // { slot, answers, questions }
+function DomainSummary({ domains }) {
+  return (
+    <div className="pfr-profile" aria-label="성격 5요인 프로파일">
+      <div className="pfr-profile-scale"><span>낮음</span><span>보통</span><span>높음</span></div>
+      {domains.map((domain) => (
+        <div className="pfr-profile-row" key={domain.key}>
+          <div><strong>{domain.name}</strong><small>{domain.band.label}</small></div>
+          <ScoreBar score={domain.score ?? 0} />
+          <b>{domain.score ?? '-'}</b>
+        </div>
+      ))}
+      <p className="pfr-scale-note">0~100점은 이 검사 안에서 환산한 위치이며, 또래 규준의 백분위가 아닙니다.</p>
+    </div>
+  );
+}
 
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return undefined;
-    const domainGrid = host.querySelector('.profile-grid');
-    const anchorSection = domainGrid ? domainGrid.closest('.analysis-section') : null;
-    const validAnswers = Array.isArray(answers) ? answers : [];
-    if (!anchorSection || validAnswers.length === 0) {
-      setInsight(null);
-      return undefined;
-    }
-    const questions = getPersonalityQuestionsForAnswerCount(validAnswers.length);
-    if (questions.length !== validAnswers.length) {
-      setInsight(null);
-      return undefined;
-    }
-    const slot = document.createElement('div');
-    slot.className = 'personality-insight-slot';
-    anchorSection.parentNode.insertBefore(slot, anchorSection.nextSibling);
-    setInsight({ slot, answers: validAnswers, questions });
-    return () => {
-      slot.remove();
-      setInsight(null);
-    };
-  }, [html, answers]);
+function FacetCard({ domain }) {
+  return (
+    <article className={`pfr-domain pfr-domain--${domain.key}`}>
+      <header>
+        <div><span className="pfr-domain-index">{domain.name.slice(0, 1)}</span><h3>{domain.name}</h3></div>
+        <div className="pfr-domain-score"><strong>{domain.score ?? '-'}</strong><span>{domain.band.label}</span></div>
+      </header>
+      <p className="pfr-domain-summary">{domain.summary}</p>
+      <div className="pfr-poles"><span>{domain.lowPole}</span><span>{domain.highPole}</span></div>
+      <ScoreBar score={domain.score ?? 0} />
+      {domain.facets.length > 0 ? (
+        <div className="pfr-facets">
+          {domain.facets.map((facet) => (
+            <div className="pfr-facet" key={facet.key}>
+              <div><strong>{facet.name}</strong><span>{facet.score} · {facet.band.label}</span></div>
+              <ScoreBar score={facet.score} compact />
+              <p>{facet.description}</p>
+            </div>
+          ))}
+        </div>
+      ) : <p className="pfr-facet-empty">이 검사는 하위요인 문항이 없는 이전 버전으로, 5요인 결과만 제공합니다.</p>}
+    </article>
+  );
+}
+
+function NarrativeSection({ number, title, children, className = '' }) {
+  return (
+    <section className={`pfr-section ${className}`}>
+      <div className="pfr-section-heading"><span>{number}</span><h2>{title}</h2></div>
+      {children}
+    </section>
+  );
+}
+
+function FamilySupport({ items = [] }) {
+  if (!items.length) return <p className="pfr-empty">가정 연계 제안을 생성 중입니다.</p>;
+  return (
+    <div className="pfr-support-list">
+      {items.map((item, index) => {
+        const lines = String(item).split('\n').filter(Boolean);
+        return (
+          <article key={`${index}-${lines[0]}`}>
+            <span>{index + 1}</span>
+            <div><h3>{lines[0]?.replace(/^\d+\.\s*/, '')}</h3>{lines.slice(1).map((line) => <p key={line}>{line.replace(/^•\s*/, '')}</p>)}</div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+export function PersonalityTeacherReportView({ reportData, testDate, onBack, onPrint, onRegenerate }) {
+  if (!reportData) return <div className="pfr-loading">성격검사 보고서를 불러오는 중입니다.</div>;
+  const model = buildPersonalityTeacherReportModel(reportData, testDate);
+  const reliability = model.reliability ? reliabilityMeta[model.reliability.grade] : ['이전 검사', '응답 신뢰도 자료가 없어 결과를 관찰 정보와 함께 해석해야 합니다.'];
+  const studentLine = `${model.student.grade || '-'}학년 ${model.student.class || '-'}반 ${model.student.number || '-'}번 ${model.student.name || ''}`;
 
   return (
-    <>
-      <ReportHtmlIsland html={html} hostRef={hostRef} />
-      {insight && createPortal(
-        <PersonalityInsightPanel answers={insight.answers} questions={insight.questions} />,
-        insight.slot,
-      )}
-    </>
+    <main className="personality-professional-report pfr-report">
+      <header className="pfr-header">
+        <button type="button" className="pfr-command" onClick={onBack}><i className="bx bx-arrow-back" /> 목록으로</button>
+        <div><p>BIG FIVE · TEACHER REPORT</p><h1>성격 5요인 교사용 결과보고서</h1><strong>{studentLine}</strong></div>
+        <div className="pfr-header-actions">
+          <button type="button" className="pfr-icon-command" onClick={onPrint} title="인쇄" aria-label="인쇄"><i className="bx bx-printer" /></button>
+          <button type="button" className="pfr-command" onClick={() => onRegenerate?.(model.personalityResultId)}><i className="bx bx-refresh" /> 재분석</button>
+        </div>
+      </header>
+
+      <div className="pfr-meta">
+        <span><small>수검 학생</small><strong>{studentLine}</strong></span>
+        <span><small>검사일</small><strong>{formatDate(model.testDate)}</strong></span>
+        <span><small>분석일</small><strong>{formatDate(model.analysisDate)}</strong></span>
+        <span className={`pfr-reliability pfr-reliability--${model.reliability?.grade || 'legacy'}`}><small>응답 신뢰도</small><strong>{reliability[0]}</strong></span>
+      </div>
+
+      <NarrativeSection number="1" title="종합 성격 프로파일" className="pfr-overall">
+        <div className="pfr-overall-grid">
+          <DomainSummary domains={model.domains} />
+          <div className="pfr-overall-copy">
+            <div className="pfr-reliability-note"><strong>{reliability[0]}</strong><p>{reliability[1]}</p></div>
+            <p>{model.ai.overallPersonality || '종합 분석을 생성 중입니다. 잠시 후 다시 확인해주세요.'}</p>
+          </div>
+        </div>
+      </NarrativeSection>
+
+      <NarrativeSection number="2" title="5요인 및 하위요인 상세">
+        <p className="pfr-section-intro">각 요인은 좋고 나쁨이 아니라 서로 다른 행동 경향입니다. 하위요인은 같은 전체 점수 안에서도 학생의 구체적인 모습을 구분해 줍니다.</p>
+        <div className="pfr-domain-grid">{model.domains.map((domain) => <FacetCard key={domain.key} domain={domain} />)}</div>
+      </NarrativeSection>
+
+      <div className="pfr-two-column">
+        <NarrativeSection number="3" title="교실에서 예상되는 모습"><p className="pfr-narrative">{model.ai.classroomBehavior || '교실 행동 분석을 생성 중입니다.'}</p></NarrativeSection>
+        <NarrativeSection number="4" title="성장 가능성과 지도 제안"><p className="pfr-narrative">{model.ai.growthPotential || '지도 제안을 생성 중입니다.'}</p></NarrativeSection>
+      </div>
+
+      <NarrativeSection number="5" title="가정 연계 지원방안"><FamilySupport items={model.ai.familySupport} /></NarrativeSection>
+
+      <aside className="pfr-disclaimer">
+        <strong>결과 해석 시 유의사항</strong>
+        <p>이 결과는 자기보고식 응답에 기초한 교육적 참고자료이며 진단이나 학생의 고정된 유형을 뜻하지 않습니다. 실제 교실 관찰, 학생 면담, 보호자 정보와 함께 사용하고 학생에게 낙인이 되지 않도록 비공개로 다뤄주세요.</p>
+      </aside>
+    </main>
   );
 }
