@@ -85,7 +85,10 @@ describe('StudentHomeComposer', () => {
     const { container } = render(<StudentHomeComposer classInfo={{ school: '한국초', grade: 4, class: 1 }} />);
 
     expect(container.querySelectorAll('.shc-site-icon-options button')).toHaveLength(8);
-    expect(container.querySelector('[aria-label="사이트 아이콘 자동"]')?.getAttribute('aria-pressed')).toBe('true');
+    const automaticButton = container.querySelector('[aria-label="사이트 아이콘 자동"]');
+    expect(automaticButton?.getAttribute('aria-pressed')).toBe('true');
+    expect(automaticButton?.textContent).toBe('자동');
+    expect(container.querySelector('.shc-site-icon-picker small')?.textContent).toContain('사이트의 실제 아이콘');
   });
 
   it('supports keyboard-friendly ordering and removal controls', () => {

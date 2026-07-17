@@ -409,11 +409,21 @@
     font-size: 1.35rem;
 }
 
+.shc-site-icon-options .shc-auto-icon-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0;
+}
+
 .shc-site-icon-picker small {
     display: block;
     margin-top: 7px;
     color: #8290a3;
     font-size: 0.68rem;
+}
+
+.shc-site-icon-picker small strong {
+    color: #53627a;
 }
 
 .shc-library-icon.shc-site-icon,

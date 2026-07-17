@@ -224,11 +224,15 @@ export function StudentHomeComposer({ classInfo }) {
                       aria-pressed={siteIcon === option.id}
                       onClick={() => setSiteIcon(option.id)}
                     >
-                      <i className={option.className} />
+                      {option.id === 'auto' ? (
+                        <span className="shc-auto-icon-label">자동</span>
+                      ) : (
+                        <i className={option.className} />
+                      )}
                     </button>
                   ))}
                 </div>
-                <small>자동을 선택하면 사이트의 아이콘을 불러옵니다.</small>
+                <small><strong>자동</strong> 선택 시 사이트의 실제 아이콘을 불러옵니다.</small>
               </fieldset>
             </form>
             {formError ? <p className="shc-form-error">{formError}</p> : null}
