@@ -39,7 +39,7 @@ describe('PersonalityModuleShell (RTL)', () => {
     expect(container.querySelector('#personality-intro').className).toContain('hidden');
     expect(container.querySelector('#personality-question').className).not.toContain('hidden');
     expect(container.querySelector('#personality-question-text').textContent.length).toBeGreaterThan(0);
-    expect(container.querySelector('#total-personality-questions').textContent).toBe('44');
+    expect(container.querySelector('#total-personality-questions').textContent).toBe('60');
   });
 
   it('next-personality-question is disabled until an option is selected', () => {
@@ -67,7 +67,7 @@ describe('PersonalityModuleShell (RTL)', () => {
     window.PersonalityModule = {};
     const { container } = render(<PersonalityModuleShell />);
     fireEvent.click(container.querySelector('#start-personality-test'));
-    expect(window.PersonalityModule.questions.length).toBe(44);
+    expect(window.PersonalityModule.questions.length).toBe(60);
     selectOption(container, 4);
     expect(window.PersonalityModule.answers[0]).toBe(4);
   });
@@ -93,7 +93,7 @@ describe('PersonalityModuleShell (RTL)', () => {
     try {
       const { container } = render(<PersonalityModuleShell />);
       act(() => { fireEvent.click(container.querySelector('#start-personality-test')); });
-      for (let i = 0; i < 44; i++) {
+      for (let i = 0; i < 60; i++) {
         act(() => { selectOption(container, 3); });
         act(() => { vi.advanceTimersByTime(500); });
       }
@@ -110,7 +110,7 @@ describe('PersonalityModuleShell (RTL)', () => {
     try {
       const { container } = render(<PersonalityModuleShell />);
       act(() => { fireEvent.click(container.querySelector('#start-personality-test')); });
-      for (let i = 0; i < 44; i++) {
+      for (let i = 0; i < 60; i++) {
         act(() => { selectOption(container, 3); });
         act(() => { vi.advanceTimersByTime(500); });
       }
