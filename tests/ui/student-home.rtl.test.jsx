@@ -184,8 +184,31 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     const favicon = container.querySelector('.sh-site-icon img');
     expect(favicon?.getAttribute('src')).toBe('https://example.com/favicon.ico');
     fireEvent.error(favicon);
-    expect(container.querySelector('.sh-site-icon img')?.getAttribute('src')).toContain('google.com/s2/favicons');
+    const fallbackFavicon = container.querySelector('.sh-site-icon img');
+    expect(fallbackFavicon?.getAttribute('src')).toContain('google.com/s2/favicons');
+    fireEvent.error(fallbackFavicon);
+    expect(container.querySelector('.sh-site-icon img')).toBeNull();
+    expect(container.querySelector('.sh-site-icon .bx-world')).toBeTruthy();
     openSpy.mockRestore();
+  });
+
+  it('replaces a low-resolution automatic favicon with the next fallback', () => {
+    mockHook.mockReturnValue({
+      ...LOADED,
+      data: {
+        ...LOADED.data,
+        missionItems: [{ id: 'link-1', type: 'link', title: '작은 아이콘', url: 'https://example.com/', xp: 0, done: false }],
+      },
+    });
+    const { container } = render(<StudentHome />);
+    const favicon = container.querySelector('.sh-site-icon img');
+    Object.defineProperties(favicon, {
+      naturalWidth: { configurable: true, value: 16 },
+      naturalHeight: { configurable: true, value: 16 },
+    });
+
+    fireEvent.load(favicon);
+    expect(container.querySelector('.sh-site-icon img')?.getAttribute('src')).toContain('google.com/s2/favicons');
   });
 
   it('saved home layout is shown in the configured order', () => {

@@ -9,12 +9,21 @@ export function StudentHomeSiteIcon({ icon = 'auto', url = '', className = '' })
 
   useEffect(() => setCandidateIndex(0), [icon, url]);
 
+  function useNextCandidate() {
+    setCandidateIndex((index) => index + 1);
+  }
+
+  function handleFaviconLoad(event) {
+    const { naturalWidth, naturalHeight } = event.currentTarget;
+    if (Math.max(naturalWidth, naturalHeight) < 32) useNextCandidate();
+  }
+
   return (
     <span className={className} aria-hidden="true">
       {faviconUrl ? (
-        <img src={faviconUrl} alt="" onError={() => setCandidateIndex((index) => index + 1)} />
+        <img src={faviconUrl} alt="" onLoad={handleFaviconLoad} onError={useNextCandidate} />
       ) : (
-        <i className={resolved.id === 'auto' ? 'bx bx-globe-alt' : resolved.className} />
+        <i className={resolved.id === 'auto' ? 'bx bx-world' : resolved.className} />
       )}
     </span>
   );
