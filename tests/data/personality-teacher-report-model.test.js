@@ -23,5 +23,8 @@ describe('personality teacher report model', () => {
     expect(model.domains).toHaveLength(5);
     expect(model.domains.flatMap((domain) => domain.facets)).toHaveLength(15);
     expect(model.reliability).toBeTruthy();
+    expect(model.profileHighlights.length).toBeGreaterThanOrEqual(2);
+    expect(model.domains.every((domain) => domain.reading && domain.observation && domain.support)).toBe(true);
+    expect(model.domains.some((domain) => domain.facetPattern.includes('하위요인') || domain.facetPattern.includes('고른 모습'))).toBe(true);
   });
 });

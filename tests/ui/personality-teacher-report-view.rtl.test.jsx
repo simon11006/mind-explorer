@@ -45,6 +45,22 @@ describe('PersonalityTeacherReportView', () => {
     expect(container.textContent).toContain(REPORT.aiAnalysis.classroomBehavior);
     expect(container.textContent).toContain(REPORT.aiAnalysis.growthPotential);
     expect(container.textContent).toContain('준비 시간 확보');
+    expect(container.textContent).toContain('가장 뚜렷한 방향');
+    expect(container.textContent).toContain('교실에서 확인');
+    expect(container.textContent).toContain('지도할 때');
+    expect(Array.from(container.querySelectorAll('.pfr-support-list strong')).map((node) => node.textContent)).toEqual(['이유:', '실행방법:']);
+  });
+
+  it('새 분석의 구조화된 항목명을 굵은 소제목으로 표시한다', () => {
+    const structured = {
+      ...REPORT,
+      aiAnalysis: {
+        ...REPORT.aiAnalysis,
+        classroomBehavior: '학습 참여: 준비한 뒤 발표에 참여합니다.\n또래 관계: 친구의 말을 확인합니다.',
+      },
+    };
+    const { container } = render(<PersonalityTeacherReportView reportData={structured} />);
+    expect(Array.from(container.querySelectorAll('.pfr-narrative strong')).map((node) => node.textContent)).toEqual(['학습 참여', '또래 관계']);
   });
 
   it('헤더 명령을 전달받은 콜백으로 실행한다', () => {

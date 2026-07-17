@@ -40,6 +40,16 @@ function DomainSummary({ domains }) {
   );
 }
 
+function ProfileHighlights({ items }) {
+  return (
+    <div className="pfr-highlights">
+      {items.map((item) => (
+        <div key={item.label}><strong>{item.label}</strong><p>{item.text}</p></div>
+      ))}
+    </div>
+  );
+}
+
 function FacetCard({ domain }) {
   return (
     <article className={`pfr-domain pfr-domain--${domain.key}`}>
@@ -50,6 +60,10 @@ function FacetCard({ domain }) {
       <p className="pfr-domain-summary">{domain.summary}</p>
       <div className="pfr-poles"><span>{domain.lowPole}</span><span>{domain.highPole}</span></div>
       <ScoreBar score={domain.score ?? 0} />
+      <div className="pfr-domain-reading">
+        <p><strong>현재 경향</strong>{domain.reading}</p>
+        {domain.facetPattern && <p><strong>하위요인 차이</strong>{domain.facetPattern}</p>}
+      </div>
       {domain.facets.length > 0 ? (
         <div className="pfr-facets">
           {domain.facets.map((facet) => (
@@ -61,6 +75,10 @@ function FacetCard({ domain }) {
           ))}
         </div>
       ) : <p className="pfr-facet-empty">이 검사는 하위요인 문항이 없는 이전 버전으로, 5요인 결과만 제공합니다.</p>}
+      <div className="pfr-domain-guidance">
+        <p><strong>교실에서 확인</strong>{domain.observation}</p>
+        <p><strong>지도할 때</strong>{domain.support}</p>
+      </div>
     </article>
   );
 }
@@ -83,9 +101,41 @@ function FamilySupport({ items = [] }) {
         return (
           <article key={`${index}-${lines[0]}`}>
             <span>{index + 1}</span>
-            <div><h3>{lines[0]?.replace(/^\d+\.\s*/, '')}</h3>{lines.slice(1).map((line) => <p key={line}>{line.replace(/^•\s*/, '')}</p>)}</div>
+            <div>
+              <h3>{lines[0]?.replace(/^\d+\.\s*/, '')}</h3>
+              {lines.slice(1).map((line) => {
+                const cleanLine = line.replace(/^[-•*]\s*/, '').replace(/\*\*/g, '').trim();
+                const labelMatch = cleanLine.match(/^(이유|실행방법)\s*[:：]\s*(.*)$/);
+                return labelMatch
+                  ? <p key={line}><strong>{labelMatch[1]}:</strong> {labelMatch[2]}</p>
+                  : <p key={line}>{cleanLine}</p>;
+              })}
+            </div>
           </article>
         );
+      })}
+    </div>
+  );
+}
+
+const narrativeLabels = new Set([
+  '핵심 조합', '하위요인 차이', '종합 해석',
+  '학습 참여', '과제 수행', '또래 관계', '교사와의 상호작용', '정서 조절',
+  '강점', '부담이 커지는 조건', '지도 전략', '관찰 지표',
+]);
+
+function StructuredNarrative({ text, fallback }) {
+  const content = text || fallback;
+  const blocks = String(content).split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  return (
+    <div className="pfr-narrative">
+      {blocks.map((block, index) => {
+        const cleanBlock = block.replace(/^[-•]\s*/, '').replace(/\*\*/g, '');
+        const labelMatch = cleanBlock.match(/^([^:：]+)[:：]\s*(.*)$/);
+        if (labelMatch && narrativeLabels.has(labelMatch[1].trim())) {
+          return <p key={`${index}-${cleanBlock}`}><strong>{labelMatch[1].trim()}</strong>{labelMatch[2]}</p>;
+        }
+        return <p key={`${index}-${cleanBlock}`}>{cleanBlock}</p>;
       })}
     </div>
   );
@@ -120,7 +170,8 @@ export function PersonalityTeacherReportView({ reportData, testDate, onBack, onP
           <DomainSummary domains={model.domains} />
           <div className="pfr-overall-copy">
             <div className="pfr-reliability-note"><strong>{reliability[0]}</strong><p>{reliability[1]}</p></div>
-            <p>{model.ai.overallPersonality || '종합 분석을 생성 중입니다. 잠시 후 다시 확인해주세요.'}</p>
+            <ProfileHighlights items={model.profileHighlights} />
+            <StructuredNarrative text={model.ai.overallPersonality} fallback="종합 분석을 생성 중입니다. 잠시 후 다시 확인해주세요." />
           </div>
         </div>
       </NarrativeSection>
@@ -131,8 +182,8 @@ export function PersonalityTeacherReportView({ reportData, testDate, onBack, onP
       </NarrativeSection>
 
       <div className="pfr-two-column">
-        <NarrativeSection number="3" title="교실에서 예상되는 모습"><p className="pfr-narrative">{model.ai.classroomBehavior || '교실 행동 분석을 생성 중입니다.'}</p></NarrativeSection>
-        <NarrativeSection number="4" title="성장 가능성과 지도 제안"><p className="pfr-narrative">{model.ai.growthPotential || '지도 제안을 생성 중입니다.'}</p></NarrativeSection>
+        <NarrativeSection number="3" title="교실에서 예상되는 모습"><StructuredNarrative text={model.ai.classroomBehavior} fallback="교실 행동 분석을 생성 중입니다." /></NarrativeSection>
+        <NarrativeSection number="4" title="성장 가능성과 지도 제안"><StructuredNarrative text={model.ai.growthPotential} fallback="지도 제안을 생성 중입니다." /></NarrativeSection>
       </div>
 
       <NarrativeSection number="5" title="가정 연계 지원방안"><FamilySupport items={model.ai.familySupport} /></NarrativeSection>
