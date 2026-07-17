@@ -40,6 +40,23 @@ function DomainSummary({ domains }) {
   );
 }
 
+function FactorGlossary({ domains }) {
+  return (
+    <div className="pfr-glossary">
+      <h3>5요인이 뜻하는 것</h3>
+      <dl>
+        {domains.map((domain) => (
+          <div key={domain.key}>
+            <dt>{domain.name}</dt>
+            <dd>{domain.summary}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>점수의 높고 낮음은 장단점이나 우열이 아니라, 상황에 반응하는 서로 다른 방식입니다.</p>
+    </div>
+  );
+}
+
 function ProfileHighlights({ items }) {
   return (
     <div className="pfr-highlights">
@@ -57,7 +74,6 @@ function FacetCard({ domain }) {
         <div><span className="pfr-domain-index">{domain.name.slice(0, 1)}</span><h3>{domain.name}</h3></div>
         <div className="pfr-domain-score"><strong>{domain.score ?? '-'}</strong><span>{domain.band.label}</span></div>
       </header>
-      <p className="pfr-domain-summary">{domain.summary}</p>
       <div className="pfr-poles"><span>{domain.lowPole}</span><span>{domain.highPole}</span></div>
       <ScoreBar score={domain.score ?? 0} />
       <div className="pfr-domain-reading">
@@ -124,9 +140,12 @@ const narrativeLabels = new Set([
   '강점', '부담이 커지는 조건', '지도 전략', '관찰 지표',
 ]);
 
-function StructuredNarrative({ text, fallback }) {
+function StructuredNarrative({ text, fallback, stopAt }) {
   const content = text || fallback;
-  const blocks = String(content).split(/\n+/).map((line) => line.trim()).filter(Boolean);
+  const cleanContent = stopAt
+    ? String(content).split(new RegExp(`\\n\\s*(?:#{1,6}\\s*|\\*\\*)${stopAt}\\.`))[0]
+    : String(content);
+  const blocks = cleanContent.split(/\n+/).map((line) => line.trim()).filter(Boolean);
   return (
     <div className="pfr-narrative">
       {blocks.map((block, index) => {
@@ -167,12 +186,18 @@ export function PersonalityTeacherReportView({ reportData, testDate, onBack, onP
 
       <NarrativeSection number="1" title="종합 성격 프로파일" className="pfr-overall">
         <div className="pfr-overall-grid">
-          <DomainSummary domains={model.domains} />
+          <div className="pfr-profile-column">
+            <DomainSummary domains={model.domains} />
+            <FactorGlossary domains={model.domains} />
+          </div>
           <div className="pfr-overall-copy">
             <div className="pfr-reliability-note"><strong>{reliability[0]}</strong><p>{reliability[1]}</p></div>
             <ProfileHighlights items={model.profileHighlights} />
-            <StructuredNarrative text={model.ai.overallPersonality} fallback="종합 분석을 생성 중입니다. 잠시 후 다시 확인해주세요." />
           </div>
+        </div>
+        <div className="pfr-overall-narrative">
+          <h3>검사 결과 종합</h3>
+          <StructuredNarrative text={model.ai.overallPersonality} fallback="종합 분석을 생성 중입니다. 잠시 후 다시 확인해주세요." stopAt={2} />
         </div>
       </NarrativeSection>
 
@@ -182,8 +207,8 @@ export function PersonalityTeacherReportView({ reportData, testDate, onBack, onP
       </NarrativeSection>
 
       <div className="pfr-two-column">
-        <NarrativeSection number="3" title="교실에서 예상되는 모습"><StructuredNarrative text={model.ai.classroomBehavior} fallback="교실 행동 분석을 생성 중입니다." /></NarrativeSection>
-        <NarrativeSection number="4" title="성장 가능성과 지도 제안"><StructuredNarrative text={model.ai.growthPotential} fallback="지도 제안을 생성 중입니다." /></NarrativeSection>
+        <NarrativeSection number="3" title="교실에서 예상되는 모습"><StructuredNarrative text={model.ai.classroomBehavior} fallback="교실 행동 분석을 생성 중입니다." stopAt={3} /></NarrativeSection>
+        <NarrativeSection number="4" title="성장 가능성과 지도 제안"><StructuredNarrative text={model.ai.growthPotential} fallback="지도 제안을 생성 중입니다." stopAt={4} /></NarrativeSection>
       </div>
 
       <NarrativeSection number="5" title="가정 연계 지원방안"><FamilySupport items={model.ai.familySupport} /></NarrativeSection>

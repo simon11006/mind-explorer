@@ -11,6 +11,17 @@ const DEFAULT_FAMILY_SUPPORT = [
   '학생과의 충분한 대화 시간을 갖고 감정을 공유해주세요.',
 ];
 
+function extractNumberedSection(text, number, titlePattern, nextNumber) {
+  const nextBoundary = nextNumber
+    ? `(?=\\n\\s*(?:#{1,6}\\s*)?(?:\\*\\*)?${nextNumber}\\.)`
+    : '$';
+  const pattern = new RegExp(
+    `(?:^|\\n)\\s*(?:#{1,6}\\s*)?(?:\\*\\*)?${number}\\.\\s*${titlePattern}(?:\\*\\*)?\\s*\\n?([\\s\\S]*?)${nextBoundary}`,
+    'i',
+  );
+  return text.match(pattern)?.[1]?.trim() || '';
+}
+
 function parseFamilySupportItems(familyContent) {
   const supportItems = [];
   const itemMatches = familyContent.match(/\d+\.\s*[\*]*[^*\n]*[\*]*[\s\S]*?(?=\d+\.\s*[\*]*|$)/g);
@@ -67,36 +78,26 @@ export function parseAIAnalysis(analysisText) {
   };
 
   try {
-    let personalityMatch = analysisText.match(/\*\*1\.\s*전체적인\s*성격특성\*\*([\s\S]*?)(?=\*\*2\.|$)/i);
-    if (!personalityMatch) {
-      personalityMatch = analysisText.match(/전체적인\s*성격특성[:\s]*([\s\S]*?)(?=교실에서|$)/i);
-    }
-    if (personalityMatch) {
-      result.overallPersonality = personalityMatch[1].trim();
+    result.overallPersonality = extractNumberedSection(analysisText, 1, '전체적인\\s*성격특성', 2);
+    if (!result.overallPersonality) {
+      result.overallPersonality = analysisText.match(/전체적인\s*성격특성[:\s]*([\s\S]*?)(?=교실에서|$)/i)?.[1]?.trim() || '';
     }
 
-    let classroomMatch = analysisText.match(/\*\*2\.\s*교실에서\s*예상되는\s*모습\*\*([\s\S]*?)(?=\*\*3\.|$)/i);
-    if (!classroomMatch) {
-      classroomMatch = analysisText.match(/교실에서\s*예상되는\s*모습[:\s]*([\s\S]*?)(?=성장가능성|$)/i);
-    }
-    if (classroomMatch) {
-      result.classroomBehavior = classroomMatch[1].trim();
+    result.classroomBehavior = extractNumberedSection(analysisText, 2, '교실에서\\s*예상되는\\s*모습', 3);
+    if (!result.classroomBehavior) {
+      result.classroomBehavior = analysisText.match(/교실에서\s*예상되는\s*모습[:\s]*([\s\S]*?)(?=성장가능성|$)/i)?.[1]?.trim() || '';
     }
 
-    let growthMatch = analysisText.match(/\*\*3\.\s*성장가능성과\s*지원방향\*\*([\s\S]*?)(?=\*\*4\.|$)/i);
-    if (!growthMatch) {
-      growthMatch = analysisText.match(/성장가능성과\s*지원방향[:\s]*([\s\S]*?)(?=가정연계|$)/i);
-    }
-    if (growthMatch) {
-      result.growthPotential = growthMatch[1].trim();
+    result.growthPotential = extractNumberedSection(analysisText, 3, '성장가능성과\\s*지원방향', 4);
+    if (!result.growthPotential) {
+      result.growthPotential = analysisText.match(/성장가능성과\s*지원방향[:\s]*([\s\S]*?)(?=가정연계|$)/i)?.[1]?.trim() || '';
     }
 
-    let familyMatch = analysisText.match(/\*\*4\.\s*가정연계\s*지원방안\*\*([\s\S]*?)$/i);
-    if (!familyMatch) {
-      familyMatch = analysisText.match(/가정연계\s*지원방안[:\s]*([\s\S]*?)$/i);
+    let familyContent = extractNumberedSection(analysisText, 4, '가정연계\\s*지원방안');
+    if (!familyContent) {
+      familyContent = analysisText.match(/가정연계\s*지원방안[:\s]*([\s\S]*?)$/i)?.[1]?.trim() || '';
     }
-    if (familyMatch) {
-      const familyContent = familyMatch[1].trim();
+    if (familyContent) {
       result.familySupport = parseFamilySupportItems(familyContent);
     }
 

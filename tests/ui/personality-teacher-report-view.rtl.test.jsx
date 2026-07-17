@@ -29,6 +29,9 @@ describe('PersonalityTeacherReportView', () => {
     expect(container.querySelectorAll('.pfr-profile-row')).toHaveLength(5);
     expect(container.querySelectorAll('.pfr-domain')).toHaveLength(5);
     expect(container.querySelectorAll('.pfr-facet')).toHaveLength(15);
+    expect(container.querySelectorAll('.pfr-glossary dt')).toHaveLength(5);
+    expect(container.querySelector('.pfr-overall-narrative').parentElement.classList.contains('pfr-overall')).toBe(true);
+    expect(container.querySelector('.pfr-overall-narrative').parentElement.classList.contains('pfr-overall-grid')).toBe(false);
     expect(container.textContent).toContain('백분위가 아닙니다');
   });
 
@@ -61,6 +64,20 @@ describe('PersonalityTeacherReportView', () => {
     };
     const { container } = render(<PersonalityTeacherReportView reportData={structured} />);
     expect(Array.from(container.querySelectorAll('.pfr-narrative strong')).map((node) => node.textContent)).toEqual(['학습 참여', '또래 관계']);
+  });
+
+  it('이전에 저장된 종합 분석에 섞인 다음 마크다운 제목을 화면에서 제거한다', () => {
+    const contaminated = {
+      ...REPORT,
+      aiAnalysis: {
+        ...REPORT.aiAnalysis,
+        overallPersonality: '종합 해석 내용입니다.\n\n### 2. 교실에서 예상되는 모습\n섞이면 안 되는 내용',
+      },
+    };
+    const { container } = render(<PersonalityTeacherReportView reportData={contaminated} />);
+    expect(container.textContent).toContain('종합 해석 내용입니다.');
+    expect(container.textContent).not.toContain('### 2.');
+    expect(container.textContent).not.toContain('섞이면 안 되는 내용');
   });
 
   it('헤더 명령을 전달받은 콜백으로 실행한다', () => {

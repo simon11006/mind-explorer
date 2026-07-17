@@ -38,6 +38,27 @@ describe('parseAIAnalysis', () => {
     expect(result.familySupport.length).toBeGreaterThan(0);
   });
 
+  it('separates hash-style markdown headings without leaking the next heading into a section', () => {
+    const text = `
+### 1. 전체적인 성격특성
+핵심 조합을 설명합니다.
+### 2. 교실에서 예상되는 모습
+학습 참여를 설명합니다.
+### 3. 성장가능성과 지원방향
+지도 전략을 설명합니다.
+### 4. 가정연계 지원방안
+1. **준비 시간 주기**
+   - 이유: 새로운 상황을 살펴볼 시간이 필요합니다.
+   - 실행방법: 전날 일정을 함께 확인합니다.
+`;
+    const result = parseAIAnalysis(text);
+    expect(result.overallPersonality).toBe('핵심 조합을 설명합니다.');
+    expect(result.classroomBehavior).toBe('학습 참여를 설명합니다.');
+    expect(result.growthPotential).toBe('지도 전략을 설명합니다.');
+    expect(result.overallPersonality).not.toContain('### 2.');
+    expect(result.familySupport[0]).toContain('이유: 새로운 상황');
+  });
+
   it('falls back to the line-based parser when numbered family-support items have no title match', () => {
     const text = `
 **4. 가정연계 지원방안**
