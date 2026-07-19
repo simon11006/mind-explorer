@@ -1,39 +1,25 @@
 import React, { useState } from 'react';
 import { useAppState } from '../../app/AppStateContext.jsx';
 
-function AdminControlPanel() {
+// 관리자 전용 학교/학년/학급 스코프 선택 — 예전엔 "통합 관리 시스템" 타이틀 바가 헤더
+// 아래 별도 줄을 차지했다("여기가 뭐 하는 곳인지 애매하다" 피드백). 같은 select/버튼(id는
+// main-classic.js의 setupAdminFilterEvents가 getElementById로 그대로 찾으므로 유지)을
+// 최상단 헤더 안으로 옮겨 헤더 하나로 통합한다.
+function AdminScopeControls() {
   return (
-    <div className="admin-filters">
-      <div className="admin-filters-container">
-        <div className="admin-title">
-          <h2>통합 관리 시스템</h2>
-          <span className="admin-badge">관리자</span>
-        </div>
-
-        <div className="control-selectors">
-          <div className="selector-group">
-            <select id="admin-school-filter" defaultValue="">
-              <option value="">학교 선택</option>
-            </select>
-          </div>
-
-          <div className="selector-group">
-            <select id="admin-grade-filter" defaultValue="">
-              <option value="">학년 선택</option>
-            </select>
-          </div>
-
-          <div className="selector-group">
-            <select id="admin-class-filter" defaultValue="">
-              <option value="">학급 선택</option>
-            </select>
-          </div>
-
-          <button className="btn btn-primary" id="apply-admin-filters" type="button">
-            적용
-          </button>
-        </div>
-      </div>
+    <div className="admin-scope-controls">
+      <select id="admin-school-filter" defaultValue="" aria-label="학교 선택">
+        <option value="">학교 선택</option>
+      </select>
+      <select id="admin-grade-filter" defaultValue="" aria-label="학년 선택">
+        <option value="">학년 선택</option>
+      </select>
+      <select id="admin-class-filter" defaultValue="" aria-label="학급 선택">
+        <option value="">학급 선택</option>
+      </select>
+      <button className="admin-scope-apply-btn" id="apply-admin-filters" type="button">
+        적용
+      </button>
     </div>
   );
 }
@@ -88,6 +74,9 @@ export function TeacherShell({
             </div>
           </button>
         </div>
+
+        {isAdminMode && <AdminScopeControls />}
+
         <div className="teacher-right-section">
           <div className="teacher-details">
             <span id="teacher-class">{teacherLabel}</span>
@@ -103,8 +92,6 @@ export function TeacherShell({
           </button>
         </div>
       </header>
-
-      {isAdminMode && <AdminControlPanel />}
 
       <nav className={`teacher-tabs ${isAdminMode ? 'admin-tabs' : ''}`} data-react-shell="true">
         <div className="teacher-tabs-container">

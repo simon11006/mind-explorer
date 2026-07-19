@@ -46,6 +46,7 @@
     box-shadow: 0 1px 8px var(--mte-legacy-rgba-0-106-108-0p06);
     /* 글로벌 네비바 (72px) — 페이지 헤더와 위계 대비 */
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
     height: 72px;
@@ -139,6 +140,92 @@
     border-color: var(--t-teal-dark);
     transform: translateY(-1px);
     box-shadow: 0 6px 16px var(--mte-legacy-rgba-0-106-108-0p22);
+}
+
+/* 관리자 학교/학년/학급 스코프 선택 — 헤더 안에 붙어 산다(예전엔 "통합 관리 시스템"
+   타이틀 바가 헤더 바로 아래 별도 줄을 차지해 위치가 애매하다는 피드백을 받음). 브랜드
+   영역 옆에 붙이고, teacher-right-section의 margin-left:auto가 오른쪽 끝으로 밀어주므로
+   이 블록은 왼쪽에 자연스럽게 모인다.
+   ⚠️ 클래스 이름에 "header"를 넣지 말 것: 25-header-force-override.css의
+   `#teacher-dashboard [class*="header"]` 같은 부분일치 셀렉터가 우발적으로 걸려
+   패딩을 강제로 덧씌운다(admin-scope-controls로 처음 만들 때 실제로 겪은 버그). */
+#teacher-dashboard > .teacher-header .admin-scope-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--mte-legacy-space-10px);
+    margin-left: var(--mte-legacy-space-28px);
+    padding-left: var(--mte-legacy-space-28px);
+    border-left: 1px solid var(--mte-legacy-rgba-0-106-108-0p12);
+}
+
+#teacher-dashboard > .teacher-header .admin-scope-controls select {
+    background: var(--mte-legacy-ffffff);
+    color: var(--t-ink);
+    border: 1px solid var(--mte-legacy-rgba-0-106-108-0p18);
+    border-radius: 9999px;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-16px);
+    font-size: var(--mte-legacy-fs-0p85rem);
+    font-weight: 600;
+    min-width: 108px;
+    cursor: pointer;
+}
+
+#teacher-dashboard > .teacher-header .admin-scope-controls select:focus {
+    outline: none;
+    border-color: var(--t-teal);
+    box-shadow: 0 0 0 2.5px var(--t-teal-glow);
+}
+
+#teacher-dashboard > .teacher-header .admin-scope-apply-btn {
+    background: linear-gradient(135deg, var(--t-teal-dark) 0%, var(--mte-legacy-005d5e) 100%);
+    color: var(--mte-legacy-fff);
+    border: none;
+    border-radius: 9999px;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-18px);
+    font-size: var(--mte-legacy-fs-0p85rem);
+    font-weight: 700;
+    box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-106-108-0p18);
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#teacher-dashboard > .teacher-header .admin-scope-apply-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px var(--mte-legacy-rgba-0-106-108-0p22);
+}
+
+/* 헤더는 좁은 화면에서도 줄바꿈 없이 60px 고정 높이를 유지하므로(위 9번 섹션),
+   여기서도 새 줄로 내리는 대신 select 폭을 줄여 한 줄 안에 맞춘다. */
+@media (max-width: 900px) {
+    #teacher-dashboard > .teacher-header .admin-scope-controls {
+        margin-left: var(--mte-legacy-space-12px);
+        padding-left: var(--mte-legacy-space-12px);
+        gap: var(--mte-legacy-space-6px);
+    }
+
+    #teacher-dashboard > .teacher-header .admin-scope-controls select {
+        min-width: 0;
+        padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-10px);
+    }
+}
+
+@media (max-width: 640px) {
+    #teacher-dashboard > .teacher-header .admin-scope-controls {
+        margin-left: var(--mte-legacy-space-8px);
+        padding-left: var(--mte-legacy-space-8px);
+        gap: var(--mte-legacy-space-4px);
+    }
+
+    #teacher-dashboard > .teacher-header .admin-scope-controls select {
+        max-width: 64px;
+        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-8px);
+        font-size: var(--mte-legacy-fs-0p75rem);
+    }
+
+    #teacher-dashboard > .teacher-header .admin-scope-apply-btn {
+        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-10px);
+        font-size: var(--mte-legacy-fs-0p75rem);
+    }
 }
 
 /* 3. 탭 내부 섹션 헤더 — 보라 → 틸 그라데이션 + 전 탭 동일 슬림 높이

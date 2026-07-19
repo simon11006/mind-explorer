@@ -15,10 +15,9 @@
 #teacher-dashboard:not(.hidden) {
     display: grid !important;
     grid-template-columns: 220px 1fr;
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr;
     grid-template-areas:
         "header  header"
-        "admin   admin"
         "sidebar content";
     min-height: 100vh;
     max-width: none;     /* .screen의 max-width:1200px 해제 */
@@ -30,7 +29,6 @@
 }
 
 #teacher-dashboard > .teacher-header  { grid-area: header; }
-#teacher-dashboard > .admin-filters   { grid-area: admin; }
 #teacher-dashboard > .teacher-tabs    { grid-area: sidebar; }
 #teacher-dashboard > .teacher-content { grid-area: content; }
 
@@ -113,10 +111,9 @@
 @media (max-width: 768px) {
     #teacher-dashboard:not(.hidden) {
         grid-template-columns: 1fr;
-        grid-template-rows: auto auto auto 1fr;
+        grid-template-rows: auto auto 1fr;
         grid-template-areas:
             "header"
-            "admin"
             "sidebar"
             "content";
     }

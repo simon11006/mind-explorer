@@ -44,14 +44,20 @@ describe('TeacherShell (RTL)', () => {
     expect(container.textContent).toContain('관리자 대시보드');
   });
 
-  it('renders admin control panel when isAdminMode=true', () => {
+  it('renders admin scope selectors inside the header when isAdminMode=true', () => {
     const { container } = render(<TeacherShell tabs={TABS} isAdminMode={true} />);
-    expect(container.querySelector('.admin-filters')).toBeTruthy();
+    const scope = container.querySelector('.admin-scope-controls');
+    expect(scope).toBeTruthy();
+    expect(container.querySelector('.teacher-header').contains(scope)).toBe(true);
+    expect(container.querySelector('#admin-school-filter')).toBeTruthy();
+    expect(container.querySelector('#admin-grade-filter')).toBeTruthy();
+    expect(container.querySelector('#admin-class-filter')).toBeTruthy();
+    expect(container.querySelector('#apply-admin-filters')).toBeTruthy();
   });
 
-  it('does not render admin control panel when isAdminMode=false', () => {
+  it('does not render admin scope selectors when isAdminMode=false', () => {
     const { container } = render(<TeacherShell tabs={TABS} isAdminMode={false} />);
-    expect(container.querySelector('.admin-filters')).toBeFalsy();
+    expect(container.querySelector('.admin-scope-controls')).toBeFalsy();
   });
 
   it('renders tab buttons for each tab', () => {
