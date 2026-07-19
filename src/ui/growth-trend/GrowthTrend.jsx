@@ -1,9 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
+// research-stats를 맨 앞에 둔다 — 교사는 이 탭만 보고(단일 탭이라 바로 표시), 관리자도
+// 학교 전체용 다른 탭들(school-wide/by-grade)보다 먼저 이 탭이 기본 선택되어야 교사 화면과
+// 첫 화면이 일치한다(관리자가 "관리자 화면이 교사와 다르다"고 느끼던 원인 — 기본 탭이
+// school-wide였음). 객체 삽입 순서가 곧 탭 노출 순서·기본 선택 순서다(Object.entries 사용).
 const TAB_LABELS = {
+  'research-stats': { icon: 'bx bx-bar-chart-alt-2', label: '사전·사후 분석', teacherVisible: true },
   'school-wide': { icon: 'bx bx-building', label: '전체 분석', adminOnly: true },
   'by-grade': { icon: 'bx bx-layer', label: '학년별 분석', adminOnly: true },
-  'research-stats': { icon: 'bx bx-bar-chart-alt-2', label: '사전·사후 분석', teacherVisible: true },
   'semester-compare': { icon: 'bx bx-transfer-alt', label: '학기 비교' },
   measurement: { icon: 'bx bx-pulse', label: '마음 지표(새 모델)' },
 };
@@ -121,7 +125,7 @@ export function GrowthTrend({
         <div className="header-top">
           <div>
             <h2 className="page-title"><i className="bx bx-trending-up" />성장 추이 분석</h2>
-            <div className="page-subtitle">동일 학생의 사전·사후 기록을 대응 비교하여 변화의 크기와 통계적 의미를 분석합니다.</div>
+            <div className="page-subtitle">학급 구성 변화를 포함한 두 시점의 집단 차이를 분석하고, 지속 재학생의 개인 내 변화를 보조적으로 확인합니다.</div>
           </div>
           <div className="growth-trend-report-actions">
             <button className="report-btn" type="button" onClick={onExportPDF}>
