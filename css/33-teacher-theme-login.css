@@ -71,12 +71,20 @@
     gap: var(--mte-legacy-space-10px);
 }
 
-/* 헤더 오른쪽 영역 (소속정보 + 로그아웃) */
+/* 헤더 오른쪽 영역 (소속정보 + 로그아웃) — margin-left:auto는 admin-scope-controls
+   (관리자일 때만 존재)로 옮겼다. admin-scope-controls가 없는 일반 교사 모드에서는
+   이 요소가 직접 오른쪽으로 밀려야 하므로 auto marg는 유지. */
 #teacher-dashboard > .teacher-header .teacher-right-section {
     display: flex;
     align-items: center;
     gap: var(--mte-legacy-space-16px);
     margin-left: auto;
+}
+
+/* 관리자 모드에서는 admin-scope-controls가 오른쪽으로 밀리는 주체가 되고,
+   teacher-right-section은 그 바로 뒤에 붙어야 하므로 auto margin을 끈다. */
+#teacher-dashboard > .teacher-header .admin-scope-controls ~ .teacher-right-section {
+    margin-left: 0;
 }
 
 /* 반·학교 정보(teacher-details): 오른쪽 정렬, 소형 */
@@ -152,8 +160,11 @@
 #teacher-dashboard > .teacher-header .admin-scope-controls {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: var(--mte-legacy-space-10px);
-    margin-left: var(--mte-legacy-space-28px);
+    /* 브랜드 영역 바로 옆이 아니라 헤더 오른쪽(teacher-right-section 앞)에 붙도록
+       왼쪽 여백을 auto로 밀어 넣는다 — "선택 창이 오른쪽으로 이동" 피드백. */
+    margin-left: auto;
     padding-left: var(--mte-legacy-space-28px);
     border-left: 1px solid var(--mte-legacy-rgba-0-106-108-0p12);
 }
@@ -184,6 +195,8 @@
     padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-18px);
     font-size: var(--mte-legacy-fs-0p85rem);
     font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
     box-shadow: 0 4px 12px var(--mte-legacy-rgba-0-106-108-0p18);
     cursor: pointer;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -198,7 +211,6 @@
    여기서도 새 줄로 내리는 대신 select 폭을 줄여 한 줄 안에 맞춘다. */
 @media (max-width: 900px) {
     #teacher-dashboard > .teacher-header .admin-scope-controls {
-        margin-left: var(--mte-legacy-space-12px);
         padding-left: var(--mte-legacy-space-12px);
         gap: var(--mte-legacy-space-6px);
     }
@@ -211,7 +223,6 @@
 
 @media (max-width: 640px) {
     #teacher-dashboard > .teacher-header .admin-scope-controls {
-        margin-left: var(--mte-legacy-space-8px);
         padding-left: var(--mte-legacy-space-8px);
         gap: var(--mte-legacy-space-4px);
     }
