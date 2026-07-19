@@ -1794,35 +1794,6 @@ body.modal-open {
    관리자 모드 탭 확장
 ============================================ */
 
-/* 6개 탭을 위한 추가 스타일 */
-.admin-mode .tab-nav {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: var(--mte-legacy-space-0p5rem);
-}
-
-.admin-mode .tab-btn {
-  padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
-  font-size: var(--mte-legacy-fs-0p875rem);
-  border-radius: 0.5rem;
-  border: 1px solid var(--admin-border);
-  background: var(--admin-bg-secondary);
-  color: var(--admin-text-secondary);
-  font-weight: 600;
-  transition: all 0.2s ease;
-}
-
-.admin-mode .tab-btn.active {
-  background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
-  color: white;
-  border-color: var(--admin-primary);
-}
-
-.admin-mode .tab-btn:hover:not(.active) {
-  background: var(--admin-bg-hover);
-  border-color: var(--admin-border-dark);
-}
-
 /* 관리자 모드 탭 내용 */
 .admin-mode .tab-content {
   background: transparent;
