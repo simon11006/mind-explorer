@@ -830,31 +830,6 @@
         margin: 0;
     }
 
-    /* 관리자 필터 모바일 최적화 */
-    .admin-filters {
-        padding: var(--mte-legacy-space-10px);
-    }
-
-    .admin-filters-container {
-        flex-direction: column;
-        gap: var(--mte-legacy-space-10px);
-    }
-
-    .control-selectors {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .selector-group {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .admin-filters select {
-        min-width: 100px;
-        font-size: var(--mte-legacy-fs-0p8rem);
-        padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-10px);
-    }
 
     .test-card-grid {
         grid-template-columns: 1fr;
@@ -913,15 +888,6 @@
         font-size: var(--mte-legacy-fs-1p4rem);
     }
 
-    /* 관리자 컨트롤 최소화 */
-    .control-selectors {
-        flex-direction: column;
-        gap: var(--mte-legacy-space-8px);
-    }
-
-    .admin-filters select {
-        width: 100%;
-    }
 
     /* 모든 카드 패딩 축소 */
     .summary-card, .dashboard-card, .info-card {
@@ -1941,26 +1907,6 @@
         gap: var(--mte-legacy-space-5px);
     }
     
-    /* 관리자 필터 - 모바일 */
-    .admin-filters {
-        padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-0p5rem);
-    }
-    
-    .admin-filters-container {
-        flex-direction: column;
-        gap: var(--mte-legacy-space-8px);
-    }
-    
-    .control-selectors {
-        flex-direction: column;
-        gap: var(--mte-legacy-space-8px);
-    }
-    
-    .admin-filters select {
-        width: 100%;
-        font-size: var(--mte-legacy-fs-0p8rem);
-        padding: var(--mte-legacy-space-8px);
-    }
     
     /* 테이블 반응형 - 모바일 */
     .table-responsive {

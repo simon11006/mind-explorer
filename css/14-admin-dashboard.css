@@ -55,67 +55,6 @@
   background: var(--admin-bg-primary);
 }
 
-.admin-title {
-  display: flex;
-  align-items: center;
-  gap: var(--mte-legacy-space-0p75rem);
-}
-
-.admin-title h2 {
-  color: var(--admin-primary);
-  font-size: var(--mte-legacy-fs-1p5rem);
-  font-weight: 700;
-  margin: 0;
-}
-
-.admin-badge {
-  background: linear-gradient(135deg, var(--admin-primary), var(--admin-primary-light));
-  color: white;
-  padding: var(--mte-legacy-space-0p25rem) var(--mte-legacy-space-0p75rem);
-  border-radius: 1rem;
-  font-size: var(--mte-legacy-fs-0p75rem);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.control-selectors {
-  display: flex;
-  align-items: center;
-  gap: var(--mte-legacy-space-1rem);
-}
-
-.selector-group {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mte-legacy-space-0p25rem);
-}
-
-.selector-group label {
-  font-size: var(--mte-legacy-fs-0p75rem);
-  font-weight: 600;
-  color: var(--admin-text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.selector-group select {
-  padding: var(--mte-legacy-space-0p5rem) var(--mte-legacy-space-0p75rem);
-  border: 1px solid var(--admin-border);
-  border-radius: 0.5rem;
-  background: var(--admin-bg-secondary);
-  color: var(--admin-text-primary);
-  font-size: var(--mte-legacy-fs-0p875rem);
-  min-width: 120px;
-  transition: all 0.2s ease;
-}
-
-.selector-group select:focus {
-  outline: none;
-  border-color: var(--admin-primary);
-  box-shadow: 0 0 0 3px var(--mte-legacy-rgba-37-99-235-0p1);
-}
-
 /* ============================================
    교사 관리 컨테이너 - 학생 관리와 통일된 스타일
 ============================================ */
@@ -1722,11 +1661,7 @@ body.modal-open {
     gap: var(--mte-legacy-space-1rem);
     align-items: stretch;
   }
-  
-  .control-selectors {
-    justify-content: center;
-  }
-  
+
   /* 1200px 이하에서는 4개 유지하되 더 작게 */
   .teacher-stats-container,
   .teacher-stats-cards {
@@ -1816,22 +1751,13 @@ body.modal-open {
 }
 
 @media (max-width: 480px) {
-  .control-selectors {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
   .modal-container.small {
     max-width: 100vw;
     width: 100%;
     margin: var(--mte-legacy-space-0p5rem) auto;
     border-radius: 0.5rem;
   }
-  
-  .selector-group select {
-    min-width: auto;
-  }
-  
+
   .teacher-stats-cards {
     grid-template-columns: 1fr;
   }

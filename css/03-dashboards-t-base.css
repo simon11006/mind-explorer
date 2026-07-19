@@ -776,64 +776,6 @@
     gap: var(--mte-legacy-space-10px);
 }
 
-/* 관리자 필터 스타일 */
-.admin-filters {
-    background-color: var(--mte-legacy-fff);
-    padding: var(--mte-legacy-space-15px) var(--mte-legacy-space-20px);
-    border-bottom: 1px solid var(--mte-legacy-e0e0e0);
-}
-
-/* 관리자 필터 내용 컨테이너 - 콘텐츠와 너비 맞춤 */
-.admin-filters-container {
-    width: 100%;
-    display: flex;
-    gap: var(--mte-legacy-space-15px);
-    align-items: center;
-    justify-content: space-between;
-}
-
-.admin-title {
-    display: flex;
-    align-items: center;
-    gap: var(--mte-legacy-space-10px);
-}
-
-.admin-title h2 {
-    margin: 0;
-    font-size: var(--mte-legacy-fs-1p2rem);
-    color: var(--mte-legacy-333);
-}
-
-.admin-badge {
-    background-color: var(--mte-legacy-1976d2);
-    color: white;
-    padding: var(--mte-legacy-space-4px) var(--mte-legacy-space-12px);
-    border-radius: 15px;
-    font-size: var(--mte-legacy-fs-0p8rem);
-    font-weight: 600;
-}
-
-.control-selectors {
-    display: flex;
-    gap: var(--mte-legacy-space-15px);
-    align-items: center;
-}
-
-.selector-group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mte-legacy-space-5px);
-}
-
-.admin-filters select {
-    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-15px);
-    border: 1px solid var(--mte-legacy-ddd);
-    border-radius: 8px;
-    background-color: var(--mte-legacy-f8f9fa);
-    font-size: var(--mte-legacy-fs-0p9rem);
-    min-width: 150px;
-}
-
 /* 교사 탭 네비게이션 */
 .teacher-tabs {
     background-color: white;
@@ -1331,25 +1273,6 @@
         display: none;
     }
 
-    .admin-filters {
-        padding: var(--mte-legacy-space-15px);
-    }
-    
-    .admin-filters-container {
-        flex-direction: column;
-        gap: var(--mte-legacy-space-15px);
-        align-items: stretch;
-    }
-
-    .control-selectors {
-        flex-wrap: wrap;
-        gap: var(--mte-legacy-space-10px);
-    }
-
-    .selector-group {
-        flex: 1;
-        min-width: 120px;
-    }
 }
 
 @media (max-width: 480px) {

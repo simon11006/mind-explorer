@@ -303,38 +303,6 @@
     border-color: var(--t-teal);
 }
 
-/* 5. 관리자 필터 영역 — 틸 액센트 -------------------------- */
-#teacher-dashboard > .admin-filters {
-    background: var(--t-glass);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--mte-legacy-rgba-0-106-108-0p08);
-}
-
-#teacher-dashboard .admin-badge {
-    background: linear-gradient(135deg, var(--mte-legacy-006a6c) 0%, var(--mte-legacy-0d9488) 100%);
-}
-
-#teacher-dashboard .admin-filters select:focus {
-    outline: none;
-    border-color: var(--t-teal);
-    box-shadow: 0 0 0 2.5px var(--t-teal-glow);
-}
-
-#teacher-dashboard #apply-admin-filters {
-    background: linear-gradient(135deg, var(--mte-legacy-006a6c) 0%, var(--mte-legacy-005d5e) 100%);
-    color: var(--mte-legacy-fff);
-    border: none;
-    border-radius: 9999px;
-    font-weight: 700;
-    box-shadow: 0 6px 16px var(--mte-legacy-rgba-0-106-108-0p2);
-}
-
-#teacher-dashboard #apply-admin-filters:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 20px var(--mte-legacy-rgba-0-106-108-0p28);
-}
-
 /* 6. 페이지 헤더(117px) 제목/부제 — 모든 탭 헤더 통일 */
 #teacher-dashboard .teacher-header-unified h2,
 #teacher-dashboard .unified-tab-header h2,
