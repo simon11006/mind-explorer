@@ -92,6 +92,23 @@ export function GrowthTrend({
   const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(true);
 
+  // 헤더의 관리자 학교 필터(admin-scope-controls, applyAdminFilters)가 이 화면의 학교
+  // 스코프도 함께 이끌게 한다 — 예전엔 이 탭 안에 별도 학교 선택이 있어 헤더와 중복이었다
+  // ("헤더에도 학교 선택이 있는데 아래에 또 있다" 피드백). classic이 window에 던지는
+  // adminFiltersChanged CustomEvent를 그대로 구독한다(다른 관리자 화면들과 동일한 소스).
+  useEffect(() => {
+    if (!isAdminMode) return undefined;
+    function onAdminFiltersChanged(event) {
+      const nextSchool = event.detail?.school;
+      if (!nextSchool || nextSchool === selectedSchool) return;
+      setSelectedSchool(nextSchool);
+      onApplyScope?.({ selectedSchool: nextSchool, startMonth, endMonth, currentSubTab: activeTab });
+    }
+    window.addEventListener('adminFiltersChanged', onAdminFiltersChanged);
+    return () => window.removeEventListener('adminFiltersChanged', onAdminFiltersChanged);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdminMode, selectedSchool, startMonth, endMonth, activeTab]);
+
   const classLabel = teacherInfo.grade && teacherInfo.class
     ? `${teacherInfo.grade}학년 ${teacherInfo.class}반`
     : teacherInfo.school || '';
@@ -138,27 +155,24 @@ export function GrowthTrend({
         </div>
       </div>
 
-      {isAdminMode ? (
+      {isAdminMode && activeTab !== 'research-stats' ? (
+        // 학교 선택은 헤더의 admin-scope-controls(위 useEffect)가 이끌므로 여기서는 기간만 다룬다.
+        // research-stats 탭은 자체 사전·사후 측정 월 지정 + 분석 실행 버튼이 이미 기간을 적용하므로
+        // ("헤더 아래에 학교/기간 선택이 또 있다" 피드백) 이 탭에서는 통째로 숨긴다.
         <div className="growth-trend-scope">
-          <>
-            <span className="scope-label">🏫 학교</span>
-            <select id="gt-school-select" value={selectedSchool} onChange={(event) => setSelectedSchool(event.target.value)}>
-              {schools.map((school) => <option value={school} key={school}>{school}</option>)}
-            </select>
-          </>
           <span className="scope-label">📅 기간</span>
           <MonthSelector idPrefix="gt-start" value={startMonth} onChange={setStartMonth} />
           <span className="scope-separator">~</span>
           <MonthSelector idPrefix="gt-end" value={endMonth} onChange={setEndMonth} />
           <button className="scope-apply-btn" type="button" onClick={applyScope}>적용</button>
         </div>
-      ) : (
+      ) : !isAdminMode ? (
         <div className="growth-trend-class-context">
           <i className="bx bx-group" />
           <span>분석 대상</span>
           <strong>{classLabel}</strong>
         </div>
-      )}
+      ) : null}
 
       {visibleTabs.length > 1 ? <div className="growth-trend-sub-tabs">
         {visibleTabs.map(([id, tab]) => (

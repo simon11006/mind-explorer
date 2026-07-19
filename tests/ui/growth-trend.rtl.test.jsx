@@ -48,7 +48,7 @@ describe('GrowthTrend (RTL)', () => {
     expect(container.querySelector('.growth-trend-scope')).toBeNull();
   });
 
-  it('renders admin mode scope with school dropdown', async () => {
+  it('hides the period scope panel on research-stats since that tab has its own period picker', async () => {
     const onInitialLoad = vi.fn().mockResolvedValue(undefined);
     let container;
     await act(async () => {
@@ -56,9 +56,45 @@ describe('GrowthTrend (RTL)', () => {
         <GrowthTrend state={BASE_STATE} isAdminMode={true} schools={['A학교', 'B학교']} onInitialLoad={onInitialLoad} />
       ));
     });
-    const select = container.querySelector('#gt-school-select');
-    expect(select).toBeTruthy();
-    expect(container.textContent).toContain('A학교');
+    expect(container.querySelector('.growth-trend-scope')).toBeNull();
+    expect(container.querySelector('#gt-school-select')).toBeNull();
+  });
+
+  it('renders admin mode period scope on non-research-stats tabs without a school dropdown', async () => {
+    const onInitialLoad = vi.fn().mockResolvedValue(undefined);
+    let container;
+    await act(async () => {
+      ({ container } = render(
+        <GrowthTrend
+          state={{ ...BASE_STATE, currentSubTab: 'school-wide' }}
+          isAdminMode={true}
+          schools={['A학교', 'B학교']}
+          onInitialLoad={onInitialLoad}
+        />
+      ));
+    });
+    expect(container.querySelector('.growth-trend-scope')).toBeTruthy();
+    expect(container.querySelector('#gt-school-select')).toBeNull();
+  });
+
+  it('syncs school scope from the header adminFiltersChanged event', async () => {
+    const onInitialLoad = vi.fn().mockResolvedValue(undefined);
+    const onApplyScope = vi.fn().mockResolvedValue(undefined);
+    await act(async () => {
+      render(
+        <GrowthTrend
+          state={{ ...BASE_STATE, currentSubTab: 'school-wide' }}
+          isAdminMode={true}
+          schools={['A학교', 'B학교']}
+          onInitialLoad={onInitialLoad}
+          onApplyScope={onApplyScope}
+        />
+      );
+    });
+    await act(async () => {
+      window.dispatchEvent(new CustomEvent('adminFiltersChanged', { detail: { school: 'B학교', grade: '', class: '' } }));
+    });
+    expect(onApplyScope).toHaveBeenCalledWith(expect.objectContaining({ selectedSchool: 'B학교' }));
   });
 
   it('does not render redundant sub-tabs in teacher mode', async () => {
@@ -126,7 +162,12 @@ describe('GrowthTrend (RTL)', () => {
     let container;
     await act(async () => {
       ({ container } = render(
-        <GrowthTrend state={BASE_STATE} isAdminMode onInitialLoad={onInitialLoad} onApplyScope={onApplyScope} />
+        <GrowthTrend
+          state={{ ...BASE_STATE, currentSubTab: 'school-wide' }}
+          isAdminMode
+          onInitialLoad={onInitialLoad}
+          onApplyScope={onApplyScope}
+        />
       ));
     });
     const applyBtn = container.querySelector('.scope-apply-btn');
