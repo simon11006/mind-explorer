@@ -18,6 +18,9 @@ export function mountGrowthTrend(container, opts = {}) {
     return null;
   }
   const root = getOrCreateSharedRoot(el);
-  root.render(React.createElement(GrowthTrendManaged, opts));
+  // 관리자 필터 적용은 탭을 다시 마운트해 현재 화면을 새로고침한다. 그때도
+  // 헤더에서 확정한 학교 범위를 보존해야 초기 데이터 로드가 같은 학교를 사용한다.
+  const adminFilters = opts.adminFilters ?? window.TeacherDashboard?.filters ?? {};
+  root.render(React.createElement(GrowthTrendManaged, { ...opts, adminFilters }));
   return root;
 }

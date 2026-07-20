@@ -1,0 +1,89 @@
+.ehq-root {
+  width: 100%;
+}
+
+.ehq-chart {
+  display: block;
+  width: 100%;
+  min-height: 330px;
+  overflow: visible;
+}
+
+.ehq-quadrant-label {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ehq-axis-line {
+  stroke: #71848a;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+
+.ehq-axis-label {
+  fill: #435a61;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.ehq-point {
+  cursor: default;
+  outline: none;
+  transition: opacity 0.2s ease;
+}
+
+.ehq-point-ring {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 2px 3px rgba(25, 55, 62, 0.24));
+}
+
+.ehq-point:hover,
+.ehq-point:focus {
+  opacity: 0.72;
+}
+
+.ehq-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.ehq-summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #e1e9e7;
+  border-radius: 999px;
+  background: #fff;
+  color: #40555c;
+  font-size: 0.78rem;
+}
+
+.ehq-summary i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.ehq-summary small {
+  flex-basis: 100%;
+  text-align: center;
+  color: #708087;
+  font-size: 0.76rem;
+}
+
+@media (max-width: 640px) {
+  .ehq-chart {
+    min-height: 260px;
+  }
+
+  .ehq-summary span {
+    font-size: 0.72rem;
+  }
+}

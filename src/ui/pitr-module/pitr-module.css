@@ -56,6 +56,10 @@
   margin-top: 10px;
 }
 
+#pitr-drawing.module-content .pitr-actions .btn {
+  min-width: 150px;
+}
+
 .pitr-canvas-wrap {
   background: #ffffff;
   border: 0;

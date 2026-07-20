@@ -7,6 +7,9 @@ import { LevelUpOverlay } from './LevelUpOverlay.jsx';
 import { ClassExplorerRanking } from './ClassExplorerRanking.jsx';
 import { StudentHomeSiteIcon } from './StudentHomeSiteIcon.jsx';
 import { resolveStudentHeaderBackground } from '../../data/student-header-backgrounds.js';
+import { XP_RULES } from '../../data/student-xp.js';
+import { recordStudentDailyActivity } from '../../data/student-daily-activity-repository.js';
+import { db, doc, setDoc } from '../../app/firebase.js';
 import './student-home.css';
 
 // student-dashboard-classic.js applyUserAvatar의 아바타 id→이모지 매핑과 동일(읽기 전용 복제).
@@ -16,22 +19,6 @@ const AVATAR_EMOJIS = {
   musician: '🎵', athlete: '🏃‍♂️', bear: '🐻', gamer: '🎮',
   wizard: '🧙‍♂️', ninja: '🥷', cat: '🐱', dog: '🐶',
 };
-
-function readLocalFlag(key) {
-  try {
-    return !!(key && typeof window.localStorage?.getItem === 'function' && window.localStorage.getItem(key));
-  } catch (_) {
-    return false;
-  }
-}
-
-function writeLocalFlag(key) {
-  try {
-    if (key && typeof window.localStorage?.setItem === 'function') window.localStorage.setItem(key, '1');
-  } catch (_) {
-    // 방문 표시는 보조 상태이므로 저장 불가 환경에서도 모듈 진입을 계속한다.
-  }
-}
 
 function useKoreanDate() {
   const [dateStr, setDateStr] = useState('');
@@ -128,7 +115,7 @@ function formatCounselingLabel(counseling) {
 export function StudentHome() {
   const { currentUser } = useAppState();
   const dateStr = useKoreanDate();
-  const { loading, data } = useStudentHomeData(currentUser && currentUser.school ? currentUser : null);
+  const { loading, data, refetch } = useStudentHomeData(currentUser && currentUser.school ? currentUser : null);
   const [worryVisited, setWorryVisited] = useState(false);
   const [rankingOpen, setRankingOpen] = useState(false);
 
@@ -159,13 +146,9 @@ export function StudentHome() {
   const studentKey = currentUser?.school ? `${currentUser.school}_${grade}_${cls}_${number}` : '';
   const levelInfo = data?.levelInfo || null;
   const streak = data?.streak || 0;
-  const worryVisitKey = data?.todayYmd && studentKey
-    ? `maum:worryVisit:${studentKey}:${data.todayYmd}`
-    : '';
-
   useEffect(() => {
-    setWorryVisited(readLocalFlag(worryVisitKey));
-  }, [worryVisitKey]);
+    setWorryVisited(Boolean(data?.worryVisitedToday));
+  }, [data?.worryVisitedToday, studentKey]);
 
   const dailyQuests = (data?.dailyQuests || []).map((quest) => (
     quest.completion === 'daily-visit' ? { ...quest, done: worryVisited } : quest
@@ -192,10 +175,21 @@ export function StudentHome() {
   const hasTeacherItems = !loading && teacherItems.length > 0;
   const headerBackground = resolveStudentHeaderBackground(currentUser?.headerBackground);
 
-  function openDailyMission(mission) {
-    if (mission.completion !== 'daily-visit' || !worryVisitKey) return;
-    writeLocalFlag(worryVisitKey);
+  async function openDailyMission(mission) {
+    if (mission.completion !== 'daily-visit' || !data?.todayYmd || worryVisited) return;
     setWorryVisited(true);
+    try {
+      await recordStudentDailyActivity(
+        { ...currentUser, number },
+        'worryVisit',
+        data.todayYmd,
+        XP_RULES.worryVisit,
+        { db, doc, setDoc },
+      );
+      refetch?.();
+    } catch (error) {
+      console.warn('고민망원경 방문 XP 기록 실패:', error);
+    }
   }
 
   return (
@@ -280,7 +274,7 @@ export function StudentHome() {
         <section className="sh-teacher-activities">
           <div className="sh-section-head">
             <div>
-              <h2 className="sh-section-title"><i className="bx bx-send" /> 선생님이 준비했어요</h2>
+              <h2 className="sh-section-title"><i className="bx bx-star" aria-hidden="true" /> 선생님의 추천 활동</h2>
             </div>
             <span className="sh-teacher-count">{teacherItems.length}개</span>
           </div>
@@ -327,7 +321,7 @@ export function StudentHome() {
           className="btn sh-quick-ranking"
           onClick={() => setRankingOpen(true)}
         >
-          🧭 우리 반 탐험대
+          마음 탐험 순위
         </button>
         <button id="student-profile-btn" className="btn" data-i18n="dashboard.myRecords" type="button">
           📖 내 기록 보기

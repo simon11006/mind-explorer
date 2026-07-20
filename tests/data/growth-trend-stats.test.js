@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getMonthList, getResearchPeriods, formatMonth, getStudentKey, getStudentName, getStudentGrade, getStudentClass,
   calcMonthlyRiskDistribution, calcStudentLevelStats, calcDescriptiveStats, calcPrePostComparison, wilcoxonTest,
-  normalCDF, calcParticipationRate, calcCorrelationMatrix, spearmanCorr, calcRCI,
+  normalCDF, calcParticipationRate, calcCorrelationMatrix, spearmanCorr, calcRCI, calcEmotionFamilyComparison,
 } from '../../src/data/growth-trend-stats.js';
 
 describe('getMonthList', () => {
@@ -144,6 +144,46 @@ describe('calcStudentLevelStats', () => {
     expect(result[0].post.worry).toBe(1);
     expect(result[0].pre.peerSelection).toBe(1);
     expect(result[0].post.peerSelection).toBe(0);
+  });
+
+  it('computes four emotion quadrants and combined comfortable/uncomfortable rates', () => {
+    const emotionData = [
+      { studentId: 's1', date: '2026-01', emotion: '행복해', intensity: 4 },
+      { studentId: 's1', date: '2026-01', emotion: '편안해', intensity: 2 },
+      { studentId: 's1', date: '2026-01', emotion: '화가 나', intensity: 5 },
+      { studentId: 's1', date: '2026-01', emotion: '슬퍼', intensity: 4 },
+    ];
+    const [student] = calcStudentLevelStats(
+      { emotionData, worryData: [], relationshipData: [] },
+      { preMonths: ['2026-01'], postMonths: ['2026-03'] },
+      () => 'neutral',
+      getMonth,
+    );
+
+    expect(student.pre.comfortableHighRate).toBe(25);
+    expect(student.pre.comfortableLowRate).toBe(25);
+    expect(student.pre.uncomfortableHighRate).toBe(25);
+    expect(student.pre.uncomfortableLowRate).toBe(25);
+    expect(student.pre.comfortableRate).toBe(50);
+    expect(student.pre.uncomfortableRate).toBe(50);
+    expect(student.pre.highIntensityDiscomfortRate).toBe(50);
+  });
+});
+
+describe('calcEmotionFamilyComparison', () => {
+  it('summarizes only emotion words actually recorded in each period', () => {
+    const result = calcEmotionFamilyComparison([
+      { date: '2026-03', emotion: '행복해' },
+      { date: '2026-03', emotion: '편안해' },
+      { date: '2026-06', emotion: '슬퍼' },
+      { date: '2026-06', emotion: '슬퍼' },
+      { date: '2026-06', emotion: '등록되지 않은 단어' },
+    ], { preMonths: ['2026-03'], postMonths: ['2026-06'] }, (date) => date);
+
+    expect(result.pre.vocabularyCount).toBe(2);
+    expect(result.post.vocabularyCount).toBe(1);
+    expect(result.post.total).toBe(2);
+    expect(result.rows.find((row) => row.key === 'sad').postRate).toBe(100);
   });
 });
 

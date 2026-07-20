@@ -26,7 +26,7 @@ export async function saveKfdTest({ user, drawing, answers, analysis }, deps) {
   return docRef.id;
 }
 
-export async function fetchLatestKfdTest(user, deps) {
+export async function fetchKfdTestHistory(user, deps) {
   const conditions = [
     ['studentInfo.school', '==', user.school],
     ['studentInfo.grade', '==', user.grade],
@@ -36,9 +36,14 @@ export async function fetchLatestKfdTest(user, deps) {
   const results = await queryTestResults('kfd', conditions, deps);
   // 그림 없는 빈 문서(오류/중복 저장 잔재)는 실제 검사를 가리지 않도록 제외.
   const valid = results.filter((t) => t && t.drawing);
-  if (!valid.length) return null;
-  return valid.reduce((latest, cur) => {
+  const test = valid.reduce((latest, cur) => {
     if (!latest) return cur;
     return new Date(cur.timestamp) > new Date(latest.timestamp) ? cur : latest;
   }, null);
+  return { test, count: valid.length };
+}
+
+export async function fetchLatestKfdTest(user, deps) {
+  const history = await fetchKfdTestHistory(user, deps);
+  return history.test;
 }

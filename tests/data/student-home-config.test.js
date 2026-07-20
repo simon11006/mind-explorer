@@ -3,7 +3,9 @@ import {
   getStudentHomeFaviconCandidates,
   materializeStudentHomeItems,
   STUDENT_HOME_MODULE_IDS,
+  STUDENT_HOME_SITE_ICONS,
 } from '../../src/data/student-home-config.js';
+import { normalizeStudentHomeSiteIcon } from '../../src/data/class-settings.js';
 
 describe('student home config', () => {
   it('materializes ordered modules and registered links', () => {
@@ -23,6 +25,19 @@ describe('student home config', () => {
     expect(STUDENT_HOME_MODULE_IDS).toContain('emotion');
     expect(STUDENT_HOME_MODULE_IDS).toContain('relationship');
     expect(STUDENT_HOME_MODULE_IDS).toContain('emotion-learning');
+  });
+
+  it('provides sixteen basic site icon presets and preserves each selection', () => {
+    const basicIcons = STUDENT_HOME_SITE_ICONS.filter(({ id }) => !['auto', 'custom'].includes(id));
+
+    expect(basicIcons).toHaveLength(16);
+    expect(basicIcons.map(({ id }) => id)).toEqual([
+      'link', 'book', 'search', 'science', 'art', 'school', 'globe',
+      'video', 'music', 'calculator', 'idea', 'nature', 'game', 'heart', 'language', 'sports',
+    ]);
+    expect(normalizeStudentHomeSiteIcon('video')).toBe('video');
+    expect(normalizeStudentHomeSiteIcon('heart')).toBe('heart');
+    expect(basicIcons.find(({ id }) => id === 'language')).toMatchObject({ className: 'bx bx-font-family' });
   });
 
   it('provides a direct favicon and a domain-based fallback for automatic icons', () => {

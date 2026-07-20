@@ -137,6 +137,24 @@ describe('TeacherTodayView (RTL)', () => {
     }
   });
 
+  it('renders non-participating students inside the padded card layout', () => {
+    const stats = {
+      totalStudents: 2,
+      notParticipated: [{ number: 2, name: '미참여 학생' }],
+    };
+    const { container } = render(<TeacherTodayView stats={stats} />);
+    const card = container.querySelector('.today-nonparticipants-card');
+    expect(card).toBeTruthy();
+    expect(card.querySelector('.student-item-compact')).toBeTruthy();
+    expect(card.textContent).toContain('미참여 학생');
+  });
+
+  it('does not render the removed monthly emotion trend chart', () => {
+    const { container } = render(<TeacherTodayView stats={{}} />);
+    expect(container.querySelector('#week-emotion-trend')).toBeNull();
+    expect(container.textContent).not.toContain('최근 한달 감정 추이');
+  });
+
   it('renders a card for every student in todayEmotions, sorted by student number', () => {
     const todayEmotions = [
       { studentNumber: 5, studentName: '나중학생', emotion: '슬퍼', intensity: 2 },
@@ -150,5 +168,41 @@ describe('TeacherTodayView (RTL)', () => {
   it('shows an empty message under the AI recommendation section when no emotions were recorded today', () => {
     const { container } = render(<TeacherTodayView stats={{}} todayEmotions={[]} />);
     expect(container.querySelector('.today-emotion-cards-grid').textContent).toContain('오늘 기록된 감정이 없습니다');
+  });
+
+  it('does not render or request an AI recommendation until the teacher asks for it', () => {
+    const onRequestAI = vi.fn();
+    const { container } = render(
+      <TeacherTodayView stats={BASE_STATS} hasEmotions={true} onRequestAI={onRequestAI} />
+    );
+
+    expect(container.querySelector('#ai-recommendation-content')).toBeNull();
+    expect(onRequestAI).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('교사가 요청할 때만 AI 분석을 시작합니다.');
+    expect(container.querySelector('.ai-recommendation-section > .section-header .ai-recommendation-request-button')).toBeTruthy();
+  });
+
+  it('requests and reveals the AI recommendation area after the teacher clicks the button', async () => {
+    const onRequestAI = vi.fn();
+    const { container, findByText } = render(
+      <TeacherTodayView stats={BASE_STATS} hasEmotions={true} onRequestAI={onRequestAI} />
+    );
+
+    fireEvent.click(await findByText('학급활동 추천받기'));
+
+    expect(container.querySelector('#ai-recommendation-content')).toBeTruthy();
+    await vi.waitFor(() => expect(onRequestAI).toHaveBeenCalledTimes(1));
+    expect(container.textContent).toContain('새로운 추천');
+  });
+
+  it('disables AI recommendation requests when there are no emotion records', () => {
+    const onRequestAI = vi.fn();
+    const { getByRole, container } = render(
+      <TeacherTodayView stats={{}} hasEmotions={false} onRequestAI={onRequestAI} />
+    );
+
+    expect(getByRole('button', { name: /학급활동 추천받기/ }).disabled).toBe(true);
+    expect(container.querySelector('#ai-recommendation-content')).toBeNull();
+    expect(onRequestAI).not.toHaveBeenCalled();
   });
 });

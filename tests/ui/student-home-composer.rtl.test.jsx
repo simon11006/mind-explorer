@@ -84,7 +84,7 @@ describe('StudentHomeComposer', () => {
     mockComposer.mockReturnValue(hookState());
     const { container } = render(<StudentHomeComposer classInfo={{ school: '한국초', grade: 4, class: 1 }} />);
 
-    expect(container.querySelectorAll('.shc-site-icon-options button')).toHaveLength(9);
+    expect(container.querySelectorAll('.shc-site-icon-options button')).toHaveLength(18);
     const automaticButton = container.querySelector('[aria-label="사이트 아이콘 자동"]');
     expect(automaticButton?.getAttribute('aria-pressed')).toBe('true');
     expect(automaticButton?.textContent).toBe('자동');

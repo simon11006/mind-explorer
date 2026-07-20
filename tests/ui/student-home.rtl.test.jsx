@@ -8,7 +8,7 @@ import { render, cleanup, fireEvent, waitFor } from '@testing-library/react';
 
 vi.mock('../../src/app/AppStateContext.jsx', () => ({
   useAppState: () => ({
-    currentUser: { grade: '4', class: '1', number: '1', school: '한국초', name: '권율' },
+    currentUser: { id: 'student-1', grade: '4', class: '1', number: '1', school: '한국초', name: '권율' },
   }),
 }));
 
@@ -21,11 +21,30 @@ vi.mock('../../src/ui/student-home/useStudentHomeData.js', () => ({
   useStudentHomeData: mockHook,
 }));
 
+const mockRecordDailyActivity = vi.hoisted(() => vi.fn().mockResolvedValue({ id: 'visit-1' }));
+vi.mock('../../src/data/student-daily-activity-repository.js', () => ({
+  recordStudentDailyActivity: mockRecordDailyActivity,
+}));
+
 vi.mock('../../src/data/class-explorer-ranking-repository.js', () => ({
-  fetchClassExplorerRanking: vi.fn().mockResolvedValue([
-    { rank: 1, number: '2', name: '지우', totalXp: 260, levelInfo: { level: 5, title: '통통이', icon: '🐥' } },
-    { rank: 2, number: '1', name: '권율', totalXp: 205, levelInfo: { level: 4, title: '삐악이', icon: '🐣' } },
-  ]),
+  fetchExplorerRankings: vi.fn().mockResolvedValue({
+    class: [
+      { key: '한국초|4|1|2', school: '한국초', grade: '4', class: '1', rank: 1, number: '2', name: '지우', totalXp: 260, levelInfo: { level: 5, title: '통통이', icon: '🐥' } },
+      { key: '한국초|4|1|1', school: '한국초', grade: '4', class: '1', rank: 2, number: '1', name: '권율', totalXp: 205, levelInfo: { level: 4, title: '삐악이', icon: '🐣' } },
+    ],
+    grade: Array.from({ length: 12 }, (_, index) => ({
+      key: `한국초|4|${index % 2 + 1}|${index + 2}`,
+      school: '한국초', grade: '4', class: String(index % 2 + 1), rank: index + 1,
+      number: String(index + 2), name: `학생${index + 1}`, totalXp: 300 - index * 5,
+      levelInfo: { level: 5, title: '통통이', icon: '🐥' },
+    })).concat({
+      key: '한국초|4|1|1', school: '한국초', grade: '4', class: '1', rank: 13,
+      number: '1', name: '권율', totalXp: 205, levelInfo: { level: 4, title: '삐악이', icon: '🐣' },
+    }),
+    school: [
+      { key: '한국초|4|1|1', school: '한국초', grade: '4', class: '1', rank: 1, number: '1', name: '권율', totalXp: 205, levelInfo: { level: 4, title: '삐악이', icon: '🐣' } },
+    ],
+  }),
 }));
 
 import { StudentHome } from '../../src/ui/student-home/StudentHome.jsx';
@@ -56,12 +75,13 @@ const LOADED = {
     dailyQuests: [
       { id: 'emotion-today', moduleId: 'emotion', icon: '🧭', title: '오늘 마음 기록하기', description: '감정나침반', xp: 10, done: true },
       { id: 'emotion-learning', moduleId: 'emotion-learning', icon: '📚', title: '오늘의 감정 단어 배우기', description: '새 단어 3개가 기다리고 있어요', xp: 5, done: false },
-      { id: 'worry-friends', moduleId: 'worry', icon: '👀', title: '친구들의 고민 살펴보기', description: '친구들의 이야기를 읽어봐요', xp: 0, done: false, completion: 'daily-visit' },
+      { id: 'worry-friends', moduleId: 'worry', icon: '👀', title: '친구들의 고민 살펴보기', description: '친구들의 이야기를 읽어봐요', xp: 3, done: false, completion: 'daily-visit' },
     ],
     missionItems: [
       { id: 'm1', testId: 'sct', moduleId: 'sct', icon: '📝', title: '생각 탐험수첩', message: '이번 주에 해보세요', dueDate: '2026-07-12', daysLeft: 2, xp: 30, done: false },
     ],
     todayEmotion: { emotion: '기뻐', intensity: 3 },
+    worryVisitedToday: false,
     counseling: { id: 'c1', ymd: '2026-07-11', time: '13:00', teacherName: '김교사', location: '상담실' },
     stats: { emotionDays: 12, testCount: 3, badgeCount: 4 },
   },
@@ -71,6 +91,7 @@ const LOADED = {
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
+  mockRecordDailyActivity.mockClear();
 });
 
 describe('StudentHome — classic 호환 계약', () => {
@@ -88,14 +109,25 @@ describe('StudentHome — classic 호환 계약', () => {
     expect(container.querySelector('.sh-quick-ranking')).toBeTruthy();
   });
 
-  it('우리 반 탐험대 버튼이 레벨 순위 화면을 연다', async () => {
+  it('마음 탐험 순위 버튼이 범위별 레벨 순위 화면을 연다', async () => {
     mockHook.mockReturnValue(LOADED);
     const { container } = render(<StudentHome />);
 
     fireEvent.click(container.querySelector('.sh-quick-ranking'));
-    expect(container.textContent).toContain('우리 반 탐험대');
+    expect(container.textContent).toContain('마음 탐험 순위');
     await waitFor(() => expect(container.querySelectorAll('.sh-ranking-list li').length).toBe(2));
-    expect(container.textContent).toContain('나의 현재 위치');
+    expect(container.textContent).toContain('나의 현재 순위');
+
+    fireEvent.click([...container.querySelectorAll('.sh-ranking-tabs button')]
+      .find((button) => button.textContent === '학년 전체'));
+    expect(container.querySelectorAll('.sh-ranking-list li').length).toBe(10);
+    expect(container.querySelector('.sh-ranking-mine')?.textContent).toContain('13위');
+    expect(container.textContent).toContain('상위 10명까지 표시');
+    expect(container.querySelector('.sh-ranking-list .sh-rank-name strong')?.textContent).toBe('1반 학생1');
+
+    fireEvent.click([...container.querySelectorAll('.sh-ranking-tabs button')]
+      .find((button) => button.textContent === '학교 전체'));
+    expect(container.querySelector('.sh-ranking-list .sh-rank-name strong')?.textContent).toBe('4학년 1반 권율');
   });
 });
 
@@ -120,8 +152,9 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     const { container } = render(<StudentHome />);
 
     expect(container.textContent).toContain('오늘의 미션');
-    expect(container.textContent).toContain('선생님이 준비했어요');
+    expect(container.textContent).toContain('선생님의 추천 활동');
     expect(container.querySelector('.sh-teacher-activities')).toBeTruthy();
+    expect(container.querySelector('.sh-teacher-activities .sh-section-title .bx-star')).toBeTruthy();
     expect(container.querySelectorAll('.sh-todo .sh-mission-tag').length).toBe(0);
     expect(container.querySelectorAll('.sh-mission-tag.is-teacher').length).toBe(1);
     expect(container.querySelectorAll('.sh-teacher-list .sh-mission-icon').length).toBe(0);
@@ -135,7 +168,7 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.textContent).toContain('1 / 3 완료');
   });
 
-  it('친구 고민 미션을 열면 오늘 방문 완료로 바뀌고 worry 모듈을 연다', () => {
+  it('친구 고민 미션을 열면 하루 방문 3 XP를 기록하고 worry 모듈을 연다', async () => {
     mockHook.mockReturnValue(LOADED);
     const openModuleSpy = vi.fn();
     window.openModule = openModuleSpy;
@@ -145,7 +178,15 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     fireEvent.click(worryRow.querySelector('button'));
     expect(openModuleSpy).toHaveBeenCalledWith('worry');
     expect(worryRow.classList.contains('is-done')).toBe(true);
-    expect(window.localStorage.getItem('maum:worryVisit:한국초_4_1_1:2026-07-10')).toBe('1');
+    expect(worryRow.textContent).toContain('+3 XP');
+    await waitFor(() => expect(mockRecordDailyActivity).toHaveBeenCalledTimes(1));
+    expect(mockRecordDailyActivity).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'student-1', school: '한국초', number: '1' }),
+      'worryVisit',
+      '2026-07-10',
+      3,
+      expect.any(Object),
+    );
     delete window.openModule;
   });
 
@@ -265,7 +306,7 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     mockHook.mockReturnValue(LOADED);
     const { container } = render(<StudentHome />);
     expect(container.querySelector('.sh-section-kicker')).toBeNull();
-    expect(container.textContent).toContain('선생님이 준비했어요');
+    expect(container.textContent).toContain('선생님의 추천 활동');
   });
 
   it('스트릭/오늘의 마음/상담 알림/빈 미션 상태가 렌더된다', () => {

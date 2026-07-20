@@ -4,6 +4,7 @@
 // instead of touching Firestore refs directly.
 import { createWorryPost, updateWorryPost, deleteWorryPost } from './worry-posts-repository.js';
 import { fetchTestResult } from './test-results-repository.js';
+import { studentActivityActorId } from './student-daily-activity-repository.js';
 
 function fsDeps() {
   return {
@@ -38,7 +39,7 @@ export async function submitWorryPost({ title, content, emotionTagId, customEmot
     customEmotion: customEmotion || '',
     authorName: activeUser.name || '익명',
     studentName: activeUser.name || '익명',
-    authorId: String(activeUser.id),
+    authorId: studentActivityActorId(activeUser),
     date: getCurrentDate(),
     dateTime: getCurrentDateTime(),
     likes: 0,
@@ -47,6 +48,8 @@ export async function submitWorryPost({ title, content, emotionTagId, customEmot
     school: activeUser.school || '',
     grade: activeUser.grade || '',
     class: activeUser.class || '',
+    studentNumber: activeUser.number ?? activeUser.studentNumber ?? '',
+    studentId: studentActivityActorId(activeUser),
     isTeacherPost: activeUser.isTeacher || false,
     solved: false,
   };
@@ -106,7 +109,7 @@ export async function addWorryComment(postId, content, activeUser) {
   const newComment = {
     content,
     authorName: isRealTeacher ? '담임선생님' : (activeUser.name || '익명'),
-    authorId: String(activeUser.id || ''),
+    authorId: studentActivityActorId(activeUser),
     isTeacher: !!isRealTeacher,
     date: getCurrentDate(),
     liked: false,

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   calcStudentLevelStats,
   calcDescriptiveStats,
+  calcEmotionFamilyComparison,
 } from '../../data/growth-trend-stats.js';
 import { buildAcademicReport } from '../../data/growth-trend-report.js';
 import {
@@ -18,21 +19,70 @@ import {
 
 const INDIVIDUAL_METRICS = [
   {
-    key: 'posRate',
-    label: '긍정 정서 비율',
-    description: '전체 감정 기록 중 긍정 정서로 분류된 기록의 비율입니다.',
+    key: 'comfortableHighRate',
+    label: '편안&에너지↑',
+    tabLines: ['편안&', '에너지↑'],
+    description: '편안하면서 활력이 높은 감정 기록의 비율입니다.',
+    unit: '%', deltaUnit: '%p',
   },
   {
-    key: 'negRate',
-    label: '부정 정서 비율',
-    description: '전체 감정 기록 중 부정 정서로 분류된 기록의 비율입니다.',
+    key: 'comfortableLowRate',
+    label: '편안&에너지↓',
+    tabLines: ['편안&', '에너지↓'],
+    description: '편안하면서 에너지가 낮은 감정 기록의 비율입니다.',
+    unit: '%', deltaUnit: '%p',
   },
   {
-    key: 'diversityRate',
-    label: '감정 다양성 비율',
-    description: '해당 기간의 기록 수 대비 서로 다른 감정을 선택한 비율입니다. 높고 낮음이 심리 상태의 좋고 나쁨을 뜻하지 않습니다.',
+    key: 'uncomfortableHighRate',
+    label: '불편&에너지↑',
+    tabLines: ['불편&', '에너지↑'],
+    description: '불편하면서 긴장·활성이 높은 감정 기록의 비율입니다.',
+    unit: '%', deltaUnit: '%p',
+  },
+  {
+    key: 'uncomfortableLowRate',
+    label: '불편&에너지↓',
+    tabLines: ['불편&', '에너지↓'],
+    description: '불편하면서 에너지가 낮아진 감정 기록의 비율입니다.',
+    unit: '%', deltaUnit: '%p',
+  },
+  {
+    key: 'comfortableRate',
+    label: '편안 영역',
+    tabLines: ['편안', '영역'],
+    description: '두 편안 영역을 합한 비율이며 좋고 나쁨을 단독으로 판정하지 않습니다.',
+    unit: '%', deltaUnit: '%p',
+  },
+  {
+    key: 'uncomfortableRate',
+    label: '불편 영역',
+    tabLines: ['불편', '영역'],
+    description: '두 불편 영역을 합한 비율이며 교실 관찰과 함께 해석합니다.',
+    unit: '%', deltaUnit: '%p',
+  },
+  {
+    key: 'diversity',
+    label: '표현 감정 종류',
+    description: '해당 기간에 학생이 실제로 사용한 서로 다른 감정 단어 수입니다.',
+    unit: '개', deltaUnit: '개',
   },
 ];
+
+function buildRiskSignalSummary(studentStats) {
+  const summarize = (period) => {
+    const participants = studentStats.filter((student) => student[`has${period === 'pre' ? 'Pre' : 'Post'}`]);
+    const highEnergyRepeated = participants.filter((student) => student[period].uncomfortableHighCount >= 2).length;
+    const lowEnergyRepeated = participants.filter((student) => student[period].uncomfortableLowCount >= 2).length;
+    const rates = participants.map((student) => student[period].highIntensityDiscomfortRate).filter(Number.isFinite);
+    return {
+      participants: participants.length,
+      highEnergyRepeated,
+      lowEnergyRepeated,
+      highIntensityRate: rates.length ? rates.reduce((sum, value) => sum + value, 0) / rates.length : 0,
+    };
+  };
+  return { pre: summarize('pre'), post: summarize('post') };
+}
 
 function formatNumber(value, signed = false) {
   if (value === null || value === undefined || Number.isNaN(value)) return '-';
@@ -231,7 +281,7 @@ export function ResearchStatsTab({
   const [periodError, setPeriodError] = useState('');
   const [applying, setApplying] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [individualMetricKey, setIndividualMetricKey] = useState('posRate');
+  const [individualMetricKey, setIndividualMetricKey] = useState('comfortableHighRate');
 
   useEffect(() => {
     if (!firstMonth || !lastMonth) return;
@@ -249,6 +299,11 @@ export function ResearchStatsTab({
     () => calcDescriptiveStats(studentStats, researchPeriods.preMonths, researchPeriods.postMonths),
     [studentStats, researchPeriods],
   );
+  const familyComparison = useMemo(
+    () => calcEmotionFamilyComparison(emotionData, researchPeriods, getMonthFromDate),
+    [emotionData, researchPeriods, getMonthFromDate],
+  );
+  const riskSignals = useMemo(() => buildRiskSignalSummary(studentStats), [studentStats]);
   const pairedStudents = studentStats.filter((student) => student.pairedEligible);
   const preParticipants = studentStats.filter((student) => student.hasPre).length;
   const postParticipants = studentStats.filter((student) => student.hasPost).length;
@@ -273,18 +328,26 @@ export function ResearchStatsTab({
     const eligible = studentStats.filter((student) => student.pairedEligible);
     const pairsFor = (key) => eligible.map((student) => ({ pre: student.pre[key], post: student.post[key] }));
     const core = [
-      pairedNumericResult({ key: 'posRate', label: '긍정 정서 비율(%)', family: 'core', pairs: pairsFor('posRate'), favorable: 'higher', outcome: true }),
-      pairedNumericResult({ key: 'negRate', label: '부정 정서 비율(%)', family: 'core', pairs: pairsFor('negRate'), favorable: 'lower', outcome: true }),
-      pairedNumericResult({ key: 'diversityRate', label: '감정 다양성 비율(%)', family: 'core', pairs: pairsFor('diversityRate') }),
+      pairedNumericResult({ key: 'comfortableHighRate', label: '편안&에너지↑ 비율(%)', family: 'core', pairs: pairsFor('comfortableHighRate') }),
+      pairedNumericResult({ key: 'comfortableLowRate', label: '편안&에너지↓ 비율(%)', family: 'core', pairs: pairsFor('comfortableLowRate') }),
+      pairedNumericResult({ key: 'uncomfortableHighRate', label: '불편&에너지↑ 비율(%)', family: 'core', pairs: pairsFor('uncomfortableHighRate') }),
+      pairedNumericResult({ key: 'uncomfortableLowRate', label: '불편&에너지↓ 비율(%)', family: 'core', pairs: pairsFor('uncomfortableLowRate') }),
+      pairedNumericResult({ key: 'comfortableRate', label: '편안 영역 비율(%)', family: 'core', pairs: pairsFor('comfortableRate') }),
+      pairedNumericResult({ key: 'uncomfortableRate', label: '불편 영역 비율(%)', family: 'core', pairs: pairsFor('uncomfortableRate') }),
+      pairedNumericResult({ key: 'diversity', label: '표현한 감정 종류 수', family: 'core', pairs: pairsFor('diversity') }),
     ];
     const compositionObservations = (key) => studentStats.map((student) => ({
       pre: student.pre.count >= 2 ? student.pre[key] : null,
       post: student.post.count >= 2 ? student.post[key] : null,
     }));
     const composition = [
-      partiallyOverlappingNumericResult({ key: 'composition-posRate', label: '긍정 정서 비율(%)', family: 'composition', observations: compositionObservations('posRate'), favorable: 'higher', outcome: true }),
-      partiallyOverlappingNumericResult({ key: 'composition-negRate', label: '부정 정서 비율(%)', family: 'composition', observations: compositionObservations('negRate'), favorable: 'lower', outcome: true }),
-      partiallyOverlappingNumericResult({ key: 'composition-diversityRate', label: '감정 다양성 비율(%)', family: 'composition', observations: compositionObservations('diversityRate') }),
+      partiallyOverlappingNumericResult({ key: 'composition-comfortableHighRate', label: '편안&에너지↑ 비율(%)', family: 'composition', observations: compositionObservations('comfortableHighRate') }),
+      partiallyOverlappingNumericResult({ key: 'composition-comfortableLowRate', label: '편안&에너지↓ 비율(%)', family: 'composition', observations: compositionObservations('comfortableLowRate') }),
+      partiallyOverlappingNumericResult({ key: 'composition-uncomfortableHighRate', label: '불편&에너지↑ 비율(%)', family: 'composition', observations: compositionObservations('uncomfortableHighRate') }),
+      partiallyOverlappingNumericResult({ key: 'composition-uncomfortableLowRate', label: '불편&에너지↓ 비율(%)', family: 'composition', observations: compositionObservations('uncomfortableLowRate') }),
+      partiallyOverlappingNumericResult({ key: 'composition-comfortableRate', label: '편안 영역 비율(%)', family: 'composition', observations: compositionObservations('comfortableRate') }),
+      partiallyOverlappingNumericResult({ key: 'composition-uncomfortableRate', label: '불편 영역 비율(%)', family: 'composition', observations: compositionObservations('uncomfortableRate') }),
+      partiallyOverlappingNumericResult({ key: 'composition-diversity', label: '표현한 감정 종류 수', family: 'composition', observations: compositionObservations('diversity') }),
     ];
     const personality = buildBigFiveResults({
       personalityTests, students: studentData,
@@ -363,7 +426,9 @@ export function ResearchStatsTab({
     relationship: analyses.relationship,
     qualitative: analyses.qualitative,
     reliability: analyses.personalityReliability,
-  }), [analysisTarget, descriptive, observedStudents, preParticipants, postParticipants, pairedStudents.length, preOnlyStudents, postOnlyStudents, overlapRate, groupComparisons, pairedComparisons, analyses]);
+    familyComparison,
+    riskSignals,
+  }), [analysisTarget, descriptive, observedStudents, preParticipants, postParticipants, pairedStudents.length, preOnlyStudents, postOnlyStudents, overlapRate, groupComparisons, pairedComparisons, analyses, familyComparison, riskSignals]);
 
   async function copyAcademicReport() {
     try {
@@ -458,8 +523,8 @@ export function ResearchStatsTab({
             <div className="ppa-section-heading compact">
               <div>
                 <span className="ppa-kicker">주 분석 · 학급 전체</span>
-                <h3>학급 집단 핵심 정서 변화</h3>
-                <p>사전과 사후에 측정된 학생을 모두 포함하여 긍정·부정 정서 구성비와 감정 다양성의 집단 평균 차이를 분석합니다.</p>
+                <h3>학급 집단 4영역 정서 변화</h3>
+                <p>사전과 사후에 측정된 학생을 모두 포함하여 편안·불편과 에너지 수준을 함께 반영한 4영역 구성비를 비교합니다.</p>
               </div>
             </div>
             <div className="ppa-composition-note">
@@ -467,6 +532,67 @@ export function ResearchStatsTab({
               <p>사전 {preParticipants}명과 사후 {postParticipants}명의 자료를 모두 사용합니다. 두 시점에 참여한 {continuingStudents}명의 반복측정 상관은 반영하고, 사후 신규 {postOnlyStudents}명과 사전만 관측된 {preOnlyStudents}명도 각 시점 집단에 포함합니다.</p>
             </div>
             <CompositionAnalysisTable results={analyses.composition} />
+            <p className="ppa-interpretation-note">
+              <i className="bx bx-info-circle" /> 각 영역의 증감은 그 자체로 개선이나 악화를 뜻하지 않습니다. 불편 영역은 긴장·활성과 위축·저에너지 신호를 구분하여 교실 관찰과 함께 해석합니다.
+            </p>
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">기술통계 · 실제 사용 어휘</span>
+                <h3>감정 가족 구성 변화</h3>
+                <p>54개 전체 어휘를 사용했다고 가정하지 않고, 선택한 두 달에 실제 기록된 감정 단어만 가족별로 집계합니다.</p>
+              </div>
+            </div>
+            <div className="ppa-vocabulary-summary">
+              <div><span>사전 실제 기록 어휘</span><strong>{familyComparison.pre.vocabularyCount}개</strong><small>총 {familyComparison.pre.total}건</small></div>
+              <div><span>사후 실제 기록 어휘</span><strong>{familyComparison.post.vocabularyCount}개</strong><small>총 {familyComparison.post.total}건</small></div>
+            </div>
+            <div className="ppa-table-wrap">
+              <table className="ppa-table ppa-compact-table ppa-family-table">
+                <thead><tr><th>감정 가족</th><th>사전</th><th>사후</th><th>비율 변화</th></tr></thead>
+                <tbody>{familyComparison.rows.map((row) => {
+                  const delta = row.postRate - row.preRate;
+                  return (
+                    <tr key={row.key}>
+                      <th scope="row">{row.label}</th>
+                      <td>{row.preCount}건 · {formatNumber(row.preRate)}%</td>
+                      <td>{row.postCount}건 · {formatNumber(row.postRate)}%</td>
+                      <td className={delta > 0 ? 'is-up' : delta < 0 ? 'is-down' : ''}>{formatNumber(delta, true)}%p</td>
+                    </tr>
+                  );
+                })}</tbody>
+              </table>
+            </div>
+            <p className="ppa-interpretation-note">감정 가족은 기록 건수 기반 기술통계이며, 학생별 반복 기록의 상관 때문에 별도의 p값을 부여하지 않습니다.</p>
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">관찰 지원 지표</span>
+                <h3>반복 불편 정서 신호 변화</h3>
+                <p>진단이나 위험 판정이 아니라, 교사가 추가로 살펴볼 학생이 있는지 확인하기 위한 집단 수준의 보조 지표입니다.</p>
+              </div>
+            </div>
+            <div className="ppa-risk-signal-grid">
+              <div>
+                <span>불편&에너지↑ 2회 이상</span>
+                <strong>{riskSignals.pre.highEnergyRepeated}명 → {riskSignals.post.highEnergyRepeated}명</strong>
+                <small>갈등·긴장·과도한 활성 가능성 확인</small>
+              </div>
+              <div>
+                <span>불편&에너지↓ 2회 이상</span>
+                <strong>{riskSignals.pre.lowEnergyRepeated}명 → {riskSignals.post.lowEnergyRepeated}명</strong>
+                <small>피로·위축·의욕 저하 가능성 확인</small>
+              </div>
+              <div>
+                <span>강도 4~5 불편 기록 평균 비율</span>
+                <strong>{formatNumber(riskSignals.pre.highIntensityRate)}% → {formatNumber(riskSignals.post.highIntensityRate)}%</strong>
+                <small>학생별 비율의 집단 평균</small>
+              </div>
+            </div>
           </section>
 
           <section className="ppa-section">
@@ -474,7 +600,7 @@ export function ResearchStatsTab({
               <div>
                 <span className="ppa-kicker">보조 분석 · 지속 재학생</span>
                 <h3>동일 학생 개인 내 변화</h3>
-                <p>두 시점에 모두 유효한 기록이 있는 {pairedStudents.length}명의 변화만 별도로 확인합니다. 학급 전체 결론은 위의 주 집단 분석을 기준으로 합니다.</p>
+                <p>두 시점에 모두 유효한 기록이 있는 {pairedStudents.length}명의 4영역 변화를 별도로 확인합니다. 학급 전체 결론은 위의 주 집단 분석을 기준으로 합니다.</p>
               </div>
             </div>
             <div className="ppa-composition-note">
@@ -616,6 +742,14 @@ export function ResearchStatsTab({
                 <p className="ppa-preserve-lines">{academicReport.pairedText}</p>
               </article> : null}
               <article className="ppa-paper-block">
+                <h4>감정 가족 변화</h4>
+                <p>{academicReport.emotionFamilyText}</p>
+              </article>
+              <article className="ppa-paper-block">
+                <h4>관찰 지원 지표</h4>
+                <p>{academicReport.riskSignalText}</p>
+              </article>
+              <article className="ppa-paper-block">
                 <h4>교우관계 변화</h4>
                 <p>{academicReport.relationshipText}</p>
               </article>
@@ -651,7 +785,12 @@ export function ResearchStatsTab({
                       aria-pressed={metric.key === individualMetric.key}
                       onClick={() => setIndividualMetricKey(metric.key)}
                     >
-                      {metric.label}
+                      {metric.tabLines ? metric.tabLines.map((line, index) => (
+                        <React.Fragment key={line}>
+                          {index > 0 ? <br /> : null}
+                          {line}
+                        </React.Fragment>
+                      )) : metric.label}
                     </button>
                   ))}
                 </div>
@@ -669,9 +808,9 @@ export function ResearchStatsTab({
                   {individualChanges.map((student) => (
                     <tr key={student.key}>
                       <th scope="row">{student.name}</th>
-                      <td>{formatNumber(student.preValue)}%</td>
-                      <td>{formatNumber(student.postValue)}%</td>
-                      <td>{formatNumber(student.delta, true)}%p</td>
+                      <td>{formatNumber(student.preValue)}{individualMetric.unit}</td>
+                      <td>{formatNumber(student.postValue)}{individualMetric.unit}</td>
+                      <td>{formatNumber(student.delta, true)}{individualMetric.deltaUnit}</td>
                       <td><span className={`ppa-direction is-${student.delta > 0 ? 'up' : student.delta < 0 ? 'down' : 'neutral'}`}>{student.delta > 0 ? '증가' : student.delta < 0 ? '감소' : '동일'}</span></td>
                     </tr>
                   ))}
@@ -684,6 +823,7 @@ export function ResearchStatsTab({
             <h3><i className="bx bx-shield-quarter" /> 분석 기준과 해석 유의사항</h3>
             <ul>
               <li>주 분석에는 지정한 각 측정 월에 감정 기록이 2건 이상 있는 학생을 시점별 학급 집단으로 각각 포함했습니다.</li>
+              <li>감정 기록은 편안·불편과 에너지 수준을 함께 반영한 4영역 비율로 산출하며, 영역의 증감을 개선·악화로 단정하지 않습니다.</li>
               <li>전입·전출 학생을 제외하지 않으며, 표본의 중첩 구조에 따라 부분중첩·독립·대응 t 검정을 자동 적용합니다.</li>
               <li>다중 수치지표의 가족wise 오류율을 관리하기 위해 Holm 보정 p값을 최종 유의성 판단에 사용했습니다.</li>
               <li>주 분석의 Hedges' g는 0.20 전후 작음, 0.50 전후 중간, 0.80 이상 큰 차이의 참고 기준으로 해석합니다.</li>

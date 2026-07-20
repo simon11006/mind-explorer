@@ -7,7 +7,7 @@ import { EmotionHistoryView } from '../../src/ui/emotion-history/EmotionHistoryV
 afterEach(cleanup);
 
 const LABELS = {
-  flowChartTitle: '감정 흐름 차트',
+  flowChartTitle: '최근 한 달 감정 분포',
   calendarTitle: '감정 달력',
   summaryTitle: '이번 달 감정 요약',
   aiAnalysisTitle: 'AI 감정 분석',
@@ -41,24 +41,31 @@ describe('EmotionHistoryView (RTL)', () => {
     const { container } = render(
       <EmotionHistoryView mode="ready" labels={LABELS} />
     );
-    expect(container.textContent).toContain('감정 흐름 차트');
+    expect(container.textContent).toContain('최근 한 달 감정 분포');
     expect(container.textContent).toContain('감정 달력');
     expect(container.textContent).toContain('이번 달 감정 요약');
     expect(container.textContent).toContain('AI 감정 분석');
   });
 
-  it('renders chart canvas when chartHasData=true in ready mode', () => {
+  it('renders the four-quadrant emotion distribution when chartHasData=true', () => {
     const { container } = render(
-      <EmotionHistoryView mode="ready" labels={LABELS} chartHasData={true} />
+      <EmotionHistoryView
+        mode="ready"
+        labels={LABELS}
+        chartHasData={true}
+        chartEmotions={[{ id: 'e1', emotion: '행복해', intensity: 4, date: '2026-07-20' }]}
+      />
     );
-    expect(container.querySelector('#emotion-chart')).toBeTruthy();
+    expect(container.querySelector('.ehq-chart')).toBeTruthy();
+    expect(container.textContent).toContain('편안 · 에너지↑');
+    expect(container.textContent).toContain('1건');
   });
 
   it('renders chart placeholder when chartHasData=false in ready mode', () => {
     const { container } = render(
       <EmotionHistoryView mode="ready" labels={LABELS} chartHasData={false} />
     );
-    expect(container.querySelector('#emotion-chart')).toBeFalsy();
+    expect(container.querySelector('.ehq-chart')).toBeFalsy();
     expect(container.querySelector('.placeholder-message')).toBeTruthy();
     expect(container.textContent).toContain('지난 달 감정 기록이 없어요.');
   });

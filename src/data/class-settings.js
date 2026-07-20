@@ -60,7 +60,8 @@ export function visibleModuleIds(moduleIds, hiddenModules) {
 }
 
 export const STUDENT_HOME_SITE_ICON_IDS = Object.freeze([
-  'auto', 'link', 'book', 'search', 'science', 'art', 'school', 'custom', 'globe',
+  'auto', 'link', 'book', 'search', 'science', 'art', 'school', 'globe',
+  'video', 'music', 'calculator', 'idea', 'nature', 'game', 'heart', 'language', 'sports', 'custom',
 ]);
 
 const STUDENT_HOME_CUSTOM_ICON_MAX_LENGTH = 140_000;

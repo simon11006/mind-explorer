@@ -7,54 +7,46 @@
   box-shadow: 0 6px 16px rgba(36, 77, 88, 0.08);
 }
 
-/* 설정 탭 카드형 grid의 한 칸(코너)으로 들어갈 때는 나란히 붙도록 바깥 여백만 제거 */
+/* 설정 탭의 통합 정보 카드 안에서는 별도의 컨테이너처럼 보이지 않도록 정리 */
 .settings-records-corner .sr-root {
-  margin: 0;
-  height: 100%;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid #e4efed;
+  border-radius: 0;
+  box-shadow: none;
 }
 
-/* 코너 칸은 항상 ~300px로 좁으므로, 뷰포트 기준이 아니라 이 자리에서는 항상
-   좁은 폭용 컬럼 수를 쓴다 (원래의 sr-tiles/sr-test-row 뷰포트 미디어쿼리는
-   전체 폭 카드를 전제로 한 값이라 여기선 맞지 않는다). */
+/* 통합 카드는 설정 grid 전체 너비를 쓰므로 요약 정보가 한눈에 들어오게 배치한다. */
 .settings-records-corner .sr-tiles {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .settings-records-corner .sr-test-row {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-.sr-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+@media (max-width: 900px) {
+  .settings-records-corner .sr-tiles {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-records-corner .sr-test-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.sr-head h3 {
-  margin: 0 0 4px;
-  font-size: 1.05rem;
-  color: #23424a;
+@media (max-width: 520px) {
+  .settings-records-corner .sr-test-row {
+    grid-template-columns: 1fr;
+  }
 }
 
-.sr-head p,
 .sr-tile-hint,
 .sr-test-date {
   margin: 0;
   color: #667985;
   font-size: 0.82rem;
-}
-
-.sr-badge {
-  flex: 0 0 auto;
-  border: 1px solid #b9e6df;
-  background: #eefbf8;
-  color: #257769;
-  border-radius: 999px;
-  padding: 3px 9px;
-  font-size: 0.72rem;
-  font-weight: 700;
 }
 
 .sr-tiles {
@@ -97,8 +89,8 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 5px;
-  border: 1px solid #eceff1;
-  background: #fafafa;
+  border: 1px solid #c7e7d8;
+  background: #f3fbf7;
   border-radius: 8px;
   padding: 8px;
   min-height: 58px;
@@ -126,8 +118,8 @@
   min-width: 22px;
   height: 22px;
   border-radius: 999px;
-  background: #e9eef1;
-  color: #40515a;
+  background: #3ba984;
+  color: #fff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -183,10 +175,6 @@
 }
 
 @media (max-width: 520px) {
-  .sr-head {
-    flex-direction: column;
-  }
-
   .sr-test-row {
     grid-template-columns: 1fr;
   }

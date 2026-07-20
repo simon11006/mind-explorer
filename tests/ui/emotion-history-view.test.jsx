@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import React from 'react';
 import { EmotionHistoryView, EmotionHistoryEmptyState } from '../../src/ui/emotion-history/EmotionHistoryView.jsx';
+import { EmotionQuadrantChart } from '../../src/ui/emotion-history/EmotionQuadrantChart.jsx';
 
 function collectText(node, acc = []) {
   if (node == null) return acc;
@@ -37,6 +38,14 @@ function flatten(node, out = []) {
   return out;
 }
 
+function containsComponent(node, component) {
+  if (node == null) return false;
+  if (Array.isArray(node)) return node.some((child) => containsComponent(child, component));
+  if (typeof node !== 'object') return false;
+  if (node.type === component) return true;
+  return containsComponent(node.props?.children, component);
+}
+
 describe('EmotionHistoryView', () => {
   it('renders loading mode by default', () => {
     const tree = EmotionHistoryView({});
@@ -49,20 +58,16 @@ describe('EmotionHistoryView', () => {
     expect(hasText(tree, '불러오는 중...')).toBe(true);
   });
 
-  it('renders canvas in ready mode when chartHasData=true', () => {
+  it('renders the quadrant chart in ready mode when chartHasData=true', () => {
     const tree = EmotionHistoryView({ mode: 'ready', chartHasData: true });
-    const nodes = flatten(tree);
-    const canvas = nodes.find(n => n.type === 'canvas' && n.props?.id === 'emotion-chart');
-    expect(canvas).toBeTruthy();
+    expect(containsComponent(tree, EmotionQuadrantChart)).toBe(true);
   });
 
   it('renders placeholder when chartHasData=false in ready mode', () => {
     const labels = { chartEmptyMessage: '데이터 없음', flowChartTitle: '', calendarTitle: '', summaryTitle: '', aiAnalysisTitle: '', aiLoadingText: '' };
     const tree = EmotionHistoryView({ mode: 'ready', chartHasData: false, labels });
     expect(hasText(tree, '데이터 없음')).toBe(true);
-    const nodes = flatten(tree);
-    const canvas = nodes.find(n => n.type === 'canvas' && n.props?.id === 'emotion-chart');
-    expect(canvas).toBeUndefined();
+    expect(containsComponent(tree, EmotionQuadrantChart)).toBe(false);
   });
 
   it('renders section titles in ready mode', () => {

@@ -36,6 +36,14 @@
   margin: 8px 0;
 }
 
+#kfd-module .kfd-intro-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 #kfd-module .kfd-canvas-wrap {
   display: flex;
   flex-direction: column;
@@ -115,6 +123,41 @@
 
 #kfd-module .kfd-drawing-actions .btn {
   min-width: 150px;
+}
+
+/* 그림 단계는 태블릿 가로 화면에서 한 화면 안에 완결되어야 한다. 캔버스나
+   도구의 기능은 그대로 두고, 카드 안의 반복 여백만 KFD 전용으로 압축한다. */
+#kfd-drawing.module-content {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+#kfd-drawing.module-content > h2 {
+  margin: 0 0 10px;
+}
+
+#kfd-drawing.module-content .kfd-intro-message {
+  margin-bottom: 12px;
+}
+
+#kfd-drawing.module-content .kfd-intro-message p {
+  margin: 4px 0;
+}
+
+#kfd-drawing.module-content .kfd-canvas-wrap {
+  gap: 4px;
+}
+
+#kfd-drawing.module-content .drawing-options {
+  margin: 4px 0;
+}
+
+#kfd-drawing.module-content .drawing-container {
+  margin: 4px 0;
+}
+
+#kfd-drawing.module-content .kfd-drawing-actions {
+  margin-top: 4px;
 }
 
 #kfd-module .kfd-upload-preview {
@@ -354,5 +397,20 @@
 
   #kfd-module .kfd-size-control input[type="range"] {
     width: min(240px, 52vw);
+  }
+}
+
+/* 7~11인치 태블릿의 가로 화면에서는 여백을 더 줄이고 캔버스를 화면 높이에
+   맞춘다. 실제 캔버스의 좌표/저장 크기는 그대로라서 그리기 결과에는 영향이 없다. */
+@media (min-width: 641px) and (max-height: 900px) {
+  #kfd-drawing.module-content {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  #kfd-drawing.module-content .kfd-drawing-canvas {
+    height: min(400px, 42vh);
   }
 }

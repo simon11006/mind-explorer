@@ -19,7 +19,7 @@ describe('daily-quests: buildDailyQuests', () => {
       moduleId: 'worry',
       title: '친구들의 고민 살펴보기',
       completion: 'daily-visit',
-      xp: 0,
+      xp: 3,
     }));
   });
 

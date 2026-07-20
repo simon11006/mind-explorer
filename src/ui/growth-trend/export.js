@@ -1,4 +1,32 @@
+import { emotionQuadrant } from '../../data/emotion-analysis-v2.js';
+
 // teacher/t-growth-trend.js(성장 추이 분석)의 PDF/Excel 내보내기 로직. 그대로 옮긴 것이다.
+
+function quadrantOf(record, classifyEmotion) {
+  const quadrant = emotionQuadrant(record.emotion);
+  if (quadrant) return quadrant;
+  const legacy = classifyEmotion(record.emotion);
+  if (legacy === 'positive') return 'comfortableHigh';
+  if (legacy === 'negative') return 'uncomfortableHigh';
+  return null;
+}
+
+function quadrantSummary(records, classifyEmotion) {
+  const counts = { comfortableHigh: 0, comfortableLow: 0, uncomfortableHigh: 0, uncomfortableLow: 0 };
+  records.forEach((record) => {
+    const quadrant = quadrantOf(record, classifyEmotion);
+    if (quadrant) counts[quadrant] += 1;
+  });
+  const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+  const rate = (key) => total ? Number(((counts[key] / total) * 100).toFixed(2)) : 0;
+  return {
+    counts,
+    total,
+    rates: Object.fromEntries(Object.keys(counts).map((key) => [key, rate(key)])),
+    comfortableRate: total ? Number((((counts.comfortableHigh + counts.comfortableLow) / total) * 100).toFixed(2)) : 0,
+    uncomfortableRate: total ? Number((((counts.uncomfortableHigh + counts.uncomfortableLow) / total) * 100).toFixed(2)) : 0,
+  };
+}
 
 export async function exportGrowthTrendPDF(containerSelector, { selectedSchool, startMonth, endMonth, scope }) {
   const container = document.querySelector(containerSelector);
@@ -41,16 +69,18 @@ export function exportGrowthTrendExcel({ selectedSchool, startMonth, endMonth, m
 
   const wb = window.XLSX.utils.book_new();
 
-  const emotionSheetData = [['월', '긍정건수', '부정건수', '중립건수', '전체건수', '긍정비율(%)', '부정비율(%)']];
+  const emotionSheetData = [['월', '편안&에너지↑ 건수', '편안&에너지↓ 건수', '불편&에너지↑ 건수', '불편&에너지↓ 건수', '분류 기록수', '편안&에너지↑(%)', '편안&에너지↓(%)', '불편&에너지↑(%)', '불편&에너지↓(%)', '편안 영역(%)', '불편 영역(%)']];
   months.forEach((month) => {
     const me = emotionData.filter((e) => getMonthFromDate(e.date) === month);
-    const pos = me.filter((e) => classifyEmotion(e.emotion) === 'positive').length;
-    const neg = me.filter((e) => classifyEmotion(e.emotion) === 'negative').length;
-    const neu = me.length - pos - neg;
+    const summary = quadrantSummary(me, classifyEmotion);
     emotionSheetData.push([
-      formatMonth(month), pos, neg, neu, me.length,
-      me.length > 0 ? Math.round((pos / me.length) * 100) : 0,
-      me.length > 0 ? Math.round((neg / me.length) * 100) : 0,
+      formatMonth(month),
+      summary.counts.comfortableHigh, summary.counts.comfortableLow,
+      summary.counts.uncomfortableHigh, summary.counts.uncomfortableLow,
+      summary.total,
+      summary.rates.comfortableHigh, summary.rates.comfortableLow,
+      summary.rates.uncomfortableHigh, summary.rates.uncomfortableLow,
+      summary.comfortableRate, summary.uncomfortableRate,
     ]);
   });
   window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(emotionSheetData), '월별감정통계');
@@ -67,14 +97,16 @@ export function exportGrowthTrendExcel({ selectedSchool, startMonth, endMonth, m
   });
   window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(worrySheetData), '고민망원경');
 
-  const gradeSheetData = [['학년', '학생수', '총감정기록수', '긍정비율(%)']];
+  const gradeSheetData = [['학년', '학생수', '분류 감정기록수', '편안&에너지↑(%)', '편안&에너지↓(%)', '불편&에너지↑(%)', '불편&에너지↓(%)', '편안 영역(%)', '불편 영역(%)']];
   [3, 4, 5, 6].forEach((grade) => {
     const gs = studentData.filter((s) => parseInt(s.grade) === grade);
     const ge = emotionData.filter((e) => getStudentGrade(e) === grade);
-    const pos = ge.filter((e) => classifyEmotion(e.emotion) === 'positive').length;
+    const summary = quadrantSummary(ge, classifyEmotion);
     gradeSheetData.push([
-      `${grade}학년`, gs.length, ge.length,
-      ge.length > 0 ? Math.round((pos / ge.length) * 100) : 0,
+      `${grade}학년`, gs.length, summary.total,
+      summary.rates.comfortableHigh, summary.rates.comfortableLow,
+      summary.rates.uncomfortableHigh, summary.rates.uncomfortableLow,
+      summary.comfortableRate, summary.uncomfortableRate,
     ]);
   });
   window.XLSX.utils.book_append_sheet(wb, window.XLSX.utils.aoa_to_sheet(gradeSheetData), '학년별통계');

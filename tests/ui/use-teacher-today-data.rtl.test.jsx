@@ -63,6 +63,11 @@ describe('useTeacherTodayData', () => {
     expect(result.current.loading).toBe(false);
     expect(result.current.error).toBeNull();
     expect(result.current.students).toHaveLength(1);
+    expect(fetchClassEmotionRecordsByDate).toHaveBeenCalledTimes(1);
+    expect(fetchClassEmotionRecordsByDate).toHaveBeenCalledWith(
+      expect.objectContaining({ date: TODAY }),
+      expect.any(Object),
+    );
   });
 
   it('retries the class roster with string grade and class values', async () => {

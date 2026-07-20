@@ -9,13 +9,6 @@ vi.mock('../../src/app/AppStateContext.jsx', () => ({
   }),
 }));
 
-vi.mock('../../src/ui/student-profile/useActivityStats.js', () => ({
-  useActivityStats: () => ({
-    loading: false,
-    counts: { emotionCount: 5, sctCount: 2, htpCount: 1, postCount: 3, personalityCount: 1, friendshipCount: 0 },
-  }),
-}));
-
 vi.mock('../../src/data/student-header-background-repository.js', () => ({
   saveStudentHeaderBackground: vi.fn(async (_student, backgroundId) => backgroundId),
 }));
@@ -78,19 +71,21 @@ describe('StudentProfileShell (RTL)', () => {
     expect(container.textContent).toContain('메인 화면 배경이 바뀌었어요');
   });
 
-  it('renders activity stats counts from hook', () => {
+  it('combines student info and records in one settings card', () => {
     const { container } = render(<StudentProfileShell />);
-    expect(container.querySelector('#emotion-count').textContent).toBe('5');
-    expect(container.querySelector('#sct-count').textContent).toBe('2');
-    expect(container.querySelector('#htp-count').textContent).toBe('1');
-    expect(container.querySelector('#post-count').textContent).toBe('3');
-    expect(container.querySelector('#personality-count').textContent).toBe('1');
+    const card = container.querySelector('.settings-profile-records-card');
+    expect(card).toBeTruthy();
+    expect(card.textContent).toContain('내 정보 및 기록');
+    expect(card.querySelector('#user-school')).toBeTruthy();
+    expect(card.querySelector('#student-records-mount')).toBeTruthy();
+    expect(container.textContent).not.toContain('내 마음탐험 현황');
   });
 
   it('renders school and grade/class info in settings', () => {
     const { container } = render(<StudentProfileShell />);
     expect(container.querySelector('#user-school').textContent).toBe('A초');
     expect(container.querySelector('#user-grade-class').textContent).toBe('5학년 2반');
+    expect(container.querySelector('#user-number').textContent).toBe('10번');
   });
 
   it('renders user name in settings', () => {

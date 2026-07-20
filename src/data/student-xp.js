@@ -8,7 +8,10 @@
 export const XP_RULES = {
   emotionRecord: 10, // 감정나침반 하루 기록(emotions는 결정적 doc id = 하루 1개)
   testComplete: 30, // sct/htp/pitr/kfd/personality/relationship 검사 1건
-  worryPost: 15, // 고민망원경 글 1건
+  worryVisit: 3, // 고민망원경 하루 첫 방문
+  worryPost: 5, // 고민망원경 글 1건
+  worryComment: 1, // 고민망원경 댓글 1건
+  worryCommentSelected: 2, // 작성자가 선택한 댓글 추가 보너스
   learnedWord: 5, // 감정 단어 1개 학습(emotionWordProgress)
   learningLevelPassed: 25, // 감정 학습 레벨 통과(한 단계의 단어 전부 학습) 보너스
   badge: 20, // 배지 1개
@@ -57,14 +60,47 @@ function countLearnedWords(learnedWords) {
   return 0;
 }
 
-export function computeStudentXp({ emotions, tests, learningProgress, badges, learnedWords } = {}) {
+function sameActor(value, studentId) {
+  return String(value ?? '') === String(studentId ?? '');
+}
+
+export function computeWorryXp({ worryPosts, dailyActivities, studentId } = {}) {
+  const posts = Array.isArray(worryPosts) ? worryPosts : [];
+  const visits = (dailyActivities || []).filter((record) => record?.activity === 'worryVisit');
+  const ownPosts = studentId
+    ? posts.filter((post) => sameActor(post?.authorId ?? post?.studentId, studentId))
+    : posts;
+  const ownComments = posts.flatMap((post) => post?.comments || [])
+    .filter((comment) => studentId && sameActor(comment?.authorId, studentId) && !comment?.isTeacher);
+
+  const visitXp = visits.length * XP_RULES.worryVisit;
+  const postXp = ownPosts.length * XP_RULES.worryPost;
+  const commentXp = ownComments.length * XP_RULES.worryComment;
+  const selectedCommentXp = ownComments.filter((comment) => comment?.liked === true).length
+    * XP_RULES.worryCommentSelected;
+
+  return {
+    total: visitXp + postXp + commentXp + selectedCommentXp,
+    visits: visitXp,
+    posts: postXp,
+    comments: commentXp,
+    selectedComments: selectedCommentXp,
+  };
+}
+
+export function computeStudentXp({ emotions, tests, learningProgress, badges, learnedWords, worryPosts, dailyActivities, studentId } = {}) {
   const emotionXp = countArray(emotions) * XP_RULES.emotionRecord;
 
   let testCount = 0;
   for (const key of TEST_KEYS) testCount += countArray(tests?.[key]);
   const testXp = testCount * XP_RULES.testComplete;
 
-  const worryXp = countArray(tests?.worry) * XP_RULES.worryPost;
+  const worry = computeWorryXp({
+    worryPosts: Array.isArray(worryPosts) ? worryPosts : tests?.worry,
+    dailyActivities,
+    studentId,
+  });
+  const worryXp = worry.total;
 
   const passedCount = Array.isArray(learningProgress)
     ? learningProgress.filter((p) => p && p.passed === true).length
@@ -79,6 +115,7 @@ export function computeStudentXp({ emotions, tests, learningProgress, badges, le
     emotions: emotionXp,
     tests: testXp,
     worry: worryXp,
+    worryDetails: worry,
     learning: learningXp,
     words: wordXp,
     badges: badgeXp,

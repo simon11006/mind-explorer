@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, fireEvent } from '@testing-library/react';
 import { KfdCanvas } from '../../src/ui/kfd-module/KfdCanvas.jsx';
 
@@ -37,5 +37,20 @@ describe('KfdCanvas', () => {
     const canvasAfter = container.querySelector('canvas.kfd-drawing-canvas');
     expect(canvasAfter).toBeTruthy();
     expect(canvasAfter).toBe(canvasBefore);
+  });
+
+  it('provides previous, completion, and dashboard actions', () => {
+    const onPrevious = vi.fn();
+    const onDashboard = vi.fn();
+    const { getByText } = render(
+      <KfdCanvas onImageReady={() => {}} onPrevious={onPrevious} onDashboard={onDashboard} />
+    );
+
+    fireEvent.click(getByText('이전으로'));
+    fireEvent.click(getByText('대시보드로 돌아가기'));
+
+    expect(getByText('그림 완료')).toBeTruthy();
+    expect(onPrevious).toHaveBeenCalledTimes(1);
+    expect(onDashboard).toHaveBeenCalledTimes(1);
   });
 });

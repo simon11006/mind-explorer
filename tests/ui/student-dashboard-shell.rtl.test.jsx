@@ -70,7 +70,7 @@ describe('StudentDashboardShell (RTL)', () => {
     expect(container.querySelector('.modules-grid')).toBeNull();
   });
 
-  it('renders dashboard footer with 내 기록 보기/로그아웃/우리 반 탐험대 buttons', () => {
+  it('renders dashboard footer with 내 기록 보기/로그아웃/마음 탐험 순위 buttons', () => {
     const { container } = render(<StudentDashboardShell />);
     expect(container.querySelector('#student-profile-btn')).toBeTruthy();
     expect(container.querySelector('#student-dashboard-logout-btn')).toBeTruthy();

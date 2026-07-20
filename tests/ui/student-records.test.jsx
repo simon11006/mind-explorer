@@ -58,7 +58,7 @@ describe('StudentRecords', () => {
   it('renders normal state with empty data', () => {
     const emptyData = { emotions: [], tests: { sct: [], htp: [], personality: [], relationship: [], worry: [] }, learningProgress: [] };
     const tree = StudentRecords({ data: emptyData });
-    expect(hasText(tree, '내 기록 요약')).toBe(true);
+    expect(hasText(tree, '내 기록 요약')).toBe(false);
     expect(hasText(tree, '감정 기록')).toBe(true);
     expect(hasText(tree, '완료한 검사')).toBe(true);
   });
@@ -81,14 +81,6 @@ describe('StudentRecords', () => {
     };
     const tree = StudentRecords({ data });
     expect(hasText(tree, '행복')).toBe(true);
-  });
-
-  it('renders React island badge', () => {
-    const emptyData = { emotions: [], tests: { sct: [], htp: [], personality: [], relationship: [], worry: [] }, learningProgress: [] };
-    const tree = StudentRecords({ data: emptyData });
-    const nodes = flatten(tree);
-    const badge = nodes.find(n => n.props?.className === 'sr-badge');
-    expect(badge).toBeTruthy();
   });
 
   it('shows no emotion hint when no emotions', () => {

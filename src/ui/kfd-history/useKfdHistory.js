@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { db, collection, query, where, getDocs } from '../../app/firebase.js';
-import { fetchLatestKfdTest } from '../../data/kfd-repository.js';
+import { fetchKfdTestHistory } from '../../data/kfd-repository.js';
 
 const fsDeps = { db, collection, query, where, getDocs };
 
@@ -12,20 +12,20 @@ const fsDeps = { db, collection, query, where, getDocs };
  * TestHistorySkeleton 안에 독립적으로 렌더되는 별도 섹션(KfdHistoryCard)에 공급한다.
  */
 export function useKfdHistory(userInfo) {
-  const [state, setState] = useState({ loading: true, test: null });
+  const [state, setState] = useState({ loading: true, test: null, count: 0 });
 
   const fetchData = useCallback(async () => {
     if (!userInfo) {
-      setState({ loading: false, test: null });
+      setState({ loading: false, test: null, count: 0 });
       return;
     }
     setState((s) => ({ ...s, loading: true }));
     try {
-      const test = await fetchLatestKfdTest(userInfo, fsDeps);
-      setState({ loading: false, test });
+      const { test, count } = await fetchKfdTestHistory(userInfo, fsDeps);
+      setState({ loading: false, test, count });
     } catch (err) {
       console.error('KFD 검사 기록 조회 오류:', err);
-      setState({ loading: false, test: null });
+      setState({ loading: false, test: null, count: 0 });
     }
   }, [userInfo]);
 

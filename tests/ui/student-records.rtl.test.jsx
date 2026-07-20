@@ -40,9 +40,10 @@ describe('StudentRecords (RTL)', () => {
     expect(container.querySelector('.sr-root--error')).toBeTruthy();
   });
 
-  it('renders ready state with 내 기록 요약 heading', () => {
+  it('does not repeat the record summary heading inside the combined card', () => {
     const { container } = render(<StudentRecords data={SAMPLE_DATA} />);
-    expect(container.textContent).toContain('내 기록 요약');
+    expect(container.textContent).not.toContain('내 기록 요약');
+    expect(container.textContent).not.toContain('감정과 검사 활동을 한눈에 살펴봐요.');
   });
 
   it('renders emotion count stat tile', () => {
@@ -63,6 +64,14 @@ describe('StudentRecords (RTL)', () => {
     expect(testItems.length).toBeGreaterThan(0);
   });
 
+  it('uses the same card styling and requested label line breaks for every test', () => {
+    const { container } = render(<StudentRecords data={SAMPLE_DATA} />);
+    const worry = [...container.querySelectorAll('.sr-test')].find((item) => item.textContent.includes('고민 망원경'));
+    expect(worry).toBeTruthy();
+    expect(worry.classList.contains('sr-test--done')).toBe(false);
+    expect(container.querySelectorAll('.sr-test-name br')).toHaveLength(3);
+  });
+
   it('renders sr-root with aria-label when data provided', () => {
     const { container } = render(<StudentRecords data={SAMPLE_DATA} />);
     const root = container.querySelector('[aria-label="내 기록 요약"]');
@@ -76,8 +85,4 @@ describe('StudentRecords (RTL)', () => {
     expect(container.textContent).toContain('감정 기록');
   });
 
-  it('shows React island badge', () => {
-    const { container } = render(<StudentRecords data={SAMPLE_DATA} />);
-    expect(container.textContent).toContain('React island');
-  });
 });

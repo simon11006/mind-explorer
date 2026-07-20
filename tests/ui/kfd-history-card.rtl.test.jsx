@@ -30,6 +30,19 @@ afterEach(() => {
 });
 
 describe('KfdHistoryCard', () => {
+  it('updates the KFD summary count after loading', () => {
+    const countElement = document.createElement('div');
+    countElement.id = 'kfd-total-count';
+    countElement.dataset.countSuffix = '개';
+    document.body.appendChild(countElement);
+    useKfdHistory.mockReturnValue({ loading: false, test: null, count: 3 });
+
+    render(<KfdHistoryCard />);
+
+    expect(countElement.textContent).toBe('3개');
+    countElement.remove();
+  });
+
   it('shows loading state', () => {
     useKfdHistory.mockReturnValue({ loading: true, test: null });
     render(<KfdHistoryCard />);

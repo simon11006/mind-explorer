@@ -76,6 +76,21 @@ describe('TestHistorySkeleton', () => {
     expect(nodes.some(n => n.props?.id === 'relationship-history')).toBe(true);
   });
 
+  it('renders six test types in three two-column rows', () => {
+    const nodes = flatten(TestHistorySkeleton({}));
+    const rows = nodes.filter((node) => node.props?.className === 'two-column-test-content');
+
+    expect(rows).toHaveLength(3);
+    ['sct-history', 'htp-history', 'pitr-history', 'kfd-history', 'personality-history', 'relationship-history']
+      .forEach((id) => expect(nodes.some((node) => node.props?.id === id)).toBe(true));
+  });
+
+  it('renders all six summary cards including KFD', () => {
+    const nodes = flatten(TestHistorySkeleton({}));
+    ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship']
+      .forEach((id) => expect(nodes.some((node) => node.props?.id === `${id}-total-count`)).toBe(true));
+  });
+
   it('renders default SCT section title', () => {
     const tree = TestHistorySkeleton({});
     expect(hasText(tree, '생각 탐험수첩')).toBe(true);

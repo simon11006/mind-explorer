@@ -29,7 +29,7 @@ function drawGridGuide(ctx, width, height) {
  * 색상 선택 UI 없음 — 펜은 항상 KFD_PEN_COLOR(검정) 고정, 지우개는 흰색.
  * 업로드된 이미지는 항상 그레이스케일로 정규화한 뒤에만 부모로 전달한다.
  */
-export function KfdCanvas({ onImageReady, onDashboard }) {
+export function KfdCanvas({ onImageReady, onPrevious, onDashboard }) {
   const canvasRef = useRef(null);
   const ctxRef = useRef(null);
   const drawingRef = useRef(false);
@@ -333,13 +333,22 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
       </div>
 
       <div className="drawing-submit-area kfd-drawing-actions">
+        {onPrevious && (
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={onPrevious}
+          >
+            이전으로
+          </button>
+        )}
         <button
           type="button"
           className="btn"
           onClick={handleSubmit}
           disabled={mode === 'upload' && !uploadedPreview}
         >
-          ✅ 제출
+          그림 완료
         </button>
         {onDashboard && (
           <button

@@ -91,6 +91,16 @@ describe('KfdModuleShell', () => {
       expect(container.querySelector(`#kfd-${s}`).className).toContain('hidden');
     });
   });
+
+  it('returns to the dashboard from the introduction', () => {
+    const showScreenSpy = vi.fn();
+    window.showScreen = showScreenSpy;
+    const { container } = render(<KfdModuleShell />);
+
+    fireEvent.click(container.querySelector('#kfd-intro .btn-secondary'));
+
+    expect(showScreenSpy).toHaveBeenCalledWith('student-dashboard');
+  });
   it('안내 문구가 포용적 표현("함께 사는 가족")을 쓴다', () => {
     render(<KfdModuleShell />);
     expect(screen.getByText(/함께 사는 가족/)).toBeTruthy();

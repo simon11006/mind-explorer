@@ -3,7 +3,7 @@ import { useTeacherTodayData } from './useTeacherTodayData.js';
 import { getEmotionCategory, getEmotionIcon, getStudentEmoji as getStudentEmojiDefault, parseStudentId } from '../../app/legacy-utils-classic.js';
 import { checkSessionEmergency } from '../../data/ai-chat-safety.js';
 import { downloadTodayWeatherScreenshot } from './screenshot.js';
-import { TodayFamilyEmotionChart } from './TodayFamilyEmotionChart.jsx';
+import { TodayEmotionDistribution } from './TodayEmotionDistribution.jsx';
 import { StudentEmotionRecordCard } from './StudentEmotionRecordCard.jsx';
 import './family-emotion.css';
 
@@ -319,8 +319,15 @@ export function TeacherTodayView({
   getStudentEmoji = getStudentEmojiDefault,
   onScheduleFromToday = (id) => window.scheduleFromToday?.(id),
   onDownloadScreenshot = () => downloadTodayWeatherScreenshot(),
+  onRequestAI = () => window.generateAIRecommendation?.(),
   onRefreshAI = () => window.refreshAIRecommendation?.(),
 }) {
+  const [aiRequested, setAiRequested] = useState(false);
+
+  useEffect(() => {
+    setAiRequested(false);
+  }, [todayLabel]);
+
   if (needsFilter) return <FilterRequired />;
 
   const notParticipated = stats.notParticipated || [];
@@ -333,6 +340,11 @@ export function TeacherTodayView({
   });
   const sortedAiChatSessions = [...aiChatSessions].sort((a, b) => new Date(b.startTime) - new Date(a.startTime));
   const sortedTodayEmotions = [...todayEmotions].sort((a, b) => Number(a.studentNumber) - Number(b.studentNumber));
+
+  const requestAIRecommendation = () => {
+    setAiRequested(true);
+    window.setTimeout(onRequestAI, 0);
+  };
 
   return (
     <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
@@ -370,16 +382,14 @@ export function TeacherTodayView({
 
       <div className="dashboard-grid">
         <div className="dashboard-card">
-          <h3 className="today-section-title">
-            <i className="bx bx-pie-chart-alt-2" /> 오늘의 감정 분포
-            <span className="count-badge">{stats.participatedStudents || 0}명</span>
-          </h3>
-          <div className="chart-container">
-            <TodayFamilyEmotionChart emotionGroups={stats.emotionGroups} />
-          </div>
+          <TodayEmotionDistribution
+            emotionGroups={stats.emotionGroups}
+            records={todayEmotions}
+            participatedStudents={stats.participatedStudents || 0}
+          />
         </div>
 
-        <div className="dashboard-card">
+        <div className="dashboard-card today-nonparticipants-card">
           <h3 className="today-section-title">
             <i className="bx bx-user-x" /> 미참여 학생
             <span className="count-badge">{notParticipated.length}명</span>
@@ -454,31 +464,28 @@ export function TeacherTodayView({
         </div>
       </div>
 
-      <div className="dashboard-card full-width" style={{ marginBottom: 30 }}>
-        <h3 className="today-section-title">
-          <i className="bx bx-line-chart" /> 최근 한달 감정 추이
-        </h3>
-        <div className="chart-container" style={{ marginBottom: 0, height: 400 }}>
-          <canvas id="week-emotion-trend" />
-        </div>
-        <div className="chart-description" style={{ textAlign: 'center', marginTop: -20, marginBottom: 10, padding: 10, color: '#666', fontSize: 14 }}>
-          <p style={{ margin: 0, padding: '5px 0' }}><strong>감정 건강도</strong> (긍정% - 부정%) | +는 좋음(파랑), -는 주의(핑크), 0은 보통</p>
-        </div>
-      </div>
-
       <div className="ai-recommendation-section">
         <div className="section-header">
           <h3 className="section-title">
             <i className="bx bx-brain" /> 오늘의 AI 학급활동 추천
             <span className="ai-badge">AI</span>
           </h3>
-          {hasEmotions ? (
+          {aiRequested ? (
             <button className="btn btn-secondary btn-refresh" type="button" onClick={onRefreshAI}>
               <i className="bx bx-refresh" /> 새로운 추천
             </button>
-          ) : null}
+          ) : (
+            <button
+              className="btn ai-recommendation-request-button"
+              type="button"
+              disabled={!hasEmotions}
+              onClick={requestAIRecommendation}
+            >
+              <i className="bx bx-sparkles" /> 학급활동 추천받기
+            </button>
+          )}
         </div>
-        {hasEmotions ? (
+        {aiRequested ? (
           <div id="ai-recommendation-content" className="ai-recommendation-content">
             <div className="loading-recommendation">
               <div className="loading-spinner" />
@@ -486,11 +493,10 @@ export function TeacherTodayView({
             </div>
           </div>
         ) : (
-          <div className="no-emotions-section">
-            <div className="no-emotions-card">
-              <div className="no-emotions-icon">📭</div>
-              <h3>오늘 기록된 감정기록이 없습니다</h3>
-              <p>학생들이 감정을 기록하면 AI가 맞춤형 학급활동을 추천해드릴게요.</p>
+          <div className="ai-recommendation-request">
+            <div>
+              <strong>{hasEmotions ? '오늘의 감정 기록을 바탕으로 활동을 추천합니다.' : '오늘 기록된 감정이 없습니다.'}</strong>
+              <p>{hasEmotions ? '교사가 요청할 때만 AI 분석을 시작합니다.' : '학생의 감정 기록이 생기면 추천을 요청할 수 있습니다.'}</p>
             </div>
           </div>
         )}
@@ -528,14 +534,7 @@ export function TeacherTodayViewManaged({ teacherInfo }) {
     if (hookData.loading) return;
     window.currentStats = hookData.stats;
     window.currentEmotions = hookData.todayEmotions;
-    const t1 = setTimeout(() => {
-      window.drawWeekEmotionTrend?.(hookData.weekEmotions);
-    }, 50);
-    const t2 = hookData.todayEmotions.length > 0
-      ? setTimeout(() => window.generateAIRecommendation?.(), 200)
-      : null;
-    return () => { clearTimeout(t1); if (t2) clearTimeout(t2); };
-  }, [hookData.loading, hookData.stats, hookData.todayEmotions, hookData.weekEmotions]);
+  }, [hookData.loading, hookData.stats, hookData.todayEmotions]);
 
   if (hookData.loading) {
     return (

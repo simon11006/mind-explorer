@@ -81,9 +81,11 @@ export function buildAcademicReport({
   relationship,
   qualitative,
   reliability,
+  familyComparison,
+  riskSignals,
 }) {
   const target = analysisTarget || '분석 대상 집단';
-  const method = `본 분석은 ${target}의 사전 측정(${prePeriod})과 사후 측정(${postPeriod}) 당시 학급에 속해 측정에 참여한 학생 전체를 각 시점의 집단으로 정의하였다. 전입·전출로 두 집단의 구성이 달라질 수 있으므로 완전 대응 사례만 남기는 방식은 주 분석으로 사용하지 않았다. 두 시점에 일부 학생이 중복되면 반복 관측의 상관과 한 시점에만 존재하는 관측을 함께 반영하는 Welch형 부분중첩 표본 t 검정을, 중복 학생이 없으면 Welch 독립표본 t 검정을, 모든 학생이 동일하면 대응표본 t 검정을 자동 적용하였다. 평균 차이의 95% 신뢰구간과 Hedges' g를 제시하였고, 복수 지표의 가족wise 오류율을 통제하기 위해 Holm 방식으로 p값을 보정하였다. 최종 유의수준은 α = .05로 설정하였다.`;
+  const method = `본 분석은 ${target}의 사전 측정(${prePeriod})과 사후 측정(${postPeriod}) 당시 학급에 속해 측정에 참여한 학생 전체를 각 시점의 집단으로 정의하였다. 감정 기록은 편안&에너지↑, 편안&에너지↓, 불편&에너지↑, 불편&에너지↓의 4영역으로 분류하고 학생별 영역 구성비를 산출하였다. 전입·전출로 두 집단의 구성이 달라질 수 있으므로 완전 대응 사례만 남기는 방식은 주 분석으로 사용하지 않았다. 두 시점에 일부 학생이 중복되면 반복 관측의 상관과 한 시점에만 존재하는 관측을 함께 반영하는 Welch형 부분중첩 표본 t 검정을, 중복 학생이 없으면 Welch 독립표본 t 검정을, 모든 학생이 동일하면 대응표본 t 검정을 자동 적용하였다. 평균 차이의 95% 신뢰구간과 Hedges' g를 제시하였고, 복수 지표의 가족wise 오류율을 통제하기 위해 Holm 방식으로 p값을 보정하였다. 최종 유의수준은 α = .05로 설정하였다.`;
 
   const coverageText = `두 시점에 모두 관측된 지속 재학생은 ${pairedN}명으로, 더 큰 시점 집단 대비 중첩률은 ${formatStat(coverage)}%였다.`;
   const turnoverText = preOnlyN || postOnlyN
@@ -99,23 +101,31 @@ export function buildAcademicReport({
   const relationshipText = relationship
     ? `교우관계 자료는 한 학급 관계망의 상호의존적 구조를 고려하여 추론통계량을 산출하지 않고 기술적으로 비교하였다. 사전·사후 관계망 참여자는 각각 ${relationship.preParticipants}명과 ${relationship.postParticipants}명이었다. ${relationship.rows.map((row) => `${row.label}은 ${formatStat(row.pre)}${row.unit}에서 ${formatStat(row.post)}${row.unit}로 ${row.delta > 0 ? '증가' : row.delta < 0 ? '감소' : '유지'}하였다`).join(', ')}.`
     : '';
+  const emotionFamilyText = familyComparison
+    ? `사전에는 실제 감정 단어 ${familyComparison.pre.vocabularyCount}개가 ${familyComparison.pre.total}건 기록되었고, 사후에는 ${familyComparison.post.vocabularyCount}개가 ${familyComparison.post.total}건 기록되었다. 감정 가족별 구성비 변화는 ${familyComparison.rows.map((row) => `${row.label} ${formatStat(row.preRate)}%에서 ${formatStat(row.postRate)}%`).join(', ')}로 나타났다. 이 값은 기록 건수 기반 기술통계이며 학생별 반복 기록의 상관을 고려하여 p값을 산출하지 않았다.`
+    : '';
+  const riskSignalText = riskSignals
+    ? `불편&에너지↑ 정서를 2회 이상 기록한 학생은 사전 ${riskSignals.pre.highEnergyRepeated}명, 사후 ${riskSignals.post.highEnergyRepeated}명이었고, 불편&에너지↓ 정서를 2회 이상 기록한 학생은 각각 ${riskSignals.pre.lowEnergyRepeated}명과 ${riskSignals.post.lowEnergyRepeated}명이었다. 강도 4~5의 불편 정서 기록 비율에 대한 학생별 평균은 사전 ${formatStat(riskSignals.pre.highIntensityRate)}%, 사후 ${formatStat(riskSignals.post.highIntensityRate)}%였다. 이는 진단 기준이 아니라 교실 관찰과 개별 확인을 위한 보조 신호로 해석하였다.`
+    : '';
   const qualitativeText = qualitative
     ? `SCT 자료는 사전 ${qualitative.sct.preCount}건, 사후 ${qualitative.sct.postCount}건이었고, HTP 자료는 사전 ${qualitative.htp.preCount}건, 사후 ${qualitative.htp.postCount}건이었다. 두 검사는 현재 표준화 수치 채점값이 저장되지 않으므로 p값과 효과크기를 산출하지 않았으며, 저장된 분류와 분석문은 질적 보조자료로만 해석하였다.`
     : '';
   const reliabilityText = reliability?.length
     ? `Big Five 영역별 내적 일관성은 사전과 사후에 각각 산출하였다. ${reliability.map((row) => `${row.label}: 사전 α = ${formatStat(row.preAlpha)}, 사후 α = ${formatStat(row.postAlpha)}`).join('; ')}. α가 산출되지 않은 영역은 완전 문항응답이 3명 미만이거나 총점 분산이 0인 경우이며, 해당 영역의 변화 결과는 탐색적으로 해석하였다.`
     : 'Big Five 문항 수준 자료가 충분하지 않아 척도 내적 일관성을 산출하지 못하였다.';
-  const limitations = `본 분석은 비교집단이 없는 반복 횡단 집단 비교이므로 관찰된 차이를 교육활동의 인과효과로 단정할 수 없다. 특히 전입·전출에 따른 학급 구성 변화와 시점의 효과가 함께 반영되므로, 집단 평균 차이는 개인의 평균 성장과 구분하여 해석해야 한다. 감정 기록은 자기선택적 반복 기록이어서 학생별 기록 빈도와 응답 성향의 영향을 받을 수 있다. Big Five 결과는 점수의 증가가 곧 개선을 뜻하지 않으며, 사용 척도의 연령 적합성·내적 일관성·측정동일성이 별도로 검증되지 않은 경우 탐색적으로 해석해야 한다. SCT와 HTP의 AI 생성 분석문은 표준화된 심리측정 점수가 아니므로 임상적 진단이나 정량적 효과 검정에 사용하지 않았다.`;
+  const limitations = `본 분석은 비교집단이 없는 반복 횡단 집단 비교이므로 관찰된 차이를 교육활동의 인과효과로 단정할 수 없다. 특히 전입·전출에 따른 학급 구성 변화와 시점의 효과가 함께 반영되므로, 집단 평균 차이는 개인의 평균 성장과 구분하여 해석해야 한다. 감정 기록은 자기선택적 반복 기록이어서 학생별 기록 빈도와 응답 성향의 영향을 받을 수 있다. 4영역과 감정 가족의 증감은 그 자체로 심리적 개선이나 악화를 뜻하지 않으며, 해당 시점에 실제 사용 가능했던 어휘와 교실 맥락을 함께 검토해야 한다. Big Five 결과는 점수의 증가가 곧 개선을 뜻하지 않으며, 사용 척도의 연령 적합성·내적 일관성·측정동일성이 별도로 검증되지 않은 경우 탐색적으로 해석해야 한다. SCT와 HTP의 AI 생성 분석문은 표준화된 심리측정 점수가 아니므로 임상적 진단이나 정량적 효과 검정에 사용하지 않았다.`;
   const fullText = [
     `연구방법\n${method}`,
     `자료 검증\n${validation}`,
     `집단 사전·사후 결과\n${resultParagraphs.join('\n\n')}`,
     pairedText ? `지속 재학생 참고 분석\n${pairedText}` : '',
+    emotionFamilyText ? `감정 가족 변화\n${emotionFamilyText}` : '',
+    riskSignalText ? `관찰 지원 지표\n${riskSignalText}` : '',
     relationshipText ? `교우관계 변화\n${relationshipText}` : '',
     qualitativeText ? `질적 검사자료\n${qualitativeText}` : '',
     `척도 신뢰도\n${reliabilityText}`,
     `연구의 제한점\n${limitations}`,
   ].filter(Boolean).join('\n\n');
 
-  return { method, validation, resultParagraphs, pairedText, relationshipText, qualitativeText, reliabilityText, limitations, fullText };
+  return { method, validation, resultParagraphs, pairedText, emotionFamilyText, riskSignalText, relationshipText, qualitativeText, reliabilityText, limitations, fullText };
 }

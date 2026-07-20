@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useKfdHistory } from './useKfdHistory.js';
 import { KfdResultView } from '../kfd-result/KfdResultView.jsx';
 import { AppState } from '../../app/app-classic.js';
@@ -11,8 +11,16 @@ import { AppState } from '../../app/app-classic.js';
  */
 export function KfdHistoryCard() {
   const currentUser = AppState?.currentUser || null;
-  const { loading, test } = useKfdHistory(currentUser);
+  const { loading, test, count = 0 } = useKfdHistory(currentUser);
   const [showResult, setShowResult] = useState(false);
+
+  useEffect(() => {
+    if (loading) return;
+    const countElement = document.getElementById('kfd-total-count');
+    if (!countElement) return;
+    const suffix = countElement.dataset.countSuffix || '개';
+    countElement.textContent = `${count}${suffix}`;
+  }, [count, loading]);
 
   return (
     <>

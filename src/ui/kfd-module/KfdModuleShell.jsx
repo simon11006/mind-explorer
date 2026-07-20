@@ -161,14 +161,19 @@ export function KfdModuleShell() {
           </p>
           <p>연필로 그리듯 검정 펜으로만 그려요.</p>
         </div>
-        <button
-          id="start-kfd"
-          className="btn"
-          type="button"
-          onClick={() => setScreen('drawing')}
-        >
-          🚀 탐험 시작하기!
-        </button>
+        <div className="kfd-intro-actions">
+          <button
+            id="start-kfd"
+            className="btn"
+            type="button"
+            onClick={() => setScreen('drawing')}
+          >
+            🚀 탐험 시작하기!
+          </button>
+          <button className="btn btn-secondary" type="button" onClick={goDashboard}>
+            대시보드로 돌아가기
+          </button>
+        </div>
       </div>
 
       {/* KFD 그림 그리기 화면 */}
@@ -182,7 +187,11 @@ export function KfdModuleShell() {
             정답은 없으니까 여러분이 생각나는 대로 마음껏 그리면 돼요!
           </p>
         </div>
-        <KfdCanvas onImageReady={handleDrawingReady} onDashboard={goDashboard} />
+        <KfdCanvas
+          onImageReady={handleDrawingReady}
+          onPrevious={() => setScreen('intro')}
+          onDashboard={goDashboard}
+        />
       </div>
 
       {/* KFD 질문 화면 */}

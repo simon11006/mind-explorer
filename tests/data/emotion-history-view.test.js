@@ -8,6 +8,7 @@ describe('EmotionHistoryView', () => {
     const html = renderToStaticMarkup(React.createElement(EmotionHistoryView, {
       mode: 'ready',
       chartHasData: true,
+      chartEmotions: [{ id: 'e1', emotion: '행복해', intensity: 4, date: '2026-07-20' }],
       labels: {
         flowChartTitle: 'flow',
         calendarTitle: 'calendar',
@@ -18,7 +19,7 @@ describe('EmotionHistoryView', () => {
     }));
 
     expect(html).toContain('class="emotion-history-react"');
-    expect(html).toContain('id="emotion-chart"');
+    expect(html).toContain('class="ehq-chart"');
     expect(html).toContain('class="calendar-content"');
     expect(html).toContain('class="stats-content"');
     expect(html).toContain('ai-analysis-section');
@@ -36,6 +37,6 @@ describe('EmotionHistoryView', () => {
     }));
 
     expect(html).toContain('empty chart');
-    expect(html).not.toContain('id="emotion-chart"');
+    expect(html).not.toContain('class="ehq-chart"');
   });
 });

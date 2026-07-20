@@ -1,6 +1,5 @@
 import React from 'react';
 import { useAppState } from '../../app/AppStateContext.jsx';
-import { useActivityStats } from './useActivityStats.js';
 import { HeaderBackgroundPicker } from './HeaderBackgroundPicker.jsx';
 import './student-profile-backgrounds.css';
 
@@ -34,11 +33,7 @@ const AVATARS = [
 ];
 
 export function StudentProfileShell() {
-  const { currentUser, userType } = useAppState();
-  // AppStateContext가 이제 실제 AppState를 반영하므로(Phase 13c), 교사/관리자로 로그인한
-  // 세션에서도 이 컴포넌트가 마운트돼 있으면 currentUser가 채워진다 — 학생이 아닐 때는
-  // 학생 전용 활동 통계 조회(useActivityStats)를 건너뛴다(잘못된 필드로 Firestore 쿼리 방지).
-  const { counts } = useActivityStats(userType === 'student' ? currentUser : null);
+  const { currentUser } = useAppState();
 
   const grade = currentUser?.grade || '';
   const cls = currentUser?.class || '';
@@ -122,7 +117,28 @@ export function StudentProfileShell() {
 
       <div className="tab-content" id="settings">
         <div className="settings-container">
-          <div id="student-records-mount" className="settings-records-corner" />
+          <div className="settings-card settings-profile-records-card">
+            <div className="settings-card-header">
+              <div className="settings-icon">📋</div>
+              <h3>내 정보 및 기록</h3>
+            </div>
+            <div className="settings-options">
+              <div className="user-info settings-profile-info">
+                <p><strong data-i18n="profile.settings.userInfo.school">학교:</strong> <span id="user-school">{school}</span></p>
+                <p><strong data-i18n="profile.settings.userInfo.gradeClass">학년/반:</strong> <span id="user-grade-class">{grade ? `${grade}학년 ${cls}반` : ''}</span></p>
+                <p><strong>번호:</strong> <span id="user-number">{number ? `${number}번` : ''}</span></p>
+                <p className="settings-profile-name">
+                  <strong data-i18n="profile.settings.userInfo.name">이름:</strong>
+                  <span id="user-name-display">{name}</span>
+                  <input type="text" id="user-name-input" className="name-edit-input hidden" placeholder="이름을 입력하세요" maxLength={10} />
+                  <button id="edit-name-btn" className="edit-btn" data-action="edit-user-name" data-i18n="profile.settings.userInfo.editButton">수정</button>
+                  <button id="save-name-btn" className="save-btn hidden" data-action="save-user-name" data-i18n="profile.settings.userInfo.saveButton">저장</button>
+                  <button id="cancel-name-btn" className="cancel-btn hidden" data-action="cancel-edit-name" data-i18n="profile.settings.userInfo.cancelButton">취소</button>
+                </p>
+              </div>
+              <div id="student-records-mount" className="settings-records-corner" />
+            </div>
+          </div>
 
           <div className="settings-card">
             <div className="settings-card-header">
@@ -206,88 +222,13 @@ export function StudentProfileShell() {
 
           <div className="settings-card">
             <div className="settings-card-header">
-              <div className="settings-icon">📋</div>
-              <h3 data-i18n="profile.settings.userInfo.title">내 정보 보기</h3>
-            </div>
-            <div className="settings-options">
-              <div className="user-info">
-                <p><strong data-i18n="profile.settings.userInfo.school">학교:</strong> <span id="user-school">{school}</span></p>
-                <p><strong data-i18n="profile.settings.userInfo.gradeClass">학년/반:</strong> <span id="user-grade-class">{grade ? `${grade}학년 ${cls}반` : ''}</span></p>
-                <p>
-                  <strong data-i18n="profile.settings.userInfo.name">이름:</strong>
-                  <span id="user-name-display">{name}</span>
-                  <input type="text" id="user-name-input" className="name-edit-input hidden" placeholder="이름을 입력하세요" maxLength={10} />
-                  <button id="edit-name-btn" className="edit-btn" data-action="edit-user-name" data-i18n="profile.settings.userInfo.editButton">수정</button>
-                  <button id="save-name-btn" className="save-btn hidden" data-action="save-user-name" data-i18n="profile.settings.userInfo.saveButton">저장</button>
-                  <button id="cancel-name-btn" className="cancel-btn hidden" data-action="cancel-edit-name" data-i18n="profile.settings.userInfo.cancelButton">취소</button>
-                </p>
-              </div>
-              <div className="activity-stats">
-                <h4 data-i18n="profile.settings.userInfo.activityTitle">내 마음탐험 현황</h4>
-                <div className="stats-grid">
-                  <div className="stats-item">
-                    <div className="stats-icon">😊</div>
-                    <div className="stats-info">
-                      <span className="stats-count" id="emotion-count">{counts.emotionCount}</span>
-                      <span className="stats-label" data-i18n="profile.settings.userInfo.emotionCount">감정 기록</span>
-                    </div>
-                  </div>
-                  <div className="stats-item">
-                    <div className="stats-icon">📝</div>
-                    <div className="stats-info">
-                      <span className="stats-count" id="sct-count">{counts.sctCount}</span>
-                      <span className="stats-label" data-i18n="profile.settings.userInfo.sctTitle">생각 탐험수첩</span>
-                    </div>
-                  </div>
-                  <div className="stats-item">
-                    <div className="stats-icon">🎨</div>
-                    <div className="stats-info">
-                      <span className="stats-count" id="htp-count">{counts.htpCount}</span>
-                      <span className="stats-label" data-i18n="profile.settings.userInfo.htpTitle">마음 그림여행</span>
-                    </div>
-                  </div>
-                  <div className="stats-item">
-                    <div className="stats-icon">☔</div>
-                    <div className="stats-info">
-                      <span className="stats-count" id="pitr-count">{counts.pitrCount}</span>
-                      <span className="stats-label">비 내리는 날 내 마음 탐험</span>
-                    </div>
-                  </div>
-                  <div className="stats-item">
-                    <div className="stats-icon">💭</div>
-                    <div className="stats-info">
-                      <span className="stats-count" id="post-count">{counts.postCount}</span>
-                      <span className="stats-label" data-i18n="profile.settings.userInfo.postCount">고민 나누기</span>
-                    </div>
-                  </div>
-                  <div className="stats-item">
-                    <div className="stats-icon">🔍</div>
-                    <div className="stats-info">
-                      <span className="stats-count" id="personality-count">{counts.personalityCount}</span>
-                      <span className="stats-label" data-i18n="profile.settings.userInfo.personalityTitle">성격돋보기</span>
-                    </div>
-                  </div>
-                  <div className="stats-item">
-                    <div className="stats-icon">🤝</div>
-                    <div className="stats-info">
-                      <span className="stats-count" id="friendship-count">{counts.friendshipCount}</span>
-                      <span className="stats-label" data-i18n="profile.settings.userInfo.friendshipTitle">교우관계지도</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="settings-card">
-            <div className="settings-card-header">
               <div className="settings-icon">ℹ️</div>
               <h3 data-i18n="profile.settings.appInfo.title">앱 정보</h3>
             </div>
             <div className="settings-options">
               <div className="app-info">
                 <p><strong data-i18n="profile.settings.appInfo.appName">앱 이름:</strong> <span data-i18n="profile.settings.appInfo.appNameValue">마음탐험대</span></p>
-                <p><strong data-i18n="profile.settings.appInfo.version">버전:</strong> <span data-i18n="profile.settings.appInfo.versionValue">1.0.0</span></p>
+                <p><strong data-i18n="profile.settings.appInfo.version">버전:</strong> <span data-i18n="profile.settings.appInfo.versionValue">2.0.0</span></p>
                 <p><strong data-i18n="profile.settings.appInfo.developer">개발:</strong> <span data-i18n="profile.settings.appInfo.developerValue">마음탐험대 개발팀</span></p>
               </div>
             </div>

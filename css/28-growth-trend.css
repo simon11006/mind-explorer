@@ -1010,6 +1010,61 @@
     line-height: 1.6;
 }
 
+.ppa-interpretation-note {
+    margin: 14px 0 0;
+    padding: 11px 13px;
+    background: #f5f7f9;
+    color: #5f7083;
+    font-size: 0.78rem;
+    line-height: 1.55;
+}
+
+.ppa-vocabulary-summary,
+.ppa-risk-signal-grid {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.ppa-vocabulary-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ppa-risk-signal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ppa-vocabulary-summary > div,
+.ppa-risk-signal-grid > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 13px 15px;
+    background: #f2f6f8;
+}
+
+.ppa-vocabulary-summary span,
+.ppa-risk-signal-grid span {
+    color: #607287;
+    font-size: 0.73rem;
+    font-weight: 700;
+}
+
+.ppa-vocabulary-summary strong,
+.ppa-risk-signal-grid strong {
+    margin-top: 5px;
+    color: #17344d;
+    font-size: 1rem;
+}
+
+.ppa-vocabulary-summary small,
+.ppa-risk-signal-grid small {
+    margin-top: 4px;
+    color: #758598;
+    font-size: 0.7rem;
+    line-height: 1.45;
+}
+
 .ppa-kicker {
     display: block;
     margin-bottom: 5px;
@@ -1394,6 +1449,9 @@
     color: #5f7185;
     font-size: 0.74rem;
     font-weight: 750;
+    line-height: 1.35;
+    text-align: center;
+    word-break: keep-all;
     cursor: pointer;
 }
 
@@ -1674,6 +1732,10 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .ppa-risk-signal-grid {
+        grid-template-columns: 1fr;
+    }
+
     .ppa-summary-metrics > div:nth-child(3) {
         border-left: 0;
         border-top: 1px solid #d8e1ea;
@@ -1730,6 +1792,7 @@
 
     .ppa-report-meta,
     .ppa-summary-metrics,
+    .ppa-vocabulary-summary,
     .ppa-method-section ul {
         grid-template-columns: 1fr;
     }

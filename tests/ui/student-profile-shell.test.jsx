@@ -99,6 +99,15 @@ describe('StudentProfileShell', () => {
     expect(gradeClass?.props?.children).toBe('4학년 1반');
   });
 
+  it('renders student number from currentUser', () => {
+    useAppState.mockReturnValue({
+      currentUser: { school: '마음초등학교', grade: '4', class: '1', number: '3', name: '박탐험' },
+    });
+    const tree = StudentProfileShell({});
+    const studentNumber = findById(tree, 'user-number');
+    expect(studentNumber?.props?.children).toBe('3번');
+  });
+
   it('renders name from currentUser', () => {
     useAppState.mockReturnValue({
       currentUser: { school: '마음초등학교', grade: '5', class: '3', number: '12', name: '이탐험' },

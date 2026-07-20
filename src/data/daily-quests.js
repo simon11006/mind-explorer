@@ -10,7 +10,7 @@ import { XP_RULES } from './student-xp.js';
 import { wordsLearnedOn } from './emotion-word-progress.js';
 
 /*
- * 매일 미션 2개: ① 오늘 마음 기록(감정나침반) ② 오늘의 감정 단어 학습(하루 1단어 미니 레슨).
+ * 매일 미션: 오늘 마음 기록, 감정 단어 학습, 고민망원경 하루 방문.
  * learnedWords: emotionWordProgress의 { 이름: 'YYYY-MM-DD' } 맵.
  * remainingWordCount: 지금 배울 수 있는 풀에서 아직 안 배운 단어 수(훅이 계산).
  */
@@ -54,7 +54,7 @@ export function buildDailyQuests({ emotions, todayYmd, classLevel, learnedWords,
     icon: '👀',
     title: '친구들의 고민 살펴보기',
     description: '고민망원경에서 친구들의 이야기를 읽어봐요',
-    xp: 0,
+    xp: XP_RULES.worryVisit,
     done: false,
     completion: 'daily-visit',
   });
@@ -111,7 +111,7 @@ export function buildTeacherMissionItems({ missions, tests, emotions, todayYmd }
     if (mission.dueDate && String(mission.dueDate) < String(todayYmd)) continue; // 마감 지난 미션 숨김
 
     const records = mission.testId === 'emotion' ? emotions : tests?.[mission.testId];
-    // 표시 XP는 파생 XP 규칙과 일치시킨다(감정 10 / 고민 15 / 그 외 검사 30).
+    // 표시 XP는 파생 XP 규칙과 일치시킨다(감정 10 / 고민 글 5 / 그 외 검사 30).
     const xp = mission.testId === 'emotion'
       ? XP_RULES.emotionRecord
       : mission.testId === 'worry'

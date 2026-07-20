@@ -1,6 +1,8 @@
 import { testCollections } from './collections.js';
 import { normalizeStudentHomeSiteIcon } from './class-settings.js';
 
+// 'custom'(아이콘 직접 추가)은 프리셋 아이콘이 아니라 "추가하기" 동작이라, 다른 사이트 아이콘
+// 프리셋과 헷갈리지 않도록 목록의 맨 끝에 둔다(UI에서도 점선 테두리로 시각적으로 구분).
 export const STUDENT_HOME_SITE_ICONS = Object.freeze([
   { id: 'auto', label: '사이트 아이콘 자동', className: 'bx bx-globe-alt' },
   { id: 'link', label: '링크', className: 'bx bx-link' },
@@ -9,8 +11,17 @@ export const STUDENT_HOME_SITE_ICONS = Object.freeze([
   { id: 'science', label: '과학', className: 'bx bx-test-tube' },
   { id: 'art', label: '미술', className: 'bx bx-palette' },
   { id: 'school', label: '학교', className: 'bx bx-building-house' },
-  { id: 'custom', label: '아이콘 직접 추가', className: 'bx bx-plus' },
   { id: 'globe', label: '웹사이트', className: 'bx bx-world' },
+  { id: 'video', label: '영상', className: 'bx bx-video' },
+  { id: 'music', label: '음악', className: 'bx bx-music' },
+  { id: 'calculator', label: '계산', className: 'bx bx-calculator' },
+  { id: 'idea', label: '아이디어', className: 'bx bx-bulb' },
+  { id: 'nature', label: '자연', className: 'bx bx-leaf' },
+  { id: 'game', label: '게임', className: 'bx bx-joystick' },
+  { id: 'heart', label: '마음', className: 'bx bx-heart' },
+  { id: 'language', label: '언어', className: 'bx bx-font-family' },
+  { id: 'sports', label: '운동', className: 'bx bx-football' },
+  { id: 'custom', label: '아이콘 직접 추가', className: 'bx bx-plus' },
 ]);
 
 export function resolveStudentHomeSiteIcon(icon) {

@@ -16,10 +16,10 @@ function pickInitialTab(isAdminMode, measureEnabled) {
 
 // t-growth-trend.js Phase P 완료 — 이 컴포넌트가 useGrowthTrendData로 데이터/스코프/서브탭
 // 상태를 전부 소유하고, 서브탭 5개 각각을 실제 React 컴포넌트로 렌더한다.
-export function GrowthTrendManaged({ isAdminMode = false, teacherInfo = {} }) {
+export function GrowthTrendManaged({ isAdminMode = false, teacherInfo = {}, adminFilters = {} }) {
   const measureEnabled = true;
   const [activeTab, setActiveTab] = useState(() => pickInitialTab(isAdminMode, measureEnabled));
-  const growthData = useGrowthTrendData({ isAdminMode, teacherInfo });
+  const growthData = useGrowthTrendData({ isAdminMode, teacherInfo, adminFilters });
 
   // 교사 모드인데 계정에 학교 정보가 없으면 안내(원본 renderGrowthTrendTab()의 조기 반환과 동일).
   if (!isAdminMode && !teacherInfo?.school) {

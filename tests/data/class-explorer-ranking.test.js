@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildClassExplorerRanking } from '../../src/data/class-explorer-ranking.js';
+import { buildClassExplorerRanking, buildExplorerRankings } from '../../src/data/class-explorer-ranking.js';
 
 const identity = { school: '한국초', grade: '4', class: '1' };
 const students = [
@@ -23,12 +23,63 @@ describe('class explorer ranking', () => {
 
     expect(rows.map((row) => [row.name, row.totalXp, row.rank])).toEqual([
       ['권율', 60, 1],
-      ['지우', 55, 2],
+      ['지우', 45, 2],
     ]);
   });
 
   it('gives equal XP the same rank', () => {
     const rows = buildClassExplorerRanking(students, {}, identity);
     expect(rows.map((row) => row.rank)).toEqual([1, 1]);
+  });
+
+  it('includes worry visits, posts, comments, and selected-comment bonuses', () => {
+    const rows = buildClassExplorerRanking([
+      { id: 'student-1', school: '한국초', grade: 4, class: 1, number: 1, name: '권율' },
+      { id: 'student-2', school: '한국초', grade: 4, class: 1, number: 2, name: '지우' },
+    ], {
+      worry: [{
+        school: '한국초', grade: '4', class: '1', studentNumber: 1, authorId: 'student-1',
+        comments: [{ authorId: 'student-2', liked: true }],
+      }],
+      dailyActivities: [{
+        school: '한국초', grade: '4', class: '1', studentNumber: 1,
+        studentId: 'student-1', activity: 'worryVisit', date: '2026-07-17',
+      }],
+    }, identity);
+
+    expect(rows.map((row) => [row.name, row.totalXp])).toEqual([
+      ['권율', 8],
+      ['지우', 3],
+    ]);
+  });
+
+  it('builds class, grade, and school rankings without mixing students who share a number', () => {
+    const schoolStudents = [
+      { school: 'Sample School', grade: 4, class: 1, number: 1, name: 'Me' },
+      { school: 'Sample School', grade: 4, class: 2, number: 1, name: 'Same Number' },
+      { school: 'Sample School', grade: 5, class: 1, number: 1, name: 'Other Grade' },
+      { school: 'Other School', grade: 4, class: 1, number: 1, name: 'Other School' },
+    ];
+    const rankings = buildExplorerRankings(schoolStudents, {
+      emotions: [
+        { school: 'Sample School', grade: 4, class: 1, studentNumber: 1 },
+        { school: 'Sample School', grade: 4, class: 2, studentNumber: 1 },
+        { school: 'Sample School', grade: 4, class: 2, studentNumber: 1 },
+        { school: 'Sample School', grade: 5, class: 1, studentNumber: 1 },
+        { school: 'Sample School', grade: 5, class: 1, studentNumber: 1 },
+        { school: 'Sample School', grade: 5, class: 1, studentNumber: 1 },
+      ],
+    }, { school: 'Sample School', grade: 4, class: 1 });
+
+    expect(rankings.class.map((row) => row.name)).toEqual(['Me']);
+    expect(rankings.grade.map((row) => [row.name, row.totalXp])).toEqual([
+      ['Same Number', 20],
+      ['Me', 10],
+    ]);
+    expect(rankings.school.map((row) => [row.name, row.totalXp])).toEqual([
+      ['Other Grade', 30],
+      ['Same Number', 20],
+      ['Me', 10],
+    ]);
   });
 });

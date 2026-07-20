@@ -27,7 +27,7 @@ import '../ui/teacher-today-classic/today-classic.js';
 // t-students-main.js Phase P 완료(2026-07-05) — src/ui/teacher-students/로 전체 이전, 삭제.
 import '../ui/teacher-students-detail/students-detail-classic.js';
 // t-teacher-management.js Phase P 완료(2026-07-05) — src/ui/teacher-management/로 전체 이전, 삭제.
-import '../ui/teacher-analysis/analysis-classic.js';
+import '../ui/teacher-analysis/index.js';
 import '../ui/teacher-sct/sct-classic.js';
 import '../ui/teacher-htp/htp-classic.js';
 import '../ui/teacher-report-manager/report-manager-classic.js';

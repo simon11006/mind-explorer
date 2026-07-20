@@ -3,7 +3,7 @@
 // 오탐한다(브라우저는 sloppy라 허용). vm.Script는 스크립트(sloppy)로 컴파일하므로 브라우저와 일치.
 // 사용: node tools/check-syntax.mjs <file...>   (인자 없으면 추적 런타임 js 전부)
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 let files = process.argv.slice(2);
@@ -13,6 +13,7 @@ if (files.length === 0) {
 }
 let bad = 0, skipped = 0;
 for (const f of files) {
+  if (!existsSync(f)) { skipped++; continue; }
   const src = readFileSync(f, 'utf8');
   // ESM(브라우저 클래식 스크립트 아님 — src/lib, src/data 등 import/export 모듈)은 sloppy 검사 대상 아님
   if (/^\s*(export|import)\s/m.test(src)) { skipped++; continue; }

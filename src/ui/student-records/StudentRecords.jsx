@@ -3,6 +3,12 @@ import { summarizeStudentRecords } from '../../data/student-records.js';
 import { useStudentRecordsData } from './useStudentRecordsData.js';
 import './student-records.css';
 
+const TEST_LABEL_LINES = {
+  sct: ['생각 탐험', '수첩'],
+  htp: ['마음 그림', '여행'],
+  relationship: ['교우관계', '지도'],
+};
+
 function formatDate(value) {
   if (!value) return '기록 없음';
   if (typeof value === 'string' && /^\d{4}-\d{2}$/.test(value)) return value;
@@ -50,14 +56,6 @@ export function StudentRecords({ data, loading = false, error = '' }) {
 
   return (
     <section className="sr-root" aria-label="내 기록 요약">
-      <div className="sr-head">
-        <div>
-          <h3>내 기록 요약</h3>
-          <p>감정과 검사 활동을 한눈에 살펴봐요.</p>
-        </div>
-        <span className="sr-badge">React island</span>
-      </div>
-
       <div className="sr-tiles">
         <StatTile label="감정 기록" value={`${summary.emotionCount}개`} hint={latest ? `${latest.name} · ${formatDate(latest.date)}` : '아직 감정 기록이 없어요'} />
         <StatTile label="완료한 검사" value={`${summary.totalTests}개`} hint="SCT, 그림검사, 성격, 교우관계 포함" />
@@ -68,7 +66,11 @@ export function StudentRecords({ data, loading = false, error = '' }) {
         {summary.tests.map((item) => (
           <div className={`sr-test ${item.count > 0 ? 'sr-test--done' : ''}`} key={item.id}>
             <span className="sr-test-icon">{item.icon}</span>
-            <span className="sr-test-name">{item.label}</span>
+            <span className="sr-test-name">
+              {TEST_LABEL_LINES[item.id]
+                ? <>{TEST_LABEL_LINES[item.id][0]}<br />{TEST_LABEL_LINES[item.id][1]}</>
+                : item.label}
+            </span>
             <span className="sr-test-count">{item.count}</span>
             {item.count > 0 && <span className="sr-test-date">{formatDate(item.latestDate)}</span>}
           </div>

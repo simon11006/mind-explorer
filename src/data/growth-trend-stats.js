@@ -1,3 +1,6 @@
+import { EMOTION_CATALOG } from './emotion-catalog.js';
+import { emotionQuadrant } from './emotion-analysis-v2.js';
+
 // teacher/t-growth-trend.js(성장추이 분석 탭)의 순수 통계 계산 함수들. 그대로 옮긴 것이다.
 // window.GrowthTrendModule.state 전역 읽기는 매개변수로 주입받는다.
 
@@ -148,15 +151,55 @@ export function calcStudentLevelStats(
   Object.values(studentMap).forEach((s) => {
     const calcMetrics = (records) => {
       if (records.length === 0) return {
-        posRate: null, negRate: null, intensity: null, diversity: null, diversityRate: null, count: 0,
+        posRate: null, negRate: null,
+        comfortableHighRate: null, comfortableLowRate: null,
+        uncomfortableHighRate: null, uncomfortableLowRate: null,
+        comfortableRate: null, uncomfortableRate: null,
+        highIntensityDiscomfortRate: null,
+        uncomfortableHighCount: 0, uncomfortableLowCount: 0,
+        intensity: null, diversity: null, diversityRate: null, count: 0,
       };
       const pos = records.filter((e) => classifyEmotion(e.emotion) === 'positive').length;
       const neg = records.filter((e) => classifyEmotion(e.emotion) === 'negative').length;
+      const quadrants = records.map((record) => {
+        const catalogQuadrant = emotionQuadrant(record.emotion);
+        if (catalogQuadrant) return catalogQuadrant;
+        const legacyCategory = classifyEmotion(record.emotion);
+        if (legacyCategory === 'positive') return 'comfortableHigh';
+        if (legacyCategory === 'negative') return 'uncomfortableHigh';
+        return null;
+      }).filter(Boolean);
+      const quadrantCounts = {
+        comfortableHigh: quadrants.filter((value) => value === 'comfortableHigh').length,
+        comfortableLow: quadrants.filter((value) => value === 'comfortableLow').length,
+        uncomfortableHigh: quadrants.filter((value) => value === 'uncomfortableHigh').length,
+        uncomfortableLow: quadrants.filter((value) => value === 'uncomfortableLow').length,
+      };
+      const quadrantTotal = quadrants.length;
+      const rate = (key) => quadrantTotal ? (quadrantCounts[key] / quadrantTotal) * 100 : null;
+      const highIntensityDiscomfort = records.filter((record) => {
+        const quadrant = emotionQuadrant(record.emotion)
+          || (classifyEmotion(record.emotion) === 'negative' ? 'uncomfortableHigh' : null);
+        return quadrant?.startsWith('uncomfortable') && Number(record.intensity || 3) >= 4;
+      }).length;
       const intensities = records.map((e) => Number(e.intensity) || 3).filter((v) => v > 0);
       const types = new Set(records.map((e) => e.emotion)).size;
       return {
         posRate: (pos / records.length) * 100,
         negRate: (neg / records.length) * 100,
+        comfortableHighRate: rate('comfortableHigh'),
+        comfortableLowRate: rate('comfortableLow'),
+        uncomfortableHighRate: rate('uncomfortableHigh'),
+        uncomfortableLowRate: rate('uncomfortableLow'),
+        comfortableRate: quadrantTotal
+          ? ((quadrantCounts.comfortableHigh + quadrantCounts.comfortableLow) / quadrantTotal) * 100
+          : null,
+        uncomfortableRate: quadrantTotal
+          ? ((quadrantCounts.uncomfortableHigh + quadrantCounts.uncomfortableLow) / quadrantTotal) * 100
+          : null,
+        highIntensityDiscomfortRate: quadrantTotal ? (highIntensityDiscomfort / quadrantTotal) * 100 : null,
+        uncomfortableHighCount: quadrantCounts.uncomfortableHigh,
+        uncomfortableLowCount: quadrantCounts.uncomfortableLow,
         intensity: intensities.length > 0 ? intensities.reduce((a, b) => a + b, 0) / intensities.length : null,
         diversity: types,
         diversityRate: (types / records.length) * 100,
@@ -183,13 +226,62 @@ export function calcStudentLevelStats(
 }
 
 const DESCRIPTIVE_VARIABLES = [
-  { key: 'posRate', label: '긍정 감정 비율(%)' },
+  { key: 'comfortableHighRate', label: '편안&에너지↑ 비율(%)' },
+  { key: 'comfortableLowRate', label: '편안&에너지↓ 비율(%)' },
+  { key: 'uncomfortableHighRate', label: '불편&에너지↑ 비율(%)' },
+  { key: 'uncomfortableLowRate', label: '불편&에너지↓ 비율(%)' },
+  { key: 'comfortableRate', label: '편안 영역 비율(%)' },
+  { key: 'uncomfortableRate', label: '불편 영역 비율(%)' },
+  // 기존 Excel/데이터 소비자 호환용. 새 연구 화면의 주 분석에는 사용하지 않는다.
+  { key: 'posRate', label: '기존 긍정 감정 비율(%)' },
+  { key: 'negRate', label: '기존 부정 감정 비율(%)' },
   { key: 'intensity', label: '감정 강도(1-5)' },
   { key: 'diversity', label: '감정 다양성(종류 수)' },
   { key: 'count', label: '감정 기록 빈도(건)' },
   { key: 'worry', label: '고민 작성 빈도(건)' },
   { key: 'peerSelection', label: '교우 선택 횟수(건)' },
 ];
+
+const FAMILY_META = [
+  { key: 'joy', label: '기쁨' },
+  { key: 'calm', label: '편안' },
+  { key: 'sad', label: '슬픔' },
+  { key: 'anger', label: '분노' },
+  { key: 'worry', label: '걱정·두려움' },
+  { key: 'neutral', label: '그 밖의 감정' },
+];
+const EMOTION_BY_NAME = new Map(EMOTION_CATALOG.map((emotion) => [emotion.name, emotion]));
+
+export function calcEmotionFamilyComparison(emotionData, { preMonths, postMonths }, getMonthFromDate) {
+  const summarize = (months) => {
+    const records = emotionData.filter((record) => months.includes(getMonthFromDate(record.date)));
+    const counts = Object.fromEntries(FAMILY_META.map(({ key }) => [key, 0]));
+    const vocabulary = new Set();
+    let classifiedTotal = 0;
+    records.forEach((record) => {
+      const emotion = EMOTION_BY_NAME.get(record.emotion);
+      if (!emotion?.family) return;
+      counts[emotion.family] += 1;
+      vocabulary.add(emotion.name);
+      classifiedTotal += 1;
+    });
+    return { counts, total: classifiedTotal, vocabularyCount: vocabulary.size };
+  };
+  const pre = summarize(preMonths);
+  const post = summarize(postMonths);
+  return {
+    pre,
+    post,
+    rows: FAMILY_META.map(({ key, label }) => ({
+      key,
+      label,
+      preCount: pre.counts[key],
+      postCount: post.counts[key],
+      preRate: pre.total ? (pre.counts[key] / pre.total) * 100 : 0,
+      postRate: post.total ? (post.counts[key] / post.total) * 100 : 0,
+    })),
+  };
+}
 
 export function calcDescriptiveStats(studentStats, preMonths, postMonths) {
   const calc = (arr) => {

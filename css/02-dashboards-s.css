@@ -1660,6 +1660,39 @@
     padding: var(--mte-legacy-space-15px);
 }
 
+.settings-profile-records-card {
+    grid-column: 1 / -1;
+}
+
+.settings-profile-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--mte-legacy-space-10px);
+    margin: 0;
+    padding: var(--mte-legacy-space-12px);
+    background: var(--mte-legacy-f8f9fa);
+    border: 1px solid var(--mte-legacy-e0e0e0);
+    border-radius: 10px;
+}
+
+.settings-profile-info p {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--mte-legacy-space-5px);
+    margin: 0;
+}
+
+.settings-profile-name {
+    min-width: 0;
+}
+
+@media (max-width: 767px) {
+    .settings-profile-info {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* 색상 테마 선택기 */
 .color-options {
     display: flex;
@@ -1867,6 +1900,16 @@
     background: linear-gradient(135deg, var(--mte-legacy-f1f8e9) 0%, var(--mte-legacy-dcedc8) 100%);
 }
 
+.test-type-summary.pitr-summary {
+    border: 2px solid #7da88a;
+    background: linear-gradient(135deg, #f3f8f4 0%, #dfece2 100%);
+}
+
+.test-type-summary.kfd-summary {
+    border: 2px solid #91ad68;
+    background: linear-gradient(135deg, #f7f9f1 0%, #e7efd8 100%);
+}
+
 .test-type-summary-title {
     font-size: var(--mte-legacy-fs-1rem);
     font-weight: bold;
@@ -1886,6 +1929,16 @@
 
 .test-type-summary.htp-summary .test-type-summary-count {
     color: var(--mte-legacy-558b2f);
+}
+
+.test-type-summary.pitr-summary .test-type-summary-title,
+.test-type-summary.pitr-summary .test-type-summary-count {
+    color: #3f6f4c;
+}
+
+.test-type-summary.kfd-summary .test-type-summary-title,
+.test-type-summary.kfd-summary .test-type-summary-count {
+    color: #587238;
 }
 
 .section-icon {
@@ -2135,20 +2188,28 @@
 }
 
 .test-history-summary {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: var(--mte-legacy-space-30px);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
     margin-top: var(--mte-legacy-space-15px);
-    flex-wrap: nowrap;
+}
+
+.test-history-summary .test-type-summary {
+    width: auto;
+    height: 76px;
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-10px);
 }
 
 /* 2개 컬럼 콘텐츠 */
 .two-column-test-content {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--mte-legacy-space-25px);
     min-height: 300px;
+}
+
+.two-column-test-content + .two-column-test-content {
+    margin-top: var(--mte-legacy-space-20px);
 }
 
 /* 개별 컬럼 스타일 */
@@ -2218,6 +2279,10 @@
 
 .column-section-title.htp-title {
     color: var(--mte-legacy-558b2f);
+}
+
+.column-section-title.pitr-title {
+    color: #3f6f4c;
 }
 
 .column-section-desc {
@@ -2294,15 +2359,13 @@
     }
     
     .test-history-summary {
-        flex-wrap: wrap;
-        gap: var(--mte-legacy-space-15px);
-        align-items: flex-start;
-        justify-content: center;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--mte-legacy-space-10px);
     }
     
-    .test-type-summary {
-        width: 140px;
-        height: 75px;
+    .test-history-summary .test-type-summary {
+        width: auto;
+        height: 72px;
         padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-15px);
     }
     
@@ -2324,6 +2387,12 @@
     
     .test-column .no-test-icon {
         font-size: var(--mte-legacy-fs-2rem);
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1100px) {
+    .test-history-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -2644,7 +2713,7 @@
 
 /* 성격돋보기와 교우관계지도 섹션 간격 추가 */
 .two-column-test-content:last-child {
-    margin-top: var(--mte-legacy-space-40px);
+    margin-top: var(--mte-legacy-space-20px);
 }
 
 /* 성격돋보기 컬럼 스타일 (청록계열) */
@@ -2677,20 +2746,36 @@
     box-shadow: 0 4px 12px var(--mte-legacy-rgba-34-197-94-0p25);
 }
 
-/* KFD(우리 가족 그림탐험) 컬럼 스타일 — 단독 행이라 2열 그리드 전체 너비를 차지한다 */
+/* PITR 기록 영역 — 상단 세이지 그린 통계카드와 같은 계열 */
+.test-column.pitr-column {
+    background: linear-gradient(135deg, #f3f8f4 0%, #dfece2 100%);
+    border: 2px solid #7da88a;
+    overflow: hidden;
+}
+
+.test-column.pitr-column:hover {
+    border-color: #658f72;
+    box-shadow: 0 4px 12px rgba(63, 111, 76, 0.18);
+}
+
+/* KFD 기록 영역 — 상단 올리브 그린 통계카드와 같은 계열 */
 .test-column.kfd-column {
-    grid-column: 1 / -1;
-    background: linear-gradient(135deg, var(--mte-legacy-fff7ed) 0%, var(--mte-legacy-ffedd5) 100%);
+    grid-column: auto;
+    background: linear-gradient(135deg, #f7f9f1 0%, #e7efd8 100%);
     border-radius: 12px;
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p05);
-    border: 2px solid var(--mte-legacy-fb923c);
+    border: 2px solid #91ad68;
     transition: all 0.3s ease;
     overflow: hidden;
 }
 
 .test-column.kfd-column:hover {
-    border-color: var(--mte-legacy-f97316);
-    box-shadow: 0 4px 12px var(--mte-legacy-rgba-251-146-60-0p25);
+    border-color: #789753;
+    box-shadow: 0 4px 12px rgba(88, 114, 56, 0.18);
+}
+
+.test-column.kfd-column .column-section-title {
+    color: #587238;
 }
 
 /* KFD 결과 모달 — 기존 .modal-backdrop/.modal-container 명시도에 얹는 보조 스타일 */

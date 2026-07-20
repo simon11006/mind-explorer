@@ -21,6 +21,7 @@ export function TestHistorySkeleton({
   sct = { summaryTitle: '생각 탐험수첩', loading: '생각 탐험수첩 검사 기록을 불러오는 중...' },
   htp = { summaryTitle: '마음 그림여행', loading: '마음 그림여행 검사 기록을 불러오는 중...' },
   pitr = { summaryTitle: '비 내리는 날 내 마음 탐험', loading: '비 내리는 날 내 마음 탐험 검사 기록을 불러오는 중...' },
+  kfd = { summaryTitle: '우리 가족 그림탐험' },
   personality = { summaryTitle: '성격돋보기', loading: '성격돋보기 검사 기록을 불러오는 중...' },
   relationship = { summaryTitle: '교우관계지도', loading: '교우관계지도 검사 기록을 불러오는 중...' },
 }) {
@@ -42,6 +43,10 @@ export function TestHistorySkeleton({
           <div className="test-type-summary pitr-summary">
             <div className="test-type-summary-title">☔ {pitr.summaryTitle}</div>
             <div className="test-type-summary-count" id="pitr-total-count">0{itemsCountSuffix}</div>
+          </div>
+          <div className="test-type-summary kfd-summary">
+            <div className="test-type-summary-title">🏠 {kfd.summaryTitle}</div>
+            <div className="test-type-summary-count" id="kfd-total-count" data-count-suffix={itemsCountSuffix}>0{itemsCountSuffix}</div>
           </div>
           <div className="test-type-summary personality-summary">
             <div className="test-type-summary-title">🔍 {personality.summaryTitle}</div>
@@ -65,9 +70,17 @@ export function TestHistorySkeleton({
             <p className="loading-text"><i className="bx bx-loader bx-spin" /> {htp.loading}</p>
           </div>
         </div>
+      </div>
+
+      <div className="two-column-test-content">
         <div className="test-column pitr-column">
           <div id="pitr-history" className="column-test-section">
             <p className="loading-text"><i className="bx bx-loader bx-spin" /> {pitr.loading}</p>
+          </div>
+        </div>
+        <div className="test-column kfd-column">
+          <div id="kfd-history" className="column-test-section">
+            <KfdHistoryCard />
           </div>
         </div>
       </div>
@@ -81,14 +94,6 @@ export function TestHistorySkeleton({
         <div className="test-column relationship-column">
           <div id="relationship-history" className="column-test-section">
             <p className="loading-text"><i className="bx bx-loader bx-spin" /> {relationship.loading}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="two-column-test-content">
-        <div className="test-column kfd-column">
-          <div id="kfd-history" className="column-test-section">
-            <KfdHistoryCard />
           </div>
         </div>
       </div>

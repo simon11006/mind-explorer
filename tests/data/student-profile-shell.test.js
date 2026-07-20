@@ -31,15 +31,16 @@ describe('StudentProfileShell', () => {
     expect(html).toContain('id="profile-back-btn"');
   });
 
-  it('renders settings IDs for user info and stats', () => {
+  it('renders a combined settings card for user info and records', () => {
     const html = renderToStaticMarkup(React.createElement(StudentProfileShell));
+    expect(html).toContain('settings-profile-records-card');
+    expect(html).toContain('내 정보 및 기록');
     expect(html).toContain('id="user-school"');
     expect(html).toContain('id="user-grade-class"');
+    expect(html).toContain('id="user-number"');
     expect(html).toContain('id="user-name-display"');
-    expect(html).toContain('id="emotion-count"');
-    expect(html).toContain('id="sct-count"');
-    expect(html).toContain('id="htp-count"');
-    expect(html).toContain('id="friendship-count"');
+    expect(html).toContain('id="student-records-mount"');
+    expect(html).not.toContain('내 마음탐험 현황');
   });
 
   it('renders color and avatar selectors', () => {
@@ -48,5 +49,10 @@ describe('StudentProfileShell', () => {
     expect(html).toContain('data-theme="blue"');
     expect(html).toContain('data-avatar="explorer"');
     expect(html).toContain('data-avatar="astronaut"');
+  });
+
+  it('renders the current app version', () => {
+    const html = renderToStaticMarkup(React.createElement(StudentProfileShell));
+    expect(html).toContain('>2.0.0</span>');
   });
 });

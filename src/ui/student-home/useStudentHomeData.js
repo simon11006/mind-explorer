@@ -17,6 +17,7 @@ import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
 import { STUDENT_HOME_MODULE_IDS, materializeStudentHomeItems } from '../../data/student-home-config.js';
 import { fetchClassMissions } from '../../data/class-missions-repository.js';
 import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
+import { fetchStudentDailyActivities, studentActivityActorId } from '../../data/student-daily-activity-repository.js';
 import { buildDailyQuests, buildTeacherMissionItems } from '../../data/daily-quests.js';
 import { computeConsecutiveWeekdayStreak } from '../../data/emotion-history-stats.js';
 import { hasCompleteStudentHomeIdentity, normalizeStudentHomeIdentity } from './student-home-identity.js';
@@ -86,6 +87,18 @@ async function fetchNextCounseling(user, todayYmd) {
   return mine[0] || null;
 }
 
+async function fetchClassWorryPosts(user) {
+  const ref = collection(db, 'worryPosts');
+  const q = query(
+    ref,
+    where('school', '==', user.school),
+    where('grade', '==', String(user.grade)),
+    where('class', '==', String(user.class)),
+  );
+  const snap = await getDocs(q);
+  return (snap?.docs || []).map((item) => ({ ...item.data(), id: item.id }));
+}
+
 export function useStudentHomeData(userInfo) {
   const [state, setState] = useState({ loading: true, error: '', data: null });
 
@@ -103,7 +116,8 @@ export function useStudentHomeData(userInfo) {
     try {
       const todayYmd = todayYmdLocal();
 
-      const [emotions, baseTests, kfd, learningProgress, learnedWords, badges, classLevel, homeConfig, missions, counseling] = await Promise.all([
+      const activityStudent = { ...identity, id: userInfo.id };
+      const [emotions, baseTests, kfd, learningProgress, learnedWords, badges, classLevel, homeConfig, missions, counseling, worryPosts, dailyActivities] = await Promise.all([
         settle(fetchStudentEmotionRecords(identity, fsDeps), [], 'emotions'),
         settle(fetchStudentRecordTests({ ...userInfo, ...identity }, fsDeps), {}, 'tests'),
         settle(fetchKfdTests(identity), [], 'kfd'),
@@ -114,6 +128,8 @@ export function useStudentHomeData(userInfo) {
         settle(fetchClassStudentHomeConfig(identity, fsDeps, STUDENT_HOME_MODULE_IDS), { links: [], items: [] }, 'studentHomeConfig'),
         settle(fetchClassMissions(identity, fsDeps), [], 'missions'),
         settle(fetchNextCounseling(identity, todayYmdLocal()), null, 'counseling'),
+        settle(fetchClassWorryPosts(identity), [], 'worryPosts'),
+        settle(fetchStudentDailyActivities(activityStudent, fsDeps), [], 'dailyActivities'),
       ]);
 
       // 그림 없는 빈 검사 문서(오류/중복 저장 잔재)는 XP·미션 판정에서 제외.
@@ -122,7 +138,16 @@ export function useStudentHomeData(userInfo) {
         pitr: (baseTests.pitr || []).filter((t) => t && (t.drawing?.pitr || t.drawings?.pitr)),
         kfd: kfd.filter((t) => t && t.drawing),
       };
-      const xp = computeStudentXp({ emotions, tests, learningProgress, badges, learnedWords });
+      const xp = computeStudentXp({
+        emotions,
+        tests,
+        learningProgress,
+        badges,
+        learnedWords,
+        worryPosts,
+        dailyActivities,
+        studentId: studentActivityActorId(activityStudent),
+      });
       const levelInfo = computeLevelInfo(xp.totalXp);
       const streak = computeConsecutiveWeekdayStreak(emotions);
 
@@ -155,6 +180,9 @@ export function useStudentHomeData(userInfo) {
       const missionItems = buildTeacherMissionItems({ missions, tests, emotions, todayYmd });
       const homeItems = materializeStudentHomeItems(homeConfig);
       const todayEmotion = emotions.find((e) => e.date === todayYmd) || null;
+      const worryVisitedToday = dailyActivities.some((record) => (
+        record?.activity === 'worryVisit' && record?.date === todayYmd
+      ));
 
       const testCount = ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship']
         .reduce((sum, key) => sum + (Array.isArray(tests[key]) ? tests[key].length : 0), 0);
@@ -171,6 +199,7 @@ export function useStudentHomeData(userInfo) {
           missionItems,
           homeItems,
           todayEmotion,
+          worryVisitedToday,
           counseling,
           stats: {
             emotionDays: emotions.length,

@@ -246,27 +246,36 @@ export function StudentHomeComposer({ classInfo }) {
               <fieldset className="shc-site-icon-picker">
                 <legend>학생 화면 아이콘</legend>
                 <div className="shc-site-icon-options">
-                  {STUDENT_HOME_SITE_ICONS.map((option) => (
-                    <button
-                      key={option.id}
-                      type="button"
-                      className={siteIcon === option.id ? 'is-selected' : ''}
-                      aria-label={option.label}
-                      aria-pressed={siteIcon === option.id}
-                      onClick={() => {
-                        if (option.id === 'custom' && !siteCustomIcon) customIconInputRef.current?.click();
-                        else setSiteIcon(option.id);
-                      }}
-                    >
-                      {option.id === 'auto' ? (
-                        <span className="shc-auto-icon-label">자동</span>
-                      ) : option.id === 'custom' && siteCustomIcon ? (
-                        <img src={siteCustomIcon} alt="" />
-                      ) : (
-                        <i className={option.className} />
-                      )}
-                    </button>
-                  ))}
+                  {STUDENT_HOME_SITE_ICONS.map((option) => {
+                    const isCustom = option.id === 'custom';
+                    const classNames = [
+                      siteIcon === option.id ? 'is-selected' : '',
+                      isCustom && !siteCustomIcon ? 'is-custom-add' : '',
+                    ].filter(Boolean).join(' ');
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        className={classNames}
+                        aria-label={option.label}
+                        aria-pressed={siteIcon === option.id}
+                        onClick={() => {
+                          if (isCustom && !siteCustomIcon) customIconInputRef.current?.click();
+                          else setSiteIcon(option.id);
+                        }}
+                      >
+                        {option.id === 'auto' ? (
+                          <span className="shc-auto-icon-label">자동</span>
+                        ) : isCustom && siteCustomIcon ? (
+                          <img src={siteCustomIcon} alt="" />
+                        ) : isCustom ? (
+                          <span className="shc-custom-add-label"><i className={option.className} />추가</span>
+                        ) : (
+                          <i className={option.className} />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
                 <input
                   ref={customIconInputRef}

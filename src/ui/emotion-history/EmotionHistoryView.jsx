@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { useEmotionHistoryData } from './useEmotionHistoryData.js';
+import { EmotionQuadrantChart } from './EmotionQuadrantChart.jsx';
 
 export function EmotionHistoryView({
   mode = 'loading',
@@ -7,6 +8,7 @@ export function EmotionHistoryView({
   loadingText = '',
   labels = {},
   chartHasData = true,
+  chartEmotions = [],
   containerRef,
 }) {
   if (mode === 'ready') {
@@ -14,9 +16,9 @@ export function EmotionHistoryView({
       <div className="emotion-history-react" ref={containerRef}>
         <div className="emotion-section-container chart-section">
           <h4 className="emotion-section-title flow">{labels.flowChartTitle}</h4>
-          <div className="chart-inner-wrapper" style={{ height: '300px', marginBottom: '20px' }}>
+          <div className="chart-inner-wrapper emotion-quadrant-wrapper">
             {chartHasData ? (
-              <canvas id="emotion-chart" />
+              <EmotionQuadrantChart records={chartEmotions} />
             ) : (
               <div className="placeholder-message">
                 <p>{labels.chartEmptyMessage}</p>
@@ -111,10 +113,6 @@ export function EmotionHistoryViewManaged({ userInfo }) {
 
     const container = containerRef.current;
 
-    if (recentMonthEmotions.length > 0 && window.renderEmotionChart) {
-      window.renderEmotionChart(recentMonthEmotions);
-    }
-
     const calendarContent = container.querySelector('.calendar-content');
     if (calendarContent && window.renderEmotionCalendarWithStickers) {
       try {
@@ -167,7 +165,7 @@ export function EmotionHistoryViewManaged({ userInfo }) {
 
   const t = window.t;
   const labels = {
-    flowChartTitle: t ? t('profile.emotionHistory.flowChart.title') : 'Emotion flow',
+    flowChartTitle: '최근 한 달 감정 분포',
     calendarTitle: t ? t('profile.emotionHistory.calendar.title') : 'Emotion calendar',
     summaryTitle: t ? t('profile.emotionHistory.summary.title') : 'Emotion summary',
     aiAnalysisTitle: t ? t('profile.emotionHistory.aiAnalysisTitle') : 'AI emotion analysis',
@@ -179,6 +177,7 @@ export function EmotionHistoryViewManaged({ userInfo }) {
     <EmotionHistoryView
       mode="ready"
       chartHasData={data.recentMonthEmotions.length > 0}
+      chartEmotions={data.recentMonthEmotions}
       labels={labels}
       containerRef={containerRef}
     />

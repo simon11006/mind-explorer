@@ -14,26 +14,6 @@ import { checkSessionEmergency, getEmergencyAnalysis } from '../../data/ai-chat-
 
 const fsDeps = { db, collection, query, where, getDocs };
 
-function getPast20Weekdays(targetDate) {
-  const dates = [];
-  const base = new Date(targetDate + 'T00:00:00');
-  let back = 0;
-  while (dates.length < 20 && back <= 50) {
-    const d = new Date(base);
-    d.setDate(base.getDate() - back);
-    const dow = d.getDay();
-    if (dow >= 1 && dow <= 5) {
-      dates.unshift(
-        d.getFullYear() + '-' +
-        String(d.getMonth() + 1).padStart(2, '0') + '-' +
-        String(d.getDate()).padStart(2, '0')
-      );
-    }
-    back++;
-  }
-  return dates;
-}
-
 function buildStudentConditions(school, grade, classNum) {
   if (school && grade && classNum) {
     return [
@@ -141,7 +121,6 @@ const INITIAL_DATA = {
   error: null,
   students: [],
   todayEmotions: [],
-  weekEmotions: [],
   counselingRequests: [],
   worryPosts: [],
   aiChatSessions: [],
@@ -161,12 +140,9 @@ export function useTeacherTodayData(teacherInfo, selectedDate) {
 
     try {
       const scope = { school, grade, class: classNum };
-      const weekDates = getPast20Weekdays(selectedDate);
-
       const [
         students,
         todayEmotions,
-        weekEmotionArrays,
         allCounselingRequests,
         worryPosts,
         aiChatSessions,
@@ -174,14 +150,12 @@ export function useTeacherTodayData(teacherInfo, selectedDate) {
       ] = await Promise.all([
         fetchStudentsForTodayScope(school, grade, classNum),
         fetchClassEmotionRecordsByDate({ date: selectedDate, ...scope }, fsDeps),
-        Promise.all(weekDates.map(date => fetchClassEmotionRecordsByDate({ date, ...scope }, fsDeps))),
         fetchPendingCounselingRequests(scope, fsDeps),
         fetchUnansweredWorryPosts(scope, fsDeps),
         fetchTodayAIChatSessions({ date: selectedDate, ...scope }, fsDeps),
         fetchScheduledCounselingForDate({ date: selectedDate, ...scope }, fsDeps),
       ]);
 
-      const weekEmotions = weekDates.map((date, i) => ({ date, emotions: weekEmotionArrays[i] }));
       const counselingRequests = allCounselingRequests.filter(r => getRequestDateStr(r) === selectedDate);
 
       const rawStats = computeTeacherTodayStats(students, todayEmotions, {
@@ -212,7 +186,6 @@ export function useTeacherTodayData(teacherInfo, selectedDate) {
         error: null,
         students,
         todayEmotions,
-        weekEmotions,
         counselingRequests,
         worryPosts,
         aiChatSessions,

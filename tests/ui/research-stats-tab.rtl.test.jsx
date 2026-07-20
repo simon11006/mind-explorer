@@ -15,10 +15,10 @@ const students = Array.from({ length: 3 }, (_, index) => ({
   class: 1,
 }));
 const emotionData = students.flatMap((student, index) => [
-  { ...student, date: '2026-03', emotion: 'sad', intensity: 2 + index },
-  { ...student, date: '2026-03', emotion: 'happy', intensity: 3 + index },
-  { ...student, date: '2026-06', emotion: 'happy', intensity: 3 + index },
-  { ...student, date: '2026-06', emotion: 'happy', intensity: 4 + index },
+  { ...student, date: '2026-03', emotion: '슬퍼', intensity: 2 + index },
+  { ...student, date: '2026-03', emotion: '행복해', intensity: 3 + index },
+  { ...student, date: '2026-06', emotion: '행복해', intensity: 3 + index },
+  { ...student, date: '2026-06', emotion: '행복해', intensity: 4 + index },
 ]);
 const props = {
   data: { studentData: students, emotionData, worryData: [], relationshipData: [] },
@@ -26,7 +26,7 @@ const props = {
   helpers: {
     formatMonth: (month) => `${month.slice(0, 4)}년 ${Number(month.slice(5))}월`,
     getMonthFromDate: (date) => date,
-    classifyEmotion: (emotion) => (emotion === 'happy' ? 'positive' : 'negative'),
+    classifyEmotion: (emotion) => (emotion === '행복해' ? 'positive' : 'negative'),
   },
   isAdminMode: false,
   teacherInfo: { grade: 4, class: 1 },
@@ -44,7 +44,9 @@ describe('ResearchStatsTab', () => {
     expect(container.textContent).toContain('사전·사후 측정 월 지정');
     expect(container.querySelectorAll('input[type="month"]')).toHaveLength(2);
     expect(container.textContent).toContain('Wilcoxon 부호순위 검정');
-    expect(container.textContent).toContain('학급 집단 핵심 정서 변화');
+    expect(container.textContent).toContain('학급 집단 4영역 정서 변화');
+    expect(container.textContent).toContain('감정 가족 구성 변화');
+    expect(container.textContent).toContain('반복 불편 정서 신호 변화');
     expect(container.textContent).toContain('Big Five 5요인 집단 비교');
     expect(container.textContent).toContain('학급 관계망 사전·사후 변화');
     expect(container.textContent).toContain('학급 집단 기록 행동 변화');
@@ -62,7 +64,7 @@ describe('ResearchStatsTab', () => {
   it('shows report values with at most two decimal places except p-values', () => {
     const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
     const row = Array.from(container.querySelectorAll('.ppa-composition-table tbody tr'))
-      .find((item) => item.textContent.includes('긍정 정서 비율'));
+      .find((item) => item.textContent.includes('편안&에너지↑ 비율'));
     const cells = row.querySelectorAll('td');
     expect(cells[0].textContent).toBe('3명 · 50.00 (0.00)');
     expect(cells[1].textContent).toBe('3명 · 100.00 (0.00)');
@@ -80,8 +82,8 @@ describe('ResearchStatsTab', () => {
       grade: 4, class: 1,
     }));
     const newcomerEmotions = newcomers.flatMap((student) => [
-      { ...student, date: '2026-06', emotion: 'happy', intensity: 4 },
-      { ...student, date: '2026-06', emotion: 'happy', intensity: 5 },
+      { ...student, date: '2026-06', emotion: '행복해', intensity: 4 },
+      { ...student, date: '2026-06', emotion: '행복해', intensity: 5 },
     ]);
     const turnoverProps = {
       ...props,
@@ -102,21 +104,21 @@ describe('ResearchStatsTab', () => {
 
   it('switches the full-height individual table between emotion ratio metrics', () => {
     const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
-    expect(container.textContent).toContain('동일 학생별 긍정 정서 비율 변화');
+    expect(container.textContent).toContain('동일 학생별 편안&에너지↑ 변화');
 
     fireEvent.click(Array.from(container.querySelectorAll('.ppa-metric-switch button'))
-      .find((button) => button.textContent === '부정 정서 비율'));
-    expect(container.textContent).toContain('학생별 부정 정서 비율 변화');
+      .find((button) => button.textContent === '불편&에너지↓'));
+    expect(container.textContent).toContain('학생별 불편&에너지↓ 변화');
     let firstStudentRow = container.querySelector('.ppa-student-table tbody tr');
     expect(firstStudentRow.textContent).toContain('50.00%');
     expect(firstStudentRow.textContent).toContain('0.00%');
 
     fireEvent.click(Array.from(container.querySelectorAll('.ppa-metric-switch button'))
-      .find((button) => button.textContent === '감정 다양성 비율'));
-    expect(container.textContent).toContain('학생별 감정 다양성 비율 변화');
+      .find((button) => button.textContent === '표현 감정 종류'));
+    expect(container.textContent).toContain('학생별 표현 감정 종류 변화');
     firstStudentRow = container.querySelector('.ppa-student-table tbody tr');
-    expect(firstStudentRow.textContent).toContain('100.00%');
-    expect(firstStudentRow.textContent).toContain('50.00%');
+    expect(firstStudentRow.textContent).toContain('2.00개');
+    expect(firstStudentRow.textContent).toContain('1.00개');
   });
 
   it('applies the four selected period boundaries from the single period control', async () => {

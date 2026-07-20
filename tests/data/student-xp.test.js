@@ -22,7 +22,7 @@ describe('student-xp: computeStudentXp', () => {
     expect(breakdown.emotions).toBe(10);
   });
 
-  it('검사 완료 = 30 XP, 고민글 = 15 XP', () => {
+  it('검사 완료 = 30 XP, 고민글 = 5 XP', () => {
     const tests = {
       sct: [{ id: 'a' }],
       htp: [{ id: 'b' }, { id: 'c' }],
@@ -33,10 +33,41 @@ describe('student-xp: computeStudentXp', () => {
       worry: [{ id: 'w1' }, { id: 'w2' }],
     };
     const { totalXp, breakdown } = computeStudentXp({ tests });
-    // 검사 4건(sct1+htp2+kfd1) × 30 + 고민 2건 × 15
+    // 검사 4건(sct1+htp2+kfd1) × 30 + 고민 2건 × 5
     expect(breakdown.tests).toBe(4 * XP_RULES.testComplete);
     expect(breakdown.worry).toBe(2 * XP_RULES.worryPost);
-    expect(totalXp).toBe(120 + 30);
+    expect(totalXp).toBe(120 + 10);
+  });
+
+  it('고민 방문·글·댓글·선택 댓글 XP를 각각 합산한다', () => {
+    const { totalXp, breakdown } = computeStudentXp({
+      studentId: 'student-1',
+      worryPosts: [
+        {
+          authorId: 'student-1',
+          comments: [
+            { authorId: 'student-1', liked: false },
+            { authorId: 'student-1', liked: true },
+            { authorId: 'student-2', liked: true },
+            { authorId: 'student-1', liked: true, isTeacher: true },
+          ],
+        },
+        { authorId: 'student-2', comments: [] },
+      ],
+      dailyActivities: [
+        { activity: 'worryVisit', date: '2026-07-17' },
+        { activity: 'other', date: '2026-07-17' },
+      ],
+    });
+
+    expect(breakdown.worryDetails).toEqual({
+      total: 12,
+      visits: 3,
+      posts: 5,
+      comments: 2,
+      selectedComments: 2,
+    });
+    expect(totalXp).toBe(12);
   });
 
   it('감정 학습 통과 = 25 XP, 배지 = 20 XP', () => {

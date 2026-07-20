@@ -107,9 +107,10 @@
 #student-dashboard .sh-section-title {
     margin: 0;
     color: #172033;
-    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    font-family: inherit;
     font-size: clamp(1.15rem, 2.2vh, 1.4rem);
-    font-weight: 400;
+    font-weight: 900;
+    letter-spacing: 0;
 }
 
 #student-dashboard .sh-section-sub {
@@ -157,10 +158,13 @@
     flex: none;
     width: clamp(58px, 8vh, 76px);
     height: clamp(58px, 8vh, 76px);
+    border: 1px solid rgba(255, 255, 255, 0.78);
     border-radius: 24px;
     font-size: clamp(2rem, 4.4vh, 2.6rem);
     background: linear-gradient(135deg, #eaf3ff, #e7fbf6);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow:
+        0 7px 16px rgba(32, 55, 82, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 #student-dashboard .sh-hero-text {
@@ -391,6 +395,11 @@
     gap: 7px;
 }
 
+#student-dashboard .sh-teacher-activities .sh-section-title i {
+    color: #159486;
+    font-size: 1.15em;
+}
+
 #student-dashboard .sh-teacher-count {
     margin-left: auto;
     color: #18786f;
@@ -421,9 +430,8 @@
 
 #student-dashboard .sh-site-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(84px, 96px));
-    gap: 10px;
-    justify-content: start;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -439,10 +447,10 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
     width: 100%;
-    min-height: 90px;
-    padding: 8px 7px;
+    min-height: 74px;
+    padding: 6px 4px;
     border: 1px solid #d9e5ec;
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.9);
@@ -466,8 +474,8 @@
 #student-dashboard .sh-site-icon {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
     overflow: hidden;
     border-radius: 7px;
     color: #247f76;
@@ -481,14 +489,14 @@
 }
 
 #student-dashboard .sh-site-icon i {
-    font-size: 1.9rem;
+    font-size: 1.6rem;
 }
 
 #student-dashboard .sh-site-title {
     overflow: hidden;
     width: 100%;
     color: #243551;
-    font-size: 0.84rem;
+    font-size: 0.72rem;
     font-weight: 800;
     text-align: center;
     text-overflow: ellipsis;
@@ -742,14 +750,15 @@
     box-shadow: 0 10px 22px rgba(23, 51, 106, 0.1);
 }
 
-/* 우리 반 레벨 순위 */
+/* 마음 탐험 순위 */
 #student-dashboard .student-home .dashboard-footer .btn.sh-quick-ranking {
-    color: #0f766e;
-    background: linear-gradient(135deg, #e6f8f4, #eaf3ff);
-    box-shadow: 0 10px 22px rgba(20, 184, 166, 0.16);
+    color: #ffffff;
+    background: #477388;
+    box-shadow: 0 9px 20px rgba(47, 88, 107, 0.2);
+    font-size: 0.92rem;
 }
 
-/* ---------- 우리 반 탐험대 ---------- */
+/* ---------- 마음 탐험 순위 ---------- */
 
 #student-dashboard .sh-ranking-backdrop {
     position: fixed;
@@ -789,10 +798,46 @@
     cursor: pointer;
 }
 
-#student-dashboard .sh-ranking-header { padding-right: 34px; }
-#student-dashboard .sh-ranking-kicker { color: #0f766e; font-size: 0.74rem; font-weight: 900; }
-#student-dashboard .sh-ranking-header h2 { margin: 4px 0 5px; color: #13243f; font-size: 1.45rem; letter-spacing: 0; }
-#student-dashboard .sh-ranking-header p { margin: 0; color: #75849a; font-size: 0.86rem; }
+#student-dashboard .sh-ranking-header {
+    min-height: 72px;
+    padding: 10px 52px 10px 18px;
+    border-radius: 8px;
+    background-color: #e8f7f2;
+    background-image: url('/assets/ranking-header-path.png');
+    background-position: center 58%;
+    background-size: cover;
+    box-shadow: 0 5px 14px rgba(23, 76, 73, 0.12);
+}
+
+#student-dashboard .sh-ranking-header h2 { margin: 0 0 3px; color: #13243f; font-size: 1.36rem; line-height: 1.2; letter-spacing: 0; }
+#student-dashboard .sh-ranking-header p { margin: 0; color: #60768a; font-size: 0.82rem; }
+
+#student-dashboard .sh-ranking-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin: 12px 0 0;
+    padding: 4px;
+    border-radius: 8px;
+    background: #eef3f7;
+}
+
+#student-dashboard .sh-ranking-tabs button {
+    min-height: 38px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #64748b;
+    font-size: 0.82rem;
+    font-weight: 850;
+    cursor: pointer;
+}
+
+#student-dashboard .sh-ranking-tabs button.is-active {
+    background: #ffffff;
+    color: #0f766e;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+}
 
 #student-dashboard .sh-ranking-mine {
     display: flex;
@@ -842,6 +887,7 @@
 #student-dashboard .sh-rank-level { color: #334b66; font-size: 0.85rem; font-weight: 900; text-align: right; }
 #student-dashboard .sh-rank-level small { display: block; color: #8794a5; font-size: 0.65rem; font-weight: 700; }
 #student-dashboard .sh-rank-xp { color: #1d4ed8; font-size: 0.82rem; font-weight: 900; text-align: right; white-space: nowrap; }
+#student-dashboard .sh-ranking-limit-note { margin: 12px 0 0; color: #64748b; font-size: 0.72rem; text-align: center; }
 #student-dashboard .sh-ranking-note { margin: 14px 0 0; color: #8b98a9; font-size: 0.7rem; line-height: 1.5; text-align: center; }
 
 @media (max-width: 600px) {

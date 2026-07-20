@@ -180,7 +180,12 @@ export async function getSchoolList(isAdminMode, teacherInfo) {
   }
 }
 
-export function useGrowthTrendData({ isAdminMode, teacherInfo }) {
+export function resolveInitialSelectedSchool({ isAdminMode, adminFilters = {}, teacherInfo = {}, schools = [] }) {
+  if (isAdminMode && adminFilters.school) return adminFilters.school;
+  return teacherInfo.school || schools[0] || '';
+}
+
+export function useGrowthTrendData({ isAdminMode, teacherInfo, adminFilters = {} }) {
   const [scope, setScope] = useState({ selectedSchool: '', startMonth: '', endMonth: '' });
   const [data, setData] = useState(EMPTY_DATA);
   const [loading, setLoading] = useState(true);
@@ -233,7 +238,7 @@ export function useGrowthTrendData({ isAdminMode, teacherInfo }) {
     const defaultEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
     const initialScope = {
-      selectedSchool: teacherInfo?.school || schools[0] || '',
+      selectedSchool: resolveInitialSelectedSchool({ isAdminMode, adminFilters, teacherInfo, schools }),
       startMonth: defaultStart,
       endMonth: defaultEnd,
     };
@@ -241,7 +246,7 @@ export function useGrowthTrendData({ isAdminMode, teacherInfo }) {
     await loadAllData(initialScope);
     setLoading(false);
     return schools;
-  }, [isAdminMode, teacherInfo, loadAllData]);
+  }, [isAdminMode, adminFilters, teacherInfo, loadAllData]);
 
   const [schools, setSchools] = useState([]);
   useEffect(() => {

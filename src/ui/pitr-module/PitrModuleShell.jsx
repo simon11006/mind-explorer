@@ -554,7 +554,7 @@ export function PitrModuleShell() {
         <p>비 오는 장면 속 사람을 그리며, 힘든 순간에 나를 지켜주는 마음의 힘을 살펴봐요.</p>
         <p>그림 실력은 중요하지 않아요. 떠오르는 장면을 편하게 표현하면 됩니다.</p>
         <div className="pitr-actions">
-          <button type="button" className="btn" onClick={() => setStep('drawing')}>시작하기</button>
+          <button type="button" className="btn" onClick={() => setStep('drawing')}>탐험 시작하기</button>
           <button type="button" className="btn btn-secondary" onClick={goBackToDashboard}>대시보드로 돌아가기</button>
         </div>
       </div>
@@ -575,6 +575,7 @@ export function PitrModuleShell() {
         <div className="pitr-actions">
           <button type="button" className="btn btn-secondary" onClick={() => setStep('intro')}>이전으로</button>
           <button type="button" className="btn" onClick={submitDrawing}>그림 완료</button>
+          <button type="button" className="btn btn-secondary" onClick={goBackToDashboard}>대시보드로 돌아가기</button>
         </div>
       </div>
 
