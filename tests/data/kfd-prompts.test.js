@@ -9,13 +9,15 @@ describe('kfd-prompts', () => {
     expect(KFD_FIXED_QUESTIONS).toHaveLength(3);
     expect(new Set(KFD_FIXED_QUESTIONS.map(q => q.id)).size).toBe(3);
   });
-  it('폴백 AI 질문은 3~5개 범위를 채울 수 있게 4개 이상이다', () => {
-    expect(KFD_FALLBACK_AI_QUESTIONS.length).toBeGreaterThanOrEqual(4);
+  it('폴백 AI 질문은 정확히 5개를 채울 수 있게 5개 이상이다', () => {
+    expect(KFD_FALLBACK_AI_QUESTIONS.length).toBeGreaterThanOrEqual(5);
   });
-  it('질문 생성 프롬프트에 흑백·색 금지·JSON 규칙이 들어있다', () => {
-    const p = buildKfdQuestionPrompt();
+  it('질문 생성 프롬프트에 흑백·색 금지·기존 답변·JSON 규칙이 들어있다', () => {
+    const p = buildKfdQuestionPrompt([{ question: '누구야?', answer: '엄마랑 나' }]);
     expect(p).toContain('흑백');
     expect(p).toContain('색에 대한 질문 금지');
+    expect(p).toContain('정확히');
+    expect(p).toContain('엄마랑 나');
     expect(p).toContain('"questions"');
   });
   it('학생 분석 프롬프트에 Q&A가 삽입되고 진단 금지 규칙이 있다', () => {

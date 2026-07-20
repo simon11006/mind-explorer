@@ -4,7 +4,6 @@
 // HTP htp-module-classic.js의 generateGeminiQuestions(1658행)와 같은 패턴을 새 코드로 복제.
 
 import {
-  KFD_FIXED_QUESTIONS,
   KFD_FALLBACK_AI_QUESTIONS,
   buildKfdQuestionPrompt,
   buildKfdStudentAnalysisPrompt,
@@ -15,22 +14,23 @@ import { AppState } from '../../app/app-classic.js';
 // ---- A) 순수 오케스트레이션 함수 (callGemini 주입) ----
 
 /**
- * 그림을 기반으로 KFD 문항(고정 3 + AI 맞춤 3~5, 총 6~8문항)을 생성한다.
+ * 고정 3문항에 학생이 답한 뒤, 그림 + 그 답변을 함께 본 AI가 정확히 5개의 맞춤 문항을
+ * 만든다(2단계 흐름 — 기본 문항 먼저 답변 완료 후에만 호출됨). PITR의
+ * generatePitrAiQuestions와 동일한 패턴.
  * callGemini(prompt, imageDataUrl) => Promise<string|null> (AI 원문 텍스트, 실패/키없음 시 null)
  */
-export async function generateKfdQuestions(drawingDataUrl, callGemini) {
-  let aiQuestions = KFD_FALLBACK_AI_QUESTIONS.slice(0, 4);
+export async function generateKfdAiQuestions(drawingDataUrl, qa, callGemini) {
+  let aiQuestions = KFD_FALLBACK_AI_QUESTIONS.slice(0, 5);
   try {
-    const raw = await callGemini(buildKfdQuestionPrompt(), drawingDataUrl);
+    const raw = await callGemini(buildKfdQuestionPrompt(qa), drawingDataUrl);
     const parsed = raw ? parseKfdJson(raw) : null;
-    if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= 3) {
+    if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= 5) {
       aiQuestions = parsed.questions.slice(0, 5);
     }
   } catch {
     // AI 실패는 조용히 폴백 — HTP와 동일하게 검사 진행을 막지 않는다.
   }
-  const aiEntries = aiQuestions.map((text, i) => ({ id: `ai-${i + 1}`, text }));
-  return [...KFD_FIXED_QUESTIONS, ...aiEntries];
+  return aiQuestions.map((text, i) => ({ id: `ai-${i + 1}`, text }));
 }
 
 /** 질문 목록과 id별 답변 맵을 짝지어, 빈 답변(공백만 포함)은 제외한다. */

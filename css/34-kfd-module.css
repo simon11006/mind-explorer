@@ -132,6 +132,23 @@
   opacity: 0.8;
 }
 
+#kfd-module .kfd-question-phase-hint {
+  max-width: 640px;
+  margin: 0 auto 14px;
+  color: #365b62;
+  font-size: 0.92rem;
+}
+
+#kfd-module .kfd-error {
+  max-width: 640px;
+  margin: 14px auto 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #fff1f0;
+  color: #b42318;
+  font-weight: 700;
+}
+
 #kfd-module .kfd-question-list {
   display: flex;
   flex-direction: column;
@@ -285,7 +302,43 @@
 .kfd-result-actions {
   display: flex;
   justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
   margin-top: 4px;
+}
+
+/* 결과지 소감 작성란 — HTP의 성찰일기 섹션과 같은 역할(학생이 결과를 보고 직접 쓰는 칸).
+   .kfd-result-view(그 안의 .kfd-result-card들)와 폭을 맞추기 위해 같은 640px/auto 마진을 쓴다. */
+.kfd-reflection-section {
+  max-width: 640px;
+  margin: 14px auto 0;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #f8fafe;
+}
+
+.kfd-reflection-section h3 {
+  margin: 0 0 4px;
+  color: #12233f;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.kfd-reflection-subtitle {
+  margin: 0 0 12px;
+  color: #5b6b83;
+  font-size: 0.88rem;
+}
+
+.kfd-reflection-textarea {
+  width: 100%;
+  resize: vertical;
+  border: 2px solid #bee3f8;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  line-height: 1.6;
+  background: #ffffff;
 }
 
 @media (max-width: 640px) {

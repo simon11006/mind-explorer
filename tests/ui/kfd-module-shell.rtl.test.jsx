@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { KFD_FIXED_QUESTIONS } from '../../src/data/kfd-prompts.js';
 
 // KfdModuleShell은 window.AppState가 아니라 app-classic.js가 export하는 실제 AppState
 // 싱글턴을 직접 import해서 읽는다 — legacy-globals.test.js와 동일한 패턴으로 그 import를
@@ -27,15 +28,19 @@ vi.mock('../../src/data/kfd-repository.js', () => ({
   saveKfdTest: mockSaveKfdTest,
 }));
 
+const mockUpdateTestResult = vi.hoisted(() => vi.fn().mockResolvedValue({}));
+vi.mock('../../src/data/test-results-repository.js', () => ({
+  updateTestResult: mockUpdateTestResult,
+}));
+
 // AI 호출 없이 결정적으로 진행하도록 순수 오케스트레이션 함수만 모킹한다
 // (callKfdGemini 자체는 kfd-flow-logic.test.js에서 AppState 연동을 별도로 검증한다).
 vi.mock('../../src/ui/kfd-module/kfd-flow-logic.js', async (importOriginal) => {
   const actual = await importOriginal();
   return {
     ...actual,
-    generateKfdQuestions: vi.fn().mockResolvedValue([
-      { id: 'fixed-1', text: 'Q1' },
-      { id: 'ai-1', text: 'Q2' },
+    generateKfdAiQuestions: vi.fn().mockResolvedValue([
+      { id: 'ai-1', text: 'AI 맞춤 질문 1' },
     ]),
     runKfdAnalysis: vi.fn().mockResolvedValue({ greeting: '분석 완료' }),
     callKfdGemini: vi.fn(),
@@ -49,12 +54,34 @@ const { KfdModuleShell } = await import('../../src/ui/kfd-module/KfdModuleShell.
 // screen.getByText가 이전 render() 결과와 중복 매칭되는 것을 막는다.
 beforeEach(() => {
   mockSaveKfdTest.mockClear();
+  mockUpdateTestResult.mockClear();
   mockAppState.currentUser = { id: 'u1', name: '권율', school: 'A초', grade: '4', class: '1', number: '1' };
 });
 
 afterEach(() => {
   cleanup();
 });
+
+// intro → drawing → questions(fixed 3문항 답변 → 다음) → questions(AI 1문항 답변 →
+// 답변 완료) → complete → 결과 보기, 까지 진행하는 헬퍼. 2단계 문항 흐름(기본 3 + AI)을
+// 매 테스트에서 반복하지 않기 위함.
+async function completeFlowToResult() {
+  fireEvent.click(screen.getByText('🚀 탐험 시작하기!'));
+  fireEvent.click(screen.getByText('fake-canvas-submit'));
+
+  await waitFor(() => expect(screen.getByText(KFD_FIXED_QUESTIONS[0].text)).toBeTruthy());
+  KFD_FIXED_QUESTIONS.forEach((q) => {
+    fireEvent.change(screen.getByLabelText(q.text), { target: { value: '답변' } });
+  });
+  fireEvent.click(screen.getByText('다음'));
+
+  await waitFor(() => expect(screen.getByText('AI 맞춤 질문 1')).toBeTruthy());
+  fireEvent.change(screen.getByLabelText('AI 맞춤 질문 1'), { target: { value: 'AI 답변' } });
+  fireEvent.click(screen.getByText('🚀 답변 완료!'));
+
+  await waitFor(() => expect(screen.getByText('결과 보기')).toBeTruthy());
+  fireEvent.click(screen.getByText('결과 보기'));
+}
 
 describe('KfdModuleShell', () => {
   it('intro 화면이 기본 표시되고 나머지는 hidden이다', () => {
@@ -73,17 +100,22 @@ describe('KfdModuleShell', () => {
     expect(container.querySelector('input[type="color"]')).toBeNull();
   });
 
-  it('결과 화면 진입 시 실제 import된 AppState.currentUser로 saveKfdTest를 호출한다(window.AppState 버그 회귀 방지)', async () => {
+  it('기본 3문항을 답하지 않으면 다음으로 넘어갈 수 없다', async () => {
     render(<KfdModuleShell />);
-
     fireEvent.click(screen.getByText('🚀 탐험 시작하기!'));
     fireEvent.click(screen.getByText('fake-canvas-submit'));
 
-    await waitFor(() => expect(screen.getByText('🚀 답변 완료!')).toBeTruthy());
-    fireEvent.click(screen.getByText('🚀 답변 완료!'));
+    await waitFor(() => expect(screen.getByText(KFD_FIXED_QUESTIONS[0].text)).toBeTruthy());
+    fireEvent.click(screen.getByText('다음'));
 
-    await waitFor(() => expect(screen.getByText('결과 보기')).toBeTruthy());
-    fireEvent.click(screen.getByText('결과 보기'));
+    expect(await screen.findByText('모든 질문에 답하면 다음으로 넘어갈 수 있어요.')).toBeTruthy();
+    // AI 질문 화면(생성 호출)으로 넘어가지 않았어야 한다.
+    expect(screen.queryByText('AI 맞춤 질문 1')).toBeNull();
+  });
+
+  it('결과 화면 진입 시 실제 import된 AppState.currentUser로 saveKfdTest를 호출한다(window.AppState 버그 회귀 방지)', async () => {
+    render(<KfdModuleShell />);
+    await completeFlowToResult();
 
     await waitFor(() => expect(mockSaveKfdTest).toHaveBeenCalledTimes(1));
     const [payload] = mockSaveKfdTest.mock.calls[0];
@@ -94,17 +126,41 @@ describe('KfdModuleShell', () => {
     expect(await screen.findByAltText(/권율/)).toBeTruthy();
   });
 
+  it('결과 화면에서 소감 없이 확인을 누르면 막히고, 소감을 쓰면 저장 후 대시보드로 이동한다', async () => {
+    const showScreenSpy = vi.fn();
+    window.showScreen = showScreenSpy;
+    render(<KfdModuleShell />);
+    await completeFlowToResult();
+
+    await waitFor(() => expect(screen.getByText('확인')).toBeTruthy());
+    fireEvent.click(screen.getByText('확인'));
+    expect(await screen.findByText('소감을 5자 이상 적어주세요.')).toBeTruthy();
+    expect(showScreenSpy).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByPlaceholderText(/우리 가족이 함께/), { target: { value: '오늘 그림 그리기 재밌었어요' } });
+    fireEvent.click(screen.getByText('확인'));
+
+    await waitFor(() => expect(mockUpdateTestResult).toHaveBeenCalledWith('kfd', 'doc-1', { studentReflection: '오늘 그림 그리기 재밌었어요' }, expect.anything()));
+    await waitFor(() => expect(showScreenSpy).toHaveBeenCalledWith('student-dashboard'));
+  });
+
+  it('다시 검사하기를 누르면 intro 화면으로 되돌아간다', async () => {
+    render(<KfdModuleShell />);
+    await completeFlowToResult();
+
+    await waitFor(() => expect(screen.getByText('🔄 다시 검사하기')).toBeTruthy());
+    fireEvent.click(screen.getByText('🔄 다시 검사하기'));
+
+    const introEl = document.getElementById('kfd-intro');
+    expect(introEl.className).not.toContain('hidden');
+  });
+
   it('AppState.currentUser가 없으면 저장을 시도하지 않고 에러를 로그한다(기존 우선순위 유지: 아이 경험 > 저장)', async () => {
     mockAppState.currentUser = null;
     const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     render(<KfdModuleShell />);
-    fireEvent.click(screen.getByText('🚀 탐험 시작하기!'));
-    fireEvent.click(screen.getByText('fake-canvas-submit'));
-    await waitFor(() => expect(screen.getByText('🚀 답변 완료!')).toBeTruthy());
-    fireEvent.click(screen.getByText('🚀 답변 완료!'));
-    await waitFor(() => expect(screen.getByText('결과 보기')).toBeTruthy());
-    fireEvent.click(screen.getByText('결과 보기'));
+    await completeFlowToResult();
 
     await waitFor(() => expect(consoleErrorSpy).toHaveBeenCalledWith('사용자 정보가 없습니다.'));
     expect(mockSaveKfdTest).not.toHaveBeenCalled();

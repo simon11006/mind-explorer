@@ -1,10 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useKfdFlow } from './useKfdFlow.js';
 import { KfdCanvas } from './KfdCanvas.jsx';
-import { generateKfdQuestions, buildAnswerList, runKfdAnalysis, callKfdGemini, DEFAULT_STUDENT_ANALYSIS } from './kfd-flow-logic.js';
+import { KFD_FIXED_QUESTIONS } from '../../data/kfd-prompts.js';
+import { generateKfdAiQuestions, buildAnswerList, runKfdAnalysis, callKfdGemini, DEFAULT_STUDENT_ANALYSIS } from './kfd-flow-logic.js';
 import { KfdResultView } from '../kfd-result/KfdResultView.jsx';
 import { saveKfdTest } from '../../data/kfd-repository.js';
+import { updateTestResult } from '../../data/test-results-repository.js';
 import { AppState } from '../../app/app-classic.js';
+import { db, doc, updateDoc } from '../../app/firebase.js';
+
+const updateFsDeps = { db, doc, updateDoc };
 
 /*
  * KFD(가족동적화)는 신규 검사라 클래식 브릿지가 없다 — HTP와 달리 이 컴포넌트가
@@ -19,13 +24,21 @@ export function KfdModuleShell() {
   const {
     screen, setScreen,
     drawing, setDrawing,
-    questions, setQuestions,
+    questionPhase, setQuestionPhase,
+    aiQuestions, setAiQuestions,
     answers, setAnswers,
     analysis, setAnalysis,
   } = useKfdFlow();
 
   const [questionsLoading, setQuestionsLoading] = useState(false);
   const [resultLoading, setResultLoading] = useState(false);
+  const [questionError, setQuestionError] = useState('');
+  const [savedTestId, setSavedTestId] = useState(null);
+  const [reflection, setReflection] = useState('');
+  const [reflectionError, setReflectionError] = useState('');
+  const [confirming, setConfirming] = useState(false);
+
+  const allQuestions = [...KFD_FIXED_QUESTIONS, ...aiQuestions];
 
   const cls = (name) => `module-content${screen === name ? '' : ' hidden'}`;
 
@@ -36,33 +49,40 @@ export function KfdModuleShell() {
     setScreen('questions');
   };
 
-  useEffect(() => {
-    if (screen !== 'questions' || !drawing || questions.length > 0) return;
-    let cancelled = false;
-    setQuestionsLoading(true);
-    generateKfdQuestions(drawing, callKfdGemini).then((qs) => {
-      if (cancelled) return;
-      setQuestions(qs);
-      setQuestionsLoading(false);
-    }).catch(() => {
-      if (cancelled) return;
-      setQuestionsLoading(false);
-    });
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen, drawing]);
-
   const handleAnswerChange = (id, value) => {
     setAnswers((prev) => ({ ...prev, [id]: value }));
   };
 
+  // 기본 3문항을 모두 답해야만 다음으로 넘어갈 수 있다 — 넘어가는 순간 그림 + 이 답변을
+  // 함께 본 AI가 맞춤 문항 5개를 만든다.
+  const submitFixedAnswers = async () => {
+    const missing = KFD_FIXED_QUESTIONS.find((item) => !String(answers[item.id] || '').trim());
+    if (missing) {
+      setQuestionError('모든 질문에 답하면 다음으로 넘어갈 수 있어요.');
+      return;
+    }
+    setQuestionError('');
+    setQuestionsLoading(true);
+    const fixedQa = buildAnswerList(KFD_FIXED_QUESTIONS, answers);
+    const qs = await generateKfdAiQuestions(drawing, fixedQa, callKfdGemini);
+    setAiQuestions(qs);
+    setQuestionsLoading(false);
+    setQuestionPhase('ai');
+  };
+
   const handleSubmitAnswers = () => {
+    const missing = aiQuestions.find((item) => !String(answers[item.id] || '').trim());
+    if (missing) {
+      setQuestionError('모든 질문에 답하면 다음으로 넘어갈 수 있어요.');
+      return;
+    }
+    setQuestionError('');
     setScreen('complete');
   };
 
   const handleShowResult = async () => {
     setResultLoading(true);
-    const qa = buildAnswerList(questions, answers);
+    const qa = buildAnswerList(allQuestions, answers);
     const result = await runKfdAnalysis({ drawing, qa }, callKfdGemini);
     const finalAnalysis = result || DEFAULT_STUDENT_ANALYSIS;
     setAnalysis(finalAnalysis);
@@ -70,7 +90,7 @@ export function KfdModuleShell() {
     const user = AppState?.currentUser;
     if (user) {
       try {
-        await saveKfdTest(
+        const id = await saveKfdTest(
           { user, drawing, answers: qa, analysis: finalAnalysis },
           {
             db: window.db,
@@ -78,6 +98,7 @@ export function KfdModuleShell() {
             addDoc: window.addDoc,
           }
         );
+        setSavedTestId(id || null);
       } catch (err) {
         // 저장 실패해도 결과 화면은 보여준다(HTP와 동일한 우선순위: 아이 경험 > 저장).
         console.error('KFD 검사 결과 저장 실패:', err);
@@ -89,6 +110,40 @@ export function KfdModuleShell() {
 
     setResultLoading(false);
     setScreen('result');
+  };
+
+  const handleReset = () => {
+    setScreen('intro');
+    setDrawing(null);
+    setQuestionPhase('fixed');
+    setAiQuestions([]);
+    setAnswers({});
+    setAnalysis(null);
+    setQuestionsLoading(false);
+    setQuestionError('');
+    setSavedTestId(null);
+    setReflection('');
+    setReflectionError('');
+    setConfirming(false);
+  };
+
+  const handleConfirm = async () => {
+    if (reflection.trim().length < 5) {
+      setReflectionError('소감을 5자 이상 적어주세요.');
+      return;
+    }
+    setReflectionError('');
+    setConfirming(true);
+    try {
+      if (savedTestId) {
+        await updateTestResult('kfd', savedTestId, { studentReflection: reflection.trim() }, updateFsDeps);
+      }
+    } catch (err) {
+      console.error('KFD 소감 저장 오류:', err);
+    } finally {
+      setConfirming(false);
+      goDashboard();
+    }
   };
 
   return (
@@ -141,47 +196,94 @@ export function KfdModuleShell() {
             </div>
           </div>
         )}
-        {questionsLoading ? (
-          <p className="kfd-loading-text">질문을 준비하고 있어요...</p>
-        ) : (
-          <div className="kfd-question-list">
-            {questions.map((q, index) => (
-              <div className="kfd-question-item" key={q.id}>
-                <span className="kfd-question-number">Q{index + 1}</span>
-                <div className="kfd-question-body">
-                  <label htmlFor={`kfd-answer-${q.id}`}>{q.text}</label>
-                  <textarea
-                    id={`kfd-answer-${q.id}`}
-                    value={answers[q.id] || ''}
-                    onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                  />
+
+        {questionPhase === 'fixed' && (
+          <>
+            <p className="kfd-question-phase-hint">먼저 기본 질문 3개에 답해줘. 답을 다 쓰면 그림을 보고 만든 추가 질문이 나와.</p>
+            <div className="kfd-question-list">
+              {KFD_FIXED_QUESTIONS.map((q, index) => (
+                <div className="kfd-question-item" key={q.id}>
+                  <span className="kfd-question-number">Q{index + 1}</span>
+                  <div className="kfd-question-body">
+                    <label htmlFor={`kfd-answer-${q.id}`}>{q.text}</label>
+                    <textarea
+                      id={`kfd-answer-${q.id}`}
+                      value={answers[q.id] || ''}
+                      onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                    />
+                  </div>
                 </div>
+              ))}
+            </div>
+            {questionError && <p className="kfd-error">{questionError}</p>}
+            <div className="question-submit-area">
+              <div className="step-navigation-buttons" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <button className="btn" type="button" disabled={questionsLoading} onClick={submitFixedAnswers}>
+                  {questionsLoading ? '질문을 만드는 중...' : '다음'}
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  style={{ marginLeft: 'auto' }}
+                  onClick={goDashboard}
+                  disabled={questionsLoading}
+                >
+                  대시보드로 돌아가기
+                </button>
               </div>
-            ))}
-          </div>
+            </div>
+          </>
         )}
-        <div className="question-submit-area">
-          <div className="step-navigation-buttons" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-            <button
-              id="submit-kfd-answers"
-              className="btn"
-              type="button"
-              disabled={questionsLoading}
-              onClick={handleSubmitAnswers}
-            >
-              🚀 답변 완료!
-            </button>
-            <button
-              id="kfd-questions-back-btn"
-              className="btn btn-secondary"
-              type="button"
-              style={{ marginLeft: 'auto' }}
-              onClick={goDashboard}
-            >
-              대시보드로 돌아가기
-            </button>
-          </div>
-        </div>
+
+        {questionPhase === 'ai' && (
+          <>
+            <p className="kfd-question-phase-hint">그림과 답변을 보고 만든 추가 질문이야. 모두 답하면 다음으로 넘어갈 수 있어.</p>
+            <div className="kfd-question-list">
+              {aiQuestions.map((q, index) => (
+                <div className="kfd-question-item" key={q.id}>
+                  <span className="kfd-question-number">Q{KFD_FIXED_QUESTIONS.length + index + 1}</span>
+                  <div className="kfd-question-body">
+                    <label htmlFor={`kfd-answer-${q.id}`}>{q.text}</label>
+                    <textarea
+                      id={`kfd-answer-${q.id}`}
+                      value={answers[q.id] || ''}
+                      onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            {questionError && <p className="kfd-error">{questionError}</p>}
+            <div className="question-submit-area">
+              <div className="step-navigation-buttons" style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                <button
+                  id="submit-kfd-answers"
+                  className="btn"
+                  type="button"
+                  onClick={handleSubmitAnswers}
+                >
+                  🚀 답변 완료!
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={() => setQuestionPhase('fixed')}
+                >
+                  이전으로
+                </button>
+                <button
+                  id="kfd-questions-back-btn"
+                  className="btn btn-secondary"
+                  type="button"
+                  style={{ marginLeft: 'auto' }}
+                  onClick={goDashboard}
+                >
+                  대시보드로 돌아가기
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* KFD 완료 화면 */}
@@ -217,13 +319,30 @@ export function KfdModuleShell() {
       {/* KFD 결과 화면 */}
       <div id="kfd-result" className={cls('result')}>
         {analysis && (
-          <KfdResultView
-            analysis={analysis}
-            drawing={drawing}
-            studentName={AppState?.currentUser?.name || ''}
-            date={new Date().toLocaleDateString('ko-KR')}
-            onBack={goDashboard}
-          />
+          <>
+            <KfdResultView
+              analysis={analysis}
+              drawing={drawing}
+              studentName={AppState?.currentUser?.name || ''}
+              date={new Date().toLocaleDateString('ko-KR')}
+            />
+            <section className="kfd-reflection-section">
+              <h3>📝 나의 소감</h3>
+              <p className="kfd-reflection-subtitle">결과를 보고 느낀 점이나 새롭게 알게 된 점을 자유롭게 적어주세요.</p>
+              <textarea
+                className="kfd-reflection-textarea"
+                rows={4}
+                value={reflection}
+                onChange={(event) => setReflection(event.target.value)}
+                placeholder="예: 우리 가족이 함께 밥 먹는 모습을 그려서 마음이 따뜻해졌어요."
+              />
+              {reflectionError && <p className="kfd-error">{reflectionError}</p>}
+            </section>
+            <div className="kfd-result-actions">
+              <button type="button" className="btn btn-secondary" onClick={handleReset}>🔄 다시 검사하기</button>
+              <button type="button" className="btn" onClick={handleConfirm} disabled={confirming}>{confirming ? '저장 중...' : '확인'}</button>
+            </div>
+          </>
         )}
       </div>
     </>

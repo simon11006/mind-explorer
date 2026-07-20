@@ -19,16 +19,21 @@ export const KFD_FALLBACK_AI_QUESTIONS = [
   '가족이랑 같이 하면 제일 즐거운 일은 뭐야?',
   '그림 속 장면은 언제, 어디에서 일어나는 일이야?',
   '그림 속에서 너는 어디에 있어?',
+  '그림 속 사람들의 표정에서 눈에 띄는 점이 있어?',
 ];
 
 const formatQa = (qa) => qa.map(({ question, answer }) => `Q: ${question}\nA: ${answer}`).join('\n');
 
-export function buildKfdQuestionPrompt() {
+export function buildKfdQuestionPrompt(qa = []) {
   return `당신은 초등학생 대상 동적가족화(KFD) 검사를 돕는 따뜻한 상담 보조자입니다.
-첨부된 그림은 초등학생이 "함께 사는 가족이 무언가를 하고 있는 모습"을 그린 흑백 그림입니다.
+첨부된 그림은 초등학생이 "함께 사는 가족이 무언가를 하고 있는 모습"을 그린 흑백 그림이고,
+아래는 학생이 이미 답한 기본 질문 3개에 대한 답변입니다.
 
-이 그림을 보고, 아이의 가족 인식을 더 잘 이해하기 위한 추가 질문을 3개에서 5개 사이로 만들어 주세요.
-그림에서 확실하게 관찰되는 특징이 많으면 5개까지, 적으면 3개만 만들어도 됩니다.
+[학생이 이미 답한 기본 질문]
+${formatQa(qa)}
+
+이 그림과 위 답변을 보고, 아이의 가족 인식을 더 잘 이해하기 위한 추가 질문을 정확히
+5개 만들어 주세요. 이미 답한 기본 질문과 겹치는 내용은 다시 묻지 마세요.
 
 [질문 작성 규칙]
 1. 초등학생이 이해할 수 있는 짧고 친근한 반말 문장으로 쓰세요. (예: "~해?", "~야?")
@@ -50,7 +55,7 @@ export function buildKfdQuestionPrompt() {
    - 그림 실력 평가 금지
 
 [출력 형식 — JSON만, 다른 텍스트 없이]
-{"questions": ["질문1", "질문2", "질문3"]}`;
+{"questions": ["질문1", "질문2", "질문3", "질문4", "질문5"]}`;
 }
 
 export function buildKfdStudentAnalysisPrompt(qa) {

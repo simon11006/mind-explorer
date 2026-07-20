@@ -9,29 +9,26 @@ vi.mock('../../src/app/app-classic.js', () => ({
   AppState: mockAppState,
 }));
 
-import { generateKfdQuestions, buildAnswerList, runKfdAnalysis, callKfdGemini } from '../../src/ui/kfd-module/kfd-flow-logic.js';
+import { generateKfdAiQuestions, buildAnswerList, runKfdAnalysis, callKfdGemini } from '../../src/ui/kfd-module/kfd-flow-logic.js';
+
+const FIXED_QA = [{ question: '그림 속 사람들은 각각 누구야?', answer: '엄마랑 나' }];
 
 describe('kfd-flow-logic', () => {
-  it('AI 성공 시 고정3 + AI3 = 6문항을 반환한다', async () => {
-    const callGemini = vi.fn().mockResolvedValue('{"questions":["질문A","질문B","질문C"]}');
-    const qs = await generateKfdQuestions('data:image/png;base64,x', callGemini);
-    expect(qs).toHaveLength(6);
-    expect(qs[3].text).toBe('질문A');
-    expect(qs[3].id).toBe('ai-1');
+  it('AI가 정확히 5개를 주면 그대로 5문항을 반환한다', async () => {
+    const callGemini = vi.fn().mockResolvedValue('{"questions":["A","B","C","D","E"]}');
+    const qs = await generateKfdAiQuestions('data:image/png;base64,x', FIXED_QA, callGemini);
+    expect(qs).toHaveLength(5);
+    expect(qs[0]).toEqual({ id: 'ai-1', text: 'A' });
   });
-  it('AI가 5개까지 주면 고정3 + AI5 = 8문항을 반환한다', async () => {
-    const callGemini = vi.fn().mockResolvedValue('{"questions":["A","B","C","D","E","F"]}');
-    const qs = await generateKfdQuestions('data:image/png;base64,x', callGemini);
-    expect(qs).toHaveLength(8);
+  it('AI가 4개만 주면(5개 미만) 폴백으로 대체한다', async () => {
+    const callGemini = vi.fn().mockResolvedValue('{"questions":["A","B","C","D"]}');
+    const qs = await generateKfdAiQuestions('data:image/png;base64,x', FIXED_QA, callGemini);
+    expect(qs).toHaveLength(5);
+    expect(qs[0].text).not.toBe('A');
   });
-  it('AI가 2개만 주면(3개 미만) 폴백으로 대체한다', async () => {
-    const callGemini = vi.fn().mockResolvedValue('{"questions":["질문A","질문B"]}');
-    const qs = await generateKfdQuestions('data:image/png;base64,x', callGemini);
-    expect(qs).toHaveLength(7);
-  });
-  it('AI 실패/키 없음 시 폴백 질문으로 채운다', async () => {
-    const qs = await generateKfdQuestions('data:...', vi.fn().mockResolvedValue(null));
-    expect(qs.length).toBeGreaterThanOrEqual(6);
+  it('AI 실패/키 없음 시 폴백 질문 5개로 채운다', async () => {
+    const qs = await generateKfdAiQuestions('data:...', FIXED_QA, vi.fn().mockResolvedValue(null));
+    expect(qs).toHaveLength(5);
   });
   it('buildAnswerList는 질문·답변을 짝지어 빈 답변을 거른다', () => {
     const out = buildAnswerList(

@@ -6,14 +6,18 @@ import { useState } from 'react';
 export function useKfdFlow() {
   const [screen, setScreen] = useState('intro'); // 'intro' | 'drawing' | 'questions' | 'complete' | 'result'
   const [drawing, setDrawing] = useState(null); // KfdCanvas가 전달하는 그레이스케일 dataURL
-  const [questions, setQuestions] = useState([]); // [{id, text}] — 고정 4 + AI 2
+  // 고정 3문항을 먼저 답한 뒤(questionPhase 'fixed'), 그 답변 + 그림을 본 AI가 만든
+  // 5문항을 이어서 답한다(questionPhase 'ai'). PITR의 2단계 흐름과 동일한 모델.
+  const [questionPhase, setQuestionPhase] = useState('fixed'); // 'fixed' | 'ai'
+  const [aiQuestions, setAiQuestions] = useState([]); // [{id, text}] — AI가 생성한 5문항
   const [answers, setAnswers] = useState({}); // {questionId: string}
   const [analysis, setAnalysis] = useState(null); // 정규화된 학생용 분석 결과 또는 DEFAULT_STUDENT_ANALYSIS
 
   return {
     screen, setScreen,
     drawing, setDrawing,
-    questions, setQuestions,
+    questionPhase, setQuestionPhase,
+    aiQuestions, setAiQuestions,
     answers, setAnswers,
     analysis, setAnalysis,
   };
