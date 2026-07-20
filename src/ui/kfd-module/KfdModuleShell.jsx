@@ -132,6 +132,14 @@ export function KfdModuleShell() {
       {/* KFD 질문 화면 */}
       <div id="kfd-questions" className={cls('questions')}>
         <h2>💬 그림 이야기를 들려줘</h2>
+        {drawing && (
+          <div className="drawing-preview-explorer">
+            <h4>📋 내가 그린 그림</h4>
+            <div className="preview-frame">
+              <img src={drawing} alt="내가 그린 그림" className="preview-image-explorer" />
+            </div>
+          </div>
+        )}
         {questionsLoading ? (
           <p className="kfd-loading-text">질문을 준비하고 있어요...</p>
         ) : (

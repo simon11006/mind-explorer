@@ -344,6 +344,7 @@ export function PitrModuleShell() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [currentTest, setCurrentTest] = useState(null);
+  const [drawingPreview, setDrawingPreview] = useState('');
   const canvasRef = useRef(null);
 
   const reset = () => {
@@ -353,6 +354,7 @@ export function PitrModuleShell() {
     setSaving(false);
     setError('');
     setCurrentTest(null);
+    setDrawingPreview('');
   };
 
   useEffect(() => {
@@ -384,6 +386,8 @@ export function PitrModuleShell() {
       return;
     }
     setError('');
+    const canvas = canvasRef.current;
+    if (canvas) setDrawingPreview(canvas.toDataURL('image/png'));
     setStep('questions');
   };
 
@@ -488,6 +492,14 @@ export function PitrModuleShell() {
             <h2>그림 속 이야기를 들려주세요</h2>
             <p>정답은 없어요. 그림을 그리며 떠오른 생각을 편하게 적어주세요.</p>
           </div>
+          {drawingPreview && (
+            <div className="drawing-preview-explorer">
+              <h4>📋 내가 그린 그림</h4>
+              <div className="preview-frame">
+                <img src={drawingPreview} alt="내가 그린 그림" className="preview-image-explorer" />
+              </div>
+            </div>
+          )}
           <div className="pitr-questions">
             {PITR_QUESTIONS.map((item, index) => (
               <label className="pitr-question" key={item.id}>
