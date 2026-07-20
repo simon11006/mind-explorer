@@ -443,7 +443,7 @@ export function PitrModuleShell() {
   }
 
   return (
-    <div className="pitr-root">
+    <div className={`pitr-root${step === 'drawing' ? ' pitr-root--drawing' : ''}`}>
       {step === 'intro' && (
         <section className="pitr-panel pitr-intro">
           <div className="pitr-mark">☔</div>
@@ -458,7 +458,7 @@ export function PitrModuleShell() {
       )}
 
       {step === 'drawing' && (
-        <section className="pitr-panel">
+        <section className="pitr-panel pitr-panel--drawing">
           <div className="pitr-step-head">
             <span>1/2</span>
             <h2>빗속의 사람</h2>
