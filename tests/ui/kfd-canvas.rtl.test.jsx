@@ -17,10 +17,11 @@ describe('KfdCanvas', () => {
     expect(container.querySelector('input[type="color"]')).toBeNull();
   });
 
-  it('펜/지우개/전체지우기/굵기 슬라이더 컨트롤이 존재한다', () => {
+  it('펜/지우개/되돌리기/전체지우기/굵기 슬라이더 컨트롤이 존재한다', () => {
     const { container } = render(<KfdCanvas onImageReady={() => {}} />);
     expect(container.querySelector('button[title="펜(검정)"]')).toBeTruthy();
     expect(container.querySelector('button[title="지우개"]')).toBeTruthy();
+    expect(container.querySelector('button[title="되돌리기"]')).toBeTruthy();
     expect(container.querySelector('button[title="전체 지우기"]')).toBeTruthy();
     expect(container.querySelector('input[type="range"]')).toBeTruthy();
   });

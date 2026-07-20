@@ -36,6 +36,7 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
   const lastPointRef = useRef({ x: 0, y: 0 });
   const fileInputRef = useRef(null);
   const hasDrawnRef = useRef(false);
+  const historyRef = useRef([]);
 
   const [mode, setMode] = useState('draw'); // 'draw' | 'upload'
   const [tool, setTool] = useState('pen'); // 'pen' | 'eraser'
@@ -95,7 +96,13 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
 
   const beginStroke = (clientX, clientY) => {
     const canvas = canvasRef.current;
-    if (!canvas || !ctxRef.current) return;
+    const ctx = ctxRef.current;
+    if (!canvas || !ctx) return;
+    // 되돌리기는 별도 stroke 기록 없이, 획을 시작하기 직전 캔버스 상태를 통째로 저장해뒀다가
+    // 그대로 복원하는 방식(픽셀 캔버스라 벡터 되돌리기는 불가) — PITR의 undo와 다른 구현이지만
+    // 사용자 입장에서는 "마지막 획 취소"로 동일하게 동작한다.
+    historyRef.current.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    if (historyRef.current.length > 20) historyRef.current.shift();
     drawingRef.current = true;
     hasDrawnRef.current = true;
     lastPointRef.current = getPoint(canvas, clientX, clientY);
@@ -158,10 +165,20 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
   };
   const handleTouchEnd = () => endStroke();
 
+  const handleUndo = () => {
+    const canvas = canvasRef.current;
+    const ctx = ctxRef.current;
+    if (!canvas || !ctx) return;
+    const previous = historyRef.current.pop();
+    if (!previous) return;
+    ctx.putImageData(previous, 0, 0);
+  };
+
   const handleClear = () => {
     const canvas = canvasRef.current;
     const ctx = ctxRef.current;
     if (!canvas || !ctx) return;
+    historyRef.current = [];
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     drawGridGuide(ctx, canvas.width, canvas.height);
@@ -249,6 +266,9 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
             title="지우개"
           >
             <i className="bx bxs-eraser" />
+          </button>
+          <button type="button" className="tool-btn kfd-tool-btn" onClick={handleUndo} title="되돌리기">
+            <i className="bx bx-undo" />
           </button>
           <button type="button" className="tool-btn kfd-tool-btn" onClick={handleClear} title="전체 지우기">
             <i className="bx bxs-trash" />
