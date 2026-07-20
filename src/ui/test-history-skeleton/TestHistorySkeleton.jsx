@@ -20,7 +20,7 @@ export function TestHistorySkeleton({
   itemsCountSuffix = '개',
   sct = { summaryTitle: '생각 탐험수첩', loading: '생각 탐험수첩 검사 기록을 불러오는 중...' },
   htp = { summaryTitle: '마음 그림여행', loading: '마음 그림여행 검사 기록을 불러오는 중...' },
-  pitr = { summaryTitle: '비 오는 날 그림탐험', loading: '비 오는 날 그림탐험 검사 기록을 불러오는 중...' },
+  pitr = { summaryTitle: '마음 우산 그림탐험', loading: '마음 우산 그림탐험 검사 기록을 불러오는 중...' },
   personality = { summaryTitle: '성격돋보기', loading: '성격돋보기 검사 기록을 불러오는 중...' },
   relationship = { summaryTitle: '교우관계지도', loading: '교우관계지도 검사 기록을 불러오는 중...' },
 }) {

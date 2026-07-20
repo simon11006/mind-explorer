@@ -61,7 +61,7 @@ export function KfdDetailReport({ test = {}, analysis = {}, onClose = () => {} }
         </button>
 
         <AssessmentReportHeader
-          icon="👨‍👩‍👧‍👦"
+          icon="🏠"
           title="가족그림탐험(KFD) 교사용 상세 리포트"
           subtitle="Kinetic Family Drawing — 동적 가족화 투사 그림검사"
           student={test?.studentInfo || {}}

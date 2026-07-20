@@ -110,7 +110,7 @@ export function buildPitrFallbackAnalysis({ responses = {}, studentName = '학�
 
   return {
     studentReport: {
-      title: '비 오는 날 그림탐험 결과',
+      title: '마음 우산 그림탐험 결과',
       weatherSummary: `오늘 그림 속 마음의 날씨는 "${weatherLevel}"처럼 보입니다. ${rainText ? `학생이 느낀 비는 "${rainText}"입니다.` : '비의 세기는 답변에서 뚜렷하게 드러나지 않았습니다.'}`,
       strengths: protectionSummary,
       encouragement: `${studentName}님, 비가 오는 장면을 그리며 마음을 표현해준 것만으로도 충분히 멋진 탐험이었어요. 힘든 순간에는 혼자 버티기보다 도움을 말해도 괜찮아요.`,

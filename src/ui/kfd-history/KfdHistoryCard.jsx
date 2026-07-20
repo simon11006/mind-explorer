@@ -17,7 +17,7 @@ export function KfdHistoryCard() {
   return (
     <>
       <div className="column-test-section-header">
-        <div className="column-section-title">👨‍👩‍👧‍👦 우리 가족 그림탐험</div>
+        <div className="column-section-title">🏠 우리 가족 그림탐험</div>
       </div>
       <div className="column-test-records-container kfd-history-records">
         {loading && (
@@ -25,7 +25,7 @@ export function KfdHistoryCard() {
         )}
         {!loading && !test && (
           <div className="no-test-message">
-            <div className="no-test-icon">👨‍👩‍👧‍👦</div>
+            <div className="no-test-icon">🏠</div>
             <p>아직 완료한 우리 가족 그림탐험 검사가 없어요</p>
           </div>
         )}
@@ -34,7 +34,7 @@ export function KfdHistoryCard() {
             <div className="test-card-header">
               <div className="test-card-date">{test.date || ''}</div>
               <div className="test-card-type">
-                <span className="test-icon">👨‍👩‍👧‍👦</span> 우리 가족 그림탐험 검사
+                <span className="test-icon">🏠</span> 우리 가족 그림탐험 검사
               </div>
             </div>
             <div className="test-card-footer">

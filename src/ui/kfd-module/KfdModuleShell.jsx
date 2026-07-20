@@ -96,9 +96,9 @@ export function KfdModuleShell() {
       {/* KFD 안내 화면 */}
       <div id="kfd-intro" className={cls('intro')}>
         <div className="character-circle bounce">
-          <span>👨‍👩‍👧‍👦</span>
+          <span>🏠</span>
         </div>
-        <h2>👨‍👩‍👧‍👦 우리 가족 그림탐험</h2>
+        <h2>🏠 우리 가족 그림탐험</h2>
         <div className="kfd-intro-message">
           <p>
             함께 사는 가족(나도 꼭 포함!)이 무언가를 하고 있는 모습을 그려보자.
@@ -118,7 +118,7 @@ export function KfdModuleShell() {
 
       {/* KFD 그림 그리기 화면 */}
       <div id="kfd-drawing" className={cls('drawing')}>
-        <h2>👨‍👩‍👧‍👦 우리 가족 그림탐험</h2>
+        <h2>🏠 우리 가족 그림탐험</h2>
         <div className="kfd-intro-message">
           <p>
             당신을 포함해서 당신의 가족 모두에 대해서 무엇인가 하고 있는 그림을 그려보세요.

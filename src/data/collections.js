@@ -46,7 +46,7 @@ export const testCollections = [
   },
   {
     id: 'pitr',
-    ui: { icon: '☔', i18nKey: 'pitr', screenId: 'pitr-module', title: '비 오는 날 그림탐험', description: '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요' },
+    ui: { icon: '☔', i18nKey: 'pitr', screenId: 'pitr-module', title: '마음 우산 그림탐험', description: '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요' },
     collection: 'pitr_tests',
     getSchool: (doc) => doc.student && doc.student.school,
     getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt || doc.completedAt),
@@ -96,7 +96,7 @@ export const testCollections = [
   },
   {
     id: 'kfd',
-    ui: { icon: '👨‍👩‍👧‍👦', i18nKey: 'kfd', screenId: 'kfd-module', title: '우리 가족 그림탐험', description: '가족 그림으로 마음 나누기' },
+    ui: { icon: '🏠', i18nKey: 'kfd', screenId: 'kfd-module', title: '우리 가족 그림탐험', description: '가족 그림으로 마음 나누기' },
     collection: 'kfd_tests',
     getSchool: (doc) => doc.studentInfo && doc.studentInfo.school,
     getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt),
