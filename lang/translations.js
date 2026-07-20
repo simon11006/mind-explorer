@@ -203,15 +203,15 @@ window.TranslationData = {
           "summaryTitle": "마음 그림여행"
         },
         "pitr": {
-          "title": "빗속의 나 검사 기록",
-          "subtitle": "빗속의 나",
-          "loading": "빗속의 나 검사 기록을 불러오는 중...",
-          "noRecords": "아직 완료한 빗속의 나 검사가 없어요",
-          "testTitle": "빗속의 나 검사",
-          "loadingError": "빗속의 나 검사 기록을 불러오는 중 오류가 발생했습니다.",
+          "title": "빗속의 사람 검사 기록",
+          "subtitle": "빗속의 사람",
+          "loading": "빗속의 사람 검사 기록을 불러오는 중...",
+          "noRecords": "아직 완료한 빗속의 사람 검사가 없어요",
+          "testTitle": "빗속의 사람 검사",
+          "loadingError": "빗속의 사람 검사 기록을 불러오는 중 오류가 발생했습니다.",
           "description": "비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요.",
           "resultDescription": "빗속의 사람 그림과 이야기로 마음의 날씨를 살펴본 기록이에요.",
-          "summaryTitle": "빗속의 나"
+          "summaryTitle": "빗속의 사람"
         },
         "personality": {
           "title": "성격돋보기 검사 기록",
@@ -479,7 +479,7 @@ window.TranslationData = {
         }
       },
       "pitr": {
-        "title": "빗속의 나",
+        "title": "빗속의 사람",
         "description": "비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요"
       },
       "worry": {

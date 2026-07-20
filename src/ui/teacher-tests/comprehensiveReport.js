@@ -66,7 +66,7 @@ function formatSupplementarySection(label, analysis) {
 // PITR/KFD는 있을 때만 보강 섹션으로 덧붙는다(둘 다 없으면 원래 2종 프롬프트와 동일).
 export function buildComprehensivePrompt({ student, sct, htp, pitr, kfd }) {
   const grade = parseInt(student.grade);
-  const supplementary = `${formatSupplementarySection('빗속의 나(PITR)', pitr)}${formatSupplementarySection('가족그림탐험(KFD)', kfd)}`;
+  const supplementary = `${formatSupplementarySection('빗속의 사람(PITR)', pitr)}${formatSupplementarySection('가족그림탐험(KFD)', kfd)}`;
 
   return `
 당신은 초등학교 전문 교육심리상담사입니다. ${grade}학년 ${student.class}반 ${student.number}번 ${student.name} 학생의 SCT(문장완성검사)와 HTP(그림검사) 결과를 종합분석해주세요.

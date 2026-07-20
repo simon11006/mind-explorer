@@ -36,6 +36,15 @@ describe('TeacherSettingsView — teacher mode', () => {
   it('renders AI 연동(API 키) section', () => {
     const { container } = render(<TeacherSettingsView isAdminMode={false} />);
     expect(container.textContent).toContain('AI 연동 (API 키)');
+    expect(container.textContent).toContain('AI 분석에 사용할 Gemini API 키를 관리합니다');
+    expect(container.textContent).toContain('감정 나침반');
+    expect(container.textContent).toContain('생각 탐험수첩(SCT)');
+    expect(container.textContent).toContain('마음 그림여행(HTP)');
+    expect(container.textContent).toContain('빗속의 사람(PITR)');
+    expect(container.textContent).toContain('우리 가족 그림탐험(KFD)');
+    expect(container.textContent).toContain('성격돋보기');
+    expect(container.textContent).toContain('교우관계지도');
+    expect(container.textContent).toContain('고민 망원경');
   });
 
   it('renders settings-name input with user.name', () => {

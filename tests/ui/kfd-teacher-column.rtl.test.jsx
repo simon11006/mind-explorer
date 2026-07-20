@@ -103,7 +103,7 @@ describe('TeacherTestsView KFD columns', () => {
     const { container } = render(
       <TeacherTestsView stats={stats} priorityStudents={[]} sortedStudents={[]} />
     );
-    expect(container.textContent).toContain('빗속의 나');
+    expect(container.textContent).toContain('빗속의 사람');
     expect(container.textContent).toContain('가족그림탐험');
     expect(container.querySelectorAll('.test-status-table thead tr')).toHaveLength(2);
     expect(container.querySelectorAll('.test-status-table thead th').length).toBeGreaterThan(0);

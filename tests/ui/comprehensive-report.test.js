@@ -12,14 +12,14 @@ describe('buildComprehensivePrompt', () => {
     expect(prompt).toContain('HTP 점수: 6/10점');
     expect(prompt).toContain('SCT 요약');
     expect(prompt).toContain('HTP 요약');
-    expect(prompt).not.toContain('빗속의 나(PITR) 추가 관찰');
+    expect(prompt).not.toContain('빗속의 사람(PITR) 추가 관찰');
     expect(prompt).not.toContain('가족그림탐험(KFD) 추가 관찰');
   });
 
   it('adds a PITR section only when pitr analysis is provided', () => {
     const pitr = { summary: 'PITR 요약', riskLevel: 'attention', attentionPoints: ['스트레스 상황에서 위축'] };
     const prompt = buildComprehensivePrompt({ student: STUDENT, sct: SCT, htp: HTP, pitr });
-    expect(prompt).toContain('빗속의 나(PITR) 추가 관찰');
+    expect(prompt).toContain('빗속의 사람(PITR) 추가 관찰');
     expect(prompt).toContain('PITR 요약');
     expect(prompt).toContain('스트레스 상황에서 위축');
   });
@@ -35,7 +35,7 @@ describe('buildComprehensivePrompt', () => {
     const pitr = { summary: 'PITR 요약', riskLevel: 'normal', attentionPoints: [] };
     const kfd = { summary: 'KFD 요약', riskLevel: 'normal', attentionPoints: [] };
     const prompt = buildComprehensivePrompt({ student: STUDENT, sct: SCT, htp: HTP, pitr, kfd });
-    expect(prompt).toContain('빗속의 나(PITR) 추가 관찰');
+    expect(prompt).toContain('빗속의 사람(PITR) 추가 관찰');
     expect(prompt).toContain('가족그림탐험(KFD) 추가 관찰');
   });
 });

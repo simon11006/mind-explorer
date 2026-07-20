@@ -250,7 +250,7 @@ export function StudentProfileShell() {
                     <div className="stats-icon">☔</div>
                     <div className="stats-info">
                       <span className="stats-count" id="pitr-count">{counts.pitrCount}</span>
-                      <span className="stats-label">빗속의 나</span>
+                      <span className="stats-label">빗속의 사람</span>
                     </div>
                   </div>
                   <div className="stats-item">

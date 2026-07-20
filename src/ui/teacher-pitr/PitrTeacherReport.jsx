@@ -28,7 +28,7 @@ export function PitrTeacherReport({ test = {}, analysis = {}, onClose = () => {}
         </button>
         <AssessmentReportHeader
           icon="☔"
-          title="빗속의 나(PITR) 교사용 상세 리포트"
+          title="빗속의 사람(PITR) 교사용 상세 리포트"
           subtitle="Person In The Rain / Draw-A-Person-in-the-Rain — 스트레스·대처자원 투사 그림검사"
           student={student}
           date={test.date}

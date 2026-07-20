@@ -201,7 +201,7 @@
     box-shadow: inset 0 0 0 2px #60a5fa, 0 0 0 4px rgba(96, 165, 250, 0.16);
 }
 
-/* ---------- 빗속의 나(PITR): 자체 레이아웃(.pitr-root)이라 버튼/헤딩만 통일 ---------- */
+/* ---------- 빗속의 사람(PITR): 자체 레이아웃(.pitr-root)이라 버튼/헤딩만 통일 ---------- */
 
 #pitr-module .btn {
     min-height: 46px;

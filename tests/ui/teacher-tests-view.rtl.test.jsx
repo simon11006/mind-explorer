@@ -134,7 +134,7 @@ describe('TeacherTestsView (RTL)', () => {
     const { container } = render(
       <TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={students} pitrStatuses={{ 2: { pitrReportGenerated: true, pitrRiskLevel: 'danger' } }} />
     );
-    expect(container.textContent).toContain('빗속의 나(PITR) 위험도');
+    expect(container.textContent).toContain('빗속의 사람(PITR) 위험도');
   });
 
   it('renders test-status-table with column headers', () => {
@@ -248,7 +248,7 @@ describe('TeacherTestsView (RTL)', () => {
     const row2Headers = Array.from(container.querySelectorAll('.test-status-table thead tr')[1].querySelectorAll('th')).map((th) => th.textContent);
     expect(row2Headers[0]).toContain('생각탐험수첩');
     expect(row2Headers[1]).toContain('마음그림여행');
-    expect(row2Headers[2]).toContain('빗속의 나');
+    expect(row2Headers[2]).toContain('빗속의 사람');
     expect(row2Headers[3]).toContain('가족그림탐험');
   });
 
