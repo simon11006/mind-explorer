@@ -2503,13 +2503,13 @@ async function loadPitrHistorySection(pitrHistory) {
                 <div class="column-test-section-header">
                     <h3 class="column-section-title pitr-title">
                         <span class="section-icon">☔</span>
-                        ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '빗속의 사람 검사'}
+                        ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '비 오는 날 그림탐험 검사'}
                     </h3>
                     <p class="column-section-desc">${window.t ? window.t('profile.testHistory.pitr.description') : '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요.'}</p>
                 </div>
                 <div class="no-test-message">
                     <div class="no-test-icon">☔</div>
-                    <p>${window.t ? window.t('profile.testHistory.pitr.noRecords') : '아직 완료한 빗속의 사람 검사가 없어요'}</p>
+                    <p>${window.t ? window.t('profile.testHistory.pitr.noRecords') : '아직 완료한 비 오는 날 그림탐험 검사가 없어요'}</p>
                 </div>
             `);
             return;
@@ -2519,7 +2519,7 @@ async function loadPitrHistorySection(pitrHistory) {
             <div class="column-test-section-header">
                 <h3 class="column-section-title pitr-title">
                     <span class="section-icon">☔</span>
-                    ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '빗속의 사람 검사'}
+                    ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '비 오는 날 그림탐험 검사'}
                 </h3>
                 <p class="column-section-desc">${window.t ? window.t('profile.testHistory.pitr.description') : '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요.'}</p>
             </div>
@@ -2537,7 +2537,7 @@ async function loadPitrHistorySection(pitrHistory) {
                     <div class="test-card-header">
                         <div class="test-card-date">${dateDisplay}</div>
                         <div class="test-card-type">
-                            <span class="test-icon">☔</span> ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '빗속의 사람 검사'}
+                            <span class="test-icon">☔</span> ${window.t ? window.t('profile.testHistory.pitr.testTitle') : '비 오는 날 그림탐험 검사'}
                         </div>
                     </div>
                     <div class="test-card-footer">
@@ -2564,10 +2564,10 @@ async function loadPitrHistorySection(pitrHistory) {
         console.error('PITR 검사 기록 로드 오류:', error);
         renderTestHistorySection(pitrHistory, `
             <div class="column-test-section-header">
-                <h3 class="column-section-title pitr-title"><span class="section-icon">☔</span> 빗속의 사람 검사</h3>
+                <h3 class="column-section-title pitr-title"><span class="section-icon">☔</span> 비 오는 날 그림탐험 검사</h3>
             </div>
             <div class="no-test-message">
-                <p>빗속의 사람 검사 기록을 불러오는 중 오류가 발생했습니다.</p>
+                <p>비 오는 날 그림탐험 검사 기록을 불러오는 중 오류가 발생했습니다.</p>
             </div>
         `);
     }
@@ -2710,8 +2710,8 @@ async function loadTestHistory() {
                 loading: window.t ? window.t('profile.testHistory.htp.loading') : '마음 그림여행 검사 기록을 불러오는 중...',
             },
             pitr: {
-                summaryTitle: window.t ? window.t('profile.testHistory.pitr.summaryTitle') : '빗속의 사람',
-                loading: window.t ? window.t('profile.testHistory.pitr.loading') : '빗속의 사람 검사 기록을 불러오는 중...',
+                summaryTitle: window.t ? window.t('profile.testHistory.pitr.summaryTitle') : '비 오는 날 그림탐험',
+                loading: window.t ? window.t('profile.testHistory.pitr.loading') : '비 오는 날 그림탐험 검사 기록을 불러오는 중...',
             },
             personality: {
                 summaryTitle: window.t ? window.t('profile.testHistory.personality.summaryTitle') : '성격돋보기',
