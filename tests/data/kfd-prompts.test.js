@@ -5,12 +5,12 @@ import {
 } from '../../src/data/kfd-prompts.js';
 
 describe('kfd-prompts', () => {
-  it('고정 PDI 질문은 4개이고 id가 유일하다', () => {
-    expect(KFD_FIXED_QUESTIONS).toHaveLength(4);
-    expect(new Set(KFD_FIXED_QUESTIONS.map(q => q.id)).size).toBe(4);
+  it('고정 PDI 질문은 3개이고 id가 유일하다', () => {
+    expect(KFD_FIXED_QUESTIONS).toHaveLength(3);
+    expect(new Set(KFD_FIXED_QUESTIONS.map(q => q.id)).size).toBe(3);
   });
-  it('폴백 AI 질문은 2개다', () => {
-    expect(KFD_FALLBACK_AI_QUESTIONS).toHaveLength(2);
+  it('폴백 AI 질문은 3~5개 범위를 채울 수 있게 4개 이상이다', () => {
+    expect(KFD_FALLBACK_AI_QUESTIONS.length).toBeGreaterThanOrEqual(4);
   });
   it('질문 생성 프롬프트에 흑백·색 금지·JSON 규칙이 들어있다', () => {
     const p = buildKfdQuestionPrompt();

@@ -15,16 +15,16 @@ import { AppState } from '../../app/app-classic.js';
 // ---- A) 순수 오케스트레이션 함수 (callGemini 주입) ----
 
 /**
- * 그림을 기반으로 KFD 6문항(고정 4 + AI 맞춤 2)을 생성한다.
+ * 그림을 기반으로 KFD 문항(고정 3 + AI 맞춤 3~5, 총 6~8문항)을 생성한다.
  * callGemini(prompt, imageDataUrl) => Promise<string|null> (AI 원문 텍스트, 실패/키없음 시 null)
  */
 export async function generateKfdQuestions(drawingDataUrl, callGemini) {
-  let aiQuestions = KFD_FALLBACK_AI_QUESTIONS;
+  let aiQuestions = KFD_FALLBACK_AI_QUESTIONS.slice(0, 4);
   try {
     const raw = await callGemini(buildKfdQuestionPrompt(), drawingDataUrl);
     const parsed = raw ? parseKfdJson(raw) : null;
-    if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= 2) {
-      aiQuestions = parsed.questions.slice(0, 2);
+    if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= 3) {
+      aiQuestions = parsed.questions.slice(0, 5);
     }
   } catch {
     // AI 실패는 조용히 폴백 — HTP와 동일하게 검사 진행을 막지 않는다.
