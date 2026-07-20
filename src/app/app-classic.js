@@ -1354,13 +1354,6 @@ function clearSession() {
     }
     keysToRemove.forEach(key => sessionStorage.removeItem(key));
     
-    // 🆕 감정 기록 탭 UI 완전 클리어
-    const emotionHistoryTab = document.getElementById('emotion-history');
-    if (emotionHistoryTab) {
-        emotionHistoryTab.innerHTML = '';
-        console.log('🧹 로그아웃 시 감정 기록 탭 UI 클리어');
-    }
-    
     console.log('🧹 학생 번호 목록 및 감정 기록 캐시 클리어 완료');
 }
 
@@ -2256,15 +2249,6 @@ async function handleStudentLogin() {
             delete window.emotionChartInstance;
             delete window.calendarState;
             sessionStorage.removeItem('emotionJustRecorded');
-            
-            // 🆕 감정 기록 탭 UI 완전 초기화
-            setTimeout(() => {
-                const emotionHistoryTab = document.getElementById('emotion-history');
-                if (emotionHistoryTab) {
-                    emotionHistoryTab.innerHTML = '';
-                    console.log('🧹 새 학생 로그인 - 감정 기록 탭 UI 초기화');
-                }
-            }, 100);
             
             console.log('🧹 새 학생 로그인 - 감정 기록 캐시 및 UI 초기화 완료');
 

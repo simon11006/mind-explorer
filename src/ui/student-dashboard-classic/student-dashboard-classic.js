@@ -175,18 +175,6 @@ function setupProfileEvents() {
                     loadTestHistory();
                     console.log('🔍 loadTestHistory 완료, loadRelationshipHistory 호출 예정');
                     loadRelationshipHistory();
-                    
-                    // 🔧 교우관계지도 섹션이 보이는지 확인
-                    setTimeout(() => {
-                        const relationshipSection = document.querySelector('.relationship-column');
-                        if (relationshipSection) {
-                            console.log('✅ 교우관계지도 섹션 찾음:', relationshipSection);
-                            relationshipSection.style.display = 'block';
-                            relationshipSection.style.visibility = 'visible';
-                        } else {
-                            console.error('❌ 교우관계지도 섹션을 찾을 수 없음');
-                        }
-                    }, 1000);
                 } else if (targetTab === 'badges-collection') {
                     loadBadgesCollection();
                 } else if (targetTab === 'settings') {
@@ -576,29 +564,6 @@ async function loadStudentProfile() {
             loadTestHistory();
             console.log('🔍🔍🔍 즉시 로드에서 loadRelationshipHistory 호출');
             loadRelationshipHistory();
-            
-            // 🔧 교우관계지도 섹션 확인 및 강제 표시
-            setTimeout(() => {
-                const testSectionRow = document.querySelector('.test-section-row');
-                const relationshipSection = document.querySelector('.test-section-row .test-section:last-child');
-                
-                console.log('🔧 test-section-row:', testSectionRow);
-                console.log('🔧 relationship section:', relationshipSection);
-                
-                if (testSectionRow) {
-                    testSectionRow.style.display = 'flex';
-                    testSectionRow.style.gap = '20px';
-                }
-                
-                if (relationshipSection) {
-                    relationshipSection.style.display = 'block';
-                    relationshipSection.style.visibility = 'visible';
-                    relationshipSection.style.opacity = '1';
-                    console.log('✅ 교우관계지도 섹션 강제 표시 완료');
-                } else {
-                    console.error('❌ 교우관계지도 섹션을 찾을 수 없음');
-                }
-            }, 500);
         } else if (activeTab === 'badges-collection') {
             loadBadgesCollection();
         } else if (activeTab === 'settings') {
