@@ -3,6 +3,27 @@ import { KFD_PEN_COLOR, toGrayscaleDataUrl } from './kfd-image.js';
 
 const ERASER_COLOR = '#ffffff';
 
+// HTP 캔버스의 모눈종이 안내선(htp-module-classic.js drawGridGuide)과 동일한 값 —
+// 세 검사의 그리기 캔버스가 같은 느낌을 주도록 그대로 옮김.
+function drawGridGuide(ctx, width, height) {
+  ctx.save();
+  ctx.strokeStyle = '#f0f0f0';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= width; x += 50) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= height; y += 50) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 /**
  * 가족동적화(KFD) 흑백 전용 그리기 캔버스.
  * 색상 선택 UI 없음 — 펜은 항상 KFD_PEN_COLOR(검정) 고정, 지우개는 흰색.
@@ -14,6 +35,7 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
   const drawingRef = useRef(false);
   const lastPointRef = useRef({ x: 0, y: 0 });
   const fileInputRef = useRef(null);
+  const hasDrawnRef = useRef(false);
 
   const [mode, setMode] = useState('draw'); // 'draw' | 'upload'
   const [tool, setTool] = useState('pen'); // 'pen' | 'eraser'
@@ -34,11 +56,30 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
     if (!ctx) return;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawGridGuide(ctx, canvas.width, canvas.height);
     ctxRef.current = ctx;
   }, []);
 
   useEffect(() => {
     initCanvas();
+    // KFD의 모든 화면(intro/drawing/questions...)은 마운트 시점에 전부 DOM에 존재하고
+    // CSS(.hidden)로만 감춰진다 — 학생은 항상 intro를 먼저 보므로, 이 컴포넌트가 마운트될 때
+    // 부모(.drawing-container)는 아직 display:none이라 clientWidth가 0이고, initCanvas가
+    // width를 최소값(200)으로 고정해버린다. 이후 drawing 화면으로 전환돼 실제 폭(700px대)이
+    // 생겨도 캔버스 비트맵은 200px로 남아 CSS로만 늘어나 흐릿하게 보인다.
+    // ResizeObserver로 부모가 실제 크기를 갖게 되는 순간을 잡아 한 번 더 초기화한다.
+    // 이미 그림을 그리기 시작한 뒤에는(hasDrawnRef) 다시 초기화하지 않아 그림이 지워지지 않는다.
+    const parent = canvasRef.current?.parentElement;
+    if (!parent || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() => {
+      if (hasDrawnRef.current) return;
+      const canvas = canvasRef.current;
+      if (!canvas || !canvas.parentElement) return;
+      if (canvas.parentElement.clientWidth < 100) return;
+      initCanvas();
+    });
+    observer.observe(parent);
+    return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -56,6 +97,7 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
     const canvas = canvasRef.current;
     if (!canvas || !ctxRef.current) return;
     drawingRef.current = true;
+    hasDrawnRef.current = true;
     lastPointRef.current = getPoint(canvas, clientX, clientY);
   };
 
@@ -122,6 +164,7 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
     if (!canvas || !ctx) return;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawGridGuide(ctx, canvas.width, canvas.height);
   };
 
   const processFile = (file) => {
@@ -197,7 +240,7 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
             onClick={() => setTool('pen')}
             title="펜(검정)"
           >
-            ✏️ 펜
+            <i className="bx bxs-pencil" />
           </button>
           <button
             type="button"
@@ -205,10 +248,10 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
             onClick={() => setTool('eraser')}
             title="지우개"
           >
-            🧹 지우개
+            <i className="bx bxs-eraser" />
           </button>
           <button type="button" className="tool-btn kfd-tool-btn" onClick={handleClear} title="전체 지우기">
-            🗑️ 전체 지우기
+            <i className="bx bxs-trash" />
           </button>
           <div className="size-control kfd-size-control">
             <label htmlFor="kfd-brush-size">굵기:</label>

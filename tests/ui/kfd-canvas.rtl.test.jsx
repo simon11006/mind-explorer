@@ -18,10 +18,10 @@ describe('KfdCanvas', () => {
   });
 
   it('펜/지우개/전체지우기/굵기 슬라이더 컨트롤이 존재한다', () => {
-    const { getByText, container } = render(<KfdCanvas onImageReady={() => {}} />);
-    expect(getByText('✏️ 펜')).toBeTruthy();
-    expect(getByText('🧹 지우개')).toBeTruthy();
-    expect(getByText('🗑️ 전체 지우기')).toBeTruthy();
+    const { container } = render(<KfdCanvas onImageReady={() => {}} />);
+    expect(container.querySelector('button[title="펜(검정)"]')).toBeTruthy();
+    expect(container.querySelector('button[title="지우개"]')).toBeTruthy();
+    expect(container.querySelector('button[title="전체 지우기"]')).toBeTruthy();
     expect(container.querySelector('input[type="range"]')).toBeTruthy();
   });
 

@@ -41,6 +41,27 @@ function goBackToDashboard() {
   }
 }
 
+// HTP 캔버스의 모눈종이 안내선(htp-module-classic.js drawGridGuide)과 동일한 값 —
+// 세 검사의 그리기 캔버스가 같은 느낌을 주도록 그대로 옮김.
+function drawGridGuide(ctx, width, height) {
+  ctx.save();
+  ctx.strokeStyle = '#f0f0f0';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= width; x += 50) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+  for (let y = 0; y <= height; y += 50) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function PitrCanvas({ onDirtyChange, canvasRef }) {
   const drawing = useRef(false);
   const strokes = useRef([]);
@@ -84,6 +105,7 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    drawGridGuide(ctx, canvas.width, canvas.height);
     if (backgroundImage.current) drawBackgroundImage(ctx, canvas, backgroundImage.current);
     strokes.current.forEach((stroke) => drawStroke(ctx, stroke));
   };
@@ -201,7 +223,7 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
           🎨 직접 그리기
         </button>
         <button type="button" className={`option-btn${inputMode === 'upload' ? ' active' : ''}`} onClick={() => setInputMode('upload')}>
-          📤 파일 첨부
+          📤 그림 업로드
         </button>
       </div>
 
@@ -249,7 +271,7 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
             </button>
             {hasImage && (
               <button type="button" className="btn btn-secondary" onClick={clear}>
-                다시 첨부하기
+                다시 업로드하기
               </button>
             )}
           </div>
