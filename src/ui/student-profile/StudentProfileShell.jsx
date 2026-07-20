@@ -75,8 +75,6 @@ export function StudentProfileShell() {
         <button className="tab-btn" data-tab="settings" data-i18n="profile.tabs.settings">설정</button>
       </div>
 
-      <div id="student-records-mount" />
-
       <div className="tab-content active" id="emotion-history">
         <div id="emotion-map-container" className="journey-map-container" />
         <div id="emotion-chart-container" className="chart-container">
@@ -124,6 +122,8 @@ export function StudentProfileShell() {
 
       <div className="tab-content" id="settings">
         <div className="settings-container">
+          <div id="student-records-mount" className="settings-records-corner" />
+
           <div className="settings-card">
             <div className="settings-card-header">
               <div className="settings-icon">🎨</div>

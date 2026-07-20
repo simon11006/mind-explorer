@@ -7,6 +7,23 @@
   box-shadow: 0 6px 16px rgba(36, 77, 88, 0.08);
 }
 
+/* 설정 탭 카드형 grid의 한 칸(코너)으로 들어갈 때는 나란히 붙도록 바깥 여백만 제거 */
+.settings-records-corner .sr-root {
+  margin: 0;
+  height: 100%;
+}
+
+/* 코너 칸은 항상 ~300px로 좁으므로, 뷰포트 기준이 아니라 이 자리에서는 항상
+   좁은 폭용 컬럼 수를 쓴다 (원래의 sr-tiles/sr-test-row 뷰포트 미디어쿼리는
+   전체 폭 카드를 전제로 한 값이라 여기선 맞지 않는다). */
+.settings-records-corner .sr-tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-records-corner .sr-test-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .sr-head {
   display: flex;
   align-items: flex-start;
