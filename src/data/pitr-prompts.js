@@ -1,16 +1,41 @@
-import { PITR_QUESTIONS } from './pitr-analysis.js';
+const formatQa = (qa = []) => qa.map(({ question, answer }) => `Q: ${question}\nA: ${answer}`).join('\n');
 
-const formatResponses = (responses = {}) => PITR_QUESTIONS.map((item) => {
-  const answer = responses[item.id]?.answer || responses[item.id] || '';
-  return `Q: ${item.question}\nA: ${answer}`;
-}).join('\n');
+export function buildPitrQuestionPrompt() {
+  return `당신은 초등학생 대상 빗속의 사람(PITR/DAPR) 검사를 돕는 따뜻한 상담 보조자입니다.
+첨부된 그림은 초등학생이 "비가 오는 장면 속 사람"을 그린 그림입니다.
 
-export function buildPitrStudentAnalysisPrompt(responses) {
+이 그림을 보고, 학생의 스트레스 지각과 대처 자원을 더 잘 이해하기 위한 추가 질문을
+3개에서 5개 사이로 만들어 주세요. 그림에서 확실하게 관찰되는 특징이 많으면 5개까지,
+적으면 3개만 만들어도 됩니다.
+
+[질문 작성 규칙]
+1. 초등학생이 이해할 수 있는 짧고 친근한 존댓말 문장으로 쓰세요. (예: "~나요?", "~있나요?")
+2. 그림에 실제로 보이는 것(비의 세기, 인물의 표정·자세, 우산·비옷 같은 보호물, 구름·번개·
+   웅덩이 등 부가 요소)에 근거한 구체적 질문만 만드세요.
+3. 다음 PITR 해석 영역 중 그림에서 눈에 띄는 것을 우선 질문하세요:
+   - 비가 세거나 약하게 그려져 있으면 → 비의 세기에 대해
+   - 우산·비옷·처마 등 보호물이 보이거나 안 보이면 → 그 보호물에 대해
+   - 구름·번개·웅덩이 등 추가 요소가 있으면 → 그 요소의 의미에 대해
+   - 인물의 표정이나 자세가 뚜렷하면 → 그 기분이나 상황에 대해
+4. 그림 속 형체가 무엇인지 확신할 수 없다면 "이 선은 뭐예요?"처럼 무엇을 가리키는지
+   학생이 알 수 없는 방식으로 묻지 마세요. 학생은 자신이 그린 그림을 보면서 질문을
+   읽지만, AI가 지목한 부분이 정확히 어디인지는 알 수 없습니다. 특정 부분이 확실하지
+   않으면 그 부분은 질문하지 말고, 확실히 식별되는 요소만 질문하세요.
+5. 금지 사항:
+   - 불안·위축·회피 같은 진단적 표현이 담긴 질문 금지
+   - "왜 무서워해?"처럼 감정을 단정하거나 추궁하는 톤 금지
+   - 그림 실력 평가 금지
+
+[출력 형식 — JSON만, 다른 텍스트 없이]
+{"questions": ["질문1", "질문2", "질문3"]}`;
+}
+
+export function buildPitrStudentAnalysisPrompt(qa) {
   return `당신은 초등학생의 마음을 따뜻하게 읽어주는 마음탐험대의 AI 친구입니다.
 첨부된 그림은 학생이 "빗속에 있는 사람"을 그린 그림이고, 아래는 검사 후 질문(PDI)에 대한 학생의 답변입니다.
 
 [학생 답변]
-${formatResponses(responses)}
+${formatQa(qa)}
 
 [분석 원칙]
 1. 빗속의 사람(PITR/DAPR)은 진단 도구가 아니라 스트레스 지각과 대처 자원을 이해하기 위한 상담 보조 자료입니다.
@@ -31,12 +56,12 @@ ${formatResponses(responses)}
 }`;
 }
 
-export function buildPitrTeacherAnalysisPrompt({ grade, responses }) {
+export function buildPitrTeacherAnalysisPrompt({ grade, qa }) {
   return `당신은 초등학생 대상 그림검사(PITR/DAPR, 빗속의 사람 검사)를 상담 보조 자료로 해석하는 학교상담 전문가입니다.
 첨부된 그림은 초등학교 ${grade || ''}학년 학생이 "빗속에 있는 사람"을 그린 그림이고, 아래는 사후질문(PDI)에 대한 학생의 답변입니다.
 
 [학생 답변]
-${formatResponses(responses)}
+${formatQa(qa)}
 
 [분석 시 반드시 지킬 원칙]
 1. PITR/DAPR은 진단 도구가 아니라 스트레스 지각과 대처 자원에 대한 가설을 만드는 상담 보조 자료입니다.

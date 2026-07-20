@@ -1,154 +1,67 @@
 /* #pitr-module은 classic 공용 .module-screen(01-foundation.css)이라 자체 padding(24px)과
-   max-width(900px)를 갖는데, .pitr-root가 배경/여백을 전부 다시 그리다 보니 두 겹으로
-   패딩이 쌓여 HTP/KFD보다 실제 사용 폭이 좁았다. HTP/KFD는 .module-content 하나만 폭을
-   맡지만 PITR은 이 컴포넌트가 자체 루트라 module-content 클래스를 쓰지 않으므로,
-   바깥 module-screen 쪽을 비워 .pitr-root 하나만 폭/배경을 책임지게 한다. */
+   max-width(900px)를 갖는데, 35-student-module-polish.css의 배경(radial-gradient)이 그
+   900px 박스 안에서만 칠해진다(KFD에서 겪었던 것과 같은 이중 컨테이너 문제, 34-kfd-module.css
+   참고). 바깥 폭 제한을 풀어 배경은 뷰포트 전체를 쓰고, 안쪽 카드(.module-content)는
+   35-polish의 공용 규칙(HTP/KFD와 동일한 824px)을 그대로 따르게 한다. */
 #pitr-module.module-screen {
   padding: 0;
   max-width: none;
   width: 100%;
 }
 
-.pitr-root,
-.pitr-result {
-  min-height: calc(100vh - 40px);
-  padding: 32px clamp(16px, 4vw, 48px);
-  background: linear-gradient(180deg, #eef9fb 0%, #ffffff 42%, #fffaf0 100%);
-  color: #16323a;
+/* KFD의 .kfd-intro-message와 동일한 폭/정렬 — 그리기 화면 지시문 문단. */
+#pitr-module .pitr-instruction-text {
+  max-width: 680px;
+  margin: 0 0 24px;
+  text-align: left;
+  line-height: 1.6;
+}
+
+#pitr-module .pitr-instruction-text p {
+  margin: 8px 0;
 }
 
 /* 그리기 화면은 뷰포트에 맞춰 캔버스가 남는 공간을 그대로 채우게 한다 — 태블릿에서
-   여백 때문에 제출 버튼("그림 완료")이 화면 아래로 잘려나가던 문제(HTP는 화면 구성이
-   짧아 겪지 않던 문제) 대응. 캔버스를 임의로 줄이는 대신, 다른 요소 여백을 최소화하고
-   캔버스가 flex로 남은 높이를 그대로 쓰게 한다. */
-.pitr-root--drawing {
-  height: 100dvh;
-  min-height: 100dvh;
-  padding-top: 16px;
-  padding-bottom: 16px;
+   여백 때문에 제출 버튼("그림 완료")이 화면 아래로 잘려나가던 문제 대응. 캔버스를
+   임의로 줄이는 대신, 다른 요소 여백을 최소화하고 캔버스가 flex로 남은 높이를 그대로
+   쓰게 한다. */
+#pitr-drawing.module-content {
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  height: calc(100dvh - 2 * clamp(14px, 2.6vh, 28px));
+  min-height: 0;
 }
 
-/* HTP/KFD의 .module-content는 #htp-module.module-screen(900px, 24px 패딩) 안에서
-   min(880px, calc(100% - 28px))로 계산되어 실제로는 항상 824px로 렌더된다
-   (900 - 24*2 - 28 = 824, 데스크톱 전 구간 동일). #pitr-module의 module-screen은
-   위에서 비워서 배경을 전체 화면으로 썼으므로, 같은 824px를 여기서 직접 지정해야
-   "HTP처럼 넓게, 가로 크기는 동일하게" 요청대로 세 검사의 카드 폭이 실제로 같아진다. */
-.pitr-panel {
-  width: min(824px, calc(100% - 28px));
-  margin: 0 auto;
+#pitr-drawing.module-content .pitr-instruction-text,
+#pitr-drawing.module-content h2 {
+  flex: 0 0 auto;
 }
 
-.pitr-intro {
-  min-height: 68vh;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  text-align: center;
-  gap: 16px;
-}
-
-.pitr-mark {
-  width: 86px;
-  height: 86px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #dff6f8;
-  font-size: 44px;
-  box-shadow: 0 18px 45px rgba(18, 123, 135, 0.18);
-}
-
-.pitr-intro h2,
-.pitr-step-head h2,
-.pitr-result-header h2 {
-  margin: 0;
-  font-size: clamp(1.7rem, 3vw, 2.6rem);
-  line-height: 1.25;
-  letter-spacing: 0;
-  color: #12363d;
-}
-
-.pitr-intro p,
-.pitr-step-head p,
-.pitr-result-header p {
-  margin: 0;
-  max-width: 680px;
-  color: #42646b;
-  font-size: 1rem;
-  line-height: 1.7;
-}
-
-.pitr-intro-actions,
-.pitr-actions {
+#pitr-drawing.module-content .pitr-canvas-wrap {
+  flex: 1 1 auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 20px;
+  flex-direction: column;
+  min-height: 0;
 }
 
-.pitr-step-head {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 18px;
+#pitr-drawing.module-content .pitr-canvas-wrap > .drawing-options,
+#pitr-drawing.module-content .pitr-tools,
+#pitr-drawing.module-content .upload-container {
+  flex: 0 0 auto;
 }
 
-.pitr-step-head span {
-  width: fit-content;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: #dff6f8;
-  color: #0f6973;
-  font-weight: 700;
+#pitr-drawing.module-content .pitr-error,
+#pitr-drawing.module-content .pitr-actions {
+  flex: 0 0 auto;
+  margin-top: 10px;
 }
 
 .pitr-canvas-wrap {
   background: #ffffff;
-  border: 1px solid #dbecee;
-  border-radius: 8px;
+  border: 0;
+  border-radius: 20px;
   box-shadow: 0 16px 36px rgba(33, 85, 94, 0.12);
   overflow: hidden;
-}
-
-/* 그리기 단계 전용 flex-fit: pitr-root--drawing이 준 높이를 pitr-panel → pitr-canvas-wrap
-   → pitr-canvas 순으로 넘겨받아, 캔버스가 "남는 높이"를 그대로 채운다. 다른 형제 요소는
-   내용 크기만 차지(flex: 0 0 auto)해 불필요한 여백이 캔버스 자리를 빼앗지 않는다. */
-.pitr-panel--drawing {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.pitr-panel--drawing .pitr-step-head {
-  flex: 0 0 auto;
-  margin-bottom: 10px;
-}
-
-.pitr-panel--drawing .pitr-canvas-wrap {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
-.pitr-panel--drawing .pitr-canvas-wrap > .drawing-options,
-.pitr-panel--drawing .pitr-tools,
-.pitr-panel--drawing .upload-container {
-  flex: 0 0 auto;
-}
-
-.pitr-panel--drawing .pitr-error {
-  flex: 0 0 auto;
-  margin-top: 10px;
-}
-
-.pitr-panel--drawing .pitr-actions {
-  flex: 0 0 auto;
-  margin-top: 10px;
 }
 
 .pitr-tools {
@@ -201,10 +114,17 @@
   cursor: crosshair;
 }
 
-.pitr-panel--drawing .pitr-canvas {
+#pitr-drawing.module-content .pitr-canvas {
   flex: 1 1 auto;
   height: auto;
   min-height: 220px;
+}
+
+#pitr-module .kfd-loading-text {
+  text-align: center;
+  padding: 24px 0;
+  font-size: 1.05rem;
+  opacity: 0.8;
 }
 
 .pitr-questions {
@@ -258,6 +178,14 @@
   line-height: 1.55;
 }
 
+.pitr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
 .pitr-error {
   margin: 14px 0 0;
   padding: 12px 14px;
@@ -270,6 +198,10 @@
 .pitr-result {
   width: min(820px, 100%);
   margin: 0 auto;
+  min-height: calc(100vh - 40px);
+  padding: 32px clamp(16px, 4vw, 48px);
+  background: linear-gradient(180deg, #eef9fb 0%, #ffffff 42%, #fffaf0 100%);
+  color: #16323a;
 }
 
 .pitr-result-header {
@@ -290,8 +222,12 @@
 }
 
 .pitr-result-header h2 {
+  margin: 0;
   font-family: 'Jua', 'Noto Sans KR', sans-serif;
   font-weight: 400;
+  font-size: clamp(1.7rem, 3vw, 2.6rem);
+  line-height: 1.25;
+  color: #12363d;
 }
 
 .pitr-result-meta {
@@ -383,7 +319,6 @@
 }
 
 @media (max-width: 720px) {
-  .pitr-root,
   .pitr-result {
     padding: 20px 12px;
   }

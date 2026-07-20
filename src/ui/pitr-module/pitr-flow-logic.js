@@ -1,6 +1,7 @@
 import { AppState } from '../../app/app-classic.js';
-import { buildPitrStudentAnalysisPrompt } from '../../data/pitr-prompts.js';
+import { buildPitrQuestionPrompt, buildPitrStudentAnalysisPrompt } from '../../data/pitr-prompts.js';
 import { parsePitrJson, normalizePitrStudentAnalysis } from '../../data/pitr-result-helpers.js';
+import { PITR_FIXED_QUESTIONS, PITR_FALLBACK_AI_QUESTIONS } from '../../data/pitr-analysis.js';
 
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
@@ -29,12 +30,31 @@ export async function callPitrGemini(prompt, imageDataUrl, fetchImpl = fetch) {
   }
 }
 
-export async function runPitrStudentAnalysis({ drawing, responses }, callGemini = callPitrGemini) {
+export async function runPitrStudentAnalysis({ drawing, qa }, callGemini = callPitrGemini) {
   try {
-    const raw = await callGemini(buildPitrStudentAnalysisPrompt(responses), drawing);
+    const raw = await callGemini(buildPitrStudentAnalysisPrompt(qa), drawing);
     if (!raw) return null;
     return normalizePitrStudentAnalysis(parsePitrJson(raw));
   } catch {
     return null;
   }
+}
+
+/**
+ * 그림을 기반으로 PITR 문항(고정 3 + AI 맞춤 3~5, 총 6~8문항)을 생성한다.
+ * KFD의 generateKfdQuestions와 동일한 패턴 — callGemini 실패/키없음 시 폴백 질문으로 채운다.
+ */
+export async function generatePitrQuestions(drawingDataUrl, callGemini = callPitrGemini) {
+  let aiQuestions = PITR_FALLBACK_AI_QUESTIONS.slice(0, 4);
+  try {
+    const raw = await callGemini(buildPitrQuestionPrompt(), drawingDataUrl);
+    const parsed = raw ? parsePitrJson(raw) : null;
+    if (parsed && Array.isArray(parsed.questions) && parsed.questions.length >= 3) {
+      aiQuestions = parsed.questions.slice(0, 5);
+    }
+  } catch {
+    // AI 실패는 조용히 폴백 — KFD/HTP와 동일하게 검사 진행을 막지 않는다.
+  }
+  const aiEntries = aiQuestions.map((text, i) => ({ id: `ai-${i + 1}`, text }));
+  return [...PITR_FIXED_QUESTIONS, ...aiEntries];
 }

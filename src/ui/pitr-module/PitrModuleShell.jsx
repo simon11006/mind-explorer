@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState } from '../../app/app-classic.js';
 import { db, collection, addDoc } from '../../app/firebase.js';
-import { PITR_QUESTIONS, buildPitrFallbackAnalysis, normalizePitrResponses } from '../../data/pitr-analysis.js';
+import { buildPitrFallbackAnalysis, buildPitrAnswerList } from '../../data/pitr-analysis.js';
 import { buildPitrPayload, savePitrTest } from '../../data/pitr-repository.js';
-import { runPitrStudentAnalysis } from './pitr-flow-logic.js';
+import { runPitrStudentAnalysis, generatePitrQuestions, callPitrGemini } from './pitr-flow-logic.js';
 import './pitr-module.css';
 
 const fsDeps = { db, collection, addDoc };
@@ -296,7 +296,7 @@ function ResultReport({ test, onBack }) {
   const student = test?.student || getStudent();
   const studentReport = analysis.studentReport || {};
   const teacherReport = analysis.teacherReport || {};
-  const responses = normalizePitrResponses(test?.responses || {});
+  const qa = Array.isArray(test?.responses) ? test.responses : Object.values(test?.responses || {});
 
   return (
     <div id="pitr-result" className="pitr-result">
@@ -344,8 +344,8 @@ function ResultReport({ test, onBack }) {
 
       <details className="pitr-pdi">
         <summary>내가 답한 이야기</summary>
-        {Object.entries(responses).map(([id, item]) => (
-          <div className="pitr-pdi-row" key={id}>
+        {qa.map((item) => (
+          <div className="pitr-pdi-row" key={item.id}>
             <strong>{item.question}</strong>
             <p>{item.answer || '응답 없음'}</p>
           </div>
@@ -362,21 +362,25 @@ function ResultReport({ test, onBack }) {
 export function PitrModuleShell() {
   const [step, setStep] = useState('intro');
   const [isDirty, setDirty] = useState(false);
+  const [drawing, setDrawing] = useState('');
+  const [questions, setQuestions] = useState([]);
+  const [questionsLoading, setQuestionsLoading] = useState(false);
   const [answers, setAnswers] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [currentTest, setCurrentTest] = useState(null);
-  const [drawingPreview, setDrawingPreview] = useState('');
   const canvasRef = useRef(null);
 
   const reset = () => {
     setStep('intro');
     setDirty(false);
+    setDrawing('');
+    setQuestions([]);
+    setQuestionsLoading(false);
     setAnswers({});
     setSaving(false);
     setError('');
     setCurrentTest(null);
-    setDrawingPreview('');
   };
 
   useEffect(() => {
@@ -395,6 +399,24 @@ export function PitrModuleShell() {
     };
   }, []);
 
+  // KFD(useEffect on entering 'questions' screen)와 동일한 패턴 — 그림이 준비되면
+  // 그림 기반 AI 맞춤 문항(3~5개)을 고정 3문항에 더해 생성한다.
+  useEffect(() => {
+    if (step !== 'questions' || !drawing || questions.length > 0) return;
+    let cancelled = false;
+    setQuestionsLoading(true);
+    generatePitrQuestions(drawing, callPitrGemini).then((qs) => {
+      if (cancelled) return;
+      setQuestions(qs);
+      setQuestionsLoading(false);
+    }).catch(() => {
+      if (cancelled) return;
+      setQuestionsLoading(false);
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, drawing]);
+
   const handleAnswer = (id, value) => {
     setAnswers((prev) => ({
       ...prev,
@@ -409,16 +431,11 @@ export function PitrModuleShell() {
     }
     setError('');
     const canvas = canvasRef.current;
-    if (canvas) setDrawingPreview(canvas.toDataURL('image/png'));
+    if (canvas) setDrawing(canvas.toDataURL('image/png'));
     setStep('questions');
   };
 
   const submitTest = async () => {
-    const missing = PITR_QUESTIONS.find((item) => !String(answers[item.id] || '').trim());
-    if (missing) {
-      setError('모든 질문에 답하면 결과를 볼 수 있어요.');
-      return;
-    }
     const canvas = canvasRef.current;
     if (!canvas) {
       setError('그림을 저장할 수 없습니다. 다시 시도해주세요.');
@@ -429,14 +446,14 @@ export function PitrModuleShell() {
     setError('');
     try {
       const student = getStudent();
-      const responses = normalizePitrResponses(answers);
+      const qa = buildPitrAnswerList(questions, answers);
       const drawingDataUrl = canvas.toDataURL('image/png');
       const fallbackAnalysis = buildPitrFallbackAnalysis({
-        responses,
+        qa,
         studentName: student.name || '학생',
         generatedAt: todayIso(),
       });
-      const aiStudentReport = await runPitrStudentAnalysis({ drawing: drawingDataUrl, responses });
+      const aiStudentReport = await runPitrStudentAnalysis({ drawing: drawingDataUrl, qa });
       const analysis = aiStudentReport
         ? {
             ...fallbackAnalysis,
@@ -447,7 +464,7 @@ export function PitrModuleShell() {
       const payload = buildPitrPayload({
         student,
         drawingDataUrl,
-        responses,
+        responses: qa,
         analysis,
         now: new Date(),
       });
@@ -468,76 +485,73 @@ export function PitrModuleShell() {
     return <ResultReport test={currentTest} onBack={goBackToDashboard} />;
   }
 
+  const cls = (name) => `module-content${step === name ? '' : ' hidden'}`;
+
   return (
-    <div className={`pitr-root${step === 'drawing' ? ' pitr-root--drawing' : ''}`}>
-      {step === 'intro' && (
-        <section className="pitr-panel pitr-intro">
-          <div className="pitr-mark">☔</div>
-          <h2>비 내리는 날 내 마음 탐험</h2>
-          <p>비 오는 장면 속 사람을 그리며, 힘든 순간에 나를 지켜주는 마음의 힘을 살펴봐요.</p>
-          <p>그림 실력은 중요하지 않아요. 떠오르는 장면을 편하게 표현하면 됩니다.</p>
-          <div className="pitr-intro-actions">
-            <button type="button" className="btn" onClick={() => setStep('drawing')}>시작하기</button>
-            <button type="button" className="btn btn-secondary" onClick={goBackToDashboard}>대시보드로 돌아가기</button>
-          </div>
-        </section>
-      )}
+    <>
+      <div id="pitr-intro" className={cls('intro')}>
+        <div className="character-circle">
+          <span>☔</span>
+        </div>
+        <h2>비 내리는 날 내 마음 탐험</h2>
+        <p>비 오는 장면 속 사람을 그리며, 힘든 순간에 나를 지켜주는 마음의 힘을 살펴봐요.</p>
+        <p>그림 실력은 중요하지 않아요. 떠오르는 장면을 편하게 표현하면 됩니다.</p>
+        <div className="pitr-actions">
+          <button type="button" className="btn" onClick={() => setStep('drawing')}>시작하기</button>
+          <button type="button" className="btn btn-secondary" onClick={goBackToDashboard}>대시보드로 돌아가기</button>
+        </div>
+      </div>
 
-      {step === 'drawing' && (
-        <section className="pitr-panel pitr-panel--drawing">
-          <div className="pitr-step-head">
-            <span>1/2</span>
-            <h2>비 내리는 날 내 마음 탐험</h2>
-            <p>
-              여러분, 지금 밖에 비가 내린다고 상상해 보세요. 그 빗속에 어떤 사람이 서 있어요.
-              그 사람의 얼굴, 몸, 팔, 다리가 다 보이게 멋진 모습으로 그려볼까요?
-              막대기나 선으로만 된 사람(졸라맨) 말고, 옷도 입고 있는 진짜 사람의 모습으로요!
-              그 사람이 무엇을 하고 있는지, 어떤 상황인지 자유롭게 그려보세요.
-              정답은 없으니까 여러분이 생각나는 대로 마음껏 그리면 돼요!
-            </p>
-          </div>
-          <PitrCanvas canvasRef={canvasRef} onDirtyChange={setDirty} />
-          {error && <p className="pitr-error">{error}</p>}
-          <div className="pitr-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => setStep('intro')}>이전으로</button>
-            <button type="button" className="btn" onClick={submitDrawing}>그림 완료</button>
-          </div>
-        </section>
-      )}
+      <div id="pitr-drawing" className={cls('drawing')}>
+        <h2>☔ 비 내리는 날 내 마음 탐험</h2>
+        <div className="pitr-instruction-text">
+          <p>
+            여러분, 지금 밖에 비가 내린다고 상상해 보세요. 그 빗속에 어떤 사람이 서 있어요.
+            그 사람의 얼굴, 몸, 팔, 다리가 다 보이게 멋진 모습으로 그려볼까요?
+            막대기나 선으로만 된 사람(졸라맨) 말고, 옷도 입고 있는 진짜 사람의 모습으로요!
+            그 사람이 무엇을 하고 있는지, 어떤 상황인지 자유롭게 그려보세요.
+            정답은 없으니까 여러분이 생각나는 대로 마음껏 그리면 돼요!
+          </p>
+        </div>
+        <PitrCanvas canvasRef={canvasRef} onDirtyChange={setDirty} />
+        {error && <p className="pitr-error">{error}</p>}
+        <div className="pitr-actions">
+          <button type="button" className="btn btn-secondary" onClick={() => setStep('intro')}>이전으로</button>
+          <button type="button" className="btn" onClick={submitDrawing}>그림 완료</button>
+        </div>
+      </div>
 
-      {step === 'questions' && (
-        <section className="pitr-panel">
-          <div className="pitr-step-head">
-            <span>2/2</span>
-            <h2>그림 속 이야기를 들려주세요</h2>
-            <p>정답은 없어요. 그림을 그리며 떠오른 생각을 편하게 적어주세요.</p>
-          </div>
-          {drawingPreview && (
-            <div className="drawing-preview-explorer">
-              <h4>📋 내가 그린 그림</h4>
-              <div className="preview-frame">
-                <img src={drawingPreview} alt="내가 그린 그림" className="preview-image-explorer" />
-              </div>
+      <div id="pitr-questions" className={cls('questions')}>
+        <h2>💬 그림 속 이야기를 들려주세요</h2>
+        {drawing && (
+          <div className="drawing-preview-explorer">
+            <h4>📋 내가 그린 그림</h4>
+            <div className="preview-frame">
+              <img src={drawing} alt="내가 그린 그림" className="preview-image-explorer" />
             </div>
-          )}
+          </div>
+        )}
+        {questionsLoading ? (
+          <p className="kfd-loading-text">질문을 준비하고 있어요...</p>
+        ) : (
           <div className="pitr-questions">
-            {PITR_QUESTIONS.map((item, index) => (
+            {questions.map((item, index) => (
               <label className="pitr-question" key={item.id}>
                 <span className="pitr-question-number">Q{index + 1}</span>
                 <span className="pitr-question-body">
-                  <span className="pitr-question-text">{item.question}</span>
+                  <span className="pitr-question-text">{item.text}</span>
                   <textarea value={answers[item.id] || ''} onChange={(event) => handleAnswer(item.id, event.target.value)} rows={3} />
                 </span>
               </label>
             ))}
           </div>
-          {error && <p className="pitr-error">{error}</p>}
-          <div className="pitr-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => setStep('drawing')} disabled={saving}>이전으로</button>
-            <button type="button" className="btn" onClick={submitTest} disabled={saving}>{saving ? '저장 중...' : '결과 보기'}</button>
-          </div>
-        </section>
-      )}
-    </div>
+        )}
+        {error && <p className="pitr-error">{error}</p>}
+        <div className="pitr-actions">
+          <button type="button" className="btn btn-secondary" onClick={() => setStep('drawing')} disabled={saving}>이전으로</button>
+          <button type="button" className="btn" onClick={submitTest} disabled={saving || questionsLoading}>{saving ? '저장 중...' : '결과 보기'}</button>
+        </div>
+      </div>
+    </>
   );
 }

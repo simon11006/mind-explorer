@@ -8,10 +8,10 @@ export async function generatePitrTeacherAnalysis(test, callGemini, deps = {}) {
   }
 
   try {
-    const responses = test?.responses || {};
+    const qa = Array.isArray(test?.responses) ? test.responses : Object.values(test?.responses || {});
     const grade = test?.student?.grade;
     const drawing = test?.drawing?.pitr || test?.drawings?.pitr;
-    const prompt = buildPitrTeacherAnalysisPrompt({ grade, responses });
+    const prompt = buildPitrTeacherAnalysisPrompt({ grade, qa });
     const raw = await callGemini(prompt, drawing);
     const normalized = raw ? normalizePitrTeacherAnalysis(parsePitrJson(raw)) : null;
 

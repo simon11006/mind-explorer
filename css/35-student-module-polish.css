@@ -201,45 +201,6 @@
     box-shadow: inset 0 0 0 2px #60a5fa, 0 0 0 4px rgba(96, 165, 250, 0.16);
 }
 
-/* ---------- 빗속의 사람(PITR): 자체 레이아웃(.pitr-root)이라 버튼/헤딩만 통일 ---------- */
-
-#pitr-module .btn {
-    min-height: 46px;
-    padding: 11px 26px;
-    border: 0;
-    border-radius: 999px;
-    color: #ffffff;
-    background: linear-gradient(135deg, var(--primary, #2563eb), #14b8a6);
-    box-shadow: 0 12px 26px rgba(37, 99, 235, 0.2);
-    font-size: 0.95rem;
-    font-weight: 900;
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-#pitr-module .btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 16px 32px rgba(37, 99, 235, 0.28);
-}
-
-#pitr-module .btn.btn-secondary {
-    color: #33415c;
-    background: #ffffff;
-    box-shadow: 0 10px 22px rgba(23, 51, 106, 0.12);
-}
-
-#pitr-module .pitr-intro h2,
-#pitr-module .pitr-step-head h2,
-#pitr-module .pitr-result-header h2 {
-    font-family: 'Jua', 'Noto Sans KR', sans-serif;
-    font-weight: 400;
-}
-
-#pitr-module .pitr-canvas-wrap {
-    border: 0;
-    border-radius: 20px;
-}
-
 /* ---------- 성격돋보기: 리커트 선택 카드 보더 제거 ---------- */
 
 #personality-module .personality-option-btn {
