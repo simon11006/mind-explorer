@@ -1,3 +1,14 @@
+/* #pitr-module은 classic 공용 .module-screen(01-foundation.css)이라 자체 padding(24px)과
+   max-width(900px)를 갖는데, .pitr-root가 배경/여백을 전부 다시 그리다 보니 두 겹으로
+   패딩이 쌓여 HTP/KFD보다 실제 사용 폭이 좁았다. HTP/KFD는 .module-content 하나만 폭을
+   맡지만 PITR은 이 컴포넌트가 자체 루트라 module-content 클래스를 쓰지 않으므로,
+   바깥 module-screen 쪽을 비워 .pitr-root 하나만 폭/배경을 책임지게 한다. */
+#pitr-module.module-screen {
+  padding: 0;
+  max-width: none;
+  width: 100%;
+}
+
 .pitr-root,
 .pitr-result {
   min-height: calc(100vh - 40px);
@@ -20,8 +31,13 @@
   overflow-y: auto;
 }
 
+/* HTP/KFD의 .module-content는 #htp-module.module-screen(900px, 24px 패딩) 안에서
+   min(880px, calc(100% - 28px))로 계산되어 실제로는 항상 824px로 렌더된다
+   (900 - 24*2 - 28 = 824, 데스크톱 전 구간 동일). #pitr-module의 module-screen은
+   위에서 비워서 배경을 전체 화면으로 썼으므로, 같은 824px를 여기서 직접 지정해야
+   "HTP처럼 넓게, 가로 크기는 동일하게" 요청대로 세 검사의 카드 폭이 실제로 같아진다. */
 .pitr-panel {
-  width: min(980px, 100%);
+  width: min(824px, calc(100% - 28px));
   margin: 0 auto;
 }
 
