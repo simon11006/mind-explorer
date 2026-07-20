@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { buildPitrFallbackAnalysis, buildPitrAnswerList, PITR_FIXED_QUESTIONS, PITR_FALLBACK_AI_QUESTIONS } from '../../src/data/pitr-analysis.js';
 
 describe('pitr-analysis', () => {
-  it('고정 문항은 3개, 폴백 AI 문항은 3~5개 범위를 채울 수 있게 4개 이상이다', () => {
+  it('고정 문항은 3개, 폴백 AI 문항은 정확히 5개를 채울 수 있게 5개 이상이다', () => {
     expect(PITR_FIXED_QUESTIONS).toHaveLength(3);
-    expect(PITR_FALLBACK_AI_QUESTIONS.length).toBeGreaterThanOrEqual(4);
+    expect(PITR_FALLBACK_AI_QUESTIONS.length).toBeGreaterThanOrEqual(5);
   });
 
   it('buildPitrAnswerList는 질문·답변을 짝지어 빈 답변을 거른다', () => {

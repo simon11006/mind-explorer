@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { buildPitrQuestionPrompt, buildPitrStudentAnalysisPrompt, buildPitrTeacherAnalysisPrompt } from '../../src/data/pitr-prompts.js';
 
 describe('pitr-prompts', () => {
-  it('question prompt asks for 3~5 grounded questions and forbids ambiguous mark references', () => {
-    const prompt = buildPitrQuestionPrompt();
-    expect(prompt).toContain('3개에서 5개');
+  it('question prompt asks for exactly 5 grounded questions, includes prior answers, and forbids ambiguous mark references', () => {
+    const prompt = buildPitrQuestionPrompt([{ question: '그림 속 사람은 누구인가요?', answer: '나예요' }]);
+    expect(prompt).toContain('정확히 5개');
+    expect(prompt).toContain('나예요');
     expect(prompt).toContain('무엇을 가리키는지');
     expect(prompt).toContain('"questions"');
   });

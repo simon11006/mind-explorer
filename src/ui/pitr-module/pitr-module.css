@@ -318,6 +318,45 @@
   padding-top: 12px;
 }
 
+.pitr-question-phase-hint {
+  margin: 0 0 14px;
+  color: #365b62;
+  font-size: 0.92rem;
+}
+
+/* 결과지 소감 작성란 — HTP의 성찰일기 섹션과 같은 역할(학생이 결과를 보고 직접 쓰는 칸). */
+.pitr-reflection-section {
+  margin-top: 12px;
+  padding: 18px 20px;
+  border: 0;
+  border-radius: 16px;
+  background: #f8fafe;
+}
+
+.pitr-reflection-section h3 {
+  margin: 0 0 4px;
+  color: #12233f;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.pitr-reflection-subtitle {
+  margin: 0 0 12px;
+  color: #5b6b83;
+  font-size: 0.88rem;
+}
+
+.pitr-reflection-textarea {
+  width: 100%;
+  resize: vertical;
+  border: 2px solid #bee3f8;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  line-height: 1.6;
+  background: #ffffff;
+}
+
 @media (max-width: 720px) {
   .pitr-result {
     padding: 20px 12px;
