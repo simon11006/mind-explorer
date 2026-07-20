@@ -7,6 +7,22 @@
  * HTP의 .tool-btn은 아이콘 전용 원형 버튼이라 KFD에서는 전용 스코프로 재정의한다.
  */
 
+/* 배경이 화면 전체를 채우도록 — #kfd-module도 classic 공용 .module-screen(900px, 24px 패딩)
+   이라 35-student-module-polish.css의 배경(radial-gradient)이 그 900px 박스 안에서만
+   칠해지고 있었다(PITR에서 겪었던 것과 같은 이중 컨테이너 문제). 바깥 폭 제한을 풀어
+   배경은 뷰포트 전체를 쓰게 하고, 안쪽 카드(.module-content)는 이 규칙이 35-polish의
+   공용 규칙(#kfd-module .module-content, 특이도 1,1,0)보다 높은 특이도(1,2,0)를 갖도록
+   .module-screen을 함께 써서, HTP/PITR과 동일한 824px 카드 폭을 유지한다. */
+#kfd-module.module-screen {
+  max-width: none;
+  padding: 0;
+  width: 100%;
+}
+
+#kfd-module.module-screen .module-content {
+  width: min(824px, calc(100% - 28px));
+}
+
 #kfd-module .kfd-intro-message {
   max-width: 560px;
   margin: 0 auto 24px;
