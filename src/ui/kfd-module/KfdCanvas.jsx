@@ -19,6 +19,7 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
   const [tool, setTool] = useState('pen'); // 'pen' | 'eraser'
   const [brushSize, setBrushSize] = useState(2);
   const [uploadedPreview, setUploadedPreview] = useState(null);
+  const [dragOver, setDragOver] = useState(false);
 
   const initCanvas = useCallback(() => {
     const canvas = canvasRef.current;
@@ -123,8 +124,7 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   };
 
-  const handleFileChange = (e) => {
-    const file = e.target.files && e.target.files[0];
+  const processFile = (file) => {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
@@ -136,7 +136,27 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
       image.src = String(reader.result);
     };
     reader.readAsDataURL(file);
+  };
+
+  const handleFileChange = (e) => {
+    processFile(e.target.files && e.target.files[0]);
     e.target.value = '';
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    setDragOver(true);
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setDragOver(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setDragOver(false);
+    processFile(e.dataTransfer.files && e.dataTransfer.files[0]);
   };
 
   const handleSubmit = () => {
@@ -217,8 +237,13 @@ export function KfdCanvas({ onImageReady, onDashboard }) {
       </div>
 
       <div className="upload-container" style={{ display: mode === 'upload' ? undefined : 'none' }}>
-        <div className="drop-zone">
-          <p>🖼️ 그림 사진을 선택하면 자동으로 흑백으로 바뀌어요.</p>
+        <div
+          className={`drop-zone${dragOver ? ' dragover' : ''}`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
+        >
+          <p>🖼️ 그림 사진을 선택하거나 이곳에 끌어다 놓으면 자동으로 흑백으로 바뀌어요.</p>
           <input
             ref={fileInputRef}
             type="file"

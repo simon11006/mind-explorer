@@ -118,7 +118,14 @@ export function KfdModuleShell() {
 
       {/* KFD 그림 그리기 화면 */}
       <div id="kfd-drawing" className={cls('drawing')}>
-        <h2>👨‍👩‍👧‍👦 우리 가족이 무언가를 하고 있는 모습을 그려보자</h2>
+        <h2>👨‍👩‍👧‍👦 동적가족화</h2>
+        <div className="kfd-intro-message">
+          <p>
+            당신을 포함해서 당신의 가족 모두에 대해서 무엇인가 하고 있는 그림을 그려보세요.
+            <br />
+            만화나 막대기(졸라맨) 같은 사람이 아니고 완전한 사람을 그려주세요.
+          </p>
+        </div>
         <KfdCanvas onImageReady={handleDrawingReady} onDashboard={goDashboard} />
       </div>
 

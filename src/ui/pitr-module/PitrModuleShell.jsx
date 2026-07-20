@@ -45,8 +45,13 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
   const drawing = useRef(false);
   const strokes = useRef([]);
   const currentStroke = useRef(null);
+  const backgroundImage = useRef(null);
+  const fileInputRef = useRef(null);
   const [brushSize, setBrushSize] = useState(3);
   const [mode, setMode] = useState('pen');
+  const [inputMode, setInputMode] = useState('draw'); // 'draw' | 'upload'
+  const [dragOver, setDragOver] = useState(false);
+  const [hasImage, setHasImage] = useState(false);
 
   const drawStroke = (ctx, stroke) => {
     if (!stroke?.points?.length) return;
@@ -64,12 +69,22 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
     ctx.restore();
   };
 
+  const drawBackgroundImage = (ctx, canvas, image) => {
+    const scale = Math.min(canvas.width / image.width, canvas.height / image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    const x = (canvas.width - width) / 2;
+    const y = (canvas.height - height) / 2;
+    ctx.drawImage(image, x, y, width, height);
+  };
+
   const redraw = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (backgroundImage.current) drawBackgroundImage(ctx, canvas, backgroundImage.current);
     strokes.current.forEach((stroke) => drawStroke(ctx, stroke));
   };
 
@@ -88,6 +103,44 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
+
+  const loadImageFile = (file) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        backgroundImage.current = image;
+        strokes.current = [];
+        setHasImage(true);
+        redraw();
+        onDirtyChange?.(true);
+      };
+      image.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleFileChange = (event) => {
+    loadImageFile(event.target.files && event.target.files[0]);
+    event.target.value = '';
+  };
+
+  const handleDragOver = (event) => {
+    event.preventDefault();
+    setDragOver(true);
+  };
+
+  const handleDragLeave = (event) => {
+    event.preventDefault();
+    setDragOver(false);
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    setDragOver(false);
+    loadImageFile(event.dataTransfer.files && event.dataTransfer.files[0]);
+  };
 
   const pointFromEvent = (event) => {
     const rect = canvasRef.current.getBoundingClientRect();
@@ -129,45 +182,88 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
 
   const clear = () => {
     strokes.current = [];
+    backgroundImage.current = null;
+    setHasImage(false);
     onDirtyChange?.(false);
     redraw();
   };
 
   const undo = () => {
     strokes.current.pop();
-    onDirtyChange?.(strokes.current.length > 0);
+    onDirtyChange?.(strokes.current.length > 0 || hasImage);
     redraw();
   };
 
   return (
     <div className="pitr-canvas-wrap">
-      <div className="pitr-tools" aria-label="그리기 도구">
-        <button type="button" className={mode === 'pen' ? 'active' : ''} onClick={() => setMode('pen')} title="펜">
-          <i className="bx bxs-pencil" />
+      <div className="drawing-options" aria-label="입력 방식 선택">
+        <button type="button" className={`option-btn${inputMode === 'draw' ? ' active' : ''}`} onClick={() => setInputMode('draw')}>
+          🎨 직접 그리기
         </button>
-        <button type="button" className={mode === 'eraser' ? 'active' : ''} onClick={() => setMode('eraser')} title="지우개">
-          <i className="bx bxs-eraser" />
+        <button type="button" className={`option-btn${inputMode === 'upload' ? ' active' : ''}`} onClick={() => setInputMode('upload')}>
+          📤 파일 첨부
         </button>
-        <button type="button" onClick={undo} title="되돌리기">
-          <i className="bx bx-undo" />
-        </button>
-        <button type="button" onClick={clear} title="전체 지우기">
-          <i className="bx bxs-trash" />
-        </button>
-        <label className="pitr-size">
-          <span>굵기</span>
-          <input type="range" min="1" max="10" value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} />
-          <strong>{brushSize}</strong>
-        </label>
       </div>
+
+      {inputMode === 'draw' && (
+        <div className="pitr-tools" aria-label="그리기 도구">
+          <button type="button" className={mode === 'pen' ? 'active' : ''} onClick={() => setMode('pen')} title="펜">
+            <i className="bx bxs-pencil" />
+          </button>
+          <button type="button" className={mode === 'eraser' ? 'active' : ''} onClick={() => setMode('eraser')} title="지우개">
+            <i className="bx bxs-eraser" />
+          </button>
+          <button type="button" onClick={undo} title="되돌리기">
+            <i className="bx bx-undo" />
+          </button>
+          <button type="button" onClick={clear} title="전체 지우기">
+            <i className="bx bxs-trash" />
+          </button>
+          <label className="pitr-size">
+            <span>굵기</span>
+            <input type="range" min="1" max="10" value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} />
+            <strong>{brushSize}</strong>
+          </label>
+        </div>
+      )}
+
+      {inputMode === 'upload' && (
+        <div className="upload-container">
+          <div
+            className={`drop-zone${dragOver ? ' dragover' : ''}`}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+          >
+            <p>🖼️ 그림 사진을 선택하거나 이곳에 끌어다 놓아주세요.</p>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+              id="pitr-file-upload"
+            />
+            <button type="button" className="btn" onClick={() => fileInputRef.current && fileInputRef.current.click()}>
+              📁 파일 선택
+            </button>
+            {hasImage && (
+              <button type="button" className="btn btn-secondary" onClick={clear}>
+                다시 첨부하기
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       <canvas
         ref={canvasRef}
         className="pitr-canvas"
         aria-label="빗속의 사람 그림 캔버스"
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
+        onPointerDown={inputMode === 'draw' ? handlePointerDown : undefined}
+        onPointerMove={inputMode === 'draw' ? handlePointerMove : undefined}
+        onPointerUp={inputMode === 'draw' ? handlePointerUp : undefined}
+        onPointerCancel={inputMode === 'draw' ? handlePointerUp : undefined}
       />
     </div>
   );
@@ -185,7 +281,7 @@ function ResultReport({ test, onBack }) {
       <div className="pitr-result-header">
         <span className="pitr-result-icon">☔</span>
         <div>
-          <p className="pitr-result-eyebrow">빗속의 나 · 결과지</p>
+          <p className="pitr-result-eyebrow">빗속의 사람 · 결과지</p>
           <h2>{student.name ? `${student.name}의 마음 날씨 보고서` : '나의 마음 날씨 보고서'}</h2>
           <p className="pitr-result-meta">{student.grade}학년 {student.class}반 {student.number}번 {student.name} · 📅 {test?.date || ''}</p>
         </div>
@@ -193,7 +289,7 @@ function ResultReport({ test, onBack }) {
 
       {test?.drawing?.pitr && (
         <div className="pitr-drawing-preview">
-          <h3 className="pitr-drawing-title">내가 그린 빗속의 나</h3>
+          <h3 className="pitr-drawing-title">내가 그린 빗속의 사람</h3>
           <img src={test.drawing.pitr} alt="학생이 그린 빗속의 사람 그림" />
         </div>
       )}
@@ -351,7 +447,7 @@ export function PitrModuleShell() {
       {step === 'intro' && (
         <section className="pitr-panel pitr-intro">
           <div className="pitr-mark">☔</div>
-          <h2>빗속의 나</h2>
+          <h2>빗속의 사람</h2>
           <p>비 오는 장면 속 사람을 그리며, 힘든 순간에 나를 지켜주는 마음의 힘을 살펴봐요.</p>
           <p>그림 실력은 중요하지 않아요. 떠오르는 장면을 편하게 표현하면 됩니다.</p>
           <div className="pitr-intro-actions">
@@ -365,8 +461,16 @@ export function PitrModuleShell() {
         <section className="pitr-panel">
           <div className="pitr-step-head">
             <span>1/2</span>
-            <h2>빗속에 있는 사람을 그려주세요</h2>
-            <p>사람은 만화나 막대 인간이 아닌, 몸이 있는 사람으로 그려주세요.</p>
+            <h2>빗속의 사람</h2>
+            <p>
+              지금 비가 내리고 있습니다.
+              <br />
+              빗속에 있는 사람을 그려주세요.
+              <br />
+              만화나 막대기(졸라맨) 같은 사람이 아니라
+              <br />
+              완전한 사람을 그려 주세요.
+            </p>
           </div>
           <PitrCanvas canvasRef={canvasRef} onDirtyChange={setDirty} />
           {error && <p className="pitr-error">{error}</p>}
