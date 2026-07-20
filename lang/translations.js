@@ -203,15 +203,15 @@ window.TranslationData = {
           "summaryTitle": "마음 그림여행"
         },
         "pitr": {
-          "title": "마음 우산 그림탐험 기록",
-          "subtitle": "마음 우산 그림탐험",
-          "loading": "마음 우산 그림탐험 기록을 불러오는 중...",
-          "noRecords": "아직 완료한 마음 우산 그림탐험 검사가 없어요",
-          "testTitle": "마음 우산 그림탐험 검사",
-          "loadingError": "마음 우산 그림탐험 기록을 불러오는 중 오류가 발생했습니다.",
+          "title": "비 내리는 날 내 마음 탐험 기록",
+          "subtitle": "비 내리는 날 내 마음 탐험",
+          "loading": "비 내리는 날 내 마음 탐험 기록을 불러오는 중...",
+          "noRecords": "아직 완료한 비 내리는 날 내 마음 탐험 검사가 없어요",
+          "testTitle": "비 내리는 날 내 마음 탐험 검사",
+          "loadingError": "비 내리는 날 내 마음 탐험 기록을 불러오는 중 오류가 발생했습니다.",
           "description": "비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요.",
           "resultDescription": "비 오는 장면 속 사람 그림과 이야기로 마음의 날씨를 살펴본 기록이에요.",
-          "summaryTitle": "마음 우산 그림탐험"
+          "summaryTitle": "비 내리는 날 내 마음 탐험"
         },
         "personality": {
           "title": "성격돋보기 검사 기록",
@@ -479,7 +479,7 @@ window.TranslationData = {
         }
       },
       "pitr": {
-        "title": "마음 우산 그림탐험",
+        "title": "비 내리는 날 내 마음 탐험",
         "description": "비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요"
       },
       "worry": {

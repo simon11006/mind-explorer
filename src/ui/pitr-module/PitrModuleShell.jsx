@@ -281,7 +281,7 @@ function ResultReport({ test, onBack }) {
       <div className="pitr-result-header">
         <span className="pitr-result-icon">☔</span>
         <div>
-          <p className="pitr-result-eyebrow">마음 우산 그림탐험 · 결과지</p>
+          <p className="pitr-result-eyebrow">비 내리는 날 내 마음 탐험 · 결과지</p>
           <h2>{student.name ? `${student.name}의 마음 날씨 보고서` : '나의 마음 날씨 보고서'}</h2>
           <p className="pitr-result-meta">{student.grade}학년 {student.class}반 {student.number}번 {student.name} · 📅 {test?.date || ''}</p>
         </div>
@@ -451,7 +451,7 @@ export function PitrModuleShell() {
       {step === 'intro' && (
         <section className="pitr-panel pitr-intro">
           <div className="pitr-mark">☔</div>
-          <h2>마음 우산 그림탐험</h2>
+          <h2>비 내리는 날 내 마음 탐험</h2>
           <p>비 오는 장면 속 사람을 그리며, 힘든 순간에 나를 지켜주는 마음의 힘을 살펴봐요.</p>
           <p>그림 실력은 중요하지 않아요. 떠오르는 장면을 편하게 표현하면 됩니다.</p>
           <div className="pitr-intro-actions">
@@ -465,7 +465,7 @@ export function PitrModuleShell() {
         <section className="pitr-panel pitr-panel--drawing">
           <div className="pitr-step-head">
             <span>1/2</span>
-            <h2>마음 우산 그림탐험</h2>
+            <h2>비 내리는 날 내 마음 탐험</h2>
             <p>
               지금 비가 내리고 있습니다.
               <br />

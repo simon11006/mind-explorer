@@ -46,7 +46,7 @@ export const testCollections = [
   },
   {
     id: 'pitr',
-    ui: { icon: '☔', i18nKey: 'pitr', screenId: 'pitr-module', title: '마음 우산 그림탐험', description: '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요' },
+    ui: { icon: '☔', i18nKey: 'pitr', screenId: 'pitr-module', title: '비 내리는 날 내 마음 탐험', description: '비 오는 장면 속 사람을 그리며 내 마음의 힘을 살펴봐요' },
     collection: 'pitr_tests',
     getSchool: (doc) => doc.student && doc.student.school,
     getYMD: (doc) => firestoreToYMD(doc.date || doc.createdAt || doc.completedAt),

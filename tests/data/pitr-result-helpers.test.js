@@ -15,7 +15,7 @@ describe('pitr-result-helpers', () => {
         nextSteps: ['말하기'],
       },
     });
-    expect(result).toMatchObject({ title: '마음 우산 그림탐험 결과', weatherSummary: '잔잔한 비' });
+    expect(result).toMatchObject({ title: '비 내리는 날 내 마음 탐험 결과', weatherSummary: '잔잔한 비' });
     expect(result.nextSteps).toEqual(['말하기']);
   });
 

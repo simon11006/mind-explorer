@@ -41,7 +41,7 @@ export function normalizePitrStudentAnalysis(raw) {
   const report = raw?.studentReport || raw;
   if (!report || typeof report !== 'object') return null;
   return {
-    title: cleanString(report.title) || '마음 우산 그림탐험 결과',
+    title: cleanString(report.title) || '비 내리는 날 내 마음 탐험 결과',
     weatherSummary: cleanString(report.weatherSummary),
     strengths: cleanString(report.strengths),
     encouragement: cleanString(report.encouragement),
