@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppState } from '../../app/app-classic.js';
-import { db, collection, addDoc } from '../../app/firebase.js';
-import { buildPitrFallbackAnalysis, buildPitrAnswerList } from '../../data/pitr-analysis.js';
+import { db, collection, addDoc, doc, updateDoc } from '../../app/firebase.js';
+import { PITR_FIXED_QUESTIONS, buildPitrFallbackAnalysis, buildPitrAnswerList } from '../../data/pitr-analysis.js';
 import { buildPitrPayload, savePitrTest } from '../../data/pitr-repository.js';
-import { runPitrStudentAnalysis, generatePitrQuestions, callPitrGemini } from './pitr-flow-logic.js';
+import { updateTestResult } from '../../data/test-results-repository.js';
+import { runPitrStudentAnalysis, generatePitrAiQuestions, callPitrGemini } from './pitr-flow-logic.js';
 import './pitr-module.css';
 
 const fsDeps = { db, collection, addDoc };
+const updateFsDeps = { db, doc, updateDoc };
 
 function todayIso() {
   return new Date().toISOString();
@@ -110,20 +112,36 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
     strokes.current.forEach((stroke) => drawStroke(ctx, stroke));
   };
 
+  const hasDrawnRef = useRef(false);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
+      if (rect.width < 100) return; // 숨겨진 상태(0) 또는 너무 좁으면 건너뜀
+      if (hasDrawnRef.current) return; // 그림 시작 후에는 크기 유지
       const previous = [...strokes.current];
       canvas.width = Math.max(320, Math.round(rect.width));
-      canvas.height = Math.max(420, Math.round(rect.height));
+      canvas.height = Math.max(320, Math.round(rect.height));
       strokes.current = previous;
       redraw();
     };
     resize();
     window.addEventListener('resize', resize);
-    return () => window.removeEventListener('resize', resize);
+    // KFD와 동일한 패턴: 부모가 display:none→block으로 전환될 때 캔버스를 재초기화한다
+    // (intro 화면에서 마운트 시 getBoundingClientRect가 0을 반환하므로 최솟값이 적용되고,
+    // 그 채로 그리기 화면으로 전환돼도 window.resize는 발생하지 않아 세로 해상도가 유지된다).
+    const parent = canvas.parentElement;
+    let observer;
+    if (parent && typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(resize);
+      observer.observe(parent);
+    }
+    return () => {
+      window.removeEventListener('resize', resize);
+      observer?.disconnect();
+    };
   }, []);
 
   const loadImageFile = (file) => {
@@ -175,6 +193,7 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
   const handlePointerDown = (event) => {
     event.preventDefault();
     canvasRef.current.setPointerCapture?.(event.pointerId);
+    hasDrawnRef.current = true;
     drawing.current = true;
     currentStroke.current = {
       mode,
@@ -291,12 +310,34 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
   );
 }
 
-function ResultReport({ test, onBack }) {
+function ResultReport({ test, onConfirm, onRetake }) {
   const analysis = test?.analysis || {};
   const student = test?.student || getStudent();
   const studentReport = analysis.studentReport || {};
   const teacherReport = analysis.teacherReport || {};
   const qa = Array.isArray(test?.responses) ? test.responses : Object.values(test?.responses || {});
+  const [reflection, setReflection] = useState('');
+  const [reflectionError, setReflectionError] = useState('');
+  const [confirming, setConfirming] = useState(false);
+
+  const handleConfirm = async () => {
+    if (reflection.trim().length < 5) {
+      setReflectionError('소감을 5자 이상 적어주세요.');
+      return;
+    }
+    setReflectionError('');
+    setConfirming(true);
+    try {
+      if (test?.id) {
+        await updateTestResult('pitr', test.id, { studentReflection: reflection.trim() }, updateFsDeps);
+      }
+    } catch (err) {
+      console.error('PITR 소감 저장 오류:', err);
+    } finally {
+      setConfirming(false);
+      onConfirm();
+    }
+  };
 
   return (
     <div id="pitr-result" className="pitr-result">
@@ -352,8 +393,22 @@ function ResultReport({ test, onBack }) {
         ))}
       </details>
 
+      <section className="pitr-reflection-section">
+        <h3>📝 나의 소감</h3>
+        <p className="pitr-reflection-subtitle">결과를 보고 느낀 점이나 새롭게 알게 된 점을 자유롭게 적어주세요.</p>
+        <textarea
+          className="pitr-reflection-textarea"
+          rows={4}
+          value={reflection}
+          onChange={(event) => setReflection(event.target.value)}
+          placeholder="예: 내가 우산이 필요하다고 답한 게 신기했어요. 힘들 때 도움을 요청해도 괜찮다는 걸 알게 됐어요."
+        />
+        {reflectionError && <p className="pitr-error">{reflectionError}</p>}
+      </section>
+
       <div className="pitr-actions">
-        <button type="button" className="btn btn-secondary" onClick={onBack}>대시보드로 돌아가기</button>
+        <button type="button" className="btn btn-secondary" onClick={onRetake}>🔄 다시 검사하기</button>
+        <button type="button" className="btn" onClick={handleConfirm} disabled={confirming}>{confirming ? '저장 중...' : '확인'}</button>
       </div>
     </div>
   );
@@ -363,7 +418,8 @@ export function PitrModuleShell() {
   const [step, setStep] = useState('intro');
   const [isDirty, setDirty] = useState(false);
   const [drawing, setDrawing] = useState('');
-  const [questions, setQuestions] = useState([]);
+  const [questionPhase, setQuestionPhase] = useState('fixed'); // 'fixed' | 'ai'
+  const [aiQuestions, setAiQuestions] = useState([]);
   const [questionsLoading, setQuestionsLoading] = useState(false);
   const [answers, setAnswers] = useState({});
   const [saving, setSaving] = useState(false);
@@ -371,11 +427,14 @@ export function PitrModuleShell() {
   const [currentTest, setCurrentTest] = useState(null);
   const canvasRef = useRef(null);
 
+  const allQuestions = [...PITR_FIXED_QUESTIONS, ...aiQuestions];
+
   const reset = () => {
     setStep('intro');
     setDirty(false);
     setDrawing('');
-    setQuestions([]);
+    setQuestionPhase('fixed');
+    setAiQuestions([]);
     setQuestionsLoading(false);
     setAnswers({});
     setSaving(false);
@@ -399,24 +458,6 @@ export function PitrModuleShell() {
     };
   }, []);
 
-  // KFD(useEffect on entering 'questions' screen)와 동일한 패턴 — 그림이 준비되면
-  // 그림 기반 AI 맞춤 문항(3~5개)을 고정 3문항에 더해 생성한다.
-  useEffect(() => {
-    if (step !== 'questions' || !drawing || questions.length > 0) return;
-    let cancelled = false;
-    setQuestionsLoading(true);
-    generatePitrQuestions(drawing, callPitrGemini).then((qs) => {
-      if (cancelled) return;
-      setQuestions(qs);
-      setQuestionsLoading(false);
-    }).catch(() => {
-      if (cancelled) return;
-      setQuestionsLoading(false);
-    });
-    return () => { cancelled = true; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, drawing]);
-
   const handleAnswer = (id, value) => {
     setAnswers((prev) => ({
       ...prev,
@@ -435,7 +476,30 @@ export function PitrModuleShell() {
     setStep('questions');
   };
 
+  // 기본 3문항을 모두 답해야만 다음으로 넘어갈 수 있다 — 넘어가는 순간 그림 + 이 답변을
+  // 함께 본 AI가 맞춤 문항 5개를 만든다(생성 전에는 기본 문항조차 채우지 않은 채 다음으로
+  // 못 가게 막아, 학생이 성의 없이 건너뛰는 것을 방지한다).
+  const submitFixedAnswers = async () => {
+    const missing = PITR_FIXED_QUESTIONS.find((item) => !String(answers[item.id] || '').trim());
+    if (missing) {
+      setError('모든 질문에 답하면 다음으로 넘어갈 수 있어요.');
+      return;
+    }
+    setError('');
+    setQuestionsLoading(true);
+    const fixedQa = buildPitrAnswerList(PITR_FIXED_QUESTIONS, answers);
+    const qs = await generatePitrAiQuestions(drawing, fixedQa, callPitrGemini);
+    setAiQuestions(qs);
+    setQuestionsLoading(false);
+    setQuestionPhase('ai');
+  };
+
   const submitTest = async () => {
+    const missingAi = aiQuestions.find((item) => !String(answers[item.id] || '').trim());
+    if (missingAi) {
+      setError('모든 질문에 답하면 결과를 볼 수 있어요.');
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) {
       setError('그림을 저장할 수 없습니다. 다시 시도해주세요.');
@@ -446,7 +510,7 @@ export function PitrModuleShell() {
     setError('');
     try {
       const student = getStudent();
-      const qa = buildPitrAnswerList(questions, answers);
+      const qa = buildPitrAnswerList(allQuestions, answers);
       const drawingDataUrl = canvas.toDataURL('image/png');
       const fallbackAnalysis = buildPitrFallbackAnalysis({
         qa,
@@ -482,7 +546,7 @@ export function PitrModuleShell() {
   };
 
   if (step === 'result') {
-    return <ResultReport test={currentTest} onBack={goBackToDashboard} />;
+    return <ResultReport test={currentTest} onConfirm={goBackToDashboard} onRetake={reset} />;
   }
 
   const cls = (name) => `module-content${step === name ? '' : ' hidden'}`;
@@ -531,26 +595,52 @@ export function PitrModuleShell() {
             </div>
           </div>
         )}
-        {questionsLoading ? (
-          <p className="kfd-loading-text">질문을 준비하고 있어요...</p>
-        ) : (
-          <div className="pitr-questions">
-            {questions.map((item, index) => (
-              <label className="pitr-question" key={item.id}>
-                <span className="pitr-question-number">Q{index + 1}</span>
-                <span className="pitr-question-body">
-                  <span className="pitr-question-text">{item.text}</span>
-                  <textarea value={answers[item.id] || ''} onChange={(event) => handleAnswer(item.id, event.target.value)} rows={3} />
-                </span>
-              </label>
-            ))}
-          </div>
+
+        {questionPhase === 'fixed' && (
+          <>
+            <p className="pitr-question-phase-hint">먼저 기본 질문 3개에 답해주세요. 답을 다 쓰면 그림을 보고 만든 추가 질문이 나와요.</p>
+            <div className="pitr-questions">
+              {PITR_FIXED_QUESTIONS.map((item, index) => (
+                <label className="pitr-question" key={item.id}>
+                  <span className="pitr-question-number">Q{index + 1}</span>
+                  <span className="pitr-question-body">
+                    <span className="pitr-question-text">{item.text}</span>
+                    <textarea value={answers[item.id] || ''} onChange={(event) => handleAnswer(item.id, event.target.value)} rows={3} />
+                  </span>
+                </label>
+              ))}
+            </div>
+            {error && <p className="pitr-error">{error}</p>}
+            <div className="pitr-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => setStep('drawing')} disabled={questionsLoading}>이전으로</button>
+              <button type="button" className="btn" onClick={submitFixedAnswers} disabled={questionsLoading}>
+                {questionsLoading ? '질문을 만드는 중...' : '다음'}
+              </button>
+            </div>
+          </>
         )}
-        {error && <p className="pitr-error">{error}</p>}
-        <div className="pitr-actions">
-          <button type="button" className="btn btn-secondary" onClick={() => setStep('drawing')} disabled={saving}>이전으로</button>
-          <button type="button" className="btn" onClick={submitTest} disabled={saving || questionsLoading}>{saving ? '저장 중...' : '결과 보기'}</button>
-        </div>
+
+        {questionPhase === 'ai' && (
+          <>
+            <p className="pitr-question-phase-hint">그림과 답변을 보고 만든 추가 질문이에요. 모두 답하면 결과를 볼 수 있어요.</p>
+            <div className="pitr-questions">
+              {aiQuestions.map((item, index) => (
+                <label className="pitr-question" key={item.id}>
+                  <span className="pitr-question-number">Q{PITR_FIXED_QUESTIONS.length + index + 1}</span>
+                  <span className="pitr-question-body">
+                    <span className="pitr-question-text">{item.text}</span>
+                    <textarea value={answers[item.id] || ''} onChange={(event) => handleAnswer(item.id, event.target.value)} rows={3} />
+                  </span>
+                </label>
+              ))}
+            </div>
+            {error && <p className="pitr-error">{error}</p>}
+            <div className="pitr-actions">
+              <button type="button" className="btn btn-secondary" onClick={() => setQuestionPhase('fixed')} disabled={saving}>이전으로</button>
+              <button type="button" className="btn" onClick={submitTest} disabled={saving}>{saving ? '저장 중...' : '결과 보기'}</button>
+            </div>
+          </>
+        )}
       </div>
     </>
   );
