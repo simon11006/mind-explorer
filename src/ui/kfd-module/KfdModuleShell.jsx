@@ -121,9 +121,10 @@ export function KfdModuleShell() {
         <h2>🏠 우리 가족 그림탐험</h2>
         <div className="kfd-intro-message">
           <p>
-            당신을 포함해서 당신의 가족 모두에 대해서 무엇인가 하고 있는 그림을 그려보세요.
-            <br />
-            만화나 막대기(졸라맨) 같은 사람이 아니고 완전한 사람을 그려주세요.
+            여러분, 우리 가족을 생각해 볼까요? 나를 포함해서 우리 가족 모두가 함께 무언가를 하고 있는
+            모습을 그려볼 거예요. 막대기나 선으로만 된 사람(졸라맨) 말고, 옷도 입고 있는 진짜 사람의
+            모습으로 그려주세요. 가족이 지금 무엇을 하고 있는지, 어떤 순간인지 자유롭게 그려보세요.
+            정답은 없으니까 여러분이 생각나는 대로 마음껏 그리면 돼요!
           </p>
         </div>
         <KfdCanvas onImageReady={handleDrawingReady} onDashboard={goDashboard} />
