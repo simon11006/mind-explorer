@@ -118,7 +118,7 @@ export function KfdModuleShell() {
 
       {/* KFD 그림 그리기 화면 */}
       <div id="kfd-drawing" className={cls('drawing')}>
-        <h2>👨‍👩‍👧‍👦 동적가족화</h2>
+        <h2>👨‍👩‍👧‍👦 우리 가족 그림탐험</h2>
         <div className="kfd-intro-message">
           <p>
             당신을 포함해서 당신의 가족 모두에 대해서 무엇인가 하고 있는 그림을 그려보세요.
@@ -136,14 +136,17 @@ export function KfdModuleShell() {
           <p className="kfd-loading-text">질문을 준비하고 있어요...</p>
         ) : (
           <div className="kfd-question-list">
-            {questions.map((q) => (
+            {questions.map((q, index) => (
               <div className="kfd-question-item" key={q.id}>
-                <label htmlFor={`kfd-answer-${q.id}`}>{q.text}</label>
-                <textarea
-                  id={`kfd-answer-${q.id}`}
-                  value={answers[q.id] || ''}
-                  onChange={(e) => handleAnswerChange(q.id, e.target.value)}
-                />
+                <span className="kfd-question-number">Q{index + 1}</span>
+                <div className="kfd-question-body">
+                  <label htmlFor={`kfd-answer-${q.id}`}>{q.text}</label>
+                  <textarea
+                    id={`kfd-answer-${q.id}`}
+                    value={answers[q.id] || ''}
+                    onChange={(e) => handleAnswerChange(q.id, e.target.value)}
+                  />
+                </div>
               </div>
             ))}
           </div>

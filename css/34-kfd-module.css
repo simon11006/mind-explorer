@@ -127,6 +127,33 @@
 
 #kfd-module .kfd-question-item {
   display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: #ffffff;
+  border-radius: 15px;
+  padding: 16px;
+  border-left: 5px solid #4db6ac;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+#kfd-module .kfd-question-number {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #4db6ac;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.95rem;
+}
+
+#kfd-module .kfd-question-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
   gap: 8px;
 }
