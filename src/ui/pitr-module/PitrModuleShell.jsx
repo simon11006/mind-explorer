@@ -376,13 +376,6 @@ function ResultReport({ test, onConfirm, onRetake }) {
         </ul>
       </section>
 
-      <details className="pitr-teacher-preview">
-        <summary>교사용 보고서 요약</summary>
-        <p>{teacherReport.summary}</p>
-        <p>{teacherReport.stressObservation}</p>
-        <p>{teacherReport.resourceObservation}</p>
-      </details>
-
       <details className="pitr-pdi">
         <summary>내가 답한 이야기</summary>
         {qa.map((item) => (
