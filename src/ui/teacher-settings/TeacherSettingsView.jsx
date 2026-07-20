@@ -1,6 +1,4 @@
 import React, { useState } from 'react';
-import { ClassMissionsPanel } from '../teacher-today/ClassMissionsPanel.jsx';
-import { StudentHomeComposer } from './StudentHomeComposer.jsx';
 import { useSystemStatsData } from './useSystemStatsData.js';
 import './teacher-settings.css';
 
@@ -8,8 +6,8 @@ import './teacher-settings.css';
  * 교사/관리자 설정 화면 (2026-07-11 재설계).
  * 레이아웃: 공통 탭 헤더(teacher-header-unified) + 상단 가로 탭 + 섹션 카드.
  * 탭 전환은 표시/숨김만 — 모든 섹션이 DOM에 남아 classic 마운트 계약이 유지된다.
- * 계약(불변): 모든 폼 요소 id, classic 마운트 지점(#emotion-level-control,
- * #student-module-visibility), 알림 팝업의 #notice-* id(track/thumb 포함 —
+ * 계약(불변): 모든 폼 요소 id, classic 마운트 지점(#emotion-level-control),
+ * 알림 팝업의 #notice-* id(track/thumb 포함 —
  * classic이 인라인 스타일을 직접 조작), 콜백 prop과 window 폴백.
  */
 
@@ -328,7 +326,6 @@ const TEACHER_NAV = [
   { id: 'stx-basic', icon: 'bx-user', label: '기본 정보' },
   { id: 'stx-class', icon: 'bx-edit-alt', label: '학급 활동 설정' },
   { id: 'stx-emotion-level', icon: 'bx-list-ol', label: '감정 단계 관리' },
-  { id: 'stx-modules', icon: 'bx-grid-alt', label: '학생 화면 구성' },
   { id: 'stx-security', icon: 'bx-shield', label: '계정 보안' },
   { id: 'stx-api', icon: 'bx-code-alt', label: 'AI 연동 (API 키)' },
   { id: 'stx-danger', icon: 'bx-error-circle', label: '계정 탈퇴', danger: true },
@@ -347,7 +344,7 @@ function TeacherSettings({
 }) {
   const readonly = !isAdminMode;
   const navItems = isAdminMode
-    ? TEACHER_NAV.filter((item) => !['stx-emotion-level', 'stx-modules'].includes(item.id))
+    ? TEACHER_NAV.filter((item) => item.id !== 'stx-emotion-level')
     : TEACHER_NAV;
   const [activeTab, setActiveTab] = useState(navItems[0].id);
 
@@ -403,18 +400,6 @@ function TeacherSettings({
           <>
             <Section id="stx-emotion-level" icon="bx-list-ol" title="감정 단계 관리" description="우리 반이 감정 나침반·감정 학습하기에서 다루는 감정 수를 조절합니다" active={activeTab === 'stx-emotion-level'}>
               <div id="emotion-level-control"><div className="stx-field-hint">불러오는 중...</div></div>
-            </Section>
-            <Section id="stx-modules" icon="bx-grid-alt" title="학생 화면 및 활동" description="학생 첫 화면의 기본 활동과 선생님이 보낼 활동을 관리합니다" active={activeTab === 'stx-modules'}>
-              <div id="student-module-visibility" className="stx-composition-block">
-                <StudentHomeComposer classInfo={user} />
-              </div>
-              <div className="stx-composition-block">
-                <details className="stx-timed-activities">
-                  <summary>마감일이 있는 활동 보내기</summary>
-                  <p>특정 날짜까지 완료해야 하는 검사나 사이트는 별도로 보낼 수 있습니다.</p>
-                  <ClassMissionsPanel classInfo={user} />
-                </details>
-              </div>
             </Section>
           </>
         )}

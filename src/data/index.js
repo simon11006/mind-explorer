@@ -103,6 +103,7 @@ import { mountTeacherEmotionLevelControl } from '../ui/teacher-emotion-level/mou
 import { mountTeacherRelationshipsView } from '../ui/teacher-relationships/mount.js';
 import { mountTeacherWorryBoardView } from '../ui/teacher-worry-board/mount.js';
 import { mountTeacherSettingsView } from '../ui/teacher-settings/mount.js';
+import { mountTeacherStudentHomeView } from '../ui/teacher-student-home/mount.js';
 import { mountTeacherAnalysisView } from '../ui/teacher-analysis/mount.js';
 import { mountTeacherSchoolMgmtView } from '../ui/teacher-school-mgmt/mount.js';
 import { mountTeacherManagementView } from '../ui/teacher-management/mount.js';
@@ -308,6 +309,7 @@ window.mountTeacherEmotionLevelControl = mountTeacherEmotionLevelControl;
 window.mountTeacherRelationshipsView = mountTeacherRelationshipsView;
 window.mountTeacherWorryBoardView = mountTeacherWorryBoardView;
 window.mountTeacherSettingsView = mountTeacherSettingsView;
+window.mountTeacherStudentHomeView = mountTeacherStudentHomeView;
 window.mountTeacherAnalysisView = mountTeacherAnalysisView;
 window.mountTeacherSchoolMgmtView = mountTeacherSchoolMgmtView;
 window.mountTeacherManagementView = mountTeacherManagementView;

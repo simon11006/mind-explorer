@@ -57,15 +57,14 @@ describe('TeacherSettingsView — teacher mode', () => {
   it('keeps every section mounted in the DOM (classic 마운트 계약)', () => {
     const { container } = render(<TeacherSettingsView isAdminMode={false} />);
     expect(container.querySelector('#emotion-level-control')).toBeTruthy();
-    expect(container.querySelector('#student-module-visibility')).toBeTruthy();
     expect(container.querySelector('#stx-danger')).toBeTruthy();
   });
 
-  it('places the drag-and-drop home composer inside student screen settings', () => {
+  it('does not duplicate student screen composition inside settings', () => {
     const { container } = render(<TeacherSettingsView isAdminMode={false} />);
-    const studentSection = container.querySelector('#stx-modules');
-    expect(studentSection.querySelector('.student-home-composer')).toBeTruthy();
-    expect(studentSection.textContent).toContain('마감일이 있는 활동 보내기');
+    expect(container.querySelector('#stx-modules')).toBeFalsy();
+    expect(container.querySelector('#student-module-visibility')).toBeFalsy();
+    expect(container.textContent).not.toContain('학생 화면 구성');
   });
 
   it('shows only the active section and switches on top-tab click', () => {

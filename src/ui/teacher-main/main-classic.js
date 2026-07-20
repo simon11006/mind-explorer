@@ -515,6 +515,10 @@ function createTabButtons() {
                 <i class='bx bx-trending-up'></i>
                 <span>성장 추이 분석</span>
             </button>
+            <button class="tab-btn" data-tab="student-home">
+                <i class='bx bx-grid-alt'></i>
+                <span>학생 화면 구성</span>
+            </button>
             <button class="tab-btn" data-tab="settings">
                 <i class='bx bx-cog'></i>
                 <span>설정</span>
@@ -849,6 +853,7 @@ async function loadTab(tabName) {
         'counseling': '상담 정보를 불러오는 중',
         'resource-share': '수업 아이디어 공유터를 불러오는 중',
         'growth-trend': '성장 추이 분석 데이터를 처리하는 중',
+        'student-home': '학생 화면 구성을 불러오는 중',
         'settings': TeacherDashboard.isAdminMode ? '관리자 설정을 불러오는 중' : '개인 설정을 불러오는 중'
     };
 
@@ -955,6 +960,12 @@ async function loadTab(tabName) {
                 window.mountGrowthTrend(contentArea, {
                     isAdminMode: TeacherDashboard.isAdminMode,
                     teacherInfo: TeacherDashboard.teacherInfo || {},
+                });
+                break;
+
+            case 'student-home':
+                window.mountTeacherStudentHomeView(contentArea, {
+                    classInfo: TeacherDashboard.teacherInfo || {},
                 });
                 break;
 
