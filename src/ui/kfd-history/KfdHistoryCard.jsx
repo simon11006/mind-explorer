@@ -26,6 +26,7 @@ export function KfdHistoryCard() {
     <>
       <div className="column-test-section-header">
         <div className="column-section-title">🏠 우리 가족 그림탐험</div>
+        <p className="column-section-desc">우리 가족이 함께 무엇을 하는지 그리며 가족의 모습을 탐험해봐요.</p>
       </div>
       <div className="column-test-records-container kfd-history-records">
         {loading && (

@@ -58,6 +58,7 @@ describe('KfdHistoryCard', () => {
   it('shows empty state when no test exists', () => {
     useKfdHistory.mockReturnValue({ loading: false, test: null });
     render(<KfdHistoryCard />);
+    expect(screen.getByText('우리 가족이 함께 무엇을 하는지 그리며 가족의 모습을 탐험해봐요.')).toBeTruthy();
     expect(screen.getByText(/아직 완료한 우리 가족 그림탐험 검사가 없어요/)).toBeTruthy();
   });
 
