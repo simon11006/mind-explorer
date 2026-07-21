@@ -21,11 +21,8 @@ export function PitrTeacherReport({ test = {}, analysis = {}, onClose = () => {}
   const responses = test.responses || {};
 
   return (
-    <div className="modal-backdrop pitr-teacher-report-backdrop" role="dialog" aria-modal="true" onClick={onClose}>
-      <div className="modal-container pitr-teacher-report-container mxr-print-root" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className="pitr-teacher-report-close" aria-label="닫기" onClick={onClose}>
-          <i className="bx bx-x" />
-        </button>
+    <div className="pitr-report-page mxr-print-root">
+      <div className="pitr-report-card">
         <AssessmentReportHeader
           icon="☔"
           title="빗속의 사람(PITR) 교사용 상세 리포트"
@@ -34,6 +31,11 @@ export function PitrTeacherReport({ test = {}, analysis = {}, onClose = () => {}
           date={test.date}
           tool="PITR (빗속의 사람 그림) + 사후질문(PDI)"
           badge={<RiskBadge level={analysis.riskLevel || 'normal'} />}
+          leadingAction={(
+            <button type="button" className="btn btn-secondary pitr-back-button screen-only" onClick={onClose}>
+              <i className="bx bx-arrow-back" /> 목록으로
+            </button>
+          )}
         />
 
         {analysis.safetyNote && (

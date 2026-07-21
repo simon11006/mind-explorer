@@ -41,25 +41,8 @@ export function KfdDetailReport({ test = {}, analysis = {}, onClose = () => {} }
   const qa = test?.answers || test?.questionsAndAnswers || [];
 
   return (
-    <div
-      className="modal-backdrop kfd-teacher-report-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      onClick={onClose}
-    >
-      <div
-        className="modal-container kfd-teacher-report-modal-container mxr-print-root"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <button
-          type="button"
-          className="kfd-teacher-report-modal-close"
-          aria-label="닫기"
-          onClick={onClose}
-        >
-          <i className="bx bx-x" />
-        </button>
-
+    <div className="kfd-report-page mxr-print-root">
+      <div className="kfd-report-card">
         <AssessmentReportHeader
           icon="🏠"
           title="가족그림탐험(KFD) 교사용 상세 리포트"
@@ -68,6 +51,11 @@ export function KfdDetailReport({ test = {}, analysis = {}, onClose = () => {} }
           date={test?.date}
           tool="KFD (동적 가족화) + 사후질문"
           badge={<RiskBadge level={riskLevel} />}
+          leadingAction={(
+            <button type="button" className="btn btn-secondary kfd-back-button screen-only" onClick={onClose}>
+              <i className="bx bx-arrow-back" /> 목록으로
+            </button>
+          )}
         />
 
         {safetyNote && (

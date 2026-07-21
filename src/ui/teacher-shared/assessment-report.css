@@ -179,14 +179,6 @@
         visibility: visible;
     }
 
-    .modal-backdrop:has(> .mxr-print-root) {
-        position: static;
-        display: block;
-        padding: 0;
-        background: none;
-        backdrop-filter: none;
-    }
-
     .mxr-print-root {
         position: static;
         left: auto;
@@ -205,9 +197,7 @@
     }
 
     .mxr-print,
-    .screen-only,
-    .kfd-teacher-report-modal-close,
-    .pitr-teacher-report-close {
+    .screen-only {
         display: none;
     }
 
