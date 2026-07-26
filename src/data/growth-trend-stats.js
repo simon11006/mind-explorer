@@ -504,6 +504,173 @@ export function calcCorrelationMatrix(studentStats) {
   return { labels: CORRELATION_LABELS, matrix };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 비율 변화 분석 (소표본 학급 단위 대응)
+//
+// 왜 필요한가: 학급 단위 분석은 N이 20~26명 수준이고, 두 시점 모두 기록이 있는 학생만
+// 남기면 더 줄어든다. 이 규모에서는 유의성 검정의 검정력이 부족해 실제 변화가 있어도
+// "유의하지 않음"으로 나오기 쉽다. 특히 Wilcoxon 부호순위 검정은 양측 α=.05에서
+// n < 6이면 모든 학생이 같은 방향으로 변해도 최소 p값이 .05를 넘어(n=5일 때 2/2^5 ≈ .063)
+// 유의 판정이 수학적으로 불가능하다. 따라서 유의성과 별개로 "각 영역에 몇 명(몇 %)이
+// 있었고 사후에 어떻게 바뀌었는지"를 항상 산출해, 표본이 작아도 보고서를 쓸 수 있게 한다.
+// N이 충분히 확보되면 기존 유의성 검정을 그대로 함께 해석한다.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Wilcoxon 양측 검정이 유의에 도달할 수 있는 수학적 하한 (n=5는 최소 p ≈ .063). */
+export const INFERENTIAL_MIN_N = 6;
+/** 검정력을 어느 정도 기대할 수 있는 실무 기준. 이 아래면 비율 변화를 주 근거로 삼는다. */
+export const INFERENTIAL_STABLE_N = 12;
+
+/**
+ * 표본 크기로 "유의성을 따져도 되는 상황인지" 판정한다.
+ * level: 'proportionOnly' | 'exploratory' | 'inferential'
+ */
+export function assessInferentialReadiness(n) {
+  const size = Number.isFinite(n) ? n : 0;
+  if (size < INFERENTIAL_MIN_N) {
+    return {
+      n: size, level: 'proportionOnly', canReachSignificance: false,
+      label: '비율 변화로만 해석',
+      method: '기술통계(영역별 인원·비율 변화)',
+      methodNote: '유의성 검정을 적용하지 않습니다.',
+      detail: `대응 표본이 ${size}명이어서 유의성 검정이 통계적으로 의미를 갖기 어렵습니다. `
+        + `Wilcoxon 양측 검정은 ${INFERENTIAL_MIN_N}명 미만이면 모든 학생이 같은 방향으로 변해도 `
+        + 'p값이 .05 아래로 내려갈 수 없습니다. 영역별 인원과 비율 변화를 근거로 서술하세요.',
+    };
+  }
+  if (size < INFERENTIAL_STABLE_N) {
+    return {
+      n: size, level: 'exploratory', canReachSignificance: true,
+      label: '유의성은 참고만',
+      method: '정확 Wilcoxon 부호순위 검정 + 기술통계 병기',
+      methodNote: '검정력이 낮아 비율 변화를 주 근거로 삼습니다.',
+      detail: `대응 표본이 ${size}명으로 검정은 가능하지만 검정력이 낮습니다. `
+        + '유의하지 않게 나와도 변화가 없다는 뜻은 아니므로, 비율 변화를 함께 제시하고 '
+        + '유의성은 참고 지표로만 서술하세요.',
+    };
+  }
+  return {
+    n: size, level: 'inferential', canReachSignificance: true,
+    label: '유의성 해석 가능',
+    method: 'Wilcoxon 부호순위 검정(효과크기·신뢰구간 포함)',
+    methodNote: '비율 변화와 유의성을 함께 해석합니다.',
+    detail: `대응 표본이 ${size}명으로 유의성 검정 결과를 함께 해석할 수 있습니다. `
+      + '다만 비교집단이 없는 설계이므로 인과로 단정하지 않습니다.',
+  };
+}
+
+const QUADRANT_META = [
+  { id: 'comfortableHigh', key: 'comfortableHighRate', label: '편안&에너지↑' },
+  { id: 'comfortableLow', key: 'comfortableLowRate', label: '편안&에너지↓' },
+  { id: 'uncomfortableHigh', key: 'uncomfortableHighRate', label: '불편&에너지↑' },
+  { id: 'uncomfortableLow', key: 'uncomfortableLowRate', label: '불편&에너지↓' },
+];
+
+/** 편안 영역 비율 구간. 앱이 이미 쓰는 70/50/30 절단점(calcMonthlyRiskDistribution)을 재사용한다. */
+const COMFORT_BANDS = [
+  { id: 'high', label: '편안 70% 이상', min: 70, note: '기록 대부분이 편안 영역' },
+  { id: 'mid', label: '편안 50~70%', min: 50, note: '편안이 우세' },
+  { id: 'low', label: '편안 30~50%', min: 30, note: '편안과 불편이 혼재' },
+  { id: 'watch', label: '편안 30% 미만', min: 0, note: '불편 영역이 우세 — 개별 확인 권장' },
+];
+
+function participantsOf(studentStats, period) {
+  return studentStats.filter((student) => Number(student?.[period]?.count) > 0);
+}
+
+function buildDistributionRows(meta, preCounts, postCounts, preTotal, postTotal) {
+  return meta.map(({ id, label, note }) => {
+    const preCount = preCounts[id] || 0;
+    const postCount = postCounts[id] || 0;
+    const preRate = preTotal ? (preCount / preTotal) * 100 : null;
+    const postRate = postTotal ? (postCount / postTotal) * 100 : null;
+    return {
+      id, label, note,
+      preCount, postCount, preRate, postRate,
+      countDelta: postCount - preCount,
+      rateDelta: preRate === null || postRate === null ? null : postRate - preRate,
+    };
+  });
+}
+
+/** 학생별 '주 영역'(비율이 가장 높은 4영역)을 정해, 각 영역에 몇 명(몇 %)이 있는지 사전·사후로 센다. */
+export function calcDominantAreaChange(studentStats = []) {
+  const classify = (metrics) => {
+    const values = QUADRANT_META
+      .map(({ id, key }) => ({ id, value: Number(metrics?.[key]) }))
+      .filter((item) => Number.isFinite(item.value));
+    if (!values.length) return null;
+    const max = Math.max(...values.map((item) => item.value));
+    if (max <= 0) return null;
+    const top = values.filter((item) => item.value === max);
+    // 기록 수가 적으면 동률이 실제로 생긴다(예: 2건이 서로 다른 영역이면 50:50).
+    // 임의로 하나를 고르면 사실을 왜곡하므로 별도 '혼합' 분류로 둔다.
+    return top.length === 1 ? top[0].id : 'mixed';
+  };
+
+  const tally = (period) => {
+    const counts = {};
+    participantsOf(studentStats, period).forEach((student) => {
+      const id = classify(student[period]);
+      if (!id) return;
+      counts[id] = (counts[id] || 0) + 1;
+    });
+    return counts;
+  };
+
+  const preCounts = tally('pre');
+  const postCounts = tally('post');
+  const preTotal = Object.values(preCounts).reduce((sum, value) => sum + value, 0);
+  const postTotal = Object.values(postCounts).reduce((sum, value) => sum + value, 0);
+  const meta = [...QUADRANT_META, { id: 'mixed', label: '동률(혼합)', note: '가장 높은 영역이 둘 이상' }];
+
+  return {
+    preTotal,
+    postTotal,
+    rows: buildDistributionRows(meta, preCounts, postCounts, preTotal, postTotal)
+      .filter((row) => row.id !== 'mixed' || row.preCount || row.postCount),
+  };
+}
+
+/** 편안 영역 비율 구간별로 몇 명(몇 %)이 있는지 사전·사후로 센다. */
+export function calcComfortBandChange(studentStats = []) {
+  const classify = (metrics) => {
+    const value = Number(metrics?.comfortableRate);
+    if (!Number.isFinite(value)) return null;
+    return (COMFORT_BANDS.find((band) => value >= band.min) || COMFORT_BANDS[COMFORT_BANDS.length - 1]).id;
+  };
+
+  const tally = (period) => {
+    const counts = {};
+    participantsOf(studentStats, period).forEach((student) => {
+      const id = classify(student[period]);
+      if (!id) return;
+      counts[id] = (counts[id] || 0) + 1;
+    });
+    return counts;
+  };
+
+  const preCounts = tally('pre');
+  const postCounts = tally('post');
+  const preTotal = Object.values(preCounts).reduce((sum, value) => sum + value, 0);
+  const postTotal = Object.values(postCounts).reduce((sum, value) => sum + value, 0);
+
+  return {
+    preTotal,
+    postTotal,
+    rows: buildDistributionRows(COMFORT_BANDS, preCounts, postCounts, preTotal, postTotal),
+  };
+}
+
+/** 화면·보고서가 함께 쓰는 비율 변화 묶음. pairedN은 유의성 해석 가능 여부 판정에 쓴다. */
+export function calcProportionChangeSummary(studentStats = [], pairedN = 0) {
+  return {
+    readiness: assessInferentialReadiness(pairedN),
+    dominantArea: calcDominantAreaChange(studentStats),
+    comfortBand: calcComfortBandChange(studentStats),
+  };
+}
+
 // RCI(Reliable Change Index) — 긍정 감정 비율 기준, 검사-재검사 신뢰도 r=0.80 가정.
 export function calcRCI(studentStats) {
   const pairs = studentStats.filter((s) => s.pre.posRate !== null && s.post.posRate !== null);

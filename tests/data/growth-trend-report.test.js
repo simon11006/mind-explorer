@@ -68,3 +68,51 @@ describe('growth trend academic report', () => {
     expect(report.resultParagraphs[0]).not.toContain('긍정적인 방향');
   });
 });
+
+describe('buildAcademicReport — 영역별 인원·비율 변화 문단', () => {
+  const proportionChange = {
+    readiness: {
+      n: 4, level: 'proportionOnly', canReachSignificance: false,
+      label: '비율 변화로만 해석',
+      method: '기술통계(영역별 인원·비율 변화)',
+      methodNote: '유의성 검정을 적용하지 않습니다.',
+      detail: '대응 표본이 4명이어서 유의성 검정이 통계적으로 의미를 갖기 어렵습니다.',
+    },
+    dominantArea: {
+      preTotal: 10, postTotal: 10,
+      rows: [{ id: 'comfortableHigh', label: '편안&에너지↑', preCount: 3, preRate: 30, postCount: 7, postRate: 70, countDelta: 4, rateDelta: 40 }],
+    },
+    comfortBand: {
+      preTotal: 10, postTotal: 10,
+      rows: [{ id: 'watch', label: '편안 30% 미만', preCount: 5, preRate: 50, postCount: 1, postRate: 10, countDelta: -4, rateDelta: -40 }],
+    },
+  };
+
+  const baseArgs = {
+    analysisTarget: '마음초 4학년 1반',
+    prePeriod: '2026년 3월', postPeriod: '2026년 6월',
+    totalStudents: 10, preParticipants: 10, postParticipants: 10,
+    pairedN: 4, coverage: 40, comparisons: [], pairedComparisons: [],
+  };
+
+  it('표본 크기에 따라 적용한 분석 방법을 명시한다', () => {
+    const report = buildAcademicReport({ ...baseArgs, proportionChange });
+    expect(report.proportionChangeText).toContain('표본 크기에 따라 분석 방법을 달리 적용하였다');
+    expect(report.proportionChangeText).toContain('기술통계(영역별 인원·비율 변화)');
+    expect(report.fullText).toContain('영역별 인원·비율 변화');
+  });
+
+  it('"몇 명(몇 %)에서 몇 명(몇 %)로" 형식으로 서술해 그대로 옮겨 쓸 수 있다', () => {
+    const report = buildAcademicReport({ ...baseArgs, proportionChange });
+    expect(report.proportionChangeText).toContain('사전 3명(30.00%)에서 사후 7명(70.00%)로 증가하였다');
+    expect(report.proportionChangeText).toContain('+4명, 40.00%p');
+    // 감소도 방향을 정확히 표기한다.
+    expect(report.proportionChangeText).toContain('사전 5명(50.00%)에서 사후 1명(10.00%)로 감소하였다');
+  });
+
+  it('proportionChange가 없으면 해당 문단을 넣지 않는다', () => {
+    const report = buildAcademicReport(baseArgs);
+    expect(report.proportionChangeText).toBe('');
+    expect(report.fullText).not.toContain('영역별 인원·비율 변화');
+  });
+});

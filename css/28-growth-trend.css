@@ -1019,6 +1019,89 @@
     line-height: 1.55;
 }
 
+/* 표본 크기별 적용 검정 방법 안내 배너 — 소표본이면 유의성 대신 비율 변화를 읽으라는
+   신호를 색으로 구분한다(proportionOnly=주의, exploratory=참고, inferential=정상). */
+.ppa-readiness {
+    margin-bottom: 16px;
+    padding: 13px 15px;
+    border-left: 4px solid #9aa7b4;
+    background: #f4f7f9;
+}
+
+.ppa-readiness.is-proportionOnly {
+    border-left-color: #d98324;
+    background: #fdf6ec;
+}
+
+.ppa-readiness.is-exploratory {
+    border-left-color: #3f83c4;
+    background: #eef5fc;
+}
+
+.ppa-readiness.is-inferential {
+    border-left-color: #17968a;
+    background: #edf8f6;
+}
+
+.ppa-readiness-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.ppa-readiness-head strong {
+    color: #17344d;
+    font-size: 0.95rem;
+}
+
+.ppa-readiness-head span {
+    color: #607287;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+.ppa-readiness-method {
+    margin: 7px 0 0;
+    color: #2f4a63;
+    font-size: 0.79rem;
+    font-weight: 700;
+    line-height: 1.55;
+}
+
+.ppa-readiness-detail {
+    margin: 5px 0 0;
+    color: #5f7083;
+    font-size: 0.77rem;
+    line-height: 1.6;
+}
+
+.ppa-proportion-block + .ppa-proportion-block {
+    margin-top: 18px;
+}
+
+.ppa-proportion-block h4 {
+    margin: 0 0 4px;
+    color: #17344d;
+    font-size: 0.9rem;
+}
+
+.ppa-proportion-summary {
+    margin: 0 0 10px;
+    color: #607287;
+    font-size: 0.77rem;
+    line-height: 1.55;
+}
+
+.ppa-proportion-table th[scope="row"] small {
+    display: block;
+    margin-top: 3px;
+    color: #7b8a9b;
+    font-size: 0.69rem;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
 .ppa-vocabulary-summary,
 .ppa-risk-signal-grid {
     display: grid;

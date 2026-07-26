@@ -3,6 +3,7 @@ import {
   calcStudentLevelStats,
   calcDescriptiveStats,
   calcEmotionFamilyComparison,
+  calcProportionChangeSummary,
 } from '../../data/growth-trend-stats.js';
 import { buildAcademicReport } from '../../data/growth-trend-report.js';
 import {
@@ -110,6 +111,49 @@ function resultInterpretation(result) {
   if (result.favorableChange === 'favorable') return '통계적으로 유의한 긍정 변화';
   if (result.favorableChange === 'unfavorable') return '통계적으로 유의한 주의 변화';
   return '통계적으로 유의한 변화';
+}
+
+// 유의성 검정과 별개로 항상 표시되는 "몇 명(몇 %) → 몇 명(몇 %)" 표.
+// 인원과 비율을 같은 칸에 두어 보고서에 그대로 옮겨 적을 수 있게 한다.
+function ProportionChangeTable({ caption, firstColumn, summary, data }) {
+  const share = (count, rate) => (Number.isFinite(rate) ? `${count}명 (${formatNumber(rate)}%)` : `${count}명`);
+  return (
+    <div className="ppa-proportion-block">
+      <h4>{caption}</h4>
+      <p className="ppa-proportion-summary">{summary}</p>
+      <div className="ppa-table-wrap">
+        <table className="ppa-table ppa-compact-table ppa-proportion-table">
+          <thead>
+            <tr>
+              <th scope="col">{firstColumn}</th>
+              <th scope="col">사전</th>
+              <th scope="col">사후</th>
+              <th scope="col">인원 변화</th>
+              <th scope="col">비율 변화</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.rows.map((row) => (
+              <tr key={row.id}>
+                <th scope="row">
+                  {row.label}
+                  {row.note ? <small>{row.note}</small> : null}
+                </th>
+                <td>{share(row.preCount, row.preRate)}</td>
+                <td>{share(row.postCount, row.postRate)}</td>
+                <td className={row.countDelta > 0 ? 'is-up' : row.countDelta < 0 ? 'is-down' : ''}>
+                  {row.countDelta > 0 ? '+' : ''}{row.countDelta}명
+                </td>
+                <td className={row.rateDelta > 0 ? 'is-up' : row.rateDelta < 0 ? 'is-down' : ''}>
+                  {Number.isFinite(row.rateDelta) ? `${formatNumber(row.rateDelta, true)}%p` : '-'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 function PeriodField({ label, value, onChange, description }) {
@@ -305,6 +349,12 @@ export function ResearchStatsTab({
   );
   const riskSignals = useMemo(() => buildRiskSignalSummary(studentStats), [studentStats]);
   const pairedStudents = studentStats.filter((student) => student.pairedEligible);
+  // 학급 단위는 N이 작아 유의성 검정만으로는 변화를 못 잡는다 — 표본 크기에 따라 적용할
+  // 검정 방법을 판정하고, 유의성과 무관하게 항상 산출되는 영역별 인원·비율 변화를 함께 만든다.
+  const proportionChange = useMemo(
+    () => calcProportionChangeSummary(studentStats, pairedStudents.length),
+    [studentStats, pairedStudents.length],
+  );
   const preParticipants = studentStats.filter((student) => student.hasPre).length;
   const postParticipants = studentStats.filter((student) => student.hasPost).length;
   const continuingStudents = studentStats.filter((student) => student.hasPre && student.hasPost).length;
@@ -428,7 +478,8 @@ export function ResearchStatsTab({
     reliability: analyses.personalityReliability,
     familyComparison,
     riskSignals,
-  }), [analysisTarget, descriptive, observedStudents, preParticipants, postParticipants, pairedStudents.length, preOnlyStudents, postOnlyStudents, overlapRate, groupComparisons, pairedComparisons, analyses, familyComparison, riskSignals]);
+    proportionChange,
+  }), [analysisTarget, descriptive, observedStudents, preParticipants, postParticipants, pairedStudents.length, preOnlyStudents, postOnlyStudents, overlapRate, groupComparisons, pairedComparisons, analyses, familyComparison, riskSignals, proportionChange]);
 
   async function copyAcademicReport() {
     try {
@@ -566,6 +617,37 @@ export function ResearchStatsTab({
               </table>
             </div>
             <p className="ppa-interpretation-note">감정 가족은 기록 건수 기반 기술통계이며, 학생별 반복 기록의 상관 때문에 별도의 p값을 부여하지 않습니다.</p>
+          </section>
+
+          <section className="ppa-section">
+            <div className="ppa-section-heading compact">
+              <div>
+                <span className="ppa-kicker">비율 변화 · 소표본 대응</span>
+                <h3>영역별 인원·비율 변화</h3>
+                <p>학급 단위는 인원이 적어 유의성 검정만으로는 변화를 잡아내기 어렵습니다. 각 영역에 몇 명(몇 %)이 있었고 사후에 어떻게 바뀌었는지를 그대로 확인해 보고서에 옮겨 쓸 수 있습니다.</p>
+              </div>
+            </div>
+            <div className={`ppa-readiness is-${proportionChange.readiness.level}`}>
+              <div className="ppa-readiness-head">
+                <strong>{proportionChange.readiness.label}</strong>
+                <span>대응 표본 {proportionChange.readiness.n}명</span>
+              </div>
+              <p className="ppa-readiness-method">적용 방법: {proportionChange.readiness.method} — {proportionChange.readiness.methodNote}</p>
+              <p className="ppa-readiness-detail">{proportionChange.readiness.detail}</p>
+            </div>
+            <ProportionChangeTable
+              caption="주 영역 분포"
+              firstColumn="주 영역"
+              summary={`학생별로 기록 비율이 가장 높은 영역으로 분류했습니다. 사전 ${proportionChange.dominantArea.preTotal}명 · 사후 ${proportionChange.dominantArea.postTotal}명 기준입니다.`}
+              data={proportionChange.dominantArea}
+            />
+            <ProportionChangeTable
+              caption="편안 영역 비율 구간"
+              firstColumn="구간"
+              summary={`편안 영역 비율을 70/50/30% 절단점으로 나눴습니다. 사전 ${proportionChange.comfortBand.preTotal}명 · 사후 ${proportionChange.comfortBand.postTotal}명 기준입니다.`}
+              data={proportionChange.comfortBand}
+            />
+            <p className="ppa-interpretation-note">분모는 각 시점에 감정 기록이 있는 학생 수입니다. 전입·전출로 두 시점의 구성이 달라질 수 있으므로 개인의 변화가 아니라 시점별 분포 차이로 읽어주세요.</p>
           </section>
 
           <section className="ppa-section">

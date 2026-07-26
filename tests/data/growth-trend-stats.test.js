@@ -328,3 +328,96 @@ describe('calcRCI', () => {
     expect(result.details).toHaveLength(4);
   });
 });
+
+// ── 비율 변화 분석 (소표본 학급 단위 대응) ───────────────────────────────────
+import {
+  assessInferentialReadiness,
+  calcDominantAreaChange,
+  calcComfortBandChange,
+  calcProportionChangeSummary,
+  INFERENTIAL_MIN_N,
+  INFERENTIAL_STABLE_N,
+} from '../../src/data/growth-trend-stats.js';
+
+// 학생 1명분 stub. count>0 이어야 해당 시점 참여자로 집계된다.
+const student = (pre, post) => ({
+  pre: { count: 0, comfortableHighRate: null, comfortableLowRate: null, uncomfortableHighRate: null, uncomfortableLowRate: null, comfortableRate: null, ...pre },
+  post: { count: 0, comfortableHighRate: null, comfortableLowRate: null, uncomfortableHighRate: null, uncomfortableLowRate: null, comfortableRate: null, ...post },
+});
+
+describe('assessInferentialReadiness — 표본 크기에 따라 검정 방법을 달리 판정한다', () => {
+  it(`n < ${INFERENTIAL_MIN_N}이면 유의 판정이 수학적으로 불가능하므로 비율 변화만 쓴다`, () => {
+    const readiness = assessInferentialReadiness(5);
+    expect(readiness.level).toBe('proportionOnly');
+    expect(readiness.canReachSignificance).toBe(false);
+    expect(readiness.method).toContain('기술통계');
+  });
+
+  it(`n이 ${INFERENTIAL_MIN_N}~${INFERENTIAL_STABLE_N - 1}이면 검정은 하되 참고로만 쓴다`, () => {
+    const readiness = assessInferentialReadiness(INFERENTIAL_MIN_N);
+    expect(readiness.level).toBe('exploratory');
+    expect(readiness.canReachSignificance).toBe(true);
+    expect(readiness.method).toContain('Wilcoxon');
+  });
+
+  it(`n >= ${INFERENTIAL_STABLE_N}이면 유의성을 함께 해석한다`, () => {
+    const readiness = assessInferentialReadiness(20);
+    expect(readiness.level).toBe('inferential');
+    expect(readiness.method).toContain('Wilcoxon');
+  });
+});
+
+describe('calcDominantAreaChange', () => {
+  it('주 영역별 인원과 비율을 사전·사후로 세고 변화량을 낸다', () => {
+    const stats = [
+      student({ count: 4, comfortableHighRate: 75, uncomfortableHighRate: 25 }, { count: 4, comfortableHighRate: 100 }),
+      student({ count: 4, uncomfortableHighRate: 80, comfortableHighRate: 20 }, { count: 4, comfortableHighRate: 60, uncomfortableHighRate: 40 }),
+    ];
+    const result = calcDominantAreaChange(stats);
+    expect(result.preTotal).toBe(2);
+    expect(result.postTotal).toBe(2);
+    const comfortableHigh = result.rows.find((row) => row.id === 'comfortableHigh');
+    expect(comfortableHigh.preCount).toBe(1);
+    expect(comfortableHigh.preRate).toBeCloseTo(50);
+    expect(comfortableHigh.postCount).toBe(2);
+    expect(comfortableHigh.postRate).toBeCloseTo(100);
+    expect(comfortableHigh.countDelta).toBe(1);
+    expect(comfortableHigh.rateDelta).toBeCloseTo(50);
+  });
+
+  it('최고 비율이 동률이면 임의로 고르지 않고 혼합으로 분류한다', () => {
+    const stats = [student({ count: 2, comfortableHighRate: 50, uncomfortableHighRate: 50 }, {})];
+    const result = calcDominantAreaChange(stats);
+    expect(result.rows.find((row) => row.id === 'mixed').preCount).toBe(1);
+  });
+
+  it('기록이 없는 시점은 분모에서 제외한다', () => {
+    const result = calcDominantAreaChange([student({}, { count: 3, comfortableHighRate: 100 })]);
+    expect(result.preTotal).toBe(0);
+    expect(result.postTotal).toBe(1);
+    expect(result.rows.find((row) => row.id === 'comfortableHigh').preRate).toBeNull();
+  });
+});
+
+describe('calcComfortBandChange', () => {
+  it('편안 영역 비율을 70/50/30 절단점 구간으로 나눠 인원·비율을 낸다', () => {
+    const stats = [
+      student({ count: 3, comfortableRate: 80 }, { count: 3, comfortableRate: 90 }),
+      student({ count: 3, comfortableRate: 20 }, { count: 3, comfortableRate: 55 }),
+    ];
+    const result = calcComfortBandChange(stats);
+    expect(result.rows.find((row) => row.id === 'high').preCount).toBe(1);
+    expect(result.rows.find((row) => row.id === 'watch').preCount).toBe(1);
+    expect(result.rows.find((row) => row.id === 'watch').postCount).toBe(0);
+    expect(result.rows.find((row) => row.id === 'mid').postCount).toBe(1);
+  });
+});
+
+describe('calcProportionChangeSummary', () => {
+  it('readiness와 두 분포를 함께 반환한다', () => {
+    const summary = calcProportionChangeSummary([student({ count: 2, comfortableRate: 100, comfortableHighRate: 100 }, {})], 3);
+    expect(summary.readiness.level).toBe('proportionOnly');
+    expect(summary.dominantArea.rows.length).toBeGreaterThan(0);
+    expect(summary.comfortBand.rows.length).toBe(4);
+  });
+});

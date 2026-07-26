@@ -65,6 +65,44 @@ function buildCompositionResultParagraph(result) {
     + `분석에는 대응 관측 ${result.pairedN}명, 사전만 관측 ${result.preOnlyN}명, 사후만 관측 ${result.postOnlyN}명이 포함되었다.`;
 }
 
+function formatCountShare(count, rate) {
+  return Number.isFinite(rate) ? `${count}명(${formatStat(rate)}%)` : `${count}명`;
+}
+
+/** "해당 영역이 몇 명·몇 %에서 사후에 어떻게 바뀌었는지"만 보고 옮겨 쓸 수 있는 문단. */
+function buildProportionRowSentence(row) {
+  const direction = row.countDelta > 0 ? '증가' : row.countDelta < 0 ? '감소' : '유지';
+  const deltaText = Number.isFinite(row.rateDelta)
+    ? `${row.countDelta > 0 ? '+' : ''}${row.countDelta}명, ${formatStat(row.rateDelta)}%p`
+    : `${row.countDelta > 0 ? '+' : ''}${row.countDelta}명`;
+  return `${row.label}은 사전 ${formatCountShare(row.preCount, row.preRate)}에서 `
+    + `사후 ${formatCountShare(row.postCount, row.postRate)}로 ${direction}하였다(${deltaText})`;
+}
+
+function buildProportionChangeText(proportionChange) {
+  if (!proportionChange) return '';
+  const { readiness, dominantArea, comfortBand } = proportionChange;
+
+  const methodSentence = `표본 크기에 따라 분석 방법을 달리 적용하였다. 본 분석의 대응 표본은 ${readiness.n}명으로 `
+    + `적용 방법은 "${readiness.method}"이며, ${readiness.methodNote} ${readiness.detail}`;
+
+  const dominantSentence = dominantArea?.rows?.length
+    ? `학생별로 기록 비율이 가장 높은 영역을 주 영역으로 분류한 결과, 사전 ${dominantArea.preTotal}명과 `
+      + `사후 ${dominantArea.postTotal}명의 분포는 다음과 같았다. `
+      + `${dominantArea.rows.map(buildProportionRowSentence).join('. ')}.`
+    : '';
+
+  const bandSentence = comfortBand?.rows?.length
+    ? `편안 영역 비율을 기준으로 구간을 나누어 살펴본 결과는 다음과 같았다. `
+      + `${comfortBand.rows.map(buildProportionRowSentence).join('. ')}.`
+    : '';
+
+  const caveat = '위 인원과 비율은 각 시점에 감정 기록이 있는 학생만을 분모로 계산한 기술통계이며, '
+    + '집단 구성이 두 시점에서 달라질 수 있으므로 개인의 변화가 아니라 시점별 분포 차이로 해석해야 한다.';
+
+  return [methodSentence, dominantSentence, bandSentence, caveat].filter(Boolean).join(' ');
+}
+
 export function buildAcademicReport({
   analysisTarget,
   prePeriod,
@@ -83,6 +121,7 @@ export function buildAcademicReport({
   reliability,
   familyComparison,
   riskSignals,
+  proportionChange,
 }) {
   const target = analysisTarget || '분석 대상 집단';
   const method = `본 분석은 ${target}의 사전 측정(${prePeriod})과 사후 측정(${postPeriod}) 당시 학급에 속해 측정에 참여한 학생 전체를 각 시점의 집단으로 정의하였다. 감정 기록은 편안&에너지↑, 편안&에너지↓, 불편&에너지↑, 불편&에너지↓의 4영역으로 분류하고 학생별 영역 구성비를 산출하였다. 전입·전출로 두 집단의 구성이 달라질 수 있으므로 완전 대응 사례만 남기는 방식은 주 분석으로 사용하지 않았다. 두 시점에 일부 학생이 중복되면 반복 관측의 상관과 한 시점에만 존재하는 관측을 함께 반영하는 Welch형 부분중첩 표본 t 검정을, 중복 학생이 없으면 Welch 독립표본 t 검정을, 모든 학생이 동일하면 대응표본 t 검정을 자동 적용하였다. 평균 차이의 95% 신뢰구간과 Hedges' g를 제시하였고, 복수 지표의 가족wise 오류율을 통제하기 위해 Holm 방식으로 p값을 보정하였다. 최종 유의수준은 α = .05로 설정하였다.`;
@@ -93,6 +132,7 @@ export function buildAcademicReport({
     : ' 두 시점의 관측 구성은 동일하였다.';
   const validation = `두 시점 중 한 번 이상 관측된 학생은 총 ${totalStudents}명이었다. 사전 집단은 ${preParticipants}명, 사후 집단은 ${postParticipants}명이었으며, ${coverageText}${turnoverText} 따라서 결과는 동일 개인의 평균 변화가 아니라 각 시점 학급 집단의 평균 차이를 나타낸다.`;
 
+  const proportionChangeText = buildProportionChangeText(proportionChange);
   const resultParagraphs = comparisons.map(buildCompositionResultParagraph);
   const pairedParagraphs = pairedComparisons.filter((result) => !result.insufficient).map(buildResultParagraph);
   const pairedText = pairedParagraphs.length
@@ -117,6 +157,7 @@ export function buildAcademicReport({
   const fullText = [
     `연구방법\n${method}`,
     `자료 검증\n${validation}`,
+    proportionChangeText ? `영역별 인원·비율 변화\n${proportionChangeText}` : '',
     `집단 사전·사후 결과\n${resultParagraphs.join('\n\n')}`,
     pairedText ? `지속 재학생 참고 분석\n${pairedText}` : '',
     emotionFamilyText ? `감정 가족 변화\n${emotionFamilyText}` : '',
@@ -127,5 +168,5 @@ export function buildAcademicReport({
     `연구의 제한점\n${limitations}`,
   ].filter(Boolean).join('\n\n');
 
-  return { method, validation, resultParagraphs, pairedText, emotionFamilyText, riskSignalText, relationshipText, qualitativeText, reliabilityText, limitations, fullText };
+  return { method, validation, proportionChangeText, resultParagraphs, pairedText, emotionFamilyText, riskSignalText, relationshipText, qualitativeText, reliabilityText, limitations, fullText };
 }

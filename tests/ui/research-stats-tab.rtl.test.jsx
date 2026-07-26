@@ -121,6 +121,38 @@ describe('ResearchStatsTab', () => {
     expect(firstStudentRow.textContent).toContain('1.00개');
   });
 
+  it('영역별 인원·비율 변화 표를 렌더하고 표본 크기에 맞는 검정 방법을 안내한다', () => {
+    const { container } = render(<ResearchStatsTab {...props} />);
+
+    expect(container.textContent).toContain('영역별 인원·비율 변화');
+
+    // 학생 3명 = 대응 표본 3명 → Wilcoxon 양측 검정이 유의에 도달할 수 없는 구간이므로
+    // 유의성 대신 비율 변화로 해석하라고 안내해야 한다.
+    const readiness = container.querySelector('.ppa-readiness');
+    expect(readiness).toBeTruthy();
+    expect(readiness.className).toContain('is-proportionOnly');
+    expect(readiness.textContent).toContain('비율 변화로만 해석');
+    expect(readiness.textContent).toContain('기술통계');
+
+    // "몇 명(몇 %)" 형식이 사전·사후 칸에 그대로 나와야 보고서에 옮겨 쓸 수 있다.
+    const tables = container.querySelectorAll('.ppa-proportion-table');
+    expect(tables).toHaveLength(2);
+    const firstRow = tables[0].querySelector('tbody tr');
+    expect(firstRow.textContent).toMatch(/\d+명 \(\d+\.\d{2}%\)/);
+  });
+
+  it('사후에 편안 영역으로 이동한 인원 변화가 표에 반영된다', () => {
+    const { container } = render(<ResearchStatsTab {...props} />);
+    // 사전은 슬퍼/행복해 각 1건(편안 50%), 사후는 행복해 2건(편안 100%)이므로
+    // '편안 70% 이상' 구간 인원이 0명 → 3명으로 늘어야 한다.
+    const bandTable = container.querySelectorAll('.ppa-proportion-table')[1];
+    const highRow = Array.from(bandTable.querySelectorAll('tbody tr'))
+      .find((row) => row.textContent.includes('편안 70% 이상'));
+    expect(highRow).toBeTruthy();
+    expect(highRow.textContent).toContain('3명');
+    expect(highRow.textContent).toContain('+3명');
+  });
+
   it('applies the four selected period boundaries from the single period control', async () => {
     const onApplyResearchPeriod = vi.fn().mockResolvedValue(undefined);
     const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={onApplyResearchPeriod} />);
