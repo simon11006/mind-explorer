@@ -1,7 +1,64 @@
 import { describe, it, expect } from 'vitest';
 import {
   shuffleArray, isValidSctAnswers, categorizeSctResponses, createFallbackAnalysis, generateBasicAnalysis,
+  selectSctQuestions, SCT_QUESTION_COUNTS,
 } from '../../src/data/sct-analysis-helpers.js';
+import { sctQuestions } from '../../src/data/sct-questions-bank.js';
+
+describe('SCT_QUESTION_COUNTS (문항 수 정책)', () => {
+  it('5~6학년은 국내 아동용 SCT 표준(30~33문항) 범위 안에 있다', () => {
+    expect(SCT_QUESTION_COUNTS['5']).toBeGreaterThanOrEqual(30);
+    expect(SCT_QUESTION_COUNTS['5']).toBeLessThanOrEqual(33);
+    expect(SCT_QUESTION_COUNTS['6']).toBeGreaterThanOrEqual(30);
+    expect(SCT_QUESTION_COUNTS['6']).toBeLessThanOrEqual(33);
+  });
+
+  it('3~4학년은 저학년 부담을 고려해 낮추되 결과 분석 하한(15문항)을 넉넉히 넘는다', () => {
+    expect(SCT_QUESTION_COUNTS['3']).toBeGreaterThan(15);
+    expect(SCT_QUESTION_COUNTS['3']).toBeLessThan(SCT_QUESTION_COUNTS['4']);
+    expect(SCT_QUESTION_COUNTS['4']).toBeLessThan(SCT_QUESTION_COUNTS['5']);
+  });
+
+  it('모든 학년 문항 수가 4의 배수라 4개 영역에 균등 배분된다', () => {
+    Object.values(SCT_QUESTION_COUNTS).forEach((count) => {
+      expect(count % 4).toBe(0);
+    });
+  });
+
+  it('영역당 필요 문항이 은행 보유량(영역당 12문항)을 넘지 않는다', () => {
+    const perCategory = {};
+    sctQuestions.forEach((q) => { perCategory[q.category] = (perCategory[q.category] || 0) + 1; });
+    const smallestBank = Math.min(...Object.values(perCategory));
+    const largestNeed = Math.max(...Object.values(SCT_QUESTION_COUNTS)) / 4;
+    expect(largestNeed).toBeLessThanOrEqual(smallestBank);
+  });
+});
+
+describe('selectSctQuestions', () => {
+  it('학년별로 정확히 정책상의 문항 수를 뽑는다', () => {
+    ['3', '4', '5', '6'].forEach((grade) => {
+      expect(selectSctQuestions(grade, sctQuestions)).toHaveLength(SCT_QUESTION_COUNTS[grade]);
+    });
+  });
+
+  it('4개 영역에서 균등하게 뽑는다(한 영역으로 쏠리지 않음)', () => {
+    const picked = selectSctQuestions('6', sctQuestions);
+    const byCategory = {};
+    picked.forEach((q) => { byCategory[q.category] = (byCategory[q.category] || 0) + 1; });
+    expect(Object.keys(byCategory).sort()).toEqual(['family', 'school', 'self', 'social']);
+    const counts = Object.values(byCategory);
+    expect(Math.max(...counts) - Math.min(...counts)).toBe(0);
+  });
+
+  it('중복 문항 없이 뽑는다', () => {
+    const picked = selectSctQuestions('5', sctQuestions);
+    expect(new Set(picked.map((q) => q.id)).size).toBe(picked.length);
+  });
+
+  it('알 수 없는 학년은 3학년 기준으로 폴백한다', () => {
+    expect(selectSctQuestions('99', sctQuestions)).toHaveLength(SCT_QUESTION_COUNTS['3']);
+  });
+});
 
 describe('shuffleArray', () => {
   it('returns an array with the same elements (order may differ)', () => {

@@ -12,9 +12,20 @@ export function shuffleArray(array) {
 
 // 학년별 문항 수 규칙 + 영역별 균등 선택. sct-module.js의 selectRandomQuestions()를
 // 그대로 옮긴 것(전역 AppState/window.getSCTQuestions를 직접 읽던 부분은 인자로 주입받는다).
+//
+// 문항 수 근거(2026-07 상향 조정): 국내 아동용 SCT 표준은 30~33문항이다
+// (학지사 인싸이트 SCT-C 30문항 / 임상 현장 전통 양식 33문항, 둘 다 가족·사회·학교·자기
+// 4영역 구성). 기존 값(16/20/24/28)은 표준의 절반~근접 수준이라 특히 저학년에서 영역당
+// 표집이 부족했다. 5~6학년은 표준 범위인 32문항으로 맞추고, 3~4학년은 쓰기 속도와
+// 집중 지속시간을 고려해 24/28로 낮춘 절충값을 쓴다.
+// ⚠️ 아래 값은 4의 배수여야 한다 — 4영역 균등 배분(base 60% + variable 40%) 계산이
+// 나머지 없이 떨어져야 총합이 정확히 questionCount가 된다. 은행은 영역당 12문항이므로
+// 영역당 최대 8문항(=32)까지만 안전하다.
+export const SCT_QUESTION_COUNTS = { '3': 24, '4': 28, '5': 32, '6': 32 };
+
 export function selectSctQuestions(grade, translatedQuestions) {
-  const questionCounts = { '3': 16, '4': 20, '5': 24, '6': 28 };
-  const questionCount = questionCounts[grade] || 16;
+  const questionCounts = SCT_QUESTION_COUNTS;
+  const questionCount = questionCounts[grade] || questionCounts['3'];
 
   const categories = ['family', 'social', 'school', 'self'];
   const baseQuestionsPerCategory = Math.floor((questionCount / categories.length) * 0.6);

@@ -3,6 +3,12 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import React from 'react';
 import { render, fireEvent, cleanup, act } from '@testing-library/react';
 import { SctModuleShell } from '../../src/ui/sct-module/SctModuleShell.jsx';
+import { SCT_QUESTION_COUNTS } from '../../src/data/sct-analysis-helpers.js';
+
+// localStorage가 없는 테스트 환경에서 useSctFlow()는 학년 조회에 실패해 '3'으로 폴백한다.
+// 하드코딩 대신 단일 출처(SCT_QUESTION_COUNTS)를 참조해, 문항 수 정책이 바뀌어도
+// 테스트가 자동으로 따라가게 한다.
+const GRADE3_COUNT = SCT_QUESTION_COUNTS['3'];
 
 afterEach(() => {
   cleanup();
@@ -16,8 +22,6 @@ afterEach(() => {
 });
 
 beforeEach(() => {
-  // localStorage is unavailable in this test environment; useSctFlow() catches the
-  // lookup failure and falls back to grade '3' (16 questions), which these tests rely on.
   window.alert = vi.fn();
 });
 
@@ -36,7 +40,7 @@ describe('SctModuleShell (RTL)', () => {
     expect(container.querySelector('#sct-intro').className).toContain('hidden');
     expect(container.querySelector('#sct-question').className).not.toContain('hidden');
     expect(container.querySelector('#sct-question-text').textContent.length).toBeGreaterThan(0);
-    expect(container.querySelector('#total-questions').textContent).toBe('16'); // grade 3 => 16 questions
+    expect(container.querySelector('#total-questions').textContent).toBe(String(GRADE3_COUNT));
   });
 
   it('clicking next without an answer shows an alert and does not advance', () => {
@@ -59,7 +63,7 @@ describe('SctModuleShell (RTL)', () => {
     window.SCTState = {};
     const { container } = render(<SctModuleShell />);
     fireEvent.click(container.querySelector('#start-sct'));
-    expect(window.SCTState.selectedQuestions.length).toBe(16);
+    expect(window.SCTState.selectedQuestions.length).toBe(GRADE3_COUNT);
     fireEvent.change(container.querySelector('#sct-answer'), { target: { value: '답변1' } });
     expect(Object.values(window.SCTState.answers)).toContain('답변1');
   });
@@ -67,7 +71,7 @@ describe('SctModuleShell (RTL)', () => {
   it('reaching the last question and answering it shows the complete screen', () => {
     const { container } = render(<SctModuleShell />);
     fireEvent.click(container.querySelector('#start-sct'));
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < GRADE3_COUNT; i++) {
       fireEvent.change(container.querySelector('#sct-answer'), { target: { value: `답변${i}` } });
       fireEvent.click(container.querySelector('#next-question'));
     }
@@ -79,7 +83,7 @@ describe('SctModuleShell (RTL)', () => {
     window.showSctResults = vi.fn();
     const { container } = render(<SctModuleShell />);
     fireEvent.click(container.querySelector('#start-sct'));
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < GRADE3_COUNT; i++) {
       fireEvent.change(container.querySelector('#sct-answer'), { target: { value: `답변${i}` } });
       fireEvent.click(container.querySelector('#next-question'));
     }
