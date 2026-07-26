@@ -1,0 +1,145 @@
+// @vitest-environment jsdom
+import React from 'react';
+import fs from 'node:fs';
+import path from 'node:path';
+import { describe, it, expect, afterEach } from 'vitest';
+import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
+import { TeacherGuideView } from '../../src/ui/teacher-guide/TeacherGuideView.jsx';
+import { ASSESSMENT_GUIDES, findAssessmentGuide } from '../../src/data/assessment-guide.js';
+
+afterEach(cleanup);
+
+// 검사 이름은 연간 로드맵 칩과 검사 카드 양쪽에 나온다 — 카드를 조작할 때는 반드시
+// 카드 목록으로 범위를 좁혀야 중복 매칭되지 않는다.
+function renderGuide() {
+  const utils = render(<TeacherGuideView />);
+  const cardList = utils.container.querySelector('.tg-card-list');
+  // 유형 라벨(예: "사회측정법")도 필터 버튼과 카드 배지 양쪽에 나오므로 필터도 범위를 좁힌다.
+  const filters = within(utils.container.querySelector('.tg-filters'));
+  return { ...utils, cardList, cards: within(cardList), filters };
+}
+
+function toggleFor(cardList, id) {
+  return cardList.querySelector(`[aria-controls="tg-panel-${id}"]`);
+}
+
+describe('TeacherGuideView', () => {
+  it('안내서 제목과 모든 검사 이름을 보여준다', () => {
+    const { cards } = renderGuide();
+    expect(screen.getByText('검사 안내서')).toBeTruthy();
+    ASSESSMENT_GUIDES.forEach((guide) => {
+      expect(cards.getByText(guide.studentName), guide.id).toBeTruthy();
+    });
+  });
+
+  it('연간 로드맵의 학기와 시점을 보여준다', () => {
+    render(<TeacherGuideView />);
+    expect(screen.getByText('1학기')).toBeTruthy();
+    expect(screen.getByText('2학기')).toBeTruthy();
+    expect(screen.getByText('3월')).toBeTruthy();
+    expect(screen.getByText('9월')).toBeTruthy();
+  });
+
+  it('검사 상세는 기본으로 접혀 있다', () => {
+    const { cardList } = renderGuide();
+    const panels = cardList.querySelectorAll('.tg-card-body');
+    expect(panels.length).toBe(ASSESSMENT_GUIDES.length);
+    panels.forEach((panel) => expect(panel.hasAttribute('hidden')).toBe(true));
+  });
+
+  it('검사 카드를 클릭하면 문헌 근거가 펼쳐진다', () => {
+    const { container, cardList } = renderGuide();
+    const toggle = toggleFor(cardList, 'sct');
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
+    const panel = container.querySelector('#tg-panel-sct');
+    expect(panel.hasAttribute('hidden')).toBe(false);
+    expect(within(panel).getByText(/Sacks & Levy/)).toBeTruthy();
+    expect(within(panel).getByText('이 검사로 알 수 있는 것')).toBeTruthy();
+    expect(within(panel).getByText('해석할 때 유의할 점')).toBeTruthy();
+  });
+
+  it('한 번 더 클릭하면 다시 접힌다', () => {
+    const { container, cardList } = renderGuide();
+    const toggle = toggleFor(cardList, 'htp');
+    fireEvent.click(toggle);
+    expect(container.querySelector('#tg-panel-htp').hasAttribute('hidden')).toBe(false);
+    fireEvent.click(toggle);
+    expect(container.querySelector('#tg-panel-htp').hasAttribute('hidden')).toBe(true);
+  });
+
+  it('모두 펼치기 버튼이 전체 카드를 열고 다시 누르면 닫는다', () => {
+    const { cardList } = renderGuide();
+    fireEvent.click(screen.getByText('모두 펼치기'));
+    cardList.querySelectorAll('.tg-card-body').forEach((panel) => {
+      expect(panel.hasAttribute('hidden')).toBe(false);
+    });
+
+    fireEvent.click(screen.getByText('모두 접기'));
+    cardList.querySelectorAll('.tg-card-body').forEach((panel) => {
+      expect(panel.hasAttribute('hidden')).toBe(true);
+    });
+  });
+
+  it('유형 필터로 해당 유형의 검사만 남긴다', () => {
+    const { cardList, filters } = renderGuide();
+    fireEvent.click(filters.getByText('자기보고식'));
+
+    const cards = cardList.querySelectorAll('.tg-card');
+    expect(cards.length).toBe(1);
+    expect(within(cards[0]).getByText('성격돋보기')).toBeTruthy();
+    expect(within(cardList).queryByText('생각 탐험수첩')).toBeNull();
+  });
+
+  it('전체 필터로 되돌리면 모든 검사가 다시 보인다', () => {
+    const { cardList, filters } = renderGuide();
+    fireEvent.click(filters.getByText('사회측정법'));
+    expect(cardList.querySelectorAll('.tg-card').length).toBe(1);
+
+    fireEvent.click(filters.getByText('전체'));
+    expect(cardList.querySelectorAll('.tg-card').length).toBe(ASSESSMENT_GUIDES.length);
+  });
+
+  it('교우관계 검사는 학기 초 실시 금지 경고를 표시한다', () => {
+    const { container, cardList } = renderGuide();
+    fireEvent.click(toggleFor(cardList, 'relationship'));
+    const panel = container.querySelector('#tg-panel-relationship');
+    expect(within(panel).getByText(/학기 첫 주에 실시하지 마세요/)).toBeTruthy();
+  });
+
+  it('SCT 카드에 학년별 문항 수가 표시된다', () => {
+    const { container, cardList } = renderGuide();
+    fireEvent.click(toggleFor(cardList, 'sct'));
+    const panel = container.querySelector('#tg-panel-sct');
+    expect(within(panel).getByText(findAssessmentGuide('sct').format.items)).toBeTruthy();
+  });
+
+  it('공통 원칙 섹션에 진단이 아니라는 안내가 있다', () => {
+    render(<TeacherGuideView />);
+    expect(screen.getByText('진단이 아닙니다')).toBeTruthy();
+  });
+});
+
+// jsdom은 외부 CSS를 적용하지 않아 "hidden인데 화면에는 보이는" 문제를 렌더 테스트로
+// 잡을 수 없다(실제로 라이브 확인에서 발견한 버그다 — .tg-card-body의 display:grid가
+// 브라우저 기본 [hidden]{display:none}을 이겼다). CSS 원문에 방어 규칙이 남아 있는지
+// 직접 확인해 재발을 막는다.
+describe('teacher-guide.css 회귀 방지', () => {
+  const css = fs.readFileSync(
+    path.resolve(__dirname, '../../src/ui/teacher-guide/teacher-guide.css'),
+    'utf-8'
+  );
+
+  it('접힌 패널이 실제로 감춰지도록 [hidden] 재정의를 유지한다', () => {
+    expect(css).toMatch(/\.tg-card-body\[hidden\]\s*\{\s*display:\s*none/);
+  });
+
+  it('프로젝트 규칙대로 !important를 쓰지 않는다', () => {
+    // 주석에 "`!important` 0건"처럼 단어 자체가 등장하므로 주석을 걷어낸 뒤 검사한다.
+    const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(withoutComments).not.toContain('!important');
+  });
+});
