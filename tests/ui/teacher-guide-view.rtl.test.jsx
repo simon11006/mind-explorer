@@ -32,12 +32,21 @@ describe('TeacherGuideView', () => {
     });
   });
 
-  it('연간 로드맵의 학기와 시점을 보여준다', () => {
-    render(<TeacherGuideView />);
-    expect(screen.getByText('1학기')).toBeTruthy();
-    expect(screen.getByText('2학기')).toBeTruthy();
-    expect(screen.getByText('3월')).toBeTruthy();
-    expect(screen.getByText('9월')).toBeTruthy();
+  it('실시 주기 3종을 보여주고 특정 월은 지정하지 않는다', () => {
+    const { container } = render(<TeacherGuideView />);
+    const section = within(container.querySelector('.tg-cadences'));
+    expect(section.getByText('실시 주기')).toBeTruthy();
+    expect(section.getByText('학기 초 1회')).toBeTruthy();
+    expect(section.getByText(/주기적 실시 — 자리 교체 전 권장/)).toBeTruthy();
+    expect(section.getByText('상시 — 매일')).toBeTruthy();
+    expect(container.querySelector('.tg-cadences').textContent).not.toMatch(/\d+월/);
+  });
+
+  it('교우관계 검사가 주기적 실시 항목에 들어 있다', () => {
+    const { container } = render(<TeacherGuideView />);
+    const cadences = container.querySelectorAll('.tg-cadence');
+    const periodic = Array.from(cadences).find((el) => el.textContent.includes('자리 교체'));
+    expect(within(periodic).getByText('교우관계지도')).toBeTruthy();
   });
 
   it('검사 상세는 기본으로 접혀 있다', () => {
@@ -107,7 +116,7 @@ describe('TeacherGuideView', () => {
     const { container, cardList } = renderGuide();
     fireEvent.click(toggleFor(cardList, 'relationship'));
     const panel = container.querySelector('#tg-panel-relationship');
-    expect(within(panel).getByText(/학기 첫 주에 실시하지 마세요/)).toBeTruthy();
+    expect(within(panel).getByText(/학급 편성 직후에는 실시하지 마세요/)).toBeTruthy();
   });
 
   it('SCT 카드에 학년별 문항 수가 표시된다', () => {

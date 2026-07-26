@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import {
   ASSESSMENT_GUIDES,
   ASSESSMENT_TYPES,
-  ANNUAL_ROADMAP,
+  ASSESSMENT_CADENCES,
   COMMON_PRINCIPLES,
   findAssessmentGuide,
 } from '../../data/assessment-guide.js';
@@ -13,7 +13,11 @@ import './teacher-guide.css';
  * 교사가 한눈에 확인하는 화면. 내용은 src/data/assessment-guide.js가 단일 출처이고
  * 이 컴포넌트는 렌더링만 담당한다.
  *
- * 레이아웃: 헤더 → 연간 로드맵(타임라인) → 유형 필터 → 검사 카드(아코디언) → 공통 원칙.
+ * 레이아웃: 헤더 → 실시 주기 → 유형 필터 → 검사 카드(아코디언) → 공통 원칙.
+ *
+ * 실시 주기는 "몇 월에 무엇을"이 아니라 "얼마나 자주"만 안내한다 — 학교 일정과 학급
+ * 사정이 저마다 달라 월 단위 지시는 지키기 어렵고, 검사가 특정 달에 해야 의미가 생기는
+ * 것도 아니다. 구체적인 시점은 교사 판단에 맡긴다.
  * 검사 카드를 기본 접힘으로 두는 이유: 7종 × 5개 섹션이라 모두 펼치면 스크롤이 너무
  * 길어져 훑어보기 어렵다. 접힌 상태에서도 배지와 한 줄 요약으로 검사를 구분할 수 있고,
  * 전체를 읽고 싶으면 "모두 펼치기"로 한 번에 열 수 있다.
@@ -25,26 +29,26 @@ function TypeBadge({ type }) {
   return <span className={`tg-badge tg-badge--${meta.tone}`}>{meta.label}</span>;
 }
 
-function RoadmapSlot({ slot }) {
+function CadenceCard({ cadence }) {
   return (
-    <li className="tg-roadmap-slot">
-      <div className="tg-roadmap-when">
-        <span className="tg-roadmap-month">{slot.month}</span>
-        <span className="tg-roadmap-label">{slot.label}</span>
+    <li className="tg-cadence">
+      <div className="tg-cadence-head">
+        <span className="tg-cadence-icon" aria-hidden="true">{cadence.icon}</span>
+        <h4 className="tg-cadence-label">{cadence.label}</h4>
       </div>
-      <ul className="tg-roadmap-tests">
-        {slot.tests.map((testId) => {
+      <ul className="tg-cadence-tests">
+        {cadence.tests.map((testId) => {
           const guide = findAssessmentGuide(testId);
           if (!guide) return null;
           return (
-            <li className="tg-roadmap-test" key={`${slot.month}-${testId}`}>
+            <li className="tg-cadence-test" key={`${cadence.id}-${testId}`}>
               <span aria-hidden="true">{guide.icon}</span>
               <span>{guide.studentName}</span>
             </li>
           );
         })}
       </ul>
-      <p className="tg-roadmap-focus">{slot.focus}</p>
+      <p className="tg-cadence-note">{cadence.note}</p>
     </li>
   );
 }
@@ -171,51 +175,36 @@ export function TeacherGuideView() {
 
   return (
     <div className="tg-page">
-      <header className="tg-hero">
-        <div className="tg-hero-text">
-          <p className="tg-hero-eyebrow">마음탐험대 · 교사용 자료</p>
-          <h2 className="tg-hero-title">
-            <span aria-hidden="true">📖</span> 검사 안내서
-          </h2>
-          <p className="tg-hero-desc">
-            이 앱에서 실시하는 검사가 각각 무엇에 기반했고, 무엇을 알 수 있으며,
-            언제 실시하면 좋은지 정리했습니다. 결과를 해석하기 전에 먼저 읽어주세요.
-          </p>
+      {/* 다른 교사 탭과 동일한 공용 헤더 — teacher-header-unified/app-shell__teacher-header에
+          css/33이 폭·여백·타이포를 통일해 적용한다. 자체 헤더를 만들면 탭 간 모습이 어긋난다. */}
+      <header className="analysis-header teacher-header-unified app-shell__teacher-header">
+        <div className="header-content">
+          <div className="title-section">
+            <h2 className="page-title">
+              <i className="bx bx-book-content" aria-hidden="true" /> 검사 안내서
+            </h2>
+            <p className="page-subtitle">
+              이 앱에서 실시하는 검사 {ASSESSMENT_GUIDES.length}종이 각각 무엇에 기반했고,
+              무엇을 알 수 있으며 언제 실시하면 좋은지 정리했습니다.
+            </p>
+          </div>
         </div>
-        <dl className="tg-hero-stats">
-          <div className="tg-hero-stat">
-            <dt>수록 검사</dt>
-            <dd>{ASSESSMENT_GUIDES.length}종</dd>
-          </div>
-          <div className="tg-hero-stat">
-            <dt>운영 주기</dt>
-            <dd>학기별</dd>
-          </div>
-        </dl>
       </header>
 
-      <section className="tg-roadmap" aria-labelledby="tg-roadmap-title">
+      <section className="tg-cadences" aria-labelledby="tg-cadences-title">
         <div className="tg-block-head">
-          <h3 className="tg-block-title" id="tg-roadmap-title">
-            <span aria-hidden="true">📅</span> 연간 운영 로드맵
+          <h3 className="tg-block-title" id="tg-cadences-title">
+            <span aria-hidden="true">🗓️</span> 실시 주기
           </h3>
           <p className="tg-block-desc">
-            학기 초를 기준으로 하되, 한 번에 몰아서 실시하면 학생 부담이 커지므로 3~4주 간격으로 나눠 배치했습니다.
+            정해진 달은 없습니다. 아래 주기만 참고하시고, 구체적인 시점은 학급 사정과 학교 일정에 맞춰 정하시면 됩니다.
           </p>
         </div>
-        <div className="tg-roadmap-terms">
-          {ANNUAL_ROADMAP.map((term) => (
-            <div className="tg-roadmap-term" key={term.term}>
-              <h4 className="tg-roadmap-term-title">{term.term}</h4>
-              <ol className="tg-roadmap-slots">
-                {term.months.map((slot) => <RoadmapSlot slot={slot} key={slot.month} />)}
-              </ol>
-            </div>
+        <ul className="tg-cadence-list">
+          {ASSESSMENT_CADENCES.map((cadence) => (
+            <CadenceCard cadence={cadence} key={cadence.id} />
           ))}
-        </div>
-        <p className="tg-roadmap-note">
-          감정 기록은 특정 시기 없이 <strong>매일 상시</strong>로 운영합니다. 꾸준히 쌓인 기록이 있어야 성장 추이 분석이 의미를 갖습니다.
-        </p>
+        </ul>
       </section>
 
       <section className="tg-guides" aria-labelledby="tg-guides-title">

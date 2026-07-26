@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  ASSESSMENT_GUIDES, ASSESSMENT_TYPES, ANNUAL_ROADMAP, COMMON_PRINCIPLES,
+  ASSESSMENT_GUIDES, ASSESSMENT_TYPES, ASSESSMENT_CADENCES, COMMON_PRINCIPLES,
   findAssessmentGuide, countGuidesByType,
 } from '../../src/data/assessment-guide.js';
 import { SCT_QUESTION_COUNTS } from '../../src/data/sct-analysis-helpers.js';
@@ -93,39 +93,55 @@ describe('문헌 근거의 정확성', () => {
 });
 
 describe('권장 실시 시기', () => {
-  it('교우관계 검사는 학기 초 즉시 실시하지 말라는 경고를 포함한다', () => {
+  it('월 단위 지시 없이 주기만 안내한다(특정 달을 지정하지 않음)', () => {
+    const allWhen = ASSESSMENT_GUIDES.map((g) => g.timing.when).join(' | ');
+    expect(allWhen).not.toMatch(/\d+월/);
+    const cadenceLabels = ASSESSMENT_CADENCES.map((c) => c.label).join(' | ');
+    expect(cadenceLabels).not.toMatch(/\d+월/);
+  });
+
+  it('그림·문장검사 4종과 성격검사는 학기 초 1회로 안내한다', () => {
+    ['sct', 'htp', 'kfd', 'pitr', 'personality'].forEach((id) => {
+      expect(findAssessmentGuide(id).timing.when, id).toBe('학기 초 1회');
+    });
+    const perSemester = ASSESSMENT_CADENCES.find((c) => c.id === 'perSemester');
+    expect(perSemester.tests.sort()).toEqual(['htp', 'kfd', 'personality', 'pitr', 'sct']);
+  });
+
+  it('교우관계 검사는 주기적 실시이며 자리 교체 전을 권장한다', () => {
+    const relationship = findAssessmentGuide('relationship');
+    expect(relationship.timing.when).toContain('주기적');
+    expect(relationship.timing.when).toContain('자리 교체');
+
+    const periodic = ASSESSMENT_CADENCES.find((c) => c.id === 'periodic');
+    expect(periodic.tests).toEqual(['relationship']);
+    expect(periodic.label).toContain('자리 교체');
+  });
+
+  it('교우관계 검사는 학급 편성 직후 실시하지 말라는 경고를 유지한다', () => {
     const relationship = findAssessmentGuide('relationship');
     expect(relationship.timing.warning).toBeTruthy();
-    expect(`${relationship.timing.why} ${relationship.timing.warning}`).toContain('4~6주');
+    expect(relationship.timing.warning).toContain('4~6주');
   });
 
-  it('그림·문장검사 4종이 학기 초 기준으로 1·2학기에 나뉘어 배치된다', () => {
-    const scheduled = ANNUAL_ROADMAP.flatMap((term) => term.months.flatMap((m) => m.tests));
-    ['sct', 'htp', 'kfd', 'pitr'].forEach((id) => {
-      expect(scheduled, `${id}가 로드맵에 없음`).toContain(id);
-    });
-    const firstTerm = ANNUAL_ROADMAP[0].months.flatMap((m) => m.tests);
-    const secondTerm = ANNUAL_ROADMAP[1].months.flatMap((m) => m.tests);
-    expect(firstTerm).toContain('sct');
-    expect(firstTerm).toContain('htp');
-    expect(secondTerm).toContain('kfd');
-    expect(secondTerm).toContain('pitr');
+  it('상시 활동인 감정 기록은 학기 초/주기적 주기에 섞이지 않는다', () => {
+    const always = ASSESSMENT_CADENCES.find((c) => c.id === 'always');
+    expect(always.tests).toEqual(['emotion']);
+    expect(findAssessmentGuide('emotion').type).toBe('daily');
   });
 
-  it('로드맵이 참조하는 검사 id가 모두 실제 안내서에 존재한다', () => {
-    ANNUAL_ROADMAP.forEach((term) => {
-      term.months.forEach((slot) => {
-        slot.tests.forEach((id) => {
-          expect(findAssessmentGuide(id), `로드맵의 ${id}를 찾을 수 없음`).not.toBeNull();
-        });
+  it('모든 검사가 정확히 하나의 주기에 속한다', () => {
+    const assigned = ASSESSMENT_CADENCES.flatMap((c) => c.tests);
+    expect(assigned.sort()).toEqual(ASSESSMENT_GUIDES.map((g) => g.id).sort());
+    expect(new Set(assigned).size).toBe(assigned.length);
+  });
+
+  it('주기가 참조하는 검사 id가 모두 실제 안내서에 존재한다', () => {
+    ASSESSMENT_CADENCES.forEach((cadence) => {
+      cadence.tests.forEach((id) => {
+        expect(findAssessmentGuide(id), `${cadence.id}의 ${id}를 찾을 수 없음`).not.toBeNull();
       });
     });
-  });
-
-  it('상시 활동인 감정 기록은 특정 월 로드맵에 넣지 않는다', () => {
-    const scheduled = ANNUAL_ROADMAP.flatMap((term) => term.months.flatMap((m) => m.tests));
-    expect(scheduled).not.toContain('emotion');
-    expect(findAssessmentGuide('emotion').type).toBe('daily');
   });
 });
 
