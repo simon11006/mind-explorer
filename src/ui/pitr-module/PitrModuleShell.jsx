@@ -592,7 +592,7 @@ export function PitrModuleShell() {
 
         {questionPhase === 'fixed' && (
           <>
-            <p className="pitr-question-phase-hint">먼저 기본 질문 3개에 답해주세요. 답을 다 쓰면 그림을 보고 만든 추가 질문이 나와요.</p>
+            <p className="pitr-question-phase-hint">먼저 기본 질문 5개에 답해주세요. 답을 다 쓰면 그림을 보고 만든 추가 질문이 나와요.</p>
             <div className="pitr-questions">
               {PITR_FIXED_QUESTIONS.map((item, index) => (
                 <label className="pitr-question" key={item.id}>

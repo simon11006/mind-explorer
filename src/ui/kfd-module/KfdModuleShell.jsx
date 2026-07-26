@@ -208,7 +208,7 @@ export function KfdModuleShell() {
 
         {questionPhase === 'fixed' && (
           <>
-            <p className="kfd-question-phase-hint">먼저 기본 질문 3개에 답해줘. 답을 다 쓰면 그림을 보고 만든 추가 질문이 나와.</p>
+            <p className="kfd-question-phase-hint">먼저 기본 질문 5개에 답해줘. 답을 다 쓰면 그림을 보고 만든 추가 질문이 나와.</p>
             <div className="kfd-question-list">
               {KFD_FIXED_QUESTIONS.map((q, index) => (
                 <div className="kfd-question-item" key={q.id}>

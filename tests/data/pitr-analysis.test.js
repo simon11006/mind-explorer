@@ -2,9 +2,30 @@ import { describe, expect, it } from 'vitest';
 import { buildPitrFallbackAnalysis, buildPitrAnswerList, PITR_FIXED_QUESTIONS, PITR_FALLBACK_AI_QUESTIONS } from '../../src/data/pitr-analysis.js';
 
 describe('pitr-analysis', () => {
-  it('고정 문항은 3개, 폴백 AI 문항은 정확히 5개를 채울 수 있게 5개 이상이다', () => {
-    expect(PITR_FIXED_QUESTIONS).toHaveLength(3);
+  it('고정 문항은 문헌 표준 PDI 기반 5개이고 id가 유일하다', () => {
+    expect(PITR_FIXED_QUESTIONS).toHaveLength(5);
+    expect(new Set(PITR_FIXED_QUESTIONS.map((q) => q.id)).size).toBe(5);
+    // PITR의 핵심 구인(스트레스=비, 대처자원=필요한 것)이 고정 문항에 반드시 있어야 한다.
+    const ids = PITR_FIXED_QUESTIONS.map((q) => q.id);
+    expect(ids).toContain('rain');
+    expect(ids).toContain('need');
+  });
+
+  it('폴백 AI 문항은 정확히 5개를 채울 수 있게 5개 이상이다', () => {
     expect(PITR_FALLBACK_AI_QUESTIONS.length).toBeGreaterThanOrEqual(5);
+  });
+
+  // AI 생성이 실패하면 폴백이 그대로 학생에게 노출된다 — 고정 5문항과 주제가 겹치면
+  // 학생이 같은 질문을 두 번 받는다. 문항 문구를 고칠 때 이 불변식이 깨지지 않게 지킨다.
+  it('폴백 AI 문항은 고정 문항과 주제가 겹치지 않는다', () => {
+    const fallbackText = PITR_FALLBACK_AI_QUESTIONS.join(' ');
+    expect(PITR_FALLBACK_AI_QUESTIONS).not.toContain(
+      PITR_FIXED_QUESTIONS.map((q) => q.text).find((text) => PITR_FALLBACK_AI_QUESTIONS.includes(text))
+    );
+    // 고정 문항이 이미 물은 주제어가 폴백에 다시 등장하지 않아야 한다.
+    ['얼마나 내리고', '어떤 기분', '가장 필요한 것', '무엇을 하고 있나요'].forEach((covered) => {
+      expect(fallbackText).not.toContain(covered);
+    });
   });
 
   it('buildPitrAnswerList는 질문·답변을 짝지어 빈 답변을 거른다', () => {

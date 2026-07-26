@@ -8,6 +8,10 @@ describe('pitr-prompts', () => {
     expect(prompt).toContain('나예요');
     expect(prompt).toContain('무엇을 가리키는지');
     expect(prompt).toContain('"questions"');
+    // 사용자 요구: 기본 5문항과 겹치는 질문 금지 + 학생이 답할 수 있는 구체적 질문
+    expect(prompt).toContain('중복 절대 금지');
+    expect(prompt).toContain('표현만 바꿔서 같은 주제를 다시 묻는 것도 중복');
+    expect(prompt).toContain('기본 질문 5개');
   });
 
   it('student prompt forbids diagnostic wording and requests studentReport JSON', () => {
