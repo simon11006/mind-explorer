@@ -4,85 +4,30 @@
  * src/design/tokens.css의 --mte-* 토큰만 사용하고 `!important` 0건.
  */
 
+/* 이 탭의 모든 버튼은 마우스 클릭 시 테두리를 그리지 않는다 — 전역 `button:focus`
+   (css/04-dashboards-t-main.css)가 2px 파란 outline을 남기는데, 선 없는 디자인과 맞지 않는다.
+   키보드 이동(:focus-visible)일 때만 배경 톤으로 위치를 알려 접근성은 지킨다. */
+.tg-page button:focus {
+  outline: none;
+}
+
+.tg-page .tg-filter:focus-visible,
+.tg-page .tg-expand-all:focus-visible {
+  background: var(--mte-color-brand-100);
+  color: var(--mte-text-brand);
+}
+
+/* 폭·좌우 여백은 #tab-content가 정한다 — 다른 교사 탭(.teacher-student-home 등)과 같이
+   width:100%만 쓰고 max-width/margin:auto/좌우 padding을 두지 않는다. 자체 max-width를
+   주면 이 탭만 본문 폭이 좁아져 탭을 옮길 때 내용이 덜컥 움직인다. */
 .tg-page {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: var(--mte-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mte-space-4);
+  width: 100%;
+  padding-bottom: 40px;
   color: var(--mte-text-primary);
   line-height: var(--mte-line-height-normal);
-}
-
-/* ---------- 헤더 ---------- */
-
-.tg-hero {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--mte-space-6);
-  flex-wrap: wrap;
-  padding: var(--mte-space-6) var(--mte-space-8);
-  border-radius: var(--mte-radius-lg);
-  /* 그라디언트 밝은 끝을 brand-600에서 멈춘다 — brand-500(#1fa08f)은 흰 글씨와 대비가
-     3.24:1뿐이라 본문 크기 텍스트의 최소 기준(4.5:1)에 못 미쳤다. brand-600은 4.69:1.
-     같은 이유로 아래 eyebrow/desc는 opacity로 흐리지 않고 크기·굵기로만 위계를 준다. */
-  background: linear-gradient(135deg, var(--mte-color-brand-800), var(--mte-color-brand-600));
-  color: var(--mte-text-inverse);
-  box-shadow: var(--mte-shadow-md);
-}
-
-.tg-hero-text {
-  flex: 1 1 460px;
-  min-width: 0;
-}
-
-.tg-hero-eyebrow {
-  margin: 0 0 var(--mte-space-2);
-  font-size: var(--mte-font-size-xs);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-}
-
-.tg-hero-title {
-  display: flex;
-  align-items: center;
-  gap: var(--mte-space-3);
-  margin: 0 0 var(--mte-space-3);
-  font-size: var(--mte-font-size-2xl);
-  font-weight: 800;
-  line-height: var(--mte-line-height-tight);
-  color: var(--mte-text-inverse);
-}
-
-.tg-hero-desc {
-  margin: 0;
-  max-width: 62ch;
-  font-size: var(--mte-font-size-sm);
-}
-
-.tg-hero-stats {
-  display: flex;
-  gap: var(--mte-space-3);
-  margin: 0;
-  flex: 0 0 auto;
-}
-
-.tg-hero-stat {
-  min-width: 96px;
-  padding: var(--mte-space-3) var(--mte-space-4);
-  border-radius: var(--mte-radius-md);
-  background: rgba(255, 255, 255, 0.18);
-  text-align: center;
-}
-
-.tg-hero-stat dt {
-  font-size: var(--mte-font-size-xs);
-  font-weight: 700;
-}
-
-.tg-hero-stat dd {
-  margin: var(--mte-space-1) 0 0;
-  font-size: var(--mte-font-size-lg);
-  font-weight: 800;
 }
 
 /* ---------- 블록 공통 헤드 ---------- */
@@ -116,91 +61,66 @@
   font-size: var(--mte-font-size-sm);
 }
 
-/* ---------- 연간 로드맵 ---------- */
+/* ---------- 실시 주기 ---------- */
 
-.tg-roadmap {
-  margin-top: var(--mte-space-8);
+.tg-cadences {
+  margin: 0;
 }
 
-.tg-roadmap-terms {
+.tg-cadence-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: var(--mte-space-5);
-}
-
-.tg-roadmap-term {
-  padding: var(--mte-space-5);
-  border-radius: var(--mte-radius-lg);
-  background: var(--mte-bg-surface);
-  box-shadow: var(--mte-shadow-sm);
-}
-
-.tg-roadmap-term-title {
-  margin: 0 0 var(--mte-space-4);
-  padding-bottom: var(--mte-space-3);
-  border-bottom: 2px solid var(--mte-border-brand);
-  font-size: var(--mte-font-size-md);
-  font-weight: 800;
-  color: var(--mte-text-brand);
-}
-
-.tg-roadmap-slots {
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: var(--mte-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* 왼쪽 세로선 + 시점 마커로 타임라인 느낌을 준다. */
-.tg-roadmap-slot {
-  position: relative;
-  padding-left: var(--mte-space-6);
-  border-left: 2px solid var(--mte-border-subtle);
-}
-
-.tg-roadmap-slot::before {
-  content: '';
-  position: absolute;
-  left: -7px;
-  top: 6px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--mte-color-brand-500);
-  box-shadow: 0 0 0 3px var(--mte-color-brand-100);
-}
-
-.tg-roadmap-when {
+.tg-cadence {
   display: flex;
-  align-items: baseline;
-  gap: var(--mte-space-2);
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--mte-space-3);
+  padding: var(--mte-space-5);
+  border-radius: var(--mte-radius-lg);
+  background: var(--mte-bg-surface);
+  box-shadow: var(--mte-shadow-sm);
 }
 
-.tg-roadmap-month {
+.tg-cadence-head {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-3);
+}
+
+.tg-cadence-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--mte-radius-md);
+  background: var(--mte-color-brand-50);
+  font-size: 1.15rem;
+}
+
+.tg-cadence-label {
+  margin: 0;
   font-size: var(--mte-font-size-md);
   font-weight: 800;
-  color: var(--mte-text-primary);
+  color: var(--mte-text-brand);
+  line-height: var(--mte-line-height-tight);
 }
 
-.tg-roadmap-label {
-  font-size: var(--mte-font-size-xs);
-  font-weight: 700;
-  color: var(--mte-text-secondary);
-}
-
-.tg-roadmap-tests {
+.tg-cadence-tests {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mte-space-2);
-  margin: var(--mte-space-2) 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.tg-roadmap-test {
+.tg-cadence-test {
   display: inline-flex;
   align-items: center;
   gap: var(--mte-space-1);
@@ -212,17 +132,8 @@
   font-weight: 700;
 }
 
-.tg-roadmap-focus {
+.tg-cadence-note {
   margin: 0;
-  color: var(--mte-text-secondary);
-  font-size: var(--mte-font-size-sm);
-}
-
-.tg-roadmap-note {
-  margin: var(--mte-space-4) 0 0;
-  padding: var(--mte-space-4);
-  border-radius: var(--mte-radius-md);
-  background: var(--mte-bg-surface-muted);
   color: var(--mte-text-secondary);
   font-size: var(--mte-font-size-sm);
 }
@@ -230,7 +141,7 @@
 /* ---------- 필터 ---------- */
 
 .tg-guides {
-  margin-top: var(--mte-space-10);
+  margin: 0;
 }
 
 .tg-filters {
@@ -242,32 +153,32 @@
 
 .tg-filter {
   padding: 6px var(--mte-space-4);
-  border: 1px solid var(--mte-border-subtle);
+  border: 0;
   border-radius: var(--mte-radius-pill);
   background: var(--mte-bg-surface);
   color: var(--mte-text-secondary);
   font-size: var(--mte-font-size-sm);
   font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  box-shadow: var(--mte-shadow-sm);
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .tg-filter:hover {
-  border-color: var(--mte-border-brand);
+  background: var(--mte-color-brand-50);
   color: var(--mte-text-brand);
 }
 
 .tg-filter--active {
-  border-color: transparent;
   background: var(--mte-color-brand-600);
   color: var(--mte-text-inverse);
 }
 
 .tg-expand-all {
   padding: 6px var(--mte-space-4);
-  border: 1px solid var(--mte-border-brand);
+  border: 0;
   border-radius: var(--mte-radius-pill);
-  background: var(--mte-bg-surface);
+  background: var(--mte-color-brand-50);
   color: var(--mte-text-brand);
   font-size: var(--mte-font-size-sm);
   font-weight: 700;
@@ -275,7 +186,7 @@
 }
 
 .tg-expand-all:hover {
-  background: var(--mte-color-brand-50);
+  background: var(--mte-color-brand-100);
 }
 
 /* ---------- 검사 카드 ---------- */
@@ -316,9 +227,17 @@
   cursor: pointer;
 }
 
+/* css/04-dashboards-t-main.css의 전역 `button:focus`가 outline-offset:2px로 버튼 바깥에
+   테두리를 그리는데, .tg-card는 overflow:hidden이라 위/좌/우가 잘리고 아래 선만 남아
+   카드를 가로지르는 파란 줄로 보였다(마우스로 펼칠 때마다 나타남). 전역 규칙은 앱 전체가
+   쓰므로 건드리지 않고 이 버튼에서만 껐다.
+   대신 키보드 사용자에게는 선 없이 배경 톤으로 포커스를 알린다. */
+.tg-card-toggle:focus {
+  outline: none;
+}
+
 .tg-card-toggle:focus-visible {
-  outline: var(--mte-focus-ring);
-  outline-offset: -3px;
+  background: var(--mte-color-brand-50);
 }
 
 .tg-card-icon {
@@ -389,7 +308,6 @@
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: var(--mte-space-5);
   padding: var(--mte-space-5);
-  border-top: 1px solid var(--mte-border-subtle);
   background: var(--mte-bg-surface-muted);
 }
 
@@ -409,21 +327,11 @@
 }
 
 .tg-section-title {
-  display: flex;
-  align-items: center;
-  gap: var(--mte-space-2);
   margin: 0 0 var(--mte-space-3);
-  font-size: var(--mte-font-size-sm);
+  font-size: var(--mte-font-size-xs);
   font-weight: 800;
+  letter-spacing: 0.04em;
   color: var(--mte-text-brand);
-}
-
-.tg-section-title::before {
-  content: '';
-  width: 4px;
-  height: 14px;
-  border-radius: 2px;
-  background: var(--mte-color-brand-500);
 }
 
 .tg-origin-list {
@@ -516,9 +424,8 @@
 .tg-design-note {
   margin: var(--mte-space-3) 0 0;
   padding: var(--mte-space-3);
-  border-left: 3px solid var(--mte-color-info);
-  border-radius: var(--mte-radius-sm);
-  background: var(--mte-bg-surface);
+  border-radius: var(--mte-radius-md);
+  background: color-mix(in srgb, var(--mte-color-info) 9%, var(--mte-bg-surface));
   color: var(--mte-text-secondary);
   font-size: var(--mte-font-size-sm);
 }
@@ -592,8 +499,7 @@
 /* ---------- 공통 원칙 ---------- */
 
 .tg-principles {
-  margin-top: var(--mte-space-10);
-  margin-bottom: var(--mte-space-8);
+  margin: 0;
 }
 
 .tg-principle-grid {
@@ -608,7 +514,6 @@
 .tg-principle {
   padding: var(--mte-space-5);
   border-radius: var(--mte-radius-lg);
-  border-top: 3px solid var(--mte-color-brand-400);
   background: var(--mte-bg-surface);
   box-shadow: var(--mte-shadow-sm);
 }
@@ -635,22 +540,6 @@
 /* ---------- 반응형 ---------- */
 
 @media (max-width: 720px) {
-  .tg-page {
-    padding: var(--mte-space-3);
-  }
-
-  .tg-hero {
-    padding: var(--mte-space-5);
-  }
-
-  .tg-hero-stats {
-    width: 100%;
-  }
-
-  .tg-hero-stat {
-    flex: 1 1 0;
-  }
-
   .tg-card-toggle {
     flex-wrap: wrap;
     gap: var(--mte-space-3);
@@ -681,31 +570,18 @@
     display: none;
   }
 
-  .tg-hero {
-    background: none;
-    color: var(--mte-text-primary);
-    box-shadow: none;
-    border-bottom: 2px solid var(--mte-border-brand);
-  }
-
-  .tg-hero-title {
-    color: var(--mte-text-primary);
-  }
-
-  .tg-hero-stat {
-    background: none;
-  }
-
   /* 접힌 카드도 종이에는 전부 보이게 한다(안내서를 출력해 배포하는 용도). */
   .tg-card-body[hidden] {
     display: grid;
   }
 
+  /* 종이에는 그림자가 찍히지 않으므로 카드 경계가 사라진다. 테두리를 그리는 대신
+     아주 연한 배경 톤으로 덩어리를 구분해, 화면과 같은 선 없는 인상을 유지한다. */
   .tg-card,
   .tg-principle,
-  .tg-roadmap-term {
+  .tg-cadence {
     break-inside: avoid;
     box-shadow: none;
-    border: 1px solid var(--mte-border-subtle);
+    background: var(--mte-bg-surface-muted);
   }
 }
