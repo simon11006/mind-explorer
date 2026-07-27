@@ -130,6 +130,34 @@ describe('TeacherGuideView', () => {
     render(<TeacherGuideView />);
     expect(screen.getByText('진단이 아닙니다')).toBeTruthy();
   });
+
+  // 2026-07-28: 감정 학습하기가 맨 위, 바로 다음이 감정 기록이어야 한다는 배치 요청.
+  it('첫 번째 카드가 감정 학습하기이고 두 번째가 감정 기록이다', () => {
+    const { cardList } = renderGuide();
+    const names = Array.from(cardList.querySelectorAll('.tg-card-name')).map((el) => el.textContent);
+    expect(names[0]).toBe(findAssessmentGuide('emotion-learning').studentName);
+    expect(names[1]).toBe(findAssessmentGuide('emotion').studentName);
+  });
+
+  it('감정 학습하기 문헌 근거에 Yale RULER가 표시된다', () => {
+    const { cardList } = renderGuide();
+    fireEvent.click(toggleFor(cardList, 'emotion-learning'));
+    const panel = document.querySelector('#tg-panel-emotion-learning');
+    expect(within(panel).getByText(/Yale Center for Emotional Intelligence/)).toBeTruthy();
+    expect(panel.textContent).toContain('RULER');
+  });
+
+  // 보더라인 강조를 걷어내고 뱃지로 바꾼 자리 — "놓치기 쉬움" 뱃지가 실제로 렌더되는지 확인한다.
+  it('운영 순서에서 강조 단계는 보더라인 대신 뱃지로 표시된다', () => {
+    const { cardList } = renderGuide();
+    fireEvent.click(toggleFor(cardList, 'emotion-learning'));
+    const panel = document.querySelector('#tg-panel-emotion-learning');
+    const badges = within(panel).getAllByText('놓치기 쉬움');
+    expect(badges.length).toBeGreaterThan(0);
+    badges.forEach((badge) => {
+      expect(badge.className).toContain('tg-workflow-key-badge');
+    });
+  });
 });
 
 // jsdom은 외부 CSS를 적용하지 않아 "hidden인데 화면에는 보이는" 문제를 렌더 테스트로
@@ -150,5 +178,13 @@ describe('teacher-guide.css 회귀 방지', () => {
     // 주석에 "`!important` 0건"처럼 단어 자체가 등장하므로 주석을 걷어낸 뒤 검사한다.
     const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
     expect(withoutComments).not.toContain('!important');
+  });
+
+  // 2026-07-28: 안내서 안의 보더라인 강조를 전부 걷어내 달라는 요청. 색이 있는 border나
+  // 테두리 느낌을 주는 inset box-shadow가 남아있지 않은지 코드로 고정한다.
+  it('색이 있는 테두리(보더라인) 강조를 쓰지 않는다', () => {
+    const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(withoutComments).not.toMatch(/border(-left|-right|-top|-bottom)?:\s*\d+px\s+solid\s+#/);
+    expect(withoutComments).not.toMatch(/box-shadow:\s*inset/);
   });
 });

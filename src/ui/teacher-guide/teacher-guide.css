@@ -647,10 +647,23 @@
   background: var(--mte-bg-surface-muted);
 }
 
-/* 교사가 직접 눌러야 넘어가는 지점 — 여기서 막히는 경우가 대부분이라 강조한다. */
+/* 교사가 직접 눌러야 넘어가는 지점 — 여기서 막히는 경우가 대부분이라 강조한다.
+   테두리선 대신 배경 톤 + 뱃지 + 번호 색상으로 구분한다(2026-07-28: 안내서 안의 보더라인
+   강조를 전부 걷어내 달라는 요청). */
 .tg-workflow li.is-key {
   background: #fdf6ec;
-  box-shadow: inset 3px 0 0 #d98324;
+}
+
+.tg-workflow-key-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #d98324;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .tg-workflow-num {

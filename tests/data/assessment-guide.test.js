@@ -20,6 +20,14 @@ describe('ASSESSMENT_GUIDES 구조', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  // 2026-07-28: 감정 학습하기가 맨 앞, 그 바로 다음에 감정 기록(감정나침반) 설명이 오도록
+  // 배치해달라는 요청. 화면 표시 순서는 배열 순서를 그대로 따르므로 여기서 순서 자체를 고정한다.
+  it('감정 학습하기가 첫 항목이고 바로 다음이 감정 기록이다', () => {
+    const order = ASSESSMENT_GUIDES.map((g) => g.id);
+    expect(order[0]).toBe('emotion-learning');
+    expect(order[1]).toBe('emotion');
+  });
+
   it('모든 검사가 안내서에 필요한 필드를 빠짐없이 갖는다', () => {
     ASSESSMENT_GUIDES.forEach((guide) => {
       expect(guide.icon, `${guide.id}.icon`).toBeTruthy();
@@ -146,6 +154,16 @@ describe('권장 실시 시기', () => {
     expect(guide.designNote).toContain('80%');
     expect(guide.designNote).toContain(`${XP_RULES.learnedWord}XP`);
     expect(guide.designNote).toContain(`${XP_RULES.learningLevelPassed}XP`);
+  });
+
+  // 2026-07-28: 감정 학습하기가 Yale RULER 기법을 참고한다는 내용이 안내서에 빠져 있다는 지적.
+  // '감정 단계 관리' 화면에는 이미 있었지만 검사 안내서 문헌 근거에는 없었다.
+  it('감정 학습하기 문헌 근거에 Yale RULER가 명시된다', () => {
+    const guide = findAssessmentGuide('emotion-learning');
+    const rulerSource = guide.origins.find((origin) => origin.source.includes('RULER'));
+    expect(rulerSource, 'RULER 출처가 origins에 없음').toBeTruthy();
+    expect(rulerSource.source).toContain('Yale');
+    expect(rulerSource.note).toContain('공식 RULER');
   });
 
   it('모든 검사가 정확히 하나의 주기에 속한다', () => {

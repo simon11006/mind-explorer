@@ -146,6 +146,7 @@ function GuideCard({ guide, open, onToggle }) {
                         {step.who}
                       </span>
                       {step.title}
+                      {step.emphasis ? <span className="tg-workflow-key-badge">놓치기 쉬움</span> : null}
                     </p>
                     <p className="tg-workflow-detail">{step.detail}</p>
                   </div>
