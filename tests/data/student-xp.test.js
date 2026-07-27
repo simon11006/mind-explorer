@@ -60,14 +60,37 @@ describe('student-xp: computeStudentXp', () => {
       ],
     });
 
+    // 하드코딩 대신 규칙에서 계산한다 — 값이 바뀌어도 의도가 유지된다.
+    const expected = {
+      visits: XP_RULES.worryVisit,
+      posts: XP_RULES.worryPost,
+      comments: 2 * XP_RULES.worryComment,
+      selectedComments: 1 * XP_RULES.worryCommentSelected,
+      solved: 0,
+    };
     expect(breakdown.worryDetails).toEqual({
-      total: 12,
-      visits: 3,
-      posts: 5,
-      comments: 2,
-      selectedComments: 2,
+      ...expected,
+      total: Object.values(expected).reduce((sum, value) => sum + value, 0),
     });
-    expect(totalXp).toBe(12);
+    expect(totalXp).toBe(breakdown.worryDetails.total);
+  });
+
+  it('내가 쓴 고민을 해결됨으로 표시하면 XP를 준다(남의 글은 제외)', () => {
+    const { breakdown } = computeStudentXp({
+      studentId: 'student-1',
+      worryPosts: [
+        { authorId: 'student-1', solved: true, comments: [] },
+        { authorId: 'student-1', solved: false, comments: [] },
+        { authorId: 'student-2', solved: true, comments: [] },
+      ],
+    });
+    expect(breakdown.worryDetails.solved).toBe(XP_RULES.worrySolved);
+    expect(breakdown.worryDetails.posts).toBe(2 * XP_RULES.worryPost);
+  });
+
+  it('댓글 채택 보너스와 고민 해결은 각각 5XP다', () => {
+    expect(XP_RULES.worryCommentSelected).toBe(5);
+    expect(XP_RULES.worrySolved).toBe(5);
   });
 
   it('감정 학습 통과 = 25 XP, 배지 = 20 XP', () => {

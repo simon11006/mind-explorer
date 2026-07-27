@@ -63,7 +63,11 @@ export const TOTAL_EMOTION_COUNT = EMOTION_CATALOG.length;
  * 누적 일수 카드의 기준값은 이 값을 넘으면 안 된다 — 넘으면 아무도 얻을 수 없는
  * "죽은 카드"가 되어 목록만 늘고 학생에게는 영원히 회색으로 남는다.
  * (2026-07-27 사용자 확인: 등교일이 180일이라 200·250일 카드를 제거했다.)
- * 월 단위도 같은 이유로 상한이 있다 — 180일을 학기 9개월로 나누면 월 20일 정도다.
+ *
+ * 월 단위도 같은 이유로 상한이 있다. 쉬는 날을 빼면 한 달 등교일은 20~23일로 달마다
+ * 다른데, 기준값은 가장 짧은 달(20일)에 맞춘다 — 22일로 잡으면 20일짜리 달에는 아무리
+ * 개근해도 못 얻는 카드가 되기 때문이다. 그래서 20일 카드가 사실상 '그 달을 다 채웠다'는
+ * 뜻이 된다(23일인 달에는 20일도 개근은 아니지만, 모든 달에서 달성 가능한 최대치다).
  */
 export const SCHOOL_DAYS_PER_YEAR = 180;
 export const SCHOOL_DAYS_PER_MONTH = 20;
@@ -174,8 +178,8 @@ const INTENSITY_CARDS = [
 const RHYTHM_CARDS = [
   // #신규 — 한 달 단위 꾸준함. 월 등교일이 20일 정도라(SCHOOL_DAYS_PER_MONTH)
   // 15일은 대부분 나온 달, 20일은 그 달을 다 채운 것이므로 난이도를 크게 벌렸다.
-  { type: 'month-15-days', icon: '📅', name: '한 달 절반 카드', description: '한 달에 15일 이상 기록!', hint: '같은 달에 15일 이상 기록하면 획득!', tier: 5, category: 'total', rule: 'maxMonthDays', threshold: 15 },
-  { type: 'month-20-days', icon: '🗓️', name: '한 달 개근 카드', description: `한 달에 ${SCHOOL_DAYS_PER_MONTH}일 기록!`, hint: `같은 달에 ${SCHOOL_DAYS_PER_MONTH}일 기록하면 획득! (그 달 등교일 전체)`, tier: 8, category: 'total', rule: 'maxMonthDays', threshold: SCHOOL_DAYS_PER_MONTH },
+  { type: 'month-15-days', icon: '📅', name: '한 달 꾸준 카드', description: '한 달에 15일 이상 기록!', hint: '같은 달에 15일 이상 기록하면 획득! (쉬는 날을 뺀 그 달의 대부분)', tier: 5, category: 'total', rule: 'maxMonthDays', threshold: 15 },
+  { type: 'month-20-days', icon: '🗓️', name: '한 달 개근 카드', description: `한 달에 ${SCHOOL_DAYS_PER_MONTH}일 기록!`, hint: `같은 달에 ${SCHOOL_DAYS_PER_MONTH}일 기록하면 획득! (쉬는 날을 뺀 한 달을 다 채운 수준)`, tier: 8, category: 'total', rule: 'maxMonthDays', threshold: SCHOOL_DAYS_PER_MONTH },
 ];
 
 const SPECIAL_CARDS = [

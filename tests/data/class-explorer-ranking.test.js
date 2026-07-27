@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildClassExplorerRanking, buildExplorerRankings } from '../../src/data/class-explorer-ranking.js';
 import { badgeXp } from '../../src/data/badge-catalog.js';
 import { XP_RULES } from '../../src/data/student-xp.js';
+import { XP_RULES } from '../../src/data/student-xp.js';
 
 const identity = { school: '한국초', grade: '4', class: '1' };
 const students = [
@@ -54,8 +55,8 @@ describe('class explorer ranking', () => {
     }, identity);
 
     expect(rows.map((row) => [row.name, row.totalXp])).toEqual([
-      ['권율', 8],
-      ['지우', 3],
+      ['권율', XP_RULES.worryVisit + XP_RULES.worryPost],
+      ['지우', XP_RULES.worryComment + XP_RULES.worryCommentSelected],
     ]);
   });
 

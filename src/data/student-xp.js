@@ -13,7 +13,8 @@ export const XP_RULES = {
   worryVisit: 3, // 고민망원경 하루 첫 방문
   worryPost: 5, // 고민망원경 글 1건
   worryComment: 1, // 고민망원경 댓글 1건
-  worryCommentSelected: 2, // 작성자가 선택한 댓글 추가 보너스
+  worryCommentSelected: 5, // 작성자가 채택한 댓글 추가 보너스
+  worrySolved: 5, // 내가 쓴 고민 글을 '해결됨'으로 표시했을 때
   learnedWord: 5, // 감정 단어 1개 학습(emotionWordProgress)
   learningLevelPassed: 25, // 감정 학습 레벨 통과(한 단계의 단어 전부 학습) 보너스
   // 성장 카드는 카드마다 난이도가 달라 정액이 아니다 — badge-catalog.js의 tier별
@@ -77,19 +78,23 @@ export function computeWorryXp({ worryPosts, dailyActivities, studentId } = {}) 
     : posts;
   const ownComments = posts.flatMap((post) => post?.comments || [])
     .filter((comment) => studentId && sameActor(comment?.authorId, studentId) && !comment?.isTeacher);
+  // 고민을 스스로 매듭지은 경험을 인정한다 — markWorryPostSolved()가 solved: true를 쓴다.
+  const solvedOwnPosts = ownPosts.filter((post) => post?.solved === true);
 
   const visitXp = visits.length * XP_RULES.worryVisit;
   const postXp = ownPosts.length * XP_RULES.worryPost;
   const commentXp = ownComments.length * XP_RULES.worryComment;
   const selectedCommentXp = ownComments.filter((comment) => comment?.liked === true).length
     * XP_RULES.worryCommentSelected;
+  const solvedXp = solvedOwnPosts.length * XP_RULES.worrySolved;
 
   return {
-    total: visitXp + postXp + commentXp + selectedCommentXp,
+    total: visitXp + postXp + commentXp + selectedCommentXp + solvedXp,
     visits: visitXp,
     posts: postXp,
     comments: commentXp,
     selectedComments: selectedCommentXp,
+    solved: solvedXp,
   };
 }
 

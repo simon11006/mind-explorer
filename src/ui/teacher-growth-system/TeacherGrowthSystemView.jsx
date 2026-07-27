@@ -37,6 +37,7 @@ const XP_RULE_LABELS = [
   { key: 'worryPost', label: '고민 글 작성', detail: '고민 글 1건' },
   { key: 'worryComment', label: '고민 댓글', detail: '친구 고민에 댓글 1건' },
   { key: 'worryCommentSelected', label: '댓글 채택 보너스', detail: '작성자가 내 댓글을 골랐을 때 추가' },
+  { key: 'worrySolved', label: '고민 해결', detail: '내가 쓴 고민 글을 “해결됨”으로 표시했을 때' },
 ];
 
 const TIER_LABELS = {
