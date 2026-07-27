@@ -2189,11 +2189,11 @@ body.modal-open {
 .transfer-modal .modal-description {
   color: var(--admin-text-secondary);
   font-size: var(--mte-legacy-fs-0p9rem);
+  font-weight: 600;
   margin-bottom: var(--mte-legacy-space-1p5rem);
   padding: var(--mte-legacy-space-0p75rem) var(--mte-legacy-space-1rem);
   background: var(--admin-bg-hover);
   border-radius: 0.5rem;
-  border-left: 4px solid var(--admin-primary);
 }
 
 /* 필터링 섹션 스타일 */

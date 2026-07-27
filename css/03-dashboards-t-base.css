@@ -669,10 +669,10 @@
     color: var(--mte-legacy-8b5cf6);
 }
 
-/* 우선 관심 학생 카드 - 강제 적용 */
+/* 우선 관심 학생 카드 - 강제 적용 (보더라인 대신 진한 배경 그라디언트 + 굵은 글씨로 강조) */
 #teacher-dashboard .priority-card {
-    border-left: 4px solid var(--mte-legacy-dc2626);
     background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%);
+    font-weight: 600;
 }
 
 #teacher-dashboard .priority-card .card-header {
@@ -1387,10 +1387,11 @@
 }
 
 .analysis-paragraph.recommendation {
-    background: white;
+    background: var(--mte-legacy-e8f5e9);
     padding: var(--mte-legacy-space-15px);
     border-radius: 8px;
-    border-left: 4px solid var(--mte-legacy-4caf50);
+    color: var(--mte-legacy-2e7d32);
+    font-weight: 600;
     margin-top: var(--mte-legacy-space-20px);
 }
 

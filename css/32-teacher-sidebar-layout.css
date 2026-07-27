@@ -60,7 +60,6 @@
     flex: none;
     padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-18px);
     justify-content: flex-start;
-    border-left: 3px solid transparent;
     border-bottom: none;  /* 기존 하단 밑줄 제거 */
     border-radius: 0;
     font-size: var(--mte-legacy-fs-0p88rem);
@@ -83,16 +82,15 @@
 
 #teacher-dashboard > .teacher-tabs .tab-btn:hover {
     background-color: var(--mte-legacy-rgba-13-148-136-0p06);
-    border-left-color: var(--mte-legacy-rgba-13-148-136-0p35);
     color: var(--mte-legacy-0d9488);
 }
 
-/* 4. 활성 탭: 아래 밑줄 → 왼쪽 강조선 --------------------- */
+/* 4. 활성 탭: 아래 밑줄 → 왼쪽 강조선 → 배경 톤 + 굵은 글씨(보더라인 제거,
+   2026-07-28: 교사 대시보드 전체에서 강조용 보더라인을 걷어내 달라는 요청) --------------- */
 #teacher-dashboard > .teacher-tabs .tab-btn.active {
-    border-left-color: var(--mte-legacy-0d9488);
     background-color: var(--mte-legacy-rgba-13-148-136-0p1);
     color: var(--mte-legacy-006a6c);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 /* 기존 ::after 하단 인디케이터 완전 제거 */
@@ -144,18 +142,15 @@
         flex: 0 0 auto;
         width: auto;
         padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px) !important;
-        border-left: none;
-        border-bottom: 3px solid transparent;
     }
 
     #teacher-dashboard > .teacher-tabs .tab-btn span {
         display: none;  /* 모바일에서 텍스트 다시 숨김 */
     }
 
-    #teacher-dashboard > .teacher-tabs .tab-btn.active {
-        border-left-color: transparent;
-        border-bottom-color: var(--mte-legacy-0d9488);
-    }
+    /* 활성 탭 표시는 데스크톱과 동일하게 배경 톤 + 굵은 글씨를 그대로 물려받는다
+       (위 3번 규칙의 background-color/color/font-weight). 모바일 전용 보더라인
+       재정의는 필요 없어 제거했다. */
 
     #teacher-dashboard > .teacher-content {
         padding: var(--mte-legacy-space-16px);

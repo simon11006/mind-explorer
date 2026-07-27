@@ -1632,7 +1632,6 @@ td.actions .btn-action,
     padding: var(--mte-legacy-space-15px);
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
     border: 1px solid var(--mte-legacy-e9ecef);
-    border-left: 4px solid var(--mte-legacy-667eea);
     transition: all 0.3s ease;
     position: relative;
     min-height: 120px;
@@ -1643,13 +1642,12 @@ td.actions .btn-action,
 .diary-entry-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 15px var(--mte-legacy-rgba-0-0-0-0p15);
-    border-left-color: var(--mte-legacy-5a6fd8);
+    background: var(--mte-legacy-e3f2fd);
 }
 
 /* 모든 카드 동일한 스타일 */
 .diary-entry-card.recent {
     background: white;
-    border-left: 4px solid var(--mte-legacy-667eea);
 }
 
 /* 삭제 버튼 위치 조정 */
@@ -1965,24 +1963,24 @@ td.actions .btn-action,
     box-shadow: 0 4px 15px var(--mte-legacy-rgba-0-0-0-0p12);
 }
 
-/* SCT 카드 특별 스타일 */
+/* SCT 카드 특별 스타일 - 보더라인 대신 옅은 배경으로 구분 */
 .test-record-card.sct-card {
-    border-left: 4px solid var(--mte-legacy-4caf50);
+    background: var(--mte-legacy-e8f5e9);
 }
 
 /* HTP 카드 특별 스타일 */
 .test-record-card.htp-card {
-    border-left: 4px solid var(--mte-legacy-ff6b9d);
+    background: var(--mte-legacy-fce4ec);
 }
 
-/* 성격돋보기 카드 특별 스타일 - 배경색과 보더 제거 */
+/* 성격돋보기 카드 특별 스타일 */
 .test-record-card.personality-card {
-    border-left: 4px solid var(--mte-legacy-9c27b0);
+    background: var(--mte-legacy-f3e5f5);
 }
 
 /* 교우관계지도 카드 특별 스타일 */
 .test-record-card.relationship-card {
-    border-left: 4px solid var(--mte-legacy-ffa726);
+    background: var(--mte-legacy-fff3e0);
 }
 
 /* 검사별 컨테이너 스타일 */
@@ -2397,15 +2395,13 @@ td.actions .btn-action,
     justify-content: space-between;
     align-items: center;
     padding: var(--mte-legacy-space-15px);
-    background: var(--mte-legacy-f8f9fa);
+    background: var(--mte-legacy-e8f5e9);
     border-radius: 8px;
-    border-left: 3px solid var(--mte-legacy-4caf50);
     transition: all 0.2s ease;
 }
 
 .recent-post-item:hover {
     background: var(--mte-legacy-e3f2fd);
-    border-left-color: var(--mte-legacy-2196f3);
 }
 
 .post-title-section {
@@ -2579,9 +2575,8 @@ td.actions .btn-action,
     align-items: center;
     gap: var(--mte-legacy-space-15px);
     padding: var(--mte-legacy-space-15px);
-    background: var(--mte-legacy-f8f9fa);
+    background: var(--mte-legacy-fff9c4);
     border-radius: 10px;
-    border-left: 4px solid var(--mte-legacy-ffd700);
     transition: all 0.3s ease;
 }
 
@@ -3205,7 +3200,6 @@ td.actions .btn-action,
     padding: var(--mte-legacy-space-15px);
     border-radius: 10px;
     margin-bottom: var(--mte-legacy-space-12px);
-    border-left: 4px solid;
     transition: all 0.2s ease;
 }
 
@@ -3216,27 +3210,22 @@ td.actions .btn-action,
 
 .level-item.excellent {
     background: linear-gradient(135deg, var(--mte-legacy-e8f5e9) 0%, var(--mte-legacy-f1f8e9) 100%);
-    border-color: var(--mte-legacy-4caf50);
 }
 
 .level-item.good {
     background: linear-gradient(135deg, var(--mte-legacy-e3f2fd) 0%, var(--mte-legacy-f0f7ff) 100%);
-    border-color: var(--mte-legacy-2196f3);
 }
 
 .level-item.normal {
     background: linear-gradient(135deg, var(--mte-legacy-fff3e0) 0%, var(--mte-legacy-fef7e0) 100%);
-    border-color: var(--mte-legacy-ff9800);
 }
 
 .level-item.low {
     background: linear-gradient(135deg, var(--mte-legacy-fff8e1) 0%, var(--mte-legacy-fffbf2) 100%);
-    border-color: var(--mte-legacy-ffc107);
 }
 
 .level-item.very-low {
     background: linear-gradient(135deg, var(--mte-legacy-ffebee) 0%, var(--mte-legacy-fdf2f2) 100%);
-    border-color: var(--mte-legacy-f44336);
 }
 
 .level-range {
@@ -3276,7 +3265,6 @@ td.actions .btn-action,
     border-radius: 10px;
     padding: var(--mte-legacy-space-20px);
     margin-bottom: var(--mte-legacy-space-25px);
-    border-left: 4px solid var(--mte-legacy-2196f3);
 }
 
 .guide-note p {
@@ -3575,16 +3563,15 @@ td.actions .btn-action,
 }
 
 .teacher-action {
-    background: var(--mte-legacy-rgba-255-255-255-0p7);
+    background: var(--mte-legacy-e3f2fd);
     padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-15px);
     border-radius: 8px;
-    border-left: 4px solid var(--mte-legacy-2196f3);
     margin-top: var(--mte-legacy-space-15px);
 }
 
 .teacher-action.urgent {
-    border-left-color: var(--mte-legacy-f44336);
     background: var(--mte-legacy-rgba-244-67-54-0p05);
+    font-weight: 600;
 }
 
 .teacher-action strong {
@@ -4206,7 +4193,6 @@ td.actions .btn-action,
 .alert-action {
     padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-12px);
     background: var(--mte-legacy-e3f2fd);
-    border-left: 4px solid var(--mte-legacy-2196f3);
     color: var(--mte-legacy-1976d2);
     font-size: var(--mte-legacy-fs-0p9rem);
     font-weight: 500;
@@ -4221,17 +4207,17 @@ td.actions .btn-action,
 
 .status-item.safe {
     background: var(--mte-legacy-e8f5e8);
-    border-left: 4px solid var(--mte-legacy-4caf50);
+    font-weight: 600;
 }
 
 .status-item.warning {
     background: var(--mte-legacy-fffacd);
-    border-left: 4px solid var(--mte-legacy-ffc107);
+    font-weight: 600;
 }
 
 .status-item.danger {
     background: var(--mte-legacy-ffebee);
-    border-left: 4px solid var(--mte-legacy-f44336);
+    font-weight: 600;
 }
 
 .status-item strong {
@@ -4331,7 +4317,6 @@ td.actions .btn-action,
 .growth-tip {
     padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-12px);
     background: var(--mte-legacy-fff9c4);
-    border-left: 4px solid var(--mte-legacy-fdd835);
     color: var(--mte-legacy-f57f17);
     font-size: var(--mte-legacy-fs-0p9rem);
     font-weight: 500;
@@ -4625,9 +4610,8 @@ table .actions {
     align-items: center;
     gap: var(--mte-legacy-space-16px);
     padding: var(--mte-legacy-space-16px);
-    background: var(--mte-legacy-f8f9fa);
+    background: var(--mte-legacy-e3f2fd);
     border-radius: 12px;
-    border-left: 4px solid var(--mte-legacy-1976d2);
 }
 
 .step-text {

@@ -383,10 +383,10 @@
     color: var(--mte-legacy-8b5cf6);
 }
 
-/* 우선 관심 학생 카드 */
+/* 우선 관심 학생 카드 - 보더라인 대신 배경 그라디언트 + 굵은 글씨로 강조 */
 #teacher-dashboard .priority-card {
-    border-left: 4px solid var(--mte-legacy-dc2626);
     background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fee2e2) 100%);
+    font-weight: 600;
 }
 
 #teacher-dashboard .priority-card .card-header {
@@ -687,18 +687,16 @@
 }
 
 #teacher-dashboard .status-card.good {
-    border-left: 4px solid var(--mte-legacy-10b981);
     background: linear-gradient(135deg, var(--mte-legacy-ecfdf5) 0%, var(--mte-legacy-d1fae5) 100%);
 }
 
 #teacher-dashboard .status-card.medium {
-    border-left: 4px solid var(--mte-legacy-f59e0b);
     background: linear-gradient(135deg, var(--mte-legacy-fffbeb) 0%, var(--mte-legacy-fed7aa) 100%);
 }
 
 #teacher-dashboard .status-card.low {
-    border-left: 4px solid var(--mte-legacy-ef4444);
     background: linear-gradient(135deg, var(--mte-legacy-fef2f2) 0%, var(--mte-legacy-fecaca) 100%);
+    font-weight: 600;
 }
 
 #teacher-dashboard .status-number {
@@ -810,11 +808,11 @@
 }
 
 #teacher-dashboard .student-participation-card.completed {
-    border-left: 4px solid var(--mte-legacy-10b981);
+    background: var(--mte-legacy-ecfdf5);
 }
 
 #teacher-dashboard .student-participation-card.pending {
-    border-left: 4px solid var(--mte-legacy-f59e0b);
+    background: var(--mte-legacy-fffbeb);
 }
 
 #teacher-dashboard .card-header-section {
@@ -2168,21 +2166,22 @@
     box-shadow: 0 2px 8px var(--mte-legacy-rgba-0-0-0-0p1);
 }
 
-/* 유형별 색상 */
+/* 유형별 색상 - 보더라인 대신 옅은 배경 톤으로 구분 */
 #teacher-dashboard .type-item.popular {
-    border-left: 4px solid var(--mte-legacy-3b82f6);
+    background: var(--mte-legacy-e3f2fd);
 }
 
 #teacher-dashboard .type-item.bridge {
-    border-left: 4px solid var(--mte-legacy-10b981);
+    background: var(--mte-legacy-ecfdf5);
 }
 
 #teacher-dashboard .type-item.regular {
-    border-left: 4px solid var(--mte-legacy-f59e0b);
+    background: var(--mte-legacy-fffbeb);
 }
 
 #teacher-dashboard .type-item.attention {
-    border-left: 4px solid var(--mte-legacy-ef4444);
+    background: var(--mte-legacy-fee2e2);
+    font-weight: 600;
 }
 
 /* 유형 아이콘 */
@@ -2544,8 +2543,7 @@
 }
 
 #teacher-dashboard .summary-text {
-    background: var(--mte-legacy-f8fafc);
-    border-left: 4px solid var(--mte-legacy-3b82f6);
+    background: var(--mte-legacy-e3f2fd);
     padding: var(--mte-legacy-space-20px);
     border-radius: 8px;
     font-style: italic;
@@ -2874,11 +2872,12 @@
 }
 
 #teacher-dashboard .attention-analysis-card.high-priority {
-    border-left: 4px solid var(--mte-legacy-dc2626);
+    background: var(--mte-legacy-fee2e2);
+    font-weight: 600;
 }
 
 #teacher-dashboard .attention-analysis-card.medium-priority {
-    border-left: 4px solid var(--mte-legacy-f59e0b);
+    background: var(--mte-legacy-fffbeb);
 }
 
 /* 카드 왼쪽 (정보 영역) */
@@ -3452,11 +3451,10 @@
 }
 
 #teacher-dashboard .ai-section {
-    background: white;
+    background: var(--mte-legacy-e3f2fd);
     border-radius: 8px;
     padding: var(--mte-legacy-space-20px);
     margin-bottom: var(--mte-legacy-space-16px);
-    border-left: 4px solid var(--mte-legacy-667eea);
     box-shadow: 0 1px 3px var(--mte-legacy-rgba-0-0-0-0p05);
     min-height: 150px;
     display: flex;

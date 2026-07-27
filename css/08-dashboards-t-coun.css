@@ -1469,7 +1469,6 @@ div.counseling-request-card-new .student-name-new,
     background: var(--mte-legacy-f8f9fa);
     padding: var(--mte-legacy-space-6px) var(--mte-legacy-space-8px);
     border-radius: 3px;
-    border-left: 2px solid var(--mte-legacy-667eea);
     margin-bottom: var(--mte-legacy-space-3px);
     font-style: italic;
     color: var(--mte-legacy-495057);
@@ -2554,19 +2553,16 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .schedule-item-v2.scheduled {
-    border-left: 4px solid var(--mte-legacy-ffc107);
     background: linear-gradient(to right, var(--mte-legacy-fff3cd), var(--mte-legacy-fffbf0));
     border: 1px solid var(--mte-legacy-ffc107);
 }
 
 .schedule-item-v2.completed {
-    border-left: 4px solid var(--mte-legacy-17a2b8);
     background: linear-gradient(to right, var(--mte-legacy-d1ecf1), var(--mte-legacy-f0f9ff));
     border: 1px solid var(--mte-legacy-17a2b8);
 }
 
 .schedule-item-v2.pending {
-    border-left: 4px solid var(--mte-legacy-dc3545);
     background: linear-gradient(to right, var(--mte-legacy-f8d7da), var(--mte-legacy-fff5f5));
     border: 1px solid var(--mte-legacy-dc3545);
 }
@@ -2826,7 +2822,6 @@ div[class*="counseling-header"] .stat-label,
     background: var(--mte-legacy-f8f9fa);
     padding: var(--mte-legacy-space-15px);
     border-radius: 8px;
-    border-left: 4px solid var(--mte-legacy-667eea);
     line-height: 1.6;
     color: var(--mte-legacy-495057);
     font-style: italic;
@@ -2874,7 +2869,7 @@ div[class*="counseling-header"] .stat-label,
 
 .followup-item.important {
     background: var(--mte-legacy-fff3cd);
-    border-left: 4px solid var(--mte-legacy-ffc107);
+    font-weight: 600;
 }
 
 .btn-report {
@@ -2978,17 +2973,14 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .day-schedule-item.scheduled {
-    border-left: 4px solid var(--mte-legacy-ffc107);
     background: linear-gradient(to right, var(--mte-legacy-fff3cd), var(--mte-legacy-fffbf0));
 }
 
 .day-schedule-item.completed {
-    border-left: 4px solid var(--mte-legacy-17a2b8);
     background: linear-gradient(to right, var(--mte-legacy-d1ecf1), var(--mte-legacy-f0f9ff));
 }
 
 .day-schedule-item.pending {
-    border-left: 4px solid var(--mte-legacy-dc3545);
     background: linear-gradient(to right, var(--mte-legacy-f8d7da), var(--mte-legacy-fff5f5));
 }
 
@@ -3500,13 +3492,12 @@ div[class*="counseling-header"] .stat-label,
    ================================================================= */
 
 .record-card-horizontal {
-    background: white;
+    background: var(--mte-legacy-e8f5e9);
     border: 1px solid var(--mte-legacy-e9ecef);
     border-radius: 12px;
     padding: var(--mte-legacy-space-20px) var(--mte-legacy-space-24px);
     transition: all 0.3s ease;
     position: relative;
-    border-left: 4px solid var(--mte-legacy-28a745);
     margin-bottom: 0;
     display: flex;
     align-items: flex-start;
@@ -3520,13 +3511,12 @@ div[class*="counseling-header"] .stat-label,
 }
 
 .record-card-horizontal.follow-up {
-    border-left-color: var(--mte-legacy-ffc107);
     background: linear-gradient(135deg, var(--mte-legacy-fffef7) 0%, var(--mte-legacy-fff9e6) 100%);
 }
 
 .record-card-horizontal.urgent {
-    border-left-color: var(--mte-legacy-dc3545);
     background: linear-gradient(135deg, var(--mte-legacy-fff5f5) 0%, var(--mte-legacy-ffe6e6) 100%);
+    font-weight: 600;
 }
 
 /* 왼쪽: 학생 정보 섹션 */

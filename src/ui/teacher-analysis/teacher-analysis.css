@@ -38,7 +38,7 @@
 .tea-chart-mode button { background: transparent; border: 0; color: #526174; cursor: pointer; font-size: 12px; font-weight: 700; min-height: 32px; padding: 0 12px; }
 .tea-chart-mode button.active { background: #fff; box-shadow: 0 1px 5px rgba(25, 49, 68, .12); color: #176f69; }
 .tea-section-title { align-items: start; display: flex; justify-content: space-between; margin-bottom: 14px; }
-.tea-section-title h3 { border-left: 4px solid #2f76ed; font-size: 18px; letter-spacing: 0; line-height: 1.25; margin: 0; padding-left: 10px; }
+.tea-section-title h3 { color: #2f76ed; font-size: 18px; font-weight: 800; letter-spacing: 0; line-height: 1.25; margin: 0; }
 .tea-section-title p { color: var(--tea-muted); font-size: 13px; line-height: 1.5; margin: 1px 0 0 18px; text-align: right; }
 
 .tea-chart-wrap { min-height: 250px; }
