@@ -246,3 +246,57 @@ describe('단계별 학습 완료 현황', () => {
     expect(container.querySelector('.telc-progress')).toBeNull();
   });
 });
+
+// 5단계처럼 중간 단계에서 시작하는 학급도 커리큘럼을 켤 수 있어야 한다.
+// 예전에는 level === 1에서만 시작 UI가 보여서, 그런 학급은 legacy로 남아
+// 순차 학습·학생별 잠금 해제가 통째로 안 켜졌다(2026-07-27 지적).
+describe('감정 학습 커리큘럼 시작 — 모든 단계', () => {
+  it('1단계가 아니어도 시작 선택지가 보인다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={5} max={8} emotions={[]} next={[]} />
+    );
+    expect(container.querySelector('.telc-onboarding')).toBeTruthy();
+    expect(container.textContent).toContain('5단계를 어떻게 시작할까요?');
+    expect(container.textContent).toContain('5단계 감정 먼저 학습');
+    expect(container.textContent).toContain('바로 5단계 시작');
+  });
+
+  it('중간 단계에서 시작하면 아래 단계는 넘어간다고 안내한다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={5} max={8} emotions={[]} next={[]} />
+    );
+    expect(container.textContent).toContain('4단계까지의 감정은 이미 아는 것으로 보고 넘어갑니다');
+  });
+
+  it('1단계만 "기본 감정"이라는 표현을 쓴다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={1} max={8} emotions={[]} next={[]} />
+    );
+    expect(container.textContent).toContain('기본 감정');
+    expect(container.textContent).not.toContain('1단계까지의 감정은 이미');
+  });
+
+  it('시작 버튼이 그 단계로 커리큘럼을 켠다', () => {
+    const onCurriculumModeChange = vi.fn();
+    const { container } = render(
+      <TeacherEmotionLevelControl
+        level={5} max={8} emotions={[]} next={[]}
+        onCurriculumModeChange={onCurriculumModeChange}
+      />
+    );
+    const start = Array.from(container.querySelectorAll('button'))
+      .find((b) => b.textContent.includes('바로 5단계 시작'));
+    fireEvent.click(start);
+    expect(onCurriculumModeChange).toHaveBeenCalledWith('level-one-active');
+  });
+
+  it('운영 중이면 그 단계를 운영 중이라고 표시한다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl
+        level={6} max={8} emotions={[]} next={[]} curriculumMode="level-one-active"
+      />
+    );
+    expect(container.textContent).toContain('우리 반은 6단계를 운영하고 있어요');
+    expect(container.textContent).toContain('6단계 운영 중');
+  });
+});
