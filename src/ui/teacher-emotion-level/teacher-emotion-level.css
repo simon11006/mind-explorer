@@ -278,3 +278,49 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* 현재 단계 학습 완료 현황 — 다음 단계로 올릴 시점을 판단하는 근거.
+   1단계 준비 학습 화면에만 있던 것을 모든 단계에서 보이게 확장했다. */
+.telc-progress {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--mte-bg-surface-muted);
+}
+
+.telc-progress-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.telc-progress-head span {
+  color: var(--mte-text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.telc-progress-head strong {
+  color: var(--mte-text-brand);
+  font-size: 1.05rem;
+}
+
+.telc-progress-names {
+  margin: 6px 0 0;
+  color: var(--mte-text-primary);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.telc-progress-empty {
+  margin: 6px 0 0;
+  color: var(--mte-text-secondary);
+  font-size: 0.82rem;
+}
+
+.telc-progress-note {
+  margin: 8px 0 0;
+  color: var(--mte-text-secondary);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}

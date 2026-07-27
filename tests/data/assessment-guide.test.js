@@ -4,11 +4,15 @@ import {
   findAssessmentGuide, countGuidesByType,
 } from '../../src/data/assessment-guide.js';
 import { SCT_QUESTION_COUNTS } from '../../src/data/sct-analysis-helpers.js';
+import { EMOTION_CATALOG } from '../../src/data/emotion-catalog.js';
+import { XP_RULES } from '../../src/data/student-xp.js';
 
 describe('ASSESSMENT_GUIDES 구조', () => {
-  it('앱에서 실시하는 검사를 모두 수록한다', () => {
+  it('앱에서 실시하는 검사와 상시 활동을 모두 수록한다', () => {
     const ids = ASSESSMENT_GUIDES.map((g) => g.id).sort();
-    expect(ids).toEqual(['emotion', 'htp', 'kfd', 'personality', 'pitr', 'relationship', 'sct']);
+    expect(ids).toEqual([
+      'emotion', 'emotion-learning', 'htp', 'kfd', 'personality', 'pitr', 'relationship', 'sct',
+    ]);
   });
 
   it('id가 유일하다', () => {
@@ -124,10 +128,24 @@ describe('권장 실시 시기', () => {
     expect(relationship.timing.warning).toContain('4~6주');
   });
 
-  it('상시 활동인 감정 기록은 학기 초/주기적 주기에 섞이지 않는다', () => {
+  it('상시 활동(감정 기록·감정 학습)은 학기 초/주기적 주기에 섞이지 않는다', () => {
     const always = ASSESSMENT_CADENCES.find((c) => c.id === 'always');
-    expect(always.tests).toEqual(['emotion']);
+    expect(always.tests).toEqual(['emotion', 'emotion-learning']);
     expect(findAssessmentGuide('emotion').type).toBe('daily');
+    // 감정 학습하기는 검사가 아니라 수업 활동이므로 별도 유형으로 구분한다.
+    expect(findAssessmentGuide('emotion-learning').type).toBe('learning');
+  });
+
+  it('감정 학습하기 안내는 실제 카탈로그 단계 구성을 따른다', () => {
+    const guide = findAssessmentGuide('emotion-learning');
+    const maxLevel = Math.max(...EMOTION_CATALOG.map((e) => e.unlockLevel));
+    // 단계 수와 최종 어휘 수를 문서에 적어두면 감정을 추가할 때 안내만 옛 값으로 남는다.
+    expect(guide.format.items).toContain(`${maxLevel}단계`);
+    expect(guide.summary).toContain(`${EMOTION_CATALOG.length}개`);
+    // 퀴즈 통과 기준과 경험치도 실제 구현값과 일치해야 한다.
+    expect(guide.designNote).toContain('80%');
+    expect(guide.designNote).toContain(`${XP_RULES.learnedWord}XP`);
+    expect(guide.designNote).toContain(`${XP_RULES.learningLevelPassed}XP`);
   });
 
   it('모든 검사가 정확히 하나의 주기에 속한다', () => {

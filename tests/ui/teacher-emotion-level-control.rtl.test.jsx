@@ -181,3 +181,33 @@ describe('TeacherEmotionLevelControl (RTL)', () => {
     expect(btn(container, '저장')).toBeUndefined();
   });
 });
+
+// 1단계 준비 학습 중에만 보이던 완료 현황을 모든 단계로 넓혔다.
+// "우리 반이 이 단계를 다 익혔는지" 확인할 방법이 없다는 문의(2026-07-27)에 대한 대응.
+describe('단계별 학습 완료 현황', () => {
+  const summary = { completed: 2, names: ['권율', '지우'] };
+
+  it('운영 중인 단계에서 완료 인원과 이름을 보여준다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={3} max={8} emotions={[]} next={[]} progressSummary={summary} />
+    );
+    expect(container.textContent).toContain('3단계 학습 완료');
+    expect(container.textContent).toContain('2명');
+    expect(container.textContent).toContain('권율, 지우');
+    expect(container.textContent).toContain('자동으로 오르지 않아요');
+  });
+
+  it('아직 통과한 학생이 없으면 그렇게 안내한다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={2} max={8} emotions={[]} next={[]} progressSummary={{ completed: 0, names: [] }} />
+    );
+    expect(container.textContent).toContain('아직 이 단계를 통과한 학생이 없어요');
+  });
+
+  it('요약이 아직 오지 않았으면 영역을 그리지 않는다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={2} max={8} emotions={[]} next={[]} progressSummary={null} />
+    );
+    expect(container.querySelector('.telc-progress')).toBeNull();
+  });
+});

@@ -9,12 +9,21 @@
 // 추정이나 관행은 "관행"으로 명시하고 문헌 근거처럼 쓰지 않는다.
 
 import { SCT_QUESTION_COUNTS } from './sct-analysis-helpers.js';
+import { EMOTION_CATALOG } from './emotion-catalog.js';
+import { XP_RULES } from './student-xp.js';
+
+// 감정 학습 단계 구성은 카탈로그의 unlockLevel에서 직접 계산한다 — 감정을 추가하면
+// 안내 문구도 자동으로 따라간다(문서에 숫자를 적어두면 옛 값으로 남는다).
+const EMOTION_LEVEL_COUNT = Math.max(...EMOTION_CATALOG.map((emotion) => emotion.unlockLevel));
+const EMOTION_LEVEL_CUMULATIVE = Array.from({ length: EMOTION_LEVEL_COUNT }, (_, index) =>
+  EMOTION_CATALOG.filter((emotion) => emotion.unlockLevel <= index + 1).length);
 
 export const ASSESSMENT_TYPES = {
   projective: { label: '투사검사', tone: 'violet' },
   selfReport: { label: '자기보고식', tone: 'blue' },
   sociometric: { label: '사회측정법', tone: 'amber' },
   daily: { label: '상시 기록', tone: 'green' },
+  learning: { label: '학습 활동', tone: 'teal' },
 };
 
 const sctItemLine = `학년별 ${SCT_QUESTION_COUNTS['3']}~${SCT_QUESTION_COUNTS['5']}문항`
@@ -277,6 +286,85 @@ export const ASSESSMENT_GUIDES = [
       '하루치 기록은 판단 근거가 되지 못합니다. 최소 2주 이상의 흐름으로 봅니다.',
     ],
   },
+  {
+    id: 'emotion-learning',
+    icon: '📖',
+    studentName: '감정 학습하기',
+    formalName: '감정 어휘 단계 학습',
+    abbr: '학습',
+    englishName: 'Emotion Vocabulary Learning',
+    type: 'learning',
+    summary: `감정 단어를 하루에 하나씩 배우고 짧은 퀴즈로 확인합니다. 검사가 아니라 수업 활동이며, ${EMOTION_LEVEL_COUNT}단계에 걸쳐 감정 어휘를 ${EMOTION_CATALOG.length}개까지 넓힙니다.`,
+    origins: [
+      { source: '정서 어휘 세분화(emotion differentiation) 연구', note: '자기 감정을 세밀하게 구분해 이름 붙이는 사람일수록 정서 조절과 스트레스 대처가 낫다는 연구 흐름에 근거합니다.' },
+      { source: '정서 이름 붙이기(affect labeling)', note: '감정에 말로 이름을 붙이는 것만으로도 정서적 각성이 낮아진다는 연구로, 이 활동이 기록 활동과 짝을 이루는 이유입니다.' },
+      { source: '인출 연습(retrieval practice)과 간격 반복', note: '읽고 넘어가는 대신 상황을 보고 단어를 직접 고르게 하고, 이전에 배운 단어를 복습 문항으로 다시 꺼내게 설계했습니다.' },
+    ],
+    measures: [
+      '학생이 사용할 수 있는 감정 어휘의 폭',
+      '상황과 감정 단어를 연결하는 능력',
+      '단계별 통과 여부와 퀴즈 정답률',
+      '학급 전체의 학습 진도(교사 화면에서 단계별 완료 인원 확인)',
+    ],
+    format: {
+      items: `${EMOTION_LEVEL_COUNT}단계 · 단계별 단어 학습 + 퀴즈(상황 문항 2개 + 복습 문항 1개)`,
+      duration: '단어 1개당 3~5분',
+      mode: '하루 1단어씩 학습하고 퀴즈로 확인',
+    },
+    designNote: `단계가 오를수록 쓸 수 있는 감정 어휘가 누적으로 늘어납니다(${EMOTION_LEVEL_CUMULATIVE.join('→')}개). 퀴즈는 정답률 80% 이상이면 통과합니다. 어떤 단계까지 열어줄지는 교사가 '감정 단계 관리'에서 정하므로, 학급 수준에 맞춰 천천히 열 수 있습니다. 학생은 단어 1개를 익힐 때마다 ${XP_RULES.learnedWord}XP, 한 단계를 통과하면 ${XP_RULES.learningLevelPassed}XP를 받습니다.`,
+    // 실제 운영 순서 — 이 부분이 없어서 "학습이 끝났는데 왜 감정 기록이 안 열리지?"라는
+    // 질문이 반복됐다(2026-07-27 사용자 보고). 학급 감정 단계에는 세 가지 운영 모드가 있고
+    // (class-settings.js의 EMOTION_CURRICULUM_MODES), 준비 학습 모드에서는 감정 기록이
+    // 잠긴 채로 있다가 교사가 직접 열어야 한다. 자동으로 넘어가지 않는다.
+    workflow: {
+      title: '1단계 시작부터 다음 단계까지, 실제 진행 순서',
+      intro: '감정 학습하기와 감정 기록은 학급의 “감정 단계 관리”에서 함께 조절합니다. 어느 단계도 자동으로 넘어가지 않으므로, 교사가 아래 순서대로 열어주어야 합니다.',
+      steps: [
+        {
+          who: '교사',
+          title: '시작 방식 고르기',
+          detail: '감정 단계 관리에서 “기본 감정 먼저 학습”과 “바로 1단계 시작” 중 하나를 고릅니다. 앞을 고르면 준비 학습 모드로 들어가고, 뒤를 고르면 학습 없이 곧바로 감정 기록이 열립니다.',
+        },
+        {
+          who: '학생',
+          title: '기본 감정 10개 준비 학습',
+          detail: '준비 학습 모드 동안 학생 화면에는 감정 학습하기만 열립니다. 이때 오늘의 감정 기록은 잠겨 있습니다.',
+        },
+        {
+          who: '학생',
+          title: '준비 학습 마치고 대기',
+          detail: '학생이 학습을 끝내도 감정 기록은 아직 열리지 않습니다. “선생님을 기다리는 중” 상태가 되며, 교사가 다음 단계를 열어주어야 합니다.',
+          emphasis: true,
+        },
+        {
+          who: '교사',
+          title: '완료 인원 확인 후 “1단계 시작” 누르기',
+          detail: '감정 단계 관리에 준비 학습을 마친 학생 수와 이름이 표시됩니다. 반 전체가 끝난 것을 확인하고 “1단계 시작” 버튼을 누르면, 그때부터 학급 전체의 감정 기록이 열립니다.',
+          emphasis: true,
+        },
+        {
+          who: '학생',
+          title: '감정 기록 + 새 단어 학습 병행',
+          detail: '1단계가 열리면 매일 감정을 기록할 수 있습니다. 이후 학생이 감정 학습하기에서 새 단어를 익히면, 그 단어는 학급 단계를 올리지 않아도 그 학생의 감정 나침반에 바로 추가됩니다.',
+        },
+        {
+          who: '교사',
+          title: '다음 단계로 올리기',
+          detail: '감정 단계 관리의 완료 현황에서 현재 단계를 통과한 학생 수를 확인하고, 반 전체가 충분히 익혔다고 판단되면 “▲ 올리기”로 단계를 올립니다. 단계는 자동으로 오르지 않으며, 학기 초에는 올릴지 묻는 안내가 한 번 표시됩니다.',
+        },
+      ],
+      note: '퀴즈 통과 기록은 단계별로 남습니다. 완료 현황은 “현재 학급 단계”를 통과한 학생만 세므로, 단계를 올린 직후에는 완료 인원이 0명부터 다시 시작하는 것이 정상입니다.',
+    },
+    timing: {
+      when: '상시 — 수업 중 짧게',
+      why: '아침 활동이나 창의적 체험활동 시간에 하루 한 단어씩 꾸준히 하는 방식이 가장 잘 맞습니다. 새 단어를 배운 날 감정 기록을 함께 하면 배운 단어를 바로 써보게 되어 정착이 빠릅니다.',
+    },
+    cautions: [
+      '퀴즈 점수는 성취도 평가가 아닙니다. 틀린 문항은 그 감정을 아직 겪어보지 못했다는 뜻일 수 있으므로 점수로 서열을 매기지 마세요.',
+      '단계를 한꺼번에 열면 학생이 뜻을 모르는 단어를 고르게 되어 감정 기록의 정확도가 떨어집니다. 학급이 충분히 익힌 뒤 다음 단계를 여세요.',
+      '감정 단어에는 좋고 나쁜 것이 없습니다. 부정 감정 단어도 똑같이 배워야 할 어휘로 다뤄주세요.',
+    ],
+  },
 ];
 
 // 실시 주기 — 어느 달에 무엇을 하라고 지정하지 않는다. 학급 사정과 학교 일정이 저마다
@@ -301,8 +389,8 @@ export const ASSESSMENT_CADENCES = [
     id: 'always',
     icon: '📮',
     label: '상시 — 매일',
-    note: '특정 시기 없이 매일 기록합니다. 꾸준히 쌓인 기록이 있어야 성장 추이 분석이 의미를 갖습니다.',
-    tests: ['emotion'],
+    note: '특정 시기 없이 매일 하는 활동입니다. 꾸준히 쌓인 기록이 있어야 성장 추이 분석이 의미를 갖고, 감정 어휘도 조금씩 넓어집니다.',
+    tests: ['emotion', 'emotion-learning'],
   },
 ];
 

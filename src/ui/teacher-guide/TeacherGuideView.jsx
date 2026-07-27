@@ -132,6 +132,29 @@ function GuideCard({ guide, open, onToggle }) {
           ) : null}
         </GuideSection>
 
+        {guide.workflow ? (
+          <GuideSection title={guide.workflow.title}>
+            <p className="tg-workflow-intro">{guide.workflow.intro}</p>
+            <ol className="tg-workflow">
+              {guide.workflow.steps.map((step, index) => (
+                <li key={step.title} className={step.emphasis ? 'is-key' : ''}>
+                  <span className="tg-workflow-num">{index + 1}</span>
+                  <div className="tg-workflow-body">
+                    <p className="tg-workflow-title">
+                      <span className={`tg-workflow-who is-${step.who === '교사' ? 'teacher' : 'student'}`}>
+                        {step.who}
+                      </span>
+                      {step.title}
+                    </p>
+                    <p className="tg-workflow-detail">{step.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {guide.workflow.note ? <p className="tg-workflow-note">{guide.workflow.note}</p> : null}
+          </GuideSection>
+        ) : null}
+
         <GuideSection title="언제 하면 좋은가">
           <p className="tg-timing-when">{guide.timing.when}</p>
           <p className="tg-timing-why">{guide.timing.why}</p>
