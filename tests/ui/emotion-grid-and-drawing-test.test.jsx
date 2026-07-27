@@ -200,3 +200,30 @@ describe('DrawingTestScreen', () => {
     expect(hasText(tree, '대시보드로 돌아가기')).toBe(true);
   });
 });
+
+// 잠금 안내가 학급 단계를 따라야 한다. 3단계로 시작한 학급에서 "1단계"라고 표시되던
+// 하드코딩 버그를 라이브 확인으로 발견해 고쳤다(2026-07-28).
+describe('EmotionGrid 잠금 안내', () => {
+  it('기본값은 1단계이고 "기본 감정"이라고 부른다', () => {
+    const { container } = render(<EmotionGrid emotions={[]} />);
+    const lock = container.querySelector('.emotion-learning-lock');
+    expect(lock.textContent).toContain('1단계 준비 학습');
+    expect(lock.textContent).toContain('기본 감정을 먼저 배우고 있어요');
+  });
+
+  it('학급 단계를 받으면 그 단계로 안내한다', () => {
+    const { container } = render(<EmotionGrid emotions={[]} lockLevel={3} />);
+    const lock = container.querySelector('.emotion-learning-lock');
+    expect(lock.textContent).toContain('3단계 준비 학습');
+    expect(lock.textContent).toContain('3단계 감정을 먼저 배우고 있어요');
+    expect(lock.textContent).toContain('3단계 감정을 모두 배우면');
+    expect(lock.textContent).not.toContain('1단계');
+  });
+
+  it('감정이 있으면 잠금 화면을 그리지 않는다', () => {
+    const { container } = render(
+      <EmotionGrid emotions={[{ name: '행복해', icon: '😊', family: 'joy' }]} lockLevel={3} />
+    );
+    expect(container.querySelector('.emotion-learning-lock')).toBeNull();
+  });
+});

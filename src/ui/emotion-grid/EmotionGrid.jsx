@@ -36,6 +36,9 @@ export function EmotionGrid({
   onSelect,
   getName,
   getDescription,
+  // 잠금 안내에 쓰는 학급 단계. 학급이 3단계로 시작하면 "3단계"라고 안내해야 하는데
+  // 예전에는 "1단계"로 하드코딩돼 있었다(2026-07-28 라이브 확인에서 발견).
+  lockLevel = 1,
 }) {
   const canUseFamilies = useFamilies && emotions.every((emotion) => emotion && emotion.family);
   const familyGroups = useMemo(
@@ -89,9 +92,11 @@ export function EmotionGrid({
       <section className="emotion-learning-lock" aria-labelledby="emotion-learning-lock-title">
         <div className="emotion-learning-lock-icon" aria-hidden="true">📚</div>
         <div>
-          <span>1단계 준비 학습</span>
-          <h3 id="emotion-learning-lock-title">기본 감정을 먼저 배우고 있어요</h3>
-          <p>마음 탐정 미션에서 1단계 감정을 모두 배우면 감정 나침반이 열려요.</p>
+          <span>{lockLevel}단계 준비 학습</span>
+          <h3 id="emotion-learning-lock-title">
+            {lockLevel === 1 ? '기본 감정을 먼저 배우고 있어요' : `${lockLevel}단계 감정을 먼저 배우고 있어요`}
+          </h3>
+          <p>마음 탐정 미션에서 {lockLevel}단계 감정을 모두 배우면 감정 나침반이 열려요.</p>
         </div>
         <button type="button" onClick={() => window.openModule?.('emotion-learning')}>감정 학습하러 가기</button>
       </section>
