@@ -324,3 +324,22 @@
   font-size: 0.76rem;
   line-height: 1.55;
 }
+
+.telc-progress.is-done {
+  background: #edf8f6;
+  box-shadow: inset 3px 0 0 #17968a;
+}
+
+.telc-progress-pending-title {
+  margin: 8px 0 0;
+  color: #8a5310;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.telc-progress-done {
+  margin: 6px 0 0;
+  color: #10635c;
+  font-size: 0.82rem;
+  font-weight: 700;
+}

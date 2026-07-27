@@ -24,12 +24,28 @@ describe('student-specific emotion access', () => {
     expect(access.learnedEmotionNames).toEqual(['서운해']);
   });
 
-  it('locks the compass during level-one preparation and opens it after the teacher starts', () => {
-    const preparing = buildStudentEmotionAccess(1, 1, { '행복해': '2026-07-16' }, 'level-one-preparing');
-    expect(emotionsForLevel(preparing)).toEqual([]);
+  // 준비 학습 중 잠금은 학급이 아니라 학생 단위다(2026-07-27 변경).
+  // 아직 못 배운 학생만 잠기고, 다 배운 학생은 교사를 기다리지 않고 바로 열린다.
+  it('준비 학습을 아직 못 마친 학생은 나침반이 잠긴다', () => {
+    const notYet = buildStudentEmotionAccess(1, 0, { '행복해': '2026-07-16' }, 'level-one-preparing');
+    expect(notYet.initialLearningRequired).toBe(true);
+    expect(emotionsForLevel(notYet)).toEqual([]);
+  });
 
+  it('준비 학습을 마친 학생은 교사를 기다리지 않고 바로 나침반이 열린다', () => {
+    const done = buildStudentEmotionAccess(1, 1, { '행복해': '2026-07-16' }, 'level-one-preparing');
+    expect(done.initialLearningRequired).toBe(false);
+    expect(Number(done)).toBe(1);
+    expect(emotionsForLevel(done).map((emotion) => emotion.name)).toContain('행복해');
+  });
+
+  it('교사가 1단계를 시작하면 모든 학생의 나침반이 열린다', () => {
     const active = buildStudentEmotionAccess(1, 1, { '행복해': '2026-07-16' }, 'level-one-active');
+    expect(active.initialLearningRequired).toBe(false);
     expect(Number(active)).toBe(1);
     expect(emotionsForLevel(active).map((emotion) => emotion.name)).toContain('행복해');
+
+    const notYetActive = buildStudentEmotionAccess(1, 0, {}, 'level-one-active');
+    expect(notYetActive.initialLearningRequired).toBe(false);
   });
 });

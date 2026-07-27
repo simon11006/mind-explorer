@@ -41,3 +41,45 @@ export function bestCompletedLevel(docs) {
   }
   return best;
 }
+
+/**
+ * 학급 명단과 통과 기록을 대조해 "이 단계를 아직 못 끝낸 학생"을 가려낸다.
+ * 교사가 다음 단계를 열기 전에 누구를 챙겨야 하는지 보려면 완료자보다 미완료자가 필요하다
+ * (2026-07-27 요청). 완료 판정은 "그 단계 이상을 통과했는가"로 본다 — 이미 상위 단계를
+ * 통과한 학생은 하위 단계도 마친 것이므로 미완료로 세지 않는다.
+ *
+ * students: [{ number, name }], docs: 학급 전체 진도 문서
+ */
+export function summarizeClassProgressWithRoster(students, docs, level) {
+  const lvl = parseInt(level, 10);
+  const roster = Array.isArray(students) ? students : [];
+  const records = Array.isArray(docs) ? docs : [];
+
+  const passedNumbers = new Set(
+    records
+      .filter((doc) => parseInt(doc.level, 10) >= lvl)
+      .map((doc) => String(doc.studentNumber ?? '')),
+  );
+
+  const done = [];
+  const pending = [];
+  roster.forEach((student) => {
+    const key = String(student?.number ?? '');
+    const name = student?.name || `${key}번`;
+    (passedNumbers.has(key) ? done : pending).push({ number: key, name });
+  });
+
+  const sortByNumber = (a, b) => (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0);
+  done.sort(sortByNumber);
+  pending.sort(sortByNumber);
+
+  return {
+    level: lvl,
+    total: roster.length,
+    completed: done.length,
+    completedStudents: done,
+    pendingCount: pending.length,
+    pendingStudents: pending,
+    allDone: roster.length > 0 && pending.length === 0,
+  };
+}

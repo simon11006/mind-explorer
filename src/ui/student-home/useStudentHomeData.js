@@ -160,13 +160,17 @@ export function useStudentHomeData(userInfo) {
       const effectiveLevel = Number.isFinite(baseLevel)
         ? Math.min(MAX_LEVEL, Math.max(baseLevel, best ? best.level + (guided ? 0 : 1) : 1))
         : null;
-      const targetLevel = guided
-        ? (best ? best.level + 1 : curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING ? 1 : 2)
-        : effectiveLevel;
-      const waitingForTeacher = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING && !!best;
-      const wordPool = waitingForTeacher
-        ? []
-        : guided ? emotionsAtLevel(targetLevel) : effectiveLevel ? nextLevelEmotions(effectiveLevel) : [];
+      // 순차 학습: 통과한 다음 단계만, 그리고 교사가 연 단계를 넘지 않는다(EmotionLearning.jsx와 동일 규칙).
+      const passedLevel = best ? best.level : 0;
+      const openLevel = Number.isFinite(baseLevel) ? baseLevel : 1;
+      const hasMoreToLearn = passedLevel < openLevel;
+      const targetLevel = guided ? Math.min(passedLevel + 1, openLevel) : effectiveLevel;
+      // 준비 학습을 마친 학생은 교사를 기다리지 않고 스스로 잠금이 풀린다(2026-07-27 요청).
+      // 그래서 '선생님 기다리는 중' 상태는 더 이상 생기지 않고, 다음 단계 단어를 이어서 배운다.
+      const preparingLocked = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING && !best;
+      const wordPool = guided
+        ? (hasMoreToLearn ? emotionsAtLevel(targetLevel) : [])
+        : effectiveLevel ? nextLevelEmotions(effectiveLevel) : [];
       const remainingWordCount = wordPool.filter((e) => !(e.name in learnedWords)).length;
 
       const dailyQuests = buildDailyQuests({
@@ -175,7 +179,7 @@ export function useStudentHomeData(userInfo) {
         classLevel: targetLevel,
         learnedWords,
         remainingWordCount,
-        emotionLocked: curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING,
+        emotionLocked: preparingLocked,
       });
       const missionItems = buildTeacherMissionItems({ missions, tests, emotions, todayYmd });
       const homeItems = materializeStudentHomeItems(homeConfig);

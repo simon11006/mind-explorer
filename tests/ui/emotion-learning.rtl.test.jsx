@@ -65,15 +65,36 @@ describe('EmotionLearning 마음 탐정 미션', () => {
     expect(container.textContent).toContain(`단어 ${pool.length}개 중 ${pool.length}번째`);
     await completeMission(container, pool[pool.length - 1].name);
     expect(io.onSaveProgress).toHaveBeenCalledWith(expect.objectContaining({ level: 1 }));
-    expect(container.textContent).toContain('선생님이 학급의 1단계를 시작하면');
+    // 2026-07-27: 다 배우면 교사를 기다리지 않고 곧바로 나침반을 쓸 수 있다고 안내한다.
+    expect(container.textContent).toContain('이제 감정 나침반에서 이 단어들을 고를 수 있어요');
+    expect(container.textContent).not.toContain('선생님이 학급의 1단계를 시작하면');
   });
 
-  it('준비 학습을 마친 학생은 교사가 1단계를 시작할 때까지 기다린다', async () => {
+  // 순차 학습(2026-07-27): 교사가 연 단계를 넘어서 앞서 나가지 않고,
+  // 이전 단계를 못 끝낸 학생은 그 단계부터 다시 이어서 배운다.
+  it('열린 단계를 모두 배우면 더 배울 단어가 없어 복습 화면이 된다', async () => {
     const access = new Number(1);
-    access.curriculumMode = 'level-one-preparing';
+    access.curriculumMode = 'level-one-active';
     const { container } = await renderLearning({ level: access, completedLevel: 1 });
-    expect(container.textContent).toContain('1단계 준비를 모두 마쳤어요');
-    expect(container.textContent).toContain('선생님이 우리 반의 1단계를 시작하면');
+    expect(container.textContent).not.toContain('단어 1개 중');
+    expect(container.querySelector('.el-quiz-option')).toBeNull();
+  });
+
+  it('교사가 2단계를 열어도 1단계를 못 끝낸 학생은 1단계부터 배운다', async () => {
+    const level1 = emotionsAtLevel(1);
+    const access = new Number(2);
+    access.curriculumMode = 'level-one-active';
+    const { container } = await renderLearning({ level: access, completedLevel: 0 }, makeIo({ words: {} }));
+    // 2단계 단어가 아니라 1단계 단어 수만큼 남아 있어야 한다.
+    expect(container.textContent).toContain(`단어 ${level1.length}개 중 1번째`);
+  });
+
+  it('1단계를 끝낸 학생은 교사가 연 2단계를 이어서 배운다', async () => {
+    const level2 = emotionsAtLevel(2);
+    const access = new Number(2);
+    access.curriculumMode = 'level-one-active';
+    const { container } = await renderLearning({ level: access, completedLevel: 1 }, makeIo({ words: {} }));
+    expect(container.textContent).toContain(`단어 ${level2.length}개 중 1번째`);
   });
 
   it('단서와 감정 이름 단계까지 사건 그림과 짧은 이야기를 유지한다', async () => {

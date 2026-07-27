@@ -133,16 +133,24 @@ export function EmotionLearning({
     MAX_LEVEL,
     Math.max(baseLevel, Number.isFinite(completedLevel) ? completedLevel + 1 : 1),
   );
+  // 순차 학습(2026-07-27 요청): 학생은 자기가 통과한 다음 단계만 배운다. 교사가 2단계를
+  // 열어도 1단계를 못 끝낸 학생은 1단계부터 다시 이어서 하고, 1단계를 끝내야 2단계가 열린다.
+  // 또 교사가 연 단계(baseLevel)보다 앞서 나가지도 않는다.
+  const passedLevel = Number.isFinite(completedLevel) ? completedLevel : 0;
+  const hasMoreToLearn = passedLevel < baseLevel;
   const targetLevel = guidedCurriculum
-    ? Math.min(MAX_LEVEL + 1, Number.isFinite(completedLevel)
-      ? completedLevel + 1
-      : curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING ? 1 : 2)
+    ? Math.min(passedLevel + 1, baseLevel)
     : effectiveLevel;
-  const waitingForTeacher = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
-    && Number.isFinite(completedLevel) && completedLevel >= 1;
+  // 2026-07-27: 준비 학습을 마치면 교사가 1단계를 열 때까지 '대기' 화면에 머물렀는데,
+  // 이제 학생별로 잠금이 풀리므로(effective-level.js) 대기 상태 자체를 없앴다.
+  // 마친 학생은 곧바로 다음 단계 단어 학습으로 넘어간다.
   const pool = useMemo(
-    () => (guidedCurriculum ? emotionsAtLevel(targetLevel) : nextLevelEmotions(effectiveLevel)),
-    [guidedCurriculum, targetLevel, effectiveLevel],
+    () => {
+      if (!guidedCurriculum) return nextLevelEmotions(effectiveLevel);
+      // 열린 단계를 다 배웠으면 배울 것이 없다 — 교사가 다음 단계를 열 때까지 복습 화면.
+      return hasMoreToLearn ? emotionsAtLevel(targetLevel) : [];
+    },
+    [guidedCurriculum, hasMoreToLearn, targetLevel, effectiveLevel],
   );
   const isMaxed = pool.length === 0;
 
@@ -164,10 +172,6 @@ export function EmotionLearning({
       }
       if (!alive) return;
       setWords(map);
-      if (waitingForTeacher) {
-        setView('waiting');
-        return;
-      }
       if (isMaxed) {
         setView('review');
         return;
@@ -422,29 +426,10 @@ export function EmotionLearning({
           <div className="el-celebrate-icon">🏆</div>
           <h2 className="el-title">레벨 {unlockedLevel} 단어를 모두 배웠어요!</h2>
           {justLeveled && <p className="el-subtitle">감정 단어 {pool.length}개 완성 · 보너스 +{XP_RULES.learningLevelPassed} XP</p>}
-          <p className="el-cta-copy">
-            {curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
-              ? '선생님이 학급의 1단계를 시작하면 감정 나침반이 열려요.'
-              : '이제 감정 나침반에서 이 단어들을 고를 수 있어요.'}
-          </p>
+          <p className="el-cta-copy">이제 감정 나침반에서 이 단어들을 고를 수 있어요.</p>
           <div className="el-actions el-actions-col">
-            {curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
-              ? null
-              : <button className="el-quiz-btn" onClick={onOpenCompass}>🧭 나침반에서 새 단어 써보기</button>}
+            <button className="el-quiz-btn" onClick={onOpenCompass}>🧭 나침반에서 새 단어 써보기</button>
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (view === 'waiting') {
-    return (
-      <div className="el-root el-root-narrow">
-        <div className="el-celebrate">
-          <div className="el-celebrate-icon">🌱</div>
-          <h2 className="el-title">1단계 준비를 모두 마쳤어요!</h2>
-          <p className="el-cta-copy">선생님이 우리 반의 1단계를 시작하면 감정 나침반을 사용할 수 있어요.</p>
-          <div className="el-waiting-note">기본 감정 10개 학습 완료</div>
         </div>
       </div>
     );

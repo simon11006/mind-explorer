@@ -23,6 +23,7 @@ export function TeacherEmotionLevelControl({
   curriculumMode = EMOTION_CURRICULUM_MODES.LEGACY,
   curriculumSaving = false,
   onCurriculumModeChange,
+  rosterProgress = null,
 }) {
   // pending = 화면에서 고른 단계(미저장). 저장하면 classic이 새 level로 재렌더 → 동기화.
   const [pending, setPending] = useState(level);
@@ -183,7 +184,31 @@ export function TeacherEmotionLevelControl({
       {/* 현재 단계를 통과한 학생 현황. 예전에는 1단계 준비 학습 중에만 보여서, 그 뒤로는
           "우리 반이 이 단계를 다 익혔는지" 확인할 방법이 없었다(2026-07-27 사용자 문의).
           값은 이미 조회되고 있었으므로 표시 조건만 넓혔다. */}
-      {!isPreparing && progressSummary ? (
+      {rosterProgress ? (
+        <div className={`telc-progress${rosterProgress.allDone ? ' is-done' : ''}`}>
+          <div className="telc-progress-head">
+            <span>{level}단계 학습 완료</span>
+            <strong>{rosterProgress.completed} / {rosterProgress.total}명</strong>
+          </div>
+          {rosterProgress.pendingCount > 0 ? (
+            <>
+              <p className="telc-progress-pending-title">
+                아직 못 마친 학생 {rosterProgress.pendingCount}명
+              </p>
+              <p className="telc-progress-names">
+                {rosterProgress.pendingStudents.map((s) => `${s.number}번 ${s.name}`).join(', ')}
+              </p>
+              <p className="telc-progress-note">
+                이 학생들은 다음 단계를 열어도 {level}단계부터 이어서 배웁니다. 이전 단계를 마쳐야 다음 단계로 넘어가요.
+              </p>
+            </>
+          ) : (
+            <p className="telc-progress-done">
+              반 전체가 {level}단계를 마쳤어요. 다음 단계를 열어도 좋아요.
+            </p>
+          )}
+        </div>
+      ) : !isPreparing && progressSummary ? (
         <div className="telc-progress">
           <div className="telc-progress-head">
             <span>{level}단계 학습 완료</span>
@@ -194,9 +219,6 @@ export function TeacherEmotionLevelControl({
           ) : (
             <p className="telc-progress-empty">아직 이 단계를 통과한 학생이 없어요.</p>
           )}
-          <p className="telc-progress-note">
-            반 전체가 익혔다고 판단되면 위에서 단계를 올려주세요. 단계는 자동으로 오르지 않아요.
-          </p>
         </div>
       ) : null}
 

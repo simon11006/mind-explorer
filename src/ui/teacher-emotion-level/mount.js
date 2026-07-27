@@ -3,7 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { TeacherEmotionLevelControl } from './TeacherEmotionLevelControl.jsx';
 import { AppState } from '../../app/app-classic.js';
-import { db, doc, getDoc, setDoc } from '../../app/firebase.js';
+import { db, doc, collection, query, where, getDoc, getDocs, setDoc } from '../../app/firebase.js';
+import { queryStudents } from '../../data/students-repository.js';
+import { summarizeClassProgressWithRoster } from '../../data/emotion-learning-progress.js';
 import {
   fetchClassEmotionInfo,
   saveClassEmotionCurriculumMode,
@@ -12,10 +14,13 @@ import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
 
 const roots = new WeakMap();
 const fsDeps = { db, doc, getDoc, setDoc };
+const queryDeps = { db, collection, query, where, getDocs };
 
 function TeacherEmotionLevelControlConnected(props) {
   const [mode, setMode] = useState(EMOTION_CURRICULUM_MODES.LEGACY);
   const [saving, setSaving] = useState(false);
+  const [roster, setRoster] = useState(null);
+  const [progressDocs, setProgressDocs] = useState(null);
 
   useEffect(() => {
     let alive = true;
@@ -24,6 +29,25 @@ function TeacherEmotionLevelControlConnected(props) {
     fetchClassEmotionInfo(user, fsDeps)
       .then((info) => { if (alive) setMode(info.curriculumMode); })
       .catch((error) => console.warn('감정 시작 방식 조회 실패(기존 운영 사용):', error));
+    // 미완료 학생을 가려내려면 학급 명단이 필요하다. classic(main-classic.js)은 축소 전용이라
+    // 그쪽에 조회를 추가하지 않고 여기서 직접 가져온다.
+    Promise.all([
+      queryStudents([
+        ['school', '==', user.school],
+        ['grade', '==', String(user.grade)],
+        ['class', '==', String(user.class)],
+      ], queryDeps),
+      // 진도 문서는 classic이 이미 window에 노출한 조회기를 그대로 쓴다(중복 구현 방지).
+      typeof window.getClassEmotionLearningProgress === 'function'
+        ? window.getClassEmotionLearningProgress(user.school, user.grade, user.class)
+        : Promise.resolve([]),
+    ])
+      .then(([list, docs]) => {
+        if (!alive) return;
+        setRoster(list);
+        setProgressDocs(docs || []);
+      })
+      .catch((error) => console.warn('학급 명단/진도 조회 실패(미완료 명단 생략):', error));
     return () => { alive = false; };
   }, []);
 
@@ -48,11 +72,18 @@ function TeacherEmotionLevelControlConnected(props) {
     }
   }
 
+  // 명단과 진도 문서가 모두 있을 때만 미완료 명단을 계산한다. 하나라도 없으면 기존
+  // 완료 인원 요약(props.progressSummary)만 그대로 쓴다.
+  const rosterProgress = roster && progressDocs
+    ? summarizeClassProgressWithRoster(roster, progressDocs, props.level)
+    : null;
+
   return React.createElement(TeacherEmotionLevelControl, {
     ...props,
     curriculumMode: mode,
     curriculumSaving: saving,
     onCurriculumModeChange: changeMode,
+    rosterProgress,
   });
 }
 

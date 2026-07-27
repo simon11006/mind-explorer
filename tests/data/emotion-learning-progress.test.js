@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   progressDocId,
   buildProgressPayload,
+  summarizeClassProgressWithRoster,
   summarizeClassProgress,
   bestCompletedLevel,
 } from '../../src/data/emotion-learning-progress.js';
@@ -55,5 +56,48 @@ describe('bestCompletedLevel', () => {
   });
   it('기록 없으면 null', () => {
     expect(bestCompletedLevel([])).toBe(null);
+  });
+});
+
+// 교사가 다음 단계를 열기 전에 "누가 아직 못 마쳤는지" 확인하려면 완료자보다 미완료자가
+// 필요하다(2026-07-27 요청). 순차 학습이라 미완료 학생은 다음 단계로 못 넘어간다.
+describe('summarizeClassProgressWithRoster', () => {
+  const roster = [
+    { number: 1, name: '권율' },
+    { number: 2, name: '지우' },
+    { number: 3, name: '하진' },
+  ];
+
+  it('명단과 대조해 완료·미완료를 나눈다', () => {
+    const result = summarizeClassProgressWithRoster(roster, [{ studentNumber: '1', level: 1 }], 1);
+    expect(result.total).toBe(3);
+    expect(result.completed).toBe(1);
+    expect(result.pendingCount).toBe(2);
+    expect(result.pendingStudents.map((s) => s.name)).toEqual(['지우', '하진']);
+    expect(result.allDone).toBe(false);
+  });
+
+  it('상위 단계를 통과한 학생은 하위 단계도 마친 것으로 센다', () => {
+    const result = summarizeClassProgressWithRoster(roster, [
+      { studentNumber: '1', level: 1 },
+      { studentNumber: '2', level: 3 },
+    ], 1);
+    expect(result.completed).toBe(2);
+    expect(result.pendingStudents.map((s) => s.name)).toEqual(['하진']);
+  });
+
+  it('모두 마치면 allDone이 참이 된다', () => {
+    const docs = roster.map((s) => ({ studentNumber: String(s.number), level: 2 }));
+    const result = summarizeClassProgressWithRoster(roster, docs, 2);
+    expect(result.allDone).toBe(true);
+    expect(result.pendingCount).toBe(0);
+  });
+
+  it('번호 순으로 정렬하고 빈 입력도 안전하게 다룬다', () => {
+    const shuffled = [{ number: 3, name: '하진' }, { number: 1, name: '권율' }];
+    expect(summarizeClassProgressWithRoster(shuffled, [], 1).pendingStudents.map((s) => s.name))
+      .toEqual(['권율', '하진']);
+    expect(summarizeClassProgressWithRoster(null, null, 1).total).toBe(0);
+    expect(summarizeClassProgressWithRoster([], [], 1).allDone).toBe(false);
   });
 });

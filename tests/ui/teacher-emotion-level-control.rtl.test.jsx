@@ -187,14 +187,49 @@ describe('TeacherEmotionLevelControl (RTL)', () => {
 describe('단계별 학습 완료 현황', () => {
   const summary = { completed: 2, names: ['권율', '지우'] };
 
-  it('운영 중인 단계에서 완료 인원과 이름을 보여준다', () => {
+  it('명단이 아직 없으면 완료 인원과 이름만 보여준다(폴백)', () => {
     const { container } = render(
       <TeacherEmotionLevelControl level={3} max={8} emotions={[]} next={[]} progressSummary={summary} />
     );
     expect(container.textContent).toContain('3단계 학습 완료');
     expect(container.textContent).toContain('2명');
     expect(container.textContent).toContain('권율, 지우');
-    expect(container.textContent).toContain('자동으로 오르지 않아요');
+  });
+
+  // 교사가 다음 단계를 열기 전에 누구를 챙겨야 하는지 보려면 미완료 명단이 필요하다.
+  it('명단이 있으면 미완료 학생을 번호와 이름으로 보여준다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl
+        level={2} max={8} emotions={[]} next={[]}
+        rosterProgress={{
+          level: 2, total: 3, completed: 1,
+          completedStudents: [{ number: '1', name: '권율' }],
+          pendingCount: 2,
+          pendingStudents: [{ number: '2', name: '지우' }, { number: '3', name: '하진' }],
+          allDone: false,
+        }}
+      />
+    );
+    expect(container.textContent).toContain('1 / 3명');
+    expect(container.textContent).toContain('아직 못 마친 학생 2명');
+    expect(container.textContent).toContain('2번 지우, 3번 하진');
+    // 순차 학습이라는 점을 교사가 알 수 있어야 한다.
+    expect(container.textContent).toContain('이전 단계를 마쳐야 다음 단계로 넘어가요');
+  });
+
+  it('반 전체가 마치면 다음 단계를 열어도 좋다고 안내한다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl
+        level={2} max={8} emotions={[]} next={[]}
+        rosterProgress={{
+          level: 2, total: 2, completed: 2,
+          completedStudents: [{ number: '1', name: '권율' }, { number: '2', name: '지우' }],
+          pendingCount: 0, pendingStudents: [], allDone: true,
+        }}
+      />
+    );
+    expect(container.textContent).toContain('반 전체가 2단계를 마쳤어요');
+    expect(container.querySelector('.telc-progress.is-done')).toBeTruthy();
   });
 
   it('아직 통과한 학생이 없으면 그렇게 안내한다', () => {
