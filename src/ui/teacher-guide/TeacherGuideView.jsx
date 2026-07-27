@@ -53,9 +53,10 @@ function CadenceCard({ cadence }) {
   );
 }
 
-function GuideSection({ title, children }) {
+// wide: 목록이 길어 좁은 칸에 넣으면 읽기 어려운 섹션(운영 순서 등)은 한 줄 전체를 쓴다.
+function GuideSection({ title, children, wide = false }) {
   return (
-    <section className="tg-section">
+    <section className={`tg-section${wide ? ' tg-section--wide' : ''}`}>
       <h4 className="tg-section-title">{title}</h4>
       {children}
     </section>
@@ -133,7 +134,7 @@ function GuideCard({ guide, open, onToggle }) {
         </GuideSection>
 
         {guide.workflow ? (
-          <GuideSection title={guide.workflow.title}>
+          <GuideSection title={guide.workflow.title} wide>
             <p className="tg-workflow-intro">{guide.workflow.intro}</p>
             <ol className="tg-workflow">
               {guide.workflow.steps.map((step, index) => (

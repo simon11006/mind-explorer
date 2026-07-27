@@ -14,6 +14,20 @@ export function resolveEmotionCurriculumMode(settingData) {
     : EMOTION_CURRICULUM_MODES.LEGACY;
 }
 
+/*
+ * 학급이 감정 학습을 "시작한 단계". 교사가 4단계부터 시작하면 1~3단계는 배울 필요가 없다
+ * (2026-07-27 사용자 확인). 순차 학습 규칙은 이 시작 단계 이후부터만 적용된다 —
+ * 시작 단계 아래는 아예 커리큘럼에 없는 것으로 본다.
+ * 저장값이 없으면(기존 학급) 현재 단계를 시작 단계로 본다.
+ */
+export function resolveEmotionStartLevel(settingData, currentLevel) {
+  const raw = parseInt(settingData?.emotionStartLevel, 10);
+  const current = parseInt(currentLevel, 10);
+  const fallback = Number.isFinite(current) && current >= 1 ? current : 1;
+  if (!Number.isFinite(raw) || raw < 1) return fallback;
+  return Math.min(raw, MAX_LEVEL);
+}
+
 // 학급 설정 문서 id: 학교_학년_반 (특수문자 제거 — comprehensive_reports와 동일한 정규화 규칙).
 export function classSettingsDocId(school, grade, cls) {
   const san = (v) => String(v == null ? '' : v).replace(/[^a-zA-Z0-9가-힣]/g, '');

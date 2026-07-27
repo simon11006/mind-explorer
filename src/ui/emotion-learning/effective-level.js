@@ -35,7 +35,7 @@ async function studentPassedLevel(user) {
   return best ? best.level : 0;
 }
 
-export function buildStudentEmotionAccess(baseLevel, passedLevel, words, curriculumMode = EMOTION_CURRICULUM_MODES.LEGACY) {
+export function buildStudentEmotionAccess(baseLevel, passedLevel, words, curriculumMode = EMOTION_CURRICULUM_MODES.LEGACY, startLevel = 1) {
   const guided = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
     || curriculumMode === EMOTION_CURRICULUM_MODES.ACTIVE;
   const effectiveLevel = guided
@@ -48,6 +48,8 @@ export function buildStudentEmotionAccess(baseLevel, passedLevel, words, curricu
   // (2026-07-27 사용자 요청). 아직 못 배운 학생만 잠긴 채로 학습을 이어간다.
   access.initialLearningRequired = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
     && !(passedLevel > 0);
+  // 학급이 몇 단계부터 시작했는지 — 그 아래 단계는 배울 대상이 아니다.
+  access.startLevel = Math.max(1, parseInt(startLevel, 10) || 1);
   access.learnedEmotionNames = access.initialLearningRequired ? [] : learnedNames(words);
   return access;
 }
@@ -59,7 +61,7 @@ async function studentEmotionAccess(baseLevel, user) {
     fetchStudentWordProgress(identity, fsDeps),
     fetchClassEmotionInfo(identity, fsDeps),
   ]);
-  return buildStudentEmotionAccess(baseLevel, passed, words, info.curriculumMode);
+  return buildStudentEmotionAccess(baseLevel, passed, words, info.curriculumMode, info.startLevel);
 }
 
 export function installStudentEffectiveEmotionLevel() {

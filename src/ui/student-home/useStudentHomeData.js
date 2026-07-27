@@ -163,8 +163,11 @@ export function useStudentHomeData(userInfo) {
       // 순차 학습: 통과한 다음 단계만, 그리고 교사가 연 단계를 넘지 않는다(EmotionLearning.jsx와 동일 규칙).
       const passedLevel = best ? best.level : 0;
       const openLevel = Number.isFinite(baseLevel) ? baseLevel : 1;
-      const hasMoreToLearn = passedLevel < openLevel;
-      const targetLevel = guided ? Math.min(passedLevel + 1, openLevel) : effectiveLevel;
+      // 학급이 시작한 단계 아래는 배울 대상이 아니다(교사가 4단계부터 시작하면 1~3단계 생략).
+      const startLevel = Math.max(1, parseInt(classLevel?.startLevel, 10) || 1);
+      const nextToLearn = Math.max(passedLevel + 1, startLevel);
+      const hasMoreToLearn = nextToLearn <= openLevel;
+      const targetLevel = guided ? Math.min(nextToLearn, openLevel) : effectiveLevel;
       // 준비 학습을 마친 학생은 교사를 기다리지 않고 스스로 잠금이 풀린다(2026-07-27 요청).
       // 그래서 '선생님 기다리는 중' 상태는 더 이상 생기지 않고, 다음 단계 단어를 이어서 배운다.
       const preparingLocked = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING && !best;

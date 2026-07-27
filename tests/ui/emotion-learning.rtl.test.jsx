@@ -8,7 +8,7 @@ vi.mock('../../src/app/firebase.js', () => ({
 }));
 
 import { EmotionLearning } from '../../src/ui/emotion-learning/EmotionLearning.jsx';
-import { emotionsAtLevel, nextLevelEmotions } from '../../src/data/emotion-catalog.js';
+import { emotionsAtLevel, nextLevelEmotions, MAX_LEVEL } from '../../src/data/emotion-catalog.js';
 
 afterEach(cleanup);
 
@@ -170,5 +170,54 @@ describe('EmotionLearning 마음 탐정 미션', () => {
     const maxed = await renderLearning({ level: 8 });
     expect(maxed.container.textContent).toContain('감정 단어 사전');
     expect(maxed.container.querySelectorAll('.el-card').length).toBeGreaterThan(10);
+  });
+});
+
+// 8단계 전체와 '시작 단계' 규칙(2026-07-27 확인).
+describe('EmotionLearning 단계 진행', () => {
+  const access = (level, startLevel) => {
+    const a = new Number(level);
+    a.curriculumMode = 'level-one-active';
+    if (startLevel) a.startLevel = startLevel;
+    return a;
+  };
+
+  it('교사가 4단계부터 시작하면 1~3단계를 건너뛰고 4단계를 배운다', async () => {
+    const level4 = emotionsAtLevel(4);
+    const { container } = await renderLearning(
+      { level: access(4, 4), completedLevel: 0 },
+      makeIo({ words: {} }),
+    );
+    expect(container.textContent).toContain(`단어 ${level4.length}개 중 1번째`);
+  });
+
+  it('4단계로 시작한 학급에서 4단계를 마치면 5단계로 넘어간다', async () => {
+    const level5 = emotionsAtLevel(5);
+    const { container } = await renderLearning(
+      { level: access(5, 4), completedLevel: 4 },
+      makeIo({ words: {} }),
+    );
+    expect(container.textContent).toContain(`단어 ${level5.length}개 중 1번째`);
+  });
+
+  it('시작 단계 이후에는 순차 규칙이 그대로 적용된다(4단계 미완료면 6단계를 열어도 4단계)', async () => {
+    const level4 = emotionsAtLevel(4);
+    const { container } = await renderLearning(
+      { level: access(6, 4), completedLevel: 0 },
+      makeIo({ words: {} }),
+    );
+    expect(container.textContent).toContain(`단어 ${level4.length}개 중 1번째`);
+  });
+
+  it('1단계부터 8단계까지 각 단계의 단어를 순서대로 배운다', async () => {
+    for (let lv = 1; lv <= MAX_LEVEL; lv += 1) {
+      cleanup();
+      const pool = emotionsAtLevel(lv);
+      const { container } = await renderLearning(
+        { level: access(lv, 1), completedLevel: lv - 1 },
+        makeIo({ words: {} }),
+      );
+      expect(container.textContent, `${lv}단계 단어가 안 나옴`).toContain(`단어 ${pool.length}개 중 1번째`);
+    }
   });
 });

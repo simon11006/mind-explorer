@@ -137,10 +137,11 @@ export function EmotionLearning({
   // 열어도 1단계를 못 끝낸 학생은 1단계부터 다시 이어서 하고, 1단계를 끝내야 2단계가 열린다.
   // 또 교사가 연 단계(baseLevel)보다 앞서 나가지도 않는다.
   const passedLevel = Number.isFinite(completedLevel) ? completedLevel : 0;
-  const hasMoreToLearn = passedLevel < baseLevel;
-  const targetLevel = guidedCurriculum
-    ? Math.min(passedLevel + 1, baseLevel)
-    : effectiveLevel;
+  // 시작 단계가 4면 1~3단계는 배울 대상이 아니다 — 통과 기록이 없어도 4단계부터 시작한다.
+  const startLevel = Math.max(1, parseInt(level?.startLevel, 10) || 1);
+  const nextToLearn = Math.max(passedLevel + 1, startLevel);
+  const hasMoreToLearn = nextToLearn <= baseLevel;
+  const targetLevel = guidedCurriculum ? Math.min(nextToLearn, baseLevel) : effectiveLevel;
   // 2026-07-27: 준비 학습을 마치면 교사가 1단계를 열 때까지 '대기' 화면에 머물렀는데,
   // 이제 학생별로 잠금이 풀리므로(effective-level.js) 대기 상태 자체를 없앴다.
   // 마친 학생은 곧바로 다음 단계 단어 학습으로 넘어간다.

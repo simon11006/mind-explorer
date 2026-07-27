@@ -5,6 +5,7 @@ import {
   normalizeStudentHomeLinks,
   resolveEmotionLevel,
   resolveEmotionCurriculumMode,
+  resolveEmotionStartLevel,
   EMOTION_CURRICULUM_MODES,
 } from './class-settings.js';
 import { MAX_LEVEL, getDefaultLevel } from './emotion-catalog.js';
@@ -35,14 +36,18 @@ export async function fetchClassEmotionLevel(args, deps) {
 
 export async function fetchClassEmotionInfo(args, deps) {
   const data = await fetchClassSettings(args, deps);
+  const level = resolveEmotionLevel(data, args.grade);
   return {
-    level: resolveEmotionLevel(data, args.grade),
+    level,
     promptedSemester: data?.emotionLevelPromptedSemester || null,
     curriculumMode: resolveEmotionCurriculumMode(data),
+    startLevel: resolveEmotionStartLevel(data, level),
   };
 }
 
-export async function saveClassEmotionCurriculumMode({ school, grade, class: cls, mode, now }, deps) {
+// startLevel: 학급이 감정 학습을 시작하는 단계. 커리큘럼을 처음 켤 때 한 번만 기록하고
+// 이후 단계를 올려도 바뀌지 않는다(시작 단계 아래는 영원히 학습 대상이 아님).
+export async function saveClassEmotionCurriculumMode({ school, grade, class: cls, mode, startLevel, now }, deps) {
   const fs = requireFirestore(deps);
   const normalizedMode = Object.values(EMOTION_CURRICULUM_MODES).includes(mode)
     ? mode
@@ -54,6 +59,9 @@ export async function saveClassEmotionCurriculumMode({ school, grade, class: cls
     grade,
     class: cls,
     emotionCurriculumMode: normalizedMode,
+    ...(Number.isFinite(parseInt(startLevel, 10))
+      ? { emotionStartLevel: Math.max(1, parseInt(startLevel, 10)) }
+      : {}),
     updatedAt: now || new Date().toISOString(),
   }, { merge: true });
   return normalizedMode;

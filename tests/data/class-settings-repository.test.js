@@ -33,6 +33,8 @@ describe('class settings repository', () => {
       level: 4,
       promptedSemester: '2026-1',
       curriculumMode: 'legacy',
+      // 시작 단계 저장값이 없는 기존 학급은 현재 단계를 시작 단계로 본다.
+      startLevel: 4,
     });
     expect(deps.doc).toHaveBeenCalledWith(deps.db, CLASS_SETTINGS_COLLECTION, 'A초_3_2반');
   });
@@ -184,5 +186,31 @@ describe('class settings repository', () => {
       { id: 'valid', title: '학급 사이트', url: 'https://example.com/', icon: 'custom', customIcon },
       { id: 'invalid', title: '다른 사이트', url: 'https://other.example.com/', icon: 'globe' },
     ]);
+  });
+
+  // 교사가 4단계부터 시작하면 1~3단계는 학습 대상이 아니다(2026-07-27).
+  it('커리큘럼을 켤 때 시작 단계를 함께 기록한다', async () => {
+    const deps = fakeDeps();
+    await saveClassEmotionCurriculumMode({
+      school: 'A초', grade: 3, class: '2반', mode: 'level-one-active', startLevel: 4, now: 'now',
+    }, deps);
+    const payload = deps.setDoc.mock.calls[0][1];
+    expect(payload.emotionStartLevel).toBe(4);
+    expect(payload.emotionCurriculumMode).toBe('level-one-active');
+  });
+
+  it('시작 단계를 주지 않으면 기존 값을 덮어쓰지 않는다', async () => {
+    const deps = fakeDeps();
+    await saveClassEmotionCurriculumMode({
+      school: 'A초', grade: 3, class: '2반', mode: 'level-one-active', now: 'now',
+    }, deps);
+    expect(deps.setDoc.mock.calls[0][1]).not.toHaveProperty('emotionStartLevel');
+  });
+
+  it('저장된 시작 단계를 그대로 돌려준다', async () => {
+    const deps = fakeDeps({ emotionLevel: 6, emotionStartLevel: 4 });
+    const info = await fetchClassEmotionInfo({ school: 'A초', grade: 3, class: '2반' }, deps);
+    expect(info.startLevel).toBe(4);
+    expect(info.level).toBe(6);
   });
 });

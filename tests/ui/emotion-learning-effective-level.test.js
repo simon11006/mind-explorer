@@ -49,3 +49,17 @@ describe('student-specific emotion access', () => {
     expect(notYetActive.initialLearningRequired).toBe(false);
   });
 });
+
+// 학급이 4단계부터 시작하면 1~3단계는 배울 대상이 아니다(2026-07-27 확인).
+// 순차 학습 규칙은 시작 단계 이후부터만 적용된다.
+describe('학급 시작 단계', () => {
+  it('시작 단계를 access에 실어 보낸다', () => {
+    const access = buildStudentEmotionAccess(4, 0, {}, 'level-one-active', 4);
+    expect(access.startLevel).toBe(4);
+  });
+
+  it('시작 단계가 없으면 1로 본다', () => {
+    expect(buildStudentEmotionAccess(1, 0, {}, 'level-one-active').startLevel).toBe(1);
+    expect(buildStudentEmotionAccess(1, 0, {}, 'level-one-active', 0).startLevel).toBe(1);
+  });
+});

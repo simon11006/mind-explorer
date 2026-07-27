@@ -305,10 +305,11 @@
 
 .tg-card-body {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--mte-space-5);
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--mte-space-4);
   padding: var(--mte-space-5);
   background: var(--mte-bg-surface-muted);
+  align-items: start;
 }
 
 /* ⚠️ 이 규칙을 지우지 말 것. 위의 `display: grid`가 브라우저 기본 스타일시트의
@@ -324,14 +325,39 @@
 
 .tg-section {
   min-width: 0;
+  padding: var(--mte-space-4) var(--mte-space-5) var(--mte-space-5);
+  border-radius: var(--mte-radius-md);
+  background: var(--mte-bg-surface);
+  box-shadow: var(--mte-shadow-sm);
 }
 
+/* 목록이 긴 섹션(운영 순서)은 좁은 칸에서 줄이 계속 접혀 읽기 어렵다 — 한 줄 전체 사용. */
+.tg-section--wide {
+  grid-column: 1 / -1;
+}
+
+/* 제목은 왼쪽 세로 막대로 시작점을 표시하고, 본문보다 확실히 크게 둔다.
+   이전에는 본문과 크기 차이가 거의 없어 제목이 눈에 들어오지 않았다. */
 .tg-section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--mte-space-2);
   margin: 0 0 var(--mte-space-3);
-  font-size: var(--mte-font-size-xs);
+  padding-bottom: var(--mte-space-2);
+  border-bottom: 1px solid var(--mte-border-subtle);
+  font-size: var(--mte-font-size-sm);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--mte-text-brand);
+  letter-spacing: 0;
+  color: var(--mte-text-primary);
+}
+
+.tg-section-title::before {
+  content: '';
+  flex: none;
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--mte-color-brand-600);
 }
 
 .tg-origin-list {

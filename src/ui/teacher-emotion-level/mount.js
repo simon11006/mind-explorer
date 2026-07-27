@@ -56,7 +56,12 @@ function TeacherEmotionLevelControlConnected(props) {
     if (!user.school || !user.grade || !user.class || saving) return;
     setSaving(true);
     try {
-      const saved = await saveClassEmotionCurriculumMode({ ...user, mode: nextMode }, fsDeps);
+      // 커리큘럼을 켜는 순간의 학급 단계를 '시작 단계'로 기록한다. 4단계에서 시작하면
+      // 1~3단계는 학습 대상에서 빠지고, 이후 단계를 올려도 이 값은 바뀌지 않는다.
+      const saved = await saveClassEmotionCurriculumMode(
+        { ...user, mode: nextMode, startLevel: props.level },
+        fsDeps,
+      );
       setMode(saved);
       window.showNotification?.(
         saved === EMOTION_CURRICULUM_MODES.PREPARING
