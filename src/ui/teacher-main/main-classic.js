@@ -475,9 +475,9 @@ function createTabButtons() {
                 <i class='bx bx-book-content'></i>
                 <span>검사 안내서</span>
             </button>
-            <button class="tab-btn" data-tab="growth-cards">
-                <i class='bx bx-medal'></i>
-                <span>성장 카드 안내</span>
+            <button class="tab-btn" data-tab="growth-system">
+                <i class='bx bx-been-here'></i>
+                <span>성장 시스템 안내</span>
             </button>
             <button class="tab-btn" data-tab="settings">
                 <i class='bx bx-cog'></i>
@@ -531,9 +531,9 @@ function createTabButtons() {
                 <i class='bx bx-book-content'></i>
                 <span>검사 안내서</span>
             </button>
-            <button class="tab-btn" data-tab="growth-cards">
-                <i class='bx bx-medal'></i>
-                <span>성장 카드 안내</span>
+            <button class="tab-btn" data-tab="growth-system">
+                <i class='bx bx-been-here'></i>
+                <span>성장 시스템 안내</span>
             </button>
             <button class="tab-btn" data-tab="settings">
                 <i class='bx bx-cog'></i>
@@ -871,7 +871,7 @@ async function loadTab(tabName) {
         'growth-trend': '성장 추이 분석 데이터를 처리하는 중',
         'student-home': '학생 화면 구성을 불러오는 중',
         'assessment-guide': '검사 안내서를 불러오는 중',
-        'growth-cards': '성장 카드 안내를 불러오는 중',
+        'growth-system': '성장 시스템 안내를 불러오는 중',
         'settings': TeacherDashboard.isAdminMode ? '관리자 설정을 불러오는 중' : '개인 설정을 불러오는 중'
     };
 
@@ -991,8 +991,8 @@ async function loadTab(tabName) {
                 window.mountTeacherGuideView(contentArea);
                 break;
 
-            case 'growth-cards':
-                window.mountTeacherCardsView(contentArea);
+            case 'growth-system':
+                window.mountTeacherGrowthSystemView(contentArea);
                 break;
 
             case 'settings':
