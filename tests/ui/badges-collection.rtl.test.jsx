@@ -94,13 +94,40 @@ describe('BadgesCollection (RTL)', () => {
     expect(container.querySelector('.new-badge-floating').textContent).toBe('NEW!');
   });
 
-  it('renders not-earned badge hint text in not-earned tab', () => {
+  it('renders not-earned badge hint text in not-earned tab (교사 전용)', () => {
     const { container } = render(
-      <BadgesCollection earnedCount={2} totalCount={3} earnedBadges={EARNED_BADGES} notEarnedBadges={NOT_EARNED_BADGES} />
+      <BadgesCollection showDetail earnedCount={2} totalCount={3} earnedBadges={EARNED_BADGES} notEarnedBadges={NOT_EARNED_BADGES} />
     );
     const notEarnedTab = container.querySelector('[data-tab="not-earned"]');
     fireEvent.click(notEarnedTab);
     expect(container.textContent).toContain('23일 더 기록하면 획득!');
+  });
+
+  // 이번 변경의 핵심: 학생에게 획득 조건이 보이면 카드를 노려 같은 감정을 반복 기록한다.
+  it('showDetail이 없으면(학생) 획득 조건과 설명을 렌더하지 않는다', () => {
+    const { container } = render(
+      <BadgesCollection earnedCount={2} totalCount={3} earnedBadges={EARNED_BADGES} notEarnedBadges={NOT_EARNED_BADGES} />
+    );
+    fireEvent.click(container.querySelector('[data-tab="not-earned"]'));
+    expect(container.textContent).not.toContain('23일 더 기록하면 획득!');
+    expect(container.querySelector('.badge-hint')).toBeNull();
+    expect(container.querySelector('.badge-description')).toBeNull();
+    // 제목은 그대로 보여야 한다.
+    expect(container.querySelector('.badge-name')).toBeTruthy();
+  });
+
+  it('카드에 경험치를 표시한다', () => {
+    const { container } = render(
+      <BadgesCollection
+        earnedCount={1} totalCount={2} earnedXp={9} totalAvailableXp={30}
+        earnedBadges={[{ type: 'first-step', icon: '🔥', name: '첫 걸음 카드', xp: 3, earnedText: '획득: 오늘' }]}
+        notEarnedBadges={[{ type: 'total-10-days', icon: '🎯', name: '10일 달성 카드', xp: 6 }]}
+      />
+    );
+    expect(container.textContent).toContain('+3 XP');
+    expect(container.textContent).toContain('9 XP');
+    fireEvent.click(container.querySelector('[data-tab="not-earned"]'));
+    expect(container.textContent).toContain('+6 XP');
   });
 
   it('shows empty badges message when earnedCount=0', () => {

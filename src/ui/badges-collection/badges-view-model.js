@@ -1,53 +1,34 @@
-// 배지 컬렉션 화면의 순수 계산 로직. student-dashboard.js의 loadBadgesCollection()이
-// 갖고 있던 Firestore 조회 이후 계산(획득/미획득 분류, 진행률, 번역 텍스트 구성)을 그대로 옮긴 것이다.
-// 동작 보존: 입력(userBadges, t, now)이 같으면 기존 코드와 동일한 view-model을 반환한다.
+// 성장 카드 컬렉션 화면의 순수 계산 로직. student-dashboard.js의 loadBadgesCollection()이
+// 갖고 있던 Firestore 조회 이후 계산(획득/미획득 분류, 진행률, 번역 텍스트 구성)을 옮긴 것이다.
+//
+// 2026-07-27: 카드 목록·아이콘·설명·경험치의 출처를 badge-catalog.js로 옮겼다. 이 파일에
+// 있던 BADGE_ICON_MAP / DEFAULT_BADGE_INFO / ALL_BADGE_TYPES 하드코딩 3종은 카탈로그와
+// 이중 관리되던 것이라 제거하고 재수출만 남긴다.
+//
+// audience로 공개 범위를 가른다.
+//  - 'student': 카드 제목·아이콘·경험치만. description/hint는 빈 문자열로 비운다.
+//    획득 조건이 학생에게 보이면 카드를 얻으려고 같은 감정을 반복 기록하는 일이 생겨
+//    감정 기록 자체가 왜곡된다(2026-07-27 사용자 보고).
+//  - 'teacher': 설명과 획득 조건까지 전부. 교사가 카드를 지도 자료로 쓸 수 있어야 한다.
 
-export const BADGE_ICON_MAP = {
-  'first-step': '🔥', 'consecutive-3-days': '⚡', 'consecutive-5-days': '🏆', 'consecutive-10-days': '🏃',
-  'total-10-days': '🎯', 'total-20-days': '📝', 'total-40-days': '🌟', 'total-60-days': '💎',
-  'total-80-days': '👑', 'total-100-days': '🏅', 'total-150-days': '🌈', 'emotion-diversity': '🌈',
-  'emotion-explorer': '🎨', 'happy-master': '😊', 'calm-master': '😌', 'excited-expert': '😃',
-  'boredom-overcome': '😐', 'curiosity-finder': '😨', 'rest-needed': '😤', 'sadness-understanding': '😢',
-  'anger-control': '😠', 'worry-release': '😰', 'emotion-controller': '💪', 'mood-changer': '🌅',
-  'monthly-completion': '🌟',
-};
+import {
+  BADGE_CATALOG, ALL_BADGE_TYPES, badgeCard, badgeXp,
+} from '../../data/badge-catalog.js';
 
-export const DEFAULT_BADGE_INFO = {
-  'first-step': { name: '첫 걸음 배지', description: '첫 감정 기록 완료!', hint: '감정을 한 번 기록하면 획득!' },
-  'consecutive-3-days': { name: '3일 연속 배지', description: '평일 3일 연속 기록!', hint: '평일 기준 3일 연속 기록하면 획득!' },
-  'consecutive-5-days': { name: '5일 연속 배지', description: '평일 5일 연속 기록!', hint: '평일 기준 5일 연속 기록하면 획득!' },
-  'consecutive-10-days': { name: '10일 연속 배지', description: '평일 10일 연속 기록!', hint: '평일 기준 10일 연속 기록하면 획득!' },
-  'total-10-days': { name: '10일 달성 배지', description: '총 10일 기록 완료!', hint: '총 10일 기록하면 획득!' },
-  'total-20-days': { name: '20일 달성 배지', description: '총 20일 기록 완료!', hint: '총 20일 기록하면 획득!' },
-  'total-40-days': { name: '40일 달성 배지', description: '총 40일 기록 완료!', hint: '총 40일 기록하면 획득!' },
-  'total-60-days': { name: '60일 달성 배지', description: '총 60일 기록 완료!', hint: '총 60일 기록하면 획득!' },
-  'total-80-days': { name: '80일 달성 배지', description: '총 80일 기록 완료!', hint: '총 80일 기록하면 획득!' },
-  'total-100-days': { name: '100일 달성 배지', description: '총 100일 기록 완료!', hint: '총 100일 기록하면 획득!' },
-  'total-150-days': { name: '150일 달성 배지', description: '총 150일 기록 완료!', hint: '총 150일 기록하면 획득!' },
-  'emotion-diversity': { name: '감정 다양성 배지', description: '9가지 감정 모두 기록!', hint: '9가지 감정을 모두 기록하면 획득!' },
-  'emotion-explorer': { name: '감정 탐험가 배지', description: '6가지 이상 감정 기록!', hint: '6가지 이상 감정을 기록하면 획득!' },
-  'happy-master': { name: '행복 마스터 배지', description: '행복해를 15번 기록!', hint: '행복해 감정을 15번 기록하면 획득!' },
-  'calm-master': { name: '평온함의 달인 배지', description: '편안해를 10번 기록!', hint: '편안해 감정을 10번 기록하면 획득!' },
-  'excited-expert': { name: '기대감 전문가 배지', description: '기대돼를 10번 기록!', hint: '기대돼 감정을 10번 기록하면 획득!' },
-  'boredom-overcome': { name: '지루함 극복 배지', description: '지루해를 5번 기록!', hint: '지루해 감정을 5번 기록하면 획득!' },
-  'curiosity-finder': { name: '호기심 발견 배지', description: '궁금해를 8번 기록!', hint: '궁금해 감정을 8번 기록하면 획득!' },
-  'rest-needed': { name: '휴식 필요 배지', description: '피곤해를 5번 기록!', hint: '피곤해 감정을 5번 기록하면 획득!' },
-  'sadness-understanding': { name: '슬픔 이해하기 배지', description: '슬퍼를 5번 기록!', hint: '슬퍼 감정을 5번 기록하면 획득!' },
-  'anger-control': { name: '화 다스리기 배지', description: '화가 나를 5번 기록!', hint: '화가 나 감정을 5번 기록하면 획득!' },
-  'worry-release': { name: '걱정 털어내기 배지', description: '걱정돼를 5번 기록!', hint: '걱정돼 감정을 5번 기록하면 획득!' },
-  'emotion-controller': { name: '감정 조절사 배지', description: '부정→긍정 감정 변화!', hint: '부정적 감정 후 긍정적 감정을 기록하면 획득!' },
-  'mood-changer': { name: '기분 전환 배지', description: '같은 날 감정 변화!', hint: '같은 날 감정을 긍정적으로 바꿔 기록하면 획득!' },
-  'monthly-completion': { name: '한 달 완성 배지', description: '한 달 모든 평일 기록!', hint: '한 달 동안 모든 평일에 기록하면 획득!' },
-};
+export { ALL_BADGE_TYPES, badgeXp };
 
-export const ALL_BADGE_TYPES = [
-  'first-step', 'consecutive-3-days', 'consecutive-5-days', 'consecutive-10-days',
-  'total-10-days', 'total-20-days', 'total-40-days', 'total-60-days', 'total-80-days',
-  'total-100-days', 'total-150-days', 'emotion-diversity', 'emotion-explorer',
-  'happy-master', 'calm-master', 'excited-expert', 'boredom-overcome', 'curiosity-finder',
-  'rest-needed', 'sadness-understanding', 'anger-control', 'worry-release',
-  'emotion-controller', 'mood-changer', 'monthly-completion',
-];
+/** 아이콘 조회 맵 — 기존 공개 API 호환을 위해 카탈로그에서 파생해 유지한다. */
+export const BADGE_ICON_MAP = Object.fromEntries(
+  BADGE_CATALOG.map((card) => [card.type, card.icon]),
+);
+
+/** 기본 카드 문안 — 기존 공개 API 호환을 위해 카탈로그에서 파생해 유지한다. */
+export const DEFAULT_BADGE_INFO = Object.fromEntries(
+  BADGE_CATALOG.map((card) => [
+    card.type,
+    { name: card.name, description: card.description, hint: card.hint },
+  ]),
+);
 
 export function formatDateSimple(dateString) {
   if (!dateString) return '';
@@ -57,25 +38,36 @@ export function formatDateSimple(dateString) {
 }
 
 export function getBadgeInfo(type, t) {
+  const card = badgeCard(type);
+  const fallbackIcon = card?.icon || '🏅';
   if (t && t('profile.badges.badgeList.' + type)) {
-    const translatedBadge = t('profile.badges.badgeList.' + type);
+    const translated = t('profile.badges.badgeList.' + type);
     return {
-      icon: BADGE_ICON_MAP[type] || '🏅',
-      name: translatedBadge.name || DEFAULT_BADGE_INFO[type]?.name || type,
-      description: translatedBadge.description || DEFAULT_BADGE_INFO[type]?.description || '',
-      hint: translatedBadge.hint || DEFAULT_BADGE_INFO[type]?.hint || '',
+      icon: fallbackIcon,
+      name: translated.name || card?.name || type,
+      description: translated.description || card?.description || '',
+      hint: translated.hint || card?.hint || '',
+      xp: badgeXp(type),
+      tier: card?.tier ?? null,
+      category: card?.category ?? null,
     };
   }
   return {
-    icon: BADGE_ICON_MAP[type] || '🏅',
-    ...DEFAULT_BADGE_INFO[type],
+    icon: fallbackIcon,
+    name: card?.name || type,
+    description: card?.description || '',
+    hint: card?.hint || '',
+    xp: badgeXp(type),
+    tier: card?.tier ?? null,
+    category: card?.category ?? null,
   };
 }
 
 // userBadges: student_badges 문서의 badges 배열([{ type, earned }, ...]).
 // t: 번역 함수(window.t와 동일한 시그니처) 또는 null.
 // now: 테스트용 현재 시각 주입 포인트(기본값 new Date()).
-export function computeBadgesViewModel({ userBadges = [], t = null, now = () => new Date() } = {}) {
+export function computeBadgesViewModel({ userBadges = [], t = null, now = () => new Date(), audience = 'student' } = {}) {
+  const showDetail = audience === 'teacher';
   const earnedBadgeTypes = new Set(userBadges.map((b) => b.type));
   const totalBadges = ALL_BADGE_TYPES.length;
   const earnedCount = userBadges.length;
@@ -114,7 +106,11 @@ export function computeBadgesViewModel({ userBadges = [], t = null, now = () => 
         type: badge.type,
         icon: badgeDetails.icon,
         name: badgeDetails.name,
-        description: badgeDetails.description,
+        // 학생 화면에서는 카드가 무엇을 해서 얻은 것인지 적지 않는다(조건 역추적 방지).
+        description: showDetail ? badgeDetails.description : '',
+        xp: badgeDetails.xp,
+        tier: badgeDetails.tier,
+        category: badgeDetails.category,
         earnedText,
         isToday,
       };
@@ -125,11 +121,28 @@ export function computeBadgesViewModel({ userBadges = [], t = null, now = () => 
     .filter((type) => !earnedBadgeTypes.has(type))
     .map((type) => {
       const info = getBadgeInfo(type, t);
-      return { type, icon: info.icon, name: info.name, description: info.description, hint: info.hint };
+      return {
+        type,
+        icon: info.icon,
+        name: info.name,
+        // hint가 곧 획득 조건이라, 학생에게 노출되면 카드를 노린 반복 기록을 유도한다.
+        description: showDetail ? info.description : '',
+        hint: showDetail ? info.hint : '',
+        xp: info.xp,
+        tier: info.tier,
+        category: info.category,
+      };
     });
+
+  const earnedXp = earnedBadges.reduce((sum, badge) => sum + (badge.xp || 0), 0);
+  const totalAvailableXp = ALL_BADGE_TYPES.reduce((sum, type) => sum + badgeXp(type), 0);
 
   return {
     loading: false,
+    audience,
+    showDetail,
+    earnedXp,
+    totalAvailableXp,
     badgeTitle,
     progressText,
     progressPercent,

@@ -33,6 +33,9 @@ export function BadgesCollection({
   noBadgesSubtitle = '감정을 기록하면 첫 번째 배지를 받을 수 있어요.',
   noBadgesButton = '감정 기록하기',
   newBadgeLabel = 'NEW!',
+  showDetail = false,
+  earnedXp = 0,
+  totalAvailableXp = 0,
   onOpenEmotionModule = () => window.openModule?.('emotion'),
 }) {
   const [activeTab, setActiveTab] = useState('earned');
@@ -58,6 +61,10 @@ export function BadgesCollection({
         <div className="progress-text">{progressText}</div>
         <div className="progress-bar">
           <div className="progress-fill static-progress" style={{ width: `${progressPercent}%` }} />
+        </div>
+        <div className="badge-xp-summary">
+          카드로 모은 경험치 <strong>{earnedXp} XP</strong>
+          {totalAvailableXp > 0 ? <span> / 전체 {totalAvailableXp} XP</span> : null}
         </div>
       </div>
 
@@ -85,7 +92,10 @@ export function BadgesCollection({
                 <div className="badge-icon">{badge.icon}</div>
                 <div className="badge-info">
                   <div className="badge-name">{badge.name}</div>
-                  <div className="badge-description">{badge.description}</div>
+                  <div className="badge-xp">+{badge.xp} XP</div>
+                  {showDetail && badge.description
+                    ? <div className="badge-description">{badge.description}</div>
+                    : null}
                   <div className="badge-date">{badge.earnedText}</div>
                 </div>
                 {badge.isToday ? <div className="new-badge-floating">{newBadgeLabel}</div> : null}
@@ -102,8 +112,13 @@ export function BadgesCollection({
               <div className="badge-icon">{badge.icon}</div>
               <div className="badge-info">
                 <div className="badge-name">{badge.name}</div>
-                <div className="badge-description">{badge.description}</div>
-                <div className="badge-hint">{badge.hint}</div>
+                <div className="badge-xp">+{badge.xp} XP</div>
+                {showDetail ? (
+                  <>
+                    {badge.description ? <div className="badge-description">{badge.description}</div> : null}
+                    {badge.hint ? <div className="badge-hint">{badge.hint}</div> : null}
+                  </>
+                ) : null}
               </div>
             </div>
           ))}

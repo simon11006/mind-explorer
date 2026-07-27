@@ -5,6 +5,8 @@
  * 근거: docs/superpowers/specs/2026-07-10-student-home-gamification-design.md
  */
 
+import { totalBadgeXp } from './badge-catalog.js';
+
 export const XP_RULES = {
   emotionRecord: 10, // 감정나침반 하루 기록(emotions는 결정적 doc id = 하루 1개)
   testComplete: 30, // sct/htp/pitr/kfd/personality/relationship 검사 1건
@@ -14,7 +16,10 @@ export const XP_RULES = {
   worryCommentSelected: 2, // 작성자가 선택한 댓글 추가 보너스
   learnedWord: 5, // 감정 단어 1개 학습(emotionWordProgress)
   learningLevelPassed: 25, // 감정 학습 레벨 통과(한 단계의 단어 전부 학습) 보너스
-  badge: 20, // 배지 1개
+  // 성장 카드는 카드마다 난이도가 달라 정액이 아니다 — badge-catalog.js의 tier별
+  // 3~30xp를 카드별로 합산한다(totalBadgeXp). 아래 값은 카탈로그에 없는 옛 카드의
+  // 하위 호환 기본값으로만 남는다.
+  badge: 3,
 };
 
 export const MAX_STUDENT_LEVEL = 30;
@@ -109,7 +114,8 @@ export function computeStudentXp({ emotions, tests, learningProgress, badges, le
 
   const wordXp = countLearnedWords(learnedWords) * XP_RULES.learnedWord;
 
-  const badgeXp = countArray(badges) * XP_RULES.badge;
+  // 카드마다 경험치가 다르므로 개수 × 정액이 아니라 카드별 합계를 쓴다.
+  const badgeXp = totalBadgeXp(Array.isArray(badges) ? badges : []);
 
   const breakdown = {
     emotions: emotionXp,

@@ -1,0 +1,219 @@
+/*
+ * 성장 카드 안내(교사 전용) 스타일.
+ * CLAUDE.md의 교사 탭 추가 절차를 따른다 — 헤더는 공용 클래스를 그대로 쓰고,
+ * 루트에는 max-width/좌우 padding을 두지 않는다(좌우 여백은 #tab-content가 이미 가짐).
+ * `!important` 0건.
+ */
+
+.teacher-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mte-space-4);
+  width: 100%;
+  padding-bottom: 40px;
+}
+
+.tcards-notice {
+  padding: 14px 16px;
+  border-left: 4px solid #d98324;
+  border-radius: 10px;
+  background: #fdf6ec;
+}
+
+.tcards-notice strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #8a5310;
+  font-size: 0.95rem;
+}
+
+.tcards-notice p {
+  margin: 6px 0 0;
+  color: #6b5228;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+.tcards-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.tcards-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #f2f6f8;
+}
+
+.tcards-summary span {
+  color: #607287;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.tcards-summary strong {
+  color: #17344d;
+  font-size: 1.05rem;
+}
+
+.tcards-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tcards-filter button {
+  padding: 7px 14px;
+  border: 1px solid #d3dde5;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #3f5468;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.tcards-filter button:hover {
+  border-color: #17968a;
+  color: #10635c;
+}
+
+.tcards-filter button.is-active {
+  border-color: #17968a;
+  background: #17968a;
+  color: #ffffff;
+}
+
+.tcards-group {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px rgba(23, 51, 106, 0.07);
+}
+
+.tcards-group-head h3 {
+  margin: 0;
+  color: #12233f;
+  font-size: 1rem;
+}
+
+.tcards-group-head p {
+  margin: 4px 0 12px;
+  color: #607287;
+  font-size: 0.8rem;
+}
+
+/* 표가 좁은 화면에서 페이지를 좌우로 밀지 않도록 자체 스크롤을 준다. */
+.tcards-table-wrap {
+  overflow-x: auto;
+}
+
+.tcards-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.83rem;
+}
+
+.tcards-table th,
+.tcards-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eef2f6;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.55;
+}
+
+.tcards-table thead th {
+  border-bottom: 2px solid #dde5ec;
+  color: #3f5468;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
+
+.tcards-table tbody th[scope="row"] {
+  color: #12233f;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tcards-table tbody tr:last-child th,
+.tcards-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.tcards-icon-cell {
+  width: 34px;
+  font-size: 1.15rem;
+}
+
+.tcards-hint-cell {
+  color: #4a5f75;
+}
+
+.tcards-tier-cell,
+.tcards-xp-cell {
+  white-space: nowrap;
+}
+
+.tcards-xp-cell strong {
+  color: #10635c;
+  font-size: 0.95rem;
+}
+
+/* 난이도 색: 낮음(초록) → 높음(자주). 10단계를 5쌍으로 묶어 눈에 띄게만 구분한다. */
+.tcards-tier {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.tcards-tier.is-t1,
+.tcards-tier.is-t2 { background: #e6f6ee; color: #1c7a52; }
+.tcards-tier.is-t3,
+.tcards-tier.is-t4 { background: #e8f4fd; color: #1c5f96; }
+.tcards-tier.is-t5,
+.tcards-tier.is-t6 { background: #fdf4e3; color: #8a5310; }
+.tcards-tier.is-t7,
+.tcards-tier.is-t8 { background: #fdecec; color: #a3352f; }
+.tcards-tier.is-t9,
+.tcards-tier.is-t10 { background: #f2e9fb; color: #6b2fa8; }
+
+.tcards-footnote {
+  padding: 15px 17px;
+  border-radius: 12px;
+  background: #f7f9fb;
+}
+
+.tcards-footnote h3 {
+  margin: 0 0 6px;
+  color: #12233f;
+  font-size: 0.92rem;
+}
+
+.tcards-footnote p {
+  margin: 0 0 6px;
+  color: #5f7083;
+  font-size: 0.81rem;
+  line-height: 1.65;
+}
+
+.tcards-footnote p:last-child {
+  margin-bottom: 0;
+}
+
+.tcards-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

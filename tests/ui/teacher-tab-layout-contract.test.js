@@ -25,6 +25,12 @@ const TAB_VIEWS = [
     css: 'src/ui/teacher-guide/teacher-guide.css',
   },
   {
+    tab: '성장 카드 안내',
+    jsx: 'src/ui/teacher-cards/TeacherCardsView.jsx',
+    rootClass: 'teacher-cards',
+    css: 'src/ui/teacher-cards/teacher-cards.css',
+  },
+  {
     tab: '학생 화면 구성',
     jsx: 'src/ui/teacher-student-home/TeacherStudentHomeView.jsx',
     rootClass: 'teacher-student-home',
@@ -84,7 +90,7 @@ describe('교사 탭 레이아웃 계약', () => {
   });
 
   it('탭 mount는 공유 루트 레지스트리를 쓴다(createRoot 직접 호출 금지)', () => {
-    ['src/ui/teacher-guide/mount.js', 'src/ui/teacher-student-home/mount.js'].forEach((rel) => {
+    ['src/ui/teacher-guide/mount.js', 'src/ui/teacher-cards/mount.js', 'src/ui/teacher-student-home/mount.js'].forEach((rel) => {
       const source = read(rel);
       expect(source, `${rel}`).toContain('getOrCreateSharedRoot');
       expect(source, `${rel}에서 createRoot를 직접 부르면 안 된다`).not.toMatch(/\bcreateRoot\s*\(/);

@@ -1,4 +1,5 @@
 import { computeLevelInfo, XP_RULES } from './student-xp.js';
+import { totalBadgeXp } from './badge-catalog.js';
 
 const TEST_SOURCES = ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship'];
 const VALID_SCOPES = new Set(['class', 'grade', 'school']);
@@ -130,10 +131,16 @@ export function buildExplorerRanking(students = [], sources = {}, identity = {},
     countByStudent(sources.words, identity, scope, (record) => Object.keys(record?.words || {}).length),
     XP_RULES.learnedWord,
   );
+  // 성장 카드는 난이도별로 경험치가 달라(badge-catalog.js) 개수 × 정액을 쓸 수 없다.
+  // countByStudent의 값 추출 함수로 카드별 합계를 뽑고 배수를 1로 둬서,
+  // 학생 본인 화면(computeStudentXp)과 학급 랭킹이 같은 값을 내게 한다.
   addCounts(
     xpByStudent,
-    countByStudent(sources.badges, identity, scope, (record) => Array.isArray(record?.badges) ? record.badges.length : 0),
-    XP_RULES.badge,
+    countByStudent(
+      sources.badges, identity, scope,
+      (record) => totalBadgeXp(Array.isArray(record?.badges) ? record.badges : []),
+    ),
+    1,
   );
 
   const sorted = [...roster.values()]

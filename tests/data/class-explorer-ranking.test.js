@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildClassExplorerRanking, buildExplorerRankings } from '../../src/data/class-explorer-ranking.js';
+import { badgeXp } from '../../src/data/badge-catalog.js';
+import { XP_RULES } from '../../src/data/student-xp.js';
 
 const identity = { school: '한국초', grade: '4', class: '1' };
 const students = [
@@ -18,12 +20,16 @@ describe('class explorer ranking', () => {
       sct: [{ student: { school: '한국초', grade: '4', class: '1', number: 1 } }],
       words: [{ school: '한국초', grade: '4', class: '1', studentNumber: 1, words: { 행복해: 'x', 슬퍼: 'x' } }],
       worry: [{ school: '한국초', grade: '4', class: '1', studentNumber: 2 }],
-      badges: [{ school: '한국초', grade: '4', class: '1', studentNumber: 2, badges: [{}, {}] }],
+      // 카드 경험치는 난이도별로 다르므로(badge-catalog.js) 실제 type을 넣는다.
+      badges: [{ school: '한국초', grade: '4', class: '1', studentNumber: 2, badges: [{ type: 'first-step' }, { type: 'total-10-days' }] }],
     }, identity);
 
+    // 지우: 고민글 1건(worryPost 5) + 카드 2장(난이도별 경험치).
+    // 카탈로그의 경험치 값이 바뀌어도 이 기대값이 따라가도록 badgeXp로 계산한다.
+    const jiwooBadgeXp = badgeXp('first-step') + badgeXp('total-10-days');
     expect(rows.map((row) => [row.name, row.totalXp, row.rank])).toEqual([
       ['권율', 60, 1],
-      ['지우', 45, 2],
+      ['지우', XP_RULES.worryPost + jiwooBadgeXp, 2],
     ]);
   });
 
