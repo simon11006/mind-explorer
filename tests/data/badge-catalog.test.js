@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   BADGE_CATALOG, ALL_BADGE_TYPES, BADGE_TIER_XP, BADGE_CATEGORIES,
   EMOTIONS_BY_FAMILY, BADGE_FAMILY_META, TOTAL_EMOTION_COUNT,
+  SCHOOL_DAYS_PER_YEAR, SCHOOL_DAYS_PER_MONTH,
   badgeCard, badgeXp, totalBadgeXp,
 } from '../../src/data/badge-catalog.js';
 import { computeQualifiedBadgeTypes } from '../../src/data/badge-qualification.js';
@@ -71,6 +72,36 @@ describe('badge-catalog', () => {
     });
     const total = BADGE_FAMILY_META.reduce((sum, { key }) => sum + EMOTIONS_BY_FAMILY[key].length, 0);
     expect(total).toBe(TOTAL_EMOTION_COUNT);
+  });
+
+  // 등교일이 180일이라 그보다 큰 기준값은 아무도 얻을 수 없는 죽은 카드가 된다
+  // (2026-07-27: 200·250일 카드를 실제로 그렇게 만들었다가 제거함).
+  it('누적 일수 카드는 한 해 등교일을 넘지 않는다', () => {
+    const totalDayCards = BADGE_CATALOG.filter((card) => card.rule === 'totalDays');
+    expect(totalDayCards.length).toBeGreaterThan(0);
+    totalDayCards.forEach((card) => {
+      expect(
+        card.threshold,
+        `${card.type}의 기준값 ${card.threshold}일이 등교일 ${SCHOOL_DAYS_PER_YEAR}일을 넘어 획득 불가`,
+      ).toBeLessThanOrEqual(SCHOOL_DAYS_PER_YEAR);
+    });
+    // 등교일 전체를 채우는 최고 난도 카드가 실제로 존재해야 한다.
+    expect(totalDayCards.some((card) => card.threshold === SCHOOL_DAYS_PER_YEAR)).toBe(true);
+  });
+
+  it('한 달 기록 카드는 월 등교일을 넘지 않는다', () => {
+    BADGE_CATALOG.filter((card) => card.rule === 'maxMonthDays').forEach((card) => {
+      expect(
+        card.threshold,
+        `${card.type}의 기준값 ${card.threshold}일이 월 등교일 ${SCHOOL_DAYS_PER_MONTH}일을 넘어 획득 불가`,
+      ).toBeLessThanOrEqual(SCHOOL_DAYS_PER_MONTH);
+    });
+  });
+
+  it('연속 기록 카드도 한 해 등교일 안에서 달성 가능하다', () => {
+    BADGE_CATALOG.filter((card) => card.rule === 'consecutive').forEach((card) => {
+      expect(card.threshold).toBeLessThanOrEqual(SCHOOL_DAYS_PER_YEAR);
+    });
   });
 
   it('badgeXp는 카탈로그에 없는 옛 카드도 안전하게 처리한다', () => {

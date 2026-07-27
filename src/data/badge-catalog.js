@@ -58,6 +58,16 @@ export const EMOTIONS_BY_FAMILY = BADGE_FAMILY_META.reduce((acc, { key }) => {
 
 export const TOTAL_EMOTION_COUNT = EMOTION_CATALOG.length;
 
+/*
+ * 학생이 1년간 실제로 등교하는 날 수의 상한. 감정 기록은 등교일에만 쌓이므로,
+ * 누적 일수 카드의 기준값은 이 값을 넘으면 안 된다 — 넘으면 아무도 얻을 수 없는
+ * "죽은 카드"가 되어 목록만 늘고 학생에게는 영원히 회색으로 남는다.
+ * (2026-07-27 사용자 확인: 등교일이 180일이라 200·250일 카드를 제거했다.)
+ * 월 단위도 같은 이유로 상한이 있다 — 180일을 학기 9개월로 나누면 월 20일 정도다.
+ */
+export const SCHOOL_DAYS_PER_YEAR = 180;
+export const SCHOOL_DAYS_PER_MONTH = 20;
+
 // ── 카드 정의 ────────────────────────────────────────────────────────────────
 // threshold/emotion/family 필드는 badge-qualification.js가 조건 계산에 그대로 쓴다.
 // 조건을 코드가 아니라 데이터로 두면, 카드를 추가할 때 판정 로직을 건드리지 않아도 된다.
@@ -75,10 +85,12 @@ const TOTAL_DAY_CARDS = [
   { type: 'total-60-days', icon: '💎', name: '60일 달성 카드', description: '총 60일 기록 완료!', hint: '총 60일 기록하면 획득!', tier: 5, category: 'total', rule: 'totalDays', threshold: 60 },
   { type: 'total-80-days', icon: '👑', name: '80일 달성 카드', description: '총 80일 기록 완료!', hint: '총 80일 기록하면 획득!', tier: 6, category: 'total', rule: 'totalDays', threshold: 80 },
   { type: 'total-100-days', icon: '🏅', name: '100일 달성 카드', description: '총 100일 기록 완료!', hint: '총 100일 기록하면 획득!', tier: 7, category: 'total', rule: 'totalDays', threshold: 100 },
-  { type: 'total-150-days', icon: '🌈', name: '150일 달성 카드', description: '총 150일 기록 완료!', hint: '총 150일 기록하면 획득!', tier: 8, category: 'total', rule: 'totalDays', threshold: 150 },
-  // #신규 — 한 학년을 꾸준히 채우는 학생을 위한 장기 목표
-  { type: 'total-200-days', icon: '🎖️', name: '200일 달성 카드', description: '총 200일 기록 완료!', hint: '총 200일 기록하면 획득!', tier: 9, category: 'total', rule: 'totalDays', threshold: 200 },
-  { type: 'total-250-days', icon: '🏆', name: '250일 달성 카드', description: '총 250일 기록 완료!', hint: '총 250일 기록하면 획득!', tier: 10, category: 'total', rule: 'totalDays', threshold: 250 },
+  // #신규 — 150일과 100일 사이가 너무 벌어져 중간 단계를 넣었다
+  { type: 'total-120-days', icon: '🎖️', name: '120일 달성 카드', description: '총 120일 기록 완료!', hint: '총 120일 기록하면 획득!', tier: 8, category: 'total', rule: 'totalDays', threshold: 120 },
+  { type: 'total-150-days', icon: '🌈', name: '150일 달성 카드', description: '총 150일 기록 완료!', hint: '총 150일 기록하면 획득!', tier: 9, category: 'total', rule: 'totalDays', threshold: 150 },
+  // #신규 — 등교일 전체(SCHOOL_DAYS_PER_YEAR)를 채우는 최고 난도 카드.
+  // 이보다 큰 기준값은 등교일을 넘어 아무도 얻을 수 없으므로 두지 않는다.
+  { type: 'total-180-days', icon: '🏆', name: '개근 탐험가 카드', description: `등교일 ${SCHOOL_DAYS_PER_YEAR}일 전부 기록!`, hint: `총 ${SCHOOL_DAYS_PER_YEAR}일 기록하면 획득! (한 해 등교일 전체)`, tier: 10, category: 'total', rule: 'totalDays', threshold: SCHOOL_DAYS_PER_YEAR },
 ];
 
 const STREAK_CARDS = [
@@ -160,9 +172,10 @@ const INTENSITY_CARDS = [
 ];
 
 const RHYTHM_CARDS = [
-  // #신규 — 한 달·한 주 단위 꾸준함
+  // #신규 — 한 달 단위 꾸준함. 월 등교일이 20일 정도라(SCHOOL_DAYS_PER_MONTH)
+  // 15일은 대부분 나온 달, 20일은 그 달을 다 채운 것이므로 난이도를 크게 벌렸다.
   { type: 'month-15-days', icon: '📅', name: '한 달 절반 카드', description: '한 달에 15일 이상 기록!', hint: '같은 달에 15일 이상 기록하면 획득!', tier: 5, category: 'total', rule: 'maxMonthDays', threshold: 15 },
-  { type: 'month-20-days', icon: '🗓️', name: '한 달 알차게 카드', description: '한 달에 20일 이상 기록!', hint: '같은 달에 20일 이상 기록하면 획득!', tier: 7, category: 'total', rule: 'maxMonthDays', threshold: 20 },
+  { type: 'month-20-days', icon: '🗓️', name: '한 달 개근 카드', description: `한 달에 ${SCHOOL_DAYS_PER_MONTH}일 기록!`, hint: `같은 달에 ${SCHOOL_DAYS_PER_MONTH}일 기록하면 획득! (그 달 등교일 전체)`, tier: 8, category: 'total', rule: 'maxMonthDays', threshold: SCHOOL_DAYS_PER_MONTH },
 ];
 
 const SPECIAL_CARDS = [
