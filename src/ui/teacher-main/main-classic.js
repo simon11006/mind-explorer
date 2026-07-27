@@ -16,6 +16,9 @@ import {
     deleteTeacherById,
 } from '../../data/teacher-settings-repository.js';
 import {
+    previewTeacherDelete, executeTeacherDeleteCascade, formatDeleteSummaryMessage,
+} from '../../data/teacher-management-repository.js';
+import {
     updateStudentById, queryStudents, fetchStudentById, batchUpdateStudentsByConditions,
     deleteStudentById,
 } from '../../data/students-repository.js';
@@ -4422,20 +4425,37 @@ async function deleteSchoolData(schoolName) {
 }
 
 /**
- * 교사 계정 탈퇴 (교사 + 등록한 모든 학생 데이터 삭제)
+ * 교사 계정 탈퇴 (교사 + 담당 학급 학생들의 모든 기록 삭제).
+ * 관리자 대시보드의 교사 삭제(teacher-management-repository.js)와 동일한
+ * 캐스케이드 로직을 재사용해 삭제 범위(PITR·KFD·성격·교우관계·상담·AI상담·배지·보고서 등)를 일치시킨다.
  */
 async function deleteTeacherAccount() {
     try {
         const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
-        
-        // 첫 번째 확인
-        if (!confirm('⚠️ 계정을 탈퇴하시겠습니까?\n\n탈퇴 시 다음 데이터가 모두 삭제됩니다:\n- 교사 계정 정보\n- 등록한 모든 학생 정보\n- 학생들의 감정 기록, 검사 결과 등\n\n이 작업은 되돌릴 수 없습니다.')) {
+
+        // 교사 문서 조회 (docId 필요)
+        const teachersRef = collection(window.db, "teachers");
+        const teacherQuery = query(teachersRef, where("id", "==", currentUser.id));
+        const teacherSnapshot = await getDocs(teacherQuery);
+        if (teacherSnapshot.empty) {
+            showNotification('교사 계정 정보를 찾을 수 없습니다.', 'error');
+            return;
+        }
+        const teacherDoc = teacherSnapshot.docs[0];
+        const teacher = { docId: teacherDoc.id, ...teacherDoc.data() };
+
+        const cascadeDeps = {
+            db: window.db, doc, collection, query, where, getDocs, writeBatch,
+        };
+        const { targetStudents, confirmMessage } = await previewTeacherDelete(teacher, cascadeDeps);
+
+        // 첫 번째 확인 — 삭제될 학생 명단과 기록 종류를 전부 안내
+        if (!confirm(`⚠️ 계정을 탈퇴하시겠습니까?\n\n${confirmMessage}`)) {
             return;
         }
 
         // 두 번째 확인 (더 강한 경고)
         const confirmText = prompt('정말로 탈퇴하시겠습니까?\n아래 텍스트를 정확히 입력해주세요:\n\n"탈퇴합니다"');
-        
         if (confirmText !== '탈퇴합니다') {
             if (confirmText !== null) { // 취소가 아닌 경우에만 메시지 표시
                 showNotification('텍스트가 일치하지 않습니다. 탈퇴가 취소되었습니다.', 'info');
@@ -4443,127 +4463,11 @@ async function deleteTeacherAccount() {
             return;
         }
 
-        // 로딩 표시
         showNotification('계정 탈퇴를 처리하고 있습니다...', 'info');
 
-        // 1단계: 해당 교사가 등록한 모든 학생 찾기
-        const studentsRef = collection(window.db, "students");
-        const studentsQuery = query(studentsRef, where("teacherId", "==", currentUser.id));
-        const studentsSnapshot = await getDocs(studentsQuery);
+        const counts = await executeTeacherDeleteCascade(teacher, targetStudents, cascadeDeps);
 
-        let deletedStudentsCount = 0;
-        let deletedEmotionsCount = 0;
-        let deletedTestsCount = 0;
-
-        // 2단계: 각 학생의 관련 데이터 삭제
-        if (!studentsSnapshot.empty) {
-            const batch = writeBatch(window.db);
-            
-            for (const studentDoc of studentsSnapshot.docs) {
-                const studentData = studentDoc.data();
-                const studentNumber = studentData.number;
-                const studentSchool = studentData.school;
-                const studentGrade = studentData.grade;
-                const studentClass = studentData.class;
-
-                // 학생 문서 삭제 추가
-                batch.delete(studentDoc.ref);
-                deletedStudentsCount++;
-
-                // 해당 학생의 감정 기록 삭제
-                try {
-                    const emotionsRef = collection(window.db, "emotions");
-                    const emotionsQuery = query(emotionsRef, 
-                        where("school", "==", studentSchool),
-                        where("grade", "==", studentGrade),
-                        where("class", "==", studentClass),
-                        where("studentNumber", "==", studentNumber)
-                    );
-                    const emotionsSnapshot = await getDocs(emotionsQuery);
-                    
-                    emotionsSnapshot.forEach((emotionDoc) => {
-                        batch.delete(emotionDoc.ref);
-                        deletedEmotionsCount++;
-                    });
-                } catch (error) {
-                    console.warn(`학생 ${studentNumber}의 감정 기록 삭제 중 오류:`, error);
-                }
-
-                // 해당 학생의 SCT 검사 결과 삭제
-                try {
-                    const sctRef = collection(window.db, "sct_tests");
-                    const sctQuery = query(sctRef,
-                        where("school", "==", studentSchool),
-                        where("grade", "==", studentGrade),
-                        where("class", "==", studentClass),
-                        where("studentNumber", "==", studentNumber)
-                    );
-                    const sctSnapshot = await getDocs(sctQuery);
-                    
-                    sctSnapshot.forEach((sctDoc) => {
-                        batch.delete(sctDoc.ref);
-                        deletedTestsCount++;
-                    });
-                } catch (error) {
-                    console.warn(`학생 ${studentNumber}의 SCT 검사 삭제 중 오류:`, error);
-                }
-
-                // 해당 학생의 HTP 검사 결과 삭제
-                try {
-                    const htpRef = collection(window.db, "htp_tests");
-                    const htpQuery = query(htpRef,
-                        where("school", "==", studentSchool),
-                        where("grade", "==", studentGrade),
-                        where("class", "==", studentClass),
-                        where("studentNumber", "==", studentNumber)
-                    );
-                    const htpSnapshot = await getDocs(htpQuery);
-                    
-                    htpSnapshot.forEach((htpDoc) => {
-                        batch.delete(htpDoc.ref);
-                        deletedTestsCount++;
-                    });
-                } catch (error) {
-                    console.warn(`학생 ${studentNumber}의 HTP 검사 삭제 중 오류:`, error);
-                }
-
-                // 해당 학생의 고민 기록 삭제
-                try {
-                    const worriesRef = collection(window.db, "worries");
-                    const worriesQuery = query(worriesRef,
-                        where("school", "==", studentSchool),
-                        where("grade", "==", studentGrade),
-                        where("class", "==", studentClass),
-                        where("studentNumber", "==", studentNumber)
-                    );
-                    const worriesSnapshot = await getDocs(worriesQuery);
-                    
-                    worriesSnapshot.forEach((worryDoc) => {
-                        batch.delete(worryDoc.ref);
-                    });
-                } catch (error) {
-                    console.warn(`학생 ${studentNumber}의 고민 기록 삭제 중 오류:`, error);
-                }
-            }
-
-            // 학생 관련 데이터 일괄 삭제 실행
-            await batch.commit();
-            console.log(`학생 관련 데이터 삭제 완료: 학생 ${deletedStudentsCount}명, 감정기록 ${deletedEmotionsCount}개, 검사결과 ${deletedTestsCount}개`);
-        }
-
-        // 3단계: 교사 계정 삭제
-        const teachersRef = collection(window.db, "teachers");
-        const teacherQuery = query(teachersRef, where("id", "==", currentUser.id));
-        const teacherSnapshot = await getDocs(teacherQuery);
-
-        if (!teacherSnapshot.empty) {
-            const teacherDoc = teacherSnapshot.docs[0];
-            await deleteTeacherByIdPreferRepo(teacherDoc.id);
-            console.log('교사 계정 삭제 완료');
-        }
-
-        // 성공 메시지 표시
-        alert(`계정 탈퇴가 완료되었습니다.\n\n삭제된 데이터:\n- 교사 계정: 1개\n- 학생 정보: ${deletedStudentsCount}명\n- 감정 기록: ${deletedEmotionsCount}개\n- 검사 결과: ${deletedTestsCount}개\n\n그동안 마음탐험대를 이용해 주셔서 감사했습니다.`);
+        alert(`${formatDeleteSummaryMessage(teacher, counts)}\n\n그동안 마음탐험대를 이용해 주셔서 감사했습니다.`);
 
         // 📊 필터 업데이트 (로그아웃 전에)
         try {
@@ -4577,7 +4481,7 @@ async function deleteTeacherAccount() {
         AppState.isTeacher = false;
         AppState.isAdmin = false;
         localStorage.removeItem('currentUser');
-        
+
         // 로그인 화면으로 이동
         window.location.reload();
 
