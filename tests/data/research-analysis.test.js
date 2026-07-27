@@ -14,13 +14,54 @@ describe('research analysis engine', () => {
   });
 
   it('returns bootstrap CI and exact test metadata for numeric pairs', () => {
+    // 유효 대응 6쌍 이상이어야 정확검정이 적용된다(그 아래는 검정 미실시 계층).
     const result = pairedNumericResult({
       key: 'x', label: '지표', family: 'core',
-      pairs: [1, 2, 3, 4].map((pre) => ({ pre, post: pre + 2 })),
+      pairs: [1, 2, 3, 4, 5, 6].map((pre) => ({ pre, post: pre + 2 })),
     });
+    expect(result.testTier).toBe('exact');
     expect(result.testName).toContain('정확 Wilcoxon');
     expect(result.ciLow).toBe(2);
     expect(result.ciHigh).toBe(2);
+  });
+
+  // 표본 크기에 따라 검정 방법이 실제로 달라지는지 — 라벨만 바뀌는 게 아니라 계층과 p 처리까지.
+  it('유효 대응이 6쌍 미만이면 검정을 실시하지 않고 p를 비운다', () => {
+    const result = pairedNumericResult({
+      key: 'x', label: '지표', family: 'core',
+      pairs: [1, 2, 3, 4, 5].map((pre) => ({ pre, post: pre + 2 })),
+    });
+    expect(result.testTier).toBe('belowMinimum');
+    expect(result.nonInferential).toBe(true);
+    expect(result.rawP).toBeNull();
+    expect(result.significant).toBe(false);
+    expect(result.testName).toContain('검정 미실시');
+    // 전원이 같은 방향으로 변했지만 유의 판정이 불가능한 구간이므로 유의로 표시하면 안 된다.
+    expect(result.testNote).toContain('2/2^5');
+  });
+
+  it('유효 대응이 25쌍을 넘으면 정규근사로 전환한다', () => {
+    const pairs = Array.from({ length: 30 }, (_, index) => ({ pre: index + 1, post: index + 3 }));
+    const result = pairedNumericResult({ key: 'x', label: '지표', family: 'core', pairs });
+    expect(result.testTier).toBe('normalApprox');
+    expect(result.testName).toContain('정규근사');
+    expect(Number.isFinite(result.rawP)).toBe(true);
+    expect(result.rawP).toBeGreaterThan(0);
+  });
+
+  it('대표본에서도 p가 0으로 붕괴하지 않는다(2^n 오버플로 회귀 방지)', () => {
+    // n이 1024를 넘으면 2**n이 Infinity가 되어 정확검정 p가 0이 되던 버그.
+    // 증가·감소가 거의 반반이면 참값 p는 1에 가깝다. 정확검정 경로였다면 2**1100이
+    // Infinity가 되어 p가 0으로 떨어지고 전부 "유의"로 잘못 판정된다.
+    const pairs = Array.from({ length: 1100 }, (_, index) => ({
+      pre: 50,
+      post: index % 2 === 0 ? 51 : 49,
+    }));
+    const result = pairedNumericResult({ key: 'x', label: '지표', family: 'core', pairs });
+    expect(result.testTier).toBe('normalApprox');
+    expect(Number.isFinite(result.rawP)).toBe(true);
+    expect(result.rawP).toBeGreaterThan(0.05);
+    expect(result.significant).toBe(false);
   });
 
   it('uses paired and unpaired observations in a partially overlapping comparison', () => {

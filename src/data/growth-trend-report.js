@@ -19,6 +19,17 @@ function buildResultParagraph(result) {
     return `${result.label}은 대응표본이 3명 미만(N = ${result.n})이어서 추론통계 분석에서 제외하였다.`;
   }
 
+  // 유의에 도달할 수 없는 표본 크기에서는 검정을 실시하지 않았다 — "유의하지 않았다"로
+  // 쓰면 검정 결과가 있는 것처럼 읽히므로, 미실시 사실과 근거를 그대로 밝힌다.
+  if (result.testTier === 'belowMinimum') {
+    return `${result.label}은 유효 대응 ${result.effectiveN}쌍으로 양측 α = .05에 도달할 수 없어 `
+      + '유의성 검정을 실시하지 않고 기술통계로만 제시하였다. '
+      + `중앙값은 사전 ${formatStat(result.preMedian)}(IQR = ${formatStat(result.preIQR)})에서 `
+      + `사후 ${formatStat(result.postMedian)}(IQR = ${formatStat(result.postIQR)})로 나타났으며, `
+      + `변화량 중앙값은 ${formatStat(result.medianDiff)}였다. `
+      + '해석은 영역별 인원·비율 변화를 주 근거로 하였다.';
+  }
+
   if (result.testName === '정확 McNemar 검정') {
     const direction = result.diffMean > 0 ? '증가' : result.diffMean < 0 ? '감소' : '동일';
     const significance = result.significant ? '통계적으로 유의하였다' : '통계적으로 유의하지 않았다';
@@ -40,7 +51,8 @@ function buildResultParagraph(result) {
   }
 
   return `${result.label}의 중앙값은 사전 ${formatStat(result.preMedian)}(IQR = ${formatStat(result.preIQR)})에서 `
-    + `사후 ${formatStat(result.postMedian)}(IQR = ${formatStat(result.postIQR)})로 나타났으며, ${significance}`
+    + `사후 ${formatStat(result.postMedian)}(IQR = ${formatStat(result.postIQR)})로 나타났으며, `
+    + `${result.testName || 'Wilcoxon 부호순위 검정'} 결과 ${significance}`
     + `(W = ${formatStat(result.W)}, ${formatAcademicP(result.rawP)}, Holm 보정 ${formatAcademicP(result.adjustedP)}, `
     + `r_rb = ${formatStat(result.rankBiserial)}, 변화량 중앙값의 95% CI [${formatStat(result.ciLow)}, ${formatStat(result.ciHigh)}]). `
     + `${effect}.${practicalMeaning}`;

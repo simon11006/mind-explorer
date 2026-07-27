@@ -170,6 +170,102 @@ function averageRanks(values) {
   return output;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// 표본 크기별 검정 방법 선택 기준
+//
+// 문헌 표준을 코드로 옮긴 것이다. 하나의 방법을 모든 N에 쓰면 양쪽 끝에서 다 틀린다.
+//  · N이 아주 작으면: 양측 α=.05에 도달할 수 없다. Wilcoxon 부호순위·부호검정 모두
+//    최소 p가 2/2^n이라 n=5면 .0625 > .05다. 즉 전원이 같은 방향으로 변해도 유의가
+//    나올 수 없다. 이 구간에서 검정을 돌려 "유의하지 않음"으로 적으면 없는 결론을
+//    만드는 것이므로, 검정을 실시하지 않고 기술통계(영역별 인원·비율)로만 보고한다.
+//  · N이 작지만 검정 가능하면: 정확검정(전 순열 열거)을 쓴다. 정규근사는 n이 25 안팎
+//    아래에서 1종 오류율이 불안정하다.
+//  · N이 커지면: 정확검정이 수치적으로 깨진다. 2^n은 n≥1024에서 Infinity가 되어
+//    p가 0으로 나오고(전부 유의), McNemar의 0.5^discordant도 0으로 내려가 NaN이 된다.
+//    이 구간은 정규근사(연속성·동순위 보정)가 이론적으로도 타당하고 안전하다.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** 양측 α=.05에 도달할 수 있는 하한. 이 미만은 검정을 실시하지 않는다. */
+export const INFERENTIAL_MIN_N = 6;
+/** 이 이하는 정확검정, 초과는 정규근사. */
+export const EXACT_TEST_MAX_N = 25;
+/** McNemar를 정확(이항)으로 계산할 불일치쌍 상한. 초과 시 연속성 보정 카이제곱. */
+export const MCNEMAR_EXACT_MAX_DISCORDANT = 25;
+
+/** 표준정규 누적분포 (Zelen & Severo 근사). */
+export function standardNormalCDF(x) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const d = 0.3989422804014327;
+  const poly = 0.3193815 * t - 0.3565638 * t * t + 1.781478 * t ** 3
+    - 1.821256 * t ** 4 + 1.3302744 * t ** 5;
+  const upper = d * Math.exp((-x * x) / 2) * poly;
+  return x > 0 ? 1 - upper : upper;
+}
+
+/** 대표본용 Wilcoxon 부호순위 정규근사 — 연속성 보정 + 동순위 분산 보정. */
+export function normalApproxWilcoxonSignedRank(diffs) {
+  const nonZero = diffs.filter((value) => Number.isFinite(value) && value !== 0);
+  const n = nonZero.length;
+  if (!n) return { W: 0, p: 1, rankBiserial: 0, effectiveN: 0, exact: false };
+  const ranks = averageRanks(nonZero.map(Math.abs));
+  const wPlus = ranks.reduce((sum, rank, index) => sum + (nonZero[index] > 0 ? rank : 0), 0);
+  const totalRank = (n * (n + 1)) / 2;
+  const wMinus = totalRank - wPlus;
+
+  // 동순위 보정: 같은 절댓값 묶음 크기 t마다 (t^3 - t)를 누적해 분산에서 제거한다.
+  const counts = new Map();
+  ranks.forEach((rank) => counts.set(rank, (counts.get(rank) || 0) + 1));
+  let tieCorrection = 0;
+  counts.forEach((size) => { if (size > 1) tieCorrection += size ** 3 - size; });
+
+  const meanW = totalRank / 2;
+  const variance = (n * (n + 1) * (2 * n + 1)) / 24 - tieCorrection / 48;
+  const sd = Math.sqrt(Math.max(variance, 0));
+  const centered = wPlus - meanW;
+  const continuity = centered === 0 ? 0 : 0.5 * Math.sign(centered);
+  const z = sd > 0 ? (centered - continuity) / sd : 0;
+  return {
+    W: Math.min(wPlus, wMinus),
+    p: Math.max(0, Math.min(1, 2 * (1 - standardNormalCDF(Math.abs(z))))),
+    z,
+    rankBiserial: totalRank ? (wPlus - wMinus) / totalRank : 0,
+    effectiveN: n,
+    exact: false,
+  };
+}
+
+/**
+ * 표본 크기에 맞는 Wilcoxon 검정을 골라 실행한다.
+ * tier: 'belowMinimum'(검정 미실시) | 'exact' | 'normalApprox'
+ */
+export function selectWilcoxonSignedRank(diffs) {
+  const effectiveN = diffs.filter((value) => Number.isFinite(value) && value !== 0).length;
+  if (effectiveN < INFERENTIAL_MIN_N) {
+    const base = exactWilcoxonSignedRank(diffs);
+    return {
+      ...base,
+      p: null,
+      tier: 'belowMinimum',
+      testName: '검정 미실시(기술통계로 해석)',
+      testNote: `유효 대응 ${effectiveN}쌍은 양측 α=.05에 도달할 수 없어(최소 p = 2/2^${effectiveN}) 검정을 실시하지 않았습니다.`,
+    };
+  }
+  if (effectiveN <= EXACT_TEST_MAX_N) {
+    return {
+      ...exactWilcoxonSignedRank(diffs),
+      tier: 'exact',
+      testName: '정확 Wilcoxon 부호순위 검정',
+      testNote: `유효 대응 ${effectiveN}쌍으로 전 순열을 열거한 정확검정을 적용했습니다.`,
+    };
+  }
+  return {
+    ...normalApproxWilcoxonSignedRank(diffs),
+    tier: 'normalApprox',
+    testName: 'Wilcoxon 부호순위 검정(정규근사)',
+    testNote: `유효 대응 ${effectiveN}쌍으로 정확검정은 수치적으로 불안정해 연속성·동순위 보정 정규근사를 적용했습니다.`,
+  };
+}
+
 export function exactWilcoxonSignedRank(diffs) {
   const nonZero = diffs.filter((value) => Number.isFinite(value) && value !== 0);
   const n = nonZero.length;
@@ -321,7 +417,8 @@ export function pairedNumericResult({ key, label, family, pairs, favorable = 'ne
   const pre = cleanPairs.map((pair) => pair.pre);
   const post = cleanPairs.map((pair) => pair.post);
   const diffs = cleanPairs.map((pair) => pair.post - pair.pre);
-  const test = exactWilcoxonSignedRank(diffs);
+  // 표본 크기에 따라 검정 방법이 달라진다(선택 근거는 selectWilcoxonSignedRank 위 주석 참고).
+  const test = selectWilcoxonSignedRank(diffs);
   const ci = pairedMedianBootstrapCI(diffs);
   const diffMean = mean(diffs);
   const rawDirection = diffMean === 0 ? 'same' : diffMean > 0 ? 'higher' : 'lower';
@@ -337,8 +434,12 @@ export function pairedNumericResult({ key, label, family, pairs, favorable = 'ne
     ciLow: ci.low, ciHigh: ci.high, ciMethod: ci.method,
     W: test.W, p: test.p, rawP: test.p, adjustedP: test.p,
     rankBiserial: test.rankBiserial, effectLabel: effectLabel(test.rankBiserial),
-    effectiveN: test.effectiveN, testName: '정확 Wilcoxon 부호순위 검정',
-    favorableChange, significant: test.p < 0.05,
+    effectiveN: test.effectiveN,
+    testName: test.testName, testNote: test.testNote, testTier: test.tier,
+    // 검정을 실시하지 않은 구간은 '유의하지 않음'이 아니라 '판정 보류'로 다뤄야 한다.
+    // p가 null이면 significant는 항상 false이고, 화면·보고서는 testTier로 문구를 가른다.
+    nonInferential: test.tier === 'belowMinimum',
+    favorableChange, significant: Number.isFinite(test.p) && test.p < 0.05,
   };
 }
 
@@ -369,11 +470,29 @@ export function exactMcNemar(preFlags, postFlags) {
     if (!preFlags[index] && postFlags[index]) postOnly++;
   }
   const discordant = preOnly + postOnly;
-  if (!discordant) return { preOnly, postOnly, discordant, p: 1 };
+  if (!discordant) {
+    return { preOnly, postOnly, discordant, p: 1, exact: true, testName: '정확 McNemar 검정' };
+  }
+  // 불일치쌍이 많으면 이항 정확계산이 수치적으로 깨진다(0.5^discordant가 0으로,
+  // binomialCoefficient가 Infinity로 가서 곱이 NaN). 그 구간은 연속성 보정 카이제곱을 쓴다.
+  if (discordant > MCNEMAR_EXACT_MAX_DISCORDANT) {
+    const chiSquare = ((Math.abs(preOnly - postOnly) - 1) ** 2) / discordant;
+    const z = Math.sqrt(Math.max(chiSquare, 0));
+    return {
+      preOnly, postOnly, discordant,
+      p: Math.max(0, Math.min(1, 2 * (1 - standardNormalCDF(z)))),
+      chiSquare, exact: false,
+      testName: 'McNemar 검정(연속성 보정 카이제곱)',
+    };
+  }
   const tail = Math.min(preOnly, postOnly);
   let probability = 0;
   for (let count = 0; count <= tail; count++) probability += binomialCoefficient(discordant, count) * (0.5 ** discordant);
-  return { preOnly, postOnly, discordant, p: Math.min(1, probability * 2) };
+  return {
+    preOnly, postOnly, discordant,
+    p: Math.min(1, probability * 2), exact: true,
+    testName: '정확 McNemar 검정',
+  };
 }
 
 function canonicalStudentKey(record, students) {
@@ -545,6 +664,8 @@ export function buildParticipationResult({ students, emotionData, preMonth, post
     key: 'participation', label: '감정 기록 참여율', family: 'process', n: students.length,
     preMean: preRate, postMean: postRate, diffMean: postRate - preRate,
     rawP: test.p, adjustedP: test.p, p: test.p, significant: test.p < 0.05,
-    testName: '정확 McNemar 검정', discordant: test.discordant, insufficient: students.length < 3,
+    // 불일치쌍 수에 따라 정확 이항 / 연속성 보정 카이제곱이 갈린다(exactMcNemar 참고).
+    testName: test.testName, testTier: test.exact ? 'exact' : 'normalApprox',
+    discordant: test.discordant, insufficient: students.length < 3,
   };
 }

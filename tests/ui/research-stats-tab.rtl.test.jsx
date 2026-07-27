@@ -43,7 +43,9 @@ describe('ResearchStatsTab', () => {
     const { container } = render(<ResearchStatsTab {...props} onApplyResearchPeriod={vi.fn()} />);
     expect(container.textContent).toContain('사전·사후 측정 월 지정');
     expect(container.querySelectorAll('input[type="month"]')).toHaveLength(2);
-    expect(container.textContent).toContain('Wilcoxon 부호순위 검정');
+    // 이 픽스처는 학생 3명(대응 3쌍)이라 양측 α=.05에 도달할 수 없는 구간이다.
+    // 따라서 검정을 실시하지 않았다고 표시해야 하며, "유의하지 않음"으로 적으면 안 된다.
+    expect(container.textContent).toContain('검정 미실시');
     expect(container.textContent).toContain('학급 집단 4영역 정서 변화');
     expect(container.textContent).toContain('감정 가족 구성 변화');
     expect(container.textContent).toContain('반복 불편 정서 신호 변화');

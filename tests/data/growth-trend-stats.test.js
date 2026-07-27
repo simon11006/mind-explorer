@@ -336,7 +336,7 @@ import {
   calcComfortBandChange,
   calcProportionChangeSummary,
   INFERENTIAL_MIN_N,
-  INFERENTIAL_STABLE_N,
+  EXACT_TEST_MAX_N,
 } from '../../src/data/growth-trend-stats.js';
 
 // 학생 1명분 stub. count>0 이어야 해당 시점 참여자로 집계된다.
@@ -353,18 +353,28 @@ describe('assessInferentialReadiness — 표본 크기에 따라 검정 방법�
     expect(readiness.method).toContain('기술통계');
   });
 
-  it(`n이 ${INFERENTIAL_MIN_N}~${INFERENTIAL_STABLE_N - 1}이면 검정은 하되 참고로만 쓴다`, () => {
+  it(`n이 ${INFERENTIAL_MIN_N}~${EXACT_TEST_MAX_N}이면 정규근사 대신 정확검정을 쓴다`, () => {
     const readiness = assessInferentialReadiness(INFERENTIAL_MIN_N);
-    expect(readiness.level).toBe('exploratory');
+    expect(readiness.level).toBe('exact');
     expect(readiness.canReachSignificance).toBe(true);
-    expect(readiness.method).toContain('Wilcoxon');
+    expect(readiness.method).toContain('정확 Wilcoxon');
+    expect(readiness.method).toContain('전 순열');
   });
 
-  it(`n >= ${INFERENTIAL_STABLE_N}이면 유의성을 함께 해석한다`, () => {
-    const readiness = assessInferentialReadiness(20);
-    expect(readiness.level).toBe('inferential');
-    expect(readiness.method).toContain('Wilcoxon');
+  it(`n이 ${EXACT_TEST_MAX_N}을 넘으면 정확검정이 불안정해 정규근사로 바꾼다`, () => {
+    const readiness = assessInferentialReadiness(EXACT_TEST_MAX_N + 1);
+    expect(readiness.level).toBe('normalApprox');
+    expect(readiness.method).toContain('정규근사');
+    expect(readiness.detail).toContain('수치적으로 불안정');
   });
+
+  it('경계값에서 계층이 정확히 갈린다', () => {
+    expect(assessInferentialReadiness(INFERENTIAL_MIN_N - 1).level).toBe('proportionOnly');
+    expect(assessInferentialReadiness(INFERENTIAL_MIN_N).level).toBe('exact');
+    expect(assessInferentialReadiness(EXACT_TEST_MAX_N).level).toBe('exact');
+    expect(assessInferentialReadiness(EXACT_TEST_MAX_N + 1).level).toBe('normalApprox');
+  });
+
 });
 
 describe('calcDominantAreaChange', () => {

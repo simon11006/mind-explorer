@@ -106,6 +106,9 @@ function resultTone(result) {
 
 function resultInterpretation(result) {
   if (result.insufficient) return `분석 불가 (대응 표본 ${result.n}명)`;
+  // 검정을 아예 실시하지 않은 구간은 "유의하지 않음"이 아니다 — 유의가 나올 수 없는
+  // 크기여서 판정을 보류한 것이므로, 비율 변화를 보라고 안내한다.
+  if (result.testTier === 'belowMinimum') return '검정 미실시 — 비율 변화로 해석';
   if (result.nonInferential) return '추론 불가 (분산 0)';
   if (!result.significant) return '통계적으로 유의한 차이 없음';
   if (result.favorableChange === 'favorable') return '통계적으로 유의한 긍정 변화';

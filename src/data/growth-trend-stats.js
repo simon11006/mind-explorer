@@ -516,10 +516,14 @@ export function calcCorrelationMatrix(studentStats) {
 // N이 충분히 확보되면 기존 유의성 검정을 그대로 함께 해석한다.
 // ─────────────────────────────────────────────────────────────────────────────
 
+// 아래 두 상수는 research-analysis.js가 실제로 검정을 라우팅하는 기준과 같은 값이다
+// (INFERENTIAL_MIN_N / EXACT_TEST_MAX_N). 화면 안내 문구와 실제 적용 방법이 어긋나면
+// 안 되므로 값을 바꿀 때는 양쪽을 함께 고친다.
+
 /** Wilcoxon 양측 검정이 유의에 도달할 수 있는 수학적 하한 (n=5는 최소 p ≈ .063). */
 export const INFERENTIAL_MIN_N = 6;
-/** 검정력을 어느 정도 기대할 수 있는 실무 기준. 이 아래면 비율 변화를 주 근거로 삼는다. */
-export const INFERENTIAL_STABLE_N = 12;
+/** 이 이하는 정확검정, 초과는 정규근사를 쓴다. */
+export const EXACT_TEST_MAX_N = 25;
 
 /**
  * 표본 크기로 "유의성을 따져도 되는 상황인지" 판정한다.
@@ -538,24 +542,25 @@ export function assessInferentialReadiness(n) {
         + 'p값이 .05 아래로 내려갈 수 없습니다. 영역별 인원과 비율 변화를 근거로 서술하세요.',
     };
   }
-  if (size < INFERENTIAL_STABLE_N) {
+  if (size <= EXACT_TEST_MAX_N) {
     return {
-      n: size, level: 'exploratory', canReachSignificance: true,
-      label: '유의성은 참고만',
-      method: '정확 Wilcoxon 부호순위 검정 + 기술통계 병기',
-      methodNote: '검정력이 낮아 비율 변화를 주 근거로 삼습니다.',
-      detail: `대응 표본이 ${size}명으로 검정은 가능하지만 검정력이 낮습니다. `
-        + '유의하지 않게 나와도 변화가 없다는 뜻은 아니므로, 비율 변화를 함께 제시하고 '
-        + '유의성은 참고 지표로만 서술하세요.',
+      n: size, level: 'exact', canReachSignificance: true,
+      label: '정확검정 적용',
+      method: '정확 Wilcoxon 부호순위 검정(전 순열 열거)',
+      methodNote: '소표본이라 정규근사 대신 정확검정을 씁니다.',
+      detail: `대응 표본이 ${size}명이므로 정규근사 대신 전 순열을 열거하는 정확검정을 적용했습니다. `
+        + '정규근사는 이 크기에서 1종 오류율이 불안정합니다. 다만 검정력이 낮아 유의하지 '
+        + '않게 나와도 변화가 없다는 뜻은 아니므로, 비율 변화를 함께 근거로 제시하세요.',
     };
   }
   return {
-    n: size, level: 'inferential', canReachSignificance: true,
-    label: '유의성 해석 가능',
-    method: 'Wilcoxon 부호순위 검정(효과크기·신뢰구간 포함)',
-    methodNote: '비율 변화와 유의성을 함께 해석합니다.',
-    detail: `대응 표본이 ${size}명으로 유의성 검정 결과를 함께 해석할 수 있습니다. `
-      + '다만 비교집단이 없는 설계이므로 인과로 단정하지 않습니다.',
+    n: size, level: 'normalApprox', canReachSignificance: true,
+    label: '정규근사 적용',
+    method: 'Wilcoxon 부호순위 검정(연속성·동순위 보정 정규근사)',
+    methodNote: '대표본이라 정확검정이 수치적으로 불안정해 정규근사를 씁니다.',
+    detail: `대응 표본이 ${size}명으로 ${EXACT_TEST_MAX_N}명을 넘어, 정확검정의 전 순열 계산이 `
+      + '수치적으로 불안정해집니다. 연속성·동순위 보정을 적용한 정규근사를 사용했고 '
+      + '유의성 결과를 함께 해석할 수 있습니다. 다만 비교집단이 없는 설계이므로 인과로 단정하지 않습니다.',
   };
 }
 
