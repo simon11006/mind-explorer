@@ -36,7 +36,9 @@ export function deriveListAuthorDisplay(post, userData, role) {
   return { text: '익명', isMyPost };
 }
 
-// Permissions for viewing/editing a single post's detail.
+// Permissions for viewing/editing a single post's detail. `canView` gates access to
+// posts fetched directly by id (bypassing the class-scoped list query) — a student or
+// teacher must belong to the post's own class; only admins can view across classes.
 export function derivePostDetailPermissions(post, activeUser) {
   const isAuthor = !!(
     activeUser && activeUser.id && post.authorId &&
@@ -45,12 +47,14 @@ export function derivePostDetailPermissions(post, activeUser) {
   const isRealAdmin = !!(activeUser && activeUser.isAdmin === true && activeUser.id === 'admin');
   const isRealTeacher = !!(activeUser && activeUser.isTeacher === true && !activeUser.isAdmin);
   const isStudent = !!(activeUser && !activeUser.isAdmin && !activeUser.isTeacher);
-  const isTeacherOfClass = !!(
-    isRealTeacher &&
-    activeUser.school === post.school &&
-    activeUser.grade === post.grade &&
-    activeUser.class === post.class
+  const isSameClass = !!(
+    activeUser &&
+    String(activeUser.school) === String(post.school) &&
+    String(activeUser.grade) === String(post.grade) &&
+    String(activeUser.class) === String(post.class)
   );
+  const isTeacherOfClass = isRealTeacher && isSameClass;
+  const canView = isRealAdmin || isTeacherOfClass || (isStudent && isSameClass);
   const canEditDelete = isAuthor || isTeacherOfClass || isRealAdmin;
 
   let authorDisplay;
@@ -59,7 +63,7 @@ export function derivePostDetailPermissions(post, activeUser) {
   else if (isStudent) authorDisplay = isAuthor ? '내 글' : '익명';
   else authorDisplay = '익명';
 
-  return { isAuthor, isRealAdmin, isRealTeacher, isStudent, isTeacherOfClass, canEditDelete, authorDisplay };
+  return { isAuthor, isRealAdmin, isRealTeacher, isStudent, isTeacherOfClass, canView, canEditDelete, authorDisplay };
 }
 
 // Comment author display + edit/delete rights, mirrors the detail-view rules.

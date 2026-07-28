@@ -142,6 +142,18 @@ export function WorryPostDetail({ postId, activeUser, onBack }) {
     );
   }
 
+  const accessPerms = derivePostDetailPermissions(post, activeUser);
+  if (!accessPerms.canView) {
+    return (
+      <div id="worry-view" className="module-content">
+        <p>다른 반의 게시글에는 접근할 수 없습니다.</p>
+        <button type="button" className="action-btn list-btn" onClick={onBack}>
+          <i className="bx bx-arrow-back" /> 목록으로 돌아가기
+        </button>
+      </div>
+    );
+  }
+
   if (isEditingPost) {
     return (
       <WorryPostForm
@@ -163,7 +175,7 @@ export function WorryPostDetail({ postId, activeUser, onBack }) {
     );
   }
 
-  const perms = derivePostDetailPermissions(post, activeUser);
+  const perms = accessPerms;
   const emotionTag = getEmotionTagById(post.emotionTagId || 'worried', emotionTags);
   const emotionDisplayName = (post.emotionTagId === 'other' && post.customEmotion) ? post.customEmotion : emotionTag.name;
   const comments = [...(post.comments || [])].sort((a, b) => {
