@@ -2870,3 +2870,31 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* ──────────────────────────────────────────────────────────────
+   급식 화면만 세로 스크롤 허용 (2026-08-25)
+   601px+ 에서 html/body는 overflow:hidden, #emotion-module > .module-content 는
+   max-height: calc(100dvh - 86px) + overflow:hidden 이라 페이지 어디에도 스크롤
+   컨테이너가 없다. 세로 태블릿(1024~1280px 높이)에서는 급식 카드가 우연히 들어가
+   문제가 안 보이지만, 가로 태블릿(768~820px 높이)에서는 카드 아래쪽과 알레르기
+   안내가 잘린 채 스크롤도 되지 않는다(1024×768 실측: 콘텐츠 1097px / 보이는 영역 680px).
+   급식 화면은 길이가 급식 메뉴 수에 따라 달라지므로 이 화면만 스크롤 컨테이너로 만든다.
+   (감정 선택 등 다른 화면의 "스크롤 없이 한 화면" 규칙은 그대로 유지)
+   ────────────────────────────────────────────────────────────── */
+@media (min-width: 601px) {
+    #emotion-module > #meal-check-screen:not(.hidden) {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+    }
+
+    /* flex 열에서 자식이 눌려 내용이 새어나가지 않도록 — 눌리는 대신 스크롤되게 */
+    #emotion-module > #meal-check-screen:not(.hidden) > * {
+        flex-shrink: 0;
+    }
+
+    /* .meal-results 의 overflow:hidden 이 카드 아래쪽을 잘라내므로 해제 */
+    #emotion-module > #meal-check-screen:not(.hidden) .meal-results {
+        overflow: visible;
+    }
+}
