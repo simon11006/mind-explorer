@@ -3,11 +3,15 @@ import { db, collection, query, where, getDocs } from '../../app/firebase.js';
 import { fetchExplorerRankings } from '../../data/class-explorer-ranking-repository.js';
 
 const fsDeps = { db, collection, query, where, getDocs };
+// "이달의 순위"는 반 안에서만 비교한다(학년/학교까지 월별로 쪼개면 탭이 너무 늘어난다).
+// 나머지 세 탭은 그대로 누적 순위라, "종합"을 따로 붙이지 않아도 "이달의"와 대비되어 구분된다.
 const SCOPE_TABS = [
+  { key: 'monthly', label: '이달의 순위' },
   { key: 'class', label: '우리 반' },
   { key: 'grade', label: '학년 전체' },
   { key: 'school', label: '학교 전체' },
 ];
+const FULL_LIST_SCOPES = new Set(['class', 'monthly']);
 
 function sameStudent(row, identity, currentNumber) {
   return String(row.school ?? '') === String(identity.school ?? '')
@@ -23,10 +27,11 @@ function studentLabel(row, scope) {
 }
 
 export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
-  const [activeScope, setActiveScope] = useState('class');
+  // 처음 여는 화면이 바로 "이달의 순위"다 — 탭 순서가 곧 기본값이라 클릭 한 번을 아낀다.
+  const [activeScope, setActiveScope] = useState('monthly');
   const [state, setState] = useState({
     loading: true,
-    rankings: { class: [], grade: [], school: [] },
+    rankings: { class: [], grade: [], school: [], monthly: [] },
     error: '',
   });
 
@@ -39,7 +44,7 @@ export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
         if (alive) {
           setState({
             loading: false,
-            rankings: { class: [], grade: [], school: [] },
+            rankings: { class: [], grade: [], school: [], monthly: [] },
             error: '순위를 불러오지 못했어요.',
           });
         }
@@ -56,7 +61,7 @@ export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
   const rows = state.rankings[activeScope] || [];
   const mine = rows.find((row) => sameStudent(row, identity, currentNumber));
   const visibleRows = useMemo(
-    () => activeScope === 'class' ? rows : rows.slice(0, 10),
+    () => FULL_LIST_SCOPES.has(activeScope) ? rows : rows.slice(0, 10),
     [activeScope, rows],
   );
 
@@ -97,7 +102,9 @@ export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
         {state.loading ? <div className="sh-ranking-state">탐험 기록을 모으고 있어요...</div> : null}
         {state.error ? <div className="sh-ranking-state is-error">{state.error}</div> : null}
         {!state.loading && !state.error && rows.length === 0 ? (
-          <div className="sh-ranking-state">아직 함께 볼 탐험 기록이 없어요.</div>
+          <div className="sh-ranking-state">
+            {activeScope === 'monthly' ? '이번 달엔 아직 탐험 기록이 없어요.' : '아직 함께 볼 탐험 기록이 없어요.'}
+          </div>
         ) : null}
         {visibleRows.length > 0 ? (
           <ol className="sh-ranking-list">
@@ -115,10 +122,14 @@ export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
             })}
           </ol>
         ) : null}
-        {!state.loading && !state.error && activeScope !== 'class' && rows.length > 10 ? (
+        {!state.loading && !state.error && !FULL_LIST_SCOPES.has(activeScope) && rows.length > 10 ? (
           <p className="sh-ranking-limit-note">상위 10명까지 표시하며, 내 순위는 위에서 따로 확인할 수 있어요.</p>
         ) : null}
-        <p className="sh-ranking-note">감정 기록, 검사, 감정 학습, 고민 나눔, 배지 활동의 XP를 합산해요.</p>
+        <p className="sh-ranking-note">
+          {activeScope === 'monthly'
+            ? '이번 달에 쌓은 감정 기록, 검사, 감정 학습, 고민 나눔, 배지 활동의 XP만 합산해요.'
+            : '감정 기록, 검사, 감정 학습, 고민 나눔, 배지 활동의 XP를 합산해요.'}
+        </p>
       </section>
     </div>
   );

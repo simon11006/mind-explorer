@@ -29,6 +29,11 @@ export function firestoreToYMD(value) {
   return '';
 }
 
+// 현재 시각의 YYYY-MM(로컬 기준). "이달의 순위" 등 이번 달 판정에 쓴다.
+export function currentYearMonth(now = new Date()) {
+  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`;
+}
+
 // 학년도 학기 식별자. 1학기=3~8월, 2학기=9~2월.
 // 1·2월은 직전 학년도의 2학기로 본다 → "YYYY-1" 또는 "YYYY-2"(YYYY=학년도 시작 연도).
 // 같은 학기 동안 안정적인 키 → "이번 학기에 이미 제안함" 판정에 사용.

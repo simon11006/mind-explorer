@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { firestoreToYM, firestoreToYMD, academicSemesterKey } from '../../src/data/dates.js';
+import { firestoreToYM, firestoreToYMD, academicSemesterKey, currentYearMonth } from '../../src/data/dates.js';
 
 // Firestore Timestamp 흉내: .toDate()가 JS Date를 반환
 const ts = (y, mZeroBased, d) => ({ toDate: () => new Date(y, mZeroBased, d) });
@@ -56,5 +56,15 @@ describe('academicSemesterKey (1학기 3~8월, 2학기 9~2월, 1·2월=직전 �
   });
   it('잘못된 입력 → 빈 문자열', () => {
     expect(academicSemesterKey('nope')).toBe('');
+  });
+});
+
+describe('currentYearMonth', () => {
+  it('연-월(YYYY-MM)로 zero-pad 해 돌려준다', () => {
+    expect(currentYearMonth(new Date(2026, 0, 5))).toBe('2026-01');
+    expect(currentYearMonth(new Date(2026, 10, 20))).toBe('2026-11');
+  });
+  it('인자를 생략하면 지금 시각을 쓴다', () => {
+    expect(currentYearMonth()).toBe(currentYearMonth(new Date()));
   });
 });

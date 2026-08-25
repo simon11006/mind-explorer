@@ -28,6 +28,11 @@ vi.mock('../../src/data/student-daily-activity-repository.js', () => ({
 
 vi.mock('../../src/data/class-explorer-ranking-repository.js', () => ({
   fetchExplorerRankings: vi.fn().mockResolvedValue({
+    // 화면을 열면 기본으로 이달의 순위(class 범위)가 보인다 — class와 같은 모양으로 채운다.
+    monthly: [
+      { key: '한국초|4|1|2', school: '한국초', grade: '4', class: '1', rank: 1, number: '2', name: '지우', totalXp: 260, levelInfo: { level: 5, title: '통통이', icon: '🐥' } },
+      { key: '한국초|4|1|1', school: '한국초', grade: '4', class: '1', rank: 2, number: '1', name: '권율', totalXp: 205, levelInfo: { level: 4, title: '삐악이', icon: '🐣' } },
+    ],
     class: [
       { key: '한국초|4|1|2', school: '한국초', grade: '4', class: '1', rank: 1, number: '2', name: '지우', totalXp: 260, levelInfo: { level: 5, title: '통통이', icon: '🐥' } },
       { key: '한국초|4|1|1', school: '한국초', grade: '4', class: '1', rank: 2, number: '1', name: '권율', totalXp: 205, levelInfo: { level: 4, title: '삐악이', icon: '🐣' } },

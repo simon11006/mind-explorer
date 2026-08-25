@@ -814,7 +814,8 @@
 
 #student-dashboard .sh-ranking-tabs {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    /* "이달의 순위" 탭이 추가되어 3→4칸(2026-08-26). */
+    grid-template-columns: repeat(4, 1fr);
     gap: 4px;
     margin: 12px 0 0;
     padding: 4px;
@@ -824,12 +825,14 @@
 
 #student-dashboard .sh-ranking-tabs button {
     min-height: 38px;
+    padding: 4px 2px;
     border: 0;
     border-radius: 6px;
     background: transparent;
     color: #64748b;
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     font-weight: 850;
+    line-height: 1.25;
     cursor: pointer;
 }
 
@@ -893,6 +896,7 @@
 @media (max-width: 600px) {
     #student-dashboard .sh-ranking-backdrop { padding: 10px; }
     #student-dashboard .sh-ranking { max-height: 92vh; padding: 22px 16px; }
+    #student-dashboard .sh-ranking-tabs button { font-size: 0.7rem; }
     #student-dashboard .sh-ranking-list li { grid-template-columns: 32px 36px minmax(0, 1fr) 64px; gap: 7px; padding: 8px; }
     #student-dashboard .sh-rank-level small { display: none; }
     #student-dashboard .sh-rank-xp { grid-column: 3 / 5; margin-top: -8px; font-size: 0.7rem; text-align: left; }

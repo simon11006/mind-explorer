@@ -1,4 +1,5 @@
-import { buildClassExplorerRanking, buildExplorerRankings } from './class-explorer-ranking.js';
+import { buildClassExplorerRanking, buildExplorerRankings, buildMonthlyClassRanking } from './class-explorer-ranking.js';
+import { currentYearMonth } from './dates.js';
 
 const SOURCES = [
   ['students', 'students', 'school'],
@@ -35,9 +36,14 @@ async function fetchSchoolSources(identity, deps) {
   return Object.fromEntries(results);
 }
 
-export async function fetchExplorerRankings(identity, deps) {
+// 학교 단위로 한 번만 조회한 sources를 그대로 재사용해 "이달의 순위"까지 함께 계산한다
+// (Firestore 재조회 없음). month를 생략하면 이번 달로 계산한다.
+export async function fetchExplorerRankings(identity, deps, month = currentYearMonth()) {
   const sources = await fetchSchoolSources(identity, deps);
-  return buildExplorerRankings(sources.students, sources, identity);
+  return {
+    ...buildExplorerRankings(sources.students, sources, identity),
+    monthly: buildMonthlyClassRanking(sources.students, sources, identity, month),
+  };
 }
 
 export async function fetchClassExplorerRanking(identity, deps) {
