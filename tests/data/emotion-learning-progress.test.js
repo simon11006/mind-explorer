@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   progressDocId,
   buildProgressPayload,
+  summarizeClassProgressByLevel,
   summarizeClassProgressWithRoster,
   summarizeClassProgress,
   bestCompletedLevel,
@@ -99,5 +100,66 @@ describe('summarizeClassProgressWithRoster', () => {
       .toEqual(['권율', '하진']);
     expect(summarizeClassProgressWithRoster(null, null, 1).total).toBe(0);
     expect(summarizeClassProgressWithRoster([], [], 1).allDone).toBe(false);
+  });
+});
+
+// 학급이 3단계여도 1단계에서 막힌 학생이 섞여 있다 — 누구를 어디부터 챙길지 보이려면
+// 학생이 지금 배우고 있는 단계별로 갈라야 한다(2026-08-25 요청).
+describe('summarizeClassProgressByLevel', () => {
+  const roster = [
+    { number: 1, name: '권율' },   // 통과 없음 → 1단계 학습 중
+    { number: 2, name: '지우' },   // 1단계 통과 → 2단계 학습 중
+    { number: 3, name: '하진' },   // 2단계 통과 → 3단계 학습 중
+    { number: 4, name: '서연' },   // 3단계 통과 → 완료
+  ];
+  const docs = [
+    { studentNumber: '2', level: 1 },
+    { studentNumber: '3', level: 2 },
+    { studentNumber: '4', level: 3 },
+  ];
+
+  it('학생을 자기가 배우고 있는 단계 한 곳에만 넣는다', () => {
+    const result = summarizeClassProgressByLevel(roster, docs, { startLevel: 1, currentLevel: 3 });
+    expect(result.levels.map((entry) => [entry.level, entry.pendingStudents.map((s) => s.name)]))
+      .toEqual([[1, ['권율']], [2, ['지우']], [3, ['하진']]]);
+    expect(result.doneStudents.map((s) => s.name)).toEqual(['서연']);
+    expect(result.total).toBe(4);
+    expect(result.doneCount).toBe(1);
+    expect(result.allDone).toBe(false);
+  });
+
+  it('중복 기록이 있어도 통과한 최고 단계를 기준으로 삼는다', () => {
+    const result = summarizeClassProgressByLevel(
+      [{ number: 1, name: '권율' }],
+      [{ studentNumber: '1', level: 1 }, { studentNumber: '1', level: 2 }],
+      { startLevel: 1, currentLevel: 3 },
+    );
+    expect(result.levels.find((entry) => entry.level === 3).pendingStudents.map((s) => s.name))
+      .toEqual(['권율']);
+  });
+
+  it('시작 단계 아래는 아예 세지 않는다', () => {
+    const result = summarizeClassProgressByLevel(
+      [{ number: 1, name: '권율' }],
+      [],
+      { startLevel: 4, currentLevel: 5 },
+    );
+    expect(result.levels.map((entry) => entry.level)).toEqual([4, 5]);
+    expect(result.levels[0].pendingStudents.map((s) => s.name)).toEqual(['권율']);
+  });
+
+  it('반 전체가 마치면 allDone이 참이 된다', () => {
+    const docs2 = roster.map((s) => ({ studentNumber: String(s.number), level: 3 }));
+    const result = summarizeClassProgressByLevel(roster, docs2, { startLevel: 1, currentLevel: 3 });
+    expect(result.allDone).toBe(true);
+    expect(result.levels.every((entry) => entry.pendingCount === 0)).toBe(true);
+  });
+
+  it('번호 순 정렬과 빈 입력을 안전하게 다룬다', () => {
+    const shuffled = [{ number: 3, name: '하진' }, { number: 1, name: '권율' }];
+    const result = summarizeClassProgressByLevel(shuffled, [], { startLevel: 1, currentLevel: 1 });
+    expect(result.levels[0].pendingStudents.map((s) => s.name)).toEqual(['권율', '하진']);
+    expect(summarizeClassProgressByLevel(null, null, {}).total).toBe(0);
+    expect(summarizeClassProgressByLevel([], [], {}).allDone).toBe(false);
   });
 });

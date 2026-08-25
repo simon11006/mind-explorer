@@ -300,3 +300,61 @@ describe('감정 학습 커리큘럼 시작 — 모든 단계', () => {
     expect(container.textContent).toContain('6단계 운영 중');
   });
 });
+
+// 3단계 학급에 1단계에서 막힌 학생이 섞여 있으면 한 덩어리 명단으로는 못 챙긴다(2026-08-25).
+describe('TeacherEmotionLevelControl 단계별 미완료 명단', () => {
+  const levelProgress = {
+    startLevel: 1,
+    currentLevel: 3,
+    total: 5,
+    doneCount: 1,
+    doneStudents: [{ number: '5', name: '서연' }],
+    allDone: false,
+    levels: [
+      { level: 1, pendingCount: 2, pendingStudents: [{ number: '1', name: '권율' }, { number: '2', name: '민서' }] },
+      { level: 2, pendingCount: 1, pendingStudents: [{ number: '3', name: '지우' }] },
+      { level: 3, pendingCount: 1, pendingStudents: [{ number: '4', name: '하진' }] },
+    ],
+  };
+
+  it('단계마다 지금 그 단계를 배우고 있는 학생을 나눠 보여준다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={3} max={8} emotions={[]} next={[]} levelProgress={levelProgress} />
+    );
+    const rows = [...container.querySelectorAll('.telc-level-breakdown li')];
+    expect(rows).toHaveLength(3);
+    expect(rows[0].textContent).toContain('1단계 학습 중');
+    expect(rows[0].textContent).toContain('1번 권율, 2번 민서');
+    expect(rows[1].textContent).toContain('2단계 학습 중');
+    expect(rows[1].textContent).toContain('3번 지우');
+    expect(rows[2].textContent).toContain('3단계 학습 중');
+    expect(rows[2].textContent).toContain('4번 하진');
+    expect(container.textContent).toContain('1 / 5명');
+  });
+
+  it('미완료가 없는 단계는 줄을 만들지 않는다', () => {
+    const sparse = {
+      ...levelProgress,
+      levels: [
+        { level: 1, pendingCount: 1, pendingStudents: [{ number: '1', name: '권율' }] },
+        { level: 2, pendingCount: 0, pendingStudents: [] },
+        { level: 3, pendingCount: 0, pendingStudents: [] },
+      ],
+    };
+    const { container } = render(
+      <TeacherEmotionLevelControl level={3} max={8} emotions={[]} next={[]} levelProgress={sparse} />
+    );
+    expect(container.querySelectorAll('.telc-level-breakdown li')).toHaveLength(1);
+  });
+
+  it('반 전체가 마치면 명단 대신 다음 단계 안내를 보여준다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl
+        level={3} max={8} emotions={[]} next={[]}
+        levelProgress={{ ...levelProgress, doneCount: 5, allDone: true, levels: [] }}
+      />
+    );
+    expect(container.textContent).toContain('반 전체가 3단계를 마쳤어요');
+    expect(container.querySelector('.telc-level-breakdown')).toBeNull();
+  });
+});

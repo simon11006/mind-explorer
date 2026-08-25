@@ -24,6 +24,7 @@ export function TeacherEmotionLevelControl({
   curriculumSaving = false,
   onCurriculumModeChange,
   rosterProgress = null,
+  levelProgress = null,
 }) {
   // pending = 화면에서 고른 단계(미저장). 저장하면 classic이 새 level로 재렌더 → 동기화.
   const [pending, setPending] = useState(level);
@@ -195,7 +196,39 @@ export function TeacherEmotionLevelControl({
       {/* 현재 단계를 통과한 학생 현황. 예전에는 1단계 준비 학습 중에만 보여서, 그 뒤로는
           "우리 반이 이 단계를 다 익혔는지" 확인할 방법이 없었다(2026-07-27 사용자 문의).
           값은 이미 조회되고 있었으므로 표시 조건만 넓혔다. */}
-      {rosterProgress ? (
+      {/* 단계별 미완료 명단(2026-08-25). 학생은 자기가 지금 배우고 있는 단계 한 곳에만
+          나온다 — 3단계 학급이라도 1단계에서 막힌 학생은 1단계 줄에 있어야 누구를 어디부터
+          챙길지 바로 보인다. 학생이 실제로 보는 단계와 같은 계산을 쓴다. */}
+      {levelProgress ? (
+        <div className={`telc-progress${levelProgress.allDone ? ' is-done' : ''}`}>
+          <div className="telc-progress-head">
+            <span>{level}단계까지 학습 완료</span>
+            <strong>{levelProgress.doneCount} / {levelProgress.total}명</strong>
+          </div>
+          {levelProgress.allDone ? (
+            <p className="telc-progress-done">
+              반 전체가 {level}단계를 마쳤어요. 다음 단계를 열어도 좋아요.
+            </p>
+          ) : (
+            <>
+              <ul className="telc-level-breakdown">
+                {levelProgress.levels.filter((entry) => entry.pendingCount > 0).map((entry) => (
+                  <li key={entry.level}>
+                    <span className="telc-level-breakdown-label">{entry.level}단계 학습 중</span>
+                    <span className="telc-level-breakdown-count">{entry.pendingCount}명</span>
+                    <span className="telc-level-breakdown-names">
+                      {entry.pendingStudents.map((s) => `${s.number}번 ${s.name}`).join(', ')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="telc-progress-note">
+                각 학생은 자기가 못 마친 단계부터 이어서 배웁니다. 다음 단계를 열어도 이 학생들의 학습 순서는 바뀌지 않아요.
+              </p>
+            </>
+          )}
+        </div>
+      ) : rosterProgress ? (
         <div className={`telc-progress${rosterProgress.allDone ? ' is-done' : ''}`}>
           <div className="telc-progress-head">
             <span>{level}단계 학습 완료</span>

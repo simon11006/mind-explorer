@@ -5,7 +5,10 @@ import { TeacherEmotionLevelControl } from './TeacherEmotionLevelControl.jsx';
 import { AppState } from '../../app/app-classic.js';
 import { db, doc, collection, query, where, getDoc, getDocs, setDoc } from '../../app/firebase.js';
 import { queryStudents } from '../../data/students-repository.js';
-import { summarizeClassProgressWithRoster } from '../../data/emotion-learning-progress.js';
+import {
+  summarizeClassProgressByLevel,
+  summarizeClassProgressWithRoster,
+} from '../../data/emotion-learning-progress.js';
 import {
   fetchClassEmotionInfo,
   saveClassEmotionCurriculumMode,
@@ -18,6 +21,8 @@ const queryDeps = { db, collection, query, where, getDocs };
 
 function TeacherEmotionLevelControlConnected(props) {
   const [mode, setMode] = useState(EMOTION_CURRICULUM_MODES.LEGACY);
+  // 단계별 미완료 명단은 학급이 몇 단계부터 시작했는지를 알아야 계산할 수 있다.
+  const [startLevel, setStartLevel] = useState(1);
   const [saving, setSaving] = useState(false);
   const [roster, setRoster] = useState(null);
   const [progressDocs, setProgressDocs] = useState(null);
@@ -27,7 +32,11 @@ function TeacherEmotionLevelControlConnected(props) {
     const user = AppState.currentUser || {};
     if (!user.school || !user.grade || !user.class) return undefined;
     fetchClassEmotionInfo(user, fsDeps)
-      .then((info) => { if (alive) setMode(info.curriculumMode); })
+      .then((info) => {
+        if (!alive) return;
+        setMode(info.curriculumMode);
+        setStartLevel(info.startLevel || 1);
+      })
       .catch((error) => console.warn('감정 시작 방식 조회 실패(기존 운영 사용):', error));
     // 미완료 학생을 가려내려면 학급 명단이 필요하다. classic(main-classic.js)은 축소 전용이라
     // 그쪽에 조회를 추가하지 않고 여기서 직접 가져온다.
@@ -82,6 +91,11 @@ function TeacherEmotionLevelControlConnected(props) {
   const rosterProgress = roster && progressDocs
     ? summarizeClassProgressWithRoster(roster, progressDocs, props.level)
     : null;
+  // 3단계 학급에 1단계도 못 끝낸 학생이 섞여 있으면 한 덩어리 명단으로는 못 챙긴다 —
+  // 학생이 지금 실제로 배우고 있는 단계별로 갈라서 보여준다(2026-08-25 요청).
+  const levelProgress = roster && progressDocs
+    ? summarizeClassProgressByLevel(roster, progressDocs, { startLevel, currentLevel: props.level })
+    : null;
 
   return React.createElement(TeacherEmotionLevelControl, {
     ...props,
@@ -89,6 +103,7 @@ function TeacherEmotionLevelControlConnected(props) {
     curriculumSaving: saving,
     onCurriculumModeChange: changeMode,
     rosterProgress,
+    levelProgress,
   });
 }
 

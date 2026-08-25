@@ -329,6 +329,53 @@
   box-shadow: inset 3px 0 0 #17968a;
 }
 
+/* 단계별 미완료 명단 — 학생이 지금 배우고 있는 단계마다 한 줄. */
+.telc-level-breakdown {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.telc-level-breakdown li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 4px 8px;
+  align-items: baseline;
+  padding: 7px 0;
+}
+
+.telc-level-breakdown li + li {
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.telc-level-breakdown-label {
+  color: #8a5310;
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.telc-level-breakdown-count {
+  color: var(--mte-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.telc-level-breakdown-names {
+  color: var(--mte-text-primary);
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 620px) {
+  .telc-level-breakdown li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .telc-level-breakdown-names {
+    grid-column: 1 / -1;
+  }
+}
+
 .telc-progress-pending-title {
   margin: 8px 0 0;
   color: #8a5310;

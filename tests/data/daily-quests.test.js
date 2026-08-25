@@ -84,6 +84,19 @@ describe('daily-quests: buildDailyQuests', () => {
     expect(learning.description).toContain('4개');
   });
 
+  it('학습 미션 제목에 학생이 지금 배우는 단계를 표시한다', () => {
+    const at3 = buildDailyQuests({
+      emotions: [], todayYmd: TODAY, classLevel: 3, learnedWords: {}, remainingWordCount: 6,
+    });
+    expect(at3.find((q) => q.id === 'emotion-learning').title).toBe('오늘의 감정 단어 배우기 (3단계)');
+
+    // 학급이 3단계여도 1단계를 못 끝낸 학생에게는 1단계로 보인다(순차 학습).
+    const at1 = buildDailyQuests({
+      emotions: [], todayYmd: TODAY, classLevel: 1, learnedWords: {}, remainingWordCount: 10,
+    });
+    expect(at1.find((q) => q.id === 'emotion-learning').title).toBe('오늘의 감정 단어 배우기 (1단계)');
+  });
+
   it('오늘 단어를 1개라도 배웠으면 학습 퀘스트 완료', () => {
     const quests = buildDailyQuests({
       emotions: [],

@@ -83,3 +83,62 @@ export function summarizeClassProgressWithRoster(students, docs, level) {
     allDone: roster.length > 0 && pending.length === 0,
   };
 }
+
+/**
+ * 단계별 미완료 명단. 학급이 3단계인데 1단계도 못 끝낸 학생이 섞여 있으면 "3단계 미완료"
+ * 한 덩어리로는 누구를 어디부터 챙겨야 할지 알 수 없다(2026-08-25 요청).
+ *
+ * 학생마다 지금 배우고 있는 단계(= 통과한 다음 단계, 단 시작 단계 아래로는 안 내려감)를 구해
+ * 그 단계 한 곳에만 넣는다. 순차 학습 규칙(EmotionLearning의 nextToLearn)과 같은 계산이라
+ * 여기 명단이 곧 "그 학생이 지금 실제로 보고 있는 단계"다.
+ *
+ * students: [{ number, name }], docs: 학급 전체 진도 문서
+ */
+export function summarizeClassProgressByLevel(students, docs, { startLevel = 1, currentLevel } = {}) {
+  const roster = Array.isArray(students) ? students : [];
+  const records = Array.isArray(docs) ? docs : [];
+  const start = Math.max(1, parseInt(startLevel, 10) || 1);
+  const current = Math.max(start, parseInt(currentLevel, 10) || start);
+
+  // 학생별 통과 최고 단계.
+  const passedByNumber = new Map();
+  for (const record of records) {
+    const key = String(record?.studentNumber ?? '');
+    const lvl = parseInt(record?.level, 10);
+    if (!key || !Number.isFinite(lvl)) continue;
+    if (!passedByNumber.has(key) || lvl > passedByNumber.get(key)) passedByNumber.set(key, lvl);
+  }
+
+  const levels = [];
+  for (let lvl = start; lvl <= current; lvl += 1) {
+    levels.push({ level: lvl, pendingStudents: [], pendingCount: 0 });
+  }
+  const byLevel = new Map(levels.map((entry) => [entry.level, entry]));
+  const done = [];
+
+  for (const student of roster) {
+    const key = String(student?.number ?? '');
+    const entry = { number: key, name: student?.name || `${key}번` };
+    const passed = passedByNumber.get(key) || 0;
+    const learning = Math.max(passed + 1, start);
+    if (learning > current) done.push(entry);
+    else byLevel.get(learning)?.pendingStudents.push(entry);
+  }
+
+  const sortByNumber = (a, b) => (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0);
+  done.sort(sortByNumber);
+  for (const entry of levels) {
+    entry.pendingStudents.sort(sortByNumber);
+    entry.pendingCount = entry.pendingStudents.length;
+  }
+
+  return {
+    startLevel: start,
+    currentLevel: current,
+    total: roster.length,
+    levels,
+    doneStudents: done,
+    doneCount: done.length,
+    allDone: roster.length > 0 && done.length === roster.length,
+  };
+}

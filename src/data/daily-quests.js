@@ -46,7 +46,9 @@ export function buildDailyQuests({
       id: 'emotion-learning',
       moduleId: 'emotion-learning',
       icon: '📚',
-      title: '오늘의 감정 단어 배우기',
+      // 학급 단계가 3이어도 학생마다 실제로 배우는 단계가 다르다(순차 학습).
+      // 지금 자기가 어느 단계를 하고 있는지 제목에서 바로 보이게 한다(2026-08-25 요청).
+      title: `오늘의 감정 단어 배우기 (${level}단계)`,
       description: `새 단어 ${remaining}개가 기다리고 있어요`,
       xp: XP_RULES.learnedWord,
       done: learnedToday > 0,
