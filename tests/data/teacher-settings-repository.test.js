@@ -36,9 +36,11 @@ describe('teacher settings repository', () => {
     ]);
   });
 
-  it('normalizes positive min reason lengths', () => {
+  it('normalizes min reason lengths', () => {
     expect(normalizeMinReasonLength(45)).toBe(45);
-    expect(normalizeMinReasonLength(0)).toBe(30);
+    // 교사 설정 화면이 "0 = 제한 없음"이라 안내하므로 0은 그대로 살린다.
+    expect(normalizeMinReasonLength(0)).toBe(0);
+    expect(normalizeMinReasonLength(-1)).toBe(30);
     expect(normalizeMinReasonLength('45')).toBe(30);
   });
 
@@ -53,6 +55,22 @@ describe('teacher settings repository', () => {
       ['grade', '==', '3'],
       ['class', '==', '2'],
     ]);
+  });
+
+  it('0(제한 없음)을 30으로 되돌리지 않는다', async () => {
+    const deps = fakeDeps({ minReasonLength: 0 });
+
+    await expect(fetchTeacherMinReasonLength({ school: 'Alpha', grade: 3, class: 2 }, deps))
+      .resolves.toBe(0);
+  });
+
+  it('음수나 비정수 설정값은 기본 30자로 되돌린다', async () => {
+    await expect(fetchTeacherMinReasonLength(
+      { school: 'Alpha', grade: 3, class: 2 }, fakeDeps({ minReasonLength: -10 }),
+    )).resolves.toBe(30);
+    await expect(fetchTeacherMinReasonLength(
+      { school: 'Alpha', grade: 3, class: 2 }, fakeDeps({ minReasonLength: '20' }),
+    )).resolves.toBe(30);
   });
 
   it('returns null when no teacher document matches', async () => {

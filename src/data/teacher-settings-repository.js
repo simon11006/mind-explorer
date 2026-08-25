@@ -30,8 +30,13 @@ export function teacherClassConditions({ school, grade, class: cls }) {
   ];
 }
 
+/*
+ * 교사 설정 화면이 "0 = 제한 없음"이라고 안내하므로 0도 유효한 저장값이다.
+ * 예전엔 value > 0 만 통과시켜서, 교사가 0을 저장해도 학생은 그대로 30자를 요구받았다
+ * (2026-08-25 확인). 음수·소수·비정상 값만 기본값으로 되돌린다.
+ */
 export function normalizeMinReasonLength(value, fallback = 30) {
-  return typeof value === 'number' && value > 0 ? value : fallback;
+  return Number.isInteger(value) && value >= 0 ? value : fallback;
 }
 
 export async function fetchTeacherMinReasonLength(args, deps) {

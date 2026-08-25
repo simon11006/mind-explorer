@@ -2639,7 +2639,7 @@ async function loadTeacherMinReasonLength() {
             where: window.where,
             getDocs: window.getDocs
         });
-        EmotionState.minReasonLength = minReasonLength || 30;
+        EmotionState.minReasonLength = minReasonLength ?? 30;
     } catch (e) {
         console.warn('담임 글자수 설정 불러오기 실패, 기본값 사용:', e);
         EmotionState.minReasonLength = 30;
@@ -2797,7 +2797,7 @@ async function submitEmotion() {
         return;
     }
 
-    const minLength = EmotionState.minReasonLength || 30;
+    const minLength = EmotionState.minReasonLength ?? 30;
     if (reason.length < minLength) {
         window.showAlert(`감정 이유를 ${minLength}자 이상 적어주세요. (현재 ${reason.length}자)`);
         if (reasonInput) reasonInput.focus();
