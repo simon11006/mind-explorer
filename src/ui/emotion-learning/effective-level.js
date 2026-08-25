@@ -35,21 +35,27 @@ async function studentPassedLevel(user) {
   return best ? best.level : 0;
 }
 
-export function buildStudentEmotionAccess(baseLevel, passedLevel, words, curriculumMode = EMOTION_CURRICULUM_MODES.LEGACY, startLevel = 1) {
-  const guided = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
-    || curriculumMode === EMOTION_CURRICULUM_MODES.ACTIVE;
-  const effectiveLevel = guided
-    ? Math.min(MAX_LEVEL, Math.max(Number(baseLevel) || 1, passedLevel || 1))
-    : Math.min(MAX_LEVEL, Math.max(Number(baseLevel) || 1, passedLevel > 0 ? passedLevel + 1 : 1));
+/*
+ * 2026-08-26: legacy 분기를 없앴다(모든 학급이 순차 학습). 잠금은 모드가 아니라
+ * lockCompass 스위치가 정한다 — 안 넘기면 예전 PREPARING 모드에서 유도해 동작을 보존한다.
+ */
+export function buildStudentEmotionAccess(
+  baseLevel, passedLevel, words,
+  curriculumMode = EMOTION_CURRICULUM_MODES.ACTIVE, startLevel = 1, lockCompass,
+) {
+  const start = Math.max(1, parseInt(startLevel, 10) || 1);
+  const locked = typeof lockCompass === 'boolean'
+    ? lockCompass
+    : curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING;
+  const effectiveLevel = Math.min(MAX_LEVEL, Math.max(Number(baseLevel) || 1, passedLevel || 1));
   const access = new Number(effectiveLevel);
   access.curriculumMode = curriculumMode;
-  // 준비 학습은 학급 단위로 시작하지만 해제는 학생 단위다 — 기본 감정을 다 배운 학생은
-  // 교사가 '1단계 시작'을 누를 때까지 기다리지 않고 곧바로 감정 나침반이 열린다
-  // (2026-07-27 사용자 요청). 아직 못 배운 학생만 잠긴 채로 학습을 이어간다.
-  access.initialLearningRequired = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
-    && !(passedLevel > 0);
-  // 학급이 몇 단계부터 시작했는지 — 그 아래 단계는 배울 대상이 아니다.
-  access.startLevel = Math.max(1, parseInt(startLevel, 10) || 1);
+  access.lockCompass = locked;
+  // 잠금은 학급 단위로 켜지만 해제는 학생 단위다 — 시작 단계를 마친 학생부터 곧바로
+  // 감정 나침반이 열린다(2026-07-27 사용자 요청). 아직 못 배운 학생만 잠긴 채로 이어간다.
+  access.initialLearningRequired = locked && !(passedLevel >= start);
+  // 학급이 몇 단계부터 시작하는지 — 그 아래 단계는 배울 대상이 아니다.
+  access.startLevel = start;
   access.learnedEmotionNames = access.initialLearningRequired ? [] : learnedNames(words);
   return access;
 }
@@ -61,7 +67,9 @@ async function studentEmotionAccess(baseLevel, user) {
     fetchStudentWordProgress(identity, fsDeps),
     fetchClassEmotionInfo(identity, fsDeps),
   ]);
-  return buildStudentEmotionAccess(baseLevel, passed, words, info.curriculumMode, info.startLevel);
+  return buildStudentEmotionAccess(
+    baseLevel, passed, words, info.curriculumMode, info.startLevel, info.lockCompass,
+  );
 }
 
 export function installStudentEffectiveEmotionLevel() {

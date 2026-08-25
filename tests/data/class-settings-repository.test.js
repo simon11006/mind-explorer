@@ -9,7 +9,7 @@ import {
   saveClassHiddenModules,
   saveClassStudentHomeConfig,
   saveEmotionLevelPrompted,
-  saveClassEmotionCurriculumMode,
+  saveClassEmotionCurriculum,
 } from '../../src/data/class-settings-repository.js';
 
 function fakeDeps(data = null) {
@@ -32,21 +32,28 @@ describe('class settings repository', () => {
     await expect(fetchClassEmotionInfo({ school: 'A초', grade: 3, class: '2반' }, deps)).resolves.toEqual({
       level: 4,
       promptedSemester: '2026-1',
-      curriculumMode: 'legacy',
-      // 시작 단계 저장값이 없는 기존 학급은 현재 단계를 시작 단계로 본다.
-      startLevel: 4,
+      // legacy 모드를 없앴다 — 모든 학급이 순차 학습(2026-08-26).
+      curriculumMode: 'level-one-active',
+      // 시작 단계 저장값이 없으면 1단계부터 배운다(예전엔 현재 단계로 잡아 1단계를 통째로 건너뛰었다).
+      startLevel: 1,
+      lockCompass: false,
     });
     expect(deps.doc).toHaveBeenCalledWith(deps.db, CLASS_SETTINGS_COLLECTION, 'A초_3_2반');
   });
 
-  it('saves the initial emotion curriculum choice with merge semantics', async () => {
+  it('감정 학습 설정(시작 단계 · 나침반 잠금)을 merge로 저장한다', async () => {
     const deps = fakeDeps();
-    await saveClassEmotionCurriculumMode({
-      school: 'A초', grade: 3, class: '2반', mode: 'level-one-preparing', now: 'now',
+    await saveClassEmotionCurriculum({
+      school: 'A초', grade: 3, class: '2반', startLevel: 2, lockCompass: true, now: 'now',
     }, deps);
     expect(deps.setDoc).toHaveBeenCalledWith(
       expect.any(Object),
-      expect.objectContaining({ emotionCurriculumMode: 'level-one-preparing', updatedAt: 'now' }),
+      expect.objectContaining({
+        emotionCurriculumMode: 'level-one-active',
+        emotionStartLevel: 2,
+        emotionLockCompassUntilLearned: true,
+        updatedAt: 'now',
+      }),
       { merge: true },
     );
   });
@@ -238,22 +245,31 @@ describe('class settings repository', () => {
   });
 
   // 교사가 4단계부터 시작하면 1~3단계는 학습 대상이 아니다(2026-07-27).
-  it('커리큘럼을 켤 때 시작 단계를 함께 기록한다', async () => {
+  it('시작 단계를 언제든 바꿔 저장할 수 있다', async () => {
     const deps = fakeDeps();
-    await saveClassEmotionCurriculumMode({
-      school: 'A초', grade: 3, class: '2반', mode: 'level-one-active', startLevel: 4, now: 'now',
+    await saveClassEmotionCurriculum({
+      school: 'A초', grade: 3, class: '2반', startLevel: 4, lockCompass: false, now: 'now',
     }, deps);
     const payload = deps.setDoc.mock.calls[0][1];
     expect(payload.emotionStartLevel).toBe(4);
-    expect(payload.emotionCurriculumMode).toBe('level-one-active');
+    expect(payload.emotionLockCompassUntilLearned).toBe(false);
   });
 
-  it('시작 단계를 주지 않으면 기존 값을 덮어쓰지 않는다', async () => {
+  it('시작 단계를 안 주거나 범위를 벗어나면 1~최고 단계로 맞춘다', async () => {
     const deps = fakeDeps();
-    await saveClassEmotionCurriculumMode({
-      school: 'A초', grade: 3, class: '2반', mode: 'level-one-active', now: 'now',
-    }, deps);
-    expect(deps.setDoc.mock.calls[0][1]).not.toHaveProperty('emotionStartLevel');
+    await saveClassEmotionCurriculum({ school: 'A초', grade: 3, class: '2반', now: 'now' }, deps);
+    expect(deps.setDoc.mock.calls[0][1].emotionStartLevel).toBe(1);
+
+    await saveClassEmotionCurriculum(
+      { school: 'A초', grade: 3, class: '2반', startLevel: 99, now: 'now' }, deps,
+    );
+    expect(deps.setDoc.mock.calls[1][1].emotionStartLevel).toBe(8);
+  });
+
+  it('예전 준비 학습 학급은 스위치 저장 전까지 잠금이 유지된다', async () => {
+    const deps = fakeDeps({ emotionCurriculumMode: 'level-one-preparing' });
+    const info = await fetchClassEmotionInfo({ school: 'A초', grade: 3, class: '2반' }, deps);
+    expect(info.lockCompass).toBe(true);
   });
 
   it('저장된 시작 단계를 그대로 돌려준다', async () => {

@@ -5,6 +5,7 @@ import {
   normalizeStudentHomeLinks,
   normalizeStudentHomeQuests,
   resolveEmotionLevel,
+  resolveEmotionCompassLock,
   resolveEmotionCurriculumMode,
   resolveEmotionStartLevel,
   EMOTION_CURRICULUM_MODES,
@@ -43,29 +44,36 @@ export async function fetchClassEmotionInfo(args, deps) {
     promptedSemester: data?.emotionLevelPromptedSemester || null,
     curriculumMode: resolveEmotionCurriculumMode(data),
     startLevel: resolveEmotionStartLevel(data, level),
+    lockCompass: resolveEmotionCompassLock(data),
   };
 }
 
-// startLevel: 학급이 감정 학습을 시작하는 단계. 커리큘럼을 처음 켤 때 한 번만 기록하고
-// 이후 단계를 올려도 바뀌지 않는다(시작 단계 아래는 영원히 학습 대상이 아님).
-export async function saveClassEmotionCurriculumMode({ school, grade, class: cls, mode, startLevel, now }, deps) {
+/*
+ * 감정 학습 설정 저장(2026-08-26). 예전 saveClassEmotionCurriculumMode를 대체한다 —
+ * 되돌릴 수 없는 '모드' 대신 교사가 언제든 바꾸는 두 값만 남겼다.
+ *   startLevel  : 학습을 시작하는 단계(1~MAX_LEVEL)
+ *   lockCompass : 학습을 마쳐야 감정 나침반을 쓸 수 있게 할지
+ * emotionCurriculumMode는 예전 문서와 섞여도 읽기 규칙이 일관되도록 ACTIVE로 덮어쓴다.
+ */
+export async function saveClassEmotionCurriculum({ school, grade, class: cls, startLevel, lockCompass, now }, deps) {
   const fs = requireFirestore(deps);
-  const normalizedMode = Object.values(EMOTION_CURRICULUM_MODES).includes(mode)
-    ? mode
-    : EMOTION_CURRICULUM_MODES.LEGACY;
   const id = classSettingsDocId(school, grade, cls);
   const ref = fs.doc(fs.db, CLASS_SETTINGS_COLLECTION, id);
+  const parsedStart = parseInt(startLevel, 10);
+  const normalizedStart = Number.isFinite(parsedStart)
+    ? Math.min(MAX_LEVEL, Math.max(1, parsedStart))
+    : 1;
+  const normalizedLock = Boolean(lockCompass);
   await fs.setDoc(ref, {
     school,
     grade,
     class: cls,
-    emotionCurriculumMode: normalizedMode,
-    ...(Number.isFinite(parseInt(startLevel, 10))
-      ? { emotionStartLevel: Math.max(1, parseInt(startLevel, 10)) }
-      : {}),
+    emotionCurriculumMode: EMOTION_CURRICULUM_MODES.ACTIVE,
+    emotionStartLevel: normalizedStart,
+    emotionLockCompassUntilLearned: normalizedLock,
     updatedAt: now || new Date().toISOString(),
   }, { merge: true });
-  return normalizedMode;
+  return { startLevel: normalizedStart, lockCompass: normalizedLock };
 }
 
 export async function saveEmotionLevelPrompted({ school, grade, class: cls, semesterKey, now }, deps) {

@@ -36,33 +36,6 @@ describe('TeacherEmotionLevelControl (RTL)', () => {
     expect(container.textContent).toContain(`감정 ${emotionsForLevel(3).length}개`);
   });
 
-  it('lets the teacher choose level-one preparation before starting the class level', () => {
-    const onCurriculumModeChange = vi.fn();
-    const { container } = render(
-      <TeacherEmotionLevelControl level={1} onCurriculumModeChange={onCurriculumModeChange} />
-    );
-    expect(container.textContent).toContain('1단계를 어떻게 시작할까요?');
-    fireEvent.click(btn(container, '기본 감정 먼저 학습'));
-    expect(onCurriculumModeChange).toHaveBeenCalledWith('level-one-preparing');
-  });
-
-  it('shows preparation completion and starts level one only on teacher action', () => {
-    const onCurriculumModeChange = vi.fn();
-    const { container } = render(
-      <TeacherEmotionLevelControl
-        level={1}
-        curriculumMode="level-one-preparing"
-        progressSummary={{ completed: 2, names: ['김민준', '이서연'] }}
-        onCurriculumModeChange={onCurriculumModeChange}
-      />
-    );
-    expect(container.textContent).toContain('기본 감정 10개를 먼저 배우고 있어요');
-    expect(container.textContent).toContain('2명');
-    expect(btn(container, '올리기').disabled).toBe(true);
-    fireEvent.click(btn(container, '1단계 시작'));
-    expect(onCurriculumModeChange).toHaveBeenCalledWith('level-one-active');
-  });
-
   it('renders six emotion family containers with catalog emotions', () => {
     const { container } = render(<TeacherEmotionLevelControl level={1} />);
     const families = container.querySelectorAll('.telc-family');
@@ -247,47 +220,77 @@ describe('단계별 학습 완료 현황', () => {
   });
 });
 
-// 5단계처럼 중간 단계에서 시작하는 학급도 커리큘럼을 켤 수 있어야 한다.
-// 예전에는 level === 1에서만 시작 UI가 보여서, 그런 학급은 legacy로 남아
-// 순차 학습·학생별 잠금 해제가 통째로 안 켜졌다(2026-07-27 지적).
-describe('감정 학습 커리큘럼 시작 — 모든 단계', () => {
-  it('1단계가 아니어도 시작 선택지가 보인다', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={5} max={8} emotions={[]} next={[]} />
-    );
-    expect(container.querySelector('.telc-onboarding')).toBeTruthy();
-    expect(container.textContent).toContain('5단계를 어떻게 시작할까요?');
-    expect(container.textContent).toContain('5단계 감정 먼저 학습');
-    expect(container.textContent).toContain('바로 5단계 시작');
-  });
-
-  it('중간 단계에서 시작하면 아래 단계는 넘어간다고 안내한다', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={5} max={8} emotions={[]} next={[]} />
-    );
-    expect(container.textContent).toContain('4단계까지의 감정은 이미 아는 것으로 보고 넘어갑니다');
-  });
-
-  it('1단계만 "기본 감정"이라는 표현을 쓴다', () => {
-    const { container } = render(
-      <TeacherEmotionLevelControl level={1} max={8} emotions={[]} next={[]} />
-    );
-    expect(container.textContent).toContain('기본 감정');
-    expect(container.textContent).not.toContain('1단계까지의 감정은 이미');
-  });
-
-  it('시작 버튼이 그 단계로 커리큘럼을 켠다', () => {
-    const onCurriculumModeChange = vi.fn();
+// 2026-08-26: 되돌릴 수 없던 '모드' 3갈래 선택을 없애고, 교사가 언제든 바꾸는
+// 손잡이 둘(학습 시작 단계 · 나침반 잠금)로 바꿨다.
+describe('감정 학습 설정 — 시작 단계와 나침반 잠금', () => {
+  it('시작 단계를 올리고 내릴 수 있다', () => {
+    const onCurriculumChange = vi.fn();
     const { container } = render(
       <TeacherEmotionLevelControl
         level={5} max={8} emotions={[]} next={[]}
-        onCurriculumModeChange={onCurriculumModeChange}
+        startLevel={2} lockCompass={false} onCurriculumChange={onCurriculumChange}
       />
     );
-    const start = Array.from(container.querySelectorAll('button'))
-      .find((b) => b.textContent.includes('바로 5단계 시작'));
-    fireEvent.click(start);
-    expect(onCurriculumModeChange).toHaveBeenCalledWith('level-one-active');
+    expect(container.querySelector('.telc-curriculum-value').textContent).toContain('2단계');
+
+    fireEvent.click(container.querySelector('[aria-label="시작 단계 높이기"]'));
+    expect(onCurriculumChange).toHaveBeenCalledWith({ startLevel: 3, lockCompass: false });
+
+    fireEvent.click(container.querySelector('[aria-label="시작 단계 낮추기"]'));
+    expect(onCurriculumChange).toHaveBeenCalledWith({ startLevel: 1, lockCompass: false });
+  });
+
+  it('시작 단계는 1단계와 학급 단계 사이로 제한한다', () => {
+    const atFloor = render(
+      <TeacherEmotionLevelControl level={5} max={8} emotions={[]} next={[]} startLevel={1} />
+    );
+    expect(atFloor.container.querySelector('[aria-label="시작 단계 낮추기"]').disabled).toBe(true);
+    cleanup();
+
+    const atCeiling = render(
+      <TeacherEmotionLevelControl level={3} max={8} emotions={[]} next={[]} startLevel={3} />
+    );
+    expect(atCeiling.container.querySelector('[aria-label="시작 단계 높이기"]').disabled).toBe(true);
+  });
+
+  it('저장값이 학급 단계보다 높아도 학급 단계로 잘라서 보여준다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={2} max={8} emotions={[]} next={[]} startLevel={7} />
+    );
+    expect(container.querySelector('.telc-curriculum-value').textContent).toContain('2단계');
+  });
+
+  it('나침반 잠금을 체크박스로 켜고 끌 수 있다', () => {
+    const onCurriculumChange = vi.fn();
+    const { container } = render(
+      <TeacherEmotionLevelControl
+        level={3} max={8} emotions={[]} next={[]}
+        startLevel={1} lockCompass={false} onCurriculumChange={onCurriculumChange}
+      />
+    );
+    const toggle = container.querySelector('.telc-curriculum-toggle input');
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(onCurriculumChange).toHaveBeenCalledWith({ startLevel: 1, lockCompass: true });
+  });
+
+  it('되돌릴 수 없던 모드 선택지는 더 이상 없다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={5} max={8} emotions={[]} next={[]} />
+    );
+    expect(container.textContent).not.toContain('어떻게 시작할까요?');
+    expect(container.textContent).not.toContain('먼저 학습');
+    expect(container.textContent).toContain('5단계를 운영하고 있어요');
+  });
+
+  it('저장 중에는 설정 버튼을 잠근다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl
+        level={5} max={8} emotions={[]} next={[]} startLevel={2} curriculumSaving
+      />
+    );
+    expect(container.querySelector('[aria-label="시작 단계 높이기"]').disabled).toBe(true);
+    expect(container.querySelector('.telc-curriculum-toggle input').disabled).toBe(true);
   });
 
   it('운영 중이면 그 단계를 운영 중이라고 표시한다', () => {

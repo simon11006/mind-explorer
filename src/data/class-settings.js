@@ -7,24 +7,38 @@ export const EMOTION_CURRICULUM_MODES = Object.freeze({
   ACTIVE: 'level-one-active',
 });
 
-export function resolveEmotionCurriculumMode(settingData) {
-  const mode = settingData?.emotionCurriculumMode;
-  return Object.values(EMOTION_CURRICULUM_MODES).includes(mode)
-    ? mode
-    : EMOTION_CURRICULUM_MODES.LEGACY;
+/*
+ * 2026-08-26: legacy 모드를 없앴다. legacy 학급은 "학급 단계보다 한 단계 위" 단어를 진도와
+ * 무관하게 모두에게 가르쳤는데, 아무도 의도한 적 없고 교사에게 설명할 수도 없는 동작이었다.
+ * 이제 모든 학급이 순차 학습(ACTIVE)이고, 예전 PREPARING은 "나침반 잠금" 스위치로 옮겼다.
+ * 필드 자체는 남겨 두되(기존 문서 호환) 읽을 때는 항상 ACTIVE로 본다.
+ */
+export function resolveEmotionCurriculumMode() {
+  return EMOTION_CURRICULUM_MODES.ACTIVE;
 }
 
 /*
- * 학급이 감정 학습을 "시작한 단계". 교사가 4단계부터 시작하면 1~3단계는 배울 필요가 없다
- * (2026-07-27 사용자 확인). 순차 학습 규칙은 이 시작 단계 이후부터만 적용된다 —
- * 시작 단계 아래는 아예 커리큘럼에 없는 것으로 본다.
- * 저장값이 없으면(기존 학급) 현재 단계를 시작 단계로 본다.
+ * 학습을 마쳐야 감정 나침반을 쓸 수 있게 할지. 예전에는 되돌릴 수 없는 '모드'였는데
+ * 교사가 언제든 켜고 끌 수 있는 스위치로 바꿨다.
+ * 저장값이 없는 학급은 예전 PREPARING 여부를 그대로 이어받는다(동작 보존).
  */
-export function resolveEmotionStartLevel(settingData, currentLevel) {
+export function resolveEmotionCompassLock(settingData) {
+  const saved = settingData?.emotionLockCompassUntilLearned;
+  if (typeof saved === 'boolean') return saved;
+  return settingData?.emotionCurriculumMode === EMOTION_CURRICULUM_MODES.PREPARING;
+}
+
+/*
+ * 학급이 감정 학습을 시작하는 단계. 4단계부터 시작하면 1~3단계는 배울 대상이 아니다.
+ * 순차 학습 규칙은 이 시작 단계 이후부터만 적용된다.
+ *
+ * 2026-08-26: 저장값이 없을 때 '현재 단계'로 잡던 것을 1로 바꿨다. 5·6학년 기본 단계가
+ * 2라서, 교사가 아무 생각 없이 시작을 누르면 시작 단계가 2로 굳어 1단계 기본 감정 10개를
+ * 반 전체가 영영 못 배우는 함정이 있었다. 이제 기본은 1이고 교사가 언제든 바꿀 수 있다.
+ */
+export function resolveEmotionStartLevel(settingData, _currentLevel) {
   const raw = parseInt(settingData?.emotionStartLevel, 10);
-  const current = parseInt(currentLevel, 10);
-  const fallback = Number.isFinite(current) && current >= 1 ? current : 1;
-  if (!Number.isFinite(raw) || raw < 1) return fallback;
+  if (!Number.isFinite(raw) || raw < 1) return 1;
   return Math.min(raw, MAX_LEVEL);
 }
 

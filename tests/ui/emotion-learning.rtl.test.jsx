@@ -111,7 +111,7 @@ describe('EmotionLearning 마음 탐정 미션', () => {
   });
 
   it('이미 배운 단어를 건너뛰고 다음 감정의 상황 그림을 보여준다', async () => {
-    const pool = nextLevelEmotions(1);
+    const pool = emotionsAtLevel(1);
     const { container } = await renderLearning({}, makeIo({ words: { [pool[0].name]: '2026-07-01' } }));
     const illustration = container.querySelector('.el-scene-illustration');
     expect(illustration).toBeTruthy();
@@ -129,7 +129,7 @@ describe('EmotionLearning 마음 탐정 미션', () => {
 
   it('감정 이름과 안전한 표현 방법을 연습하면 단어를 저장한다', async () => {
     const io = makeIo();
-    const pool = nextLevelEmotions(1);
+    const pool = emotionsAtLevel(1);
     const { container } = await renderLearning({}, io);
     await completeMission(container, pool[0].name);
 
@@ -142,7 +142,7 @@ describe('EmotionLearning 마음 탐정 미션', () => {
 
   it('학습 단어 저장에 실패하면 나침반에서 쓸 수 있다고 안내하지 않는다', async () => {
     const io = makeIo({ saveWord: vi.fn().mockRejectedValue(new Error('save failed')) });
-    const pool = nextLevelEmotions(1);
+    const pool = emotionsAtLevel(1);
     const { container } = await renderLearning({}, io);
     await completeMission(container, pool[0].name);
 
@@ -151,7 +151,7 @@ describe('EmotionLearning 마음 탐정 미션', () => {
   });
 
   it('마지막 감정을 배우면 레벨 통과 기록을 저장한다', async () => {
-    const pool = nextLevelEmotions(1);
+    const pool = emotionsAtLevel(1);
     const words = Object.fromEntries(pool.slice(0, -1).map((emotion) => [emotion.name, '2026-07-01']));
     const io = makeIo({ words });
     const { container } = await renderLearning({}, io);
@@ -164,10 +164,13 @@ describe('EmotionLearning 마음 탐정 미션', () => {
   });
 
   it('완료 단계가 있으면 다음 단계로 가고 최고 단계에서는 감정 사전을 보여준다', async () => {
-    const next = await renderLearning({ level: 1, completedLevel: 2 });
+    // 2026-08-26: legacy 분기 제거 — 학생은 교사가 연 단계(baseLevel)를 넘어서지 않는다.
+    // 3단계까지 열린 학급에서 2단계를 마친 학생은 3단계를 이어서 배운다.
+    const next = await renderLearning({ level: 3, completedLevel: 2 });
     expect(next.container.textContent).toContain('오늘의 마음 탐정 미션');
     cleanup();
-    const maxed = await renderLearning({ level: 8 });
+    // 최고 단계를 통과해 더 배울 단어가 없을 때만 감정 사전으로 넘어간다.
+    const maxed = await renderLearning({ level: 8, completedLevel: 8 });
     expect(maxed.container.textContent).toContain('감정 단어 사전');
     expect(maxed.container.querySelectorAll('.el-card').length).toBeGreaterThan(10);
   });

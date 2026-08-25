@@ -124,9 +124,9 @@ export function EmotionLearning({
   saveWord = defaultSaveWord,
   onOpenCompass = defaultOpenCompass,
 }) {
-  const curriculumMode = level?.curriculumMode || EMOTION_CURRICULUM_MODES.LEGACY;
-  const guidedCurriculum = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
-    || curriculumMode === EMOTION_CURRICULUM_MODES.ACTIVE;
+  // 2026-08-26: legacy 분기 제거 — 모든 학급이 순차 학습이다.
+  const curriculumMode = level?.curriculumMode || EMOTION_CURRICULUM_MODES.ACTIVE;
+  const lockCompass = level?.lockCompass === true;
   const baseLevel = Number.isFinite(parseInt(level, 10)) ? parseInt(level, 10) : getDefaultLevel(grade);
   // level prop이 이미 effective지만, 래퍼가 없어도 통과 기록으로 스스로 전진하도록 방어적으로 한 번 더.
   const effectiveLevel = Math.min(
@@ -141,17 +141,14 @@ export function EmotionLearning({
   const startLevel = Math.max(1, parseInt(level?.startLevel, 10) || 1);
   const nextToLearn = Math.max(passedLevel + 1, startLevel);
   const hasMoreToLearn = nextToLearn <= baseLevel;
-  const targetLevel = guidedCurriculum ? Math.min(nextToLearn, baseLevel) : effectiveLevel;
+  const targetLevel = Math.min(nextToLearn, baseLevel);
   // 2026-07-27: 준비 학습을 마치면 교사가 1단계를 열 때까지 '대기' 화면에 머물렀는데,
   // 이제 학생별로 잠금이 풀리므로(effective-level.js) 대기 상태 자체를 없앴다.
   // 마친 학생은 곧바로 다음 단계 단어 학습으로 넘어간다.
   const pool = useMemo(
-    () => {
-      if (!guidedCurriculum) return nextLevelEmotions(effectiveLevel);
-      // 열린 단계를 다 배웠으면 배울 것이 없다 — 교사가 다음 단계를 열 때까지 복습 화면.
-      return hasMoreToLearn ? emotionsAtLevel(targetLevel) : [];
-    },
-    [guidedCurriculum, hasMoreToLearn, targetLevel, effectiveLevel],
+    // 열린 단계를 다 배웠으면 배울 것이 없다 — 교사가 다음 단계를 열 때까지 복습 화면.
+    () => (hasMoreToLearn ? emotionsAtLevel(targetLevel) : []),
+    [hasMoreToLearn, targetLevel],
   );
   const isMaxed = pool.length === 0;
 
@@ -210,7 +207,8 @@ export function EmotionLearning({
     try {
       if (student?.school) {
         await saveWord({ student, emotionName: targetWord.name, ymd });
-        savedForCompass = !guidedCurriculum || targetLevel > 1;
+        // 잠금이 켜진 학급은 시작 단계를 마칠 때까지 나침반이 닫혀 있으므로 바로 쓸 수 없다.
+        savedForCompass = !lockCompass || targetLevel > startLevel;
       }
     } catch (e) {
       console.error('감정 단어 학습 저장 실패:', e);
@@ -221,7 +219,7 @@ export function EmotionLearning({
     if (!remaining) {
       // 이 레벨의 단어를 모두 학습 → 레벨 통과 기록(교사 추적/나침반 해금).
       setJustLeveled(true);
-      const progressLevel = guidedCurriculum ? targetLevel : effectiveLevel;
+      const progressLevel = targetLevel;
       if (student?.school && !(Number.isFinite(completedLevel) && completedLevel >= progressLevel)) {
         try {
           await onSaveProgress?.({
@@ -420,7 +418,7 @@ export function EmotionLearning({
   }
 
   if (view === 'levelup') {
-    const unlockedLevel = guidedCurriculum ? targetLevel : Math.min(effectiveLevel + 1, MAX_LEVEL);
+    const unlockedLevel = targetLevel;
     return (
       <div className="el-root el-root-narrow">
         <div className="el-celebrate">

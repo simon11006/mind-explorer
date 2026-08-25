@@ -18,10 +18,26 @@ describe('student-specific emotion access', () => {
     expect(access.learnedEmotionNames).toEqual(['서운해']);
   });
 
-  it('still advances the numeric level after a whole level is completed', () => {
+  // 2026-08-26: legacy 분기(통과 레벨+1) 제거 — 나침반은 학급 단계와 학생이 통과한 단계 중
+  // 큰 쪽까지만 열린다. 아직 안 배운 다음 단계 감정을 미리 보여주지 않는다.
+  it('통과한 단계까지 나침반이 열리고, 개별 학습 단어는 그대로 더해진다', () => {
     const access = buildStudentEmotionAccess(1, 2, { '서운해': '2026-07-16' });
-    expect(Number(access)).toBe(3);
+    expect(Number(access)).toBe(2);
     expect(access.learnedEmotionNames).toEqual(['서운해']);
+  });
+
+  // 잠금은 이제 모드가 아니라 교사 스위치가 정한다.
+  it('잠금 스위치를 끄면 준비 학습 모드였어도 나침반이 열린다', () => {
+    const access = buildStudentEmotionAccess(1, 0, {}, 'level-one-preparing', 1, false);
+    expect(access.initialLearningRequired).toBe(false);
+    expect(access.lockCompass).toBe(false);
+  });
+
+  it('잠금 스위치를 켜면 시작 단계를 마칠 때까지 잠긴다', () => {
+    const locked = buildStudentEmotionAccess(4, 0, {}, 'level-one-active', 4, true);
+    expect(locked.initialLearningRequired).toBe(true);
+    const done = buildStudentEmotionAccess(4, 4, {}, 'level-one-active', 4, true);
+    expect(done.initialLearningRequired).toBe(false);
   });
 
   // 준비 학습 중 잠금은 학급이 아니라 학생 단위다(2026-07-27 변경).

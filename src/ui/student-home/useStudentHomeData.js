@@ -11,9 +11,8 @@ import { queryTestResults } from '../../data/test-results-repository.js';
 import { fetchStudentEmotionLearningProgress } from '../../data/emotion-learning-progress-repository.js';
 import { bestCompletedLevel } from '../../data/emotion-learning-progress.js';
 import { fetchStudentWordProgress } from '../../data/emotion-word-progress-repository.js';
-import { MAX_LEVEL, emotionsAtLevel, nextLevelEmotions } from '../../data/emotion-catalog.js';
+import { emotionsAtLevel } from '../../data/emotion-catalog.js';
 import { fetchClassEmotionInfo, fetchClassStudentHomeConfig } from '../../data/class-settings-repository.js';
-import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
 import { STUDENT_HOME_MODULE_IDS, STUDENT_HOME_QUEST_IDS, materializeStudentHomeItems } from '../../data/student-home-config.js';
 import { fetchClassMissions } from '../../data/class-missions-repository.js';
 import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
@@ -155,29 +154,21 @@ export function useStudentHomeData(userInfo) {
       const levelInfo = computeLevelInfo(xp.totalXp);
       const streak = computeConsecutiveWeekdayStreak(emotions);
 
-      // 효과 레벨: 학급 레벨과 "학생이 통과한 레벨+1" 중 큰 값(통과=그 다음 레벨 단어 전부 학습).
       const best = bestCompletedLevel(learningProgress);
       const baseLevel = parseInt(classLevel?.level, 10);
-      const curriculumMode = classLevel?.curriculumMode || EMOTION_CURRICULUM_MODES.LEGACY;
-      const guided = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING
-        || curriculumMode === EMOTION_CURRICULUM_MODES.ACTIVE;
-      const effectiveLevel = Number.isFinite(baseLevel)
-        ? Math.min(MAX_LEVEL, Math.max(baseLevel, best ? best.level + (guided ? 0 : 1) : 1))
-        : null;
       // 순차 학습: 통과한 다음 단계만, 그리고 교사가 연 단계를 넘지 않는다(EmotionLearning.jsx와 동일 규칙).
+      // (2026-08-26 legacy 분기 제거 — 여기서만 쓰이던 effectiveLevel/nextLevelEmotions도 함께 제거)
       const passedLevel = best ? best.level : 0;
       const openLevel = Number.isFinite(baseLevel) ? baseLevel : 1;
       // 학급이 시작한 단계 아래는 배울 대상이 아니다(교사가 4단계부터 시작하면 1~3단계 생략).
       const startLevel = Math.max(1, parseInt(classLevel?.startLevel, 10) || 1);
       const nextToLearn = Math.max(passedLevel + 1, startLevel);
       const hasMoreToLearn = nextToLearn <= openLevel;
-      const targetLevel = guided ? Math.min(nextToLearn, openLevel) : effectiveLevel;
-      // 준비 학습을 마친 학생은 교사를 기다리지 않고 스스로 잠금이 풀린다(2026-07-27 요청).
-      // 그래서 '선생님 기다리는 중' 상태는 더 이상 생기지 않고, 다음 단계 단어를 이어서 배운다.
-      const preparingLocked = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING && !best;
-      const wordPool = guided
-        ? (hasMoreToLearn ? emotionsAtLevel(targetLevel) : [])
-        : effectiveLevel ? nextLevelEmotions(effectiveLevel) : [];
+      const targetLevel = Math.min(nextToLearn, openLevel);
+      // 잠금(교사 스위치)이 켜진 학급에서 아직 시작 단계를 못 마친 학생만 나침반이 닫혀 있다.
+      // 마친 학생은 교사를 기다리지 않고 스스로 열린다(2026-07-27 요청).
+      const preparingLocked = classLevel?.lockCompass === true && passedLevel < startLevel;
+      const wordPool = hasMoreToLearn ? emotionsAtLevel(targetLevel) : [];
       const remainingWordCount = wordPool.filter((e) => !(e.name in learnedWords)).length;
 
       const dailyQuests = buildDailyQuests({

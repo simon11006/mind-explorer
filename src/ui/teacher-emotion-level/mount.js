@@ -11,16 +11,15 @@ import {
 } from '../../data/emotion-learning-progress.js';
 import {
   fetchClassEmotionInfo,
-  saveClassEmotionCurriculumMode,
+  saveClassEmotionCurriculum,
 } from '../../data/class-settings-repository.js';
-import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
 
 const roots = new WeakMap();
 const fsDeps = { db, doc, getDoc, setDoc };
 const queryDeps = { db, collection, query, where, getDocs };
 
 function TeacherEmotionLevelControlConnected(props) {
-  const [mode, setMode] = useState(EMOTION_CURRICULUM_MODES.LEGACY);
+  const [lockCompass, setLockCompass] = useState(false);
   // 단계별 미완료 명단은 학급이 몇 단계부터 시작했는지를 알아야 계산할 수 있다.
   const [startLevel, setStartLevel] = useState(1);
   const [saving, setSaving] = useState(false);
@@ -34,8 +33,8 @@ function TeacherEmotionLevelControlConnected(props) {
     fetchClassEmotionInfo(user, fsDeps)
       .then((info) => {
         if (!alive) return;
-        setMode(info.curriculumMode);
         setStartLevel(info.startLevel || 1);
+        setLockCompass(info.lockCompass === true);
       })
       .catch((error) => console.warn('감정 시작 방식 조회 실패(기존 운영 사용):', error));
     // 미완료 학생을 가려내려면 학급 명단이 필요하다. classic(main-classic.js)은 축소 전용이라
@@ -60,27 +59,27 @@ function TeacherEmotionLevelControlConnected(props) {
     return () => { alive = false; };
   }, []);
 
-  async function changeMode(nextMode) {
+  // 2026-08-26: 되돌릴 수 없던 '모드' 저장 대신, 교사가 언제든 바꾸는 두 값을 저장한다.
+  async function changeCurriculum(next) {
     const user = AppState.currentUser || {};
     if (!user.school || !user.grade || !user.class || saving) return;
+    const nextStart = Math.max(1, parseInt(next?.startLevel, 10) || 1);
+    const nextLock = Boolean(next?.lockCompass);
     setSaving(true);
     try {
-      // 커리큘럼을 켜는 순간의 학급 단계를 '시작 단계'로 기록한다. 4단계에서 시작하면
-      // 1~3단계는 학습 대상에서 빠지고, 이후 단계를 올려도 이 값은 바뀌지 않는다.
-      const saved = await saveClassEmotionCurriculumMode(
-        { ...user, mode: nextMode, startLevel: props.level },
+      const saved = await saveClassEmotionCurriculum(
+        { ...user, startLevel: nextStart, lockCompass: nextLock },
         fsDeps,
       );
-      setMode(saved);
+      setStartLevel(saved.startLevel);
+      setLockCompass(saved.lockCompass);
       window.showNotification?.(
-        saved === EMOTION_CURRICULUM_MODES.PREPARING
-          ? '1단계 기본 감정 준비 학습을 시작했습니다.'
-          : '학급의 감정 1단계를 시작했습니다.',
+        `학습 시작 단계 ${saved.startLevel}단계 · 나침반 잠금 ${saved.lockCompass ? '켬' : '끔'}으로 저장했습니다.`,
         'success',
       );
     } catch (error) {
-      console.error('감정 시작 방식 저장 실패:', error);
-      window.showNotification?.('감정 시작 방식을 저장하지 못했습니다.', 'error');
+      console.error('감정 학습 설정 저장 실패:', error);
+      window.showNotification?.('감정 학습 설정을 저장하지 못했습니다.', 'error');
     } finally {
       setSaving(false);
     }
@@ -99,9 +98,10 @@ function TeacherEmotionLevelControlConnected(props) {
 
   return React.createElement(TeacherEmotionLevelControl, {
     ...props,
-    curriculumMode: mode,
     curriculumSaving: saving,
-    onCurriculumModeChange: changeMode,
+    onCurriculumChange: changeCurriculum,
+    startLevel,
+    lockCompass,
     rosterProgress,
     levelProgress,
   });

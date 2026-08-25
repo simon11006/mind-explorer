@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { MAX_LEVEL, emotionsForLevel, nextLevelEmotions, emotionsAtLevel } from '../../data/emotion-catalog.js';
 import { groupEmotionsByFamily } from '../../data/emotion-grid.js';
-import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
 import './teacher-emotion-level.css';
 
 /*
@@ -20,9 +19,10 @@ export function TeacherEmotionLevelControl({
   onAdjust,
   onRaisePrompt,
   onDismissPrompt,
-  curriculumMode = EMOTION_CURRICULUM_MODES.LEGACY,
   curriculumSaving = false,
-  onCurriculumModeChange,
+  onCurriculumChange,
+  startLevel = 1,
+  lockCompass = false,
   rosterProgress = null,
   levelProgress = null,
 }) {
@@ -34,17 +34,13 @@ export function TeacherEmotionLevelControl({
   const emotions = useMemo(() => emotionsForLevel(pending), [pending]);
   const next = useMemo(() => nextLevelEmotions(pending), [pending]);
   const families = useMemo(() => groupEmotionsByFamily(emotions), [emotions]);
-  // 1단계는 "기본 감정"이라 부르고, 그 위 단계는 "N단계 감정"으로 부른다(표현만 다르고 동작은 동일).
-  const startWordCount = useMemo(() => emotionsAtLevel(level).length, [level]);
-  const startWordLabel = level === 1
-    ? `기본 감정 ${startWordCount}개`
-    : `${level}단계 감정 ${startWordCount}개`;
-  const isPreparing = curriculumMode === EMOTION_CURRICULUM_MODES.PREPARING;
-  const isGuidedActive = curriculumMode === EMOTION_CURRICULUM_MODES.ACTIVE;
+  // 2026-08-26: 되돌릴 수 없던 '모드' 3종을 없애고 손잡이 둘(시작 단계 · 나침반 잠금)만 남겼다.
+  const safeStartLevel = Math.min(Math.max(1, parseInt(startLevel, 10) || 1), level);
+  const startLevelWordCount = useMemo(() => emotionsAtLevel(safeStartLevel).length, [safeStartLevel]);
 
   return (
     <>
-      {showPrompt && !isPreparing ? (
+      {showPrompt ? (
         <div className="telc-prompt">
           <div className="telc-prompt-title">새 학기예요!</div>
           <div className="form-hint telc-prompt-hint">
@@ -91,76 +87,72 @@ export function TeacherEmotionLevelControl({
         </div>
       </section>
 
-      {/* 감정 학습 커리큘럼 시작 — 예전에는 level === 1일 때만 보여서, 5단계처럼 중간
-          단계에서 시작하는 학급은 이 화면을 아예 못 봤다. 그러면 커리큘럼이 legacy로 남아
-          순차 학습·학생별 잠금 해제가 통째로 켜지지 않는다(2026-07-27 사용자 지적).
-          이제 모든 단계에서 같은 방식으로 동작하고, 문구만 단계에 맞게 바뀐다.
-          1단계만 "기본 감정"이라는 표현을 쓰는 예외다. */}
-      <section className={`telc-onboarding${isPreparing ? ' is-preparing' : ''}${isGuidedActive ? ' is-active' : ''}`}>
-        {isPreparing ? (
-          <>
-            <div className="telc-onboarding-copy">
-              <span>{level}단계 준비 학습 중</span>
-              <h3>{startWordLabel}를 먼저 배우고 있어요</h3>
-              <p>학생들이 준비 학습을 마치면 아래 완료 현황을 확인한 뒤 {level}단계를 시작하세요.</p>
-            </div>
-            <div className="telc-onboarding-progress">
-              <small>준비 학습 완료</small>
-              <strong>{progressSummary?.completed || 0}명</strong>
-              {progressSummary?.names?.length ? <p>{progressSummary.names.join(', ')}</p> : null}
-            </div>
+      {/* 2026-08-26: "어떻게 시작할까요?" 3갈래 선택(모드)을 없앴다. 한 번 고르면 되돌릴 수
+          없고 결과도 예측이 안 됐다. 이제 모든 학급이 순차 학습이고, 교사가 언제든 바꿀 수
+          있는 손잡이 둘만 남긴다 — 학습 시작 단계, 그리고 나침반 잠금 여부. */}
+      <section className="telc-onboarding is-active">
+        <div className="telc-onboarding-copy">
+          <span>감정 학습 운영 중</span>
+          <h3>우리 반은 {level}단계를 운영하고 있어요</h3>
+          <p>
+            학생은 {safeStartLevel}단계부터 한 단계씩 차례로 배웁니다.
+            못 마친 단계가 있으면 다음 단계를 열어도 자기 단계부터 이어서 배워요.
+          </p>
+        </div>
+        <div className="telc-onboarding-badge"><i className="bx bx-check" aria-hidden="true" /> {level}단계 운영 중</div>
+      </section>
+
+      <section className="telc-curriculum">
+        <div className="telc-curriculum-row">
+          <div className="telc-curriculum-copy">
+            <strong>학습 시작 단계</strong>
+            <small>이 단계부터 배웁니다. 아래 단계는 이미 아는 것으로 보고 넘어가요.</small>
+          </div>
+          <div className="telc-curriculum-stepper">
             <button
-              className="btn btn-primary telc-onboarding-action"
               type="button"
-              disabled={curriculumSaving}
-              onClick={() => onCurriculumModeChange?.(EMOTION_CURRICULUM_MODES.ACTIVE)}
+              className="btn btn-secondary"
+              aria-label="시작 단계 낮추기"
+              disabled={curriculumSaving || safeStartLevel <= 1}
+              onClick={() => onCurriculumChange?.({ startLevel: safeStartLevel - 1, lockCompass })}
             >
-              {level}단계 시작
+              <i className="bx bx-minus" aria-hidden="true" />
             </button>
-          </>
-        ) : isGuidedActive ? (
-          <>
-            <div className="telc-onboarding-copy">
-              <span>감정 학습 운영 중</span>
-              <h3>우리 반은 {level}단계를 운영하고 있어요</h3>
-              <p>학생이 {level}단계 학습을 마치면 그 학생부터 감정 나침반이 열립니다. 아래에서 아직 못 마친 학생을 확인할 수 있어요.</p>
-            </div>
-            <div className="telc-onboarding-badge"><i className="bx bx-check" aria-hidden="true" /> {level}단계 운영 중</div>
-          </>
-        ) : (
-          <>
-            <div className="telc-onboarding-copy">
-              <span>처음 시작하는 학급</span>
-              <h3>{level}단계를 어떻게 시작할까요?</h3>
-              <p>
-                {startWordLabel}를 먼저 학습시키면, 마친 학생부터 감정 나침반이 열립니다.
-                {level > 1 ? ` ${level - 1}단계까지의 감정은 이미 아는 것으로 보고 넘어갑니다.` : ''}
-              </p>
-            </div>
-            <div className="telc-onboarding-options">
-              <button
-                className="btn btn-primary"
-                type="button"
-                disabled={curriculumSaving}
-                onClick={() => onCurriculumModeChange?.(EMOTION_CURRICULUM_MODES.PREPARING)}
-              >
-                {level === 1 ? '기본 감정 먼저 학습' : `${level}단계 감정 먼저 학습`}
-              </button>
-              <button
-                className="btn btn-secondary"
-                type="button"
-                disabled={curriculumSaving}
-                onClick={() => onCurriculumModeChange?.(EMOTION_CURRICULUM_MODES.ACTIVE)}
-              >
-                바로 {level}단계 시작
-              </button>
-            </div>
-          </>
-        )}
+            <span className="telc-curriculum-value">
+              {safeStartLevel}단계
+              <small>{startLevelWordCount}개 단어부터</small>
+            </span>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              aria-label="시작 단계 높이기"
+              disabled={curriculumSaving || safeStartLevel >= level}
+              onClick={() => onCurriculumChange?.({ startLevel: safeStartLevel + 1, lockCompass })}
+            >
+              <i className="bx bx-plus" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        <label className="telc-curriculum-row telc-curriculum-toggle">
+          <input
+            type="checkbox"
+            checked={lockCompass}
+            disabled={curriculumSaving}
+            onChange={(event) => onCurriculumChange?.({ startLevel: safeStartLevel, lockCompass: event.target.checked })}
+          />
+          <span className="telc-curriculum-copy">
+            <strong>학습을 마쳐야 감정 나침반 사용</strong>
+            <small>
+              켜면 {safeStartLevel}단계 학습을 마친 학생부터 감정 기록이 열립니다.
+              끄면 모두 바로 쓸 수 있어요. 언제든 다시 바꿀 수 있습니다.
+            </small>
+          </span>
+        </label>
       </section>
 
       <div className="telc-controls">
-        <button className="btn btn-secondary" type="button" onClick={() => setPending((p) => Math.max(1, p - 1))} disabled={pending <= 1 || isPreparing}>
+        <button className="btn btn-secondary" type="button" onClick={() => setPending((p) => Math.max(1, p - 1))} disabled={pending <= 1}>
           내리기
         </button>
         <div className="telc-level">
@@ -168,7 +160,7 @@ export function TeacherEmotionLevelControl({
             ? <>현재 {level}단계 → <strong className="telc-level-pending">{pending}단계</strong> · 감정 {emotions.length}개</>
             : <>현재 {level}단계 · 감정 {emotions.length}개</>}
         </div>
-        <button className="btn btn-primary" type="button" onClick={() => setPending((p) => Math.min(max, p + 1))} disabled={pending >= max || isPreparing}>
+        <button className="btn btn-primary" type="button" onClick={() => setPending((p) => Math.min(max, p + 1))} disabled={pending >= max}>
           올리기
         </button>
         {dirty ? (
@@ -252,7 +244,7 @@ export function TeacherEmotionLevelControl({
             </p>
           )}
         </div>
-      ) : !isPreparing && progressSummary ? (
+      ) : progressSummary ? (
         <div className="telc-progress">
           <div className="telc-progress-head">
             <span>{level}단계 학습 완료</span>
@@ -284,11 +276,7 @@ export function TeacherEmotionLevelControl({
         ))}
       </div>
 
-      {isPreparing ? (
-        <div className="form-hint telc-hint">
-          준비 학습 대상: {emotions.map((emotion) => emotion.name).join(', ')}
-        </div>
-      ) : next.length ? (
+      {next.length ? (
         <div className="form-hint telc-hint">
           다음 단계에서 새로 배울 감정: {next.map((emotion) => emotion.name).join(', ')}
         </div>
@@ -298,7 +286,7 @@ export function TeacherEmotionLevelControl({
         </div>
       )}
 
-      {progressSummary && !isPreparing ? (
+      {progressSummary ? (
         <div className="form-hint telc-hint">
           이번 단계 학습 완료: <strong>{progressSummary.completed}명</strong>
           {progressSummary.names?.length ? ` (${progressSummary.names.join(', ')})` : ''}
