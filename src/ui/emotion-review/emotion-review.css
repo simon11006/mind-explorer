@@ -1,0 +1,183 @@
+/* 감정 복습하기 — 하루 10개 카드 넘겨보기. 감정 학습하기(el-*)와 같은 시각 문법을 쓰되
+   퀴즈가 없는 단순 열람 화면이라 구조는 훨씬 얇다. */
+
+.erv-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 4px 0 24px;
+}
+
+.erv-header {
+  position: relative;
+  text-align: center;
+}
+
+.erv-back {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.erv-title {
+  margin: 0;
+  color: #172033;
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.erv-subtitle {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.erv-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.erv-progress-bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.erv-progress-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #22c55e;
+  transition: width 0.25s ease;
+}
+
+.erv-progress small {
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.erv-card {
+  padding: 22px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-left: 6px solid var(--erv-accent, #22c55e);
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.erv-card-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.erv-card-image {
+  width: 68px;
+  height: 68px;
+}
+
+.erv-card-name {
+  color: #172033;
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.erv-card-anchor {
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.erv-card-meaning {
+  margin: 12px 0 0;
+  color: #334155;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.erv-card-ex-label {
+  margin: 16px 0 6px;
+  color: #0f766e;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.erv-card-ex-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #475569;
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.erv-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.erv-btn {
+  padding: 11px 22px;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 12px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.erv-btn:disabled {
+  color: #94a3b8;
+  cursor: default;
+}
+
+.erv-btn-primary {
+  border-color: transparent;
+  background: #0f766e;
+  color: #ffffff;
+}
+
+.erv-celebrate {
+  padding: 32px 22px;
+  border-radius: 20px;
+  background: #ecfdf5;
+  text-align: center;
+}
+
+.erv-celebrate-icon {
+  font-size: 3rem;
+}
+
+.erv-celebrate .erv-actions {
+  margin-top: 18px;
+}
+
+@media (max-width: 560px) {
+  .erv-header {
+    padding-top: 40px;
+  }
+
+  .erv-actions .erv-btn {
+    flex: 1;
+  }
+}

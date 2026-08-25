@@ -54,6 +54,12 @@ export const STUDENT_HOME_MODULES = [
     description: '감정 단어와 표현을 익혀요',
     icon: '📚',
   },
+  {
+    id: 'emotion-review',
+    title: '감정 복습하기',
+    description: '배운 감정 중 매일 10개를 다시 살펴봐요',
+    icon: '🔁',
+  },
 ];
 
 export const STUDENT_HOME_MODULE_IDS = STUDENT_HOME_MODULES.map((module) => module.id);

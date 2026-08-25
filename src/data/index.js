@@ -78,6 +78,7 @@ import { mountSctResultView } from '../ui/sct-result/mount.js';
 import { mountWorryGeneratedView, unmountWorryGeneratedView } from '../ui/worry-generated/mount.js';
 import { mountHtpModuleShell } from '../ui/htp-module/mount.js';
 import { mountKfdModuleShell } from '../ui/kfd-module/mount.js';
+import { mountEmotionReview } from '../ui/emotion-review/mount.js';
 // window.openKfdTeacherReport(testId) 전역 등록(부수효과) — TeacherTestsView.jsx의 KFD
 // "생성"/"결과보기" 버튼이 호출하는 통합 진입점. named export는 쓰지 않지만 import 자체가
 // mount.js 하단의 window 할당을 실행시킨다(mountKfdModuleShell의 자가 마운트와 동일한 패턴).
@@ -248,6 +249,7 @@ import {
 
 // 감정 학습하기 리액트 island 마운트 함수 노출(클래식 스크립트가 호출).
 window.mountEmotionLearning = mountEmotionLearning;
+window.mountEmotionReview = mountEmotionReview;
 // 학생 효과 감정 레벨 래퍼 설치 — 배운 단어(레벨 통과)를 감정나침반에서 쓸 수 있게
 // window.getClassEmotionLevel을 학생 본인 조회에 한해 확장한다(effective-level.js 주석 참고).
 installStudentEffectiveEmotionLevel();
