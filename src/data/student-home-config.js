@@ -59,8 +59,23 @@ export const STUDENT_HOME_MODULES = [
     title: '감정 복습하기',
     description: '배운 감정 중 매일 10개를 다시 살펴봐요',
     icon: '🔁',
+    // 교사 화면에서만 보이는 안내(학생 화면에는 description만 나간다).
+    teacherNote: '우리 반 단계 학습을 다 마친 학생에게만 보입니다.',
   },
 ];
+
+/*
+ * 학습을 다 마쳐야 보이는 활동(2026-08-26 요청).
+ * 3단계 학급인데 3단계 학습을 못 끝낸 학생에게 복습을 띄우면, 배운 적 없는 단어를
+ * "복습"하게 된다. 교사는 언제든 활동에 넣어 둘 수 있고, 학생 화면에서만 가려진다.
+ */
+export const LEARNING_COMPLETE_ONLY_MODULE_IDS = Object.freeze(['emotion-review']);
+
+export function filterStudentHomeItemsByProgress(items, { learningComplete = true } = {}) {
+  const list = Array.isArray(items) ? items : [];
+  if (learningComplete) return list;
+  return list.filter((item) => !LEARNING_COMPLETE_ONLY_MODULE_IDS.includes(item?.moduleId));
+}
 
 export const STUDENT_HOME_MODULE_IDS = STUDENT_HOME_MODULES.map((module) => module.id);
 

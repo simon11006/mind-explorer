@@ -32,7 +32,7 @@ function itemKey(item) {
   return item.type === 'link' ? `link:${item.linkId}` : `module:${item.moduleId}`;
 }
 
-function LibraryCard({ icon, title, description, item, selected, onAdd, zone = ZONE_TEACHER }) {
+function LibraryCard({ icon, title, description, teacherNote, item, selected, onAdd, zone = ZONE_TEACHER }) {
   const isLink = item.type === 'link';
   return (
     <div
@@ -51,6 +51,7 @@ function LibraryCard({ icon, title, description, item, selected, onAdd, zone = Z
       <span className="shc-library-copy">
         <strong>{title}</strong>
         {description ? <small>{description}</small> : null}
+        {teacherNote ? <small className="shc-library-note">{teacherNote}</small> : null}
       </span>
       <button type="button" className="shc-icon-button" onClick={() => onAdd(item)} disabled={selected} title={selected ? '학생 화면에 추가됨' : '학생 화면에 추가'}>
         <i className={`bx ${selected ? 'bx-check' : 'bx-plus'}`} />

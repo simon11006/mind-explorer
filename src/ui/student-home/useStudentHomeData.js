@@ -13,7 +13,12 @@ import { bestCompletedLevel } from '../../data/emotion-learning-progress.js';
 import { fetchStudentWordProgress } from '../../data/emotion-word-progress-repository.js';
 import { emotionsAtLevel } from '../../data/emotion-catalog.js';
 import { fetchClassEmotionInfo, fetchClassStudentHomeConfig } from '../../data/class-settings-repository.js';
-import { STUDENT_HOME_MODULE_IDS, STUDENT_HOME_QUEST_IDS, materializeStudentHomeItems } from '../../data/student-home-config.js';
+import {
+  STUDENT_HOME_MODULE_IDS,
+  STUDENT_HOME_QUEST_IDS,
+  filterStudentHomeItemsByProgress,
+  materializeStudentHomeItems,
+} from '../../data/student-home-config.js';
 import { fetchClassMissions } from '../../data/class-missions-repository.js';
 import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
 import { fetchStudentDailyActivities, studentActivityActorId } from '../../data/student-daily-activity-repository.js';
@@ -181,7 +186,11 @@ export function useStudentHomeData(userInfo) {
         questIds: homeConfig?.quests ?? null,
       });
       const missionItems = buildTeacherMissionItems({ missions, tests, emotions, todayYmd });
-      const homeItems = materializeStudentHomeItems(homeConfig);
+      // 감정 복습하기 같은 '학습을 다 마쳐야 보이는 활동'은 아직 배울 단계가 남은 학생에게 감춘다.
+      const homeItems = filterStudentHomeItemsByProgress(
+        materializeStudentHomeItems(homeConfig),
+        { learningComplete: !hasMoreToLearn },
+      );
       const todayEmotion = emotions.find((e) => e.date === todayYmd) || null;
       const worryVisitedToday = dailyActivities.some((record) => (
         record?.activity === 'worryVisit' && record?.date === todayYmd

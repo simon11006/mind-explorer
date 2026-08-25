@@ -1198,3 +1198,11 @@
         grid-template-columns: repeat(4, minmax(38px, 1fr));
     }
 }
+
+/* 활동 보관함 카드의 조건부 노출 안내 — 교사에게만 보이고 학생 화면에는 안 나간다. */
+.shc-library-note {
+    margin-top: 3px;
+    color: #8a5310;
+    font-weight: 700;
+    white-space: normal;
+}

@@ -118,6 +118,17 @@ describe('StudentHomeComposer', () => {
     expect(questRows(container)).toHaveLength(1);
   });
 
+  it('조건부로 보이는 활동은 교사에게 이유를 알려준다', () => {
+    mockComposer.mockReturnValue(hookState());
+    const { container } = render(<StudentHomeComposer classInfo={{ school: '한국초', grade: 4, class: 1 }} />);
+
+    const reviewCard = [...container.querySelectorAll('.shc-library-modules .shc-library-card')]
+      .find((card) => card.textContent.includes('감정 복습하기'));
+    expect(reviewCard).toBeTruthy();
+    expect(reviewCard.querySelector('.shc-library-note')?.textContent)
+      .toContain('학습을 다 마친 학생에게만 보입니다');
+  });
+
   it('오늘의 미션 구성을 함께 저장한다', async () => {
     const state = hookState({ config: { links: [], items: [], quests: ['worry-friends', 'emotion-today'] } });
     mockComposer.mockReturnValue(state);
