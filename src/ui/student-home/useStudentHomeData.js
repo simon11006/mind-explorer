@@ -14,7 +14,7 @@ import { fetchStudentWordProgress } from '../../data/emotion-word-progress-repos
 import { MAX_LEVEL, emotionsAtLevel, nextLevelEmotions } from '../../data/emotion-catalog.js';
 import { fetchClassEmotionInfo, fetchClassStudentHomeConfig } from '../../data/class-settings-repository.js';
 import { EMOTION_CURRICULUM_MODES } from '../../data/class-settings.js';
-import { STUDENT_HOME_MODULE_IDS, materializeStudentHomeItems } from '../../data/student-home-config.js';
+import { STUDENT_HOME_MODULE_IDS, STUDENT_HOME_QUEST_IDS, materializeStudentHomeItems } from '../../data/student-home-config.js';
 import { fetchClassMissions } from '../../data/class-missions-repository.js';
 import { computeStudentXp, computeLevelInfo } from '../../data/student-xp.js';
 import { fetchStudentDailyActivities, studentActivityActorId } from '../../data/student-daily-activity-repository.js';
@@ -125,7 +125,11 @@ export function useStudentHomeData(userInfo) {
         settle(fetchStudentWordProgress(identity, fsDeps), {}, 'words'),
         settle(fetchBadges(identity), [], 'badges'),
         settle(fetchClassEmotionInfo(identity, fsDeps), null, 'classLevel'),
-        settle(fetchClassStudentHomeConfig(identity, fsDeps, STUDENT_HOME_MODULE_IDS), { links: [], items: [] }, 'studentHomeConfig'),
+        settle(
+          fetchClassStudentHomeConfig(identity, fsDeps, STUDENT_HOME_MODULE_IDS, STUDENT_HOME_QUEST_IDS),
+          { links: [], items: [], quests: null },
+          'studentHomeConfig',
+        ),
         settle(fetchClassMissions(identity, fsDeps), [], 'missions'),
         settle(fetchNextCounseling(identity, todayYmdLocal()), null, 'counseling'),
         settle(fetchClassWorryPosts(identity), [], 'worryPosts'),
@@ -183,6 +187,7 @@ export function useStudentHomeData(userInfo) {
         learnedWords,
         remainingWordCount,
         emotionLocked: preparingLocked,
+        questIds: homeConfig?.quests ?? null,
       });
       const missionItems = buildTeacherMissionItems({ missions, tests, emotions, todayYmd });
       const homeItems = materializeStudentHomeItems(homeConfig);

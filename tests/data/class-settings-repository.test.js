@@ -132,6 +132,7 @@ describe('class settings repository', () => {
     )).resolves.toEqual({
       links: [{ id: 'science', title: '과학관', url: 'https://example.com/' }],
       items: [{ type: 'module', moduleId: 'sct' }, { type: 'link', linkId: 'science' }],
+      quests: null,
     });
 
     await saveClassStudentHomeConfig({
@@ -147,6 +148,54 @@ describe('class settings repository', () => {
       }),
       { merge: true },
     );
+  });
+
+  it('오늘의 미션 구성을 읽고 저장한다', async () => {
+    const deps = fakeDeps({
+      studentHomeQuests: ['worry-friends', 'nope', 'worry-friends', 'emotion-today'],
+    });
+
+    await expect(fetchClassStudentHomeConfig(
+      { school: 'A초', grade: 3, class: '2반' }, deps, ['sct'], ['emotion-today', 'worry-friends'],
+    )).resolves.toEqual(expect.objectContaining({
+      quests: ['worry-friends', 'emotion-today'],
+    }));
+
+    await saveClassStudentHomeConfig({
+      school: 'A초', grade: 3, class: '2반',
+      allowedModuleIds: ['sct'], allowedQuestIds: ['emotion-today', 'worry-friends'], now: 'now',
+      links: [], items: [], quests: ['emotion-today'],
+    }, deps);
+    expect(deps.setDoc).toHaveBeenLastCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ studentHomeQuests: ['emotion-today'] }),
+      { merge: true },
+    );
+  });
+
+  it('교사가 미션을 전부 빼면 빈 배열로 저장한다(미설정과 구분)', async () => {
+    const deps = fakeDeps({});
+
+    await saveClassStudentHomeConfig({
+      school: 'A초', grade: 3, class: '2반',
+      allowedModuleIds: ['sct'], allowedQuestIds: ['emotion-today'], now: 'now',
+      links: [], items: [], quests: [],
+    }, deps);
+    expect(deps.setDoc).toHaveBeenLastCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ studentHomeQuests: [] }),
+      { merge: true },
+    );
+  });
+
+  it('quests를 안 넘긴 호출은 저장된 미션 구성을 건드리지 않는다', async () => {
+    const deps = fakeDeps({});
+
+    await saveClassStudentHomeConfig({
+      school: 'A초', grade: 3, class: '2반', allowedModuleIds: ['sct'], now: 'now',
+      links: [], items: [],
+    }, deps);
+    expect(deps.setDoc.mock.calls.at(-1)[1]).not.toHaveProperty('studentHomeQuests');
   });
 
   it('preserves a supported student home site icon and drops an unknown icon', async () => {

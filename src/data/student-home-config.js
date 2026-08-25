@@ -58,6 +58,48 @@ export const STUDENT_HOME_MODULES = [
 
 export const STUDENT_HOME_MODULE_IDS = STUDENT_HOME_MODULES.map((module) => module.id);
 
+/*
+ * 오늘의 미션 카탈로그 — 교사가 "학생 화면 구성"에서 넣고 뺄 수 있는 매일 미션 목록.
+ * 제목·아이콘의 단일 출처이고(daily-quests.js가 여기서 가져다 쓴다), 완료 판정과
+ * 상황별 안내 문구는 daily-quests.js가 만든다.
+ * 교사가 한 번도 저장하지 않은 학급은 이 순서 그대로 전부 노출된다(기존 동작 유지).
+ */
+export const STUDENT_HOME_QUESTS = [
+  {
+    id: 'emotion-today',
+    title: '오늘 마음 기록하기',
+    description: '감정나침반으로 지금 기분을 남겨요',
+    icon: '🧭',
+  },
+  {
+    id: 'emotion-learning',
+    title: '오늘의 감정 단어 배우기',
+    description: '새 감정 단어를 익혀요',
+    icon: '📚',
+  },
+  {
+    id: 'worry-friends',
+    title: '친구들의 고민 살펴보기',
+    description: '고민망원경에서 친구들의 이야기를 읽어봐요',
+    icon: '👀',
+  },
+];
+
+export const STUDENT_HOME_QUEST_IDS = STUDENT_HOME_QUESTS.map((quest) => quest.id);
+
+/* 교사 화면 미리보기용 — 저장된 id 순서대로 카탈로그 정보를 붙인다. */
+export function materializeStudentHomeQuests(questIds) {
+  const byId = new Map(STUDENT_HOME_QUESTS.map((quest) => [quest.id, quest]));
+  const source = Array.isArray(questIds) ? questIds : STUDENT_HOME_QUEST_IDS;
+  const seen = new Set();
+  return source.flatMap((id) => {
+    const quest = byId.get(id);
+    if (!quest || seen.has(id)) return [];
+    seen.add(id);
+    return [{ key: `quest:${quest.id}`, type: 'quest', questId: quest.id, ...quest }];
+  });
+}
+
 export function materializeStudentHomeItems({ items = [], links = [] } = {}) {
   const modulesById = new Map(STUDENT_HOME_MODULES.map((module) => [module.id, module]));
   const linksById = new Map(links.map((link) => [link.id, link]));

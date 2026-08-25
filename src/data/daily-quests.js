@@ -8,13 +8,18 @@
 import { getCollection } from './collections.js';
 import { XP_RULES } from './student-xp.js';
 import { wordsLearnedOn } from './emotion-word-progress.js';
+import { STUDENT_HOME_QUEST_IDS } from './student-home-config.js';
 
 /*
  * 매일 미션: 오늘 마음 기록, 감정 단어 학습, 고민망원경 하루 방문.
  * learnedWords: emotionWordProgress의 { 이름: 'YYYY-MM-DD' } 맵.
  * remainingWordCount: 지금 배울 수 있는 풀에서 아직 안 배운 단어 수(훅이 계산).
+ * questIds: 교사가 "학생 화면 구성"에서 정한 미션 id 순서. null이면 기본 전체 노출.
+ *   (교사 설정은 위 런타임 조건 위에 덧씌우는 필터다 — 교사가 넣어도 조건을 못 채우면 안 나온다.)
  */
-export function buildDailyQuests({ emotions, todayYmd, classLevel, learnedWords, remainingWordCount, emotionLocked = false } = {}) {
+export function buildDailyQuests({
+  emotions, todayYmd, classLevel, learnedWords, remainingWordCount, emotionLocked = false, questIds = null,
+} = {}) {
   const quests = [];
 
   const emotionAdapter = getCollection('emotion');
@@ -59,7 +64,10 @@ export function buildDailyQuests({ emotions, todayYmd, classLevel, learnedWords,
     completion: 'daily-visit',
   });
 
-  return quests;
+  // 교사가 정한 순서/구성이 있으면 그대로 따른다. 없으면(null) 지금까지의 기본 순서.
+  const order = Array.isArray(questIds) ? questIds : STUDENT_HOME_QUEST_IDS;
+  const byId = new Map(quests.map((quest) => [quest.id, quest]));
+  return order.flatMap((id) => (byId.has(id) ? [byId.get(id)] : []));
 }
 
 function missionDone(mission, records) {

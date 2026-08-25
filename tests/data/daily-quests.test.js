@@ -13,7 +13,7 @@ describe('daily-quests: buildDailyQuests', () => {
     expect(emotion.xp).toBe(10);
   });
 
-  it('친구들의 고민을 살펴보는 하루 방문 미션을 항상 포함한다', () => {
+  it('교사 설정이 없으면 친구들의 고민 살펴보기를 기본으로 포함한다', () => {
     const quests = buildDailyQuests({ emotions: [], todayYmd: TODAY });
     expect(quests.find((quest) => quest.id === 'worry-friends')).toEqual(expect.objectContaining({
       moduleId: 'worry',
@@ -21,6 +21,30 @@ describe('daily-quests: buildDailyQuests', () => {
       completion: 'daily-visit',
       xp: 3,
     }));
+  });
+
+  it('교사가 뺀 미션은 노출하지 않는다', () => {
+    const quests = buildDailyQuests({ emotions: [], todayYmd: TODAY, questIds: ['emotion-today'] });
+    expect(quests.map((quest) => quest.id)).toEqual(['emotion-today']);
+  });
+
+  it('교사가 전부 빼면(빈 배열) 오늘의 미션이 하나도 없다', () => {
+    expect(buildDailyQuests({ emotions: [], todayYmd: TODAY, questIds: [] })).toEqual([]);
+  });
+
+  it('교사가 정한 순서대로 미션을 배열한다', () => {
+    const quests = buildDailyQuests({
+      emotions: [], todayYmd: TODAY, questIds: ['worry-friends', 'emotion-today'],
+    });
+    expect(quests.map((quest) => quest.id)).toEqual(['worry-friends', 'emotion-today']);
+  });
+
+  it('교사가 넣어도 런타임 조건을 못 채운 미션은 나오지 않는다', () => {
+    const quests = buildDailyQuests({
+      emotions: [], todayYmd: TODAY, classLevel: 8, learnedWords: {}, remainingWordCount: 0,
+      questIds: ['emotion-learning', 'worry-friends'],
+    });
+    expect(quests.map((quest) => quest.id)).toEqual(['worry-friends']);
   });
 
   it('오늘 감정 기록이 있으면 완료', () => {

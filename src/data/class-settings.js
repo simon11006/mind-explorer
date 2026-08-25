@@ -128,3 +128,20 @@ export function normalizeStudentHomeItems(items, allowedModuleIds = [], links = 
     return [type === 'link' ? { type, linkId: id } : { type, moduleId: id }];
   });
 }
+
+/*
+ * 오늘의 미션 구성. 배열이 아니면 null(= 교사가 한 번도 저장하지 않음)을 돌려주고,
+ * 그 경우 학생 화면은 기본 미션 전체를 그대로 보여준다. 빈 배열([])은 "교사가 전부 뺐다"는
+ * 명시적 상태라 null과 구분해야 한다 — 그래서 [] 를 null로 접지 않는다.
+ */
+export function normalizeStudentHomeQuests(quests, allowedQuestIds = []) {
+  if (!Array.isArray(quests)) return null;
+  const allowed = new Set(allowedQuestIds.map(String));
+  const seen = new Set();
+  return quests.flatMap((quest) => {
+    const id = typeof quest === 'string' ? quest.trim() : '';
+    if (!id || seen.has(id) || !allowed.has(id)) return [];
+    seen.add(id);
+    return [id];
+  });
+}

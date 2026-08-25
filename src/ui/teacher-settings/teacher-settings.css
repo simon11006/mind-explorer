@@ -218,7 +218,8 @@
 
 .shc-workspace {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+    /* 미리보기가 학생 화면처럼 두 칸이 됐으므로(2026-08-25) 오른쪽에 더 넓은 자리를 준다. */
+    grid-template-columns: minmax(0, 1fr) minmax(430px, 1.05fr);
     gap: 18px;
     align-items: start;
 }
@@ -522,12 +523,70 @@
     padding: 18px;
     border-radius: 8px;
     background: #edf8f7;
-    outline: 2px dashed transparent;
-    outline-offset: -8px;
 }
 
-.shc-preview.is-empty {
+/* 학생 첫 화면과 같은 배치: 왼쪽 오늘의 미션 / 오른쪽 선생님의 추천 활동
+   (student-home.css의 `"todo teacher"` grid-template-areas와 같은 순서) */
+.shc-preview-board {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+
+.shc-zone {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    /* 구역이 좁아지면 위/아래 버튼을 접어 제목에 자리를 내준다(아래 컨테이너 쿼리). */
+    container-type: inline-size;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.82);
+    outline: 2px dashed transparent;
+    outline-offset: -6px;
+}
+
+.shc-zone.is-empty {
+    background: rgba(255, 255, 255, 0.45);
     outline-color: #abd8d1;
+}
+
+.shc-zone-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.shc-zone-head h5 {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: #173f3a;
+    font-size: 0.86rem;
+    font-weight: 800;
+}
+
+.shc-zone-head small {
+    color: #41847c;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.shc-zone-sites {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #d9ece9;
+}
+
+.shc-zone-sites-title {
+    margin: 0 0 5px;
+    color: #41847c;
+    font-size: 0.7rem;
+    font-weight: 800;
 }
 
 .shc-preview-head {
@@ -590,12 +649,33 @@
     color: #b42318;
 }
 
+/* 구역이 이미 흰 서피스라 목록은 배경을 겹쳐 칠하지 않는다. */
+.shc-zone .shc-preview-list {
+    background: transparent;
+}
+
+.shc-zone .shc-preview-row {
+    grid-template-columns: 18px 30px minmax(0, 1fr) auto;
+    gap: 6px;
+    min-height: 52px;
+    padding: 8px 4px;
+}
+
+/* 좁은 구역에서는 순서 버튼 대신 끌어서 옮기기 + 제거만 남긴다 —
+   "친구들의 고민 살펴보기" 같은 긴 제목이 말줄임으로 잘리던 문제(2026-08-25 실측). */
+@container (max-width: 310px) {
+    .shc-preview-actions button:nth-child(-n + 2) {
+        display: none;
+    }
+}
+
 .shc-drop-empty {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    min-height: 310px;
+    min-height: 168px;
+    padding: 0 8px;
     color: #66928d;
     text-align: center;
 }
@@ -641,6 +721,16 @@
     .shc-preview {
         position: static;
         min-height: 320px;
+    }
+}
+
+@media (max-width: 700px) {
+    .shc-preview-board {
+        grid-template-columns: 1fr;
+    }
+
+    .shc-drop-empty {
+        min-height: 120px;
     }
 }
 

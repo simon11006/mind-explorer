@@ -3,6 +3,7 @@ import {
   normalizeHiddenModules,
   normalizeStudentHomeItems,
   normalizeStudentHomeLinks,
+  normalizeStudentHomeQuests,
   resolveEmotionLevel,
   resolveEmotionCurriculumMode,
   resolveEmotionStartLevel,
@@ -98,21 +99,24 @@ export async function saveClassHiddenModules({ school, grade, class: cls, hidden
   }, { merge: true });
 }
 
-export async function fetchClassStudentHomeConfig(args, deps, allowedModuleIds = []) {
+export async function fetchClassStudentHomeConfig(args, deps, allowedModuleIds = [], allowedQuestIds = []) {
   const data = await fetchClassSettings(args, deps);
   const links = normalizeStudentHomeLinks(data?.studentHomeLinks);
   return {
     links,
     items: normalizeStudentHomeItems(data?.studentHomeItems, allowedModuleIds, links),
+    // null = 교사가 오늘의 미션을 한 번도 저장하지 않음 → 학생 화면은 기본 전체 노출.
+    quests: normalizeStudentHomeQuests(data?.studentHomeQuests, allowedQuestIds),
   };
 }
 
 export async function saveClassStudentHomeConfig({
-  school, grade, class: cls, links, items, allowedModuleIds = [], now,
+  school, grade, class: cls, links, items, quests, allowedModuleIds = [], allowedQuestIds = [], now,
 }, deps) {
   const fs = requireFirestore(deps);
   const normalizedLinks = normalizeStudentHomeLinks(links);
   const normalizedItems = normalizeStudentHomeItems(items, allowedModuleIds, normalizedLinks);
+  const normalizedQuests = normalizeStudentHomeQuests(quests, allowedQuestIds);
   const id = classSettingsDocId(school, grade, cls);
   const ref = fs.doc(fs.db, CLASS_SETTINGS_COLLECTION, id);
   await fs.setDoc(ref, {
@@ -121,9 +125,11 @@ export async function saveClassStudentHomeConfig({
     class: cls,
     studentHomeLinks: normalizedLinks,
     studentHomeItems: normalizedItems,
+    // quests를 안 넘긴 호출자는 기존 저장값을 건드리지 않는다(merge라 키를 빼면 유지된다).
+    ...(normalizedQuests ? { studentHomeQuests: normalizedQuests } : {}),
     updatedAt: now || new Date().toISOString(),
   }, { merge: true });
-  return { links: normalizedLinks, items: normalizedItems };
+  return { links: normalizedLinks, items: normalizedItems, quests: normalizedQuests };
 }
 
 export async function saveClassEmotionLevel({ school, grade, class: cls, level, now }, deps) {
