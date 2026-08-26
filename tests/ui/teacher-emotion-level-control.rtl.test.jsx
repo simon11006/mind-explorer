@@ -335,6 +335,30 @@ describe('TeacherEmotionLevelControl 단계별 미완료 명단', () => {
     expect(container.textContent).toContain('1 / 5명');
   });
 
+  // 2026-08-26 문의: 이름만 보이면 "6개까지 배운 학생"도 "아직 0개인 학생"과 똑같이
+  // 미완료로만 읽힌다. 단어 진도를 함께 적어 학생 화면과 같은 이야기를 하게 한다.
+  it('단어 진도를 알면 미완료 학생 옆에 몇 개까지 배웠는지 적는다', () => {
+    const withWords = {
+      ...levelProgress,
+      levels: [
+        {
+          level: 1,
+          pendingCount: 2,
+          pendingStudents: [
+            { number: '1', name: '권율', learnedCount: 6, wordTotal: 10 },
+            { number: '2', name: '민서', learnedCount: 0, wordTotal: 10 },
+          ],
+        },
+      ],
+    };
+    const { container } = render(
+      <TeacherEmotionLevelControl level={3} max={8} emotions={[]} next={[]} levelProgress={withWords} />
+    );
+    const row = container.querySelector('.telc-level-breakdown li');
+    expect(row.textContent).toContain('1번 권율 (6/10)');
+    expect(row.textContent).toContain('2번 민서 (0/10)');
+  });
+
   it('미완료가 없는 단계는 줄을 만들지 않는다', () => {
     const sparse = {
       ...levelProgress,

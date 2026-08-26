@@ -155,6 +155,28 @@ describe('summarizeClassProgressByLevel', () => {
     expect(result.levels.every((entry) => entry.pendingCount === 0)).toBe(true);
   });
 
+  // 2026-08-26 문의: 교사 화면은 "다 마쳤나"만 보여줘서, 오늘 열심히 배운 학생도
+  // 이름만 덩그러니 미완료 명단에 남았다. 어디까지 왔는지 함께 보여준다.
+  it('단어 진도를 주면 미완료 학생마다 몇 개까지 배웠는지 함께 알려준다', () => {
+    const result = summarizeClassProgressByLevel(
+      [{ number: 1, name: '권율' }],
+      [],
+      {
+        startLevel: 1,
+        currentLevel: 1,
+        wordDocs: [{ studentNumber: 1, words: { '행복해': '2026-08-26', '기대돼': '2026-08-26' } }],
+      },
+    );
+    const pending = result.levels[0].pendingStudents[0];
+    expect(pending.learnedCount).toBe(2);
+    expect(pending.wordTotal).toBe(10); // 1단계 단어 수
+  });
+
+  it('단어 진도가 없으면 학습 개수를 붙이지 않는다', () => {
+    const result = summarizeClassProgressByLevel([{ number: 1, name: '권율' }], [], { currentLevel: 1 });
+    expect(result.levels[0].pendingStudents[0].learnedCount).toBeNull();
+  });
+
   it('번호 순 정렬과 빈 입력을 안전하게 다룬다', () => {
     const shuffled = [{ number: 3, name: '하진' }, { number: 1, name: '권율' }];
     const result = summarizeClassProgressByLevel(shuffled, [], { startLevel: 1, currentLevel: 1 });

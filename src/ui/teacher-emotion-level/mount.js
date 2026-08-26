@@ -13,6 +13,7 @@ import {
   fetchClassEmotionInfo,
   saveClassEmotionCurriculum,
 } from '../../data/class-settings-repository.js';
+import { fetchClassEmotionWordProgress } from '../../data/emotion-word-progress-repository.js';
 
 const roots = new WeakMap();
 const fsDeps = { db, doc, getDoc, setDoc };
@@ -25,7 +26,9 @@ function TeacherEmotionLevelControlConnected(props) {
   const [saving, setSaving] = useState(false);
   const [roster, setRoster] = useState(null);
   const [progressDocs, setProgressDocs] = useState(null);
+  const [wordDocs, setWordDocs] = useState(null);
 
+  // 교사가 단계를 올린 직후에도 명단이 옛 조회 결과로 남지 않도록 level이 바뀌면 다시 읽는다.
   useEffect(() => {
     let alive = true;
     const user = AppState.currentUser || {};
@@ -49,15 +52,18 @@ function TeacherEmotionLevelControlConnected(props) {
       typeof window.getClassEmotionLearningProgress === 'function'
         ? window.getClassEmotionLearningProgress(user.school, user.grade, user.class)
         : Promise.resolve([]),
+      // 단어 진도까지 있어야 "아직 못 마침"이 아니라 "3/7 배우는 중"으로 보인다.
+      fetchClassEmotionWordProgress(user, queryDeps).catch(() => []),
     ])
-      .then(([list, docs]) => {
+      .then(([list, docs, words]) => {
         if (!alive) return;
         setRoster(list);
         setProgressDocs(docs || []);
+        setWordDocs(words || []);
       })
       .catch((error) => console.warn('학급 명단/진도 조회 실패(미완료 명단 생략):', error));
     return () => { alive = false; };
-  }, []);
+  }, [props.level]);
 
   // 2026-08-26: 되돌릴 수 없던 '모드' 저장 대신, 교사가 언제든 바꾸는 두 값을 저장한다.
   async function changeCurriculum(next) {
@@ -93,7 +99,9 @@ function TeacherEmotionLevelControlConnected(props) {
   // 3단계 학급에 1단계도 못 끝낸 학생이 섞여 있으면 한 덩어리 명단으로는 못 챙긴다 —
   // 학생이 지금 실제로 배우고 있는 단계별로 갈라서 보여준다(2026-08-25 요청).
   const levelProgress = roster && progressDocs
-    ? summarizeClassProgressByLevel(roster, progressDocs, { startLevel, currentLevel: props.level })
+    ? summarizeClassProgressByLevel(roster, progressDocs, {
+      startLevel, currentLevel: props.level, wordDocs,
+    })
     : null;
 
   return React.createElement(TeacherEmotionLevelControl, {

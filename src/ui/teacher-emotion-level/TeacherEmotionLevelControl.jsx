@@ -209,11 +209,21 @@ export function TeacherEmotionLevelControl({
                     <span className="telc-level-breakdown-label">{entry.level}단계 학습 중</span>
                     <span className="telc-level-breakdown-count">{entry.pendingCount}명</span>
                     <span className="telc-level-breakdown-names">
-                      {entry.pendingStudents.map((s) => `${s.number}번 ${s.name}`).join(', ')}
+                      {/* 이름만 있으면 "6/7까지 온 학생"과 "아직 시작도 안 한 학생"이 똑같아
+                          보인다. 단어 진도를 알 수 있으면 함께 적는다(2026-08-26). */}
+                      {entry.pendingStudents.map((s) => (
+                        s.wordTotal
+                          ? `${s.number}번 ${s.name} (${s.learnedCount}/${s.wordTotal})`
+                          : `${s.number}번 ${s.name}`
+                      )).join(', ')}
                     </span>
                   </li>
                 ))}
               </ul>
+              <p className="telc-progress-note">
+                괄호 안은 그 단계에서 배운 단어 수입니다. 단어를 다 배워야 단계 완료로 잡히고,
+                학생 화면의 “감정 단어 배우기”도 같은 기준으로 완료 표시가 됩니다.
+              </p>
               <p className="telc-progress-note">
                 각 학생은 자기가 못 마친 단계부터 이어서 배웁니다. 다음 단계를 열어도 이 학생들의 학습 순서는 바뀌지 않아요.
               </p>

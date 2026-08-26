@@ -80,7 +80,7 @@ describe('daily-quests: buildDailyQuests', () => {
     const learning = quests.find((q) => q.id === 'emotion-learning');
     expect(learning.done).toBe(false);
     expect(learning.moduleId).toBe('emotion-learning');
-    expect(learning.title).toContain('오늘의 감정 단어');
+    expect(learning.title).toContain('감정 단어 배우기');
     expect(learning.description).toContain('4개');
   });
 
@@ -88,16 +88,18 @@ describe('daily-quests: buildDailyQuests', () => {
     const at3 = buildDailyQuests({
       emotions: [], todayYmd: TODAY, classLevel: 3, learnedWords: {}, remainingWordCount: 6,
     });
-    expect(at3.find((q) => q.id === 'emotion-learning').title).toBe('오늘의 감정 단어 배우기 (3단계)');
+    expect(at3.find((q) => q.id === 'emotion-learning').title).toBe('감정 단어 배우기 (3단계)');
 
     // 학급이 3단계여도 1단계를 못 끝낸 학생에게는 1단계로 보인다(순차 학습).
     const at1 = buildDailyQuests({
       emotions: [], todayYmd: TODAY, classLevel: 1, learnedWords: {}, remainingWordCount: 10,
     });
-    expect(at1.find((q) => q.id === 'emotion-learning').title).toBe('오늘의 감정 단어 배우기 (1단계)');
+    expect(at1.find((q) => q.id === 'emotion-learning').title).toBe('감정 단어 배우기 (1단계)');
   });
 
-  it('오늘 단어를 1개라도 배웠으면 학습 퀘스트 완료', () => {
+  // 2026-08-26 문의: 학생 화면은 완료(가운데 줄), 교사 화면은 미완료로 갈렸다.
+  // 학생 쪽 완료 기준이 '오늘 1개라도 배웠는가'였기 때문 — 단계 기준으로 통일한다.
+  it('오늘 단어를 배웠어도 단계에 남은 단어가 있으면 완료로 표시하지 않는다', () => {
     const quests = buildDailyQuests({
       emotions: [],
       todayYmd: TODAY,
@@ -105,7 +107,11 @@ describe('daily-quests: buildDailyQuests', () => {
       learnedWords: { '기뻐': TODAY },
       remainingWordCount: 3,
     });
-    expect(quests.find((q) => q.id === 'emotion-learning').done).toBe(true);
+    const learning = quests.find((q) => q.id === 'emotion-learning');
+    expect(learning.done).toBe(false);
+    // 오늘 배운 것도 헛되지 않게 진행 상황을 문구로 알려준다.
+    expect(learning.description).toContain('오늘 1개');
+    expect(learning.description).toContain('3개');
   });
 
   it('배울 단어가 없으면 학습 퀘스트를 아예 노출하지 않는다', () => {

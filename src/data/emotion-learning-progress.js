@@ -1,5 +1,7 @@
 // 감정 학습하기 완료 기록(순수). Firestore 접근은 클래식 래퍼(루트 emotion-learning-progress.js)에서.
 // 설계: docs/superpowers/specs/2026-06-16-emotion-learning-quiz-design.md
+import { emotionsAtLevel } from './emotion-catalog.js';
+import { normalizeWordMap } from './emotion-word-progress.js';
 
 const san = (v) => String(v == null ? '' : v).replace(/[^a-zA-Z0-9가-힣]/g, '');
 
@@ -94,11 +96,32 @@ export function summarizeClassProgressWithRoster(students, docs, level) {
  *
  * students: [{ number, name }], docs: 학급 전체 진도 문서
  */
-export function summarizeClassProgressByLevel(students, docs, { startLevel = 1, currentLevel } = {}) {
+export function summarizeClassProgressByLevel(
+  students, docs, { startLevel = 1, currentLevel, wordDocs = null } = {},
+) {
   const roster = Array.isArray(students) ? students : [];
   const records = Array.isArray(docs) ? docs : [];
   const start = Math.max(1, parseInt(startLevel, 10) || 1);
   const current = Math.max(start, parseInt(currentLevel, 10) || start);
+
+  // 단어 진도(emotionWordProgress)를 함께 주면 미완료 학생이 어디까지 왔는지 세어 붙인다.
+  // 이름만 있는 명단은 "오늘 6개나 배운 학생"과 "한 개도 안 한 학생"을 똑같이 보여준다
+  // (2026-08-26 문의: 학생 화면은 완료로 보이는데 교사 화면은 미완료).
+  const wordsByNumber = new Map();
+  for (const record of Array.isArray(wordDocs) ? wordDocs : []) {
+    const key = String(record?.studentNumber ?? '');
+    if (!key) continue;
+    wordsByNumber.set(key, normalizeWordMap(record?.words));
+  }
+  const countLearned = (key, lvl) => {
+    if (!wordsByNumber.has(key)) return { learnedCount: null, wordTotal: null };
+    const words = wordsByNumber.get(key);
+    const pool = emotionsAtLevel(lvl);
+    return {
+      learnedCount: pool.filter((emotion) => emotion.name in words).length,
+      wordTotal: pool.length,
+    };
+  };
 
   // 학생별 통과 최고 단계.
   const passedByNumber = new Map();
@@ -122,7 +145,7 @@ export function summarizeClassProgressByLevel(students, docs, { startLevel = 1, 
     const passed = passedByNumber.get(key) || 0;
     const learning = Math.max(passed + 1, start);
     if (learning > current) done.push(entry);
-    else byLevel.get(learning)?.pendingStudents.push(entry);
+    else byLevel.get(learning)?.pendingStudents.push({ ...entry, ...countLearned(key, learning) });
   }
 
   const sortByNumber = (a, b) => (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0);

@@ -48,10 +48,17 @@ export function buildDailyQuests({
       icon: '📚',
       // 학급 단계가 3이어도 학생마다 실제로 배우는 단계가 다르다(순차 학습).
       // 지금 자기가 어느 단계를 하고 있는지 제목에서 바로 보이게 한다(2026-08-25 요청).
-      title: `오늘의 감정 단어 배우기 (${level}단계)`,
-      description: `새 단어 ${remaining}개가 기다리고 있어요`,
+      title: `감정 단어 배우기 (${level}단계)`,
+      description: learnedToday > 0
+        ? `오늘 ${learnedToday}개 배웠어요 · ${remaining}개 더 배우면 ${level}단계 끝!`
+        : `새 단어 ${remaining}개가 기다리고 있어요`,
       xp: XP_RULES.learnedWord,
-      done: learnedToday > 0,
+      // 완료 기준은 교사 화면(단계별 미완료 명단)과 같은 "이 단계를 다 배웠는가"다.
+      // 예전 기준은 '오늘 1개라도 배웠는가'여서, 1개만 배워도 학생 홈에서는 완료(가운데 줄)로
+      // 보이는데 교사 화면에는 미완료로 남았다. 게다가 완료된 줄은 눌리지 않아(StudentHome의
+      // MissionRow disabled) 그날은 더 배울 수도 없었다(2026-08-26 문의).
+      // 다 배우면 위 remaining > 0 조건에서 미션 자체가 사라진다.
+      done: remaining === 0,
     });
   }
 
