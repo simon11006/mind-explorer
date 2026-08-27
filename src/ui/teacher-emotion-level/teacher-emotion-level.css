@@ -466,6 +466,59 @@
   font-weight: 800;
 }
 
+/* 두 손잡이가 만들어내는 결과를 그대로 문장으로 적어주는 칸.
+   "시작 2 + 학급 5면 1단계는 어떻게 되나?"를 매번 추론하지 않게 한다. */
+.telc-plan {
+  padding: 13px 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+  background: #f8fbfa;
+}
+
+.telc-plan-title {
+  display: block;
+  margin-bottom: 8px;
+  color: #12494a;
+  font-size: 0.82rem;
+  font-weight: 850;
+}
+
+.telc-plan ul {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.telc-plan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--mte-text-secondary);
+  font-size: 0.79rem;
+  line-height: 1.55;
+}
+
+.telc-plan li strong {
+  color: var(--mte-text-primary);
+  font-weight: 800;
+}
+
+.telc-plan-tag {
+  flex: none;
+  min-width: 44px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.telc-plan .is-skip .telc-plan-tag { background: #fdeceb; color: #a33a2f; }
+.telc-plan .is-learn .telc-plan-tag { background: #e3f5ee; color: #10635c; }
+.telc-plan .is-locked .telc-plan-tag { background: #eef1f5; color: #5a6b7d; }
+
 .telc-curriculum-row {
   display: flex;
   align-items: center;

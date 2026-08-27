@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import React from 'react';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { TeacherEmotionLevelControl } from '../../src/ui/teacher-emotion-level/TeacherEmotionLevelControl.jsx';
-import { emotionsForLevel, nextLevelEmotions } from '../../src/data/emotion-catalog.js';
+import { emotionsForLevel, nextLevelEmotions, emotionsAtLevel } from '../../src/data/emotion-catalog.js';
 
 /*
  * 2026-07-11 재설계 반영:
@@ -306,6 +306,50 @@ describe('감정 학습 설정 — 시작 단계와 나침반 잠금', () => {
     expect(knobs[1].textContent).toContain('올리기');
     // 학급 단계 조절이 카드 밖으로 다시 빠져나가면 같은 문제가 재발한다.
     expect(container.querySelector('.telc-curriculum .telc-level')).toBeTruthy();
+  });
+
+  // 2026-08-27 문의: "시작 2단계 + 학급 5단계면 1단계는 건너뛰고 2~5단계를 배우는 게 맞나?"
+  // 맞는데 화면 어디에도 안 적혀 있었다. 결과를 문장으로 적어준다.
+  it('시작 2단계·학급 5단계면 1단계는 건너뛰고 2~5단계를 배운다고 적어준다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={5} max={8} emotions={[]} next={[]} startLevel={2} />
+    );
+    const plan = container.querySelector('.telc-plan').textContent.replace(/\s+/g, ' ');
+    expect(plan).toContain('지금 설정은 이렇게 됩니다');
+    // 건너뛰는 1단계는 배우지 않는다는 사실과 단어 수
+    expect(plan).toContain('1~1단계');
+    expect(plan).toContain(`단어 ${emotionsAtLevel(1).length}개는 배우지 않습니다`);
+    // 2~5단계 누적 단어 수
+    const learning = [2, 3, 4, 5].reduce((sum, lv) => sum + emotionsAtLevel(lv).length, 0);
+    expect(plan).toContain('2단계부터 5단계까지');
+    expect(plan).toContain(`단어 ${learning}개`);
+    // 아직 열리지 않은 6~8단계
+    expect(plan).toContain('6~8단계');
+  });
+
+  it('시작 단계가 1이면 건너뛰는 단계 줄을 만들지 않는다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={3} max={8} emotions={[]} next={[]} startLevel={1} />
+    );
+    expect(container.querySelector('.telc-plan .is-skip')).toBeNull();
+    expect(container.querySelector('.telc-plan .is-learn')).toBeTruthy();
+  });
+
+  it('최고 단계면 잠긴 단계 줄을 만들지 않는다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={8} max={8} emotions={[]} next={[]} startLevel={1} />
+    );
+    expect(container.querySelector('.telc-plan .is-locked')).toBeNull();
+  });
+
+  it('저장 전에는 올릴 단계 기준으로 미리 알려준다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={2} max={8} emotions={[]} next={[]} startLevel={1} />
+    );
+    fireEvent.click(btn(container, '올리기'));
+    const plan = container.querySelector('.telc-plan').textContent.replace(/\s+/g, ' ');
+    expect(plan).toContain('저장하면 이렇게 됩니다');
+    expect(plan).toContain('1단계부터 3단계까지');
   });
 
   it('운영 중이면 그 단계를 운영 중이라고 표시한다', () => {

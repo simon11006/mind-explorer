@@ -38,6 +38,27 @@ export function TeacherEmotionLevelControl({
   const safeStartLevel = Math.min(Math.max(1, parseInt(startLevel, 10) || 1), level);
   const startLevelWordCount = useMemo(() => emotionsAtLevel(safeStartLevel).length, [safeStartLevel]);
 
+  /* 2026-08-27 문의: "시작 2단계 + 학급 5단계면 1단계는 건너뛰고 2~5단계를 배우는 게 맞나?"
+     맞다. 그런데 그 결과가 화면 어디에도 안 적혀 있어 교사가 매번 추론해야 했다.
+     지금 손잡이 값으로 결과를 그대로 문장으로 적어준다. 저장 전이면 pending 기준이라
+     "저장하면 이렇게 됩니다"가 되고, 단어 수는 카탈로그에서 직접 세므로 어긋나지 않는다. */
+  const plan = useMemo(() => {
+    const planLevel = Math.min(Math.max(1, pending), max);
+    const planStart = Math.min(safeStartLevel, planLevel);
+    const countLevels = (from, to) => {
+      let sum = 0;
+      for (let lv = from; lv <= to; lv += 1) sum += emotionsAtLevel(lv).length;
+      return sum;
+    };
+    return {
+      level: planLevel,
+      start: planStart,
+      skipped: planStart > 1 ? countLevels(1, planStart - 1) : 0,
+      learning: countLevels(planStart, planLevel),
+      locked: planLevel < max ? countLevels(planLevel + 1, max) : 0,
+    };
+  }, [pending, max, safeStartLevel]);
+
   return (
     <>
       {showPrompt ? (
@@ -180,6 +201,41 @@ export function TeacherEmotionLevelControl({
               <p className="telc-knob-foot">바꾼 뒤 <b>저장</b>을 눌러야 학생 화면에 적용돼요.</p>
             )}
           </div>
+        </div>
+
+        <div className="telc-plan">
+          <strong className="telc-plan-title">
+            {dirty ? '저장하면 이렇게 됩니다' : '지금 설정은 이렇게 됩니다'}
+          </strong>
+          <ul>
+            {plan.start > 1 ? (
+              <li className="is-skip">
+                <span className="telc-plan-tag">건너뜀</span>
+                <span>
+                  <strong>1~{plan.start - 1}단계</strong> 단어 {plan.skipped}개는 <strong>배우지 않습니다</strong>.
+                  이미 아는 것으로 보고 넘어가며, 나중에 따로 보충되지 않아요.
+                </span>
+              </li>
+            ) : null}
+            <li className="is-learn">
+              <span className="telc-plan-tag">배움</span>
+              <span>
+                {plan.start === plan.level
+                  ? <><strong>{plan.level}단계</strong> 단어 {plan.learning}개를 배웁니다.</>
+                  : <><strong>{plan.start}단계부터 {plan.level}단계까지</strong> 단어 {plan.learning}개를 한 단계씩 차례로 배웁니다.</>}
+                {' '}한 단계를 다 배워야 다음 단계가 열려요.
+              </span>
+            </li>
+            {plan.locked > 0 ? (
+              <li className="is-locked">
+                <span className="telc-plan-tag">잠김</span>
+                <span>
+                  <strong>{plan.level + 1}~{max}단계</strong> 단어 {plan.locked}개는 아직 열리지 않았습니다.
+                  학급 단계를 올리면 학생들이 이어서 배웁니다.
+                </span>
+              </li>
+            ) : null}
+          </ul>
         </div>
 
         <label className="telc-curriculum-row telc-curriculum-toggle">
