@@ -293,6 +293,21 @@ describe('감정 학습 설정 — 시작 단계와 나침반 잠금', () => {
     expect(container.querySelector('.telc-curriculum-toggle input').disabled).toBe(true);
   });
 
+  // 2026-08-27: 시작 단계와 학급 단계가 화면 여기저기 흩어져 눈에 안 띈다는 피드백.
+  // 두 손잡이는 한 카드 안에 나란히 있어야 한다.
+  it('시작 단계와 학급 단계 손잡이가 같은 카드 안에 나란히 있다', () => {
+    const { container } = render(
+      <TeacherEmotionLevelControl level={4} max={8} emotions={[]} next={[]} startLevel={2} />
+    );
+    const knobs = container.querySelectorAll('.telc-curriculum .telc-knob');
+    expect(knobs).toHaveLength(2);
+    expect(knobs[0].querySelector('[aria-label="시작 단계 높이기"]')).toBeTruthy();
+    expect(knobs[1].querySelector('.telc-controls')).toBeTruthy();
+    expect(knobs[1].textContent).toContain('올리기');
+    // 학급 단계 조절이 카드 밖으로 다시 빠져나가면 같은 문제가 재발한다.
+    expect(container.querySelector('.telc-curriculum .telc-level')).toBeTruthy();
+  });
+
   it('운영 중이면 그 단계를 운영 중이라고 표시한다', () => {
     const { container } = render(
       <TeacherEmotionLevelControl

@@ -167,27 +167,8 @@
 .telc-onboarding-action { white-space: nowrap; }
 .telc-onboarding-badge { color: #176c50; font-size: 0.82rem; font-weight: 850; white-space: nowrap; }
 
-.telc-controls {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
-}
-
-.telc-level {
-    font-weight: 700;
-    font-size: 1.05rem;
-}
-
 .telc-level-pending {
     color: #0d9488;
-}
-
-.telc-save-actions {
-    display: flex;
-    gap: 8px;
-    margin-left: auto;
 }
 
 .telc-dirty-hint {
@@ -395,10 +376,94 @@
 .telc-curriculum {
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   margin-top: 12px;
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 14px;
   background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+/* 카드 머리말 — "여기가 설정하는 곳"이라고 먼저 말해준다. */
+.telc-curriculum-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+  background: #f2f9f7;
+}
+
+.telc-curriculum-head strong {
+  color: #12494a;
+  font-size: 0.92rem;
+  font-weight: 850;
+}
+
+.telc-curriculum-head small {
+  color: var(--mte-text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.telc-curriculum-head b {
+  color: #0f766e;
+  font-weight: 800;
+}
+
+/* 손잡이 둘을 나란히 — 왼쪽이 '어디서부터', 오른쪽이 '어디까지'. */
+.telc-knobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.telc-knob {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 12px;
+  background: #fbfdfd;
+}
+
+.telc-knob.is-dirty {
+  border-color: #f0b429;
+  background: #fffcf3;
+}
+
+.telc-knob-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+.telc-knob-order {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 1px;
+  place-items: center;
+  border-radius: 50%;
+  background: #0f766e;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.telc-knob-foot {
+  margin: 0;
+  color: var(--mte-text-secondary);
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+
+.telc-knob-foot b {
+  color: #8a5310;
+  font-weight: 800;
 }
 
 .telc-curriculum-row {
@@ -407,9 +472,6 @@
   justify-content: space-between;
   gap: 14px;
   padding: 14px 16px;
-}
-
-.telc-curriculum-row + .telc-curriculum-row {
   border-top: 1px solid rgba(148, 163, 184, 0.22);
 }
 
@@ -432,35 +494,67 @@
   line-height: 1.5;
 }
 
-.telc-curriculum-stepper {
+/* 두 손잡이가 같은 스테퍼 모양이라 한 쌍으로 읽힌다. */
+.telc-curriculum-stepper,
+.telc-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  background: #ffffff;
 }
 
 .telc-curriculum-stepper .btn {
   display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
   padding: 0;
+}
+
+.telc-controls .btn {
+  flex: none;
 }
 
 .telc-curriculum-value {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: center;
-  min-width: 82px;
+  min-width: 0;
   color: var(--mte-text-brand);
-  font-size: 0.98rem;
+  font-size: 1.05rem;
   font-weight: 800;
+}
+
+/* 인라인 텍스트(현재 N단계 → M단계 · 감정 K개)라 flex로 만들면 줄이 쪼개진다. */
+.telc-level {
+  flex: 1;
+  min-width: 0;
+  color: var(--mte-text-brand);
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .telc-curriculum-value small {
   color: var(--mte-text-secondary);
   font-size: 0.7rem;
   font-weight: 600;
+}
+
+.telc-save-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.telc-save-actions .btn {
+  flex: 1;
 }
 
 .telc-curriculum-toggle {
@@ -478,10 +572,26 @@
   cursor: pointer;
 }
 
+@media (max-width: 900px) {
+  .telc-knobs {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 560px) {
   .telc-curriculum-row {
     align-items: stretch;
     flex-direction: column;
+  }
+
+  /* 좁은 화면에서는 단계 값을 위로 올리고 내리기/올리기를 아래에 편다. */
+  .telc-controls {
+    flex-wrap: wrap;
+  }
+
+  .telc-level {
+    order: -1;
+    flex-basis: 100%;
   }
 
   .telc-curriculum-toggle {

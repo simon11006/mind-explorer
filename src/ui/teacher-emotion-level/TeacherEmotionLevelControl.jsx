@@ -103,34 +103,82 @@ export function TeacherEmotionLevelControl({
       </section>
 
       <section className="telc-curriculum">
-        <div className="telc-curriculum-row">
-          <div className="telc-curriculum-copy">
-            <strong>학습 시작 단계</strong>
-            <small>이 단계부터 배웁니다. 아래 단계는 이미 아는 것으로 보고 넘어가요.</small>
+        <div className="telc-curriculum-head">
+          <strong>단계 설정</strong>
+          <small>학생이 <b>어디서부터</b> <b>어디까지</b> 배울지, 여기 두 곳에서 정합니다.</small>
+        </div>
+
+        <div className="telc-knobs">
+          <div className="telc-knob">
+            <div className="telc-knob-head">
+              <span className="telc-knob-order" aria-hidden="true">1</span>
+              <span className="telc-curriculum-copy">
+                <strong>학습 시작 단계</strong>
+                <small>여기서부터 배웁니다. 아래 단계는 이미 아는 것으로 보고 넘어가요.</small>
+              </span>
+            </div>
+            <div className="telc-curriculum-stepper">
+              <button
+                type="button"
+                className="btn btn-secondary"
+                aria-label="시작 단계 낮추기"
+                disabled={curriculumSaving || safeStartLevel <= 1}
+                onClick={() => onCurriculumChange?.({ startLevel: safeStartLevel - 1, lockCompass })}
+              >
+                <i className="bx bx-minus" aria-hidden="true" />
+              </button>
+              <span className="telc-curriculum-value">
+                {safeStartLevel}단계
+                <small>{startLevelWordCount}개 단어부터</small>
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                aria-label="시작 단계 높이기"
+                disabled={curriculumSaving || safeStartLevel >= level}
+                onClick={() => onCurriculumChange?.({ startLevel: safeStartLevel + 1, lockCompass })}
+              >
+                <i className="bx bx-plus" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="telc-knob-foot">누르면 바로 저장돼요. 학급 단계보다 높게는 못 올립니다.</p>
           </div>
-          <div className="telc-curriculum-stepper">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              aria-label="시작 단계 낮추기"
-              disabled={curriculumSaving || safeStartLevel <= 1}
-              onClick={() => onCurriculumChange?.({ startLevel: safeStartLevel - 1, lockCompass })}
-            >
-              <i className="bx bx-minus" aria-hidden="true" />
-            </button>
-            <span className="telc-curriculum-value">
-              {safeStartLevel}단계
-              <small>{startLevelWordCount}개 단어부터</small>
-            </span>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              aria-label="시작 단계 높이기"
-              disabled={curriculumSaving || safeStartLevel >= level}
-              onClick={() => onCurriculumChange?.({ startLevel: safeStartLevel + 1, lockCompass })}
-            >
-              <i className="bx bx-plus" aria-hidden="true" />
-            </button>
+
+          {/* 학급 단계 조절을 카드 밖 맨 아래 줄에 두었더니 "설정하는 곳"으로 안 보였다
+              (2026-08-27 피드백). 시작 단계와 같은 카드·같은 스테퍼 모양으로 나란히 둔다. */}
+          <div className={`telc-knob${dirty ? ' is-dirty' : ''}`}>
+            <div className="telc-knob-head">
+              <span className="telc-knob-order" aria-hidden="true">2</span>
+              <span className="telc-curriculum-copy">
+                <strong>우리 반 학습 단계</strong>
+                <small>여기까지 열립니다. 학생은 시작 단계부터 한 단계씩 여기까지 배워요.</small>
+              </span>
+            </div>
+            <div className="telc-controls">
+              <button className="btn btn-secondary" type="button" onClick={() => setPending((p) => Math.max(1, p - 1))} disabled={pending <= 1}>
+                내리기
+              </button>
+              <div className="telc-level">
+                {dirty
+                  ? <>현재 {level}단계 → <strong className="telc-level-pending">{pending}단계</strong> · 감정 {emotions.length}개</>
+                  : <>현재 {level}단계 · 감정 {emotions.length}개</>}
+              </div>
+              <button className="btn btn-primary" type="button" onClick={() => setPending((p) => Math.min(max, p + 1))} disabled={pending >= max}>
+                올리기
+              </button>
+            </div>
+            {dirty ? (
+              <div className="telc-save-actions">
+                <button className="btn btn-primary telc-save" type="button" onClick={() => onAdjust?.(pending - level)}>
+                  저장
+                </button>
+                <button className="btn btn-secondary" type="button" onClick={() => setPending(level)}>
+                  취소
+                </button>
+              </div>
+            ) : (
+              <p className="telc-knob-foot">바꾼 뒤 <b>저장</b>을 눌러야 학생 화면에 적용돼요.</p>
+            )}
           </div>
         </div>
 
@@ -150,30 +198,6 @@ export function TeacherEmotionLevelControl({
           </span>
         </label>
       </section>
-
-      <div className="telc-controls">
-        <button className="btn btn-secondary" type="button" onClick={() => setPending((p) => Math.max(1, p - 1))} disabled={pending <= 1}>
-          내리기
-        </button>
-        <div className="telc-level">
-          {dirty
-            ? <>현재 {level}단계 → <strong className="telc-level-pending">{pending}단계</strong> · 감정 {emotions.length}개</>
-            : <>현재 {level}단계 · 감정 {emotions.length}개</>}
-        </div>
-        <button className="btn btn-primary" type="button" onClick={() => setPending((p) => Math.min(max, p + 1))} disabled={pending >= max}>
-          올리기
-        </button>
-        {dirty ? (
-          <div className="telc-save-actions">
-            <button className="btn btn-primary telc-save" type="button" onClick={() => onAdjust?.(pending - level)}>
-              저장
-            </button>
-            <button className="btn btn-secondary" type="button" onClick={() => setPending(level)}>
-              취소
-            </button>
-          </div>
-        ) : null}
-      </div>
 
       {dirty ? (
         <div className="telc-dirty-hint">
