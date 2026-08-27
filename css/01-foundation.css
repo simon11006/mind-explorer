@@ -138,7 +138,9 @@ button, input, select, textarea {
     /* 🆕 앱 컨테이너도 맨 위에서 시작되도록 설정 */
     position: relative;
     top: 0;
-    transform: translateY(0);
+    /* 2026-08-27: transform: translateY(0) 제거 — body와 같은 이유.
+       항등 변환이라 보이는 효과는 없지만 position:fixed 자손의 컨테이닝 블록이 되어
+       모달·알림이 뷰포트가 아니라 문서 기준으로 떠버린다. position:relative/top:0은 유지. */
 }
 
 /* 화면 스타일 */
@@ -151,7 +153,9 @@ button, input, select, textarea {
     /* 🆕 화면이 뜰 때부터 맨 위에서 시작되도록 설정 */
     position: relative;
     top: 0;
-    transform: translateY(0);
+    /* 2026-08-27: transform: translateY(0) 제거 — body와 같은 이유.
+       항등 변환이라 보이는 효과는 없지만 position:fixed 자손의 컨테이닝 블록이 되어
+       모달·알림이 뷰포트가 아니라 문서 기준으로 떠버린다. position:relative/top:0은 유지. */
 }
 
 .module-screen {
@@ -163,7 +167,9 @@ button, input, select, textarea {
     /* 🆕 모듈 화면도 맨 위에서 시작되도록 설정 */
     position: relative;
     top: 0;
-    transform: translateY(0);
+    /* 2026-08-27: transform: translateY(0) 제거 — body와 같은 이유.
+       항등 변환이라 보이는 효과는 없지만 position:fixed 자손의 컨테이닝 블록이 되어
+       모달·알림이 뷰포트가 아니라 문서 기준으로 떠버린다. position:relative/top:0은 유지. */
 }
 
 .hidden {
