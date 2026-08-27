@@ -107,7 +107,11 @@ body {
     overflow-x: hidden;
     /* 🆕 화면 전환 시 위치 고정 */
     position: relative;
-    transform: translateY(0);
+    /* 2026-08-27: transform: translateY(0) 제거.
+       화면상 이동이 0인 항등 변환이라 보이는 효과는 없지만, transform이 붙은 body는
+       모든 position:fixed 자손의 컨테이닝 블록이 된다 — 즉 앱 전체의 fixed 오버레이가
+       뷰포트가 아니라 "문서 전체" 기준이 되어 스크롤을 따라 흐르고 문서 높이만큼 늘어났다.
+       오늘 마음 날씨의 감정 가족 모달이 화면 아래쪽에 반쯤 걸려 뜨던 원인. */
 }
 
 h1, h2, h3, h4, h5, h6 {

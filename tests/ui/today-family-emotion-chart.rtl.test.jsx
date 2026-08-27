@@ -32,22 +32,23 @@ describe('TodayFamilyEmotionChart', () => {
   });
 
   it('클릭 전에는 모달이 없다', () => {
-    const { container } = render(<TodayFamilyEmotionChart emotionGroups={EMOTION_GROUPS} />);
-    expect(container.querySelector('.family-emotion-modal-backdrop')).toBeNull();
+    render(<TodayFamilyEmotionChart emotionGroups={EMOTION_GROUPS} />);
+    expect(document.body.querySelector('.family-emotion-modal-backdrop')).toBeNull();
   });
 
+  // 모달은 document.body로 포털되므로(조상 카드의 overflow:hidden 회피) body에서 찾는다.
   it('조각을 클릭하면 그 가족의 학생 모달이 열린다', () => {
-    const { container } = render(<TodayFamilyEmotionChart emotionGroups={EMOTION_GROUPS} />);
+    render(<TodayFamilyEmotionChart emotionGroups={EMOTION_GROUPS} />);
     act(() => { capturedConfig.options.onClick({}, [{ index: 0 }]); });
-    expect(container.querySelector('.family-emotion-modal-backdrop')).toBeTruthy();
-    expect(container.textContent).toContain('김철수');
-    expect(container.textContent).toContain('친구랑 다퉜어요');
+    expect(document.body.querySelector('.family-emotion-modal-backdrop')).toBeTruthy();
+    expect(document.body.textContent).toContain('김철수');
+    expect(document.body.textContent).toContain('친구랑 다퉜어요');
   });
 
   it('모달 닫기 버튼을 누르면 모달이 사라진다', () => {
-    const { container } = render(<TodayFamilyEmotionChart emotionGroups={EMOTION_GROUPS} />);
+    render(<TodayFamilyEmotionChart emotionGroups={EMOTION_GROUPS} />);
     act(() => { capturedConfig.options.onClick({}, [{ index: 0 }]); });
-    act(() => { container.querySelector('.modal-close-btn').click(); });
-    expect(container.querySelector('.family-emotion-modal-backdrop')).toBeNull();
+    act(() => { document.body.querySelector('.modal-close-btn').click(); });
+    expect(document.body.querySelector('.family-emotion-modal-backdrop')).toBeNull();
   });
 });

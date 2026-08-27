@@ -220,15 +220,17 @@
   }
 }
 
+/* document.body로 포털되어 뜬다(FamilyEmotionModal.jsx 주석 참고). 조상 카드의
+   overflow:hidden이나 hover transform에 영향받지 않도록 body 바로 아래에서만 산다. */
 .family-emotion-modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 10000;
   padding: 20px;
+  background: rgba(0, 0, 0, 0.6);
   box-sizing: border-box;
 }
 
