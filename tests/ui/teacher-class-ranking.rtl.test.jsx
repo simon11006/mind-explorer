@@ -1,0 +1,140 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import React from 'react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+
+vi.mock('../../src/app/firebase.js', () => ({
+  db: {}, collection: vi.fn(), query: vi.fn(), where: vi.fn(), getDocs: vi.fn(),
+}));
+
+// vi.mock은 파일 맨 위로 끌어올려지므로 팩토리 안에서 모듈 상태를 만든다.
+vi.mock('../../src/app/app-classic.js', () => ({ AppState: { currentUser: null } }));
+
+const fetchExplorerRankings = vi.fn();
+vi.mock('../../src/data/class-explorer-ranking-repository.js', () => ({
+  fetchExplorerRankings: (...args) => fetchExplorerRankings(...args),
+}));
+
+import { AppState } from '../../src/app/app-classic.js';
+import { TeacherClassRanking } from '../../src/ui/teacher-growth-system/TeacherClassRanking.jsx';
+
+afterEach(cleanup);
+beforeEach(() => {
+  AppState.currentUser = { school: '한국초', grade: '4', class: '1' };
+  fetchExplorerRankings.mockReset();
+});
+
+function row(overrides = {}) {
+  return {
+    key: 'k1', school: '한국초', grade: '4', class: '1', number: '1', name: '권율',
+    totalXp: 120, rank: 1, levelInfo: { level: 3, icon: '🐣', title: '탐험 새싹' },
+    ...overrides,
+  };
+}
+
+async function renderRanking(rankings) {
+  fetchExplorerRankings.mockResolvedValue({ class: [], grade: [], school: [], monthly: [], ...rankings });
+  const utils = render(<TeacherClassRanking />);
+  await act(async () => {});
+  return utils;
+}
+
+const scopeButtons = (container) => [...container.querySelectorAll('.tgs-filter button')];
+const clickScope = (container, label) => {
+  fireEvent.click(scopeButtons(container).find((b) => b.textContent.trim() === label));
+};
+
+describe('TeacherClassRanking', () => {
+  it('학생 화면과 같은 4개 범위를 이달의 순위부터 보여주고 기본은 이달의 순위다', async () => {
+    const { container } = await renderRanking({ monthly: [row()] });
+    expect(scopeButtons(container).map((b) => b.textContent.trim()))
+      .toEqual(['이달의 순위', '우리 반', '학년 전체', '학교 전체']);
+    expect(container.querySelector('.tgs-filter button.is-active').textContent.trim()).toBe('이달의 순위');
+  });
+
+  it('교사 계정의 학교·학년·반으로 순위를 조회한다', async () => {
+    await renderRanking({ monthly: [row()] });
+    expect(fetchExplorerRankings).toHaveBeenCalledWith(
+      { school: '한국초', grade: '4', class: '1' },
+      expect.anything(),
+    );
+  });
+
+  it('학생별 순위·레벨·경험치를 표로 보여준다', async () => {
+    const { container } = await renderRanking({
+      monthly: [row({ name: '권율', rank: 1, totalXp: 120, levelInfo: { level: 3, icon: '🐣', title: '탐험 새싹' } })],
+    });
+    const cells = container.querySelector('.tgs-rank-table tbody tr').textContent;
+    expect(cells).toContain('1');
+    expect(cells).toContain('1번 권율');
+    expect(cells).toContain('Lv.3');
+    expect(cells).toContain('120');
+  });
+
+  it('우리 반 누적 순위로 요약(인원·평균 경험치·최고 레벨)을 계산한다', async () => {
+    const { container } = await renderRanking({
+      class: [
+        row({ key: 'a', totalXp: 100, levelInfo: { level: 2, icon: '🐣', title: '새싹' } }),
+        row({ key: 'b', totalXp: 200, levelInfo: { level: 5, icon: '🌱', title: '탐험가' } }),
+      ],
+    });
+    const summary = container.querySelector('.tgs-summary').textContent;
+    expect(summary).toContain('2명');
+    expect(summary).toContain('150 XP');
+    expect(summary).toContain('Lv.5');
+  });
+
+  it('우리 반·이달의 순위는 전원을, 학년·학교는 상위 10명만 보여준다', async () => {
+    const many = Array.from({ length: 14 }, (_, i) => row({ key: `k${i}`, rank: i + 1, number: String(i + 1) }));
+    const { container } = await renderRanking({ monthly: many, grade: many });
+
+    expect(container.querySelectorAll('.tgs-rank-table tbody tr')).toHaveLength(14);
+    clickScope(container, '학년 전체');
+    expect(container.querySelectorAll('.tgs-rank-table tbody tr')).toHaveLength(10);
+  });
+
+  it('학년·학교 순위에서는 우리 반 학생 줄을 짚어준다', async () => {
+    const { container } = await renderRanking({
+      grade: [
+        row({ key: 'ours', class: '1', name: '권율', rank: 1 }),
+        row({ key: 'other', class: '2', name: '지우', rank: 2 }),
+      ],
+    });
+    clickScope(container, '학년 전체');
+    const rows = [...container.querySelectorAll('.tgs-rank-table tbody tr')];
+    expect(rows[0].classList.contains('is-ours')).toBe(true);
+    expect(rows[1].classList.contains('is-ours')).toBe(false);
+  });
+
+  it('기록이 없으면 범위에 맞는 안내를 보여준다', async () => {
+    const { container } = await renderRanking({});
+    expect(container.textContent).toContain('이번 달에는 아직 쌓인 활동 기록이 없습니다');
+    clickScope(container, '우리 반');
+    expect(container.textContent).toContain('아직 순위를 매길 활동 기록이 없습니다');
+  });
+
+  it('조회에 실패하면 표 대신 안내를 보여준다', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    fetchExplorerRankings.mockRejectedValue(new Error('네트워크'));
+    const { container } = render(<TeacherClassRanking />);
+    await act(async () => {});
+    expect(container.querySelector('.tgs-rank-state.is-error').textContent).toContain('순위를 불러오지 못했습니다');
+    expect(container.querySelector('.tgs-rank-table')).toBeNull();
+    console.error.mockRestore();
+  });
+
+  it('학교 정보가 없으면 조회하지 않고 안내만 보여준다', async () => {
+    AppState.currentUser = {};
+    const { container } = render(<TeacherClassRanking />);
+    await act(async () => {});
+    expect(fetchExplorerRankings).not.toHaveBeenCalled();
+    expect(container.textContent).toContain('학교 정보가 없어');
+  });
+
+  // 순위를 평가로 읽으면 이 앱의 취지가 깨진다 — 경고 문구는 화면에서 사라지면 안 된다.
+  it('순위를 평가로 쓰지 말라는 안내를 함께 보여준다', async () => {
+    const { container } = await renderRanking({ monthly: [row()] });
+    expect(container.textContent).toContain('마음이 건강한 순서가 아닙니다');
+    expect(container.textContent).toContain('평가에 쓰지 말아주세요');
+  });
+});

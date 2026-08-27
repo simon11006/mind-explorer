@@ -1,7 +1,16 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import { cleanup, fireEvent, render } from '@testing-library/react';
+
+// 뷰가 '우리 반 순위' 패널을 함께 불러오므로 Firestore 경로를 막아둔다.
+vi.mock('../../src/app/firebase.js', () => ({
+  db: {}, collection: vi.fn(), query: vi.fn(), where: vi.fn(), getDocs: vi.fn(),
+}));
+vi.mock('../../src/app/app-classic.js', () => ({ AppState: { currentUser: {} } }));
+vi.mock('../../src/data/class-explorer-ranking-repository.js', () => ({
+  fetchExplorerRankings: vi.fn(() => Promise.resolve({ class: [], grade: [], school: [], monthly: [] })),
+}));
 import { TeacherGrowthSystemView } from '../../src/ui/teacher-growth-system/TeacherGrowthSystemView.jsx';
 import { BADGE_CATALOG, BADGE_TIER_XP } from '../../src/data/badge-catalog.js';
 import { LEVEL_BANDS, MAX_STUDENT_LEVEL, XP_RULES, cumulativeXpForLevel } from '../../src/data/student-xp.js';
@@ -17,12 +26,14 @@ const clickTab = (container, label) => {
 };
 
 describe('TeacherGrowthSystemView', () => {
-  it('성장 카드와 레벨업 시스템 두 하위 탭을 제공한다', () => {
+  it('성장 카드·레벨업 시스템·우리 반 순위 세 하위 탭을 제공한다', () => {
     const { container } = render(<TeacherGrowthSystemView />);
     const tabs = container.querySelectorAll('.tgs-subtabs button');
-    expect(tabs).toHaveLength(2);
+    expect(tabs).toHaveLength(3);
     expect(container.textContent).toContain('성장 카드');
     expect(container.textContent).toContain('레벨업 시스템');
+    // 학생 화면에만 있던 마음 탐험 순위를 교사도 여기서 본다(2026-08-27).
+    expect(container.textContent).toContain('우리 반 순위');
   });
 
   it('기본으로 성장 카드 탭이 열리고 카드 목록과 획득 조건을 보여준다', () => {

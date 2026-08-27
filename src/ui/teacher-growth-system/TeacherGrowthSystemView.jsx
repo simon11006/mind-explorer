@@ -6,6 +6,7 @@ import {
   XP_RULES, LEVEL_BANDS, MAX_STUDENT_LEVEL,
   xpNeededForLevel, cumulativeXpForLevel,
 } from '../../data/student-xp.js';
+import { TeacherClassRanking } from './TeacherClassRanking.jsx';
 import './teacher-growth-system.css';
 
 /*
@@ -25,6 +26,9 @@ import './teacher-growth-system.css';
 const SUB_TABS = [
   { id: 'cards', icon: 'bx-medal', label: '성장 카드', note: '카드 목록과 획득 조건' },
   { id: 'levels', icon: 'bx-trending-up', label: '레벨업 시스템', note: '경험치와 레벨 구조' },
+  // 2026-08-27: 학생 화면에만 있던 마음 탐험 순위를 교사도 볼 수 있게 했다. 규칙을 설명하는
+  // 두 패널 옆에, 그 규칙이 우리 반에 실제로 어떻게 나타나는지를 둔다.
+  { id: 'ranking', icon: 'bx-trophy', label: '우리 반 순위', note: '학생별 경험치와 레벨' },
 ];
 
 // XP_RULES의 각 항목이 실제로 어떤 활동인지 교사 언어로 풀어 쓴다.
@@ -315,7 +319,9 @@ export function TeacherGrowthSystemView() {
         aria-labelledby={`tgs-tab-${activeTab}`}
         className="tgs-panel"
       >
-        {activeTab === 'cards' ? <CardsPanel /> : <LevelsPanel />}
+        {activeTab === 'cards' ? <CardsPanel /> : null}
+        {activeTab === 'levels' ? <LevelsPanel /> : null}
+        {activeTab === 'ranking' ? <TeacherClassRanking /> : null}
       </div>
     </div>
   );

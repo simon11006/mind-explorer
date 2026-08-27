@@ -282,3 +282,53 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+/* ---------- 우리 반 순위 패널 (2026-08-27) ----------
+   표는 .tgs-table을 그대로 재사용하고, 순위 표시에만 필요한 것을 더한다. */
+
+.tgs-rank-state {
+  margin: 8px 0 0;
+  color: #607287;
+  font-size: 0.85rem;
+}
+
+.tgs-rank-state.is-error {
+  color: #a4443a;
+}
+
+.tgs-rank-cell {
+  width: 52px;
+}
+
+.tgs-rank {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: #eef2f6;
+  color: #3f5468;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+/* 1~3위만 색으로 짚고 나머지는 같은 회색 — 등수를 과하게 부각하지 않는다. */
+.tgs-rank.is-rank-1 { background: #f6c445; color: #4a3708; }
+.tgs-rank.is-rank-2 { background: #d3dae2; color: #33445a; }
+.tgs-rank.is-rank-3 { background: #e7bb92; color: #4d3116; }
+
+.tgs-rank-table .tgs-tier-cell small {
+  display: block;
+  color: #607287;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* 학년·학교 순위에서 우리 반 학생 줄을 옅게 짚어준다. */
+.tgs-rank-table tbody tr.is-ours {
+  background: #f1f8f6;
+}
+
+.tgs-rank-table tbody tr.is-ours th[scope="row"] {
+  color: #10635c;
+}
