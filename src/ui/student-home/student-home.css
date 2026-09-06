@@ -879,7 +879,15 @@
 }
 
 #student-dashboard .sh-ranking-list li.is-mine { background: #eaf8f4; box-shadow: inset 3px 0 #18a18f; }
+#student-dashboard .sh-rank-number-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 #student-dashboard .sh-rank-number { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #e2e8f0; color: #536174; font-size: 0.82rem; font-weight: 950; }
+/* 전일 대비 등수 변동 배지. */
+#student-dashboard .sh-rank-change { font-size: 0.62rem; font-weight: 900; white-space: nowrap; }
+#student-dashboard .sh-rank-change.is-up { color: #1c7a52; }
+#student-dashboard .sh-rank-change.is-down { color: #b91c1c; }
+#student-dashboard .sh-rank-change.is-same { color: #94a3b8; }
+#student-dashboard .sh-rank-change.is-new { color: #b45309; }
+#student-dashboard .sh-ranking-mine .sh-rank-change { margin-left: 4px; font-size: 0.75rem; }
 #student-dashboard .sh-rank-number.is-rank-1 { background: #fff0b8; color: #8b5d00; }
 #student-dashboard .sh-rank-number.is-rank-2 { background: #e7edf3; color: #4b6072; }
 #student-dashboard .sh-rank-number.is-rank-3 { background: #f4dfcf; color: #8a5435; }

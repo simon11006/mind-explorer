@@ -5,11 +5,18 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 
 // 뷰가 '우리 반 순위' 패널을 함께 불러오므로 Firestore 경로를 막아둔다.
 vi.mock('../../src/app/firebase.js', () => ({
-  db: {}, collection: vi.fn(), query: vi.fn(), where: vi.fn(), getDocs: vi.fn(),
+  db: {},
+  collection: vi.fn(),
+  query: vi.fn(),
+  where: vi.fn(),
+  getDocs: vi.fn(),
+  doc: vi.fn(),
+  getDoc: vi.fn(),
+  setDoc: vi.fn(),
 }));
 vi.mock('../../src/app/app-classic.js', () => ({ AppState: { currentUser: {} } }));
 vi.mock('../../src/data/class-explorer-ranking-repository.js', () => ({
-  fetchExplorerRankings: vi.fn(() => Promise.resolve({ class: [], grade: [], school: [], monthly: [] })),
+  fetchExplorerRankingsWithChanges: vi.fn(() => Promise.resolve({ class: [], grade: [], school: [], monthly: [] })),
 }));
 import { TeacherGrowthSystemView } from '../../src/ui/teacher-growth-system/TeacherGrowthSystemView.jsx';
 import { BADGE_CATALOG, BADGE_TIER_XP } from '../../src/data/badge-catalog.js';

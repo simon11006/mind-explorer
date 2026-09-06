@@ -1,8 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { db, collection, query, where, getDocs } from '../../app/firebase.js';
-import { fetchExplorerRankings } from '../../data/class-explorer-ranking-repository.js';
+import {
+  db, collection, query, where, getDocs, doc, getDoc, setDoc,
+} from '../../app/firebase.js';
+import { fetchExplorerRankingsWithChanges } from '../../data/class-explorer-ranking-repository.js';
 
-const fsDeps = { db, collection, query, where, getDocs };
+const fsDeps = {
+  db, collection, query, where, getDocs, doc, getDoc, setDoc,
+};
 // "이달의 순위"는 반 안에서만 비교한다(학년/학교까지 월별로 쪼개면 탭이 너무 늘어난다).
 // 나머지 세 탭은 그대로 누적 순위라, "종합"을 따로 붙이지 않아도 "이달의"와 대비되어 구분된다.
 const SCOPE_TABS = [
@@ -26,6 +30,18 @@ function studentLabel(row, scope) {
   return `${row.number}번 ${row.name}`;
 }
 
+// 전일 대비 등수 변동 배지. change가 null이면(어제 스냅샷이 없음 — 이 기능을 쓴 첫날 등)
+// 비교 불가이므로 표시하지 않는다. "same"(어제와 비교해 그대로 확인됨)과는 구분한다.
+function RankChangeBadge({ change }) {
+  if (!change) return null;
+  if (change.type === 'new') return <span className="sh-rank-change is-new">NEW</span>;
+  if (change.type === 'same') return <span className="sh-rank-change is-same" aria-label="어제와 순위 동일">−</span>;
+  if (change.type === 'up') {
+    return <span className="sh-rank-change is-up" aria-label={`어제보다 ${change.delta}단계 상승`}>▲{change.delta}</span>;
+  }
+  return <span className="sh-rank-change is-down" aria-label={`어제보다 ${change.delta}단계 하락`}>▼{change.delta}</span>;
+}
+
 export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
   // 처음 여는 화면이 바로 "이달의 순위"다 — 탭 순서가 곧 기본값이라 클릭 한 번을 아낀다.
   const [activeScope, setActiveScope] = useState('monthly');
@@ -37,7 +53,9 @@ export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
 
   useEffect(() => {
     let alive = true;
-    fetchExplorerRankings(identity, fsDeps)
+    // 학생 화면은 항상 이번 달만 보여주므로 전일 대비도 항상 계산한다(교사 화면과 달리
+    // 지난 달을 선택할 방법이 없다).
+    fetchExplorerRankingsWithChanges(identity, fsDeps)
       .then((rankings) => { if (alive) setState({ loading: false, rankings, error: '' }); })
       .catch((error) => {
         console.error('마음 탐험 순위 조회 실패:', error);
@@ -94,7 +112,7 @@ export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
         {mine ? (
           <div className="sh-ranking-mine">
             <span>나의 현재 순위</span>
-            <strong>{mine.rank}위 · Lv.{mine.levelInfo.level}</strong>
+            <strong>{mine.rank}위 · Lv.{mine.levelInfo.level} <RankChangeBadge change={mine.rankChange} /></strong>
             <small>{mine.totalXp} XP</small>
           </div>
         ) : null}
@@ -112,7 +130,10 @@ export function ClassExplorerRanking({ identity, currentNumber, onClose }) {
               const isMine = sameStudent(row, identity, currentNumber);
               return (
                 <li key={row.key} className={isMine ? 'is-mine' : ''}>
-                  <span className={`sh-rank-number is-rank-${Math.min(row.rank, 4)}`}>{row.rank}</span>
+                  <span className="sh-rank-number-wrap">
+                    <span className={`sh-rank-number is-rank-${Math.min(row.rank, 4)}`}>{row.rank}</span>
+                    <RankChangeBadge change={row.rankChange} />
+                  </span>
                   <span className="sh-rank-pet" aria-hidden="true">{row.levelInfo.icon}</span>
                   <span className="sh-rank-name"><strong>{studentLabel(row, activeScope)}</strong>{isMine ? <small>나</small> : null}</span>
                   <span className="sh-rank-level">Lv.{row.levelInfo.level}<small>{row.levelInfo.title}</small></span>

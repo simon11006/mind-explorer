@@ -1,16 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { db, collection, query, where, getDocs } from '../../app/firebase.js';
+import {
+  db, collection, query, where, getDocs, doc, getDoc, setDoc,
+} from '../../app/firebase.js';
 import { AppState } from '../../app/app-classic.js';
-import { fetchExplorerRankings } from '../../data/class-explorer-ranking-repository.js';
+import { fetchExplorerRankingsWithChanges } from '../../data/class-explorer-ranking-repository.js';
 import { currentYearMonth } from '../../data/dates.js';
 
-const fsDeps = { db, collection, query, where, getDocs };
+const fsDeps = {
+  db, collection, query, where, getDocs, doc, getDoc, setDoc,
+};
 
 /*
  * 우리 반 마음 탐험 순위(교사용).
  *
  * 학생 화면(ClassExplorerRanking.jsx)과 같은 집계를 그대로 쓴다 —
- * fetchExplorerRankings 하나가 XP·레벨·순위를 모두 계산하므로, 교사가 보는 순위와
+ * fetchExplorerRankingsWithChanges 하나가 XP·레벨·순위·전일 대비 변동을 모두 계산하므로, 교사가 보는 순위와
  * 학생이 보는 순위가 어긋날 수 없다. 여기서는 표시만 교사 화면 문법에 맞춘다:
  * 모달이 아니라 탭 안 패널이고, "나의 순위" 대신 반 전체를 한눈에 본다.
  *
@@ -55,6 +59,19 @@ function isOurClass(row, identity) {
     && String(row.class ?? '') === String(identity.class ?? '');
 }
 
+// 전일 대비 등수 변동 배지. change가 null이면(어제 스냅샷 자체가 없음 — 이 기능을 쓴
+// 첫날이거나 지난 달을 보는 중) 비교 불가이므로 아무것도 표시하지 않는다. "same"과는
+// 구분해야 한다 — same은 "어제와 비교했더니 그대로"라는 확인된 사실이다.
+function RankChangeBadge({ change }) {
+  if (!change) return null;
+  if (change.type === 'new') return <span className="tgs-rank-change is-new">NEW</span>;
+  if (change.type === 'same') return <span className="tgs-rank-change is-same" aria-label="어제와 순위 동일">−</span>;
+  if (change.type === 'up') {
+    return <span className="tgs-rank-change is-up" aria-label={`어제보다 ${change.delta}단계 상승`}>▲{change.delta}</span>;
+  }
+  return <span className="tgs-rank-change is-down" aria-label={`어제보다 ${change.delta}단계 하락`}>▼{change.delta}</span>;
+}
+
 export function TeacherClassRanking() {
   const user = AppState.currentUser || {};
   const identity = useMemo(
@@ -73,7 +90,10 @@ export function TeacherClassRanking() {
     }
     let alive = true;
     setState((prev) => ({ ...prev, loading: true, error: '' }));
-    fetchExplorerRankings(identity, fsDeps, selectedMonth)
+    // 지난 달을 보고 있을 때는 전일 대비를 계산·저장하지 않는다 — 이미 끝난 기간이라
+    // "어제"라는 개념이 없고, 잘못 저장하면 다음날 비교 기준만 어지럽힌다.
+    const includeMonthlyChanges = selectedMonth === currentYearMonth();
+    fetchExplorerRankingsWithChanges(identity, fsDeps, selectedMonth, { includeMonthlyChanges })
       .then((rankings) => { if (alive) setState({ loading: false, rankings, error: '' }); })
       .catch((error) => {
         console.error('마음 탐험 순위 조회 실패:', error);
@@ -174,7 +194,10 @@ export function TeacherClassRanking() {
               <tbody>
                 {visibleRows.map((row) => (
                   <tr key={row.key} className={activeScope !== 'class' && activeScope !== 'monthly' && isOurClass(row, identity) ? 'is-ours' : ''}>
-                    <td className="tgs-rank-cell"><span className={`tgs-rank is-rank-${Math.min(row.rank, 4)}`}>{row.rank}</span></td>
+                    <td className="tgs-rank-cell">
+                      <span className={`tgs-rank is-rank-${Math.min(row.rank, 4)}`}>{row.rank}</span>
+                      <RankChangeBadge change={row.rankChange} />
+                    </td>
                     <td className="tgs-icon-cell"><span aria-hidden="true">{row.levelInfo?.icon}</span></td>
                     <th scope="row">{studentLabel(row, activeScope)}</th>
                     <td className="tgs-tier-cell">Lv.{row.levelInfo?.level} <small>{row.levelInfo?.title}</small></td>

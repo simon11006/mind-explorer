@@ -4,15 +4,22 @@ import React from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 
 vi.mock('../../src/app/firebase.js', () => ({
-  db: {}, collection: vi.fn(), query: vi.fn(), where: vi.fn(), getDocs: vi.fn(),
+  db: {},
+  collection: vi.fn(),
+  query: vi.fn(),
+  where: vi.fn(),
+  getDocs: vi.fn(),
+  doc: vi.fn(),
+  getDoc: vi.fn(),
+  setDoc: vi.fn(),
 }));
 
 // vi.mock은 파일 맨 위로 끌어올려지므로 팩토리 안에서 모듈 상태를 만든다.
 vi.mock('../../src/app/app-classic.js', () => ({ AppState: { currentUser: null } }));
 
-const fetchExplorerRankings = vi.fn();
+const fetchExplorerRankingsWithChanges = vi.fn();
 vi.mock('../../src/data/class-explorer-ranking-repository.js', () => ({
-  fetchExplorerRankings: (...args) => fetchExplorerRankings(...args),
+  fetchExplorerRankingsWithChanges: (...args) => fetchExplorerRankingsWithChanges(...args),
 }));
 
 import { AppState } from '../../src/app/app-classic.js';
@@ -21,7 +28,7 @@ import { TeacherClassRanking } from '../../src/ui/teacher-growth-system/TeacherC
 afterEach(cleanup);
 beforeEach(() => {
   AppState.currentUser = { school: '한국초', grade: '4', class: '1' };
-  fetchExplorerRankings.mockReset();
+  fetchExplorerRankingsWithChanges.mockReset();
 });
 
 function row(overrides = {}) {
@@ -33,7 +40,7 @@ function row(overrides = {}) {
 }
 
 async function renderRanking(rankings) {
-  fetchExplorerRankings.mockResolvedValue({ class: [], grade: [], school: [], monthly: [], ...rankings });
+  fetchExplorerRankingsWithChanges.mockResolvedValue({ class: [], grade: [], school: [], monthly: [], ...rankings });
   const utils = render(<TeacherClassRanking />);
   await act(async () => {});
   return utils;
@@ -52,13 +59,14 @@ describe('TeacherClassRanking', () => {
     expect(container.querySelector('.tgs-filter button.is-active').textContent.trim()).toBe('월별 순위');
   });
 
-  it('교사 계정의 학교·학년·반과 이번 달로 순위를 조회한다', async () => {
+  it('교사 계정의 학교·학년·반과 이번 달로 순위를 조회하고, 이번 달 전일 대비도 함께 계산한다', async () => {
     await renderRanking({ monthly: [row()] });
     const currentMonth = new Date().toISOString().slice(0, 7);
-    expect(fetchExplorerRankings).toHaveBeenCalledWith(
+    expect(fetchExplorerRankingsWithChanges).toHaveBeenCalledWith(
       { school: '한국초', grade: '4', class: '1' },
       expect.anything(),
       currentMonth,
+      { includeMonthlyChanges: true },
     );
   });
 
@@ -73,14 +81,15 @@ describe('TeacherClassRanking', () => {
     const previousMonth = new Date(year, month - 2, 1);
     const previousMonthValue = `${previousMonth.getFullYear()}-${String(previousMonth.getMonth() + 1).padStart(2, '0')}`;
 
-    fetchExplorerRankings.mockClear();
-    fetchExplorerRankings.mockResolvedValue({ class: [], grade: [], school: [], monthly: [] });
+    fetchExplorerRankingsWithChanges.mockClear();
+    fetchExplorerRankingsWithChanges.mockResolvedValue({ class: [], grade: [], school: [], monthly: [] });
     await act(async () => { fireEvent.change(select, { target: { value: previousMonthValue } }); });
 
-    expect(fetchExplorerRankings).toHaveBeenCalledWith(
+    expect(fetchExplorerRankingsWithChanges).toHaveBeenCalledWith(
       { school: '한국초', grade: '4', class: '1' },
       expect.anything(),
       previousMonthValue,
+      { includeMonthlyChanges: false },
     );
     expect(select.value).toBe(previousMonthValue);
   });
@@ -146,7 +155,7 @@ describe('TeacherClassRanking', () => {
 
   it('조회에 실패하면 표 대신 안내를 보여준다', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    fetchExplorerRankings.mockRejectedValue(new Error('네트워크'));
+    fetchExplorerRankingsWithChanges.mockRejectedValue(new Error('네트워크'));
     const { container } = render(<TeacherClassRanking />);
     await act(async () => {});
     expect(container.querySelector('.tgs-rank-state.is-error').textContent).toContain('순위를 불러오지 못했습니다');
@@ -158,7 +167,7 @@ describe('TeacherClassRanking', () => {
     AppState.currentUser = {};
     const { container } = render(<TeacherClassRanking />);
     await act(async () => {});
-    expect(fetchExplorerRankings).not.toHaveBeenCalled();
+    expect(fetchExplorerRankingsWithChanges).not.toHaveBeenCalled();
     expect(container.textContent).toContain('학교 정보가 없어');
   });
 
@@ -167,5 +176,30 @@ describe('TeacherClassRanking', () => {
     const { container } = await renderRanking({ monthly: [row()] });
     expect(container.textContent).toContain('마음이 건강한 순서가 아닙니다');
     expect(container.textContent).toContain('평가에 쓰지 말아주세요');
+  });
+
+  // 2026-09-06 요청: "전날 6등이었는데 떨어졌으면 ↓와 함께 6이 보이면 좋겠다"
+  describe('전일 대비 순위 변동 배지', () => {
+    it('상승/하락/동일/신규를 각각 다른 배지로 보여준다', async () => {
+      const { container } = await renderRanking({
+        monthly: [
+          row({ key: 'up', rank: 1, rankChange: { type: 'up', delta: 6 } }),
+          row({ key: 'down', rank: 2, rankChange: { type: 'down', delta: 3 } }),
+          row({ key: 'same', rank: 3, rankChange: { type: 'same' } }),
+          row({ key: 'new', rank: 4, rankChange: { type: 'new' } }),
+        ],
+      });
+      const cells = [...container.querySelectorAll('.tgs-rank-table tbody tr .tgs-rank-cell')];
+      expect(cells[0].querySelector('.is-up').textContent).toBe('▲6');
+      expect(cells[1].querySelector('.is-down').textContent).toBe('▼3');
+      expect(cells[2].querySelector('.is-same').textContent).toBe('−');
+      expect(cells[3].querySelector('.is-new').textContent).toBe('NEW');
+    });
+
+    it('비교할 어제 데이터가 없으면(rankChange: null) 배지를 아예 표시하지 않는다', async () => {
+      const { container } = await renderRanking({ monthly: [row({ rankChange: null })] });
+      const cell = container.querySelector('.tgs-rank-table tbody tr .tgs-rank-cell');
+      expect(cell.querySelector('.tgs-rank-change')).toBeNull();
+    });
   });
 });

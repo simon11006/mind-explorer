@@ -4,12 +4,19 @@ import React from 'react';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 
 vi.mock('../../src/app/firebase.js', () => ({
-  db: {}, collection: vi.fn(), query: vi.fn(), where: vi.fn(), getDocs: vi.fn(),
+  db: {},
+  collection: vi.fn(),
+  query: vi.fn(),
+  where: vi.fn(),
+  getDocs: vi.fn(),
+  doc: vi.fn(),
+  getDoc: vi.fn(),
+  setDoc: vi.fn(),
 }));
 
-const fetchExplorerRankings = vi.fn();
+const fetchExplorerRankingsWithChanges = vi.fn();
 vi.mock('../../src/data/class-explorer-ranking-repository.js', () => ({
-  fetchExplorerRankings: (...args) => fetchExplorerRankings(...args),
+  fetchExplorerRankingsWithChanges: (...args) => fetchExplorerRankingsWithChanges(...args),
 }));
 
 import { ClassExplorerRanking } from '../../src/ui/student-home/ClassExplorerRanking.jsx';
@@ -27,7 +34,7 @@ function row(overrides = {}) {
 }
 
 async function renderRanking(rankings, props = {}) {
-  fetchExplorerRankings.mockResolvedValue(rankings);
+  fetchExplorerRankingsWithChanges.mockResolvedValue(rankings);
   const utils = render(<ClassExplorerRanking identity={identity} currentNumber="1" onClose={vi.fn()} {...props} />);
   await act(async () => {});
   return utils;
@@ -80,5 +87,29 @@ describe('ClassExplorerRanking — 이달의 순위 탭', () => {
   it('이달의 순위 탭에서는 이번 달 XP만 합산한다는 안내를 보여준다', async () => {
     const { container } = await renderRanking({ class: [], grade: [], school: [], monthly: [row()] });
     expect(container.querySelector('.sh-ranking-note')?.textContent).toContain('이번 달에 쌓은');
+  });
+
+  // 2026-09-06 요청: "전날 6등이었는데 떨어졌으면 ↓와 함께 6이 보이면 좋겠다"
+  describe('전일 대비 순위 변동 배지', () => {
+    it('나의 순위와 목록 둘 다 상승/하락 배지를 보여준다', async () => {
+      const { container } = await renderRanking({
+        class: [], grade: [], school: [],
+        monthly: [
+          row({ key: 'me', number: '1', name: '권율', rank: 2, rankChange: { type: 'up', delta: 6 } }),
+          row({ key: 'other', number: '2', name: '지우', rank: 3, rankChange: { type: 'down', delta: 2 } }),
+        ],
+      });
+      expect(container.querySelector('.sh-ranking-mine .sh-rank-change').textContent).toBe('▲6');
+      const items = [...container.querySelectorAll('.sh-ranking-list li')];
+      expect(items[0].querySelector('.sh-rank-change').textContent).toBe('▲6');
+      expect(items[1].querySelector('.sh-rank-change').textContent).toBe('▼2');
+    });
+
+    it('비교할 어제 데이터가 없으면(rankChange: null) 배지를 표시하지 않는다', async () => {
+      const { container } = await renderRanking({
+        class: [], grade: [], school: [], monthly: [row({ rankChange: null })],
+      });
+      expect(container.querySelector('.sh-rank-change')).toBeNull();
+    });
   });
 });

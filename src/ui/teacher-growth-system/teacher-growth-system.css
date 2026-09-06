@@ -318,9 +318,25 @@
   color: #a4443a;
 }
 
+/* 전일 대비 등수 변동 배지를 등수 아래에 세로로 쌓는다. */
 .tgs-rank-cell {
   width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
 }
+
+.tgs-rank-change {
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.tgs-rank-change.is-up { color: #1c7a52; }
+.tgs-rank-change.is-down { color: #a3352f; }
+.tgs-rank-change.is-same { color: #94a3b8; }
+.tgs-rank-change.is-new { color: #8a5310; }
 
 .tgs-rank {
   display: grid;

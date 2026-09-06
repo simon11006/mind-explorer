@@ -1,13 +1,18 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchExplorerRankings, fetchClassExplorerRanking } from '../../src/data/class-explorer-ranking-repository.js';
+import {
+  fetchExplorerRankings, fetchClassExplorerRanking, fetchExplorerRankingsWithChanges,
+} from '../../src/data/class-explorer-ranking-repository.js';
 import { XP_RULES } from '../../src/data/student-xp.js';
 
 // 컬렉션명별로 다른 문서를 돌려주는 가짜 Firestore. class-explorer-ranking-repository.js가
 // 13개 컬렉션을 school 필드로 한 번씩만 조회한다는 계약을 그대로 흉내낸다.
-function fakeDeps(docsByCollection = {}) {
+// snapshotDocs: 순위 스냅샷 저장소(explorer_ranking_snapshots)용 문서 맵 — doc id로 조회한다.
+function fakeDeps(docsByCollection = {}, snapshotDocs = {}) {
   const collectionCalls = [];
+  const setDocCalls = [];
   return {
     collectionCalls,
+    setDocCalls,
     db: { name: 'db' },
     collection: vi.fn((db, name) => { collectionCalls.push(name); return { kind: 'collection', name }; }),
     query: vi.fn((ref) => ({ ref })),
@@ -17,6 +22,12 @@ function fakeDeps(docsByCollection = {}) {
       const docs = docsByCollection[name] || [];
       return { docs: docs.map((data, i) => ({ id: `${name}-${i}`, data: () => data })) };
     }),
+    doc: vi.fn((db, collection, id) => ({ collection, id })),
+    getDoc: vi.fn(async (ref) => {
+      const data = snapshotDocs[ref.id];
+      return { exists: () => data != null, data: () => data };
+    }),
+    setDoc: vi.fn(async (ref, data) => { setDocCalls.push({ id: ref.id, data }); }),
   };
 }
 
@@ -68,5 +79,54 @@ describe('class explorer ranking repository', () => {
     });
     const rows = await fetchClassExplorerRanking(identity, deps);
     expect(rows.map((row) => [row.name, row.totalXp])).toEqual([['권율', XP_RULES.emotionRecord]]);
+  });
+});
+
+// 2026-09-06: "전날 6등이었는데 지금 3등이면 ▲3처럼 보여달라"는 요청.
+describe('fetchExplorerRankingsWithChanges', () => {
+  const students = [
+    { school: '한국초', grade: '4', class: '1', number: '1', name: '권율' },
+    { school: '한국초', grade: '4', class: '1', number: '2', name: '지우' },
+  ];
+
+  it('어제 스냅샷이 있으면 각 scope 행에 rankChange를 붙인다', async () => {
+    // 오늘: emotions 기록 2건인 지우가 1위, 0건인 권율이 2위.
+    const deps = fakeDeps(
+      {
+        students,
+        emotions: [{ school: '한국초', grade: '4', class: '1', studentNumber: 2, date: '2026-09-06' }],
+      },
+      {
+        // 어제는 반대였다(권율 1위, 지우 2위) — studentKey는 "school|grade|class|number".
+        '한국초_4_1_class_2026-09-05': { ranks: { '한국초|4|1|1': 1, '한국초|4|1|2': 2 } },
+      },
+    );
+    const result = await fetchExplorerRankingsWithChanges(identity, deps, '2026-09', { now: new Date(2026, 8, 6) });
+
+    const jiwoo = result.class.find((row) => row.name === '지우');
+    const gwonyul = result.class.find((row) => row.name === '권율');
+    expect(jiwoo.rankChange).toEqual({ type: 'up', delta: 1 });
+    expect(gwonyul.rankChange).toEqual({ type: 'down', delta: 1 });
+  });
+
+  it('어제 스냅샷이 없으면(첫 사용일) rankChange가 전부 null이다', async () => {
+    const deps = fakeDeps({ students, emotions: [] });
+    const result = await fetchExplorerRankingsWithChanges(identity, deps, '2026-09');
+    expect(result.class.every((row) => row.rankChange === null)).toBe(true);
+  });
+
+  it('class/grade/school/monthly 네 범위 모두 오늘 등수를 스냅샷으로 저장한다', async () => {
+    const deps = fakeDeps({ students, emotions: [] });
+    await fetchExplorerRankingsWithChanges(identity, deps, '2026-09');
+    const savedScopes = deps.setDocCalls.map((call) => call.data.scope).sort();
+    expect(savedScopes).toEqual(['class', 'grade', 'monthly', 'school']);
+  });
+
+  it('includeMonthlyChanges=false면 monthly는 저장도 비교도 하지 않는다(지난 달 조회 중)', async () => {
+    const deps = fakeDeps({ students, emotions: [] });
+    const result = await fetchExplorerRankingsWithChanges(identity, deps, '2026-07', { includeMonthlyChanges: false });
+    const savedScopes = deps.setDocCalls.map((call) => call.data.scope).sort();
+    expect(savedScopes).toEqual(['class', 'grade', 'school']);
+    expect(result.monthly.every((row) => row.rankChange === null)).toBe(true);
   });
 });
