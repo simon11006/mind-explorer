@@ -27,6 +27,7 @@ import {
 } from '../../data/comprehensive-score.js';
 import { generateComprehensiveReportV2 } from '../teacher-tests/comprehensiveReport.js';
 import { loadLatestPitrKfdAnalyses } from '../teacher-tests/loadPitrKfdAnalyses.js';
+import { processPitrBatchReports, processKfdBatchReports } from '../teacher-tests/batchTestReports.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -2736,7 +2737,7 @@ function generateAIRiskStudentsList(priorityStudents) {
 async function generateBatchReports() {
     const batchBtn = document.getElementById('batch-report-btn');
 
-    if (!confirm('아직 생성되지 않은 AI 보고서를 생성하시겠습니까?\n\n생성될 보고서:\n• SCT(생각탐험수첩) AI 분석\n• HTP(마음그림여행) AI 분석\n• 성격돋보기 교사용 전문분석 보고서\n• AI 종합분석 보고서\n\n⚠️ 시간이 다소 소요될 수 있습니다.')) {
+    if (!confirm('아직 생성되지 않은 AI 보고서를 생성하시겠습니까?\n\n생성될 보고서:\n• SCT(생각탐험수첩) AI 분석\n• HTP(마음그림여행) AI 분석\n• PITR(빗속의 사람) AI 분석\n• KFD(가족그림탐험) AI 분석\n• 성격돋보기 교사용 전문분석 보고서\n• 교우관계 교사용 보고서\n• AI 종합분석 보고서\n\n⚠️ 시간이 다소 소요될 수 있습니다.')) {
         return;
     }
 
@@ -2822,12 +2823,11 @@ async function generateBatchReports() {
             }
         });
 
+        // 🔧 2026-09-06: 예전엔 SCT/HTP/성격/종합분석 후보가 하나도 없으면 여기서 곧장
+        // 반환해, 뒤에서 처리하는 PITR/KFD/교우관계 보고서는 아예 시도되지도 못했다.
+        // 이제 그 네 유형이 전부 비어 있어도 PITR/KFD/교우관계는 별도로 대상이 있을 수 있으니
+        // 여기서 끝내지 않는다 — "할 일이 진짜 없음"은 맨 끝에서 totalNewReports === 0으로 안내한다.
         const totalCount = testsToProcess.length + comprehensiveToProcess.length;
-
-        if (totalCount === 0) {
-            alert('생성할 보고서가 없습니다. 모든 보고서가 이미 생성되었거나 완료된 검사가 없습니다.');
-            return;
-        }
 
         let processedCount = 0;
         let actualComprehensiveProcessed = 0;
@@ -2895,6 +2895,61 @@ async function generateBatchReports() {
             }
         } else {
             console.warn('⚠️ window.processPersonalityBatchReports 함수를 찾을 수 없습니다.');
+        }
+
+        // PITR(빗속의 사람)·KFD(가족그림탐험) 교사용 분석 일괄 처리 — 학급 전체 최신 검사 중
+        // teacherAnalysis가 아직 없는 것만 대상으로 한다. 실제 생성 로직(캐시 있으면 재사용,
+        // 없으면 AI 호출 후 저장)은 teacher-pitr/teacher-kfd가 이미 갖고 있고, 여기서는 학급
+        // 전체를 순회하는 배치 래퍼(batchTestReports.js)만 호출한다.
+        // (2026-09-06: "일괄 보고서 생성하기"에서 PITR/KFD/교우관계가 빠져 있다는 피드백으로 추가)
+        const firstStudentForBatch = window.OverviewModule.state.students[0];
+        const batchClassIdentity = {
+            school: firstStudentForBatch?.school,
+            grade: firstStudentForBatch?.grade,
+            classNum: firstStudentForBatch?.class,
+        };
+        const batchFsDeps = { db: window.db, collection, query, where, getDocs, doc, updateDoc: window.updateDoc };
+
+        let actualPitrProcessed = 0;
+        try {
+            actualPitrProcessed = await processPitrBatchReports(batchClassIdentity, batchFsDeps, (current, total, message) => {
+                batchBtn.innerHTML = `<i class="bx bx-loader-alt bx-spin"></i> ${message} (${current}/${total})`;
+            });
+            if (actualPitrProcessed > 0) console.log(`✅ PITR 교사용 보고서 ${actualPitrProcessed}개 생성 완료`);
+        } catch (error) {
+            console.error('PITR 일괄 보고서 생성 오류:', error);
+        }
+
+        let actualKfdProcessed = 0;
+        try {
+            actualKfdProcessed = await processKfdBatchReports(batchClassIdentity, batchFsDeps, (current, total, message) => {
+                batchBtn.innerHTML = `<i class="bx bx-loader-alt bx-spin"></i> ${message} (${current}/${total})`;
+            });
+            if (actualKfdProcessed > 0) console.log(`✅ KFD 교사용 보고서 ${actualKfdProcessed}개 생성 완료`);
+        } catch (error) {
+            console.error('KFD 일괄 보고서 생성 오류:', error);
+        }
+
+        // 교우관계 교사용 보고서 처리 — generateRelationshipReportFor(silent=true)는
+        // relationship-classic.js가 이미 "일괄용"으로 만들어 둔 함수다(검사 기록이 없거나
+        // 이미 보고서가 있으면 조용히 스킵). 이 버튼과 연결만 안 돼 있었다.
+        let actualRelationshipProcessed = 0;
+        if (typeof window.generateRelationshipReportFor === 'function') {
+            for (const student of window.OverviewModule.state.students) {
+                batchBtn.innerHTML = `<i class="bx bx-loader-alt bx-spin"></i> 교우관계(${student.name}) 보고서 확인 중...`;
+                try {
+                    const result = await window.generateRelationshipReportFor(student.number, false, true);
+                    if (result?.ok && result.saved && !result.cached) {
+                        actualRelationshipProcessed += 1;
+                        await new Promise(resolve => setTimeout(resolve, 1500));
+                    }
+                } catch (error) {
+                    console.error(`교우관계 보고서 일괄 생성 오류(${student.name}):`, error);
+                }
+            }
+            if (actualRelationshipProcessed > 0) console.log(`✅ 교우관계 교사용 보고서 ${actualRelationshipProcessed}개 생성 완료`);
+        } else {
+            console.warn('⚠️ window.generateRelationshipReportFor 함수를 찾을 수 없습니다.');
         }
 
         // 종합 분석 처리 (개별 분석이 없는 경우 먼저 생성)
@@ -3005,15 +3060,19 @@ async function generateBatchReports() {
         let resultMessage = `보고서 생성이 완료되었습니다!\n\n`;
         if (sctCount > 0) resultMessage += `📝 SCT 보고서: ${sctCount}개\n`;
         if (htpCount > 0) resultMessage += `🎨 HTP 보고서: ${htpCount}개\n`;
+        if (actualPitrProcessed > 0) resultMessage += `☔ PITR 보고서: ${actualPitrProcessed}개\n`;
+        if (actualKfdProcessed > 0) resultMessage += `👨‍👩‍👧 KFD 보고서: ${actualKfdProcessed}개\n`;
         if (actualPersonalityProcessed > 0) resultMessage += `🔍 성격돋보기 교사용 보고서: ${actualPersonalityProcessed}개\n`;
+        if (actualRelationshipProcessed > 0) resultMessage += `🤝 교우관계 교사용 보고서: ${actualRelationshipProcessed}개\n`;
         if (actualComprehensiveProcessed > 0) {
             resultMessage += `📊 종합분석 보고서: ${actualComprehensiveProcessed}개\n`;
         }
         if (comprehensiveCandidates > actualComprehensiveProcessed) {
             resultMessage += `✅ 이미 생성된 종합분석: ${comprehensiveCandidates - actualComprehensiveProcessed}개 (스킵)\n`;
         }
-        
-        const totalNewReports = sctCount + htpCount + actualPersonalityProcessed + actualComprehensiveProcessed;
+
+        const totalNewReports = sctCount + htpCount + actualPitrProcessed + actualKfdProcessed
+            + actualPersonalityProcessed + actualRelationshipProcessed + actualComprehensiveProcessed;
         resultMessage += `\n새로 생성된 보고서: ${totalNewReports}개`;
         
         if (totalNewReports === 0) {
