@@ -133,6 +133,59 @@ describe('fetchExplorerRankingsWithChanges', () => {
     expect(jiwoo.rankChange).toEqual({ type: 'up', delta: 1 });
   });
 
+  // 2026-09-06 요청: "토·일요일처럼 기록이 없는 날엔 금요일에 보여준 화면을 그대로
+  // 다시 보여주면 된다" — 오늘 계산한 등수가 최근 스냅샷과 완전히 같으면(=오늘은 새
+  // 활동이 없었던 날) 새로 비교하지 말고 그 스냅샷이 저장해 둔 배지를 그대로 재사용한다.
+  it('오늘 등수가 최근 스냅샷과 완전히 같으면(주말 등) 그 스냅샷의 배지를 그대로 재사용한다', async () => {
+    const deps = fakeDeps(
+      {
+        students,
+        // 권율만 XP가 있어 1위, 지우는 0으로 2위 — 동점이면 공동 1위가 되어(1224 방식)
+        // 스냅샷의 서로 다른 등수(1/2)와 못 맞춰보므로 등수를 갈라 둔다.
+        emotions: [{ school: '한국초', grade: '4', class: '1', studentNumber: 1, date: '2026-09-01' }],
+      },
+      {
+        // 금요일 스냅샷: 등수는 오늘(일요일)과 완전히 같고, 그날 자신의 배지(목요일 대비)도 저장돼 있다.
+        '한국초_4_1_class_2026-09-04': {
+          ranks: { '한국초|4|1|1': 1, '한국초|4|1|2': 2 },
+          changes: {
+            '한국초|4|1|1': { type: 'up', delta: 3 },
+            '한국초|4|1|2': { type: 'new' },
+          },
+        },
+      },
+    );
+    // "오늘" = 일요일(2026-09-06). 오늘 emotions가 비어 있어 실계산 등수가 금요일과 같다.
+    const result = await fetchExplorerRankingsWithChanges(identity, deps, '2026-09', { now: new Date(2026, 8, 6) });
+
+    const gwonyul = result.class.find((row) => row.name === '권율');
+    const jiwoo = result.class.find((row) => row.name === '지우');
+    // "오늘 vs 금요일"이 아니라 금요일 자신이 갖고 있던 배지(금요일 vs 목요일)가 그대로 나와야 한다.
+    expect(gwonyul.rankChange).toEqual({ type: 'up', delta: 3 });
+    expect(jiwoo.rankChange).toEqual({ type: 'new' });
+  });
+
+  it('재사용한 날도 오늘 날짜로 스냅샷을 남기되, 원래 배지를 그대로 옮겨 저장한다', async () => {
+    const deps = fakeDeps(
+      {
+        students,
+        emotions: [{ school: '한국초', grade: '4', class: '1', studentNumber: 1, date: '2026-09-01' }],
+      },
+      {
+        '한국초_4_1_class_2026-09-04': {
+          ranks: { '한국초|4|1|1': 1, '한국초|4|1|2': 2 },
+          changes: { '한국초|4|1|1': { type: 'same' }, '한국초|4|1|2': { type: 'same' } },
+        },
+      },
+    );
+    await fetchExplorerRankingsWithChanges(identity, deps, '2026-09', { now: new Date(2026, 8, 6) });
+    const classSave = deps.setDocCalls.find((call) => call.data.scope === 'class');
+    expect(classSave.data.date).toBe('2026-09-06'); // 오늘 날짜로는 저장됨
+    expect(classSave.data.changes).toEqual({
+      '한국초|4|1|1': { type: 'same' }, '한국초|4|1|2': { type: 'same' },
+    });
+  });
+
   it('class/grade/school/monthly 네 범위 모두 오늘 등수를 스냅샷으로 저장한다', async () => {
     const deps = fakeDeps({ students, emotions: [] });
     await fetchExplorerRankingsWithChanges(identity, deps, '2026-09');

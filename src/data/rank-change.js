@@ -20,3 +20,14 @@ export function attachRankChanges(rows, previousRanks) {
     return { ...row, rankChange: { type: delta > 0 ? 'up' : 'down', delta: Math.abs(delta) } };
   });
 }
+
+// rows(오늘 계산된 순위)가 이전 스냅샷의 등수와 완전히 같은지 — 같으면 "오늘은 새로
+// 기록된 게 없는 날"(주말·방학 등)로 보고, 오늘을 그 스냅샷과 비교해 새 배지를 만드는
+// 대신 그 스냅샷이 저장해 둔 배지를 그대로 재사용한다(explorer-ranking-snapshots-
+// repository.js 상단 주석 참고). 학생 수나 순서가 달라지면(전학 등) 당연히 다르다고 본다.
+export function ranksMatchSnapshot(rows, previousRanks) {
+  if (!previousRanks) return false;
+  const keys = Object.keys(previousRanks);
+  if (keys.length !== rows.length) return false;
+  return rows.every((row) => previousRanks[row.key] === row.rank);
+}
