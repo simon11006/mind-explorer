@@ -45,19 +45,50 @@ const clickScope = (container, label) => {
 };
 
 describe('TeacherClassRanking', () => {
-  it('학생 화면과 같은 4개 범위를 이달의 순위부터 보여주고 기본은 이달의 순위다', async () => {
+  it('학생 화면과 같은 4개 범위를 월별 순위부터 보여주고 기본은 월별 순위다', async () => {
     const { container } = await renderRanking({ monthly: [row()] });
     expect(scopeButtons(container).map((b) => b.textContent.trim()))
-      .toEqual(['이달의 순위', '우리 반', '학년 전체', '학교 전체']);
-    expect(container.querySelector('.tgs-filter button.is-active').textContent.trim()).toBe('이달의 순위');
+      .toEqual(['월별 순위', '우리 반', '학년 전체', '학교 전체']);
+    expect(container.querySelector('.tgs-filter button.is-active').textContent.trim()).toBe('월별 순위');
   });
 
-  it('교사 계정의 학교·학년·반으로 순위를 조회한다', async () => {
+  it('교사 계정의 학교·학년·반과 이번 달로 순위를 조회한다', async () => {
     await renderRanking({ monthly: [row()] });
+    const currentMonth = new Date().toISOString().slice(0, 7);
     expect(fetchExplorerRankings).toHaveBeenCalledWith(
       { school: '한국초', grade: '4', class: '1' },
       expect.anything(),
+      currentMonth,
     );
+  });
+
+  // 2026-09-06 문의: "이달의 순위"가 이번 달로 고정돼 지난달과 비교해볼 수 없었다.
+  it('월별 순위 범위에서 달을 고르면 그 달 기준으로 다시 조회한다', async () => {
+    const { container } = await renderRanking({ monthly: [row()] });
+    const select = container.querySelector('.tgs-month-picker select');
+    expect(select).toBeTruthy();
+
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const [year, month] = currentMonth.split('-').map(Number);
+    const previousMonth = new Date(year, month - 2, 1);
+    const previousMonthValue = `${previousMonth.getFullYear()}-${String(previousMonth.getMonth() + 1).padStart(2, '0')}`;
+
+    fetchExplorerRankings.mockClear();
+    fetchExplorerRankings.mockResolvedValue({ class: [], grade: [], school: [], monthly: [] });
+    await act(async () => { fireEvent.change(select, { target: { value: previousMonthValue } }); });
+
+    expect(fetchExplorerRankings).toHaveBeenCalledWith(
+      { school: '한국초', grade: '4', class: '1' },
+      expect.anything(),
+      previousMonthValue,
+    );
+    expect(select.value).toBe(previousMonthValue);
+  });
+
+  it('다른 범위(우리 반)에서는 달 선택기를 보여주지 않는다', async () => {
+    const { container } = await renderRanking({ monthly: [row()] });
+    clickScope(container, '우리 반');
+    expect(container.querySelector('.tgs-month-picker')).toBeNull();
   });
 
   it('학생별 순위·레벨·경험치를 표로 보여준다', async () => {

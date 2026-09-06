@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { db, collection, query, where, getDocs } from '../../app/firebase.js';
 import { AppState } from '../../app/app-classic.js';
 import { fetchExplorerRankings } from '../../data/class-explorer-ranking-repository.js';
+import { currentYearMonth } from '../../data/dates.js';
 
 const fsDeps = { db, collection, query, where, getDocs };
 
@@ -18,13 +19,26 @@ const fsDeps = { db, collection, query, where, getDocs };
  */
 
 const SCOPE_TABS = [
-  { key: 'monthly', label: '이달의 순위', note: '이번 달 활동만' },
+  { key: 'monthly', label: '월별 순위', note: '고른 달의 활동만' },
   { key: 'class', label: '우리 반', note: '누적 전체' },
   { key: 'grade', label: '학년 전체', note: '상위 10명' },
   { key: 'school', label: '학교 전체', note: '상위 10명' },
 ];
 // 우리 반은 담임이 전원을 봐야 하고, 학년·학교는 위치 가늠용이라 상위 10명이면 충분하다.
 const FULL_LIST_SCOPES = new Set(['class', 'monthly']);
+
+// 2026-09-06: "이달의 순위"가 이번 달로 고정돼 있어 지난달과 비교해볼 수 없다는 문의.
+// 별도 "지난 활동이 있던 달"을 계산하는 대신(13개 컬렉션마다 날짜 필드 위치가 달라
+// class-explorer-ranking.js가 이미 그 복잡함을 다루고 있다), 최근 12개월(한 학년도
+// 분량)을 그냥 보여준다 — 활동이 없던 달을 골라도 "기록 없음" 안내가 정상적으로 뜬다.
+function recentMonthOptions(count = 12) {
+  const now = new Date();
+  return Array.from({ length: count }, (_, i) => {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    return { value, label: `${d.getFullYear()}년 ${d.getMonth() + 1}월` };
+  });
+}
 
 const EMPTY = { class: [], grade: [], school: [], monthly: [] };
 
@@ -48,6 +62,8 @@ export function TeacherClassRanking() {
     [user.school, user.grade, user.class],
   );
   const [activeScope, setActiveScope] = useState('monthly');
+  const [selectedMonth, setSelectedMonth] = useState(() => currentYearMonth());
+  const monthOptions = useMemo(() => recentMonthOptions(), []);
   const [state, setState] = useState({ loading: true, rankings: EMPTY, error: '' });
 
   useEffect(() => {
@@ -57,14 +73,14 @@ export function TeacherClassRanking() {
     }
     let alive = true;
     setState((prev) => ({ ...prev, loading: true, error: '' }));
-    fetchExplorerRankings(identity, fsDeps)
+    fetchExplorerRankings(identity, fsDeps, selectedMonth)
       .then((rankings) => { if (alive) setState({ loading: false, rankings, error: '' }); })
       .catch((error) => {
         console.error('마음 탐험 순위 조회 실패:', error);
         if (alive) setState({ loading: false, rankings: EMPTY, error: '순위를 불러오지 못했습니다.' });
       });
     return () => { alive = false; };
-  }, [identity]);
+  }, [identity, selectedMonth]);
 
   const rows = state.rankings[activeScope] || [];
   const visibleRows = useMemo(
@@ -88,7 +104,14 @@ export function TeacherClassRanking() {
         <div><span>우리 반 학생</span><strong>{summary ? `${summary.count}명` : '—'}</strong></div>
         <div><span>반 평균 경험치</span><strong>{summary ? `${summary.averageXp.toLocaleString()} XP` : '—'}</strong></div>
         <div><span>반 최고 레벨</span><strong>{summary ? `Lv.${summary.topLevel}` : '—'}</strong></div>
-        <div><span>기준</span><strong>{SCOPE_TABS.find((tab) => tab.key === activeScope)?.label}</strong></div>
+        <div>
+          <span>기준</span>
+          <strong>
+            {activeScope === 'monthly'
+              ? monthOptions.find((option) => option.value === selectedMonth)?.label || selectedMonth
+              : SCOPE_TABS.find((tab) => tab.key === activeScope)?.label}
+          </strong>
+        </div>
       </section>
 
       <div className="tgs-filter" role="group" aria-label="순위 범위 선택">
@@ -102,11 +125,25 @@ export function TeacherClassRanking() {
             {tab.label}
           </button>
         ))}
+        {activeScope === 'monthly' ? (
+          <label className="tgs-month-picker">
+            <span className="tgs-sr">조회할 달</span>
+            <select value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)}>
+              {monthOptions.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </div>
 
       <section className="tgs-group">
         <div className="tgs-group-head">
-          <h3>{SCOPE_TABS.find((tab) => tab.key === activeScope)?.label}</h3>
+          <h3>
+            {activeScope === 'monthly'
+              ? monthOptions.find((option) => option.value === selectedMonth)?.label || selectedMonth
+              : SCOPE_TABS.find((tab) => tab.key === activeScope)?.label}
+          </h3>
           <p>{SCOPE_TABS.find((tab) => tab.key === activeScope)?.note}</p>
         </div>
 
@@ -115,7 +152,9 @@ export function TeacherClassRanking() {
         {!state.loading && !state.error && visibleRows.length === 0 ? (
           <p className="tgs-rank-state">
             {activeScope === 'monthly'
-              ? '이번 달에는 아직 쌓인 활동 기록이 없습니다.'
+              ? (selectedMonth === currentYearMonth()
+                ? '이번 달에는 아직 쌓인 활동 기록이 없습니다.'
+                : '그 달에는 쌓인 활동 기록이 없습니다.')
               : '아직 순위를 매길 활동 기록이 없습니다.'}
           </p>
         ) : null}

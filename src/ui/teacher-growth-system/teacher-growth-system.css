@@ -155,6 +155,28 @@
   color: #ffffff;
 }
 
+/* 월별 순위 조회 달 선택 — 범위 버튼과 같은 줄에 붙되, select라 시각적으로 구분한다. */
+.tgs-month-picker {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+}
+
+.tgs-month-picker select {
+  padding: 6px 10px;
+  border: 1px solid #d3dde5;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #17968a;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tgs-month-picker select:hover {
+  border-color: #17968a;
+}
+
 .tgs-group {
   padding: 16px 18px;
   border-radius: 14px;
