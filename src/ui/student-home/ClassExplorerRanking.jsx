@@ -30,16 +30,16 @@ function studentLabel(row, scope) {
   return `${row.number}번 ${row.name}`;
 }
 
-// 전일 대비 등수 변동 배지. change가 null이면(어제 스냅샷이 없음 — 이 기능을 쓴 첫날 등)
-// 비교 불가이므로 표시하지 않는다. "same"(어제와 비교해 그대로 확인됨)과는 구분한다.
+// 전일 대비 등수 변동 배지. change가 null이면(비교할 과거 스냅샷이 없음 — 이 기능을 쓴 첫날 등)
+// 비교 불가이므로 표시하지 않는다. "same"(가장 최근 기록과 비교해 그대로 확인됨)과는 구분한다.
 function RankChangeBadge({ change }) {
   if (!change) return null;
   if (change.type === 'new') return <span className="sh-rank-change is-new">NEW</span>;
-  if (change.type === 'same') return <span className="sh-rank-change is-same" aria-label="어제와 순위 동일">−</span>;
+  if (change.type === 'same') return <span className="sh-rank-change is-same" aria-label="지난 기록과 순위 동일">−</span>;
   if (change.type === 'up') {
-    return <span className="sh-rank-change is-up" aria-label={`어제보다 ${change.delta}단계 상승`}>▲{change.delta}</span>;
+    return <span className="sh-rank-change is-up" aria-label={`지난 기록보다 ${change.delta}단계 상승`}>▲{change.delta}</span>;
   }
-  return <span className="sh-rank-change is-down" aria-label={`어제보다 ${change.delta}단계 하락`}>▼{change.delta}</span>;
+  return <span className="sh-rank-change is-down" aria-label={`지난 기록보다 ${change.delta}단계 하락`}>▼{change.delta}</span>;
 }
 
 export function ClassExplorerRanking({ identity, currentNumber, onClose }) {

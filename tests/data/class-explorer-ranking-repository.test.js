@@ -115,6 +115,24 @@ describe('fetchExplorerRankingsWithChanges', () => {
     expect(result.class.every((row) => row.rankChange === null)).toBe(true);
   });
 
+  // 2026-09-06 정정: "어제"가 아니라 "기록이 있는 가장 최근 날"과 비교해야 한다
+  // (주말을 넘겨 어제·그제 기록이 없어도, 지난 금요일 기록으로 비교돼야 한다).
+  it('어제·그제 기록이 없어도 그 이전 기록이 있으면 그것과 비교한다', async () => {
+    const deps = fakeDeps(
+      {
+        students,
+        emotions: [{ school: '한국초', grade: '4', class: '1', studentNumber: 2, date: '2026-09-06' }],
+      },
+      {
+        // 지난 금요일(09-03) 기록만 있고 그 뒤 주말(09-04, 09-05)엔 아무도 화면을 안 열었다.
+        '한국초_4_1_class_2026-09-03': { ranks: { '한국초|4|1|1': 1, '한국초|4|1|2': 2 } },
+      },
+    );
+    const result = await fetchExplorerRankingsWithChanges(identity, deps, '2026-09', { now: new Date(2026, 8, 6) });
+    const jiwoo = result.class.find((row) => row.name === '지우');
+    expect(jiwoo.rankChange).toEqual({ type: 'up', delta: 1 });
+  });
+
   it('class/grade/school/monthly 네 범위 모두 오늘 등수를 스냅샷으로 저장한다', async () => {
     const deps = fakeDeps({ students, emotions: [] });
     await fetchExplorerRankingsWithChanges(identity, deps, '2026-09');

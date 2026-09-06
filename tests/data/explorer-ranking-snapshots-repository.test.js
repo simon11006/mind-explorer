@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  todayYmd, yesterdayYmd, saveRankingSnapshot, loadYesterdayRankingSnapshot,
+  todayYmd, yesterdayYmd, saveRankingSnapshot, loadLatestRankingSnapshot,
 } from '../../src/data/explorer-ranking-snapshots-repository.js';
 
 describe('todayYmd / yesterdayYmd', () => {
@@ -67,18 +67,51 @@ describe('saveRankingSnapshot', () => {
   });
 });
 
-describe('loadYesterdayRankingSnapshot', () => {
-  it('어제 날짜 문서가 있으면 등수 맵을 돌려준다', async () => {
+// docId에 박힌 날짜별로 다른 문서를 돌려주는 가짜 getDoc — 어느 날짜까지 거슬러
+// 올라가는지를 검증하려면 요청받은 날짜별로 존재 여부가 달라야 한다.
+function fakeGetDocByDate(existingByDate) {
+  return vi.fn((ref) => {
+    const date = ref.id.slice(-10); // 문서 id 맨 끝 10글자 = YYYY-MM-DD
+    const ranks = existingByDate[date];
+    return Promise.resolve({ exists: () => ranks != null, data: () => ({ ranks }) });
+  });
+}
+
+describe('loadLatestRankingSnapshot', () => {
+  it('어제 날짜 문서가 있으면 그대로 등수 맵을 돌려준다', async () => {
     const deps = makeDeps();
-    deps.getDoc.mockResolvedValue({ exists: () => true, data: () => ({ ranks: { k1: 3 } }) });
-    const ranks = await loadYesterdayRankingSnapshot(identity, 'class', deps, { now: new Date(2026, 8, 6) });
+    const now = new Date(2026, 8, 6); // 오늘 2026-09-06, 어제 2026-09-05
+    deps.getDoc = fakeGetDocByDate({ '2026-09-05': { k1: 3 } });
+    const ranks = await loadLatestRankingSnapshot(identity, 'class', deps, { now });
     expect(ranks).toEqual({ k1: 3 });
   });
 
-  it('문서가 없으면(첫 사용일 등) null을 돌려준다', async () => {
+  // 2026-09-06 요청: "어제"만 보지 말고 기록이 있는 가장 최근 날을 기준으로 하자
+  // (주말·방학처럼 며칠 화면을 안 열어 어제 기록이 없는 경우).
+  it('어제 기록이 없으면 그 이전으로 거슬러 올라가 가장 최근 기록을 쓴다', async () => {
     const deps = makeDeps();
-    deps.getDoc.mockResolvedValue({ exists: () => false });
-    const ranks = await loadYesterdayRankingSnapshot(identity, 'class', deps);
+    const now = new Date(2026, 8, 6); // 오늘 2026-09-06
+    // 어제(09-05)·그제(09-04) 기록 없음, 지난 금요일(09-03)에만 있음 — 주말을 건너뛴 상황.
+    deps.getDoc = fakeGetDocByDate({ '2026-09-03': { k1: 7 } });
+    const ranks = await loadLatestRankingSnapshot(identity, 'class', deps, { now });
+    expect(ranks).toEqual({ k1: 7 });
+  });
+
+  it('여러 날짜에 기록이 있으면 그중 가장 최근 것을 쓴다(오래된 기록에 덮이지 않는다)', async () => {
+    const deps = makeDeps();
+    const now = new Date(2026, 8, 6);
+    deps.getDoc = fakeGetDocByDate({
+      '2026-09-05': { k1: 2 }, // 어제 — 이게 우선이어야 한다
+      '2026-09-01': { k1: 9 }, // 더 오래된 기록
+    });
+    const ranks = await loadLatestRankingSnapshot(identity, 'class', deps, { now });
+    expect(ranks).toEqual({ k1: 2 });
+  });
+
+  it('최근 2주 안에 기록이 전혀 없으면(첫 사용일 등) null을 돌려준다', async () => {
+    const deps = makeDeps();
+    deps.getDoc = fakeGetDocByDate({});
+    const ranks = await loadLatestRankingSnapshot(identity, 'class', deps, { now: new Date(2026, 8, 6) });
     expect(ranks).toBeNull();
   });
 
@@ -86,7 +119,7 @@ describe('loadYesterdayRankingSnapshot', () => {
     const deps = makeDeps();
     deps.getDoc.mockRejectedValue(new Error('오프라인'));
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const ranks = await loadYesterdayRankingSnapshot(identity, 'class', deps);
+    const ranks = await loadLatestRankingSnapshot(identity, 'class', deps);
     expect(ranks).toBeNull();
     warnSpy.mockRestore();
   });

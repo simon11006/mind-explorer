@@ -59,17 +59,17 @@ function isOurClass(row, identity) {
     && String(row.class ?? '') === String(identity.class ?? '');
 }
 
-// 전일 대비 등수 변동 배지. change가 null이면(어제 스냅샷 자체가 없음 — 이 기능을 쓴
+// 전일 대비 등수 변동 배지. change가 null이면(비교할 과거 스냅샷이 없음 — 이 기능을 쓴
 // 첫날이거나 지난 달을 보는 중) 비교 불가이므로 아무것도 표시하지 않는다. "same"과는
-// 구분해야 한다 — same은 "어제와 비교했더니 그대로"라는 확인된 사실이다.
+// 구분해야 한다 — same은 "가장 최근 기록과 비교했더니 그대로"라는 확인된 사실이다.
 function RankChangeBadge({ change }) {
   if (!change) return null;
   if (change.type === 'new') return <span className="tgs-rank-change is-new">NEW</span>;
-  if (change.type === 'same') return <span className="tgs-rank-change is-same" aria-label="어제와 순위 동일">−</span>;
+  if (change.type === 'same') return <span className="tgs-rank-change is-same" aria-label="지난 기록과 순위 동일">−</span>;
   if (change.type === 'up') {
-    return <span className="tgs-rank-change is-up" aria-label={`어제보다 ${change.delta}단계 상승`}>▲{change.delta}</span>;
+    return <span className="tgs-rank-change is-up" aria-label={`지난 기록보다 ${change.delta}단계 상승`}>▲{change.delta}</span>;
   }
-  return <span className="tgs-rank-change is-down" aria-label={`어제보다 ${change.delta}단계 하락`}>▼{change.delta}</span>;
+  return <span className="tgs-rank-change is-down" aria-label={`지난 기록보다 ${change.delta}단계 하락`}>▼{change.delta}</span>;
 }
 
 export function TeacherClassRanking() {
@@ -90,8 +90,8 @@ export function TeacherClassRanking() {
     }
     let alive = true;
     setState((prev) => ({ ...prev, loading: true, error: '' }));
-    // 지난 달을 보고 있을 때는 전일 대비를 계산·저장하지 않는다 — 이미 끝난 기간이라
-    // "어제"라는 개념이 없고, 잘못 저장하면 다음날 비교 기준만 어지럽힌다.
+    // 지난 달을 보고 있을 때는 등수 변동을 계산·저장하지 않는다 — 이미 끝난 기간이라
+    // "그 뒤"라는 개념이 없고, 잘못 저장하면 다음에 엉뚱한 비교 기준이 된다.
     const includeMonthlyChanges = selectedMonth === currentYearMonth();
     fetchExplorerRankingsWithChanges(identity, fsDeps, selectedMonth, { includeMonthlyChanges })
       .then((rankings) => { if (alive) setState({ loading: false, rankings, error: '' }); })
