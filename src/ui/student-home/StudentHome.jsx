@@ -7,9 +7,6 @@ import { LevelUpOverlay } from './LevelUpOverlay.jsx';
 import { ClassExplorerRanking } from './ClassExplorerRanking.jsx';
 import { StudentHomeSiteIcon } from './StudentHomeSiteIcon.jsx';
 import { resolveStudentHeaderBackground } from '../../data/student-header-backgrounds.js';
-import { XP_RULES } from '../../data/student-xp.js';
-import { recordStudentDailyActivity } from '../../data/student-daily-activity-repository.js';
-import { db, doc, setDoc } from '../../app/firebase.js';
 import './student-home.css';
 
 // student-dashboard-classic.js applyUserAvatar의 아바타 id→이모지 매핑과 동일(읽기 전용 복제).
@@ -42,7 +39,7 @@ function useKoreanDate() {
   return dateStr;
 }
 
-function MissionRow({ mission, variant, onOpen }) {
+function MissionRow({ mission, variant }) {
   const isExternal = mission.type === 'link';
   const note = variant === 'teacher'
     ? (mission.message ? `“${mission.message}”` : mission.description || '')
@@ -55,7 +52,6 @@ function MissionRow({ mission, variant, onOpen }) {
         className="sh-mission-row"
         onClick={() => {
           if (mission.done) return;
-          onOpen?.(mission);
           if (isExternal) window.open(mission.url, '_blank', 'noopener,noreferrer');
           else openStudentModule(mission.moduleId);
         }}
@@ -123,6 +119,17 @@ export function StudentHome() {
     installKfdOpenModuleGuard();
   }, []);
 
+  // 고민망원경 방문 XP는 이제 클릭 시점이 아니라 글을 실제로 읽었을 때
+  // (WorryPostDetail) 지급된다 — 그 지급이 별도 화면(다른 React 루트)에서 일어나므로
+  // 여기서는 이벤트로 전달받아 최신 XP/완료 상태를 반영한다.
+  useEffect(() => {
+    function handleWorryVisitRecorded() {
+      refetch?.();
+    }
+    window.addEventListener('maum:worry-visit-recorded', handleWorryVisitRecorded);
+    return () => window.removeEventListener('maum:worry-visit-recorded', handleWorryVisitRecorded);
+  }, [refetch]);
+
   const name = currentUser?.name || '학생';
   const grade = currentUser?.grade;
   const cls = currentUser?.class;
@@ -174,23 +181,6 @@ export function StudentHome() {
 
   const hasTeacherItems = !loading && teacherItems.length > 0;
   const headerBackground = resolveStudentHeaderBackground(currentUser?.headerBackground);
-
-  async function openDailyMission(mission) {
-    if (mission.completion !== 'daily-visit' || !data?.todayYmd || worryVisited) return;
-    setWorryVisited(true);
-    try {
-      await recordStudentDailyActivity(
-        { ...currentUser, number },
-        'worryVisit',
-        data.todayYmd,
-        XP_RULES.worryVisit,
-        { db, doc, setDoc },
-      );
-      refetch?.();
-    } catch (error) {
-      console.warn('고민망원경 방문 XP 기록 실패:', error);
-    }
-  }
 
   return (
     <div className={`student-home${hasTeacherItems ? ' has-teacher-items' : ''}`}>
@@ -306,7 +296,7 @@ export function StudentHome() {
             <li className="sh-mission sh-mission-skeleton" aria-hidden="true" />
           ) : (
             <>
-              {dailyQuests.map((q) => <MissionRow key={q.id} mission={q} variant="daily" onOpen={openDailyMission} />)}
+              {dailyQuests.map((q) => <MissionRow key={q.id} mission={q} variant="daily" />)}
               {missionTotal === 0 ? <li className="sh-mission-empty">오늘은 미션이 없어요 🌈</li> : null}
             </>
           )}

@@ -173,7 +173,10 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
     expect(container.textContent).toContain('1 / 3 완료');
   });
 
-  it('친구 고민 미션을 열면 하루 방문 3 XP를 기록하고 worry 모듈을 연다', async () => {
+  // 2026-09-06: 클릭만 하고 바로 나가는 학생이 많다는 피드백에 따라, 방문 XP는 이제
+  // 클릭 시점이 아니라 글을 실제로 읽었을 때(WorryPostDetail) 지급된다 — 클릭은 그저
+  // 모듈을 열 뿐, 아무것도 즉시 기록하거나 완료 처리하지 않는다.
+  it('친구 고민 미션을 열면 worry 모듈만 열고, 방문 XP는 그 자리에서 기록하지 않는다', () => {
     mockHook.mockReturnValue(LOADED);
     const openModuleSpy = vi.fn();
     window.openModule = openModuleSpy;
@@ -182,17 +185,20 @@ describe('StudentHome — 오늘의 미션 / 레벨', () => {
       .find((row) => row.textContent.includes('친구들의 고민 살펴보기'));
     fireEvent.click(worryRow.querySelector('button'));
     expect(openModuleSpy).toHaveBeenCalledWith('worry');
-    expect(worryRow.classList.contains('is-done')).toBe(true);
+    expect(worryRow.classList.contains('is-done')).toBe(false);
     expect(worryRow.textContent).toContain('+3 XP');
-    await waitFor(() => expect(mockRecordDailyActivity).toHaveBeenCalledTimes(1));
-    expect(mockRecordDailyActivity).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'student-1', school: '한국초', number: '1' }),
-      'worryVisit',
-      '2026-07-10',
-      3,
-      expect.any(Object),
-    );
+    expect(mockRecordDailyActivity).not.toHaveBeenCalled();
     delete window.openModule;
+  });
+
+  // 글을 읽고 나서(다른 React 루트인 WorryPostDetail) XP가 기록되면, 그 사실을
+  // 커스텀 이벤트로 알려받아 홈 화면의 완료/XP 표시를 새로고침한다.
+  it('maum:worry-visit-recorded 이벤트를 받으면 데이터를 다시 불러온다', () => {
+    const refetchSpy = vi.fn();
+    mockHook.mockReturnValue({ ...LOADED, refetch: refetchSpy });
+    render(<StudentHome />);
+    window.dispatchEvent(new CustomEvent('maum:worry-visit-recorded'));
+    expect(refetchSpy).toHaveBeenCalledTimes(1);
   });
 
   it('완료 미션은 체크 표시 + 비활성, 미완료 미션 행 클릭 시 모듈이 열린다', () => {

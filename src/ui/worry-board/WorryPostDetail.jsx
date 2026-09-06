@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { emotionTags, emotionReactions } from './worry-constants.js';
 import { getEmotionTagById, formatDateFriendly } from '../../data/worry-helpers.js';
 import { derivePostDetailPermissions, deriveCommentPermissions } from '../../data/worry-permissions.js';
@@ -7,6 +7,8 @@ import {
   addWorryComment, editWorryComment, deleteWorryComment, toggleWorryCommentLike,
   saveWorryPostEdit,
 } from '../../data/worry-post-actions.js';
+import { recordWorryPostReadXp } from '../../data/worry-visit-xp.js';
+import { db, doc, setDoc } from '../../app/firebase.js';
 import { WorryPostForm } from './WorryPostForm.jsx';
 
 function CommentItem({ comment, postId, post, activeUser, onChanged }) {
@@ -117,6 +119,7 @@ export function WorryPostDetail({ postId, activeUser, onBack }) {
   const [loading, setLoading] = useState(true);
   const [commentInput, setCommentInput] = useState('');
   const [isEditingPost, setIsEditingPost] = useState(false);
+  const awardedPostIdRef = useRef(null);
 
   const reload = useCallback(async () => {
     setLoading(true);
@@ -127,6 +130,14 @@ export function WorryPostDetail({ postId, activeUser, onBack }) {
 
   useEffect(() => { reload(); }, [reload]);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'auto' }); }, [postId]);
+
+  // 글 하나를 실제로 열람한 시점에만 방문 XP를 준다(클릭만 하고 나가는 경우 방지).
+  // 같은 글을 댓글 등록 등으로 다시 불러와도(reload) 이 postId에 대해 한 번만 시도한다.
+  useEffect(() => {
+    if (!post || awardedPostIdRef.current === postId) return;
+    awardedPostIdRef.current = postId;
+    recordWorryPostReadXp(activeUser, { db, doc, setDoc });
+  }, [post, postId, activeUser]);
 
   if (loading) {
     return <div id="worry-view" className="module-content"><p>불러오는 중...</p></div>;
