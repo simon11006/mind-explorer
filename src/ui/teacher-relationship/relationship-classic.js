@@ -108,8 +108,10 @@ window.RelationshipAICache = {
 
 /**
  * 파이어베이스에 교우관계 AI 분석 결과 저장
+ * extraFields: 분석타입별로 필요한 부가 정보(예: 모둠 구성의 personalitySnapshotAt)를
+ * saveData에 함께 저장한다. 기존 호출부는 그대로 두어도 되도록 기본값을 둔다.
  */
-async function saveRelationshipAIAnalysis(analysisType, analysisData) {
+async function saveRelationshipAIAnalysis(analysisType, analysisData, extraFields = {}) {
     try {
         if (!window.db || !TeacherDashboard.teacherInfo) {
             console.warn('⚠️ Firebase 또는 교사 정보가 없어 AI 분석 결과를 저장할 수 없습니다.');
@@ -118,13 +120,13 @@ async function saveRelationshipAIAnalysis(analysisType, analysisData) {
 
         const teacherInfo = TeacherDashboard.teacherInfo;
         const currentMonth = getCurrentSelectedMonth() || new Date().toISOString().slice(0, 7);
-        
+
         // 고유 문서 ID 생성 (학교_학년_반_월_분석타입)
         const sanitizedSchool = teacherInfo.school.replace(/[^a-zA-Z0-9가-힣]/g, '');
         const docId = `${sanitizedSchool}_${teacherInfo.grade}_${teacherInfo.class}_${currentMonth}_${analysisType}`;
-        
+
         const docRef = window.doc(window.db, 'relationship_ai_analysis', docId);
-        
+
         const saveData = {
             school: teacherInfo.school,
             grade: teacherInfo.grade.toString(),
@@ -134,13 +136,14 @@ async function saveRelationshipAIAnalysis(analysisType, analysisData) {
             analysisData: analysisData,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
-            version: 1
+            version: 1,
+            ...extraFields
         };
-        
+
         await window.setDoc(docRef, saveData);
         console.log(`✅ 교우관계 AI 분석 결과 저장 완료: ${analysisType} (${docId})`);
         return true;
-        
+
     } catch (error) {
         console.error(`❌ 교우관계 AI 분석 결과 저장 오류 (${analysisType}):`, error);
         return false;
@@ -159,15 +162,15 @@ async function loadRelationshipAIAnalysis(analysisType) {
 
         const teacherInfo = TeacherDashboard.teacherInfo;
         const currentMonth = getCurrentSelectedMonth() || new Date().toISOString().slice(0, 7);
-        
+
         // 고유 문서 ID 생성 (학교_학년_반_월_분석타입)
         const sanitizedSchool = teacherInfo.school.replace(/[^a-zA-Z0-9가-힣]/g, '');
         const docId = `${sanitizedSchool}_${teacherInfo.grade}_${teacherInfo.class}_${currentMonth}_${analysisType}`;
-        
+
         const docRef = window.doc(window.db, 'relationship_ai_analysis', docId);
         console.log(`🔍 Firebase 문서 조회 시도: ${docId} (${analysisType})`);
         const docSnap = await window.getDoc(docRef);
-        
+
         if (docSnap.exists()) {
             const data = docSnap.data();
             console.log(`✅ 교우관계 AI 분석 결과 불러오기 완료: ${analysisType} (${docId})`);
@@ -177,11 +180,94 @@ async function loadRelationshipAIAnalysis(analysisType) {
             console.log(`📝 교우관계 AI 분석 결과 없음: ${analysisType} (${docId})`);
             return null;
         }
-        
+
     } catch (error) {
         console.error(`❌ 교우관계 AI 분석 결과 불러오기 오류 (${analysisType}):`, error);
         return null;
     }
+}
+
+/**
+ * loadRelationshipAIAnalysis와 같은 문서를 조회하되, analysisData 외의 저장 필드
+ * (personalitySnapshotAt 등)도 함께 필요한 곳(모둠 구성 신선도 판정)에서 쓴다.
+ * 기존 loadRelationshipAIAnalysis는 다른 10곳이 문자열만 기대하므로 그대로 두고,
+ * 이 함수를 별도로 추가한다.
+ */
+async function loadRelationshipAIAnalysisDoc(analysisType) {
+    try {
+        if (!window.db || !TeacherDashboard.teacherInfo) return null;
+        const teacherInfo = TeacherDashboard.teacherInfo;
+        const currentMonth = getCurrentSelectedMonth() || new Date().toISOString().slice(0, 7);
+        const sanitizedSchool = teacherInfo.school.replace(/[^a-zA-Z0-9가-힣]/g, '');
+        const docId = `${sanitizedSchool}_${teacherInfo.grade}_${teacherInfo.class}_${currentMonth}_${analysisType}`;
+        const docSnap = await window.getDoc(window.doc(window.db, 'relationship_ai_analysis', docId));
+        return docSnap.exists() ? docSnap.data() : null;
+    } catch (error) {
+        console.error(`❌ 교우관계 AI 분석 결과(전체) 불러오기 오류 (${analysisType}):`, error);
+        return null;
+    }
+}
+
+/**
+ * 2026-09-06 추가: 캐시된 모둠 구성 추천이 지금 성격 프로필과 여전히 맞는지 판단하기
+ * 위해, 학급의 성격검사 문서를 한 번에 조회한다(학생별 개별 조회인 loadStudentPersonalityData
+ * 와 달리 쿼리 1번). snapshotAt이 있으면 그 이후에 새로 제출된 학생 번호도 함께 돌려준다.
+ *
+ * 계기: 학생이 성격검사를 다시 봐도 저장된 모둠 구성 추천이 조용히 그대로 재사용되고
+ * 있었다(캐시가 신선도를 전혀 확인하지 않음 — 실제로 처인초 4-1은 17명 중 16명이
+ * 재검사했는데도 옛 추천이 그대로 뜨는 상태였다). 여기서는 그 사실을 감춘 채 재사용하는
+ * 대신, 배너로 드러내고 교사가 "다시 만들기"를 판단하게 한다. 자동으로 다시 생성하지
+ * 않는 이유는 이 파일 다른 곳의 "AI 자동 실행 제거 - API 한도 초과 방지" 방침과 같다.
+ */
+async function getPersonalityFreshnessInfo(snapshotAt) {
+    const empty = { latestTimestamp: null, changedStudentNumbers: [] };
+    if (!window.db || !TeacherDashboard.teacherInfo) return empty;
+    try {
+        const teacherInfo = TeacherDashboard.teacherInfo;
+        const snap = await window.getDocs(window.query(
+            window.collection(window.db, 'personalityResults'),
+            window.where('school', '==', teacherInfo.school),
+            window.where('grade', '==', teacherInfo.grade.toString()),
+            window.where('class', '==', teacherInfo.class.toString()),
+        ));
+        let latestTimestamp = null;
+        const changed = new Set();
+        snap.forEach((doc) => {
+            const x = doc.data();
+            if (!x.timestamp) return;
+            if (!latestTimestamp || new Date(x.timestamp) > new Date(latestTimestamp)) latestTimestamp = x.timestamp;
+            if (snapshotAt && new Date(x.timestamp) > new Date(snapshotAt)) changed.add(x.studentNumber);
+        });
+        return { latestTimestamp, changedStudentNumbers: [...changed] };
+    } catch (error) {
+        console.warn('성격검사 신선도 조회 실패:', error);
+        return empty;
+    }
+}
+
+/**
+ * 캐시된 모둠 구성 HTML 앞에, 그 뒤로 성격검사를 다시 본 학생이 있으면 경고 배너를 붙인다.
+ * snapshotAt이 없는(이번 수정 전에 저장된) 결과는 판단할 기준이 없으므로 배너 없이 그대로 둔다.
+ */
+async function withStaleGroupBanner(html, snapshotAt) {
+    if (!snapshotAt) return html;
+    const { changedStudentNumbers } = await getPersonalityFreshnessInfo(snapshotAt);
+    if (changedStudentNumbers.length === 0) return html;
+    const dateLabel = new Date(snapshotAt).toLocaleDateString('ko-KR');
+    const numbers = changedStudentNumbers.slice().sort((a, b) => a - b).join(', ');
+    const banner = `
+        <div class="group-guide-stale-banner" style="display:flex; align-items:flex-start; gap:10px; margin-bottom:16px; padding:14px 16px; background:#fff7e6; border:1px solid #f0b429; border-radius:10px; color:#7a4a00;">
+            <i class='bx bx-error-circle' style="font-size:20px; flex:none; margin-top:1px;"></i>
+            <div>
+                <strong>이 모둠 추천은 ${dateLabel} 기준입니다.</strong>
+                <p style="margin:4px 0 0; font-size:13px; line-height:1.5;">그 뒤 ${changedStudentNumbers.length}명(${numbers}번)이 성격검사를 다시 봐서, 지금 성격 프로필과 다를 수 있습니다.</p>
+                <button type="button" class="btn btn-xs btn-warning" onclick="generateGroupsWithAI(true)" style="margin-top:8px;">
+                    <i class='bx bx-refresh'></i> 지금 프로필로 다시 만들기
+                </button>
+            </div>
+        </div>
+    `;
+    return banner + html;
 }
 
 /**
@@ -5882,17 +5968,18 @@ async function initializeGroupGuideWithPrompt(students) {
     // 캐시에 있는지 확인
     if (window.RelationshipAICache && window.RelationshipAICache.groupGuide) {
         console.log('✅ 캐시에서 모둠 구성 결과 발견 (WithPrompt)');
-        container.innerHTML = window.RelationshipAICache.groupGuide;
+        container.innerHTML = await withStaleGroupBanner(window.RelationshipAICache.groupGuide, window.RelationshipAICache.groupGuideSnapshotAt);
         return;
     }
-    
+
     // Firebase에서 저장된 결과 확인
-    const savedGroup = await loadRelationshipAIAnalysis('groupGuide');
-    if (savedGroup) {
+    const savedGroupDoc = await loadRelationshipAIAnalysisDoc('groupGuide');
+    if (savedGroupDoc?.analysisData) {
         console.log('✅ Firebase에서 저장된 모둠 구성 결과 발견 (WithPrompt)');
-        window.RelationshipAICache.groupGuide = savedGroup;
-        window.RelationshipAICache.groupRecommendation = savedGroup; // 기존 호환성
-        container.innerHTML = savedGroup;
+        window.RelationshipAICache.groupGuide = savedGroupDoc.analysisData;
+        window.RelationshipAICache.groupRecommendation = savedGroupDoc.analysisData; // 기존 호환성
+        window.RelationshipAICache.groupGuideSnapshotAt = savedGroupDoc.personalitySnapshotAt || null;
+        container.innerHTML = await withStaleGroupBanner(savedGroupDoc.analysisData, savedGroupDoc.personalitySnapshotAt);
         return;
     }
     
@@ -6000,24 +6087,25 @@ async function generateGroupsWithAI(forceRefresh = false) {
     // 🆕 추가: 강제 새로고침이 아닌 경우 Firebase에서 저장된 결과 먼저 확인
     if (!forceRefresh && !window.RelationshipAICache.groupRecommendation && !window.RelationshipAICache.groupGuide) {
         console.log('🔄 캐시에 없음 - Firebase에서 저장된 AI 모둠 구성 결과 불러오기 시도');
-        const savedGroup = await loadRelationshipAIAnalysis('groupGuide');
-        if (savedGroup) {
+        const savedGroupDoc = await loadRelationshipAIAnalysisDoc('groupGuide');
+        if (savedGroupDoc?.analysisData) {
             console.log('✅ Firebase에서 저장된 AI 모둠 구성 결과 발견');
-            window.RelationshipAICache.groupGuide = savedGroup;
-            window.RelationshipAICache.groupRecommendation = savedGroup; // 기존 호환성
+            window.RelationshipAICache.groupGuide = savedGroupDoc.analysisData;
+            window.RelationshipAICache.groupRecommendation = savedGroupDoc.analysisData; // 기존 호환성
+            window.RelationshipAICache.groupGuideSnapshotAt = savedGroupDoc.personalitySnapshotAt || null;
             window.RelationshipAICache.lastDataHash = currentDataHash;
-            container.innerHTML = savedGroup;
+            container.innerHTML = await withStaleGroupBanner(savedGroupDoc.analysisData, savedGroupDoc.personalitySnapshotAt);
             return;
         }
     }
 
     // 캐시된 결과가 있고 데이터가 변경되지 않았으며 강제 새로고침이 아닌 경우
-    if (!forceRefresh && 
-        window.RelationshipAICache.groupRecommendation && 
+    if (!forceRefresh &&
+        window.RelationshipAICache.groupRecommendation &&
         window.RelationshipAICache.lastDataHash === currentDataHash) {
-        
+
         console.log('📋 캐시된 AI 모둠 구성 결과 사용');
-        container.innerHTML = window.RelationshipAICache.groupRecommendation;
+        container.innerHTML = await withStaleGroupBanner(window.RelationshipAICache.groupRecommendation, window.RelationshipAICache.groupGuideSnapshotAt);
         return;
     }
     
@@ -6043,13 +6131,20 @@ async function generateGroupsWithAI(forceRefresh = false) {
         // 결과 표시
         const groupHTML = formatAIGroupsResult(aiGroups);
         container.innerHTML = groupHTML;
-        
+
+        // 지금 막 최신 성격 프로필로 만들었으니, 그 시점을 스냅샷으로 남겨 다음에
+        // 이 결과를 재사용할 때(초기화 또는 hash 미스 없이) 그 뒤 재검사한 학생이
+        // 있는지 판단할 수 있게 한다.
+        const freshnessAtSave = await getPersonalityFreshnessInfo(null);
+        const personalitySnapshotAt = freshnessAtSave.latestTimestamp || new Date().toISOString();
+
         // 파이어베이스에 분석 결과 저장
-        await saveRelationshipAIAnalysis('groupGuide', groupHTML);
-        
+        await saveRelationshipAIAnalysis('groupGuide', groupHTML, { personalitySnapshotAt });
+
         // 캐시에 저장 (월 정보 포함)
         window.RelationshipAICache.groupGuide = groupHTML;
         window.RelationshipAICache.groupRecommendation = groupHTML; // 기존 호환성
+        window.RelationshipAICache.groupGuideSnapshotAt = personalitySnapshotAt;
         window.RelationshipAICache.lastDataHash = currentDataHash;
         window.RelationshipAICache.lastMonth = getCurrentSelectedMonth();
         
