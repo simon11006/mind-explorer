@@ -2472,13 +2472,32 @@ async function loadClassRelationshipData(selectedMonth = null) {
         const relationshipSnapshot = await window.getDocs(relationshipQuery);
         const relationships = [];
 
-        console.log('📊 교우관계 결과 문서 수:', relationshipSnapshot.size);
+        // 🔧 수정(2026-09-06): 재응시 시 기존 문서 삭제가 안 됐거나 데이터가 중복 적재되면
+        // 같은 studentId+month 문서가 여러 개 남아, 모든 문서의 선택이 그대로 합산돼
+        // "학생 17명인데 특정 친구가 110표" 같은 결과가 나온다(문서마다 최대 선택 인원이
+        // 정해져 있어 정상 데이터로는 나올 수 없는 크기). 학생 한 명의 이번 달 답은
+        // 하나여야 하므로, 같은 studentId 문서가 여러 개면 가장 최근 제출만 쓴다.
+        const latestDocByStudent = new Map();
+        relationshipSnapshot.forEach(doc => {
+            const data = doc.data();
+            const key = data.studentId;
+            const submittedAt = data.createdAt
+                || (data.testDate?.seconds ? new Date(data.testDate.seconds * 1000).toISOString() : '');
+            const existing = latestDocByStudent.get(key);
+            if (!existing || submittedAt > existing.submittedAt) {
+                latestDocByStudent.set(key, { doc, data, submittedAt });
+            }
+        });
+        if (relationshipSnapshot.size > latestDocByStudent.size) {
+            console.warn(`⚠️ 같은 학생의 중복 제출 ${relationshipSnapshot.size - latestDocByStudent.size}건을 무시하고 최신 제출만 사용합니다.`);
+        }
+
+        console.log('📊 교우관계 결과 문서 수:', relationshipSnapshot.size, '(중복 제거 후 학생당 1건:', latestDocByStudent.size, ')');
         console.log('📚 학생 수:', students.length);
         console.log('📚 학생 목록:', students.map(s => `${s.id}번 ${s.name}`));
 
-        // 관계 데이터 처리
-        relationshipSnapshot.forEach(doc => {
-            const data = doc.data();
+        // 관계 데이터 처리 (학생당 최신 제출 1건씩만)
+        latestDocByStudent.forEach(({ doc, data }) => {
             const fromStudentNumber = extractStudentNumber(data.studentId);
             
             console.log('📊 교우관계 문서 처리:', {
