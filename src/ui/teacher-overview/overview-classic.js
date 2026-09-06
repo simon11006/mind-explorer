@@ -2262,7 +2262,10 @@ async function calculateQuarterlyTestStats() {
         }
     });
 
-    // 성격검사 결과 처리
+    // 🔧 수정: 성격검사 결과 처리 — 학생별로 그룹화한 뒤 최신 결과만 선택한다
+    // (SCT/HTP와 같은 패턴). 예전에는 매칭되는 결과를 순서대로 그냥 덮어써서,
+    // Firestore 조회 순서에 따라 재검사 전 결과가 남을 수도 있었다.
+    const personalityResultsByStudent = {};
     personalityResults.forEach(result => {
         const student = window.OverviewModule.state.students.find(s => 
             s.school === result.school &&
@@ -2270,14 +2273,18 @@ async function calculateQuarterlyTestStats() {
             s.class === result.class &&
             s.number === result.studentNumber
         );
-        
-        if (student && studentTestStatus[student.number]) {
-            studentTestStatus[student.number].personalityCompleted = true;
-            studentTestStatus[student.number].personalityTest = result;
-            
-            console.log(`🔍 학생 ${student.number} 성격검사 결과 확인됨:`, {
-                resultId: result.id,
-                timestamp: result.timestamp
+        if (!student) return;
+        (personalityResultsByStudent[student.number] ||= []).push(result);
+    });
+    Object.entries(personalityResultsByStudent).forEach(([number, results]) => {
+        const latest = results.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+        if (studentTestStatus[number]) {
+            studentTestStatus[number].personalityCompleted = true;
+            studentTestStatus[number].personalityTest = latest;
+
+            console.log(`🔍 학생 ${number} 성격검사 결과 확인됨(최신, 총 ${results.length}건 중):`, {
+                resultId: latest.id,
+                timestamp: latest.timestamp
             });
         }
     });
@@ -2294,16 +2301,25 @@ async function calculateQuarterlyTestStats() {
                     s.class === report.studentInfo?.class &&
                     s.number === report.studentInfo?.number
                 );
-                
-                if (student && studentTestStatus[student.number]) {
-                    studentTestStatus[student.number].personalityTeacherReportGenerated = true;
-                    studentTestStatus[student.number].personalityTeacherReport = report;
-                    
-                    console.log(`📋 학생 ${student.number} 교사용 성격분석 보고서 확인됨:`, {
-                        reportId: report.id,
-                        timestamp: report.timestamp
-                    });
+                if (!student || !studentTestStatus[student.number]) return;
+
+                // 🔧 수정: 이 보고서가 "지금" 학생의 최신 성격검사 결과에 대한 것인지 확인한다.
+                // 예전에는 학생 신원만 맞으면(재검사 전 과거 결과에 대한 보고서라도) 무조건
+                // personalityTeacherReportGenerated=true로 켜서, 학생이 재검사를 해도 옛
+                // 보고서의 "결과보기" 버튼이 계속 뜨고 "생성" 버튼은 다시 나타나지 않았다.
+                const latestTestId = studentTestStatus[student.number].personalityTest?.id;
+                if (!latestTestId || report.personalityResultId !== latestTestId) {
+                    console.log(`📋 학생 ${student.number} 교사용 성격분석 보고서는 이전 검사(${report.personalityResultId})용이라 무시 — 최신 검사는 ${latestTestId}`);
+                    return;
                 }
+
+                studentTestStatus[student.number].personalityTeacherReportGenerated = true;
+                studentTestStatus[student.number].personalityTeacherReport = report;
+                
+                console.log(`📋 학생 ${student.number} 교사용 성격분석 보고서 확인됨:`, {
+                    reportId: report.id,
+                    timestamp: report.timestamp
+                });
             });
         } catch (error) {
             console.warn('교사용 성격검사 분석 보고서 조회 실패:', error);

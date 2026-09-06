@@ -2856,7 +2856,12 @@ async function generateTeacherReportAIAnalysis(scores, testData) {
                     temperature: 0.7,
                     topK: 40,
                     topP: 0.95,
-                    maxOutputTokens: 2048,
+                    // 🔧 수정(2026-09-06): 이 프롬프트는 4개 섹션(전체 특성/교실 모습/지도
+                    // 전략/가정연계 3가지 방안)을 상세히 요구하는데 2048 토큰으로는 부족해,
+                    // 항상 맨 마지막인 "가정연계 지원방안"이 문장 중간에서 잘렸다(교사가
+                    // 실제로 확인: 3개 중 1개는 "실행방법" 항목 자체가 안 나옴). KFD/PITR
+                    // 등 비슷한 분량의 종합분석 프롬프트가 쓰는 값(4000)에 맞춘다.
+                    maxOutputTokens: 4096,
                     thinkingConfig: { thinkingBudget: 0 }
                 }
             })
