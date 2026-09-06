@@ -38,6 +38,13 @@ function mirror(patch) {
 export function useRelationshipFlow() {
   const [screen, setScreen] = useState('intro');
   const [starting, setStarting] = useState(false);
+  // 마지막 문항의 [다음]은 곧 제출이다. 제출은 AI 분석까지 기다리므로 수 초가 걸리는데,
+  // 그동안 버튼이 그대로 눌리면 completeRelationshipTest()가 그 횟수만큼 실행되어
+  // 같은 답이 여러 번 저장된다(2026-09-03 한 학급에서 학생당 최대 21건까지 중복 저장됨).
+  // 클래식의 showNextButtonSpinner()가 #next-relationship-question(-inline)을 disabled로
+  // 바꿔 이를 막고 있었으나, 문항 화면이 React로 넘어오면서 그 id가 사라져 무력해졌다.
+  // 이제 버튼을 소유한 React가 직접 막는다.
+  const [submitting, setSubmitting] = useState(false);
   const [questionIndex, setQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [avoidReasons, setAvoidReasons] = useState({});
@@ -178,10 +185,16 @@ export function useRelationshipFlow() {
 
     if (questionIndex < RELATIONSHIP_QUESTIONS.length - 1) {
       goToIndex(questionIndex + 1);
-    } else if (typeof window.completeRelationshipTest === 'function') {
-      window.completeRelationshipTest();
+      return;
     }
-  }, [question, questionIndex, answers, avoidReasons, classmates, goToIndex]);
+    if (typeof window.completeRelationshipTest !== 'function') return;
+    if (submitting) return; // 이미 제출 중 — 두 번째 클릭부터는 무시한다.
+    setSubmitting(true);
+    Promise.resolve(window.completeRelationshipTest())
+      .catch((error) => console.error('교우관계 검사 제출 실패:', error))
+      // 성공하면 완료 화면으로 넘어가 버튼 자체가 사라지고, 유효성 실패/오류면 다시 누를 수 있어야 한다.
+      .finally(() => setSubmitting(false));
+  }, [question, questionIndex, answers, avoidReasons, classmates, goToIndex, submitting]);
 
   const backToDashboard = useCallback(() => {
     if (typeof window.goBackToDashboard === 'function') {
@@ -224,6 +237,7 @@ export function useRelationshipFlow() {
   return {
     screen,
     starting,
+    submitting,
     question,
     questionIndex,
     totalQuestions: RELATIONSHIP_QUESTIONS.length,

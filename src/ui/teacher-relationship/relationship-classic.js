@@ -59,6 +59,8 @@ const TeacherRelationship = {
     selectedClass: null,
     sociogramData: null,
     studentsStatus: [],
+    // 순위 변동 화살표를 어느 달과 비교해 계산했는지(getPreviousRankings가 채움).
+    lastComparedMonth: null,
     cache: new Map()
 };
 
@@ -2780,7 +2782,21 @@ function generateRankingsHTML(rankings, previousRankings) {
         avoid: { name: '함께 하기 어려운 친구', icon: 'bx-user-x', color: '#64748b' }
     };
     
-    let html = '<div class="rankings-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; margin: 0; padding: 0;">';
+    // 화살표(↗️/↘️)가 어느 달과 견준 것인지 적어준다. 검사를 매달 보는 게 아니라서
+    // "직전 달"이라고 단정할 수 없다(예: 9월은 8월이 아니라 7월과 비교).
+    const comparedMonth = TeacherRelationship.lastComparedMonth;
+    let html = '';
+    if (previousRankings && comparedMonth) {
+        const [cy, cm] = comparedMonth.split('-');
+        html += `<p style="margin: 0 0 12px 0; color: #64748b; font-size: 13px;">
+            순위 변동(↗️ ↘️)은 <strong style="color: #334155;">${cy}년 ${cm}월</strong> 기록과 비교한 값입니다.
+        </p>`;
+    } else {
+        html += `<p style="margin: 0 0 12px 0; color: #94a3b8; font-size: 13px;">
+            비교할 이전 검사 기록이 없어 순위 변동은 표시하지 않습니다.
+        </p>`;
+    }
+    html += '<div class="rankings-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; margin: 0; padding: 0;">';
     
     Object.keys(topicNames).forEach(topic => {
         const topicData = topicNames[topic];
@@ -2954,27 +2970,42 @@ async function getPreviousRankings() {
             return null;
         }
 
-        // 전월 계산
-        const [year, month] = currentMonth.split('-').map(Number);
-        const previousDate = new Date(year, month - 2, 1); // month-2는 전월 (JS는 0부터 시작)
-        const previousMonth = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, '0')}`;
-
-        console.log(`📊 순위 비교: 현재월(${currentMonth}) vs 전월(${previousMonth})`);
-
-        // Firebase에서 전월 순위 데이터 조회
+        // 🔧 수정(2026-09-06): 예전에는 "직전 달력 월"만 봤다(9월이면 8월). 검사는 매달
+        // 보는 게 아니라서 직전 달에 기록이 없으면 비교가 통째로 사라졌다(9월 화면에 순위
+        // 변동이 아무것도 안 뜨던 원인 — 8월엔 검사를 안 봤다). 기록이 있는 달 중 현재 월
+        // 바로 앞의 달과 비교한다.
         const sanitizedSchool = teacherInfo.school.replace(/[^a-zA-Z0-9가-힣]/g, '');
-        const docId = `${sanitizedSchool}_${teacherInfo.grade}_${teacherInfo.class}_${previousMonth}`;
-        const docRef = window.doc(window.db, 'relationship_rankings', docId);
-        const docSnap = await window.getDoc(docRef);
+        const rankingDocId = (month) => `${sanitizedSchool}_${teacherInfo.grade}_${teacherInfo.class}_${month}`;
 
-        if (!docSnap.exists()) {
-            console.log(`📊 ${previousMonth} 순위 데이터가 없습니다. (${docId})`);
-            return null;
+        // 조회월 선택기에는 기록이 있는 달만 최신순으로 들어있다. 아직 안 채워졌으면
+        // 직전 달력 월 하나만 후보로 둔다(예전 동작).
+        const monthSelect = document.getElementById('relationship-month-select');
+        let candidates = monthSelect
+            ? [...monthSelect.options].map(o => o.value).filter(v => v && v < currentMonth)
+            : [];
+        if (candidates.length === 0) {
+            const [year, month] = currentMonth.split('-').map(Number);
+            const previousDate = new Date(year, month - 2, 1); // month-2는 전월 (JS는 0부터 시작)
+            candidates = [`${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, '0')}`];
+        }
+        candidates.sort((a, b) => (a < b ? 1 : -1)); // 최신순 — 가장 가까운 과거부터 본다
+
+        for (const candidateMonth of candidates) {
+            const docSnap = await window.getDoc(window.doc(window.db, 'relationship_rankings', rankingDocId(candidateMonth)));
+            if (!docSnap.exists()) {
+                console.log(`📊 ${candidateMonth} 순위 데이터가 없습니다. 그 이전 달을 찾습니다.`);
+                continue;
+            }
+            const previousRankings = docSnap.data().rankings;
+            console.log(`✅ 순위 비교 기준: ${candidateMonth} (현재월 ${currentMonth})`);
+            // 화면에 "몇 월과 견준 것인지" 적으려면 월을 알아야 한다.
+            TeacherRelationship.lastComparedMonth = candidateMonth;
+            return previousRankings;
         }
 
-        const previousRankings = docSnap.data().rankings;
-        console.log(`✅ ${previousMonth} 순위 데이터 로드 완료:`, previousRankings);
-        return previousRankings;
+        console.log(`📊 ${currentMonth} 이전에 비교할 순위 데이터가 없습니다.`);
+        TeacherRelationship.lastComparedMonth = null;
+        return null;
 
     } catch (e) {
         console.warn('📊 이전 순위 데이터 가져오기 오류:', e);

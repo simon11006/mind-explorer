@@ -231,8 +231,12 @@ export function RelationshipModuleShell() {
                 <button type="button" className="btn btn-secondary" onClick={flow.prev} disabled={flow.questionIndex === 0}>
                   {t('modules.friendship.ui.previousButton', '이전')}
                 </button>
-                <button type="button" className="btn" onClick={flow.next}>
-                  {t('modules.friendship.ui.nextButton', '다음')}
+                {/* 마지막 문항에서는 이 버튼이 곧 제출이다. AI 분석이 끝날 때까지 몇 초가
+                    걸리므로, 그동안 다시 눌리면 같은 답이 중복 저장된다. 제출 중에는 잠근다. */}
+                <button type="button" className="btn" onClick={flow.next} disabled={flow.submitting}>
+                  {flow.submitting
+                    ? t('modules.friendship.ui.analyzing', '분석 중...')
+                    : t('modules.friendship.ui.nextButton', '다음')}
                 </button>
                 <button
                   type="button"

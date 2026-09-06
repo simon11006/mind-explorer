@@ -124,6 +124,66 @@ describe('RelationshipModuleShell (RTL)', () => {
     expect(window.completeRelationshipTest).toHaveBeenCalledTimes(1);
   });
 
+  // 2026-09-03 사고: 마지막 [다음]이 곧 제출인데 AI 분석을 기다리는 동안 잠기지 않아,
+  // 학생이 반응 없는 버튼을 계속 눌러 같은 답이 학생당 최대 21건까지 저장됐다.
+  describe('제출 중복 방지', () => {
+    // study~trust 5문항을 "없음"으로 넘기고 avoid까지 채워 마지막 문항에 선다.
+    function walkToLastQuestion(container) {
+      startFlow(container);
+      for (let i = 0; i < 5; i++) {
+        fireEvent.click(container.querySelector('.none-option-btn'));
+        fireEvent.click(container.querySelector('.relationship-navigation-inline .btn:not(.btn-secondary)'));
+      }
+      fireEvent.click(container.querySelector('.none-option-btn'));
+    }
+    const nextBtn = (container) => container.querySelector('.relationship-navigation-inline .btn:not(.btn-secondary)');
+
+    it('제출이 끝나기 전에 여러 번 눌러도 한 번만 제출한다', async () => {
+      let resolveSubmit;
+      window.completeRelationshipTest = vi.fn(() => new Promise((resolve) => { resolveSubmit = resolve; }));
+
+      const { container } = render(<RelationshipModuleShell />);
+      walkToLastQuestion(container);
+
+      fireEvent.click(nextBtn(container));
+      fireEvent.click(nextBtn(container));
+      fireEvent.click(nextBtn(container));
+
+      expect(window.completeRelationshipTest).toHaveBeenCalledTimes(1);
+      await act(async () => { resolveSubmit(); });
+    });
+
+    it('제출 중에는 버튼이 잠기고 "분석 중" 표시가 된다', async () => {
+      let resolveSubmit;
+      window.completeRelationshipTest = vi.fn(() => new Promise((resolve) => { resolveSubmit = resolve; }));
+
+      const { container } = render(<RelationshipModuleShell />);
+      walkToLastQuestion(container);
+
+      expect(nextBtn(container).disabled).toBe(false);
+      fireEvent.click(nextBtn(container));
+      expect(nextBtn(container).disabled).toBe(true);
+      expect(nextBtn(container).textContent).toContain('분석 중');
+
+      await act(async () => { resolveSubmit(); });
+    });
+
+    it('제출이 실패하면 다시 누를 수 있게 잠금을 푼다', async () => {
+      window.completeRelationshipTest = vi.fn(() => Promise.reject(new Error('네트워크 오류')));
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      const { container } = render(<RelationshipModuleShell />);
+      walkToLastQuestion(container);
+
+      await act(async () => { fireEvent.click(nextBtn(container)); });
+
+      expect(nextBtn(container).disabled).toBe(false);
+      await act(async () => { fireEvent.click(nextBtn(container)); });
+      expect(window.completeRelationshipTest).toHaveBeenCalledTimes(2);
+      errorSpy.mockRestore();
+    });
+  });
+
   it('mirrors answers into window.RelationshipModule', () => {
     window.RelationshipModule = {};
     const { container } = render(<RelationshipModuleShell />);
