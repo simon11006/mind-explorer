@@ -6133,6 +6133,12 @@ async function generateGroupsWithAI(forceRefresh = false, manualConfig = null) {
         
         // AI가 직접 모둠 구성
         const aiGroups = await callGeminiForGroupFormation(manualConfig);
+        // 수동 배치·성격·교우관계까지 AI가 종합하는 화면이므로, AI가 조건을 지키지 못해
+        // 로컬 폴백으로 전환된 결과는 이 화면에 표시하지 않는다. 자동 배정 결과를 AI
+        // 결과처럼 보이게 하면 교사가 두 분석 방식을 구분할 수 없기 때문이다.
+        if (aiGroups?.source !== 'ai') {
+            throw new Error('AI가 수동 배치와 역할 조건을 모두 만족하는 모둠 구성을 만들지 못했습니다.');
+        }
         
         // 결과 표시
         const groupHTML = formatAIGroupsResult(aiGroups);
@@ -6159,20 +6165,18 @@ async function generateGroupsWithAI(forceRefresh = false, manualConfig = null) {
     } catch (error) {
         console.error('❌ AI 모둠 구성 오류:', error);
         
-        // AI 실패 시 기본 알고리즘으로 폴백하되, AI 시도했음을 표시
+        // AI 응답이 실패하거나 필수 조건을 지키지 못한 경우에는 자동 구성으로 대체하지
+        // 않는다. 설정은 화면에 그대로 남으므로 잠시 후 상단 "모둠 생성"으로 재시도한다.
         container.innerHTML = `
             <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
                 <h5 style="margin: 0 0 8px 0; color: #991b1b; font-weight: 600;">
                     <i class='bx bx-error-circle'></i> AI 분석 일시 불가
                 </h5>
                 <p style="margin: 0; font-size: 0.875rem; color: #991b1b;">
-                    AI 서버 연결 문제로 기본 알고리즘으로 모둠을 구성했습니다. 잠시 후 다시 시도해주세요.
+                    AI가 수동 배치·모둠 인원·역할 조건을 모두 충족한 결과를 만들지 못했습니다. 자동 구성으로 대체하지 않았습니다. 잠시 후 상단의 <strong>모둠 생성</strong>을 다시 눌러주세요.
                 </p>
             </div>
         `;
-        
-        // 기본 모둠 구성 표시
-        setTimeout(() => generateGroups(manualConfig), 1000);
     }
 }
 

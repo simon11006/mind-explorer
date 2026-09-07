@@ -15,4 +15,15 @@ describe('교우관계 모둠 생성 연결', () => {
     // 기본 4명 균등 배치가 실행된다. 그 결과 직접 지정한 모둠 수와 수동 배치가 모두 무시된다.
     expect(source).toContain('onGenerateGroups: (manualConfig) => window.generateGroupsWithAI?.(true, manualConfig)');
   });
+
+  it('AI 조건 검증 실패를 자동 구성으로 조용히 대체하지 않는다', () => {
+    const source = fs.readFileSync(
+      path.join(repoRoot, 'src/ui/teacher-relationship/relationship-classic.js'),
+      'utf-8',
+    );
+
+    expect(source).toContain("if (aiGroups?.source !== 'ai')");
+    expect(source).toContain('자동 구성으로 대체하지 않았습니다');
+    expect(source).not.toContain('setTimeout(() => generateGroups(manualConfig), 1000)');
+  });
 });
