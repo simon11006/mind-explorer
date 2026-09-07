@@ -225,43 +225,65 @@ export function generateExpectedOutcome(balanceScore) {
 
 export function createOptimalGroups(students, {
   groupSize = 4,
+  groupSizes = null,
   considerGender = false,
   considerLearningLevel = false,
   links = [],
+  pins = [],
 } = {}) {
   const groups = [];
   const remainingStudents = [...students];
-  const numGroups = Math.ceil(students.length / groupSize);
+  const numGroups = groupSizes ? groupSizes.length : Math.ceil(students.length / groupSize);
   if (numGroups === 0) return groups;
 
   const avoidLinks = links.filter(l => l.type === 'avoid');
   const positiveLinks = links.filter(l => l.type !== 'avoid');
   const leaderLinks = links.filter(l => l.type === 'leader');
 
-  // 자리 배정 먼저: 모둠별 크기를 미리 확정하고(마지막 모둠만 나머지 인원), 성별·학습수준
-  // 목표 인원을 그 크기 비례로 나눠둔다. 사람 채우기는 이 목표를 만족하는 후보들 중에서만
-  // 관계·성격 점수로 고른다.
-  const groupSizes = Array.from({ length: numGroups }, (_, i) => (
+  // 자리 배정 먼저: 모둠별 크기를 미리 확정하고(직접 지정했으면 그대로, 아니면 균등 계산),
+  // 성별·학습수준 목표 인원을 그 크기 비례로 나눠둔다. 사람 채우기는 이 목표를 만족하는
+  // 후보들 중에서만 관계·성격 점수로 고른다.
+  const resolvedGroupSizes = groupSizes || Array.from({ length: numGroups }, (_, i) => (
     i < numGroups - 1 ? groupSize : students.length - groupSize * (numGroups - 1)
   ));
   const genderQuotas = considerGender
-    ? computeCategoryQuotas(students, genderOf, GENDER_CATEGORIES, groupSizes)
+    ? computeCategoryQuotas(students, genderOf, GENDER_CATEGORIES, resolvedGroupSizes)
     : null;
   const levelQuotas = considerLearningLevel
-    ? computeCategoryQuotas(students, learningLevelOf, LEARNING_LEVEL_CATEGORIES, groupSizes)
+    ? computeCategoryQuotas(students, learningLevelOf, LEARNING_LEVEL_CATEGORIES, resolvedGroupSizes)
     : null;
 
-  for (let i = 0; i < numGroups; i++) {
-    const group = [];
-    const targetSize = groupSizes[i];
+  // 수동 배치(pins)를 각 모둠에 먼저 채운다. 정원을 넘는 핀은 무시하고 경고만 남긴다
+  // (정상 흐름에선 UI가 이미 막으므로 발생하지 않아야 하는 방어 코드).
+  const byId = new Map(students.map(s => [s.id, s]));
+  const groupArrays = Array.from({ length: numGroups }, () => []);
+  pins.forEach(({ studentId, groupNumber }) => {
+    const student = byId.get(studentId);
+    const groupIndex = groupNumber - 1;
+    if (!student || groupIndex < 0 || groupIndex >= numGroups) return;
+    if (groupArrays[groupIndex].length >= resolvedGroupSizes[groupIndex]) {
+      console.warn(`모둠 구성: ${groupNumber}모둠 정원을 넘는 핀은 무시합니다(학생 ${studentId}).`);
+      return;
+    }
+    const idxInRemaining = remainingStudents.indexOf(student);
+    if (idxInRemaining === -1) return; // 이미 배치됨(중복 핀 등)
+    groupArrays[groupIndex].push(student);
+    remainingStudents.splice(idxInRemaining, 1);
+  });
 
-    if (remainingStudents.length === 0) break;
+  for (let i = 0; i < numGroups; i++) {
+    const group = groupArrays[i];
+    const targetSize = resolvedGroupSizes[i];
+
+    if (remainingStudents.length === 0 && group.length === 0) continue;
 
     // 첫 번째 학생부터 목표 인원을 존중해야 한다 — 안 그러면 계획이 첫 자리부터 어긋난다
     // (예: 이 모둠의 여학생 목표가 0인데 리더십만 보고 여학생을 먼저 뽑아버리면, 이후
     // 자리들이 그 어긋남을 못 바로잡을 수도 있다). 그래서 모든 자리(첫 자리 포함)를 같은
     // 후보 풀 좁히기 절차를 거치게 하고, 그 안에서만 선택 기준(첫 자리=리더십, 이후=관계·
-    // 성격 점수)을 다르게 적용한다.
+    // 성격 점수)을 다르게 적용한다. 핀으로 이미 채워진 모둠은 group.length가 0이 아니므로
+    // 자동으로 "관계·성격 점수 기반 선택"으로 넘어간다 — 별도 분기 없이 "나머지는 알고리즘이
+    // 채운다"가 그대로 재현된다.
     while (group.length < targetSize && remainingStudents.length > 0) {
       let candidatePool = remainingStudents;
       if (genderQuotas) candidatePool = applyCategoryQuota(candidatePool, group, genderQuotas[i], genderOf);

@@ -5,7 +5,7 @@
 // 모둠에 걸쳐 최대 나머지법(largest remainder)으로 목표 인원을 미리 정해두고, 회피 관계
 // 회피·긍정 관계 활용·성격 균형은 그 목표를 만족하는 후보들 중에서만 고른다. createOptimalGroups가
 // relationship-classic.js에서 이 파일로 옮겨오며 함께 고친 로직을 검증한다.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
   createOptimalGroups, analyzeGroup, generateExpectedOutcome,
   findGenderQuotaViolations, findLearningLevelQuotaViolations,
@@ -117,6 +117,88 @@ describe('createOptimalGroups — 성별 균형 고려(자리 배정 먼저)', (
     // 1모둠의 여학생 목표는 0명 — 리더십 1위라도 그 자리엔 못 들어간다(2모둠에 배정돼야 함).
     expect(femaleCounts).toEqual([0, 1]);
     expect(groups.map((g) => g.members.length)).toEqual([2, 2]);
+  });
+});
+
+describe('createOptimalGroups — 모둠별 인원 직접 지정 + 수동 배치', () => {
+  it('groupSizes를 지정하면 그 배열 그대로 모둠 크기가 정해진다(1모둠 3명, 2모둠 5명...)', () => {
+    const roster = Array.from({ length: 16 }, (_, i) => makeStudent(i + 1, i % 2 === 0 ? '남' : '여'));
+    const groups = createOptimalGroups(roster, { groupSizes: [3, 5, 4, 4] });
+    expect(groups.map((g) => g.members.length)).toEqual([3, 5, 4, 4]);
+    const assignedIds = groups.flatMap((g) => g.members.map((m) => m.id)).sort((a, b) => a - b);
+    expect(assignedIds).toEqual(roster.map((s) => s.id).sort((a, b) => a - b));
+  });
+
+  it('groupSizes 지정 시에도 성별 목표 인원이 그 크기 비례로 계산된다', () => {
+    const roster = [
+      ...Array.from({ length: 6 }, (_, i) => makeStudent(i + 1, '여')),
+      ...Array.from({ length: 11 }, (_, i) => makeStudent(i + 7, '남')),
+    ];
+    const groups = createOptimalGroups(roster, { groupSizes: [3, 5, 4, 5], considerGender: true });
+    expect(groups.map((g) => g.members.length)).toEqual([3, 5, 4, 5]);
+    const femaleTotal = groups.reduce((sum, g) => sum + g.members.filter((m) => m.gender === '여').length, 0);
+    expect(femaleTotal).toBe(6);
+  });
+
+  it('pins로 지정한 학생은 강한 우정 관계에도 불구하고 지정된 모둠에 배치된다', () => {
+    // 학생1(여)을 2모둠에 강제 배치. 학생1은 학생2와 강한 관계(4개 링크)가 있어
+    // 안 그러면 같은 모둠(1모둠)으로 뽑히기 쉽다.
+    const roster = Array.from({ length: 8 }, (_, i) => makeStudent(i + 1, i % 2 === 0 ? '남' : '여'));
+    const links = [
+      { source: 1, target: 2, type: 'study' },
+      { source: 1, target: 2, type: 'play' },
+      { source: 1, target: 2, type: 'trust' },
+      { source: 1, target: 2, type: 'support' },
+    ];
+    const groups = createOptimalGroups(roster, {
+      groupSizes: [4, 4],
+      links,
+      pins: [{ studentId: 1, groupNumber: 2 }],
+    });
+    const group2Ids = groups[1].members.map((m) => m.id);
+    expect(group2Ids).toContain(1);
+    const group1Ids = groups[0].members.map((m) => m.id);
+    expect(group1Ids).not.toContain(1);
+  });
+
+  it('pins로 채워지지 않은 나머지 자리는 기존 알고리즘(관계·성격 점수)으로 채운다', () => {
+    const roster = Array.from({ length: 4 }, (_, i) => makeStudent(i + 1, '남'));
+    const links = [{ source: 3, target: 4, type: 'study' }, { source: 3, target: 4, type: 'play' }];
+    // 1번을 1모둠에 고정. 나머지 2,3,4번은 알고리즘이 채우는데, 3-4번이 강하게
+    // 연결돼 있으므로 같은 모둠에 배치돼야 한다(1모둠엔 이미 1명 있으니 2모둠에 함께).
+    const groups = createOptimalGroups(roster, {
+      groupSizes: [2, 2],
+      links,
+      pins: [{ studentId: 1, groupNumber: 1 }],
+    });
+    const group2Ids = groups[1].members.map((m) => m.id).sort();
+    expect(group2Ids).toEqual([3, 4]);
+  });
+
+  it('모든 학생이 정확히 한 번씩만 배정된다(pins + groupSizes 동시 사용)', () => {
+    const roster = Array.from({ length: 10 }, (_, i) => makeStudent(i + 1, i % 2 === 0 ? '남' : '여'));
+    const groups = createOptimalGroups(roster, {
+      groupSizes: [4, 3, 3],
+      considerGender: true,
+      pins: [{ studentId: 1, groupNumber: 3 }, { studentId: 2, groupNumber: 3 }],
+    });
+    const assignedIds = groups.flatMap((g) => g.members.map((m) => m.id)).sort((a, b) => a - b);
+    expect(assignedIds).toEqual(roster.map((s) => s.id).sort((a, b) => a - b));
+    expect(groups.map((g) => g.members.length)).toEqual([4, 3, 3]);
+  });
+
+  it('모둠 정원을 넘는 핀은 무시하고 경고만 남긴다(크래시하지 않음)', () => {
+    const roster = Array.from({ length: 4 }, (_, i) => makeStudent(i + 1, '남'));
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const groups = createOptimalGroups(roster, {
+      groupSizes: [1, 3],
+      pins: [{ studentId: 1, groupNumber: 1 }, { studentId: 2, groupNumber: 1 }], // 1모둠 정원 1명인데 2명 핀
+    });
+    expect(groups[0].members).toHaveLength(1);
+    const assignedIds = groups.flatMap((g) => g.members.map((m) => m.id)).sort((a, b) => a - b);
+    expect(assignedIds).toEqual([1, 2, 3, 4]); // 초과분(2번)은 다른 모둠으로 정상 배정
+    expect(warnSpy).toHaveBeenCalled();
+    warnSpy.mockRestore();
   });
 });
 
