@@ -3079,6 +3079,111 @@
     font-size: var(--mte-legacy-fs-0p875rem);
 }
 
+#teacher-dashboard .group-advanced-panel {
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid var(--mte-legacy-d1d5db);
+    border-radius: 8px;
+    background: #f9fafb;
+}
+
+#teacher-dashboard .group-size-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+#teacher-dashboard .group-size-inputs label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: var(--mte-legacy-374151);
+    white-space: nowrap;
+}
+
+#teacher-dashboard .group-size-inputs input[type="number"] {
+    width: 56px;
+    padding: 4px 6px;
+    border: 1px solid var(--mte-legacy-d1d5db);
+    border-radius: 4px;
+}
+
+#teacher-dashboard .group-size-total {
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: var(--mte-legacy-6b7280, #6b7280);
+}
+
+#teacher-dashboard .group-size-total.is-error {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+#teacher-dashboard .group-pin-panel {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#teacher-dashboard .group-pin-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+#teacher-dashboard .group-pin-form label {
+    font-size: var(--mte-legacy-fs-0p8rem);
+    color: var(--mte-legacy-374151);
+    white-space: nowrap;
+}
+
+#teacher-dashboard .group-pin-form select {
+    padding: 4px 8px;
+    border: 1px solid var(--mte-legacy-d1d5db);
+    border-radius: 4px;
+    background: white;
+    font-size: var(--mte-legacy-fs-0p8rem);
+}
+
+#teacher-dashboard .group-pin-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#teacher-dashboard .group-pin-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: var(--mte-legacy-fs-0p75rem);
+}
+
+#teacher-dashboard .group-pin-chip button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #3730a3;
+    font-size: var(--mte-legacy-fs-0p7rem, 0.7rem);
+    font-weight: 700;
+    padding: 0;
+}
+
+#teacher-dashboard .group-error-text {
+    margin: 0;
+    color: #dc2626;
+    font-size: var(--mte-legacy-fs-0p8rem);
+}
+
 #teacher-dashboard .guide-container .guide-content {
     padding: var(--mte-legacy-space-24px);
     background: white;
