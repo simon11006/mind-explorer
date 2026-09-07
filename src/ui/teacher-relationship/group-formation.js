@@ -1,0 +1,300 @@
+/*
+ * 모둠(조) 편성 알고리즘 — relationship-classic.js에서 이전(순수 함수화, 테스트 가능하도록
+ * 소시오그램 links를 매개변수로 받게 바꿈).
+ *
+ * 2026-09-06 교사 피드백: 여학생 6명/남학생 11명 학급에서 4인 모둠 구성 + "성별 균형 고려"
+ * 체크 시 여학생 4명이 한 모둠에 전부 몰리는 사례가 있었다. 원인: 성별 점수는 후보를 고를
+ * 때 +30/-10을 더하는 "약한 가점"일 뿐이었는데, 관계 유형이 study/play/trust/support/leader
+ * 5종이라 같은 성별끼리 강하게 뭉친 무리는 관계 점수가 +10씩 여러 번 누적돼(동종선호가
+ * 실제 교실 소시오그램에 흔함) 그 정도 가점은 손쉽게 뒤집혔다.
+ *
+ * 2026-09-07 재설계("자리 배정 먼저, 사람 채우기는 그다음"): 처음엔 모둠 하나를 다 채운
+ * 뒤에야 다음 모둠으로 넘어가는 구조라, 그 모둠 안에서만 상한을 걸어도 전체 모둠에 걸친
+ * 고른 배분은 보장되지 않았다(앞쪽 모둠들이 상한까지 다 채가면 뒤쪽 모둠은 그 성별이 아예
+ * 하나도 없을 수 있음). 이제 성별·학습수준은 "채우기 전에" 전체 모둠에 걸쳐 비례 배분(최대
+ * 나머지법)으로 목표 인원수를 먼저 정해두고, 회피 관계 회피·긍정 관계 활용·성격 균형은
+ * 그 목표를 만족하는 후보들 중에서 "누가 이 자리에 들어갈지"만 고른다.
+ */
+
+const LEARNING_LEVEL_MAP = { '상': 5, '중상': 4, '중': 3, '중하': 2, '하': 1, '미지정': 3 };
+const GENDER_CATEGORIES = ['남', '여'];
+const LEARNING_LEVEL_CATEGORIES = ['상', '중상', '중', '중하', '하'];
+
+// 최대 나머지법(largest remainder method): total개를 weights(그룹별 남은 자리 수) 비율대로
+// 정수 개수로 나눈다. total <= sum(weights)이기만 하면 어느 그룹도 자신의 weight(남은 자리
+// 수)를 넘겨 받지 않는다(각 그룹의 raw 몫이 항상 자신의 weight 이하이고, 나머지 배분은
+// 소수부가 있는 그룹에만 +1씩만 가하기 때문 — 소수부 합은 언제나 그룹 수보다 작다).
+function apportion(total, weights) {
+  const sumWeights = weights.reduce((a, b) => a + b, 0);
+  if (total <= 0 || sumWeights <= 0) return weights.map(() => 0);
+
+  const raw = weights.map(w => (total * w) / sumWeights);
+  const base = raw.map((r, i) => (weights[i] > 0 ? Math.floor(r) : 0));
+  const distributed = base.reduce((a, b) => a + b, 0);
+  const remainder = total - distributed;
+
+  const byFraction = raw
+    .map((r, i) => ({ i, frac: r - Math.floor(r) }))
+    .filter(({ i }) => weights[i] > 0) // 남은 자리가 없는 그룹엔 나머지를 배분하지 않는다
+    .sort((a, b) => b.frac - a.frac);
+
+  for (let k = 0; k < remainder && k < byFraction.length; k++) {
+    base[byFraction[k].i] += 1;
+  }
+  return base;
+}
+
+// categoryFn이 반환하는 값이 categories에 속하는 학생만 대상으로, 각 카테고리의 그룹별
+// 목표 인원수를 미리 정한다. 반환값: quotas[그룹 인덱스][카테고리] = 목표 인원.
+// categories에 없는 값(예: 성별 미지정)은 애초에 제약 대상이 아니다 — 그 학생은 어느 자리든
+// 채울 수 있다.
+//
+// 카테고리마다 "그룹 전체 크기"가 아니라 "이전 카테고리들을 배분하고 남은 자리 수"를
+// 기준으로 순서대로 배분한다 — 그래야 카테고리별 목표를 다 더했을 때 그룹 크기를 넘거나
+// 못 미치는 일이 없다(독립적으로 각각 반올림하면 그룹별 합이 어긋날 수 있음: 예를 들어
+// 성별을 남/여 각각 따로 반올림하면 특정 모둠은 목표 합이 실제 인원보다 적어져, 그 모둠의
+// 마지막 자리를 채울 때 두 성별 다 목표를 채운 것처럼 보여 상한을 무시하는 예외가 불필요하게
+// 발동하고, 하필 그 예외가 소수 성별 학생을 다시 골라버리는 부작용이 있었다. 2026-09-07).
+function computeCategoryQuotas(students, categoryFn, categories, groupSizes) {
+  const quotas = groupSizes.map(() => ({}));
+  const remainingCapacity = [...groupSizes];
+  categories.forEach((category) => {
+    const count = students.filter(s => categoryFn(s) === category).length;
+    const perGroup = apportion(count, remainingCapacity);
+    perGroup.forEach((n, groupIndex) => {
+      quotas[groupIndex][category] = n;
+      remainingCapacity[groupIndex] -= n;
+    });
+  });
+  return quotas;
+}
+
+// 이 모둠에서 카테고리별 목표 인원(quotaForGroup)에 이미 도달한 카테고리의 후보는 후보
+// 풀에서 제외한다. 제외하고 나면 후보가 하나도 안 남을 때만(그 카테고리 학생만 남은 경우 등)
+// 목표를 무시하고 전체 풀을 그대로 쓴다 — 인원이 모자라 무한루프/빈 모둠이 되지 않도록.
+function applyCategoryQuota(remainingStudents, group, quotaForGroup, categoryFn) {
+  const placedCounts = {};
+  group.forEach((s) => {
+    const category = categoryFn(s);
+    placedCounts[category] = (placedCounts[category] || 0) + 1;
+  });
+
+  const filtered = remainingStudents.filter((s) => {
+    const category = categoryFn(s);
+    if (!(category in quotaForGroup)) return true; // 제약 대상 카테고리가 아님
+    return (placedCounts[category] || 0) < quotaForGroup[category];
+  });
+
+  return filtered.length > 0 ? filtered : remainingStudents;
+}
+
+function genderOf(student) {
+  return student.gender;
+}
+
+function learningLevelOf(student) {
+  return student.learningLevel || '미지정';
+}
+
+// AI(Gemini)가 직접 구성한 모둠이 목표 인원(computeCategoryQuotas와 동일한 최대 나머지법
+// 배분)을 넘겼는지 검사한다. AI 프롬프트에 "성별 균형을 고려하라"고 적어도 관계 점수가
+// 강하면 무시될 수 있으므로(2026-09-07 실제 사례: 여학생 4명이 한 모둠에 몰림), AI 결과를
+// 그대로 믿지 않고 로컬 알고리즘과 같은 기준으로 사후 검증한다. groups의 각 원소는
+// { members: [...] } 모양이면 되고, idOf로 각 member에서 학생 id를 뽑아 students와 대조한다.
+// 반환값이 빈 배열이면 통과 — 목표보다 적게 배정된 건(다른 카테고리가 그 자리를 메웠다면)
+// 문제 삼지 않고, 목표를 "초과"한 경우만 위반으로 본다.
+function findQuotaViolations(students, groups, categoryFn, categories, idOf) {
+  const groupSizes = groups.map(g => (g.members || []).length);
+  const quotas = computeCategoryQuotas(students, categoryFn, categories, groupSizes);
+  const byId = new Map(students.map(s => [s.id, s]));
+
+  const violations = [];
+  groups.forEach((group, groupIndex) => {
+    const counts = {};
+    (group.members || []).forEach((member) => {
+      const student = byId.get(idOf(member));
+      const category = student ? categoryFn(student) : undefined;
+      if (categories.includes(category)) counts[category] = (counts[category] || 0) + 1;
+    });
+    categories.forEach((category) => {
+      const actual = counts[category] || 0;
+      const expected = quotas[groupIndex]?.[category] ?? 0;
+      if (actual > expected) violations.push({ groupIndex, category, actual, expected });
+    });
+  });
+  return violations;
+}
+
+export function findGenderQuotaViolations(students, groups, idOf = (m) => m.id) {
+  return findQuotaViolations(students, groups, genderOf, GENDER_CATEGORIES, idOf);
+}
+
+export function findLearningLevelQuotaViolations(students, groups, idOf = (m) => m.id) {
+  return findQuotaViolations(students, groups, learningLevelOf, LEARNING_LEVEL_CATEGORIES, idOf);
+}
+
+// 후보에 대해 현재 모둠 조합 점수를 계산한다. 성별·학습수준은 이제 후보 풀 자체를
+// (applyCategoryQuota로) 미리 걸러서 보장하므로, 여기서는 회피/긍정 관계와 성격 균형만
+// 다룬다 — "이 자리에 누가 들어갈지"를 정하는 단계.
+function scoreCandidateForGroup(candidate, group, { avoidLinks, positiveLinks }) {
+  let score = 0;
+  const memberIds = group.map(m => m.id);
+
+  // 1. 회피 관계 패널티 (가장 높은 우선순위)
+  const avoidCount = avoidLinks.filter(l =>
+    (l.source === candidate.id && memberIds.includes(l.target)) ||
+    (l.target === candidate.id && memberIds.includes(l.source))
+  ).length;
+  score -= avoidCount * 100;
+
+  // 2. 긍정적 관계 보너스
+  const positiveCount = positiveLinks.filter(l =>
+    (l.source === candidate.id && memberIds.includes(l.target)) ||
+    (l.target === candidate.id && memberIds.includes(l.source))
+  ).length;
+  score += positiveCount * 10;
+
+  // 3. 성격 균형 (외향성)
+  const membersWithPersonality = group.filter(m => m.personalityData);
+  if (candidate.personalityData && membersWithPersonality.length > 0) {
+    const avgExtraversion = membersWithPersonality.reduce((s, m) => s + m.personalityData.extraversion, 0) / membersWithPersonality.length;
+    const idealExtraversion = 6 - avgExtraversion;
+    score -= Math.abs(candidate.personalityData.extraversion - idealExtraversion) * 2;
+  }
+
+  return score;
+}
+
+/**
+ * 모둠 분석 함수
+ */
+export function analyzeGroup(members, positiveLinks) {
+  let internalConnections = 0;
+  const memberIds = members.map(m => m.id);
+
+  positiveLinks.forEach(link => {
+    if (memberIds.includes(link.source) && memberIds.includes(link.target)) {
+      internalConnections++;
+    }
+  });
+
+  const maleCount = members.filter(m => m.gender === '남').length;
+  const femaleCount = members.filter(m => m.gender === '여').length;
+
+  const learningLevelCounts = {
+    '상': members.filter(m => m.learningLevel === '상').length,
+    '중상': members.filter(m => m.learningLevel === '중상').length,
+    '중': members.filter(m => m.learningLevel === '중').length,
+    '중하': members.filter(m => m.learningLevel === '중하').length,
+    '하': members.filter(m => m.learningLevel === '하').length,
+    '미지정': members.filter(m => !m.learningLevel || m.learningLevel === '').length,
+  };
+
+  const levelValues = members.map(m => LEARNING_LEVEL_MAP[m.learningLevel || '미지정'] || 3);
+  const avgLevel = levelValues.reduce((sum, val) => sum + val, 0) / levelValues.length;
+  const levelVariance = levelValues.reduce((sum, val) => sum + Math.pow(val - avgLevel, 2), 0) / levelValues.length;
+  const learningBalanceScore = Math.max(0, 100 - (levelVariance * 20));
+
+  const connectionScore = Math.min(internalConnections * 15, 45);
+  const genderScore = Math.max(0, 30 - Math.abs(maleCount - femaleCount) * 10);
+  const learningScore = learningBalanceScore * 0.25;
+  const balanceScore = connectionScore + genderScore + learningScore;
+
+  return {
+    internalConnections,
+    maleCount,
+    femaleCount,
+    learningLevelCounts,
+    avgLevel: Math.round(avgLevel * 10) / 10,
+    learningBalanceScore: Math.round(learningBalanceScore),
+    balanceScore,
+    expectedOutcome: generateExpectedOutcome(balanceScore, internalConnections),
+  };
+}
+
+export function generateExpectedOutcome(balanceScore) {
+  if (balanceScore >= 80) {
+    return '🌟 매우 협력적인 모둠이 될 것으로 예상됩니다. 리더십과 팔로워십이 잘 분산되어 있어 높은 성과를 기대할 수 있습니다.';
+  } else if (balanceScore >= 60) {
+    return '👍 균형잡힌 모둠입니다. 적절한 지도와 함께 좋은 협력 관계를 만들어갈 수 있습니다.';
+  } else if (balanceScore >= 40) {
+    return '⚠️ 관계 형성에 시간이 필요할 수 있습니다. 초기 아이스브레이킹 활동을 통해 친밀감을 높여주세요.';
+  }
+  return '🔧 특별한 관심이 필요한 모둠입니다. 교사의 적극적인 중재와 관계 개선 활동이 필요합니다.';
+}
+
+export function createOptimalGroups(students, {
+  groupSize = 4,
+  considerGender = false,
+  considerLearningLevel = false,
+  links = [],
+} = {}) {
+  const groups = [];
+  const remainingStudents = [...students];
+  const numGroups = Math.ceil(students.length / groupSize);
+  if (numGroups === 0) return groups;
+
+  const avoidLinks = links.filter(l => l.type === 'avoid');
+  const positiveLinks = links.filter(l => l.type !== 'avoid');
+  const leaderLinks = links.filter(l => l.type === 'leader');
+
+  // 자리 배정 먼저: 모둠별 크기를 미리 확정하고(마지막 모둠만 나머지 인원), 성별·학습수준
+  // 목표 인원을 그 크기 비례로 나눠둔다. 사람 채우기는 이 목표를 만족하는 후보들 중에서만
+  // 관계·성격 점수로 고른다.
+  const groupSizes = Array.from({ length: numGroups }, (_, i) => (
+    i < numGroups - 1 ? groupSize : students.length - groupSize * (numGroups - 1)
+  ));
+  const genderQuotas = considerGender
+    ? computeCategoryQuotas(students, genderOf, GENDER_CATEGORIES, groupSizes)
+    : null;
+  const levelQuotas = considerLearningLevel
+    ? computeCategoryQuotas(students, learningLevelOf, LEARNING_LEVEL_CATEGORIES, groupSizes)
+    : null;
+
+  for (let i = 0; i < numGroups; i++) {
+    const group = [];
+    const targetSize = groupSizes[i];
+
+    if (remainingStudents.length === 0) break;
+
+    // 첫 번째 학생부터 목표 인원을 존중해야 한다 — 안 그러면 계획이 첫 자리부터 어긋난다
+    // (예: 이 모둠의 여학생 목표가 0인데 리더십만 보고 여학생을 먼저 뽑아버리면, 이후
+    // 자리들이 그 어긋남을 못 바로잡을 수도 있다). 그래서 모든 자리(첫 자리 포함)를 같은
+    // 후보 풀 좁히기 절차를 거치게 하고, 그 안에서만 선택 기준(첫 자리=리더십, 이후=관계·
+    // 성격 점수)을 다르게 적용한다.
+    while (group.length < targetSize && remainingStudents.length > 0) {
+      let candidatePool = remainingStudents;
+      if (genderQuotas) candidatePool = applyCategoryQuota(candidatePool, group, genderQuotas[i], genderOf);
+      if (levelQuotas) candidatePool = applyCategoryQuota(candidatePool, group, levelQuotas[i], learningLevelOf);
+
+      let chosen;
+      if (group.length === 0) {
+        // 첫 번째 학생: 리더 지명 횟수 기준으로 선택
+        const sortedByLeadership = [...candidatePool].sort((a, b) => {
+          const aCount = leaderLinks.filter(l => l.target === a.id).length;
+          const bCount = leaderLinks.filter(l => l.target === b.id).length;
+          return bCount - aCount;
+        });
+        chosen = sortedByLeadership[0];
+      } else {
+        let bestScore = -Infinity;
+        chosen = candidatePool[0];
+        for (const candidate of candidatePool) {
+          const s = scoreCandidateForGroup(candidate, group, { avoidLinks, positiveLinks });
+          if (s > bestScore) {
+            bestScore = s;
+            chosen = candidate;
+          }
+        }
+      }
+
+      group.push(chosen);
+      remainingStudents.splice(remainingStudents.indexOf(chosen), 1);
+    }
+
+    const groupAnalysis = analyzeGroup(group, positiveLinks);
+    groups.push({ id: i + 1, members: group, analysis: groupAnalysis });
+  }
+
+  return groups;
+}

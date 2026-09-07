@@ -24,6 +24,7 @@ import {
     buildGroupFormationOutputContract,
     ensureDetailedGroupStrategy,
 } from '../../data/relationship-group-strategy.js';
+import { createOptimalGroups, findGenderQuotaViolations, findLearningLevelQuotaViolations } from './group-formation.js';
 import {
     buildFallbackRoleAssignments,
     buildRoleAnalysisOutputContract,
@@ -6204,7 +6205,7 @@ async function generateBasicGroups() {
     console.log('📊 유효한 학생 목록:', validStudents.map(s => `${s.id}번 ${s.name}`));
 
     const considerLearningLevel = document.getElementById('consider-group-learning-level')?.checked || false;
-    return createOptimalGroups(validStudents, groupSize, considerGender, considerLearningLevel);
+    return createOptimalGroups(validStudents, { groupSize, considerGender, considerLearningLevel, links: TeacherRelationship.sociogramData.links || [] });
 }
 
 /**
@@ -6507,7 +6508,53 @@ ${buildGroupFormationOutputContract({
                 
                 throw new Error(`${duplicateStudents.length}명의 학생이 중복 배정되었습니다`);
             }
-            
+
+            // 🔧 추가: 성별·학습수준 균형 목표 검증(2026-09-07) — 프롬프트에 "성별 균형을
+            // 고려하라"고 적어도 관계 점수가 강하면 AI가 무시할 수 있다(실제 사례: 여학생이
+            // 몇 명 없는데 그 여학생들끼리만 한 모둠에 몰림). 기본 알고리즘(createOptimalGroups)이
+            // 쓰는 것과 같은 목표 인원 기준으로 AI 결과도 사후 검증한다.
+            const idOfMember = (member) => member.studentId;
+            const genderViolations = considerGender
+                ? findGenderQuotaViolations(students, parsedResult.groups, idOfMember)
+                : [];
+            const levelViolations = considerLearningLevel
+                ? findLearningLevelQuotaViolations(studentsWithData, parsedResult.groups, idOfMember)
+                : [];
+            const balanceViolations = [...genderViolations, ...levelViolations];
+
+            if (balanceViolations.length > 0) {
+                console.error('❌ 성별/학습수준 균형 목표를 초과한 모둠:', balanceViolations);
+
+                if (validationRetryCount < maxValidationRetries) {
+                    validationRetryCount++;
+                    console.log(`🔄 균형 목표 초과로 인한 재시도 ${validationRetryCount}/${maxValidationRetries}`);
+
+                    const detail = balanceViolations
+                        .map(v => `${v.groupIndex + 1}번 모둠의 "${v.category}"가 ${v.actual}명(목표 ${v.expected}명 이하)`)
+                        .join(', ');
+                    const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 다음 모둠들이 성별/학습수준 균형 목표를 초과했습니다. 반드시 목표 인원 이하로 다시 배치해주세요: ${detail}**`;
+
+                    try {
+                        response = await callGeminiAPI(retryPrompt, {
+                            maxOutputTokens: 8000,
+                            maxRetries: 1,
+                            temperature: 0.2,
+                            responseMimeType: 'application/json',
+                            thinkingBudget: 1024
+                        });
+                        continue; // while 루프 계속
+                    } catch (retryError) {
+                        console.warn('재시도 실패:', retryError.message);
+                    }
+                }
+
+                // 재시도까지 다 써도 여전히 어긋나면, 성별/학습수준 균형이 수학적으로 보장되는
+                // 기본 알고리즘(createOptimalGroups)으로 전환한다 — AI의 창의성보다 균형 원칙을
+                // 지키는 쪽이 우선이다.
+                console.log('🔄 균형 목표 미달로 기본 알고리즘으로 폴백');
+                return await generateAIFallbackGroups();
+            }
+
             console.log('✅ 모든 학생이 올바르게 모둠에 배정되었습니다');
             console.log(`📊 총 ${assignedStudentIds.length}명 학생이 ${parsedResult.groups.length}개 모둠에 배정됨`);
             
@@ -6596,7 +6643,7 @@ async function generateAIFallbackGroups() {
     console.log('🔄 폴백 모둠 구성 대상 학생:', students.length + '명');
     
     // 기본 알고리즘으로 모둠 구성
-    const basicGroups = createOptimalGroups(students, groupSize, considerGender, considerLearningLevel);
+    const basicGroups = createOptimalGroups(students, { groupSize, considerGender, considerLearningLevel, links: TeacherRelationship.sociogramData.links || [] });
     
     // 🔧 추가: 폴백에서도 모든 학생이 포함되었는지 검증
     const allStudentIds = students.map(s => s.id);
@@ -6924,179 +6971,15 @@ function generateGroups() {
     });
     
     // 모둠 구성 알고리즘 실행
-    const groups = createOptimalGroups(students, groupSize, considerGender, considerLearningLevel);
-    
+    const groups = createOptimalGroups(students, { groupSize, considerGender, considerLearningLevel, links: TeacherRelationship.sociogramData.links || [] });
+
     // HTML 생성
     container.innerHTML = generateGroupsHTML(groups);
 }
 
-/**
- * 최적 모둠 구성 알고리즘
- * - 회피 관계 분리, 긍정 관계 활용, 성격 균형을 항상 반영
- * - 성별 균형·학습수준 균형은 체크박스 상태에 따라 추가 반영
- */
-function createOptimalGroups(students, groupSize, considerGender, considerLearningLevel = false) {
-    const groups = [];
-    const remainingStudents = [...students];
-    const numGroups = Math.ceil(students.length / groupSize);
-
-    console.log(`📋 ${numGroups}개 모둠 구성 (${groupSize}명씩), 성별고려=${considerGender}, 학습수준고려=${considerLearningLevel}`);
-
-    const links = TeacherRelationship.sociogramData.links || [];
-    const avoidLinks = links.filter(l => l.type === 'avoid');
-    const positiveLinks = links.filter(l => l.type !== 'avoid');
-    const leaderLinks = links.filter(l => l.type === 'leader');
-    const levelMap = { '상': 5, '중상': 4, '중': 3, '중하': 2, '하': 1, '미지정': 3 };
-
-    // 후보 학생에 대해 현재 모둠 조합 점수를 계산
-    function scoreCandidateForGroup(candidate, group) {
-        let score = 0;
-        const memberIds = group.map(m => m.id);
-
-        // 1. 회피 관계 패널티 (가장 높은 우선순위)
-        const avoidCount = avoidLinks.filter(l =>
-            (l.source === candidate.id && memberIds.includes(l.target)) ||
-            (l.target === candidate.id && memberIds.includes(l.source))
-        ).length;
-        score -= avoidCount * 100;
-
-        // 2. 긍정적 관계 보너스
-        const positiveCount = positiveLinks.filter(l =>
-            (l.source === candidate.id && memberIds.includes(l.target)) ||
-            (l.target === candidate.id && memberIds.includes(l.source))
-        ).length;
-        score += positiveCount * 10;
-
-        // 3. 성격 균형 (외향성 — 항상 반영)
-        const membersWithPersonality = group.filter(m => m.personalityData);
-        if (candidate.personalityData && membersWithPersonality.length > 0) {
-            const avgExtraversion = membersWithPersonality.reduce((s, m) => s + m.personalityData.extraversion, 0) / membersWithPersonality.length;
-            // 현재 평균이 높으면 내향적인 학생이 더 균형에 기여
-            const idealExtraversion = 6 - avgExtraversion;
-            score -= Math.abs(candidate.personalityData.extraversion - idealExtraversion) * 2;
-        }
-
-        // 4. 성별 균형 (체크 시)
-        if (considerGender) {
-            const currentMales = group.filter(s => s.gender === '남').length;
-            const currentFemales = group.filter(s => s.gender === '여').length;
-            if (currentMales > currentFemales && candidate.gender === '여') score += 30;
-            else if (currentFemales > currentMales && candidate.gender === '남') score += 30;
-            else if (currentMales !== currentFemales) score -= 10;
-        }
-
-        // 5. 학습수준 균형 (체크 시)
-        if (considerLearningLevel) {
-            const currentLevelValues = group.map(s => levelMap[s.learningLevel || '미지정'] || 3);
-            const avgLevel = currentLevelValues.reduce((a, b) => a + b, 0) / Math.max(currentLevelValues.length, 1);
-            const candidateLevel = levelMap[candidate.learningLevel || '미지정'] || 3;
-            // 평균에서 멀어질수록 균형 기여 (분산을 고르게)
-            const levelDeviation = Math.abs(candidateLevel - avgLevel);
-            // 분산이 낮으면 다른 극단의 학생이 더 균형에 기여
-            score += levelDeviation > 1 ? 15 : 0;
-            // 중간값(3) 기준으로 상하 균형
-            score -= Math.abs(candidateLevel - (6 - avgLevel)) * 3;
-        }
-
-        return score;
-    }
-
-    for (let i = 0; i < numGroups; i++) {
-        const group = [];
-        const targetSize = i < numGroups - 1 ? groupSize : remainingStudents.length;
-
-        if (remainingStudents.length === 0) break;
-
-        // 첫 번째 학생: 리더 지명 횟수 기준으로 선택
-        const sortedByLeadership = [...remainingStudents].sort((a, b) => {
-            const aCount = leaderLinks.filter(l => l.target === a.id).length;
-            const bCount = leaderLinks.filter(l => l.target === b.id).length;
-            return bCount - aCount;
-        });
-        const firstStudent = sortedByLeadership[0];
-        group.push(firstStudent);
-        remainingStudents.splice(remainingStudents.indexOf(firstStudent), 1);
-
-        // 나머지 학생: 점수 기반으로 매 자리마다 최적 후보 선택 (마지막 자리 포함)
-        while (group.length < targetSize && remainingStudents.length > 0) {
-            let bestScore = -Infinity;
-            let bestStudent = remainingStudents[0];
-
-            for (const candidate of remainingStudents) {
-                const s = scoreCandidateForGroup(candidate, group);
-                if (s > bestScore) {
-                    bestScore = s;
-                    bestStudent = candidate;
-                }
-            }
-
-            group.push(bestStudent);
-            remainingStudents.splice(remainingStudents.indexOf(bestStudent), 1);
-        }
-
-        const groupAnalysis = analyzeGroup(group, positiveLinks);
-        groups.push({ id: i + 1, members: group, analysis: groupAnalysis });
-    }
-
-    return groups;
-}
-
-/**
- * 모둠 분석 함수
- */
-function analyzeGroup(members, positiveLinks) {
-    // 모둠 내 관계 수 계산
-    let internalConnections = 0;
-    const memberIds = members.map(m => m.id);
-    
-    positiveLinks.forEach(link => {
-        if (memberIds.includes(link.source) && memberIds.includes(link.target)) {
-            internalConnections++;
-        }
-    });
-    
-    // 성별 분포
-    const maleCount = members.filter(m => m.gender === '남').length;
-    const femaleCount = members.filter(m => m.gender === '여').length;
-    
-    // 학습수준 분포
-    const learningLevelCounts = {
-        '상': members.filter(m => m.learningLevel === '상').length,
-        '중상': members.filter(m => m.learningLevel === '중상').length,
-        '중': members.filter(m => m.learningLevel === '중').length,
-        '중하': members.filter(m => m.learningLevel === '중하').length,
-        '하': members.filter(m => m.learningLevel === '하').length,
-        '미지정': members.filter(m => !m.learningLevel || m.learningLevel === '').length
-    };
-    
-    // 학습수준 균형 점수 계산 (분산이 작을수록 균형이 좋음)
-    const levelValues = members.map(m => {
-        const level = m.learningLevel || '미지정';
-        const levelMap = { '상': 5, '중상': 4, '중': 3, '중하': 2, '하': 1, '미지정': 3 };
-        return levelMap[level] || 3;
-    });
-    
-    const avgLevel = levelValues.reduce((sum, val) => sum + val, 0) / levelValues.length;
-    const levelVariance = levelValues.reduce((sum, val) => sum + Math.pow(val - avgLevel, 2), 0) / levelValues.length;
-    const learningBalanceScore = Math.max(0, 100 - (levelVariance * 20)); // 0-100 점수
-    
-    // 균형 점수 계산 (0-100)
-    const connectionScore = Math.min(internalConnections * 15, 45); // 최대 45점
-    const genderScore = Math.max(0, 30 - Math.abs(maleCount - femaleCount) * 10); // 최대 30점
-    const learningScore = learningBalanceScore * 0.25; // 최대 25점
-    const balanceScore = connectionScore + genderScore + learningScore;
-    
-    return {
-        internalConnections,
-        maleCount,
-        femaleCount,
-        learningLevelCounts,
-        avgLevel: Math.round(avgLevel * 10) / 10,
-        learningBalanceScore: Math.round(learningBalanceScore),
-        balanceScore,
-        expectedOutcome: generateExpectedOutcome(balanceScore, internalConnections)
-    };
-}
+// 최적 모둠 구성 알고리즘(createOptimalGroups)·모둠 분석(analyzeGroup)·예상 결과 문구
+// (generateExpectedOutcome)는 group-formation.js로 이전(순수 함수화 + 테스트 가능하게).
+// 성별 균형 고려 버그 수정 내역도 그 파일 상단 주석 참고(2026-09-07).
 
 /**
  * 모둠 HTML 생성
@@ -7145,21 +7028,6 @@ function generateGroupsHTML(groups) {
             ${groupsHTML}
         </div>
     `;
-}
-
-/**
- * 예상 결과 생성
- */
-function generateExpectedOutcome(balanceScore, connections) {
-    if (balanceScore >= 80) {
-        return '🌟 매우 협력적인 모둠이 될 것으로 예상됩니다. 리더십과 팔로워십이 잘 분산되어 있어 높은 성과를 기대할 수 있습니다.';
-    } else if (balanceScore >= 60) {
-        return '👍 균형잡힌 모둠입니다. 적절한 지도와 함께 좋은 협력 관계를 만들어갈 수 있습니다.';
-    } else if (balanceScore >= 40) {
-        return '⚠️ 관계 형성에 시간이 필요할 수 있습니다. 초기 아이스브레이킹 활동을 통해 친밀감을 높여주세요.';
-    } else {
-        return '🔧 특별한 관심이 필요한 모둠입니다. 교사의 적극적인 중재와 관계 개선 활동이 필요합니다.';
-    }
 }
 
 // 기존 showGuide 함수의 나머지 부분을 새로운 함수들로 분리
