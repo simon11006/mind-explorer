@@ -175,49 +175,86 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
         </button>
       </div>
 
-      {manualSizeMode && (
-        <section className="group-advanced-panel" aria-labelledby="group-size-settings-title">
-          <div className="group-panel-heading">
-            <div>
-              <h4 id="group-size-settings-title">모둠별 인원 설정</h4>
-              <p>모둠 수와 각 모둠의 인원을 입력하세요.</p>
+      {manualSizeMode ? (
+        <div className="group-manual-config-grid">
+          <section className="group-advanced-panel" aria-labelledby="group-size-settings-title">
+            <div className="group-panel-heading">
+              <div>
+                <h4 id="group-size-settings-title">모둠별 인원 설정</h4>
+                <p>모둠 수와 각 모둠의 인원을 입력하세요.</p>
+              </div>
             </div>
-          </div>
-          <div className="group-size-inputs">
-            <label className="group-size-count" htmlFor="manual-group-count">
-              <span>모둠 수:</span>
-              <input
-                id="manual-group-count"
-                type="number"
-                min="1"
-                value={groupCount}
-                onChange={(e) => handleGroupCountChange(e.target.value)}
-              />
-            </label>
-            <div className="group-size-input-grid">
-              {perGroupSizes.map((size, i) => (
-                // eslint-disable-next-line react/no-array-index-key -- 모둠 번호 자체가 안정적인 키
-                <label key={i} htmlFor={`manual-group-size-${i}`}>
-                  <span>{i + 1}모둠:</span>
-                  <input
-                    id={`manual-group-size-${i}`}
-                    type="number"
-                    min="0"
-                    value={size}
-                    onChange={(e) => handlePerGroupSizeChange(i, e.target.value)}
-                  />
-                  <em>명</em>
-                </label>
-              ))}
+            <div className="group-size-inputs">
+              <label className="group-size-count" htmlFor="manual-group-count">
+                <span>모둠 수:</span>
+                <input
+                  id="manual-group-count"
+                  type="number"
+                  min="1"
+                  value={groupCount}
+                  onChange={(e) => handleGroupCountChange(e.target.value)}
+                />
+              </label>
+              <div className="group-size-input-grid">
+                {perGroupSizes.map((size, i) => (
+                  // eslint-disable-next-line react/no-array-index-key -- 모둠 번호 자체가 안정적인 키
+                  <label key={i} htmlFor={`manual-group-size-${i}`}>
+                    <span>{i + 1}모둠:</span>
+                    <input
+                      id={`manual-group-size-${i}`}
+                      type="number"
+                      min="0"
+                      value={size}
+                      onChange={(e) => handlePerGroupSizeChange(i, e.target.value)}
+                    />
+                    <em>명</em>
+                  </label>
+                ))}
+              </div>
+              <span className={`group-size-total${sizeMismatch ? ' is-error' : ''}`}>
+                {`현재 합계: ${perGroupSizeTotal}명 / 전체 ${studentCount}명`}
+              </span>
             </div>
-            <span className={`group-size-total${sizeMismatch ? ' is-error' : ''}`}>
-              {`현재 합계: ${perGroupSizeTotal}명 / 전체 ${studentCount}명`}
-            </span>
-          </div>
-        </section>
+          </section>
+          <ManualPlacementPanel
+            students={students}
+            sortedStudents={sortedStudents}
+            pins={pins}
+            pinStudentDraft={pinStudentDraft}
+            pinGroupDraft={pinGroupDraft}
+            groupNumberOptions={groupNumberOptions}
+            error={error}
+            onStudentChange={setPinStudentDraft}
+            onGroupChange={setPinGroupDraft}
+            onAdd={handleAddPin}
+            onRemove={handleRemovePin}
+          />
+        </div>
+      ) : (
+        <ManualPlacementPanel
+          students={students}
+          sortedStudents={sortedStudents}
+          pins={pins}
+          pinStudentDraft={pinStudentDraft}
+          pinGroupDraft={pinGroupDraft}
+          groupNumberOptions={groupNumberOptions}
+          error={error}
+          onStudentChange={setPinStudentDraft}
+          onGroupChange={setPinGroupDraft}
+          onAdd={handleAddPin}
+          onRemove={handleRemovePin}
+        />
       )}
+    </div>
+  );
+}
 
-      <section className="group-pin-panel" aria-labelledby="group-pin-title">
+function ManualPlacementPanel({
+  students, sortedStudents, pins, pinStudentDraft, pinGroupDraft, groupNumberOptions, error,
+  onStudentChange, onGroupChange, onAdd, onRemove,
+}) {
+  return (
+    <section className="group-pin-panel" aria-labelledby="group-pin-title">
         <div className="group-panel-heading">
           <div>
             <h4 id="group-pin-title">학생 수동 배치</h4>
@@ -231,7 +268,7 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
               id="manual-pin-student"
               aria-label="학생 수동 배치:"
               value={pinStudentDraft}
-              onChange={(e) => setPinStudentDraft(e.target.value)}
+              onChange={(e) => onStudentChange(e.target.value)}
             >
               <option value="">학생 선택</option>
               {sortedStudents.map((s) => (
@@ -244,14 +281,14 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
             <select
               id="manual-pin-group"
               value={pinGroupDraft}
-              onChange={(e) => setPinGroupDraft(e.target.value)}
+              onChange={(e) => onGroupChange(e.target.value)}
             >
               {groupNumberOptions.map((n) => (
                 <option key={n} value={n}>{n}모둠</option>
               ))}
             </select>
           </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={handleAddPin}>추가</button>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onAdd}>추가</button>
         </div>
         {pins.length > 0 && (
           <ul className="group-pin-list">
@@ -260,14 +297,13 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
               return (
                 <li key={p.studentId} className="group-pin-chip">
                   {`${p.studentId}번 ${student?.name || ''} → ${p.groupNumber}모둠`}
-                  <button type="button" onClick={() => handleRemovePin(p.studentId)} aria-label="삭제">삭제</button>
+                  <button type="button" onClick={() => onRemove(p.studentId)} aria-label="삭제">삭제</button>
                 </li>
               );
             })}
           </ul>
         )}
         {error && <p className="group-error-text">{error}</p>}
-      </section>
-    </div>
+    </section>
   );
 }

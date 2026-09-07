@@ -3902,6 +3902,18 @@
     border-radius: 10px; background: white;
 }
 
+#teacher-dashboard .group-manual-config-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--mte-legacy-space-12px);
+}
+
+#teacher-dashboard .group-manual-config-grid > section {
+    height: 100%;
+    box-sizing: border-box;
+}
+
 #teacher-dashboard .group-advanced-panel { border-color: #c7d2fe; background: #f8faff; }
 
 #teacher-dashboard .group-panel-heading {
@@ -3958,6 +3970,7 @@
     #teacher-dashboard .group-controls { align-items: stretch; flex-direction: column; }
     #teacher-dashboard .group-controls .btn { align-self: stretch; }
     #teacher-dashboard .group-size-inputs { grid-template-columns: 1fr; align-items: stretch; }
+    #teacher-dashboard .group-manual-config-grid { grid-template-columns: 1fr; }
     #teacher-dashboard .group-size-count input[type="number"] { width: 100%; }
     #teacher-dashboard .group-size-total { white-space: normal; }
     #teacher-dashboard .group-form-field,
