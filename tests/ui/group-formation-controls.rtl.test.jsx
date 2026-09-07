@@ -86,6 +86,14 @@ describe('GroupFormationControls', () => {
     }));
   });
 
+  it('학생 수동 배치 선택 목록은 출석번호 오름차순으로 정렬한다', () => {
+    window.TeacherRelationship.sociogramData.nodes = [ROSTER[4], ROSTER[0], ROSTER[7], ROSTER[2]];
+    render(<GroupFormationControls onGenerate={vi.fn()} />);
+
+    const options = Array.from(screen.getByLabelText('학생 수동 배치:').options).map((option) => option.textContent);
+    expect(options).toEqual(['학생 선택', '1번 권율', '3번 민지', '5번 하은', '8번 시우']);
+  });
+
   it('같은 학생을 다시 지정하면 이전 핀을 대체한다(중복 없음)', () => {
     render(<GroupFormationControls onGenerate={vi.fn()} />);
 
@@ -97,7 +105,7 @@ describe('GroupFormationControls', () => {
     fireEvent.change(screen.getByLabelText('배치할 모둠 번호'), { target: { value: '2' } });
     fireEvent.click(screen.getByRole('button', { name: '추가' }));
 
-    expect(screen.getAllByText(/3번 민지/)).toHaveLength(1);
+    expect(document.querySelectorAll('.group-pin-chip')).toHaveLength(1);
     expect(screen.getByText(/3번 민지.*2모둠/)).toBeTruthy();
   });
 
@@ -106,10 +114,10 @@ describe('GroupFormationControls', () => {
     fireEvent.change(screen.getByLabelText('학생 수동 배치:'), { target: { value: '3' } });
     fireEvent.change(screen.getByLabelText('배치할 모둠 번호'), { target: { value: '1' } });
     fireEvent.click(screen.getByRole('button', { name: '추가' }));
-    expect(screen.getByText(/3번 민지/)).toBeTruthy();
+    expect(document.querySelector('.group-pin-chip')?.textContent).toMatch(/3번 민지/);
 
     fireEvent.click(screen.getByRole('button', { name: '삭제' }));
-    expect(screen.queryByText(/3번 민지/)).toBeNull();
+    expect(document.querySelector('.group-pin-chip')).toBeNull();
   });
 
   // 2026-09-07 코드 리뷰에서 발견: 균등 모드(모둠별 인원 직접 지정을 안 켠 상태)에서

@@ -41,6 +41,10 @@ function uniformGroupCapacity(studentCount, groupSize, groupCount, groupNumber) 
 export function GroupFormationControls({ onGenerate = () => {} }) {
   const students = getRosterStudents();
   const studentCount = students.length;
+  // 소시오그램 노드 배열은 조회 순서에 따라 달라질 수 있으므로, 교사가 빠르게 찾을 수
+  // 있도록 선택 목록에서는 항상 출석번호 오름차순으로 보여 준다. 원본 배열은 건드리지
+  // 않아 기존 분석/생성 로직의 순서는 그대로 보존한다.
+  const sortedStudents = [...students].sort((a, b) => Number(a.id) - Number(b.id));
 
   // window.TeacherRelationship.sociogramData.nodes는 비동기로(classic 코드가 Firestore를
   // 조회한 뒤) 채워지고, 이 컴포넌트는 전역을 직접 읽을 뿐이라 그 변화를 구독할 방법이
@@ -139,95 +143,114 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
   const groupNumberOptions = Array.from({ length: effectiveGroupCount }, (_, i) => i + 1);
 
   return (
-    // guide-header가 display:flex; flex-wrap:nowrap인 행이라, 프래그먼트로 여러 형제를
-    // 그대로 반환하면 그 형제들이 전부 guide-header의 flex 아이템이 되어 제목(h3)까지
-    // 같이 줄어든다(실측 확인: h3 폭이 45px까지 눌림). 이 컴포넌트는 항상 하나의 래퍼
-    // div로 감싸 guide-header 입장에서 flex 아이템 1개로만 보이게 한다.
     <div className="group-formation-controls">
       <div className="group-controls">
-        {!manualSizeMode && (
-          <>
-            <label htmlFor="group-size">모둠 인원:</label>
-            <select id="group-size" value={groupSize} onChange={(e) => setGroupSize(parseInt(e.target.value, 10))}>
-              <option value="3">3명</option>
-              <option value="4">4명</option>
-              <option value="5">5명</option>
-              <option value="6">6명</option>
-            </select>
-          </>
-        )}
-        <label>
-          <input type="checkbox" checked={manualSizeMode} onChange={handleToggleManualSize} />
-          모둠별 인원 직접 지정
-        </label>
-        <label>
-          <input type="checkbox" id="consider-gender" defaultChecked />
-          남녀 비율 고려
-        </label>
-        <label>
-          <input type="checkbox" id="consider-group-learning-level" defaultChecked />
-          학습 수준 고려
-        </label>
+        <div className="group-controls-options">
+          {!manualSizeMode && (
+            <label className="group-size-select" htmlFor="group-size">
+              모둠 인원
+              <select id="group-size" value={groupSize} onChange={(e) => setGroupSize(parseInt(e.target.value, 10))}>
+                <option value="3">3명</option>
+                <option value="4">4명</option>
+                <option value="5">5명</option>
+                <option value="6">6명</option>
+              </select>
+            </label>
+          )}
+          <label>
+            <input type="checkbox" checked={manualSizeMode} onChange={handleToggleManualSize} />
+            모둠별 인원 직접 지정
+          </label>
+          <label>
+            <input type="checkbox" id="consider-gender" defaultChecked />
+            남녀 비율 고려
+          </label>
+          <label>
+            <input type="checkbox" id="consider-group-learning-level" defaultChecked />
+            학습 수준 고려
+          </label>
+        </div>
         <button className="btn btn-primary btn-sm" type="button" onClick={handleGenerate}>
-          <i className="bx bx-refresh" /> 생성
+          <i className="bx bx-refresh" /> 모둠 생성
         </button>
       </div>
 
       {manualSizeMode && (
-        <div className="group-advanced-panel">
+        <section className="group-advanced-panel" aria-labelledby="group-size-settings-title">
+          <div className="group-panel-heading">
+            <div>
+              <h4 id="group-size-settings-title">모둠별 인원 설정</h4>
+              <p>모둠 수와 각 모둠의 인원을 입력하세요.</p>
+            </div>
+          </div>
           <div className="group-size-inputs">
-            <label htmlFor="manual-group-count">모둠 수:</label>
-            <input
-              id="manual-group-count"
-              type="number"
-              min="1"
-              value={groupCount}
-              onChange={(e) => handleGroupCountChange(e.target.value)}
-            />
-            {perGroupSizes.map((size, i) => (
-              // eslint-disable-next-line react/no-array-index-key -- 모둠 번호 자체가 안정적인 키
-              <label key={i} htmlFor={`manual-group-size-${i}`}>
-                {i + 1}모둠:
-                <input
-                  id={`manual-group-size-${i}`}
-                  type="number"
-                  min="0"
-                  value={size}
-                  onChange={(e) => handlePerGroupSizeChange(i, e.target.value)}
-                />
-                명
-              </label>
-            ))}
+            <label className="group-size-count" htmlFor="manual-group-count">
+              <span>모둠 수:</span>
+              <input
+                id="manual-group-count"
+                type="number"
+                min="1"
+                value={groupCount}
+                onChange={(e) => handleGroupCountChange(e.target.value)}
+              />
+            </label>
+            <div className="group-size-input-grid">
+              {perGroupSizes.map((size, i) => (
+                // eslint-disable-next-line react/no-array-index-key -- 모둠 번호 자체가 안정적인 키
+                <label key={i} htmlFor={`manual-group-size-${i}`}>
+                  <span>{i + 1}모둠:</span>
+                  <input
+                    id={`manual-group-size-${i}`}
+                    type="number"
+                    min="0"
+                    value={size}
+                    onChange={(e) => handlePerGroupSizeChange(i, e.target.value)}
+                  />
+                  <em>명</em>
+                </label>
+              ))}
+            </div>
             <span className={`group-size-total${sizeMismatch ? ' is-error' : ''}`}>
               {`현재 합계: ${perGroupSizeTotal}명 / 전체 ${studentCount}명`}
             </span>
           </div>
-        </div>
+        </section>
       )}
 
-      <div className="group-pin-panel">
+      <section className="group-pin-panel" aria-labelledby="group-pin-title">
+        <div className="group-panel-heading">
+          <div>
+            <h4 id="group-pin-title">학생 수동 배치</h4>
+            <p>학생과 모둠을 선택한 뒤 추가하면 AI가 해당 배치를 유지합니다.</p>
+          </div>
+        </div>
         <div className="group-pin-form">
-          <label htmlFor="manual-pin-student">학생 수동 배치:</label>
-          <select
-            id="manual-pin-student"
-            value={pinStudentDraft}
-            onChange={(e) => setPinStudentDraft(e.target.value)}
-          >
-            <option value="">학생 선택</option>
-            {students.map((s) => (
-              <option key={s.id} value={s.id}>{`${s.name} (${s.id}번)`}</option>
-            ))}
-          </select>
-          <label htmlFor="manual-pin-group">배치할 모둠 번호</label>
-          <select
-            id="manual-pin-group"
-            value={pinGroupDraft}
-            onChange={(e) => setPinGroupDraft(e.target.value)}
-          >
-            {groupNumberOptions.map((n) => (
-              <option key={n} value={n}>{n}모둠</option>
-            ))}
-          </select>
+          <div className="group-form-field">
+            <label htmlFor="manual-pin-student">학생 선택</label>
+            <select
+              id="manual-pin-student"
+              aria-label="학생 수동 배치:"
+              value={pinStudentDraft}
+              onChange={(e) => setPinStudentDraft(e.target.value)}
+            >
+              <option value="">학생 선택</option>
+              {sortedStudents.map((s) => (
+                <option key={s.id} value={s.id}>{`${s.id}번 ${s.name}`}</option>
+              ))}
+            </select>
+          </div>
+          <div className="group-form-field">
+            <label htmlFor="manual-pin-group">배치할 모둠 번호</label>
+            <select
+              id="manual-pin-group"
+              value={pinGroupDraft}
+              onChange={(e) => setPinGroupDraft(e.target.value)}
+            >
+              {groupNumberOptions.map((n) => (
+                <option key={n} value={n}>{n}모둠</option>
+              ))}
+            </select>
+          </div>
           <button type="button" className="btn btn-secondary btn-sm" onClick={handleAddPin}>추가</button>
         </div>
         {pins.length > 0 && (
@@ -244,7 +267,7 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
           </ul>
         )}
         {error && <p className="group-error-text">{error}</p>}
-      </div>
+      </section>
     </div>
   );
 }

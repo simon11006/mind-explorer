@@ -232,11 +232,13 @@ export function TeacherRelationshipsView({
             <i className="bx bx-bulb" /> 교육적 활용 가이드
           </h2>
           <div className="guide-containers">
-            <div className="guide-container">
+            <div className="guide-container group-formation-guide">
               <div className="guide-header">
                 <h3>
                   <i className="bx bx-group" /> AI 모둠 구성 추천
                 </h3>
+              </div>
+              <div className="group-formation-settings">
                 <GroupFormationControls onGenerate={onGenerateGroups} />
               </div>
               <div className="guide-content" id="group-guide-content" />

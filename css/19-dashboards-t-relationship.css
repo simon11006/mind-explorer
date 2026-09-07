@@ -3861,3 +3861,106 @@
     font-weight: 600;
     color: var(--mte-legacy-dc2626);
 }
+
+/* AI 모둠 구성 설정: 제목 행과 폼을 분리해 긴 입력 폼이 제목 폭을 밀어내지 않도록 한다. */
+#teacher-dashboard .group-formation-guide .guide-header { align-items: center; }
+#teacher-dashboard .group-formation-guide .guide-header h3 { min-width: 0; }
+
+#teacher-dashboard .group-formation-settings {
+    padding: var(--mte-legacy-space-16px) var(--mte-legacy-space-24px);
+    background: var(--mte-legacy-f8fafc);
+    border-bottom: 1px solid var(--mte-legacy-e2e8f0);
+}
+
+#teacher-dashboard .group-formation-controls { display: grid; gap: var(--mte-legacy-space-12px); width: 100%; }
+
+#teacher-dashboard .group-controls {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--mte-legacy-space-12px);
+    padding-bottom: var(--mte-legacy-space-12px); border-bottom: 1px solid var(--mte-legacy-e2e8f0);
+}
+
+#teacher-dashboard .group-controls-options {
+    display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+}
+
+#teacher-dashboard .group-controls label { font-size: var(--mte-legacy-fs-0p875rem); cursor: pointer; }
+#teacher-dashboard .group-controls .group-size-select { gap: 8px; }
+
+#teacher-dashboard .group-controls select,
+#teacher-dashboard .group-pin-form select,
+#teacher-dashboard .group-size-inputs input[type="number"] {
+    min-height: 36px; border: 1px solid var(--mte-legacy-d1d5db); border-radius: 6px;
+    background: white; color: var(--mte-legacy-374151); font-size: var(--mte-legacy-fs-0p875rem);
+}
+
+#teacher-dashboard .group-controls select { min-width: 72px; padding: 4px 8px; }
+#teacher-dashboard .group-controls .btn { min-height: 36px; padding: 6px 14px; font-size: var(--mte-legacy-fs-0p875rem); }
+
+#teacher-dashboard .group-advanced-panel,
+#teacher-dashboard .group-pin-panel {
+    margin: 0; padding: var(--mte-legacy-space-16px); border: 1px solid var(--mte-legacy-e2e8f0);
+    border-radius: 10px; background: white;
+}
+
+#teacher-dashboard .group-advanced-panel { border-color: #c7d2fe; background: #f8faff; }
+
+#teacher-dashboard .group-panel-heading {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: var(--mte-legacy-space-12px);
+    margin-bottom: var(--mte-legacy-space-12px);
+}
+
+#teacher-dashboard .group-panel-heading h4 {
+    margin: 0; color: var(--mte-legacy-1e293b); font-size: var(--mte-legacy-fs-1rem); font-weight: 700;
+}
+
+#teacher-dashboard .group-panel-heading p {
+    margin: 4px 0 0; color: var(--mte-legacy-64748b); font-size: var(--mte-legacy-fs-0p8rem);
+}
+
+#teacher-dashboard .group-size-inputs {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: var(--mte-legacy-space-12px);
+}
+
+#teacher-dashboard .group-size-count,
+#teacher-dashboard .group-size-input-grid label,
+#teacher-dashboard .group-form-field {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: var(--mte-legacy-374151);
+    font-size: var(--mte-legacy-fs-0p8rem); font-weight: 600; white-space: normal;
+}
+
+#teacher-dashboard .group-size-count input[type="number"] { width: 72px; padding: 4px 8px; }
+
+#teacher-dashboard .group-size-input-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr)); gap: 8px; }
+#teacher-dashboard .group-size-input-grid label { position: relative; }
+#teacher-dashboard .group-size-input-grid input[type="number"] { width: 100%; padding: 4px 26px 4px 8px; }
+
+#teacher-dashboard .group-size-input-grid em {
+    position: absolute; right: 9px; bottom: 10px; color: var(--mte-legacy-64748b);
+    font-size: var(--mte-legacy-fs-0p75rem); font-style: normal; font-weight: 500;
+}
+
+#teacher-dashboard .group-size-total {
+    padding: 9px 10px; border-radius: 6px; background: var(--mte-legacy-f3f4f6); color: var(--mte-legacy-374151);
+    font-size: var(--mte-legacy-fs-0p8rem); font-weight: 600; white-space: nowrap;
+}
+
+#teacher-dashboard .group-size-total.is-error { background: #fef2f2; color: #b91c1c; }
+
+#teacher-dashboard .group-pin-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--mte-legacy-space-12px); }
+#teacher-dashboard .group-form-field select { min-width: 180px; padding: 4px 30px 4px 10px; }
+#teacher-dashboard .group-pin-form .btn { min-height: 36px; padding: 6px 16px; }
+#teacher-dashboard .group-pin-list { margin-top: var(--mte-legacy-space-12px); }
+#teacher-dashboard .group-pin-chip { padding: 6px 10px; }
+#teacher-dashboard .group-error-text { margin-top: var(--mte-legacy-space-8px); }
+
+@media (max-width: 768px) {
+    #teacher-dashboard .group-formation-settings { padding: var(--mte-legacy-space-12px) var(--mte-legacy-space-16px); }
+    #teacher-dashboard .group-controls { align-items: stretch; flex-direction: column; }
+    #teacher-dashboard .group-controls .btn { align-self: stretch; }
+    #teacher-dashboard .group-size-inputs { grid-template-columns: 1fr; align-items: stretch; }
+    #teacher-dashboard .group-size-count input[type="number"] { width: 100%; }
+    #teacher-dashboard .group-size-total { white-space: normal; }
+    #teacher-dashboard .group-form-field,
+    #teacher-dashboard .group-form-field select { width: 100%; }
+    #teacher-dashboard .group-pin-form .btn { width: 100%; }
+}
