@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { RelationshipNetworkPanel } from './RelationshipNetworkPanel.jsx';
+import { GroupFormationControls } from './GroupFormationControls.jsx';
 
 // 교사 학급 정보 — classic이 세팅하는 전역(TeacherDashboard.teacherInfo)에서 읽는다.
 // (app-classic import는 테스트 환경에서 부작용이 커서 피한다.)
@@ -77,7 +78,7 @@ export function TeacherRelationshipsView({
   needsFilter = false,
   onMonthChange = () => window.onRelationshipMonthChange?.(),
   onGenerateAIAnalysis = () => window.generateAIComprehensiveAnalysis?.(true),
-  onGenerateGroups = () => window.generateGroupsWithAI?.(true),
+  onGenerateGroups = (manualConfig) => window.generateGroupsWithAI?.(true, manualConfig),
   onGenerateRoleGuide = () => window.generateAIRoleGuideWithOptions?.(),
   onGenerateActivityGuide = () => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true),
 }) {
@@ -236,26 +237,7 @@ export function TeacherRelationshipsView({
                 <h3>
                   <i className="bx bx-group" /> AI 모둠 구성 추천
                 </h3>
-                <div className="group-controls">
-                  <label htmlFor="group-size">모둠 인원:</label>
-                  <select id="group-size" onChange={onGenerateGroups}>
-                    <option value="3">3명</option>
-                    <option value="4">4명</option>
-                    <option value="5">5명</option>
-                    <option value="6">6명</option>
-                  </select>
-                  <label>
-                    <input type="checkbox" id="consider-gender" defaultChecked onChange={onGenerateGroups} />
-                    남녀 비율 고려
-                  </label>
-                  <label>
-                    <input type="checkbox" id="consider-group-learning-level" defaultChecked onChange={onGenerateGroups} />
-                    학습 수준 고려
-                  </label>
-                  <button className="btn btn-primary btn-sm" type="button" onClick={onGenerateGroups}>
-                    <i className="bx bx-refresh" /> 생성
-                  </button>
-                </div>
+                <GroupFormationControls onGenerate={onGenerateGroups} />
               </div>
               <div className="guide-content" id="group-guide-content" />
             </div>

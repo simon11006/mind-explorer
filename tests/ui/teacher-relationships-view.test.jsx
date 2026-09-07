@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import { TeacherRelationshipsView } from '../../src/ui/teacher-relationships/TeacherRelationshipsView.jsx';
+import { GroupFormationControls } from '../../src/ui/teacher-relationships/GroupFormationControls.jsx';
 
 function collectText(node, acc = []) {
   if (node == null) return acc;
@@ -19,6 +20,19 @@ function collectText(node, acc = []) {
 
 function hasText(node, text) {
   return collectText(node).join('').includes(text);
+}
+
+// flatten()과 달리 함수형 컴포넌트를 "호출"하지 않고 원본 엘리먼트 트리를 그대로 훑는다
+// (컴포넌트 자체를 찾을 때 쓴다 — flatten()은 함수형 컴포넌트 노드 자체는 out에 넣지
+// 않고 곧장 그 결과물 속으로 재귀하므로, 컴포넌트 참조로 찾는 용도에는 안 맞는다).
+function findByType(node, type, found = []) {
+  if (node == null || typeof node !== 'object') return found;
+  if (Array.isArray(node)) { node.forEach((c) => findByType(c, type, found)); return found; }
+  if (node.type === type) found.push(node);
+  const ch = node.props?.children;
+  if (Array.isArray(ch)) ch.forEach((c) => findByType(c, type, found));
+  else if (ch != null) findByType(ch, type, found);
+  return found;
 }
 
 function flatten(node, out = []) {
@@ -77,11 +91,17 @@ describe('TeacherRelationshipsView', () => {
     expect(hasText(tree, 'AI 모둠 구성 추천')).toBe(true);
   });
 
-  it('renders group-size select', () => {
-    const tree = TeacherRelationshipsView({});
-    const nodes = flatten(tree);
-    const groupSizeSelect = nodes.find(n => n.props?.id === 'group-size');
-    expect(groupSizeSelect).toBeTruthy();
+  // 2026-09-07: GroupFormationControls(useState 사용)로 옮긴 뒤로는 이 얕은 트리 순회
+  // 방식(TeacherRelationshipsView를 순수 함수처럼 호출)으로 내부(select/체크박스 등)를
+  // 들여다볼 수 없다(훅 위반이 조용히 무시됨) — "onGenerateGroups로 올바르게 위임했는지"만
+  // 여기서 확인하고, 실제 상호작용(onChange 없음, 생성 버튼 동작, 배정 합계 검증 등)은
+  // tests/ui/group-formation-controls.rtl.test.jsx가 진짜 렌더링으로 검증한다.
+  it('renders GroupFormationControls wired to onGenerateGroups', () => {
+    const onGenerateGroups = vi.fn();
+    const tree = TeacherRelationshipsView({ onGenerateGroups });
+    const [controls] = findByType(tree, GroupFormationControls);
+    expect(controls).toBeTruthy();
+    expect(controls.props.onGenerate).toBe(onGenerateGroups);
   });
 
   it('calls onGenerateAIAnalysis when 재생성 button in AI section clicked', () => {
