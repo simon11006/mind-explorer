@@ -23,11 +23,12 @@ import {
     buildGroupFormationFallbackStrategy,
     buildGroupFormationOutputContract,
     buildManualPlacementInstructions,
+    assignFallbackGroupRoles,
     ensureDetailedGroupStrategy,
 } from '../../data/relationship-group-strategy.js';
 import {
     createOptimalGroups, findGenderQuotaViolations, findLearningLevelQuotaViolations,
-    findGroupSizeViolations, findPinViolations,
+    findGroupSizeViolations, findGroupRoleViolations, findPinViolations,
 } from './group-formation.js';
 import {
     buildFallbackRoleAssignments,
@@ -6524,7 +6525,8 @@ ${buildGroupFormationOutputContract({
             const pinViolations = pins.length > 0
                 ? findPinViolations(parsedResult.groups, pins, (m) => m.studentId)
                 : [];
-            const placementViolations = [...sizeViolations, ...pinViolations];
+            const roleViolations = findGroupRoleViolations(parsedResult.groups);
+            const placementViolations = [...sizeViolations, ...pinViolations, ...roleViolations];
 
             if (placementViolations.length > 0) {
                 console.error('❌ 모둠 인원/수동 배치 조건을 어긴 결과:', placementViolations);
@@ -6539,7 +6541,10 @@ ${buildGroupFormationOutputContract({
                     const pinDetail = pinViolations
                         .map(v => `학생 ${v.studentId}번이 ${v.actualGroupNumber ?? '어디에도'} 배치됨(반드시 ${v.expectedGroupNumber}모둠이어야 함)`)
                         .join(', ');
-                    const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 모둠 인원/수동 배치 조건을 어겼습니다. 반드시 지켜서 다시 배치해주세요.${sizeDetail ? ` 인원 조건: ${sizeDetail}.` : ''}${pinDetail ? ` 수동 배치 조건: ${pinDetail}.` : ''}**`;
+                    const roleDetail = roleViolations
+                        .map(v => `${v.groupIndex + 1}모둠의 ${v.role} 역할이 ${v.actual}명(정확히 ${v.expected}명이어야 함)`)
+                        .join(', ');
+                    const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 모둠 인원·수동 배치·역할 조건을 어겼습니다. 반드시 지켜서 다시 배치해주세요.${sizeDetail ? ` 인원 조건: ${sizeDetail}.` : ''}${pinDetail ? ` 수동 배치 조건: ${pinDetail}.` : ''}${roleDetail ? ` 역할 조건: ${roleDetail}.` : ''}**`;
 
                     try {
                         response = await callGeminiAPI(retryPrompt, {
@@ -6645,14 +6650,17 @@ ${buildGroupFormationOutputContract({
         }
         } // while 루프 종료
         
-        return ensureDetailedGroupStrategy(parsedResult, {
+        return {
+            ...ensureDetailedGroupStrategy(parsedResult, {
             studentCount: students.length,
             groupCount: parsedResult.groups.length,
             positiveCount: validLinks.filter(link => link.type !== 'avoid').length,
             avoidCount: validLinks.filter(link => link.type === 'avoid').length,
             considerGender,
             considerLearningLevel,
-        });
+            }),
+            source: 'ai',
+        };
         
     } catch (error) {
         console.log("AI 모둠 구성 중 복구 가능한 오류가 있어 기본 모둠 구성으로 전환합니다:", error.message);
@@ -6732,18 +6740,25 @@ async function generateAIFallbackGroups(manualConfig = null) {
     
     // AI 응답 형식으로 변환
     return {
-        groups: basicGroups.map(group => ({
-            groupNumber: group.id,
-            members: group.members.map(member => ({
-                studentId: member.id,
-                studentName: member.name,
-                gender: member.gender,
-                role: "도우미", // 기본 역할
-                reason: "교우관계 데이터 기반 배치"
-            })),
-            groupCharacteristics: group.analysis.expectedOutcome,
-            teachingTips: [`균형 점수 ${group.analysis.balanceScore}점의 모둠입니다`]
-        })),
+        source: 'fallback',
+        groups: basicGroups.map(group => {
+            const roleByStudentId = assignFallbackGroupRoles(
+                group.members,
+                TeacherRelationship.sociogramData.links || [],
+            );
+            return {
+                groupNumber: group.id,
+                members: group.members.map(member => ({
+                    studentId: member.id,
+                    studentName: member.name,
+                    gender: member.gender,
+                    role: roleByStudentId.get(member.id),
+                    reason: "교우관계 데이터 기반 자동 배치"
+                })),
+                groupCharacteristics: group.analysis.expectedOutcome,
+                teachingTips: [`균형 점수 ${group.analysis.balanceScore}점의 모둠입니다`]
+            };
+        }),
         overallStrategy: buildGroupFormationFallbackStrategy({
             studentCount: students.length,
             groupCount: basicGroups.length,
@@ -6837,12 +6852,21 @@ function formatAIGroupsResult(aiResult) {
 
     // AI 응답의 모든 자유 텍스트에서 마크다운 별표(** / *)를 제거한다.
     const stripMd = (s) => (s == null ? '' : String(s)).replace(/\*\*/g, '').replace(/\*/g, '');
+    // 이전 폴백 결과에는 source가 없었다. "모든 역할=도우미"와 균형 점수 지도 팁이라는
+    // 고유한 모양을 함께 확인해, 이미 캐시된 구 폴백 결과도 AI 분석인 것처럼 보이지 않게 한다.
+    const looksLikeLegacyFallback = aiResult.groups.every(group => (
+        (group.members || []).every(member => member.role === '도우미') &&
+        /^균형 점수 \d+점의 모둠입니다$/.test(group.teachingTips?.[0] || '')
+    ));
+    const isAIGenerated = aiResult.source !== 'fallback' && !looksLikeLegacyFallback;
+    const sourceLabel = isAIGenerated ? 'AI 구성' : '자동 구성';
+    const analysisLabel = isAIGenerated ? 'AI 분석' : '자동 분석';
 
     const groupsHTML = aiResult.groups.map(group => `
         <div class="group-card">
             <div class="group-title">
                 ${group.groupNumber}모둠
-                <span class="balance-score">AI 구성</span>
+                <span class="balance-score">${sourceLabel}</span>
             </div>
             <div class="group-members">
                 ${group.members.map(member => {
@@ -6863,7 +6887,7 @@ function formatAIGroupsResult(aiResult) {
             </div>
             <div class="ai-group-analysis" style="background: #f0f9ff; border-radius: 6px; padding: 12px; margin-top: 12px; border: 1px solid #bae6fd;">
                 <div style="font-size: 0.8rem; color: #0c4a6e; font-weight: 600; margin-bottom: 8px;">
-                    <i class='bx bx-brain'></i> AI 분석
+                    <i class='bx ${isAIGenerated ? 'bx-brain' : 'bx-cog'}'></i> ${analysisLabel}
                 </div>
                 <div style="font-size: 0.85rem; color: #0c4a6e; line-height: 1.4; margin-bottom: 8px; text-align: justify;">
                     ${stripMd(group.groupCharacteristics)}
@@ -6881,14 +6905,16 @@ function formatAIGroupsResult(aiResult) {
 
     return `
         <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
-            <h5 style="margin: 0 0 8px 0; color: #065f46; font-weight: 600;">🎯 AI 구성 전략</h5>
+            <h5 style="margin: 0 0 8px 0; color: #065f46; font-weight: 600;">🎯 ${isAIGenerated ? 'AI 구성 전략' : '자동 구성 전략'}</h5>
             <p style="margin: 0; font-size: 0.9rem; color: #065f46; line-height: 1.5; text-align: justify;">${overallStrategyText}</p>
         </div>
 
         <div class="groups-info" style="margin-bottom: 16px; padding: 12px; background: #f0f9ff; border-radius: 8px; border: 1px solid #bae6fd;">
             <p style="margin: 0; font-size: 0.875rem; color: #0c4a6e;">
                 <i class='bx bx-info-circle'></i>
-                AI가 교우관계와 성격검사 결과를 종합하여 최적의 모둠을 구성했습니다.
+                ${isAIGenerated
+                    ? 'AI가 교우관계와 성격검사 결과를 종합하여 모둠을 구성했습니다.'
+                    : 'AI 응답을 사용할 수 없어, 교우관계 데이터 기반 자동 알고리즘으로 모둠을 구성했습니다.'}
             </p>
         </div>
 

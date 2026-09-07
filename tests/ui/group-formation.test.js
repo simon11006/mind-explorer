@@ -9,7 +9,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   createOptimalGroups, analyzeGroup, generateExpectedOutcome,
   findGenderQuotaViolations, findLearningLevelQuotaViolations,
-  findGroupSizeViolations, findPinViolations,
+  findGroupSizeViolations, findGroupRoleViolations, findPinViolations,
 } from '../../src/ui/teacher-relationship/group-formation.js';
 
 function makeStudent(id, gender, extra = {}) {
@@ -304,6 +304,15 @@ describe('findGroupSizeViolations / findPinViolations — 모둠별 인원·수�
     expect(violations).toEqual([{ groupIndex: 1, actual: 2, expected: 5 }]);
   });
 
+  it('지정한 모둠 수보다 많은 여분 모둠도 위반으로 잡아낸다', () => {
+    const groups = [
+      { groupNumber: 1, members: [{ studentId: 1 }, { studentId: 2 }] },
+      { groupNumber: 2, members: [{ studentId: 3 }, { studentId: 4 }] },
+      { groupNumber: 3, members: [{ studentId: 5 }] },
+    ];
+    expect(findGroupSizeViolations(groups, [2, 2])).toContainEqual({ groupIndex: 2, actual: 1, expected: 0 });
+  });
+
   it('모둠 크기가 목표와 정확히 같으면 위반이 없다', () => {
     const groups = [
       { members: [{ studentId: 1 }, { studentId: 2 }] },
@@ -336,6 +345,17 @@ describe('findGroupSizeViolations / findPinViolations — 모둠별 인원·수�
     ];
     const pins = [{ studentId: 1, groupNumber: 1 }, { studentId: 3, groupNumber: 2 }];
     expect(findPinViolations(groups, pins, (m) => m.studentId)).toEqual([]);
+  });
+
+  it('AI가 한 모둠의 역할을 모두 도우미로 주면 위반으로 잡아낸다', () => {
+    const groups = [{
+      members: [1, 2, 3, 4].map((studentId) => ({ studentId, role: '도우미' })),
+    }];
+    expect(findGroupRoleViolations(groups)).toEqual([
+      { groupIndex: 0, role: '모둠장', actual: 0, expected: 1 },
+      { groupIndex: 0, role: '발표자', actual: 0, expected: 1 },
+      { groupIndex: 0, role: '기록자', actual: 0, expected: 1 },
+    ]);
   });
 });
 

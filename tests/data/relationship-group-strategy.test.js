@@ -3,6 +3,7 @@ import {
   buildGroupFormationFallbackStrategy,
   buildGroupFormationOutputContract,
   buildManualPlacementInstructions,
+  assignFallbackGroupRoles,
   ensureDetailedGroupStrategy,
 } from '../../src/data/relationship-group-strategy.js';
 
@@ -36,6 +37,19 @@ describe('relationship group strategy', () => {
     expect(strategy).toContain('5개의 회피 관계');
     expect(strategy).toContain('성별');
     expect(strategy).toContain('학습수준');
+  });
+
+  it('assigns varied roles when the local fallback creates a group', () => {
+    const members = [
+      { id: 1, personalityData: { extraversion: 3, conscientiousness: 3 } },
+      { id: 2, personalityData: { extraversion: 5, conscientiousness: 2 } },
+      { id: 3, personalityData: { extraversion: 2, conscientiousness: 5 } },
+      { id: 4, personalityData: { extraversion: 1, conscientiousness: 1 } },
+    ];
+    const roles = assignFallbackGroupRoles(members, [{ source: 1, target: 1, type: 'leader' }]);
+
+    expect(roles.get(1)).toBe('모둠장');
+    expect([...roles.values()].sort()).toEqual(['기록자', '도우미', '모둠장', '발표자'].sort());
   });
 
   it('expands a generic AI strategy but preserves a detailed one', () => {

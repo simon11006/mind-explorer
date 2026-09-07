@@ -84,6 +84,44 @@ export function buildGroupFormationFallbackStrategy({
   return `전체 ${studentCount}명을 ${groupCount}개 모둠으로 나누면서 ${positiveCount}개의 긍정 관계는 협력의 연결고리로 분산하고, ${avoidCount}개의 회피 관계는 가능한 서로 다른 모둠에 배치했습니다. 관계 선택이 많은 학생과 관계 지원이 필요한 학생이 한 모둠에 과도하게 몰리지 않도록 조정하고, 외향성·친화성·성실성 등 서로 다른 강점이 보완되도록 구성했습니다. ${optionSentence ? `${optionSentence}. ` : ''}첫 활동에서는 모둠장에게 의견 조정, 발표자에게 참여 촉진, 기록자에게 과정 정리, 도우미에게 소외 학생 확인을 맡기고 실제 상호작용을 관찰해 다음 활동 전에 필요한 학생만 미세 조정하는 것이 좋습니다.`;
 }
 
+// AI 호출이 실패하거나 결과가 필수 조건을 지키지 않아 로컬 알고리즘으로 전환될 때도,
+// 모든 학생을 같은 "도우미"로 표시하지 않도록 관계·성격 정보로 모둠 안 역할을 정한다.
+// 반환 Map의 키는 학생 번호, 값은 모둠 활동 역할이다.
+export function assignFallbackGroupRoles(members = [], links = []) {
+  const remaining = [...members];
+  const roles = new Map();
+  const positiveLinks = links.filter((link) => link.type !== 'avoid');
+
+  const count = (predicate) => links.filter(predicate).length;
+  const score = (student, role) => {
+    const id = student.id;
+    const leadership = count((link) => link.type === 'leader' && link.target === id);
+    const incoming = count((link) => positiveLinks.includes(link) && link.target === id);
+    const outgoing = count((link) => positiveLinks.includes(link) && link.source === id);
+    const extraversion = Number(student.personalityData?.extraversion) || 0;
+    const conscientiousness = Number(student.personalityData?.conscientiousness) || 0;
+
+    if (role === '모둠장') return leadership * 100 + incoming * 10 + extraversion;
+    if (role === '발표자') return extraversion * 100 + outgoing * 10 + incoming;
+    return conscientiousness * 100 + outgoing * 10 + incoming;
+  };
+
+  const choose = (role) => {
+    if (remaining.length === 0) return;
+    const chosen = remaining.reduce((best, student) => {
+      const difference = score(student, role) - score(best, role);
+      if (difference !== 0) return difference > 0 ? student : best;
+      return Number(student.id) < Number(best.id) ? student : best;
+    });
+    roles.set(chosen.id, role);
+    remaining.splice(remaining.indexOf(chosen), 1);
+  };
+
+  ['모둠장', '발표자', '기록자'].forEach(choose);
+  remaining.forEach((student) => roles.set(student.id, '도우미'));
+  return roles;
+}
+
 export function ensureDetailedGroupStrategy(result, context) {
   if (!result || typeof result !== 'object') return result;
   const strategy = typeof result.overallStrategy === 'string' ? result.overallStrategy.trim() : '';

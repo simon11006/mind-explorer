@@ -155,6 +155,31 @@ export function findGroupSizeViolations(groups, expectedGroupSizes) {
     const actual = (group?.members || []).length;
     if (actual !== expected) violations.push({ groupIndex, actual, expected });
   });
+  // 지정된 모둠 수보다 많은 모둠을 AI가 만들면, 앞쪽 모둠의 인원만 맞춰도 통과해
+  // 버리는 빈틈이 있었다. 직접 지정 모드에서는 여분 모둠 자체가 위반이다.
+  byGroupNumber.forEach((group, groupNumber) => {
+    if (groupNumber > expectedGroupSizes.length) {
+      violations.push({ groupIndex: groupNumber - 1, actual: (group.members || []).length, expected: 0 });
+    }
+  });
+  return violations;
+}
+
+// AI가 역할을 전부 같은 값으로 채우지 않도록 모둠별 최소 역할 구성을 확인한다.
+// 3명 이상 모둠에는 모둠장·발표자·기록자가 각각 한 명씩 있어야 하며, 4명부터는
+// 남은 학생을 도우미로 둔다. 1~2명 모둠은 강제로 역할을 모두 요구하지 않는다.
+export function findGroupRoleViolations(groups) {
+  const requiredRoles = ['모둠장', '발표자', '기록자'];
+  const violations = [];
+  groups.forEach((group, groupIndex) => {
+    const members = group.members || [];
+    if (members.length < requiredRoles.length) return;
+    const roles = members.map((member) => member.role);
+    requiredRoles.forEach((role) => {
+      const count = roles.filter((value) => value === role).length;
+      if (count !== 1) violations.push({ groupIndex, role, actual: count, expected: 1 });
+    });
+  });
   return violations;
 }
 
