@@ -6663,17 +6663,19 @@ ${buildGroupFormationOutputContract({
 /**
  * AI 폴백용 기본 모둠 구성 생성
  */
-async function generateAIFallbackGroups() {
+async function generateAIFallbackGroups(manualConfig = null) {
     console.log('🔄 AI 폴백 모둠 구성 생성');
-    
+
     // 🔧 추가: 소시오그램 데이터에서 전학간 학생 자동 제거
     await cleanupSociogramData();
-    
+
     const allStudents = TeacherRelationship.sociogramData.nodes;
+    const groupSizes = manualConfig?.groupSizes || null;
+    const pins = manualConfig?.pins || [];
     const groupSize = parseInt(document.getElementById('group-size')?.value || 4);
     const considerGender = document.getElementById('consider-gender')?.checked || false;
-    const considerLearningLevel = document.getElementById('consider-learning-level')?.checked || false;
-    
+    const considerLearningLevel = document.getElementById('consider-group-learning-level')?.checked || false;
+
     // 🔧 수정: 현재 학급에 실제로 등록된 학생 ID 목록 가져오기
     const currentStudentIds = await getCurrentStudentList();
     console.log('📋 폴백 - 현재 학급 등록 학생 ID 목록:', currentStudentIds.sort());
@@ -6695,7 +6697,10 @@ async function generateAIFallbackGroups() {
     console.log('🔄 폴백 모둠 구성 대상 학생:', students.length + '명');
     
     // 기본 알고리즘으로 모둠 구성
-    const basicGroups = createOptimalGroups(students, { groupSize, considerGender, considerLearningLevel, links: TeacherRelationship.sociogramData.links || [] });
+    const basicGroups = createOptimalGroups(students, {
+        groupSize, groupSizes, considerGender, considerLearningLevel, pins,
+        links: TeacherRelationship.sociogramData.links || [],
+    });
     
     // 🔧 추가: 폴백에서도 모든 학생이 포함되었는지 검증
     const allStudentIds = students.map(s => s.id);
@@ -6999,31 +7004,36 @@ function generateFallbackGroupAnalysis(groups) {
 /**
  * 기본 모둠 구성 생성 함수 (기존 로직 유지)
  */
-function generateGroups() {
+function generateGroups(manualConfig = null) {
     console.log('🏫 모둠 구성 생성 시작');
-    
+
     if (!TeacherRelationship.sociogramData || !TeacherRelationship.sociogramData.nodes) {
         console.warn('⚠️ 소시오그램 데이터 없음');
         return;
     }
-    
+
     const container = document.getElementById('group-guide-content');
     if (!container) return;
-    
+
     const students = TeacherRelationship.sociogramData.nodes;
+    const groupSizes = manualConfig?.groupSizes || null;
+    const pins = manualConfig?.pins || [];
     const groupSize = parseInt(document.getElementById('group-size')?.value || 4);
     const considerGender = document.getElementById('consider-gender')?.checked || false;
-    const considerLearningLevel = document.getElementById('consider-learning-level')?.checked || false;
-    
-    console.log('📊 모둠 구성 설정:', { 
-        totalStudents: students.length, 
-        groupSize, 
+    const considerLearningLevel = document.getElementById('consider-group-learning-level')?.checked || false;
+
+    console.log('📊 모둠 구성 설정:', {
+        totalStudents: students.length,
+        groupSize,
         considerGender,
-        considerLearningLevel 
+        considerLearningLevel
     });
-    
+
     // 모둠 구성 알고리즘 실행
-    const groups = createOptimalGroups(students, { groupSize, considerGender, considerLearningLevel, links: TeacherRelationship.sociogramData.links || [] });
+    const groups = createOptimalGroups(students, {
+        groupSize, groupSizes, considerGender, considerLearningLevel, pins,
+        links: TeacherRelationship.sociogramData.links || [],
+    });
 
     // HTML 생성
     container.innerHTML = generateGroupsHTML(groups);
