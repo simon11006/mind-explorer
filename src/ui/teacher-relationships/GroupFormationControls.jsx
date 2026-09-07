@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 // 교우관계 소시오그램 학생 목록 — app-classic import는 테스트 환경 부작용이 커서 피하고
 // (TeacherRelationshipsView.jsx의 getTeacherClassInfo()와 같은 관례), window 전역을
@@ -41,6 +41,20 @@ function uniformGroupCapacity(studentCount, groupSize, groupCount, groupNumber) 
 export function GroupFormationControls({ onGenerate = () => {} }) {
   const students = getRosterStudents();
   const studentCount = students.length;
+
+  // window.TeacherRelationship.sociogramData.nodes는 비동기로(classic 코드가 Firestore를
+  // 조회한 뒤) 채워지고, 이 컴포넌트는 전역을 직접 읽을 뿐이라 그 변화를 구독할 방법이
+  // 없다 — React는 "관련 없는 전역이 바뀌었으니 다시 그려라"를 알 도리가 없다. 그래서
+  // 학생 목록이 비어 있는 동안만 짧은 간격으로 재렌더를 유도해 데이터가 채워졌는지
+  // 확인한다(채워지면 studentCount>0이 되어 아래 effect가 스스로 멈춘다). 이게 없으면
+  // 페이지를 새로고침한 뒤 다른 조작(체크박스 클릭 등)을 먼저 하기 전까지 "학생 수동
+  // 배치" 드롭다운이 영영 비어 있었다(2026-09-07, 실제 교사 계정 라이브 검증에서 발견).
+  const [, forceRosterRecheck] = useState(0);
+  useEffect(() => {
+    if (studentCount > 0) return undefined;
+    const id = setInterval(() => forceRosterRecheck((t) => t + 1), 400);
+    return () => clearInterval(id);
+  }, [studentCount]);
 
   const [groupSize, setGroupSize] = useState(4);
   const [manualSizeMode, setManualSizeMode] = useState(false);

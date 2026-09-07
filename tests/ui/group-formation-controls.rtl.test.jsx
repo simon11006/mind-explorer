@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import React from 'react';
-import { render, cleanup, fireEvent, screen } from '@testing-library/react';
+import { render, cleanup, fireEvent, screen, act } from '@testing-library/react';
 import { GroupFormationControls } from '../../src/ui/teacher-relationships/GroupFormationControls.jsx';
 
 // 8명 — 기본 모둠 인원(4명)일 때 2모둠이 자연스럽게 존재해야, 수동 배치 테스트가
@@ -133,6 +133,25 @@ describe('GroupFormationControls', () => {
 
     expect(screen.getByText(/3모둠 정원\(1명\)/)).toBeTruthy();
     expect(screen.queryByText(/9번.*3모둠/)).toBeNull();
+  });
+
+  // 2026-09-07 실제 교사 계정 라이브 검증에서 발견: 소시오그램 데이터는 classic 코드가
+  // Firestore 조회를 마친 뒤에야 window.TeacherRelationship에 채워지는데, 이 컴포넌트는
+  // 그 변화를 구독할 방법이 없어서 마운트 시점에 데이터가 아직 없으면 다른 조작(체크박스
+  // 클릭 등)을 먼저 하기 전까지 "학생 수동 배치" 목록이 영영 빈 채로 남아 있었다.
+  it('마운트 시 학생 데이터가 비어 있어도, 나중에 채워지면 다른 조작 없이 학생 목록이 저절로 갱신된다', () => {
+    vi.useFakeTimers();
+    window.TeacherRelationship.sociogramData.nodes = []; // 아직 로딩 전을 흉내냄
+    render(<GroupFormationControls onGenerate={vi.fn()} />);
+    expect(screen.getByLabelText('학생 수동 배치:').children).toHaveLength(1); // "학생 선택"뿐
+
+    // classic 코드가 Firestore 조회를 마치고 뒤늦게 채워 넣는 상황을 흉내낸다 — 이 컴포넌트
+    // 쪽에서는 아무 조작도 하지 않는다.
+    window.TeacherRelationship.sociogramData.nodes = ROSTER;
+    act(() => { vi.advanceTimersByTime(500); });
+
+    expect(screen.getByLabelText('학생 수동 배치:').children.length).toBeGreaterThan(1);
+    vi.useRealTimers();
   });
 
   it('남녀 비율 고려/학습 수준 고려 체크박스는 여전히 기존 id로 렌더된다(classic이 DOM으로 읽음)', () => {
