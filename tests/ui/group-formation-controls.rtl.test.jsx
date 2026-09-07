@@ -4,11 +4,17 @@ import React from 'react';
 import { render, cleanup, fireEvent, screen } from '@testing-library/react';
 import { GroupFormationControls } from '../../src/ui/teacher-relationships/GroupFormationControls.jsx';
 
+// 8명 — 기본 모둠 인원(4명)일 때 2모둠이 자연스럽게 존재해야, 수동 배치 테스트가
+// 모둠 번호 select를 인위적으로 넓히지 않고도 "2모둠"을 실제로 고를 수 있다.
 const ROSTER = [
   { id: 1, name: '권율', gender: '여' },
   { id: 2, name: '지우', gender: '남' },
   { id: 3, name: '민지', gender: '여' },
   { id: 4, name: '서준', gender: '남' },
+  { id: 5, name: '하은', gender: '여' },
+  { id: 6, name: '도윤', gender: '남' },
+  { id: 7, name: '수아', gender: '여' },
+  { id: 8, name: '시우', gender: '남' },
 ];
 
 beforeEach(() => {
@@ -42,12 +48,12 @@ describe('GroupFormationControls', () => {
     // 기본값(모둠당 균등 배분)이 아니라 일부러 어긋나게 만든다.
     const sizeInputs = screen.getAllByLabelText(/\d모둠:/);
     fireEvent.change(sizeInputs[0], { target: { value: '1' } });
-    fireEvent.change(sizeInputs[1], { target: { value: '1' } }); // 합계 2 ≠ 전체 4명
+    fireEvent.change(sizeInputs[1], { target: { value: '1' } }); // 합계 2 ≠ 전체 8명
 
     fireEvent.click(screen.getByRole('button', { name: /생성/ }));
 
     expect(onGenerate).not.toHaveBeenCalled();
-    expect(screen.getByText(/배정 합계.*4명/)).toBeTruthy();
+    expect(screen.getByText(/배정 합계.*8명/)).toBeTruthy();
   });
 
   it('배정 합계가 맞으면 groupSizes와 함께 onGenerate가 호출된다', () => {
@@ -56,12 +62,12 @@ describe('GroupFormationControls', () => {
     fireEvent.click(screen.getByLabelText('모둠별 인원 직접 지정'));
     fireEvent.change(screen.getByLabelText('모둠 수:'), { target: { value: '2' } });
     const sizeInputs = screen.getAllByLabelText(/\d모둠:/);
-    fireEvent.change(sizeInputs[0], { target: { value: '1' } });
-    fireEvent.change(sizeInputs[1], { target: { value: '3' } });
+    fireEvent.change(sizeInputs[0], { target: { value: '3' } });
+    fireEvent.change(sizeInputs[1], { target: { value: '5' } });
 
     fireEvent.click(screen.getByRole('button', { name: /생성/ }));
 
-    expect(onGenerate).toHaveBeenCalledWith(expect.objectContaining({ groupSizes: [1, 3], pins: [] }));
+    expect(onGenerate).toHaveBeenCalledWith(expect.objectContaining({ groupSizes: [3, 5], pins: [] }));
   });
 
   it('학생을 모둠에 지정하면 목록에 나타나고, 생성 시 pins로 전달된다', () => {

@@ -100,12 +100,10 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
     });
   }
 
-  // 수동 배치 대상 모둠 번호는 현재 계산된 모둠 수보다 넉넉하게 제공한다 — 학생을
-  // 먼저 배치하고 나중에 모둠 인원/수를 조정하는 순서도 막지 않기 위해서다.
-  const groupNumberOptions = Array.from(
-    { length: Math.max(effectiveGroupCount, studentCount, 1) },
-    (_, i) => i + 1,
-  );
+  // 수동 배치 대상 모둠 번호는 현재 유효한 모둠 수(effectiveGroupCount)로 제한한다 —
+  // 존재하지 않을 모둠 번호를 미리 고를 수 있게 하면, 그 핀이 생성 시점에 조용히
+  // 무시되는 함정이 생긴다(createOptimalGroups는 범위 밖 핀을 경고 없이 버림).
+  const groupNumberOptions = Array.from({ length: effectiveGroupCount }, (_, i) => i + 1);
 
   return (
     <>
