@@ -22,9 +22,13 @@ import {
 import {
     buildGroupFormationFallbackStrategy,
     buildGroupFormationOutputContract,
+    buildManualPlacementInstructions,
     ensureDetailedGroupStrategy,
 } from '../../data/relationship-group-strategy.js';
-import { createOptimalGroups, findGenderQuotaViolations, findLearningLevelQuotaViolations } from './group-formation.js';
+import {
+    createOptimalGroups, findGenderQuotaViolations, findLearningLevelQuotaViolations,
+    findGroupSizeViolations, findPinViolations,
+} from './group-formation.js';
 import {
     buildFallbackRoleAssignments,
     buildRoleAnalysisOutputContract,
@@ -6025,7 +6029,7 @@ async function initializeGroupGuideWithPrompt(students) {
 /**
  * AI 기반 모둠 구성 생성 함수
  */
-async function generateGroupsWithAI(forceRefresh = false) {
+async function generateGroupsWithAI(forceRefresh = false, manualConfig = null) {
     console.log('🤖 AI 기반 모둠 구성 생성 시작', { forceRefresh });
     
     // 재생성 시 캐시 삭제
@@ -6127,7 +6131,7 @@ async function generateGroupsWithAI(forceRefresh = false) {
         `;
         
         // AI가 직접 모둠 구성
-        const aiGroups = await callGeminiForGroupFormation();
+        const aiGroups = await callGeminiForGroupFormation(manualConfig);
         
         // 결과 표시
         const groupHTML = formatAIGroupsResult(aiGroups);
@@ -6167,7 +6171,7 @@ async function generateGroupsWithAI(forceRefresh = false) {
         `;
         
         // 기본 모둠 구성 표시
-        setTimeout(() => generateGroups(), 1000);
+        setTimeout(() => generateGroups(manualConfig), 1000);
     }
 }
 
@@ -6211,7 +6215,7 @@ async function generateBasicGroups() {
 /**
  * AI가 직접 모둠을 구성하는 함수
  */
-async function callGeminiForGroupFormation() {
+async function callGeminiForGroupFormation(manualConfig = null) {
     console.log('🤖 AI 모둠 구성 요청 시작');
     
     // 🔧 추가: 소시오그램 데이터에서 전학간 학생 자동 제거
@@ -6220,10 +6224,12 @@ async function callGeminiForGroupFormation() {
     // 학생 데이터 준비
     const allStudents = TeacherRelationship.sociogramData.nodes;
     const links = TeacherRelationship.sociogramData.links;
+    const groupSizes = manualConfig?.groupSizes || null;
+    const pins = manualConfig?.pins || [];
     const groupSize = parseInt(document.getElementById('group-size')?.value || 4);
     const considerGender = document.getElementById('consider-gender')?.checked || false;
     const considerLearningLevel = document.getElementById('consider-group-learning-level')?.checked || false;
-    
+
     console.log('🎯 모둠 구성 옵션:', {
         groupSize,
         considerGender,
@@ -6318,8 +6324,10 @@ ${studentsWithData.map(student => `
 **🚨 필수 조건 (절대 지켜야 함):**
 - 현재 학급에 등록된 전체 ${students.length}명의 학생이 모두 포함되어야 합니다 (한 명도 빠뜨리면 안 됩니다)
 - 위에 제시된 학생 목록에 있는 학생들만 사용해야 합니다 (존재하지 않는 학생 번호를 임의로 생성하면 안 됩니다)
-- 각 모둠은 가능한 한 ${groupSize}명으로 구성하되, 전체 학생 수를 ${groupSize}로 나눈 나머지가 있으면 일부 모둠은 ${groupSize + 1}명 또는 ${groupSize - 1}명으로 구성할 수 있습니다
+- ${groupSizes ? '아래 "모둠 인원 지정"에 명시된 각 모둠의 인원수를 정확히 지켜야 합니다' : `각 모둠은 가능한 한 ${groupSize}명으로 구성하되, 전체 학생 수를 ${groupSize}로 나눈 나머지가 있으면 일부 모둠은 ${groupSize + 1}명 또는 ${groupSize - 1}명으로 구성할 수 있습니다`}
 - 모든 학생의 studentId와 studentName이 위에 제시된 정보와 정확히 일치해야 합니다
+
+${buildManualPlacementInstructions({ groupSizes, pins, students })}
 
 **교육적 원칙:**
 1. 성격적 보완 관계 (외향적-내향적, 리더십-팔로워십 등)
@@ -6338,6 +6346,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
 ${buildGroupFormationOutputContract({
     studentCount: students.length,
     groupSize,
+    groupSizes,
     positiveCount: validLinks.filter(link => link.type !== 'avoid').length,
     avoidCount: validLinks.filter(link => link.type === 'avoid').length,
     considerGender,
@@ -6509,6 +6518,49 @@ ${buildGroupFormationOutputContract({
                 throw new Error(`${duplicateStudents.length}명의 학생이 중복 배정되었습니다`);
             }
 
+            // 🔧 추가: 모둠 인원/수동 배치 검증(2026-09-07) — groupSizes/pins가 지정된
+            // 경우에만 검사한다(균등 모드는 기존처럼 ±1 오차를 허용).
+            const sizeViolations = groupSizes ? findGroupSizeViolations(parsedResult.groups, groupSizes) : [];
+            const pinViolations = pins.length > 0
+                ? findPinViolations(parsedResult.groups, pins, (m) => m.studentId)
+                : [];
+            const placementViolations = [...sizeViolations, ...pinViolations];
+
+            if (placementViolations.length > 0) {
+                console.error('❌ 모둠 인원/수동 배치 조건을 어긴 결과:', placementViolations);
+
+                if (validationRetryCount < maxValidationRetries) {
+                    validationRetryCount++;
+                    console.log(`🔄 모둠 인원/수동 배치 위반으로 인한 재시도 ${validationRetryCount}/${maxValidationRetries}`);
+
+                    const sizeDetail = sizeViolations
+                        .map(v => `${v.groupIndex + 1}번 모둠이 ${v.actual}명(정확히 ${v.expected}명이어야 함)`)
+                        .join(', ');
+                    const pinDetail = pinViolations
+                        .map(v => `학생 ${v.studentId}번이 ${v.actualGroupNumber ?? '어디에도'} 배치됨(반드시 ${v.expectedGroupNumber}모둠이어야 함)`)
+                        .join(', ');
+                    const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 모둠 인원/수동 배치 조건을 어겼습니다. 반드시 지켜서 다시 배치해주세요.${sizeDetail ? ` 인원 조건: ${sizeDetail}.` : ''}${pinDetail ? ` 수동 배치 조건: ${pinDetail}.` : ''}**`;
+
+                    try {
+                        response = await callGeminiAPI(retryPrompt, {
+                            maxOutputTokens: 8000,
+                            maxRetries: 1,
+                            temperature: 0.2,
+                            responseMimeType: 'application/json',
+                            thinkingBudget: 1024
+                        });
+                        continue; // while 루프 계속
+                    } catch (retryError) {
+                        console.warn('재시도 실패:', retryError.message);
+                    }
+                }
+
+                // 재시도까지 다 써도 여전히 어긋나면, 모둠 인원/수동 배치가 100% 보장되는
+                // 기본 알고리즘(createOptimalGroups)으로 전환한다.
+                console.log('🔄 모둠 인원/수동 배치 미달로 기본 알고리즘으로 폴백');
+                return await generateAIFallbackGroups(manualConfig);
+            }
+
             // 🔧 추가: 성별·학습수준 균형 목표 검증(2026-09-07) — 프롬프트에 "성별 균형을
             // 고려하라"고 적어도 관계 점수가 강하면 AI가 무시할 수 있다(실제 사례: 여학생이
             // 몇 명 없는데 그 여학생들끼리만 한 모둠에 몰림). 기본 알고리즘(createOptimalGroups)이
@@ -6589,7 +6641,7 @@ ${buildGroupFormationOutputContract({
             
             // 기본 모둠 구성으로 폴백
             console.log('🔄 기본 알고리즘으로 폴백');
-            return await generateAIFallbackGroups();
+            return await generateAIFallbackGroups(manualConfig);
         }
         } // while 루프 종료
         
@@ -6604,7 +6656,7 @@ ${buildGroupFormationOutputContract({
         
     } catch (error) {
         console.log("AI 모둠 구성 중 복구 가능한 오류가 있어 기본 모둠 구성으로 전환합니다:", error.message);
-        return await generateAIFallbackGroups();
+        return await generateAIFallbackGroups(manualConfig);
     }
 }
 
