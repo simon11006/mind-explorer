@@ -51,7 +51,6 @@ describe('relationship group strategy', () => {
     expect(roles.get(1)).toBe('모둠장');
     expect([...roles.values()].sort()).toEqual(['기록자', '도우미', '모둠장', '발표자'].sort());
   });
-
   it('expands a generic AI strategy but preserves a detailed one', () => {
     const shortResult = ensureDetailedGroupStrategy({ overallStrategy: '균형 있게 구성했습니다.', groups: [] }, CONTEXT);
     expect(shortResult.overallStrategy.length).toBeGreaterThan(180);

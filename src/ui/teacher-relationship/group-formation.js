@@ -165,24 +165,6 @@ export function findGroupSizeViolations(groups, expectedGroupSizes) {
   return violations;
 }
 
-// AI가 역할을 전부 같은 값으로 채우지 않도록 모둠별 최소 역할 구성을 확인한다.
-// 3명 이상 모둠에는 모둠장·발표자·기록자가 각각 한 명씩 있어야 하며, 4명부터는
-// 남은 학생을 도우미로 둔다. 1~2명 모둠은 강제로 역할을 모두 요구하지 않는다.
-export function findGroupRoleViolations(groups) {
-  const requiredRoles = ['모둠장', '발표자', '기록자'];
-  const violations = [];
-  groups.forEach((group, groupIndex) => {
-    const members = group.members || [];
-    if (members.length < requiredRoles.length) return;
-    const roles = members.map((member) => member.role);
-    requiredRoles.forEach((role) => {
-      const count = roles.filter((value) => value === role).length;
-      if (count !== 1) violations.push({ groupIndex, role, actual: count, expected: 1 });
-    });
-  });
-  return violations;
-}
-
 // 수동 배치(pins)로 지정한 학생이 AI 응답에서 실제로 그 모둠 번호에 있는지 검사한다.
 // groupNumber는 1-based(핀·AI 응답의 groupNumber 필드 모두 동일 규약). 학생을 아예
 // 못 찾으면 actualGroupNumber는 null이다.

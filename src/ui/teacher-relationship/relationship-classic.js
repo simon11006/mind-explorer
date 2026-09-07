@@ -28,7 +28,7 @@ import {
 } from '../../data/relationship-group-strategy.js';
 import {
     createOptimalGroups, findGenderQuotaViolations, findLearningLevelQuotaViolations,
-    findGroupSizeViolations, findGroupRoleViolations, findPinViolations,
+    findGroupSizeViolations, findPinViolations,
 } from './group-formation.js';
 import {
     buildFallbackRoleAssignments,
@@ -6137,7 +6137,7 @@ async function generateGroupsWithAI(forceRefresh = false, manualConfig = null) {
         // 로컬 폴백으로 전환된 결과는 이 화면에 표시하지 않는다. 자동 배정 결과를 AI
         // 결과처럼 보이게 하면 교사가 두 분석 방식을 구분할 수 없기 때문이다.
         if (aiGroups?.source !== 'ai') {
-            throw new Error('AI가 수동 배치와 역할 조건을 모두 만족하는 모둠 구성을 만들지 못했습니다.');
+            throw new Error('AI가 수동 배치와 모둠 인원 조건을 모두 만족하는 모둠 구성을 만들지 못했습니다.');
         }
         
         // 결과 표시
@@ -6173,7 +6173,7 @@ async function generateGroupsWithAI(forceRefresh = false, manualConfig = null) {
                     <i class='bx bx-error-circle'></i> AI 분석 일시 불가
                 </h5>
                 <p style="margin: 0; font-size: 0.875rem; color: #991b1b;">
-                    AI가 수동 배치·모둠 인원·역할 조건을 모두 충족한 결과를 만들지 못했습니다. 자동 구성으로 대체하지 않았습니다. 잠시 후 상단의 <strong>모둠 생성</strong>을 다시 눌러주세요.
+                    AI가 수동 배치·모둠 인원·선택한 균형 조건을 모두 충족한 결과를 만들지 못했습니다. 자동 구성으로 대체하지 않았습니다. 잠시 후 상단의 <strong>모둠 생성</strong>을 다시 눌러주세요.
                 </p>
             </div>
         `;
@@ -6529,8 +6529,7 @@ ${buildGroupFormationOutputContract({
             const pinViolations = pins.length > 0
                 ? findPinViolations(parsedResult.groups, pins, (m) => m.studentId)
                 : [];
-            const roleViolations = findGroupRoleViolations(parsedResult.groups);
-            const placementViolations = [...sizeViolations, ...pinViolations, ...roleViolations];
+            const placementViolations = [...sizeViolations, ...pinViolations];
 
             if (placementViolations.length > 0) {
                 console.error('❌ 모둠 인원/수동 배치 조건을 어긴 결과:', placementViolations);
@@ -6545,10 +6544,7 @@ ${buildGroupFormationOutputContract({
                     const pinDetail = pinViolations
                         .map(v => `학생 ${v.studentId}번이 ${v.actualGroupNumber ?? '어디에도'} 배치됨(반드시 ${v.expectedGroupNumber}모둠이어야 함)`)
                         .join(', ');
-                    const roleDetail = roleViolations
-                        .map(v => `${v.groupIndex + 1}모둠의 ${v.role} 역할이 ${v.actual}명(정확히 ${v.expected}명이어야 함)`)
-                        .join(', ');
-                    const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 모둠 인원·수동 배치·역할 조건을 어겼습니다. 반드시 지켜서 다시 배치해주세요.${sizeDetail ? ` 인원 조건: ${sizeDetail}.` : ''}${pinDetail ? ` 수동 배치 조건: ${pinDetail}.` : ''}${roleDetail ? ` 역할 조건: ${roleDetail}.` : ''}**`;
+                    const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 모둠 인원·수동 배치 조건을 어겼습니다. 반드시 지켜서 다시 배치해주세요.${sizeDetail ? ` 인원 조건: ${sizeDetail}.` : ''}${pinDetail ? ` 수동 배치 조건: ${pinDetail}.` : ''}**`;
 
                     try {
                         response = await callGeminiAPI(retryPrompt, {

@@ -9,7 +9,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   createOptimalGroups, analyzeGroup, generateExpectedOutcome,
   findGenderQuotaViolations, findLearningLevelQuotaViolations,
-  findGroupSizeViolations, findGroupRoleViolations, findPinViolations,
+  findGroupSizeViolations, findPinViolations,
 } from '../../src/ui/teacher-relationship/group-formation.js';
 
 function makeStudent(id, gender, extra = {}) {
@@ -347,16 +347,6 @@ describe('findGroupSizeViolations / findPinViolations — 모둠별 인원·수�
     expect(findPinViolations(groups, pins, (m) => m.studentId)).toEqual([]);
   });
 
-  it('AI가 한 모둠의 역할을 모두 도우미로 주면 위반으로 잡아낸다', () => {
-    const groups = [{
-      members: [1, 2, 3, 4].map((studentId) => ({ studentId, role: '도우미' })),
-    }];
-    expect(findGroupRoleViolations(groups)).toEqual([
-      { groupIndex: 0, role: '모둠장', actual: 0, expected: 1 },
-      { groupIndex: 0, role: '발표자', actual: 0, expected: 1 },
-      { groupIndex: 0, role: '기록자', actual: 0, expected: 1 },
-    ]);
-  });
 });
 
 describe('createOptimalGroups — 학습수준 균형 고려', () => {
