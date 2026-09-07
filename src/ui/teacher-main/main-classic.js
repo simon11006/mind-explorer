@@ -6929,7 +6929,7 @@ async function renderRelationshipsTab() {
         const grade  = isAdminMode ? (filters.grade  || teacherInfo.grade  || '') : (teacherInfo.grade  || '');
         const cls    = isAdminMode ? (filters.class  || teacherInfo.class  || '') : (teacherInfo.class  || '');
         const needsFilter = isAdminMode && (!school || !grade || !cls);
-        window.mountTeacherRelationshipsView(contentArea, { needsFilter, onMonthChange: window.onRelationshipMonthChange, onGenerateAIAnalysis: () => window.generateAIComprehensiveAnalysis?.(true), onGenerateGroups: () => window.generateGroupsWithAI?.(true), onGenerateRoleGuide: window.generateAIRoleGuideWithOptions, onGenerateActivityGuide: () => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true) });
+        window.mountTeacherRelationshipsView(contentArea, { needsFilter, onMonthChange: window.onRelationshipMonthChange, onGenerateAIAnalysis: () => window.generateAIComprehensiveAnalysis?.(true), onGenerateGroups: (manualConfig) => window.generateGroupsWithAI?.(true, manualConfig), onGenerateRoleGuide: window.generateAIRoleGuideWithOptions, onGenerateActivityGuide: () => window.generateAIActivityGuide?.(document.getElementById('activity-guide-content'), true) });
 
         // 교우관계 탭 초기화 (지연 로딩 대응)
         if (typeof window.initRelationshipTab === 'function') {
