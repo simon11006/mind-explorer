@@ -27,8 +27,7 @@ import {
     ensureDetailedGroupStrategy,
 } from '../../data/relationship-group-strategy.js';
 import {
-    createOptimalGroups, findGenderQuotaViolations, findLearningLevelQuotaViolations,
-    findGroupSizeViolations, findPinViolations,
+    createOptimalGroups, findGroupSizeViolations, findPinViolations,
 } from './group-formation.js';
 import {
     buildFallbackRoleAssignments,
@@ -6563,52 +6562,6 @@ ${buildGroupFormationOutputContract({
                 // 재시도까지 다 써도 여전히 어긋나면, 모둠 인원/수동 배치가 100% 보장되는
                 // 기본 알고리즘(createOptimalGroups)으로 전환한다.
                 console.log('🔄 모둠 인원/수동 배치 미달로 기본 알고리즘으로 폴백');
-                return await generateAIFallbackGroups(manualConfig);
-            }
-
-            // 🔧 추가: 성별·학습수준 균형 목표 검증(2026-09-07) — 프롬프트에 "성별 균형을
-            // 고려하라"고 적어도 관계 점수가 강하면 AI가 무시할 수 있다(실제 사례: 여학생이
-            // 몇 명 없는데 그 여학생들끼리만 한 모둠에 몰림). 기본 알고리즘(createOptimalGroups)이
-            // 쓰는 것과 같은 목표 인원 기준으로 AI 결과도 사후 검증한다.
-            const idOfMember = (member) => member.studentId;
-            const genderViolations = considerGender
-                ? findGenderQuotaViolations(students, parsedResult.groups, idOfMember)
-                : [];
-            const levelViolations = considerLearningLevel
-                ? findLearningLevelQuotaViolations(studentsWithData, parsedResult.groups, idOfMember)
-                : [];
-            const balanceViolations = [...genderViolations, ...levelViolations];
-
-            if (balanceViolations.length > 0) {
-                console.error('❌ 성별/학습수준 균형 목표를 초과한 모둠:', balanceViolations);
-
-                if (validationRetryCount < maxValidationRetries) {
-                    validationRetryCount++;
-                    console.log(`🔄 균형 목표 초과로 인한 재시도 ${validationRetryCount}/${maxValidationRetries}`);
-
-                    const detail = balanceViolations
-                        .map(v => `${v.groupIndex + 1}번 모둠의 "${v.category}"가 ${v.actual}명(목표 ${v.expected}명 이하)`)
-                        .join(', ');
-                    const retryPrompt = prompt + `\n\n**⚠️ 중요 알림: 다음 모둠들이 성별/학습수준 균형 목표를 초과했습니다. 반드시 목표 인원 이하로 다시 배치해주세요: ${detail}**`;
-
-                    try {
-                        response = await callGeminiAPI(retryPrompt, {
-                            maxOutputTokens: 8000,
-                            maxRetries: 1,
-                            temperature: 0.2,
-                            responseMimeType: 'application/json',
-                            thinkingBudget: 1024
-                        });
-                        continue; // while 루프 계속
-                    } catch (retryError) {
-                        console.warn('재시도 실패:', retryError.message);
-                    }
-                }
-
-                // 재시도까지 다 써도 여전히 어긋나면, 성별/학습수준 균형이 수학적으로 보장되는
-                // 기본 알고리즘(createOptimalGroups)으로 전환한다 — AI의 창의성보다 균형 원칙을
-                // 지키는 쪽이 우선이다.
-                console.log('🔄 균형 목표 미달로 기본 알고리즘으로 폴백');
                 return await generateAIFallbackGroups(manualConfig);
             }
 
