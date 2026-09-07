@@ -3905,12 +3905,11 @@
 #teacher-dashboard .group-manual-config-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: stretch;
+    align-items: start;
     gap: var(--mte-legacy-space-12px);
 }
 
 #teacher-dashboard .group-manual-config-grid > section {
-    height: 100%;
     box-sizing: border-box;
 }
 
@@ -3930,7 +3929,7 @@
 }
 
 #teacher-dashboard .group-size-inputs {
-    display: flex; flex-direction: column; align-items: flex-start; gap: var(--mte-legacy-space-12px);
+    display: flex; flex-direction: column; align-items: flex-start; gap: var(--mte-legacy-space-12px); width: 100%;
 }
 
 #teacher-dashboard .group-size-count,
@@ -3959,8 +3958,8 @@
 }
 
 #teacher-dashboard .group-size-input-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, 82px);
+    display: flex;
+    flex-wrap: wrap;
     gap: 10px;
 }
 #teacher-dashboard .group-size-input-grid label { position: relative; }
@@ -3997,7 +3996,6 @@
     #teacher-dashboard .group-manual-config-grid { grid-template-columns: 1fr; }
     #teacher-dashboard .group-size-count--heading { align-self: flex-start; }
     #teacher-dashboard .group-size-count input[type="number"] { width: 52px; }
-    #teacher-dashboard .group-size-input-grid { grid-template-columns: repeat(auto-fit, 82px); }
     #teacher-dashboard .group-size-total { white-space: normal; }
     #teacher-dashboard .group-form-field,
     #teacher-dashboard .group-form-field select { width: 100%; }
