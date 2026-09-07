@@ -112,6 +112,29 @@ describe('GroupFormationControls', () => {
     expect(screen.queryByText(/3번 민지/)).toBeNull();
   });
 
+  // 2026-09-07 코드 리뷰에서 발견: 균등 모드(모둠별 인원 직접 지정을 안 켠 상태)에서
+  // 인원이 딱 안 나눠떨어지면 마지막 모둠은 groupSize보다 작다(createOptimalGroups가 실제
+  // 그렇게 계산함). 예전엔 정원 검사가 모든 모둠을 똑같이 groupSize로 취급해서, 이 더 작은
+  // 마지막 모둠에도 정원 초과 핀을 받아줬다 — 생성 시점에 초과분이 조용히 버려졌다.
+  it('균등 모드에서 마지막(더 작은) 모둠은 실제 정원만큼만 핀을 받는다', () => {
+    window.TeacherRelationship.sociogramData.nodes = Array.from({ length: 9 }, (_, i) => (
+      { id: i + 1, name: `학생${i + 1}`, gender: i % 2 === 0 ? '여' : '남' }
+    )); // 9명 ÷ 기본 4명씩 = 3모둠(4,4,1) — 3모둠 정원은 1명뿐.
+    render(<GroupFormationControls onGenerate={vi.fn()} />);
+
+    fireEvent.change(screen.getByLabelText('학생 수동 배치:'), { target: { value: '8' } });
+    fireEvent.change(screen.getByLabelText('배치할 모둠 번호'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: '추가' }));
+    expect(screen.getByText(/8번.*3모둠/)).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('학생 수동 배치:'), { target: { value: '9' } });
+    fireEvent.change(screen.getByLabelText('배치할 모둠 번호'), { target: { value: '3' } });
+    fireEvent.click(screen.getByRole('button', { name: '추가' }));
+
+    expect(screen.getByText(/3모둠 정원\(1명\)/)).toBeTruthy();
+    expect(screen.queryByText(/9번.*3모둠/)).toBeNull();
+  });
+
   it('남녀 비율 고려/학습 수준 고려 체크박스는 여전히 기존 id로 렌더된다(classic이 DOM으로 읽음)', () => {
     render(<GroupFormationControls onGenerate={vi.fn()} />);
     expect(document.getElementById('consider-gender')).toBeTruthy();

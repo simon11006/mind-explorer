@@ -20,6 +20,18 @@ function evenSplit(total, count) {
   return Array.from({ length: count }, (_, i) => base + (i < remainder ? 1 : 0));
 }
 
+// 균등 모드(모둠별 인원 직접 지정을 안 쓸 때)의 실제 모둠 정원 — createOptimalGroups가
+// 계산하는 방식과 반드시 같아야 한다: 마지막 모둠만 나머지 인원을 받고, 그 앞 모둠들은
+// groupSize 그대로. 이전엔 모든 모둠을 똑같이 groupSize로 취급해서, 인원이 딱 나눠떨어지지
+// 않는 학급(예: 17명÷4명)의 마지막(더 작은) 모둠에도 핀을 groupSize만큼 받아줬다 —
+// 실제 생성 시점엔 createOptimalGroups가 그 초과분을 경고만 남기고 조용히 버렸다
+// (2026-09-07, 코드 리뷰에서 발견: 이 기능이 고치려던 바로 그 "핀이 무시됨" 문제를
+// 우회 없이 재현하고 있었음).
+function uniformGroupCapacity(studentCount, groupSize, groupCount, groupNumber) {
+  if (groupCount <= 0) return 0;
+  return groupNumber < groupCount ? groupSize : studentCount - groupSize * (groupCount - 1);
+}
+
 /**
  * "AI 모둠 구성 추천"의 옵션 컨트롤 — 기존 모둠 인원 select/성별·학습수준 체크박스에
  * (1) 모둠별 인원 직접 지정, (2) 학생 수동 배치(핀) 기능을 더한다.
@@ -78,7 +90,9 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
     const groupNumber = parseInt(pinGroupDraft, 10);
     if (!studentId || !groupNumber) return;
 
-    const targetGroupSize = manualSizeMode ? perGroupSizes[groupNumber - 1] : groupSize;
+    const targetGroupSize = manualSizeMode
+      ? perGroupSizes[groupNumber - 1]
+      : uniformGroupCapacity(studentCount, groupSize, effectiveGroupCount, groupNumber);
     const currentPinsInGroup = pins.filter((p) => p.groupNumber === groupNumber && p.studentId !== studentId).length;
     if (targetGroupSize != null && currentPinsInGroup >= targetGroupSize) {
       setError(`${groupNumber}모둠 정원(${targetGroupSize}명)보다 지정된 학생이 많습니다.`);

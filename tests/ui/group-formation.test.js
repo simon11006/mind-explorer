@@ -201,6 +201,53 @@ describe('createOptimalGroups — 모둠별 인원 직접 지정 + 수동 배치
     expect(warnSpy).toHaveBeenCalled();
     warnSpy.mockRestore();
   });
+
+  // 2026-09-07 코드 리뷰에서 발견: groupSizes 합계가 실제 학생 수와 다르면(예: 뒤늦게
+  // cleanupSociogramData()가 전학생을 빼서 UI가 검증한 시점과 실제 인원이 달라짐) 학생이
+  // 조용히 사라졌다 — 경고를 남기고, 배정 못 한 학생은 마지막 모둠에 추가해야 한다.
+  it('groupSizes 합계가 실제 학생 수보다 적으면 경고하고 남은 학생을 마지막 모둠에 추가한다', () => {
+    const roster = Array.from({ length: 5 }, (_, i) => makeStudent(i + 1, '남'));
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const groups = createOptimalGroups(roster, { groupSizes: [2, 2] }); // 합계 4 < 5
+    const assignedIds = groups.flatMap((g) => g.members.map((m) => m.id)).sort((a, b) => a - b);
+    expect(assignedIds).toEqual([1, 2, 3, 4, 5]); // 아무도 사라지지 않음
+    expect(groups[groups.length - 1].members.length).toBeGreaterThan(2); // 마지막 모둠이 흡수
+    expect(warnSpy).toHaveBeenCalled();
+    warnSpy.mockRestore();
+  });
+
+  it('groupSizes 합계가 실제 학생 수보다 많으면 경고한다(모자란 만큼은 못 채움)', () => {
+    const roster = Array.from({ length: 5 }, (_, i) => makeStudent(i + 1, '남'));
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    createOptimalGroups(roster, { groupSizes: [3, 4] }); // 합계 7 > 5
+    expect(warnSpy).toHaveBeenCalled();
+    warnSpy.mockRestore();
+  });
+});
+
+// 2026-09-07 코드 리뷰에서 발견: AI(Gemini) 응답의 groups 배열 순서가 groupNumber 순이라는
+// 보장이 없다 — 배열 위치가 아니라 각 모둠의 groupNumber 필드로 대조해야 한다.
+describe('findGroupSizeViolations / findPinViolations — groupNumber가 배열 순서와 다를 때', () => {
+  it('groups 배열이 뒤섞여 있어도 groupNumber로 올바르게 대조한다(모둠 크기)', () => {
+    // 배열 순서는 [2번, 1번]이지만 각자 groupNumber로 정체가 드러난다.
+    const groups = [
+      { groupNumber: 2, members: [{ studentId: 3 }, { studentId: 4 }] }, // 목표 5인데 2명 — 위반
+      { groupNumber: 1, members: [{ studentId: 1 }, { studentId: 2 }, { studentId: 5 }] }, // 목표 3 — 통과
+    ];
+    const violations = findGroupSizeViolations(groups, [3, 5]);
+    expect(violations).toEqual([{ groupIndex: 1, actual: 2, expected: 5 }]);
+  });
+
+  it('groups 배열이 뒤섞여 있어도 groupNumber로 올바르게 대조한다(수동 배치)', () => {
+    const groups = [
+      { groupNumber: 2, members: [{ studentId: 3 }] },
+      { groupNumber: 1, members: [{ studentId: 1 }, { studentId: 2 }] },
+    ];
+    // 2번 학생은 실제로 1번 모둠(배열상 두 번째 항목)에 있다 — 배열 위치(0)가 아니라
+    // groupNumber(1)로 판정해야 "위반 없음"이 맞다.
+    const violations = findPinViolations(groups, [{ studentId: 2, groupNumber: 1 }], (m) => m.studentId);
+    expect(violations).toEqual([]);
+  });
 });
 
 // 2026-09-07: 로컬 알고리즘(createOptimalGroups)은 목표 인원을 못 넘게 강제하지만, AI(Gemini)가

@@ -6280,7 +6280,7 @@ async function callGeminiForGroupFormation(manualConfig = null) {
 
 ## 학급 정보
 - 전체 학생: ${students.length}명 (현재 재학 중인 학생만)
-- 희망 모둠 크기: ${groupSize}명
+- ${groupSizes ? `모둠별 인원: 아래 "모둠 인원 지정" 참고(모둠마다 다름)` : `희망 모둠 크기: ${groupSize}명`}
 - 성별 균형 고려: ${considerGender ? '예' : '아니오'}
 - 학습수준 균형 고려: ${considerLearningLevel ? '예' : '아니오'}
 

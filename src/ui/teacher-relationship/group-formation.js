@@ -133,29 +133,41 @@ export function findLearningLevelQuotaViolations(students, groups, idOf = (m) =>
   return findQuotaViolations(students, groups, learningLevelOf, LEARNING_LEVEL_CATEGORIES, idOf);
 }
 
+// AI(Gemini) 응답의 groups 배열은 배열 순서가 groupNumber 순이라고 보장되지 않는다
+// (프롬프트가 예시 객체 하나만 보여줄 뿐, 정렬을 강제하지 않음) — 그래서 아래 두 검증
+// 함수는 배열 위치가 아니라 각 모둠 객체 자신의 groupNumber 필드로 대조한다. groupNumber가
+// 없는 항목(예: 테스트 픽스처)은 배열 위치+1로 대체한다(2026-09-07, 코드 리뷰에서 발견 —
+// 배열 위치로만 비교하면 AI가 순서를 바꿔 응답했을 때 잘못된 짝을 비교해 실제 위반을
+// 놓치거나, 정상 응답을 위반으로 오판해 불필요한 재시도/폴백을 일으킬 수 있었다).
+function groupNumberOf(group, arrayIndex) {
+  return group?.groupNumber ?? arrayIndex + 1;
+}
+
 // AI가 지정된 모둠별 정확한 인원수(groupSizes)를 어겼는지 검사한다. considerGender/
 // considerLearningLevel 위반 검사와 같은 자리에서 같은 패턴으로 쓰인다 — 위반이 있으면
 // 재시도 후 그래도 안 되면 로컬 알고리즘(createOptimalGroups, groupSizes 100% 보장)으로
 // 폴백한다.
 export function findGroupSizeViolations(groups, expectedGroupSizes) {
+  const byGroupNumber = new Map(groups.map((group, i) => [groupNumberOf(group, i), group]));
   const violations = [];
   expectedGroupSizes.forEach((expected, groupIndex) => {
-    const actual = (groups[groupIndex]?.members || []).length;
+    const group = byGroupNumber.get(groupIndex + 1);
+    const actual = (group?.members || []).length;
     if (actual !== expected) violations.push({ groupIndex, actual, expected });
   });
   return violations;
 }
 
 // 수동 배치(pins)로 지정한 학생이 AI 응답에서 실제로 그 모둠 번호에 있는지 검사한다.
-// groupNumber는 1-based(핀·groups 배열 모두 동일 규약). 학생을 아예 못 찾으면
-// actualGroupNumber는 null이다.
+// groupNumber는 1-based(핀·AI 응답의 groupNumber 필드 모두 동일 규약). 학생을 아예
+// 못 찾으면 actualGroupNumber는 null이다.
 export function findPinViolations(groups, pins, idOf = (m) => m.id) {
   const violations = [];
   pins.forEach(({ studentId, groupNumber }) => {
     let actualGroupNumber = null;
-    groups.forEach((group, groupIndex) => {
+    groups.forEach((group, arrayIndex) => {
       const found = (group.members || []).some((member) => idOf(member) === studentId);
-      if (found) actualGroupNumber = groupIndex + 1;
+      if (found) actualGroupNumber = groupNumberOf(group, arrayIndex);
     });
     if (actualGroupNumber !== groupNumber) {
       violations.push({ studentId, expectedGroupNumber: groupNumber, actualGroupNumber });
@@ -277,6 +289,17 @@ export function createOptimalGroups(students, {
   const resolvedGroupSizes = groupSizes || Array.from({ length: numGroups }, (_, i) => (
     i < numGroups - 1 ? groupSize : students.length - groupSize * (numGroups - 1)
   ));
+  // groupSizes를 직접 지정했는데 합계가 실제 학생 수와 다르면(예: cleanupSociogramData()가
+  // 뒤늦게 학생을 빼서 UI가 검증한 시점과 실제 인원이 달라짐), 조용히 학생을 잃어버리거나
+  // (합계<인원) 뒷모둠이 이유 없이 덜 채워지는(합계>인원) 대신 경고를 남긴다 — 배정 안
+  // 된 학생은 함수 끝에서 마지막 모둠에 추가해 절대 사라지지 않게 한다(2026-09-07,
+  // 코드 리뷰에서 발견).
+  if (groupSizes) {
+    const total = groupSizes.reduce((a, b) => a + b, 0);
+    if (total !== students.length) {
+      console.warn(`모둠 구성: 지정된 모둠 인원 합계(${total}명)가 실제 학생 수(${students.length}명)와 다릅니다.`);
+    }
+  }
   const genderQuotas = considerGender
     ? computeCategoryQuotas(students, genderOf, GENDER_CATEGORIES, resolvedGroupSizes)
     : null;
@@ -347,6 +370,14 @@ export function createOptimalGroups(students, {
 
     const groupAnalysis = analyzeGroup(group, positiveLinks);
     groups.push({ id: i + 1, members: group, analysis: groupAnalysis });
+  }
+
+  // groupSizes 합계가 실제 인원보다 적었던 경우(위 경고 참고) 등으로 배정 못 한 학생이
+  // 남아 있으면, 조용히 사라지게 두지 않고 마지막 모둠에 추가한다.
+  if (remainingStudents.length > 0 && groups.length > 0) {
+    const lastGroup = groups[groups.length - 1];
+    lastGroup.members.push(...remainingStudents);
+    lastGroup.analysis = analyzeGroup(lastGroup.members, positiveLinks);
   }
 
   return groups;
