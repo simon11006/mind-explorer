@@ -133,6 +133,37 @@ export function findLearningLevelQuotaViolations(students, groups, idOf = (m) =>
   return findQuotaViolations(students, groups, learningLevelOf, LEARNING_LEVEL_CATEGORIES, idOf);
 }
 
+// AI가 지정된 모둠별 정확한 인원수(groupSizes)를 어겼는지 검사한다. considerGender/
+// considerLearningLevel 위반 검사와 같은 자리에서 같은 패턴으로 쓰인다 — 위반이 있으면
+// 재시도 후 그래도 안 되면 로컬 알고리즘(createOptimalGroups, groupSizes 100% 보장)으로
+// 폴백한다.
+export function findGroupSizeViolations(groups, expectedGroupSizes) {
+  const violations = [];
+  expectedGroupSizes.forEach((expected, groupIndex) => {
+    const actual = (groups[groupIndex]?.members || []).length;
+    if (actual !== expected) violations.push({ groupIndex, actual, expected });
+  });
+  return violations;
+}
+
+// 수동 배치(pins)로 지정한 학생이 AI 응답에서 실제로 그 모둠 번호에 있는지 검사한다.
+// groupNumber는 1-based(핀·groups 배열 모두 동일 규약). 학생을 아예 못 찾으면
+// actualGroupNumber는 null이다.
+export function findPinViolations(groups, pins, idOf = (m) => m.id) {
+  const violations = [];
+  pins.forEach(({ studentId, groupNumber }) => {
+    let actualGroupNumber = null;
+    groups.forEach((group, groupIndex) => {
+      const found = (group.members || []).some((member) => idOf(member) === studentId);
+      if (found) actualGroupNumber = groupIndex + 1;
+    });
+    if (actualGroupNumber !== groupNumber) {
+      violations.push({ studentId, expectedGroupNumber: groupNumber, actualGroupNumber });
+    }
+  });
+  return violations;
+}
+
 // 후보에 대해 현재 모둠 조합 점수를 계산한다. 성별·학습수준은 이제 후보 풀 자체를
 // (applyCategoryQuota로) 미리 걸러서 보장하므로, 여기서는 회피/긍정 관계와 성격 균형만
 // 다룬다 — "이 자리에 누가 들어갈지"를 정하는 단계.

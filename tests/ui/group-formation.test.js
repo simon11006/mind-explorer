@@ -9,6 +9,7 @@ import { describe, it, expect, vi } from 'vitest';
 import {
   createOptimalGroups, analyzeGroup, generateExpectedOutcome,
   findGenderQuotaViolations, findLearningLevelQuotaViolations,
+  findGroupSizeViolations, findPinViolations,
 } from '../../src/ui/teacher-relationship/group-formation.js';
 
 function makeStudent(id, gender, extra = {}) {
@@ -243,6 +244,51 @@ describe('findGenderQuotaViolations — AI가 만든 모둠 사후 검증', () =
     ];
     const violations = findLearningLevelQuotaViolations(students, groups, (m) => m.studentId);
     expect(violations.some((v) => v.groupIndex === 0 && v.category === '상')).toBe(true);
+  });
+});
+
+describe('findGroupSizeViolations / findPinViolations — 모둠별 인원·수동 배치 사후 검증', () => {
+  it('AI가 지정된 모둠 크기를 어기면 위반으로 잡아낸다', () => {
+    const groups = [
+      { members: [{ studentId: 1 }, { studentId: 2 }, { studentId: 3 }] }, // 3명(목표 3) — 통과
+      { members: [{ studentId: 4 }, { studentId: 5 }] }, // 2명(목표 5) — 위반
+    ];
+    const violations = findGroupSizeViolations(groups, [3, 5]);
+    expect(violations).toEqual([{ groupIndex: 1, actual: 2, expected: 5 }]);
+  });
+
+  it('모둠 크기가 목표와 정확히 같으면 위반이 없다', () => {
+    const groups = [
+      { members: [{ studentId: 1 }, { studentId: 2 }] },
+      { members: [{ studentId: 3 }, { studentId: 4 }, { studentId: 5 }] },
+    ];
+    expect(findGroupSizeViolations(groups, [2, 3])).toEqual([]);
+  });
+
+  it('핀으로 지정한 학생이 AI 응답에서 다른 모둠에 배정됐으면 위반으로 잡아낸다', () => {
+    const groups = [
+      { members: [{ studentId: 1 }, { studentId: 2 }] },
+      { members: [{ studentId: 3 }, { studentId: 4 }] },
+    ];
+    const pins = [{ studentId: 3, groupNumber: 1 }]; // 3번은 1모둠(index 0)이어야 하는데 2모둠(index 1)에 있음
+    const violations = findPinViolations(groups, pins, (m) => m.studentId);
+    expect(violations).toEqual([{ studentId: 3, expectedGroupNumber: 1, actualGroupNumber: 2 }]);
+  });
+
+  it('핀 학생이 응답에서 아예 누락됐으면 actualGroupNumber는 null이다', () => {
+    const groups = [{ members: [{ studentId: 1 }] }];
+    const pins = [{ studentId: 99, groupNumber: 1 }];
+    const violations = findPinViolations(groups, pins, (m) => m.studentId);
+    expect(violations).toEqual([{ studentId: 99, expectedGroupNumber: 1, actualGroupNumber: null }]);
+  });
+
+  it('모든 핀이 지정된 모둠에 있으면 위반이 없다', () => {
+    const groups = [
+      { members: [{ studentId: 1 }, { studentId: 2 }] },
+      { members: [{ studentId: 3 }] },
+    ];
+    const pins = [{ studentId: 1, groupNumber: 1 }, { studentId: 3, groupNumber: 2 }];
+    expect(findPinViolations(groups, pins, (m) => m.studentId)).toEqual([]);
   });
 });
 
