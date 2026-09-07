@@ -181,20 +181,21 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
             <div className="group-panel-heading">
               <div>
                 <h4 id="group-size-settings-title">모둠별 인원 설정</h4>
-                <p>모둠 수와 각 모둠의 인원을 입력하세요.</p>
+                <p>각 모둠의 인원을 입력하세요.</p>
               </div>
-            </div>
-            <div className="group-size-inputs">
-              <label className="group-size-count" htmlFor="manual-group-count">
-                <span>모둠 수:</span>
+              <label className="group-size-count group-size-count--heading" htmlFor="manual-group-count">
+                <span>모둠 수</span>
                 <input
                   id="manual-group-count"
+                  aria-label="모둠 수:"
                   type="number"
                   min="1"
                   value={groupCount}
                   onChange={(e) => handleGroupCountChange(e.target.value)}
                 />
               </label>
+            </div>
+            <div className="group-size-inputs">
               <div className="group-size-input-grid">
                 {perGroupSizes.map((size, i) => (
                   // eslint-disable-next-line react/no-array-index-key -- 모둠 번호 자체가 안정적인 키
