@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildGroupFormationFallbackStrategy,
   buildGroupFormationOutputContract,
+  buildManualPlacementInstructions,
   ensureDetailedGroupStrategy,
 } from '../../src/data/relationship-group-strategy.js';
 
@@ -44,5 +45,54 @@ describe('relationship group strategy', () => {
     const detailed = '가'.repeat(180);
     const detailedResult = { overallStrategy: detailed, groups: [] };
     expect(ensureDetailedGroupStrategy(detailedResult, CONTEXT)).toBe(detailedResult);
+  });
+});
+
+describe('buildManualPlacementInstructions', () => {
+  const students = [
+    { id: 1, name: '권율' },
+    { id: 2, name: '지우' },
+  ];
+
+  it('groupSizes가 있으면 모둠별 인원 표를 만든다', () => {
+    const text = buildManualPlacementInstructions({ groupSizes: [3, 5, 4], pins: [], students });
+    expect(text).toContain('모둠 인원 지정');
+    expect(text).toContain('1모둠: 3명');
+    expect(text).toContain('2모둠: 5명');
+    expect(text).toContain('3모둠: 4명');
+  });
+
+  it('pins가 있으면 학생별 지정 모둠 목록을 만든다', () => {
+    const text = buildManualPlacementInstructions({
+      groupSizes: null,
+      pins: [{ studentId: 1, groupNumber: 2 }],
+      students,
+    });
+    expect(text).toContain('수동 배치');
+    expect(text).toContain('1번 권율');
+    expect(text).toContain('2모둠');
+  });
+
+  it('groupSizes와 pins가 모두 없으면 빈 문자열을 돌려준다', () => {
+    expect(buildManualPlacementInstructions({ groupSizes: null, pins: [], students })).toBe('');
+  });
+
+  it('groupSizes와 pins가 함께 있으면 두 섹션 모두 포함한다', () => {
+    const text = buildManualPlacementInstructions({
+      groupSizes: [3, 3],
+      pins: [{ studentId: 2, groupNumber: 1 }],
+      students,
+    });
+    expect(text).toContain('모둠 인원 지정');
+    expect(text).toContain('수동 배치');
+    expect(text).toContain('2번 지우');
+  });
+});
+
+describe('buildGroupFormationOutputContract — groupSizes 지정', () => {
+  it('groupSizes가 있으면 정확한 인원수를 요구하고 groupSize±1 문구는 쓰지 않는다', () => {
+    const contract = buildGroupFormationOutputContract({ ...CONTEXT, groupSizes: [3, 5, 4, 4] });
+    expect(contract).toContain('정확히');
+    expect(contract).not.toContain('나눈 나머지');
   });
 });
