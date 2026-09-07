@@ -1,0 +1,215 @@
+import React, { useState } from 'react';
+
+// 교우관계 소시오그램 학생 목록 — app-classic import는 테스트 환경 부작용이 커서 피하고
+// (TeacherRelationshipsView.jsx의 getTeacherClassInfo()와 같은 관례), window 전역을
+// 직접 읽는다.
+function getRosterStudents() {
+  if (typeof window === 'undefined') return [];
+  return window.TeacherRelationship?.sociogramData?.nodes || [];
+}
+
+function computeUniformGroupCount(studentCount, groupSize) {
+  if (!studentCount || !groupSize) return 0;
+  return Math.ceil(studentCount / groupSize);
+}
+
+function evenSplit(total, count) {
+  if (count <= 0) return [];
+  const base = Math.floor(total / count);
+  const remainder = total % count;
+  return Array.from({ length: count }, (_, i) => base + (i < remainder ? 1 : 0));
+}
+
+/**
+ * "AI 모둠 구성 추천"의 옵션 컨트롤 — 기존 모둠 인원 select/성별·학습수준 체크박스에
+ * (1) 모둠별 인원 직접 지정, (2) 학생 수동 배치(핀) 기능을 더한다.
+ * "생성"을 누르면 onGenerate({ groupSizes, pins })를 호출한다 — groupSizes는 커스텀
+ * 모드가 아니면 null(기존처럼 #group-size select 값을 classic이 직접 읽음).
+ */
+export function GroupFormationControls({ onGenerate = () => {} }) {
+  const students = getRosterStudents();
+  const studentCount = students.length;
+
+  const [groupSize, setGroupSize] = useState(4);
+  const [manualSizeMode, setManualSizeMode] = useState(false);
+  const [groupCount, setGroupCount] = useState(4);
+  const [perGroupSizes, setPerGroupSizes] = useState(evenSplit(studentCount, 4));
+  const [pins, setPins] = useState([]);
+  const [pinStudentDraft, setPinStudentDraft] = useState('');
+  const [pinGroupDraft, setPinGroupDraft] = useState('1');
+  const [error, setError] = useState(null);
+
+  const effectiveGroupCount = manualSizeMode ? groupCount : computeUniformGroupCount(studentCount, groupSize);
+
+  function handleToggleManualSize() {
+    const next = !manualSizeMode;
+    const nextGroupCount = next ? groupCount : computeUniformGroupCount(studentCount, groupSize);
+    setManualSizeMode(next);
+    if (next && perGroupSizes.length !== groupCount) {
+      setPerGroupSizes(evenSplit(studentCount, groupCount));
+    }
+    // 모둠 수가 바뀌면(균등 모드로 되돌아가기 포함) 더는 유효하지 않은 모둠을 가리키는
+    // 핀은 조용히 제거한다 — 존재하지 않는 모둠을 가리키는 핀이 남지 않게 한다.
+    setPins((prev) => prev.filter((p) => p.groupNumber <= nextGroupCount));
+  }
+
+  function handleGroupCountChange(value) {
+    const count = Math.max(1, parseInt(value, 10) || 1);
+    setGroupCount(count);
+    setPerGroupSizes(evenSplit(studentCount, count));
+    setPins((prev) => prev.filter((p) => p.groupNumber <= count));
+  }
+
+  function handlePerGroupSizeChange(index, value) {
+    const size = Math.max(0, parseInt(value, 10) || 0);
+    setPerGroupSizes((prev) => prev.map((s, i) => (i === index ? size : s)));
+  }
+
+  const perGroupSizeTotal = manualSizeMode ? perGroupSizes.reduce((a, b) => a + b, 0) : studentCount;
+  const sizeMismatch = manualSizeMode && perGroupSizeTotal !== studentCount;
+
+  function handleAddPin() {
+    const studentId = parseInt(pinStudentDraft, 10);
+    const groupNumber = parseInt(pinGroupDraft, 10);
+    if (!studentId || !groupNumber) return;
+
+    const targetGroupSize = manualSizeMode ? perGroupSizes[groupNumber - 1] : groupSize;
+    const currentPinsInGroup = pins.filter((p) => p.groupNumber === groupNumber && p.studentId !== studentId).length;
+    if (targetGroupSize != null && currentPinsInGroup >= targetGroupSize) {
+      setError(`${groupNumber}모둠 정원(${targetGroupSize}명)보다 지정된 학생이 많습니다.`);
+      return;
+    }
+
+    setError(null);
+    setPins((prev) => [...prev.filter((p) => p.studentId !== studentId), { studentId, groupNumber }]);
+  }
+
+  function handleRemovePin(studentId) {
+    setPins((prev) => prev.filter((p) => p.studentId !== studentId));
+  }
+
+  function handleGenerate() {
+    if (sizeMismatch) {
+      setError(`배정 합계(${perGroupSizeTotal}명)가 전체 학생 수(${studentCount}명)와 다릅니다.`);
+      return;
+    }
+    setError(null);
+    onGenerate({
+      groupSizes: manualSizeMode ? perGroupSizes : null,
+      pins: pins.map((p) => ({ studentId: p.studentId, groupNumber: p.groupNumber })),
+    });
+  }
+
+  // 수동 배치 대상 모둠 번호는 현재 계산된 모둠 수보다 넉넉하게 제공한다 — 학생을
+  // 먼저 배치하고 나중에 모둠 인원/수를 조정하는 순서도 막지 않기 위해서다.
+  const groupNumberOptions = Array.from(
+    { length: Math.max(effectiveGroupCount, studentCount, 1) },
+    (_, i) => i + 1,
+  );
+
+  return (
+    <>
+      <div className="group-controls">
+        {!manualSizeMode && (
+          <>
+            <label htmlFor="group-size">모둠 인원:</label>
+            <select id="group-size" value={groupSize} onChange={(e) => setGroupSize(parseInt(e.target.value, 10))}>
+              <option value="3">3명</option>
+              <option value="4">4명</option>
+              <option value="5">5명</option>
+              <option value="6">6명</option>
+            </select>
+          </>
+        )}
+        <label>
+          <input type="checkbox" checked={manualSizeMode} onChange={handleToggleManualSize} />
+          모둠별 인원 직접 지정
+        </label>
+        <label>
+          <input type="checkbox" id="consider-gender" defaultChecked />
+          남녀 비율 고려
+        </label>
+        <label>
+          <input type="checkbox" id="consider-group-learning-level" defaultChecked />
+          학습 수준 고려
+        </label>
+        <button className="btn btn-primary btn-sm" type="button" onClick={handleGenerate}>
+          <i className="bx bx-refresh" /> 생성
+        </button>
+      </div>
+
+      {manualSizeMode && (
+        <div className="group-advanced-panel">
+          <div className="group-size-inputs">
+            <label htmlFor="manual-group-count">모둠 수:</label>
+            <input
+              id="manual-group-count"
+              type="number"
+              min="1"
+              value={groupCount}
+              onChange={(e) => handleGroupCountChange(e.target.value)}
+            />
+            {perGroupSizes.map((size, i) => (
+              // eslint-disable-next-line react/no-array-index-key -- 모둠 번호 자체가 안정적인 키
+              <label key={i} htmlFor={`manual-group-size-${i}`}>
+                {i + 1}모둠:
+                <input
+                  id={`manual-group-size-${i}`}
+                  type="number"
+                  min="0"
+                  value={size}
+                  onChange={(e) => handlePerGroupSizeChange(i, e.target.value)}
+                />
+                명
+              </label>
+            ))}
+            <span className={`group-size-total${sizeMismatch ? ' is-error' : ''}`}>
+              {`현재 합계: ${perGroupSizeTotal}명 / 전체 ${studentCount}명`}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <div className="group-pin-panel">
+        <div className="group-pin-form">
+          <label htmlFor="manual-pin-student">학생 수동 배치:</label>
+          <select
+            id="manual-pin-student"
+            value={pinStudentDraft}
+            onChange={(e) => setPinStudentDraft(e.target.value)}
+          >
+            <option value="">학생 선택</option>
+            {students.map((s) => (
+              <option key={s.id} value={s.id}>{`${s.name} (${s.id}번)`}</option>
+            ))}
+          </select>
+          <label htmlFor="manual-pin-group">배치할 모둠 번호</label>
+          <select
+            id="manual-pin-group"
+            value={pinGroupDraft}
+            onChange={(e) => setPinGroupDraft(e.target.value)}
+          >
+            {groupNumberOptions.map((n) => (
+              <option key={n} value={n}>{n}모둠</option>
+            ))}
+          </select>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={handleAddPin}>추가</button>
+        </div>
+        {pins.length > 0 && (
+          <ul className="group-pin-list">
+            {pins.map((p) => {
+              const student = students.find((s) => s.id === p.studentId);
+              return (
+                <li key={p.studentId} className="group-pin-chip">
+                  {`${p.studentId}번 ${student?.name || ''} → ${p.groupNumber}모둠`}
+                  <button type="button" onClick={() => handleRemovePin(p.studentId)} aria-label="삭제">삭제</button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {error && <p className="group-error-text">{error}</p>}
+      </div>
+    </>
+  );
+}
