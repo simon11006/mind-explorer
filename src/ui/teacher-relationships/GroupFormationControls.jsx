@@ -45,7 +45,12 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
     const next = !manualSizeMode;
     const nextGroupCount = next ? groupCount : computeUniformGroupCount(studentCount, groupSize);
     setManualSizeMode(next);
-    if (next && perGroupSizes.length !== groupCount) {
+    if (next) {
+      // 항상 현재 studentCount 기준으로 다시 계산한다 — 소시오그램 데이터가 마운트
+      // 이후(비동기)에 채워지는 경우, perGroupSizes의 최초 useState 초기값이 그때는
+      // 0명 기준으로 굳어 있을 수 있다(길이만 같으면 그냥 두던 예전 조건은 이 값이
+      // 전부 0이어도 "이미 맞다"고 오판했다 — 실제 화면에서 "현재 합계: 0명"으로
+      // 재현됨, 2026-09-07).
       setPerGroupSizes(evenSplit(studentCount, groupCount));
     }
     // 모둠 수가 바뀌면(균등 모드로 되돌아가기 포함) 더는 유효하지 않은 모둠을 가리키는
@@ -106,7 +111,11 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
   const groupNumberOptions = Array.from({ length: effectiveGroupCount }, (_, i) => i + 1);
 
   return (
-    <>
+    // guide-header가 display:flex; flex-wrap:nowrap인 행이라, 프래그먼트로 여러 형제를
+    // 그대로 반환하면 그 형제들이 전부 guide-header의 flex 아이템이 되어 제목(h3)까지
+    // 같이 줄어든다(실측 확인: h3 폭이 45px까지 눌림). 이 컴포넌트는 항상 하나의 래퍼
+    // div로 감싸 guide-header 입장에서 flex 아이템 1개로만 보이게 한다.
+    <div className="group-formation-controls">
       <div className="group-controls">
         {!manualSizeMode && (
           <>
@@ -208,6 +217,6 @@ export function GroupFormationControls({ onGenerate = () => {} }) {
         )}
         {error && <p className="group-error-text">{error}</p>}
       </div>
-    </>
+    </div>
   );
 }

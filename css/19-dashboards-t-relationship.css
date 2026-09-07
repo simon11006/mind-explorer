@@ -3012,6 +3012,15 @@
     min-width: 420px;
 }
 
+/* 모둠 구성 추천의 컨트롤(GroupFormationControls)이 다른 섹션 버튼보다 훨씬 키가 커서
+   (모둠별 인원 지정/수동 배치 패널까지 펼쳐지면), align-items:center가 제목을 그 큰
+   높이의 세로 가운데로 밀어 넣어 어색해 보였다 — 이 섹션만 제목을 위쪽에 붙인다
+   (2026-09-07). 다른 guide-header(역할 분담/관계 개선)는 형제가 짧아 영향 없음.
+   :has()는 최신 브라우저 기준(Chrome/Edge/Safari 최신)이라 이 앱 타깃에서 안전하다. */
+#teacher-dashboard .guide-header:has(.group-formation-controls) {
+    align-items: flex-start;
+}
+
 #teacher-dashboard .guide-header h3 {
     margin: 0;
     font-size: var(--mte-legacy-fs-1p125rem);
@@ -3021,6 +3030,10 @@
     align-items: center;
     gap: var(--mte-legacy-space-8px);
     width: 100%;
+    /* 모둠 구성 추천의 컨트롤이 늘어나며(모둠별 인원 직접 지정, 수동 배치) 이 옆의
+       제목이 45px까지 눌려 글자가 세로로 쪼개지는 문제가 있었다 — 제목이 읽을 수
+       있는 최소 폭 아래로는 줄어들지 않게 한다(2026-09-07). */
+    min-width: 220px;
 }
 
 /* 재생성 버튼 텍스트 한 줄 표시 */
@@ -3035,11 +3048,24 @@
     font-size: var(--mte-legacy-fs-1p25rem);
 }
 
+/* GroupFormationControls(React)가 guide-header 바로 아래 자식으로 렌더되던 프래그먼트
+   3형제(.group-controls/.group-advanced-panel/.group-pin-panel)를 이 래퍼 하나로 묶는다
+   — guide-header는 display:flex라 프래그먼트를 그대로 두면 그 형제들이 전부 flex
+   아이템이 되어 제목까지 같이 눌렸다(2026-09-07). flex:1 1 auto + min-width:0으로
+   남는 공간을 이 래퍼가 가져가고, 그 안에서 줄바꿈되게 한다. */
+#teacher-dashboard .group-formation-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
 #teacher-dashboard .group-controls {
     display: flex;
     align-items: center;
     gap: var(--mte-legacy-space-8px);
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     white-space: nowrap;
 }
 
