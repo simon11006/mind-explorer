@@ -6604,7 +6604,7 @@ ${buildGroupFormationOutputContract({
                 // 기본 알고리즘(createOptimalGroups)으로 전환한다 — AI의 창의성보다 균형 원칙을
                 // 지키는 쪽이 우선이다.
                 console.log('🔄 균형 목표 미달로 기본 알고리즘으로 폴백');
-                return await generateAIFallbackGroups();
+                return await generateAIFallbackGroups(manualConfig);
             }
 
             console.log('✅ 모든 학생이 올바르게 모둠에 배정되었습니다');
