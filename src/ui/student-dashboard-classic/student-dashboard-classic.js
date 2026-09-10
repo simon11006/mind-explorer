@@ -3668,14 +3668,34 @@ async function loadRelationshipHistory() {
             fullUser: AppState.currentUser
         });
 
+        // 🔧 2026-09-03 제출 버튼 중복 클릭 버그(69502a4로 이미 수정됨)가 남긴 중복 문서
+        // 대응: 같은 학생이 한 달에 여러 건 가질 수 없는데(정상 재응시는 기존 문서를 지우고
+        // 새로 씀), 그날 쌓인 중복은 지워지지 않고 그대로 남아 있다. 중복이 최대 21건까지
+        // 있는 학생도 있어 limit(10)이 최근 10개월이 아니라 최근 한 달의 중복 10개로
+        // 채워질 수 있으므로 넉넉히 가져온 뒤(50) 같은 studentId+month는 최신 1건만 남긴다
+        // — 교사용 순위 집계(loadClassRelationshipData, 3a45f62)와 같은 규칙.
         const relationshipQuery = window.query(
             window.collection(window.db, 'relationshipResults'),
             window.where('studentId', '==', studentId),
             window.orderBy('testDate', 'desc'),
-            window.limit(10)
+            window.limit(50)
         );
 
-        const relationshipSnapshot = await window.getDocs(relationshipQuery);
+        const relationshipSnapshotRaw = await window.getDocs(relationshipQuery);
+        const seenMonths = new Set();
+        const dedupedRelationshipDocs = [];
+        relationshipSnapshotRaw.docs.forEach((doc) => {
+            const month = doc.data().month;
+            const dedupeKey = month || doc.id; // month 필드가 없는 옛 데이터는 그대로 둔다
+            if (seenMonths.has(dedupeKey)) return; // 이미 그 달의 최신 문서를 골랐음(orderBy desc라 첫 매치가 최신)
+            seenMonths.add(dedupeKey);
+            dedupedRelationshipDocs.push(doc);
+        });
+        const relationshipSnapshot = {
+            empty: dedupedRelationshipDocs.length === 0,
+            size: dedupedRelationshipDocs.length,
+            docs: dedupedRelationshipDocs.slice(0, 10),
+        };
         
         // 🔧 디버깅: 모든 교우관계지도 결과 확인
         console.log('🔧 전체 교우관계지도 데이터 확인 시작');
