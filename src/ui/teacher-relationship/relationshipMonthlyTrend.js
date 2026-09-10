@@ -74,10 +74,10 @@ export function summarizeMonthlyRelationshipTrend(trend = []) {
       ? `관계 선택 수가 ${selectionChange}건 늘었습니다`
       : `관계 선택 수가 ${Math.abs(selectionChange)}건 줄었습니다`;
   const avoidText = avoidChange === 0
-    ? '피하고 싶은 친구 응답도 비슷한 수준입니다'
+    ? '같이 놀고 싶지 않은 친구 응답도 비슷한 수준입니다'
     : avoidChange > 0
-      ? `피하고 싶은 친구 응답은 ${avoidChange}건 늘었습니다`
-      : `피하고 싶은 친구 응답은 ${Math.abs(avoidChange)}건 줄었습니다`;
+      ? `같이 놀고 싶지 않은 친구 응답은 ${avoidChange}건 늘었습니다`
+      : `같이 놀고 싶지 않은 친구 응답은 ${Math.abs(avoidChange)}건 줄었습니다`;
 
   return `${first.month}부터 ${latest.month}까지 ${selectionText}. ${avoidText}.`;
 }

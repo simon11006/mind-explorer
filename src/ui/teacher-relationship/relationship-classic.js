@@ -2618,7 +2618,7 @@ async function loadClassRelationshipData(selectedMonth = null) {
                                     // 🔧 수정: 대상 학생도 현재 학급에 존재하는지 확인
                                     const targetStudent = students.find(s => s.id === toStudentNumber);
                                     if (toStudentNumber && targetStudent) {
-                                        // "함께 하기 어려운 친구"인 경우 이유 데이터 가져오기
+                                        // "같이 놀고 싶지 않은 친구"인 경우 이유 데이터 가져오기
                                         const reason = (category === 'avoid' && data.choices.avoidReasons) ? 
                                                      data.choices.avoidReasons[friendId] : null;
                                         
@@ -2800,7 +2800,7 @@ function analyzeStudentSelections(data) {
         support: {},    // 믿을 수 있고 도움을 주는 친구
         trust: {},      // 비밀을 털어놓고 싶은 친구
         leader: {},     // 리더십이 있는 친구
-        avoid: {}       // 함께 하기 어려운 친구
+        avoid: {}       // 같이 놀고 싶지 않은 친구
     };
     
     // 학생 정보 맵 생성
@@ -2870,7 +2870,7 @@ function generateRankingsHTML(rankings, previousRankings) {
         support: { name: '믿을 수 있고 도움을 주는 친구', icon: 'bx-heart', color: '#f59e0b' },
         trust: { name: '비밀을 털어놓고 싶은 친구', icon: 'bx-shield-check', color: '#8b5cf6' },
         leader: { name: '리더십이 있는 친구', icon: 'bx-crown', color: '#ef4444' },
-        avoid: { name: '함께 하기 어려운 친구', icon: 'bx-user-x', color: '#64748b' }
+        avoid: { name: '같이 놀고 싶지 않은 친구', icon: 'bx-user-x', color: '#64748b' }
     };
     
     // 화살표(↗️/↘️)가 어느 달과 견준 것인지 적어준다. 검사를 매달 보는 게 아니라서
@@ -2908,7 +2908,7 @@ function generateRankingsHTML(rankings, previousRankings) {
                     <div style="text-align: center; padding: 20px; color: #64748b;">
                         <i class='bx bx-check-circle' style="font-size: 32px; margin-bottom: 8px; display: block; color: #10b981;"></i>
                         <p style="margin: 0; color: #10b981; font-weight: 500;">좋은 학급 분위기입니다</p>
-                        <p style="margin: 4px 0 0 0; font-size: 12px;">회피하고 싶은 친구가 없다고 답한 학생들이 많습니다</p>
+                        <p style="margin: 4px 0 0 0; font-size: 12px;">같이 놀고 싶지 않은 친구가 없다고 답한 학생들이 많습니다</p>
                     </div>
                 `;
             } else {
@@ -3198,7 +3198,7 @@ async function saveCurrentRankings(rankings) {
     
     // 링크 색상 및 스타일 함수 (sio.js 스타일)
     function getLinkColor(relationshipType, strength) {
-        // 부정적 관계 (피하고 싶은 친구)
+        // 부정적 관계 (같이 놀고 싶지 않은 친구)
         if (relationshipType === 'avoid') {
             return '#ef4444'; // 빨간색
         }
@@ -3588,7 +3588,7 @@ async function saveCurrentRankings(rankings) {
             trust: '#8b5cf6',      // 비밀을 털어놓고 싶은 친구 (보라색)
             support: '#8b5cf6',    // 믿을 수 있고 도움을 주는 친구 (보라색)
             leader: '#f59e0b',     // 리더십이 있는 친구 (주황색)
-            avoid: '#ef4444'       // 함께 하기 어려운 친구 (빨간색)
+            avoid: '#ef4444'       // 같이 놀고 싶지 않은 친구 (빨간색)
         };
         return colors[type] || '#64748b';
     }
@@ -3633,7 +3633,7 @@ async function saveCurrentRankings(rankings) {
                 'trust': '#8B5CF6',    // 비밀을 털어놓고 싶은 친구 - 보라색
                 'support': '#F59E0B',  // 믿을 수 있고 도움을 주는 친구 - 주황색
                 'leader': '#EF4444',   // 리더십이 있는 친구 - 빨간색
-                'avoid': '#6B7280'     // 함께 하기 어려운 친구 - 회색
+                'avoid': '#6B7280'     // 같이 놀고 싶지 않은 친구 - 회색
             };
             return relationshipColors[d.type] || '#4A90E2';
         })
@@ -3661,7 +3661,7 @@ async function saveCurrentRankings(rankings) {
                 trust: '비밀 털어놓기',
                 support: '믿고 도움받기',
                 leader: '리더십',
-                avoid: '함께 하기 어려운 친구'
+                avoid: '같이 놀고 싶지 않은 친구'
             };
             const mutualText = d.mutual ? ' ⇄ 쌍방 관계' : '';
             return `${sourceNode?.name || sourceNode?.id}번 → ${targetNode?.name || targetNode?.id}번 (${relationshipNames[d.type] || d.type})${mutualText}`;
@@ -3852,7 +3852,7 @@ async function saveCurrentRankings(rankings) {
         { type: 'trust', label: '비밀 털어놓기', color: '#8B5CF6' },
         { type: 'support', label: '믿고 도움받기', color: '#F59E0B' },
         { type: 'leader', label: '리더십', color: '#EF4444' },
-        { type: 'avoid', label: '함께 하기 어려운 관계', color: '#6B7280' }
+        { type: 'avoid', label: '같이 놀고 싶지 않은 관계', color: '#6B7280' }
     ];
     
     // 관계 범례 제목
@@ -5500,7 +5500,7 @@ async function generateChoicesDisplay(choices, currentTeacher) {
         support: '믿을 수 있고 도움을 주는 친구',
         trust: '비밀을 털어놓고 싶은 친구',
         leader: '리더십이 있는 친구',
-        avoid: '함께 하기 어려운 친구'
+        avoid: '같이 놀고 싶지 않은 친구'
     };
     
     const categoryIcons = {
@@ -6302,10 +6302,10 @@ ${studentsWithData.map(student => `
     const typeNames = { study: '공부할 때 도움이 되는 친구', play: '재미있게 놀 수 있는 친구', support: '믿을 수 있고 도움을 주는 친구', trust: '비밀을 털어놓고 싶은 친구', leader: '리더십이 있는 친구' };
     return `${l.target}번(${typeNames[l.type] || l.type})`;
 }).join(', ') || '없음'}
-- 피하고 싶은 친구 및 이유: ${validLinks.filter(l => l.source === student.id && l.type === 'avoid').map(l => {
+- 같이 놀고 싶지 않다고 한 친구 및 이유: ${validLinks.filter(l => l.source === student.id && l.type === 'avoid').map(l => {
     return `${l.target}번${l.reason ? `(이유: ${l.reason})` : ''}`;
 }).join(', ') || '없음'}
-- 나를 피하는 친구 및 이유: ${validLinks.filter(l => l.target === student.id && l.type === 'avoid').map(l => {
+- 이 학생과 같이 놀고 싶지 않다고 한 친구 및 이유: ${validLinks.filter(l => l.target === student.id && l.type === 'avoid').map(l => {
     return `${l.source}번${l.reason ? `(이유: ${l.reason})` : ''}`;
 }).join(', ') || '없음'}
 
@@ -8709,7 +8709,7 @@ async function callGeminiForRelationshipAnalysis(data) {
         support: '믿을 수 있고 도움을 주는 친구',
         trust: '비밀을 털어놓고 싶은 친구',
         leader: '리더십이 있는 친구',
-        avoid: '함께 하기 어려운 친구'
+        avoid: '같이 놀고 싶지 않은 친구'
     };
     const translatedTypes = {};
     Object.keys(data.relationships.types).forEach(key => {
@@ -9391,15 +9391,15 @@ function getStudentSocialTrait(student) {
     const studentId = student.id;
     const links = TeacherRelationship.sociogramData.links;
     
-    // 이 학생이 피하고 싶은 친구들
+    // 이 학생이 같이 놀고 싶지 않다고 한 친구들
     const avoiding = links.filter(l => l.source === studentId && l.type === 'avoid');
-    // 이 학생을 피하고 싶은 친구들
+    // 이 학생과 같이 놀고 싶지 않다고 한 친구들
     const avoidedBy = links.filter(l => l.target === studentId && l.type === 'avoid');
     
     let trait = student.socialTrait || '원만한 교우관계';
     
     if (avoiding.length > 0) {
-        trait += `. 피하고 싶은 친구: ${avoiding.map(l => `${l.target}번${l.reason ? `(사유: ${l.reason})` : ''}`).join(', ')}`;
+        trait += `. 같이 놀고 싶지 않은 친구: ${avoiding.map(l => `${l.target}번${l.reason ? `(사유: ${l.reason})` : ''}`).join(', ')}`;
     }
     
     if (avoidedBy.length > 0) {
@@ -10467,7 +10467,7 @@ function showStudentSelectors(studentNumber, studentName, topic) {
         support: '믿을 수 있고 도움을 주는 친구',
         trust: '비밀을 털어놓고 싶은 친구',
         leader: '리더십이 있는 친구',
-        avoid: '함께 하기 어려운 친구'
+        avoid: '같이 놀고 싶지 않은 친구'
     };
     
     // 결과 표시

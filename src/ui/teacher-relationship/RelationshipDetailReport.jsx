@@ -253,7 +253,7 @@ export function RelationshipDetailReport({
             ) : <p className="rtr-empty">선택 정보 없음</p>}
             {avoid.length ? (
               <>
-                <h4>함께 하기 어려운 친구</h4>
+                <h4>같이 놀고 싶지 않은 친구</h4>
                 <ul className="rtr-plain-list">
                   {avoid.map((a, index) => (
                     <li key={index}>{a.friend}{a.reason ? <span className="rtr-muted"> ({a.reason})</span> : null}</li>

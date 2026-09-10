@@ -17,7 +17,7 @@ const CATEGORIES = [
   { emoji: '💪', key: 'modules.friendship.categories.support', text: '도움을 주는 친구' },
   { emoji: '👑', key: 'modules.friendship.categories.leader', text: '리더십 있는 친구' },
   { emoji: '🤝', key: 'modules.friendship.categories.trust', text: '신뢰할 수 있는 친구' },
-  { emoji: '😔', key: 'modules.friendship.categories.avoid', text: '함께 하기 어려운 친구' },
+  { emoji: '😔', key: 'modules.friendship.categories.avoid', text: '같이 놀고 싶지 않은 친구' },
 ];
 
 function FriendsGrid({ classmates, selectedFriends, onSelect }) {
@@ -50,7 +50,7 @@ function AvoidReasons({ question, selectedFriends, classmates, avoidReasons, onC
     <div id="avoid-reasons-container" className="avoid-reasons-container" style={{ display: 'block', marginTop: 20 }}>
       <div style={{ background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, marginBottom: 20 }}>
         <h4 style={{ margin: '0 0 15px 0', color: '#1e293b', fontSize: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: '1.2rem' }}>📝</span> 선택한 친구와 함께 하기 어려운 이유를 적어주세요
+          <span style={{ fontSize: '1.2rem' }}>📝</span> 선택한 친구와 같이 놀고 싶지 않은 이유를 적어주세요
         </h4>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {friendIds.map((friendId) => {
@@ -62,7 +62,7 @@ function AvoidReasons({ question, selectedFriends, classmates, avoidReasons, onC
                 <textarea
                   className="avoid-reason-input"
                   data-friend-id={friendId}
-                  placeholder="함께 참여하기 어려운 이유를 간단히 적어주세요. (필수 입력)"
+                  placeholder="같이 놀고 싶지 않은 이유를 간단히 적어주세요. (필수 입력)"
                   style={{ width: '100%', border: '1px solid #e2e8f0', borderRadius: 6, padding: 10, fontSize: 14, minHeight: 60, resize: 'vertical' }}
                   value={avoidReasons[friendId] || ''}
                   onChange={(e) => onChangeReason(friendId, e.target.value)}

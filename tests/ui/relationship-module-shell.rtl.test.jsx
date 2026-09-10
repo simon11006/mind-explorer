@@ -110,7 +110,7 @@ describe('RelationshipModuleShell (RTL)', () => {
       fireEvent.click(container.querySelector('.none-option-btn'));
       fireEvent.click(container.querySelector('.relationship-navigation-inline .btn:not(.btn-secondary)'));
     }
-    expect(container.querySelector('#relationship-question-title').textContent).toContain('함께 하기 어려운 친구');
+    expect(container.querySelector('#relationship-question-title').textContent).toContain('같이 놀고 싶지 않은 친구');
     fireEvent.click(container.querySelector('.friend-card[data-friend-id="s2"]'));
     fireEvent.click(container.querySelector('.relationship-navigation-inline .btn:not(.btn-secondary)'));
     expect(window.alert).toHaveBeenCalledWith('박정환 친구에 대한 이유를 입력해주세요.');

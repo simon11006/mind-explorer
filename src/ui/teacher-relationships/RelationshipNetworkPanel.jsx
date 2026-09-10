@@ -155,13 +155,13 @@ function FocusDetail({ focus, model, onClear }) {
       </div>
       {avoidsOut.length > 0 && (
         <div className="rnp-focus-row rnp-focus-avoid-out">
-          <span className="rnp-focus-label">⚠ 내가 어려워하는 친구</span>
+          <span className="rnp-focus-label">⚠ 내가 같이 놀고 싶지 않은 친구</span>
           <span>{avoidsOut.map((p) => label(p.target)).join(', ')}</span>
         </div>
       )}
       {avoidsIn.length > 0 && (
         <div className="rnp-focus-row rnp-focus-avoid-in">
-          <span className="rnp-focus-label">⚠ 나를 어려워하는 친구</span>
+          <span className="rnp-focus-label">⚠ 나와 같이 놀고 싶지 않은 친구</span>
           <span>{avoidsIn.map((p) => label(p.source)).join(', ')}</span>
         </div>
       )}
@@ -479,8 +479,8 @@ export function RelationshipNetworkPanel({ classInfo }) {
                 <span><i className="rnp-line rnp-line-avoid rnp-line-arrow-red" /> 기피 관계</span>
               ) : (
                 <>
-                  <span className="rnp-dir-avoid-out"><i className="rnp-line rnp-line-avoid-strong rnp-line-arrow-avoid-out" /> {focusName}이(가) 어려워하는 친구</span>
-                  <span className="rnp-dir-avoid-in"><i className="rnp-line rnp-line-avoid-in rnp-line-arrow-avoid-in" /> {focusName}을(를) 어려워하는 친구</span>
+                  <span className="rnp-dir-avoid-out"><i className="rnp-line rnp-line-avoid-strong rnp-line-arrow-avoid-out" /> {focusName}이(가) 같이 놀고 싶지 않은 친구</span>
+                  <span className="rnp-dir-avoid-in"><i className="rnp-line rnp-line-avoid-in rnp-line-arrow-avoid-in" /> {focusName}와(과) 같이 놀고 싶지 않은 친구</span>
                 </>
               )}
               <span><i className="rnp-dot rnp-dot-unchosen" /> 선택 못 받음</span>

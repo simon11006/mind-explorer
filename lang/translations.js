@@ -542,8 +542,8 @@ window.TranslationData = {
             "instruction": "가장 믿을 수 있고 진심으로 이야기할 수 있는 친구를 골라보세요!"
           },
           "avoid": {
-            "title": "함께 하기 어려운 친구",
-            "description": "함께 활동하기 어렵다고 생각하는 친구가 있다면 선택해주세요 (선택하지 않아도 됩니다)",
+            "title": "같이 놀고 싶지 않은 친구",
+            "description": "쉬는 시간이나 모둠 활동에서 같이 지내고 싶지 않은 친구가 있다면 골라주세요 (고르지 않아도 괜찮아요)",
             "instruction": "솔직하게 답해주세요. 이 정보는 선생님이 더 좋은 학급 환경을 만드는 데 도움이 됩니다."
           }
         },
@@ -568,7 +568,7 @@ window.TranslationData = {
           "support": "도움을 주는 친구",
           "leader": "리더십 있는 친구",
           "trust": "신뢰할 수 있는 친구",
-          "avoid": "함께 하기 어려운 친구"
+          "avoid": "같이 놀고 싶지 않은 친구"
         },
         "alreadyCompleted": {
           "title": "이번 달 검사를 이미 완료했어요!",
@@ -2034,8 +2034,8 @@ window.TranslationData = {
             "instruction": "Choose the friend you trust most and can talk to sincerely!"
           },
           "avoid": {
-            "title": "Friends difficult to work with",
-            "description": "If there are friends you find difficult to work with, please select them (optional)",
+            "title": "Friends you don't want to play with",
+            "description": "If there are friends you'd rather not spend time with during break or group activities, please select them (optional)",
             "instruction": "Please answer honestly. This information helps teachers create a better classroom environment."
           }
         },
@@ -2060,7 +2060,7 @@ window.TranslationData = {
           "support": "Helpful Friends",
           "leader": "Leadership Friends",
           "trust": "Trustworthy Friends",
-          "avoid": "Hard to Be With Friends"
+          "avoid": "Friends you don't want to play with"
         },
         "alreadyCompleted": {
           "title": "You've already completed this month's test!",
@@ -3659,8 +3659,8 @@ window.TranslationData = {
             "instruction": "เลือกเพื่อนที่คุณไว้ใจมากที่สุดและสามารถพูดคุยอย่างจริงใจได้!"
           },
           "avoid": {
-            "title": "เพื่อนที่ทำงานร่วมกันยาก",
-            "description": "หากมีเพื่อนที่คุณคิดว่าทำงานร่วมกันยาก กรุณาเลือก (ไม่เลือกก็ได้)",
+            "title": "เพื่อนที่ไม่อยากเล่นด้วย",
+            "description": "หากมีเพื่อนที่คุณไม่อยากอยู่ด้วยในช่วงพักหรือกิจกรรมกลุ่ม กรุณาเลือก (ไม่เลือกก็ได้)",
             "instruction": "กรุณาตอบอย่างซื่อสัตย์ ข้อมูลนี้จะช่วยให้ครูสร้างสภาพแวดล้อมในห้องเรียนที่ดีขึ้น"
           }
         },
@@ -3685,7 +3685,7 @@ window.TranslationData = {
           "support": "เพื่อนที่ช่วยเหลือ",
           "leader": "เพื่อนที่มีความเป็นผู้นำ",
           "trust": "เพื่อนที่ไว้วางใจได้",
-          "avoid": "เพื่อนที่ยากจะอยู่ด้วย"
+          "avoid": "เพื่อนที่ไม่อยากเล่นด้วย"
         },
         "alreadyCompleted": {
           "title": "คุณได้ทำแบบทดสอบประจำเดือนนี้แล้ว!",

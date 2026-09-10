@@ -90,7 +90,7 @@ export function buildNetworkModel({ students = [], results = [], month }) {
     });
   }
   for (const entry of avoid.values()) {
-    // 서로를 '어려운 친구'로 지목한 상호 기피(mutual antipathy)는 갈등 신호가 강해 구분 표시한다.
+    // 서로를 '같이 놀고 싶지 않은 친구'로 지목한 상호 기피(mutual antipathy)는 갈등 신호가 강해 구분 표시한다.
     pairs.push({ ...entry, mutual: avoid.has(`${entry.target}>${entry.source}`) });
   }
 
