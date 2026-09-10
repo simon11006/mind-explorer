@@ -24,18 +24,37 @@ describe('교우관계 문항 단일 출처', () => {
     expect(classic).toMatch(/import\s*\{\s*RELATIONSHIP_QUESTIONS\s*\}\s*from\s*'\.\.\/\.\.\/data\/relationship-questions-bank\.js'/);
   });
 
-  it('한국어 번역의 avoid 문항 제목이 문항 은행과 일치한다', () => {
-    // 번역이 있으면 화면은 번역을 쓴다. 은행만 고치고 번역을 두면 학생 화면이 안 바뀐다.
+  // 번역이 있으면 화면은 번역을 쓴다(t(key, fallback)). 은행만 고치고 번역을 두면
+  // 학생 화면은 그대로다. 2026-09-10에 avoid 문구를 바꾸며 실제로 놓칠 뻔했고,
+  // trust는 이 방식으로 오래 어긋나 있었다(은행 '비밀을 털어놓고 싶은 친구' /
+  // 번역 '가장 신뢰하는 친구' → 학생은 번역을 봤다).
+  const koQuestions = (() => {
     const translations = read('lang/translations.js');
-    const bankAvoid = RELATIONSHIP_QUESTIONS.find((q) => q.id === 'avoid');
-
     const anchor = translations.indexOf('"avoid": {');
-    const start = translations.lastIndexOf('"questions": {', anchor);
-    const koBlock = translations.slice(start, anchor + 400);
-    const title = koBlock.match(/"avoid":\s*\{\s*\n\s*"title":\s*"([^"]+)"/)[1];
+    const start = translations.lastIndexOf('"questions"', anchor);
+    const koBlock = translations.slice(start, anchor + 600);
+    const re = /"(study|play|support|leader|trust|avoid)":\s*\{\s*"title":\s*"([^"]*)",\s*"description":\s*"([^"]*)",\s*"instruction":\s*"([^"]*)"/g;
+    const found = new Map();
+    for (const m of koBlock.matchAll(re)) {
+      found.set(m[1], { title: m[2], description: m[3], instruction: m[4] });
+    }
+    return found;
+  })();
 
-    expect(title).toBe(bankAvoid.title);
+  it('한국어 번역이 6문항을 모두 담고 있다', () => {
+    expect([...koQuestions.keys()].sort()).toEqual(RELATIONSHIP_QUESTIONS.map((q) => q.id).sort());
   });
+
+  it.each(RELATIONSHIP_QUESTIONS.map((q) => [q.id, q]))(
+    '%s 문항의 한국어 번역이 문항 은행과 글자까지 같다',
+    (id, question) => {
+      const translated = koQuestions.get(id);
+      expect(translated).toBeDefined();
+      expect(translated.title).toBe(question.title);
+      expect(translated.description).toBe(question.description);
+      expect(translated.instruction).toBe(question.instruction);
+    },
+  );
 });
 
 describe('avoid 문항은 선호를 묻는다', () => {
@@ -54,4 +73,15 @@ describe('avoid 문항은 선호를 묻는다', () => {
     expect(play.title).toContain('놀');
     expect(avoid.title).toContain('놀');
   });
+});
+
+describe('문항 문구 규칙', () => {
+  // 2명 이상 고르게 하면서 "가장 ~한 친구"라고 물으면 문항 안에서 모순이 생긴다.
+  // trust 문항이 실제로 '가장 신뢰하는 친구'(최대 2명)여서 바로잡았다.
+  it.each(RELATIONSHIP_QUESTIONS.filter((q) => q.maxSelections > 1).map((q) => [q.id, q]))(
+    '%s: 여러 명을 고르는 문항은 최상급("가장")으로 묻지 않는다',
+    (id, question) => {
+      expect(question.title).not.toMatch(/가장/);
+    },
+  );
 });

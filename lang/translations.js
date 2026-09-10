@@ -537,9 +537,9 @@ window.TranslationData = {
             "instruction": "창의적이고 새로운 아이디어를 잘 내는 친구들을 골라보세요!"
           },
           "trust": {
-            "title": "가장 신뢰하는 친구",
-            "description": "가장 믿을 수 있고 비밀을 털어놓을 수 있는 친구를 선택해주세요. (최대 2명)",
-            "instruction": "가장 믿을 수 있고 진심으로 이야기할 수 있는 친구를 골라보세요!"
+            "title": "비밀을 털어놓고 싶은 친구",
+            "description": "개인적인 이야기나 비밀을 털어놓고 싶은 친구 2명을 선택해주세요",
+            "instruction": "마음을 편하게 털어놓을 수 있는 믿음직한 친구들을 골라보세요!"
           },
           "avoid": {
             "title": "같이 놀고 싶지 않은 친구",
@@ -2029,9 +2029,9 @@ window.TranslationData = {
             "instruction": "Choose creative friends who come up with great new ideas!"
           },
           "trust": {
-            "title": "Most trusted friend",
-            "description": "Choose the friend you trust most and can share secrets with. (Max 2)",
-            "instruction": "Choose the friend you trust most and can talk to sincerely!"
+            "title": "Friends you want to share secrets with",
+            "description": "Choose 2 friends you would want to share personal stories or secrets with",
+            "instruction": "Choose friends you feel comfortable opening up to!"
           },
           "avoid": {
             "title": "Friends you don't want to play with",
@@ -3654,9 +3654,9 @@ window.TranslationData = {
             "instruction": "เลือกเพื่อนที่มีความคิดสร้างสรรค์และคิดไอเดียใหม่ๆ ได้ดี!"
           },
           "trust": {
-            "title": "เพื่อนที่ไว้ใจมากที่สุด",
-            "description": "เลือกเพื่อนที่คุณไว้ใจมากที่สุดและสามารถเล่าความลับได้ (สูงสุด 2 คน)",
-            "instruction": "เลือกเพื่อนที่คุณไว้ใจมากที่สุดและสามารถพูดคุยอย่างจริงใจได้!"
+            "title": "เพื่อนที่อยากเล่าความลับให้ฟัง",
+            "description": "เลือกเพื่อน 2 คนที่คุณอยากเล่าเรื่องส่วนตัวหรือความลับให้ฟัง",
+            "instruction": "เลือกเพื่อนที่คุณสบายใจที่จะเปิดใจด้วย!"
           },
           "avoid": {
             "title": "เพื่อนที่ไม่อยากเล่นด้วย",
