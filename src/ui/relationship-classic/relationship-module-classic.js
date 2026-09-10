@@ -3149,14 +3149,14 @@ function generateFriendRecommendationsHTML(recommendations) {
                                 </div>
                             </div>
                             <div class="recommendation-reason">
-                                <p>${friend.reason}</p>
+                                <p>${friend.reason || ''}</p>
                             </div>
                             <div class="approach-tips">
                                 <div class="tips-header">
                                     <strong data-i18n="modules.relationship.result.approachTips">친해지는 방법</strong>
                                 </div>
                                 <div class="tips-list">
-                                    ${friend.approachTips.map(tip => `
+                                    ${(friend.approachTips || []).map(tip => `
                                         <div class="tip-item">
                                             <span class="tip-number">-</span>
                                             <span>${tip}</span>
