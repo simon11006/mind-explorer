@@ -4100,3 +4100,22 @@
 - 클래식 래칫 준수: today-classic.js에서 drawTodayEmotionChart/showEmotionStudentsList/closeEmotionModal/handleOutsideClick(차트 모달용)/getTotalEmotionCount + window 등록 2개 **순삭제 -330줄**(참조 0 증명, 남은 handleOutsideClick은 다른 지역 함수). Managed 이펙트의 drawTodayEmotionChart 호출 제거.
 - 검증: 신규 테스트 21개(summary 5·config 5·card 3·modal 5·chart 4 갱신 3) 포함 vitest 239파일/1,961개 전부 통과, check-syntax 262파일 OK, build OK. 교사 라이브(7/11 데이터): 차트 라벨 "😌 편안하고 차분한 마음 (1명)", 조각 클릭 → 권율 카드(☀️ 따뜻해, 강도3, 이유) 모달 열림/닫힘, 오늘(기록 0) 빈 상태 정상, 콘솔 에러 0.
 - 스펙: specs/2026-07-17-teacher-today-family-emotion-design.md, 계획: plans/2026-07-17-teacher-today-family-emotion.md
+# 2026-09-10: 학생 보고서 친구추천이 안 나오던 문제
+
+- 증상: 학생이 성격돋보기를 마쳐도 교우관계지도 결과 보고서에 친구추천이 잘 안 나옴.
+- 원인 1(주범): `callGeminiAPI`의 `maxOutputTokens` 기본값이 1024인데 기본 모델
+  `gemini-2.5-flash`는 사고 모델이라 `thinkingBudget`을 끄지 않으면 사고 토큰이 그 1024를
+  다 써버린다. 응답이 잘려 JSON 파싱 실패 → 친구추천 `null`. 같은 파일의 관계 스타일 분석도
+  조용히 `generateDefaultAnalysis()` 기본값으로 넘어가고 있었다. 두 호출 모두
+  `maxOutputTokens: 4000` + `thinkingBudget: 0` 명시(KFD·HTP·성격돋보기와 같은 값).
+  회귀 방지: `tests/data/relationship-gemini-options.test.js` 소스 계약 테스트.
+- 원인 2: 노출 기준이 학급 참여율 80%라 25명 학급에서 20명이 끝내야 했다. 60% + 최소 5명
+  하한으로 완화. 기준값과 3개 언어 안내문을 `src/data/relationship-helpers.js`로 이전
+  (classic -27줄 / +4줄, ROADMAP §3-7 축소 전용 준수).
+- 원인 3: `friend.approachTips.map` 무방비 호출 — 항목이 빠진 추천이 저장돼 있으면
+  `generateResultHTML()`에서 예외가 나 보고서 화면 전체가 안 떴다. 기본값으로 방어.
+- 검증: check-syntax 278파일 OK, vitest 265파일 통과(실패 1건 `teacher-analysis-view.rtl`은
+  HEAD에서도 동일하게 실패하는 기존 건), build OK, dev 서버에서 모듈 로드/게이트 실측 확인.
+- ⚠️ 미해결 별건: 하드코딩된 폴백 Gemini 키(`AppState.apiKey` 기본값)가 **폐기된 키**라
+  400 `API_KEY_INVALID`를 돌려준다. 교사가 자기 API 키를 등록하지 않은 학급은 학생까지
+  이 키를 물려받아 AI 기능이 전부 죽는다. 교사 계정에 유효한 키 등록 필요(코드로 못 고침).
