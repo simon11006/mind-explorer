@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import {
   generateDefaultBig5Scores, extractStudentNumberFromId, getParticipationText,
   getCurrentMonth, createStudentId, validateAllAnswers,
+  requiredCompletedCount, isFriendRecommendationAvailable, getRecommendationPendingTexts,
+  RECOMMENDATION_MIN_PARTICIPATION_RATE, RECOMMENDATION_MIN_COMPLETED_STUDENTS,
 } from '../../src/data/relationship-helpers.js';
 
 describe('generateDefaultBig5Scores', () => {
@@ -123,5 +125,84 @@ describe('validateAllAnswers', () => {
   it('passes when every avoided friend has a non-empty reason', () => {
     const answers = { study: ['f1'], avoid: ['f2'], avoidReasons: { f2: '같이 활동하기 어려워요' } };
     expect(validateAllAnswers(questions, answers)).toEqual([]);
+  });
+});
+
+describe('requiredCompletedCount', () => {
+  it('returns 0 for a class with no students', () => {
+    expect(requiredCompletedCount(0)).toBe(0);
+    expect(requiredCompletedCount(undefined)).toBe(0);
+  });
+
+  it('uses the participation rate for classes big enough to clear the floor', () => {
+    // 25명 * 60% = 15명 (>= 최소 인원 5명)
+    expect(requiredCompletedCount(25)).toBe(15);
+    expect(requiredCompletedCount(30)).toBe(18);
+  });
+
+  it('rounds the rate up so a partial student never counts as met', () => {
+    // 22명 * 60% = 13.2 -> 14명
+    expect(requiredCompletedCount(22)).toBe(14);
+  });
+
+  it('applies the absolute minimum when the rate alone would be too few', () => {
+    // 6명 * 60% = 3.6 -> 4명이지만 최소 5명이 우선
+    expect(requiredCompletedCount(6)).toBe(RECOMMENDATION_MIN_COMPLETED_STUDENTS);
+  });
+
+  it('never asks for more students than the class has', () => {
+    expect(requiredCompletedCount(3)).toBe(3);
+    expect(requiredCompletedCount(1)).toBe(1);
+  });
+});
+
+describe('isFriendRecommendationAvailable', () => {
+  it('is available once the class clears the participation rate', () => {
+    expect(isFriendRecommendationAvailable(15, 25)).toBe(true);
+    expect(isFriendRecommendationAvailable(20, 25)).toBe(true);
+  });
+
+  it('is unavailable below the participation rate', () => {
+    expect(isFriendRecommendationAvailable(14, 25)).toBe(false);
+  });
+
+  it('accepts classes that the old 80% rule would have blocked', () => {
+    // 25명 중 16명 = 64%. 기존 80%(20명) 기준으로는 막혔다.
+    expect(RECOMMENDATION_MIN_PARTICIPATION_RATE).toBeLessThan(80);
+    expect(isFriendRecommendationAvailable(16, 25)).toBe(true);
+  });
+
+  it('still requires the absolute minimum in a small class', () => {
+    expect(isFriendRecommendationAvailable(4, 6)).toBe(false);
+    expect(isFriendRecommendationAvailable(5, 6)).toBe(true);
+  });
+
+  it('is unavailable with no data at all', () => {
+    expect(isFriendRecommendationAvailable(0, 25)).toBe(false);
+    expect(isFriendRecommendationAvailable(5, 0)).toBe(false);
+    expect(isFriendRecommendationAvailable(undefined, undefined)).toBe(false);
+  });
+});
+
+describe('getRecommendationPendingTexts', () => {
+  it('states the current rate and how many more students are needed (ko)', () => {
+    const texts = getRecommendationPendingTexts(10, 25);
+    expect(texts.requirementText).toContain('60% 이상');
+    expect(texts.goalText).toContain('15명 이상 참여');
+    expect(texts.goalText).toContain('5명 더 필요');
+  });
+
+  it('never reports a negative remaining count', () => {
+    expect(getRecommendationPendingTexts(25, 25).goalText).toContain('0명 더 필요');
+  });
+
+  it('falls back to a generic goal when the class size is unknown', () => {
+    expect(getRecommendationPendingTexts(0, 0).goalText).toBe('<strong>목표:</strong> 더 많은 반 친구들의 참여가 필요해요');
+  });
+
+  it('localizes to English and Thai', () => {
+    expect(getRecommendationPendingTexts(10, 25, 'en').requirementText).toContain('more than 60%');
+    expect(getRecommendationPendingTexts(10, 25, 'en').goalText).toContain('15 or more participants');
+    expect(getRecommendationPendingTexts(10, 25, 'th').requirementText).toContain('60%');
   });
 });

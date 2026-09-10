@@ -126,3 +126,64 @@ export function validateAllAnswers(questions, answers) {
 
   return incompleteQuestions;
 }
+
+// 친구추천 노출 조건. 예전에는 relationship-module-classic.js 안에 참여율 80% 상수와
+// 3개 언어 안내문이 같이 박혀 있었다. 정책과 문구를 여기로 옮겨 테스트할 수 있게 했다.
+export const RECOMMENDATION_MIN_PARTICIPATION_RATE = 60;
+export const RECOMMENDATION_MIN_COMPLETED_STUDENTS = 5;
+
+// 학급 인원이 5명보다 적으면 전원이 해도 5명을 못 채우므로 학급 인원을 상한으로 쓴다.
+export function requiredCompletedCount(totalStudents) {
+  const total = Number(totalStudents) || 0;
+  if (total <= 0) return 0;
+  return Math.max(
+    Math.ceil((total * RECOMMENDATION_MIN_PARTICIPATION_RATE) / 100),
+    Math.min(RECOMMENDATION_MIN_COMPLETED_STUDENTS, total),
+  );
+}
+
+export function isFriendRecommendationAvailable(completedCount, totalStudents) {
+  const total = Number(totalStudents) || 0;
+  const completed = Number(completedCount) || 0;
+  if (total <= 0 || completed <= 0) return false;
+  return completed >= requiredCompletedCount(total);
+}
+
+export function getRecommendationPendingTexts(completedCount, totalStudents, currentLanguage = 'ko') {
+  const total = Number(totalStudents) || 0;
+  const completed = Number(completedCount) || 0;
+  const targetCount = requiredCompletedCount(total);
+  const remainingCount = Math.max(targetCount - completed, 0);
+  const rate = RECOMMENDATION_MIN_PARTICIPATION_RATE;
+
+  if (currentLanguage === 'en') {
+    return {
+      preparingTitle: 'Preparing Comprehensive Friend Recommendations',
+      requirementText: `For accurate comprehensive friend recommendations, <strong>more than ${rate}% of classmates</strong> need to participate.`,
+      encouragementText: 'You can receive more accurate recommendations when more friends complete the Personality Explorer!',
+      goalText: total
+        ? `<strong>Goal:</strong> ${targetCount} or more participants (${remainingCount} more needed)`
+        : '<strong>Goal:</strong> More classmates need to participate',
+    };
+  }
+
+  if (currentLanguage === 'th') {
+    return {
+      preparingTitle: 'กำลังเตรียมคำแนะนำเพื่อนแบบครอบคลุม',
+      requirementText: `สำหรับคำแนะนำเพื่อนแบบครอบคลุมที่แม่นยำ จำเป็นต้องมี<strong>เพื่อนร่วมชั้นมากกว่า ${rate}%</strong> เข้าร่วม`,
+      encouragementText: 'คุณจะได้รับคำแนะนำที่แม่นยำมากขึ้นเมื่อเพื่อนๆ ทำเครื่องมือสำรวจบุคลิกภาพให้เสร็จมากขึ้น!',
+      goalText: total
+        ? `<strong>เป้าหมาย:</strong> ${targetCount} คนขึ้นไป (ต้องการอีก ${remainingCount} คน)`
+        : '<strong>เป้าหมาย:</strong> เพื่อนร่วมชั้นต้องเข้าร่วมมากขึ้น',
+    };
+  }
+
+  return {
+    preparingTitle: '종합 친구 추천 준비 중',
+    requirementText: `정확한 종합 친구 추천을 위해서는 <strong>반 친구들의 ${rate}% 이상</strong> 참여가 필요해요.`,
+    encouragementText: '더 많은 친구들이 성격돋보기를 완료하면 더 정확한 추천을 받을 수 있어요!',
+    goalText: total
+      ? `<strong>목표:</strong> ${targetCount}명 이상 참여 (현재 ${remainingCount}명 더 필요)`
+      : '<strong>목표:</strong> 더 많은 반 친구들의 참여가 필요해요',
+  };
+}

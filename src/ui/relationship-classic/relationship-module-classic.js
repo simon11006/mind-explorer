@@ -23,6 +23,7 @@ import {
 import {
     generateDefaultBig5Scores, extractStudentNumberFromId, getParticipationText as getParticipationTextPure,
     getCurrentMonth, createStudentId, validateAllAnswers as validateAllAnswersPure,
+    isFriendRecommendationAvailable, getRecommendationPendingTexts,
 } from '../../data/relationship-helpers.js';
 import {
     buildDefaultAnalysisResult, getMissingRequiredFields, normalizeRelationshipStyleKey,
@@ -1465,7 +1466,7 @@ async function checkClassPersonalityParticipation() {
             totalStudents,
             completedCount,
             participationRate,
-            isRecommendationAvailable: participationRate >= 80 // 80% 이상 참여 시 추천 가능
+            isRecommendationAvailable: isFriendRecommendationAvailable(completedCount, totalStudents)
         };
         
     } catch (error) {
@@ -2981,32 +2982,10 @@ async function checkAndUpdatePersonalityParticipation() {
                 }
             }, 1000); // 1초 후 실행
         } else {
-            // 80% 미만 참여 - 친구 추천 불가
-            // 다국어 텍스트 생성
+            // 참여율 미달 - 친구 추천 불가. 기준값과 3개 언어 안내문은 relationship-helpers.js 소유.
             const currentLanguage = window.I18n?.currentLanguage || 'ko';
-            let preparingTitle, requirementText, encouragementText, goalText;
-            
-            // 🔧 안전장치: totalStudents가 undefined인 경우 처리
-            const safeTotalStudents = totalStudents || 1;
-            const targetCount = Math.ceil(safeTotalStudents * 0.8);
-            const remainingCount = Math.max(targetCount - completedCount, 0);
-            
-            if (currentLanguage === 'en') {
-                preparingTitle = "Preparing Comprehensive Friend Recommendations";
-                requirementText = "For accurate comprehensive friend recommendations, <strong>more than 80% of classmates</strong> need to participate.";
-                encouragementText = "You can receive more accurate recommendations when more friends complete the Personality Explorer!";
-                goalText = totalStudents ? `<strong>Goal:</strong> ${targetCount} or more participants (${remainingCount} more needed)` : `<strong>Goal:</strong> More classmates need to participate`;
-            } else if (currentLanguage === 'th') {
-                preparingTitle = "กำลังเตรียมคำแนะนำเพื่อนแบบครอบคลุม";
-                requirementText = "สำหรับคำแนะนำเพื่อนแบบครอบคลุมที่แม่นยำ จำเป็นต้องมี<strong>เพื่อนร่วมชั้นมากกว่า 80%</strong> เข้าร่วม";
-                encouragementText = "คุณจะได้รับคำแนะนำที่แม่นยำมากขึ้นเมื่อเพื่อนๆ ทำเครื่องมือสำรวจบุคลิกภาพให้เสร็จมากขึ้น!";
-                goalText = totalStudents ? `<strong>เป้าหมาย:</strong> ${targetCount} คนขึ้นไป (ต้องการอีก ${remainingCount} คน)` : `<strong>เป้าหมาย:</strong> เพื่อนร่วมชั้นต้องเข้าร่วมมากขึ้น`;
-            } else {
-                preparingTitle = "종합 친구 추천 준비 중";
-                requirementText = "정확한 종합 친구 추천을 위해서는 <strong>반 친구들의 80% 이상</strong> 참여가 필요해요.";
-                encouragementText = "더 많은 친구들이 성격돋보기를 완료하면 더 정확한 추천을 받을 수 있어요!";
-                goalText = totalStudents ? `<strong>목표:</strong> ${targetCount}명 이상 참여 (현재 ${remainingCount}명 더 필요)` : `<strong>목표:</strong> 더 많은 반 친구들의 참여가 필요해요`;
-            }
+            const { preparingTitle, requirementText, encouragementText, goalText } =
+                getRecommendationPendingTexts(completedCount, totalStudents, currentLanguage);
 
             html = `
                 <div class="personality-prompt-section">
