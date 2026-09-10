@@ -158,6 +158,20 @@ describe('callGeminiAPI', () => {
     expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 1024 });
   });
 
+  it('honors thinkingBudget: 0 (falsy but valid — turns thinking off)', async () => {
+    fetch.mockResolvedValue(makeOkResponse('{"ok":true}'));
+    await callGeminiAPI('structured prompt', {
+      maxRetries: 1,
+      _forceApiKey: VALID_KEY,
+      thinkingBudget: 0,
+      maxOutputTokens: 4000,
+    });
+
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+    expect(body.generationConfig.maxOutputTokens).toBe(4000);
+  });
+
   it('uses specified model in request URL', async () => {
     fetch.mockResolvedValue(makeOkResponse('ok'));
     await callGeminiAPI('p', { maxRetries: 1, model: 'gemini-pro', _forceApiKey: VALID_KEY });

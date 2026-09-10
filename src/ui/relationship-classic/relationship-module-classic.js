@@ -699,7 +699,11 @@ async function performRelationshipAnalysis(isReanalysis = false) {
         
         const response = await callGeminiAPI(analysisPrompt, {
             temperature: temperature,
-            maxRetries: 3
+            maxRetries: 3,
+            // gemini-2.5-flash는 사고 모델이라 thinkingBudget을 끄지 않으면 사고 토큰이
+            // maxOutputTokens(기본 1024)를 다 써버려 JSON이 잘린다.
+            maxOutputTokens: 4000,
+            thinkingBudget: 0
         });
         
         console.log('🤖 AI 응답 받음:', response ? '성공' : '실패');
@@ -1043,7 +1047,10 @@ async function generatePersonalityBasedRecommendations() {
         const recommendationPrompt = generateFriendRecommendationPrompt(classmatesPersonality, classmatesRelationship);
         const response = await callGeminiAPI(recommendationPrompt, {
             temperature: 0.3,
-            maxRetries: 3
+            maxRetries: 3,
+            // 친구 4~6명 × (추천 이유 + 친해지는 방법 2개)라 기본 1024토큰으로는 항상 잘렸다.
+            maxOutputTokens: 4000,
+            thinkingBudget: 0
         });
         
         let recommendations;
