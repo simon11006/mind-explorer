@@ -78,6 +78,19 @@ describe('체험 화면 제어', () => {
     expect(container.querySelector('.mte-demo-guide')).toBeTruthy();
   });
 
+  it('체험 중 앱의 로그아웃으로 로그인 화면이 뜨면 체험을 끝낸다', async () => {
+    const onExit = vi.fn();
+    render(<DemoRoot role="teacher" login={() => Promise.resolve(true)} onExit={onExit} watchIntervalMs={10} />);
+    await act(async () => {});
+    expect(onExit).not.toHaveBeenCalled();
+    const login = document.createElement('div');
+    login.id = 'login-screen';
+    document.body.appendChild(login);
+    await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
+    expect(onExit).toHaveBeenCalledTimes(1);
+    login.remove();
+  });
+
   it('들어가지 못하면 안내와 함께 처음 화면으로 돌아갈 방법을 준다', async () => {
     const { container } = render(<DemoRoot role="student" login={() => Promise.resolve(false)} />);
     await act(async () => {});

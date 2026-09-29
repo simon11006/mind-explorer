@@ -79,7 +79,7 @@ function writeGuideSeen(role) {
   try { localStorage.setItem(`${GUIDE_SEEN_KEY}:${role}`, '1'); } catch (_) { /* 무시 */ }
 }
 
-export function DemoRoot({ role, login = autoLogin }) {
+export function DemoRoot({ role, login = autoLogin, onExit = exitDemo, watchIntervalMs = 800 }) {
   const [phase, setPhase] = useState('loading'); // loading | ready | failed
   const [guideOpen, setGuideOpen] = useState(false);
 
@@ -92,6 +92,19 @@ export function DemoRoot({ role, login = autoLogin }) {
     });
     return () => { cancelled = true; };
   }, [role, login]);
+
+  // 체험 중 앱의 '로그아웃'을 누르면 로그인 화면이 뜬다. 체험 표시줄만 남은 어정쩡한
+  // 상태가 되지 않도록, 체험 중 로그아웃은 '체험 끝내기'로 처리한다.
+  useEffect(() => {
+    if (phase !== 'ready') return undefined;
+    const timer = setInterval(() => {
+      if (isShown('login-screen')) {
+        clearInterval(timer);
+        onExit();
+      }
+    }, watchIntervalMs);
+    return () => clearInterval(timer);
+  }, [phase, onExit, watchIntervalMs]);
 
   const closeGuide = useCallback(() => {
     writeGuideSeen(role);
@@ -114,7 +127,7 @@ export function DemoRoot({ role, login = autoLogin }) {
           <div className="mte-demo-loading__card">
             <strong>체험 교실에 들어가지 못했어요</strong>
             <span>새로고침하거나 체험을 다시 시작해 주세요.</span>
-            <button type="button" className="mte-demo-guide__start" onClick={() => exitDemo()}>처음 화면으로</button>
+            <button type="button" className="mte-demo-guide__start" onClick={() => onExit()}>처음 화면으로</button>
           </div>
         </div>
       ) : null}
@@ -123,7 +136,7 @@ export function DemoRoot({ role, login = autoLogin }) {
           role={role}
           onSwitchRole={() => switchDemoRole(role === 'teacher' ? 'student' : 'teacher')}
           onShowGuide={() => setGuideOpen(true)}
-          onExit={() => exitDemo()}
+          onExit={() => onExit()}
         />
       ) : null}
       {guideOpen ? <DemoGuide role={role} onClose={closeGuide} /> : null}
