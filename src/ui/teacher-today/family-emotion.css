@@ -367,3 +367,38 @@
     width: 100%;
   }
 }
+
+/* ── 날짜 이동 (2026-09-30) ─────────────────────────────────────────── */
+/* 과거 날짜를 보다가 한 번에 오늘로 돌아오는 버튼. 오늘을 보고 있을 땐 숨는다. */
+.today-dashboard .today-jump-btn {
+  margin-left: var(--mte-space-2, 8px);
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.today-dashboard .today-jump-btn:hover,
+.today-dashboard .today-jump-btn:focus-visible {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.today-dashboard .today-date-loading {
+  margin-left: 6px;
+  font-size: 0.95em;
+  vertical-align: -2px;
+}
+
+/* 다른 날짜를 불러오는 동안 이전 내용은 그대로 두고 흐리게만 한다 — 헤더(날짜 버튼)는
+   그대로 선명해서 연속으로 넘겨볼 수 있다. */
+.today-dashboard.is-reloading > :not(.dashboard-header) {
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}

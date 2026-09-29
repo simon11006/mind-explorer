@@ -2,11 +2,11 @@ import React, { useMemo, useState } from 'react';
 import { EMOTION_QUADRANTS, summarizeQuadrants } from '../../data/emotion-analysis-v2.js';
 import { TodayFamilyEmotionChart } from './TodayFamilyEmotionChart.jsx';
 
-function TodayQuadrantDistribution({ records = [] }) {
+function TodayQuadrantDistribution({ records = [], dayWord = '오늘' }) {
   const summary = useMemo(() => summarizeQuadrants(records), [records]);
 
   if (!summary.total) {
-    return <div className="today-quadrant-empty">오늘 기록된 감정이 없습니다.</div>;
+    return <div className="today-quadrant-empty">{dayWord} 기록된 감정이 없습니다.</div>;
   }
 
   return (
@@ -33,19 +33,19 @@ function TodayQuadrantDistribution({ records = [] }) {
           </div>
         ))}
       </div>
-      <p>학생들이 오늘 기록한 감정을 편안함과 에너지 높낮이에 따라 나누었습니다.</p>
+      <p>학생들이 {dayWord} 기록한 감정을 편안함과 에너지 높낮이에 따라 나누었습니다.</p>
     </div>
   );
 }
 
-export function TodayEmotionDistribution({ emotionGroups = {}, records = [], participatedStudents = 0 }) {
+export function TodayEmotionDistribution({ emotionGroups = {}, records = [], participatedStudents = 0, dayWord = '오늘' }) {
   const [mode, setMode] = useState('family');
 
   return (
     <>
       <div className="today-emotion-distribution-head">
         <h3 className="today-section-title">
-          <i className="bx bx-pie-chart-alt-2" /> 오늘의 감정 분포
+          <i className="bx bx-pie-chart-alt-2" /> {dayWord}의 감정 분포
           <span className="count-badge">{participatedStudents}명</span>
         </h3>
         <div className="today-emotion-distribution-mode" role="tablist" aria-label="오늘의 감정 분포 기준">
@@ -73,7 +73,7 @@ export function TodayEmotionDistribution({ emotionGroups = {}, records = [], par
         {mode === 'family' ? (
           <TodayFamilyEmotionChart emotionGroups={emotionGroups} />
         ) : (
-          <TodayQuadrantDistribution records={records} />
+          <TodayQuadrantDistribution records={records} dayWord={dayWord} />
         )}
       </div>
     </>

@@ -206,3 +206,35 @@ describe('TeacherTodayView (RTL)', () => {
     expect(onRequestAI).not.toHaveBeenCalled();
   });
 });
+
+// 2026-09-30: 날짜를 옮겨도 섹션 제목이 '오늘'로 남아 있어, 과거 기록을 보는 중인지
+// 헷갈렸다. 선택한 날짜를 따라가게 하고, 과거에서 한 번에 오늘로 돌아오는 버튼을 둔다.
+describe('TeacherTodayView 날짜 표시', () => {
+  it('과거 날짜를 보면 섹션 제목이 그 날짜를 쓴다', () => {
+    const { container } = render(<TeacherTodayView stats={BASE_STATS} dayWord="9월 28일" isToday={false} />);
+    const titles = [...container.querySelectorAll('h3')].map((h) => h.textContent);
+    expect(titles.some((t) => t.includes('9월 28일의 감정 분포'))).toBe(true);
+    expect(titles.some((t) => t.includes('9월 28일 상담 신청 학생'))).toBe(true);
+    expect(titles.some((t) => t.includes('9월 28일의 감정 기록'))).toBe(true);
+    expect(titles.some((t) => /오늘(의)? (감정|상담)/.test(t))).toBe(false);
+  });
+
+  it('오늘을 보고 있을 때는 오늘 버튼을 숨긴다', () => {
+    const { container } = render(<TeacherTodayView stats={BASE_STATS} isToday onToday={() => {}} />);
+    expect(container.querySelector('.today-jump-btn')).toBeNull();
+  });
+
+  it('과거 날짜에서 오늘 버튼을 누르면 오늘로 돌아가는 콜백을 부른다', () => {
+    const onToday = vi.fn();
+    const { container } = render(<TeacherTodayView stats={BASE_STATS} isToday={false} onToday={onToday} />);
+    fireEvent.click(container.querySelector('.today-jump-btn'));
+    expect(onToday).toHaveBeenCalledTimes(1);
+  });
+
+  it('다른 날짜를 불러오는 동안 헤더(날짜 버튼)는 그대로 두고 본문만 흐리게 한다', () => {
+    const { container } = render(<TeacherTodayView stats={BASE_STATS} isLoading />);
+    expect(container.querySelector('.today-dashboard.is-reloading')).toBeTruthy();
+    expect(container.querySelectorAll('.date-nav-btn').length).toBe(2);
+    expect(container.querySelector('.today-dashboard').getAttribute('aria-busy')).toBe('true');
+  });
+});

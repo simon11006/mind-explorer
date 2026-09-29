@@ -6,18 +6,7 @@ import { downloadTodayWeatherScreenshot } from './screenshot.js';
 import { TodayEmotionDistribution } from './TodayEmotionDistribution.jsx';
 import { StudentEmotionRecordCard } from './StudentEmotionRecordCard.jsx';
 import './family-emotion.css';
-
-function getTodayKST() {
-  const now = new Date();
-  const koreaTime = new Date(now.getTime() + 9 * 60 * 60 * 1000);
-  return koreaTime.toISOString().split('T')[0];
-}
-
-function formatDateKoreanWithDay(dateStr) {
-  const date = new Date(dateStr + 'T00:00:00');
-  const days = ['일', '월', '화', '수', '목', '금', '토'];
-  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${days[date.getDay()]})`;
-}
+import { todayKeyKST, shiftDateKey, formatDateKoreanWithDay, dayWordFor } from './date-keys.js';
 
 function parseStudentIdSafe(studentId) {
   return parseStudentId(studentId);
@@ -211,7 +200,7 @@ const SCREENSHOT_BTN_HOVER_STYLE = {
   color: 'white',
 };
 
-function Header({ todayLabel, onPrevDate, onNextDate, onDateClick, onDownloadScreenshot }) {
+function Header({ todayLabel, onPrevDate, onNextDate, onDateClick, onDownloadScreenshot, isToday = true, onToday, isLoading = false }) {
   const [isHighlighted, setIsHighlighted] = useState(false);
   return (
     <div className="dashboard-header teacher-header-unified app-shell__teacher-header">
@@ -243,10 +232,18 @@ function Header({ todayLabel, onPrevDate, onNextDate, onDateClick, onDownloadScr
         <button className="btn btn-icon date-nav-btn" type="button" onClick={onPrevDate} title="이전 날">
           <i className="bx bx-chevron-left" />
         </button>
-        <span className="date-display" onClick={onDateClick}>{todayLabel}</span>
+        <span className="date-display" onClick={onDateClick} aria-live="polite">
+          {todayLabel}
+          {isLoading ? <i className="bx bx-loader-alt bx-spin today-date-loading" aria-label="불러오는 중" /> : null}
+        </span>
         <button className="btn btn-icon date-nav-btn" type="button" onClick={onNextDate} title="다음 날">
           <i className="bx bx-chevron-right" />
         </button>
+        {!isToday && onToday ? (
+          <button className="today-jump-btn" type="button" onClick={onToday} title="오늘 날짜로 돌아가기">
+            오늘
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -321,6 +318,10 @@ export function TeacherTodayView({
   onDownloadScreenshot = () => downloadTodayWeatherScreenshot(),
   onRequestAI = () => window.generateAIRecommendation?.(),
   onRefreshAI = () => window.refreshAIRecommendation?.(),
+  dayWord = '오늘',
+  isToday = true,
+  onToday,
+  isLoading = false,
 }) {
   const [aiRequested, setAiRequested] = useState(false);
 
@@ -347,8 +348,17 @@ export function TeacherTodayView({
   };
 
   return (
-    <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)' }}>
-      <Header todayLabel={todayLabel} onPrevDate={onPrevDate} onNextDate={onNextDate} onDateClick={onDateClick} onDownloadScreenshot={onDownloadScreenshot} />
+    <div className={`today-dashboard${isLoading ? ' is-reloading' : ''}`} style={{ minHeight: 'calc(100vh - 250px)' }} aria-busy={isLoading}>
+      <Header
+        todayLabel={todayLabel}
+        onPrevDate={onPrevDate}
+        onNextDate={onNextDate}
+        onDateClick={onDateClick}
+        onDownloadScreenshot={onDownloadScreenshot}
+        isToday={isToday}
+        onToday={onToday}
+        isLoading={isLoading}
+      />
 
       <div className="today-summary-cards">
         <SummaryCard type="total" icon="bx-group" title="전체 학생" value={totalStudents} />
@@ -373,7 +383,7 @@ export function TeacherTodayView({
             alerts.map((alert, i) => <AlertCard key={alert.studentNumber ?? i} alert={alert} onAlertAction={onAlertAction} />)
           ) : (
             <div className="no-alerts">
-              <p>😊 오늘은 특별한 알림이 없습니다!</p>
+              <p>😊 {dayWord}은 특별한 알림이 없습니다!</p>
               <p className="alert-note">부정 감정(슬퍼, 화가 나, 걱정돼, 외로워)을 강도 5로 기록한 학생이 있으면 알림이 표시됩니다.</p>
             </div>
           )}
@@ -386,6 +396,7 @@ export function TeacherTodayView({
             emotionGroups={stats.emotionGroups}
             records={todayEmotions}
             participatedStudents={stats.participatedStudents || 0}
+            dayWord={dayWord}
           />
         </div>
 
@@ -411,7 +422,7 @@ export function TeacherTodayView({
       <div className="counseling-two-column-grid">
         <div className="counseling-requests-section">
           <h3 className="section-title">
-            <i className="bx bx-message-dots" /> 오늘 상담 신청 학생
+            <i className="bx bx-message-dots" /> {dayWord} 상담 신청 학생
             <span className="alert-count">{counselingRequests.length}</span>
           </h3>
           <div className="counseling-requests-grid-compact">
@@ -420,14 +431,14 @@ export function TeacherTodayView({
                 <CounselingRequestCard key={req.id} request={req} getStudentEmoji={getStudentEmoji} onScheduleFromToday={onScheduleFromToday} />
               ))
             ) : (
-              <div className="empty-counseling-message">오늘 상담 신청한 학생이 없습니다.</div>
+              <div className="empty-counseling-message">{dayWord} 상담 신청한 학생이 없습니다.</div>
             )}
           </div>
         </div>
 
         <div className="scheduled-counseling-section">
           <h3 className="section-title">
-            <i className="bx bx-calendar-check" /> 오늘 예정된 상담
+            <i className="bx bx-calendar-check" /> {dayWord} 예정된 상담
             <span className="alert-count" id="scheduled-counseling-count">{sortedScheduledCounselings.length}</span>
           </h3>
           <div className="scheduled-counseling-list" id="scheduled-counseling-container">
@@ -437,7 +448,7 @@ export function TeacherTodayView({
               ))
             ) : (
               <div className="empty-scheduled-message">
-                <p>📅 오늘 예정된 상담이 없습니다.</p>
+                <p>📅 {dayWord} 예정된 상담이 없습니다.</p>
                 <p style={{ fontSize: '0.9em', marginTop: 4, color: '#666' }}>상담 신청을 승인하면 예정된 상담으로 표시됩니다.</p>
               </div>
             )}
@@ -457,7 +468,7 @@ export function TeacherTodayView({
             ))
           ) : (
             <div className="empty-ai-chat-message">
-              <p>🤖 오늘 AI 마음돌봄이와 대화한 학생이 없습니다.</p>
+              <p>🤖 {dayWord} AI 마음돌봄이와 대화한 학생이 없습니다.</p>
               <p style={{ fontSize: '0.9em', marginTop: 8 }}>학생들이 감정을 기록한 후 "다른 도움이 필요해요"를 선택하면 AI 상담을 이용할 수 있습니다.</p>
             </div>
           )}
@@ -467,7 +478,7 @@ export function TeacherTodayView({
       <div className="ai-recommendation-section">
         <div className="section-header">
           <h3 className="section-title">
-            <i className="bx bx-brain" /> 오늘의 AI 학급활동 추천
+            <i className="bx bx-brain" /> {dayWord}의 AI 학급활동 추천
             <span className="ai-badge">AI</span>
           </h3>
           {aiRequested ? (
@@ -489,13 +500,13 @@ export function TeacherTodayView({
           <div id="ai-recommendation-content" className="ai-recommendation-content">
             <div className="loading-recommendation">
               <div className="loading-spinner" />
-              <p>오늘 학생들의 감정을 분석하여 맞춤형 활동을 추천하고 있습니다...</p>
+              <p>{dayWord} 학생들의 감정을 분석하여 맞춤형 활동을 추천하고 있습니다...</p>
             </div>
           </div>
         ) : (
           <div className="ai-recommendation-request">
             <div>
-              <strong>{hasEmotions ? '오늘의 감정 기록을 바탕으로 활동을 추천합니다.' : '오늘 기록된 감정이 없습니다.'}</strong>
+              <strong>{hasEmotions ? `${dayWord}의 감정 기록을 바탕으로 활동을 추천합니다.` : `${dayWord} 기록된 감정이 없습니다.`}</strong>
               <p>{hasEmotions ? '교사가 요청할 때만 AI 분석을 시작합니다.' : '학생의 감정 기록이 생기면 추천을 요청할 수 있습니다.'}</p>
             </div>
           </div>
@@ -504,7 +515,7 @@ export function TeacherTodayView({
 
       <div className="today-emotion-cards-section">
         <h3 className="section-title">
-          <i className="bx bx-smile" /> 오늘의 감정 기록
+          <i className="bx bx-smile" /> {dayWord}의 감정 기록
           <span className="alert-count">{sortedTodayEmotions.length}</span>
         </h3>
         <div className="today-emotion-cards-grid">
@@ -517,7 +528,7 @@ export function TeacherTodayView({
             ))
           ) : (
             <div className="empty-ai-chat-message">
-              <p>😊 오늘 기록된 감정이 없습니다.</p>
+              <p>😊 {dayWord} 기록된 감정이 없습니다.</p>
             </div>
           )}
         </div>
@@ -527,7 +538,7 @@ export function TeacherTodayView({
 }
 
 export function TeacherTodayViewManaged({ teacherInfo }) {
-  const [selectedDate, setSelectedDate] = useState(getTodayKST);
+  const [selectedDate, setSelectedDate] = useState(() => todayKeyKST());
   const hookData = useTeacherTodayData(teacherInfo, selectedDate);
 
   useEffect(() => {
@@ -536,7 +547,9 @@ export function TeacherTodayViewManaged({ teacherInfo }) {
     window.currentEmotions = hookData.todayEmotions;
   }, [hookData.loading, hookData.stats, hookData.todayEmotions]);
 
-  if (hookData.loading) {
+  // 처음 한 번만 전체 로딩 화면을 보여준다. 날짜를 옮길 때마다 헤더까지 스피너로
+  // 바뀌면 날짜 버튼이 사라지고 화면이 위로 튀어, 연속으로 넘겨볼 수가 없었다.
+  if (hookData.loading && !hookData.hasLoaded) {
     return (
       <div className="today-dashboard" style={{ minHeight: 'calc(100vh - 250px)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         <div style={{ textAlign: 'center', color: '#666' }}>
@@ -558,16 +571,10 @@ export function TeacherTodayViewManaged({ teacherInfo }) {
     );
   }
 
-  const onPrevDate = () => setSelectedDate(prev => {
-    const d = new Date(prev + 'T00:00:00');
-    d.setDate(d.getDate() - 1);
-    return d.toISOString().split('T')[0];
-  });
-  const onNextDate = () => setSelectedDate(prev => {
-    const d = new Date(prev + 'T00:00:00');
-    d.setDate(d.getDate() + 1);
-    return d.toISOString().split('T')[0];
-  });
+  const todayKey = todayKeyKST();
+  const onPrevDate = () => setSelectedDate(prev => shiftDateKey(prev, -1));
+  const onNextDate = () => setSelectedDate(prev => shiftDateKey(prev, 1));
+  const onToday = () => setSelectedDate(todayKeyKST());
 
   return (
     <TeacherTodayView
@@ -583,6 +590,10 @@ export function TeacherTodayViewManaged({ teacherInfo }) {
       onPrevDate={onPrevDate}
       onNextDate={onNextDate}
       onDateClick={() => {}}
+      dayWord={dayWordFor(selectedDate, todayKey)}
+      isToday={selectedDate === todayKey}
+      onToday={onToday}
+      isLoading={hookData.loading}
     />
   );
 }
