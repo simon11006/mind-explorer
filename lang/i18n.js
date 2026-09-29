@@ -311,6 +311,10 @@ window.I18n = {
     // 앱 제목 업데이트
     updateAppTitle() {
         const title = this.t('app.title');
+        // 번역 데이터가 아직 없으면 t()는 키('app.title')를 그대로 돌려준다. 그걸 탭 제목에 박으면
+        // 한국어 사용자는 다시 번역되지 않아 '마음탐험대' 대신 'app.title'이 남는다(언어 설정이
+        // 저장되지 않은 첫 방문 교사에게 실제로 보였다). 준비되기 전에는 원래 제목을 둔다.
+        if (!title || title === 'app.title') return;
         document.title = title;
         
         // 로고 컨테이너의 제목도 업데이트
