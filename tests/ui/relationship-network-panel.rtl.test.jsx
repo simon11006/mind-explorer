@@ -210,7 +210,7 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     expect(container.querySelector('.rnp-focus')).toBeNull();
   });
 
-  it('상호 기피는 빨간 실선으로 그려지고 범례에 서로 어려워함이 표시된다', () => {
+  it('상호 기피는 빨간 실선으로 그려지고 범례에 서로 같이 놀고 싶지 않음이 표시된다', () => {
     const mutualAvoidModel = {
       ...MODEL,
       pairs: [
@@ -225,13 +225,13 @@ describe('RelationshipNetworkPanel (RTL)', () => {
     const solidRed = [...container.querySelectorAll('svg > path')]
       .filter((p) => p.getAttribute('stroke') === '#dc2626' && !p.getAttribute('marker-end') && !p.getAttribute('stroke-dasharray'));
     expect(solidRed.length).toBe(2); // 2↔3 상호 기피 방향 간선 2개
-    expect(container.textContent).toContain('서로 어려워함');
+    expect(container.textContent).toContain('서로 같이 놀고 싶지 않음');
   });
 
-  it('상호 기피가 없으면 범례에 서로 어려워함이 없다', () => {
+  it('상호 기피가 없으면 범례에 서로 같이 놀고 싶지 않음이 없다', () => {
     mockHook.mockReturnValue(hookState());
     const { container } = render(<RelationshipNetworkPanel classInfo={CLASS_INFO} />);
-    expect(container.textContent).not.toContain('서로 어려워함');
+    expect(container.textContent).not.toContain('서로 같이 놀고 싶지 않음');
   });
 
   it('포커스 시 한쪽 선택 간선이 방향 색(파랑=선택/주황=피선택)으로 바뀌고 색 안내가 뜬다', () => {

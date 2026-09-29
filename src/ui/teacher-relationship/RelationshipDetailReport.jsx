@@ -80,7 +80,7 @@ function RelationshipMap({ studentName, byCategory, groupedIncoming, incomingAvo
         <span className="rtr-map-legend-outgoing">내가 선택</span>
         <span className="rtr-map-legend-incoming">나를 선택</span>
         <span className="rtr-map-legend-mutual">상호 선택</span>
-        <span className="rtr-map-legend-difficult">나를 어려운 친구로 지목</span>
+        <span className="rtr-map-legend-difficult">나와 같이 놀고 싶지 않다고 지목</span>
       </div>
       <svg viewBox="0 0 600 400" role="img">
         <title>{`${studentName || '학생'} 중심 교우관계망`}</title>
@@ -277,7 +277,7 @@ export function RelationshipDetailReport({
             ) : <p className="rtr-empty">받은 선택 없음</p>}
             {incomingAvoid.length ? (
               <>
-                <h4>나를 &apos;어려운 친구&apos;로 지목 <span className="rtr-muted">({incomingAvoid.length})</span></h4>
+                <h4>나와 같이 놀고 싶지 않다고 한 친구 <span className="rtr-muted">({incomingAvoid.length})</span></h4>
                 <ul className="rtr-plain-list rtr-plain-list-warn">
                   {incomingAvoid.map((i, index) => <li key={index}>{i.fromName}</li>)}
                 </ul>

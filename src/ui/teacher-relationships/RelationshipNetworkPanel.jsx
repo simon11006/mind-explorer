@@ -54,7 +54,7 @@ function Edge({ pair, pos, dimmed, tone, targetRadius = 0 }) {
 
   const styles = {
     mutual: { stroke: '#16a34a', strokeWidth: 2.6, dash: '', marker: null },
-    // 서로를 어려워하는 상호 기피 — 긍정 상호(초록 실선)의 부정 대응, 빨간 실선.
+    // 서로를 같이 놀고 싶지 않은 친구로 고른 상호 기피 — 긍정 상호(초록 실선)의 부정 대응, 빨간 실선.
     avoidMutual: { stroke: '#dc2626', strokeWidth: 2.6, dash: '', marker: null },
     oneway: { stroke: '#94a3b8', strokeWidth: 1.4, dash: '', marker: 'url(#rnp-arrow-oneway)' },
     // 학생 포커스 시 방향을 같은 계열의 진하기로 구분: 긍정은 파랑 계열
@@ -465,7 +465,7 @@ export function RelationshipNetworkPanel({ classInfo }) {
             <div className="rnp-legend">
               <span><i className="rnp-line rnp-line-mutual" /> 서로 선택</span>
               {model.pairs.some((p) => p.kind === 'avoid' && p.mutual) ? (
-                <span className="rnp-dir-avoid-out"><i className="rnp-line rnp-line-avoid-mutual" /> 서로 어려워함</span>
+                <span className="rnp-dir-avoid-out"><i className="rnp-line rnp-line-avoid-mutual" /> 서로 같이 놀고 싶지 않음</span>
               ) : null}
               {focus == null ? (
                 <span><i className="rnp-line rnp-line-oneway rnp-line-arrow" /> 한쪽만 선택 (화살표 = 선택받은 친구)</span>
