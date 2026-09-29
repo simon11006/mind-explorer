@@ -1,11 +1,22 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { EMOTION_CATALOG } from '../../src/data/emotion-catalog.js';
 import { TeacherAnalysisView } from '../../src/ui/teacher-analysis/TeacherAnalysisView.jsx';
 
-afterEach(cleanup);
+// 아래 기록은 2026년 6~7월 날짜로 고정돼 있고, 화면은 '최근 N주'를 오늘 기준으로 잡는다.
+// 오늘 날짜를 그대로 쓰면 시간이 지나 기록이 기간 밖으로 밀려나 테스트가 깨진다(2026-09-30에
+// 실제로 깨짐). 날짜만 기록 직후로 고정한다 — 타이머는 그대로라 waitFor 등에 영향이 없다.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-07-20T12:00:00+09:00'));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const emotions = {
   comfortableHigh: EMOTION_CATALOG.find((emotion) => emotion.valence > 0 && emotion.energy > 0),
