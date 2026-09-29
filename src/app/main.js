@@ -1,3 +1,7 @@
+// 0. 체험 모드 — 앱의 어떤 코드보다 먼저: localStorage 격리와 가짜 DB 선택이 여기서 끝난다.
+//    (체험이 아니면 아무것도 하지 않는다.) src/app/demo 참고.
+import './demo/demo-runtime.js';
+
 // 1. Firebase must initialise first — classic scripts read window.db
 import './firebase-bootstrap.js';
 
@@ -45,6 +49,7 @@ import '../ui/emotion-learning-progress-classic/emotion-learning-progress-classi
 // 7. React shell (app host, login, data bridge, init fallback)
 import '../shell/app-shell.js';
 import '../ui/login/mount.js';
+import '../ui/demo/mount.js';
 import '../data/index.js';
 import './app-host.jsx';
 import './legacy-init-fallback.js';

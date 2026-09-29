@@ -48,3 +48,58 @@
   margin-top: 6px;
   padding-top: 9px;
 }
+
+/* ── 로그인 없이 둘러보기(체험) ───────────────────────────────────────
+   로그인 카드와 같은 폭으로 바로 아래에 붙여 한 덩어리로 보이게 한다. 로그인 화면은
+   푸터가 화면 아래에 고정돼 있어, 세로로 길면 짧은 노트북 화면에서 푸터에 가려진다
+   → 버튼 두 개를 한 줄에 둔 낮은 형태로 만든다. */
+.login-center-wrap .login-demo {
+  width: min(410px, 100%);
+  margin: 18px auto 16px;
+  text-align: center;
+}
+
+.login-demo-title {
+  margin: 0 0 8px;
+  color: #0f5f5c;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.login-demo-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.login-demo-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1.5px solid #9fdcd3;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #0f5f5c;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.login-demo-option:hover,
+.login-demo-option:focus-visible {
+  border-color: #0d9488;
+  background: #f0fdfa;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.18);
+  transform: translateY(-1px);
+}
+
+.login-demo-note {
+  margin: 8px 0 0;
+  color: #5b7a77;
+  font-size: 0.76rem;
+}
