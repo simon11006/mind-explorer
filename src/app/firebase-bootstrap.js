@@ -1,10 +1,15 @@
+// 클래식 코드가 읽는 window.db / window.getDocs … 전역을 채운다.
+//
+// 값은 모두 src/app/firebase.js(단일 입구)에서 가져온다. 예전에는 여기서 SDK를 따로 import해
+// 초기화했는데, 그러면 체험 모드에서 React 쪽만 가짜 DB를 쓰고 클래식 쪽은 운영 DB를 쓰는
+// 식으로 두 갈래가 어긋날 수 있다. 입구를 하나로 합쳐 그 가능성을 없앴다.
 import {
-  initializeApp as _initApp,
-  getApps,
-} from 'firebase/app';
-import { getAnalytics } from 'firebase/analytics';
-import { getAuth } from 'firebase/auth';
-import {
+  app,
+  db,
+  auth,
+  storage,
+  analytics,
+  isDemoFirestore,
   collection,
   query,
   where,
@@ -22,25 +27,11 @@ import {
   limit,
   startAfter,
   endBefore,
-  getFirestore,
-} from 'firebase/firestore';
-import {
-  getStorage,
   ref,
   uploadBytes,
   getDownloadURL,
   deleteObject,
-} from 'firebase/storage';
-
-const firebaseConfig = {
-  apiKey: 'AIzaSyAJhjkDfhGrktd87kWkIXLv6lsTbbvtIsQ',
-  authDomain: 'reademotion-916b4.firebaseapp.com',
-  projectId: 'reademotion-916b4',
-  storageBucket: 'reademotion-916b4.firebasestorage.app',
-  messagingSenderId: '337808809822',
-  appId: '1:337808809822:web:7e9c40665191d6946eb9cf',
-  measurementId: 'G-18HH0TR783',
-};
+} from './firebase.js';
 
 function installConsoleNoiseFilter(windowRef = window) {
   if (windowRef.console.__maumFirebaseNoiseFilter) {
@@ -63,7 +54,7 @@ function installConsoleNoiseFilter(windowRef = window) {
   windowRef.console.__maumFirebaseNoiseFilter = true;
 }
 
-function exposeFirebaseGlobals({ windowRef = window, app, db, auth, storage }) {
+function exposeFirebaseGlobals({ windowRef = window }) {
   Object.assign(windowRef, {
     db,
     firebaseApp: app,
@@ -97,25 +88,11 @@ export function bootstrapFirebase({ windowRef = window } = {}) {
   installConsoleNoiseFilter(windowRef);
 
   try {
-    // Reuse an existing Firebase app if already initialized (e.g. from src/app/firebase.js)
-    const app = getApps().length ? getApps()[0] : _initApp(firebaseConfig);
-    let analytics = null;
-
-    if (windowRef.location.hostname !== 'localhost' && windowRef.location.hostname !== '127.0.0.1') {
-      try {
-        analytics = getAnalytics(app);
-      } catch (analyticsError) {
-        console.warn('Firebase analytics initialization failed:', analyticsError);
-      }
-    } else {
+    if (!isDemoFirestore && (windowRef.location.hostname === 'localhost' || windowRef.location.hostname === '127.0.0.1')) {
       console.log('[firebase] analytics disabled for local development');
     }
 
-    const db = getFirestore(app);
-    const auth = getAuth(app);
-    const storage = getStorage(app);
-
-    exposeFirebaseGlobals({ windowRef, app, db, auth, storage });
+    exposeFirebaseGlobals({ windowRef });
     windowRef.dispatchEvent(new CustomEvent('firebaseReady', {
       detail: { db, app, auth, storage, analytics },
     }));
