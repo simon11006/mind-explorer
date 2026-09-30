@@ -22,6 +22,7 @@ import { analyzeRelationshipStyle, getRelationshipStyleData } from '../../data/r
 import { buildDefaultAnalysisResult } from '../../data/relationship-analysis-fallback.js';
 import { KFD_FIXED_QUESTIONS } from '../../data/kfd-prompts.js';
 import { classSettingsDocId } from '../../data/class-settings.js';
+import { buildDemoTeacherReports } from './demo-reports.js';
 
 export const DEMO_SCHOOL = '체험초';
 export const DEMO_GRADE = '4';
@@ -244,16 +245,16 @@ const PERSONALITY_TARGETS = {
   2: { extraversion: 3.6, agreeableness: 4.3, conscientiousness: 3.9, neuroticism: 2.6, openness: 4.4 },
   3: { extraversion: 2.8, agreeableness: 3.7, conscientiousness: 3.8, neuroticism: 2.5, openness: 4.3 },
   4: { extraversion: 4.2, agreeableness: 4.4, conscientiousness: 4.1, neuroticism: 2.0, openness: 3.9 },
-  5: { extraversion: 3.9, agreeableness: 3.2, conscientiousness: 2.6, neuroticism: 2.9, openness: 3.4 },
+  5: { extraversion: 4.5, agreeableness: 3.2, conscientiousness: 2.9, neuroticism: 2.9, openness: 4.6 },
   6: { extraversion: 2.9, agreeableness: 4.1, conscientiousness: 4.3, neuroticism: 3.9, openness: 3.5 },
-  7: { extraversion: 3.8, agreeableness: 3.6, conscientiousness: 3.0, neuroticism: 2.4, openness: 3.2 },
+  7: { extraversion: 4.6, agreeableness: 3.6, conscientiousness: 3.0, neuroticism: 2.4, openness: 3.6 },
   8: { extraversion: 3.2, agreeableness: 4.2, conscientiousness: 3.6, neuroticism: 2.8, openness: 3.7 },
   9: { extraversion: 2.1, agreeableness: 3.8, conscientiousness: 3.3, neuroticism: 3.8, openness: 3.6 },
-  10: { extraversion: 3.4, agreeableness: 3.9, conscientiousness: 4.2, neuroticism: 2.3, openness: 4.0 },
+  10: { extraversion: 3.4, agreeableness: 4.1, conscientiousness: 4.7, neuroticism: 2.1, openness: 3.8 },
   11: { extraversion: 4.1, agreeableness: 2.7, conscientiousness: 2.8, neuroticism: 3.4, openness: 3.3 },
   12: { extraversion: 3.1, agreeableness: 3.8, conscientiousness: 3.5, neuroticism: 2.7, openness: 3.1 },
   14: { extraversion: 3.8, agreeableness: 2.8, conscientiousness: 3.2, neuroticism: 3.6, openness: 3.9 },
-  15: { extraversion: 3.5, agreeableness: 4.0, conscientiousness: 3.8, neuroticism: 2.2, openness: 3.6 },
+  15: { extraversion: 3.9, agreeableness: 3.6, conscientiousness: 4.5, neuroticism: 2.6, openness: 4.7 },
   16: { extraversion: 2.7, agreeableness: 4.5, conscientiousness: 4.4, neuroticism: 2.1, openness: 4.1 },
   18: { extraversion: 3.3, agreeableness: 4.0, conscientiousness: 3.4, neuroticism: 2.9, openness: 3.8 },
 };
@@ -350,7 +351,7 @@ const FRIEND_RECS_FOR_DEMO_STUDENT = {
   ],
 };
 
-function buildRelationships(nowMs) {
+function buildRelationships(nowMs, personalityScoresByNumber) {
   const docs = {};
   const thisMonth = kstMonth(nowMs);
   const lastMonthMs = Date.parse(`${thisMonth}-01T12:00:00+09:00`) - 5 * DAY;
@@ -362,7 +363,7 @@ function buildRelationships(nowMs) {
     for (const s of STUDENTS) {
       const n = s.number;
       const choices = toChoices(picksOf(n), avoidMap[n]);
-      const style = analyzeRelationshipStyle(choices, RELATIONSHIP_QUESTIONS);
+      const style = analyzeRelationshipStyle(choices, RELATIONSHIP_QUESTIONS, personalityScoresByNumber[n] || null);
       const analysis = buildDefaultAnalysisResult(style, getRelationshipStyleData(style));
       const testMs = baseMs + n * 7 * 60 * 1000;
       docs[`demo-rel-${label}-${String(n).padStart(2, '0')}`] = {
@@ -554,6 +555,10 @@ function buildKfd(rand, nowMs) {
     const taken = nowMs - (4 + i * 5) * DAY;
     const iso = new Date(taken).toISOString();
     const qa = KFD_FIXED_QUESTIONS.map((q) => ({ id: q.id, question: q.text, answer: pick(rand, answersPool[q.id] || ['잘 모르겠어요.']) }));
+    // 아빠를 그렸다고 답해 놓고 '아빠가 출장이라 못 그렸다'가 함께 뽑히면 앞뒤가 안 맞는다.
+    const who = qa.find((a) => a.id === 'who');
+    const omitted = qa.find((a) => a.id === 'omitted');
+    if (who && omitted && who.answer.includes('아빠') && omitted.answer.includes('아빠')) omitted.answer = answersPool.omitted[0];
     docs[`demo-kfd-${String(n).padStart(2, '0')}`] = {
       studentId: docIdOf(n),
       studentInfo: { ...scope, name: nameOf(n), number: n },
@@ -776,16 +781,39 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
   }
 
   const { counselingRequests, counselingRecords } = buildCounseling(todayKey, now);
+  // rand를 쓰는 순서를 예전과 같게 둔다(감정 → 성격) — 순서가 바뀌면 가상 기록 전체가 달라진다.
+  const emotions = buildEmotions(rand, todayKey, now);
+  const personalityResults = buildPersonality(rand, now);
+  // 교우관계 스타일은 실제 앱처럼 그 학생의 성격돋보기 점수와 친구 선택으로 판정한다.
+  const personalityScoresByNumber = Object.fromEntries(
+    Object.values(personalityResults).map((p) => [p.studentNumber, p.scores]),
+  );
+
+  const relationshipResults = buildRelationships(now, personalityScoresByNumber);
+  const sctTests = buildSct(rand, now);
+  const htpTests = buildHtp(rand, now);
+  const kfdTests = buildKfd(rand, now);
+  // 교사용 보고서는 미리 만들어 둔다(체험에는 AI가 없어 '생성'하면 틀만 채운 글이 나온다).
+  const reports = buildDemoTeacherReports({
+    students: Object.values(students), sctTests, htpTests, kfdTests, personalityResults, relationshipResults, nowMs: now,
+  });
+  Object.entries(reports.kfdTeacherAnalyses).forEach(([id, teacherAnalysis]) => {
+    kfdTests[id] = { ...kfdTests[id], teacherAnalysis, teacherReportGeneratedAt: reports.reportDate };
+  });
 
   return {
     teachers,
     students,
-    emotions: buildEmotions(rand, todayKey, now),
-    personalityResults: buildPersonality(rand, now),
-    relationshipResults: buildRelationships(now),
-    sct_tests: buildSct(rand, now),
-    htp_tests: buildHtp(rand, now),
-    kfd_tests: buildKfd(rand, now),
+    emotions,
+    personalityResults,
+    relationshipResults,
+    sct_tests: sctTests,
+    htp_tests: htpTests,
+    kfd_tests: kfdTests,
+    ai_analysis_results: reports.aiAnalysisResults,
+    comprehensive_reports: reports.comprehensiveReports,
+    personalityTeacherReports: reports.personalityTeacherReports,
+    relationshipTeacherReports: reports.relationshipTeacherReports,
     worryPosts: buildWorries(now),
     counselingRequests,
     counselingRecords,
