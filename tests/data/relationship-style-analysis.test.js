@@ -27,50 +27,16 @@ describe('getRelationshipStyleData', () => {
 });
 
 describe('analyzeRelationshipStyle', () => {
-  it('returns balanced_harmonizer for empty or missing choices', () => {
-    expect(analyzeRelationshipStyle({}, QUESTIONS)).toBe('balanced_harmonizer');
-    expect(analyzeRelationshipStyle(null, QUESTIONS)).toBe('balanced_harmonizer');
+  // 판정 규칙 자체는 relationship-style-classifier.test.js가 고정한다. 여기서는 위임만 확인.
+  it('delegates to the rule-based classifier and always returns one of the 10 keys', () => {
+    const choices = { study: friends(2, 'x'), play: friends(3, 'y'), leader: friends(1, 'z') };
+    expect(Object.keys(RELATIONSHIP_STYLES)).toContain(analyzeRelationshipStyle(choices, QUESTIONS));
+    expect(analyzeRelationshipStyle(null, QUESTIONS)).toBe('growing_sprout'); // 고른 친구 없음
   });
 
-  it('ignores choices for question ids that are not in the questions list (treated as no selections)', () => {
-    const choices = { unknown_question: friends(3) };
-    // Unmatched question ids never reach the scoring switch, so this behaves like an
-    // all-empty answer set -- not a special "balanced" case.
-    expect(analyzeRelationshipStyle(choices, QUESTIONS)).toBe('growing_sprout');
-  });
-
-  it('favors bridge_builder when many friends are selected widely across questions', () => {
-    const choices = {
-      study: friends(4, 'study'),
-      play: friends(4, 'play'),
-      support: friends(4, 'support'),
-      leader: friends(4, 'leader'),
-      trust: friends(4, 'trust'),
-    };
-    expect(analyzeRelationshipStyle(choices, QUESTIONS)).toBe('bridge_builder');
-  });
-
-  it('favors warm_friend when very few, consistently selective friends are chosen', () => {
-    const choices = {
-      study: friends(1, 'a'),
-      play: friends(1, 'a'),
-      support: friends(1, 'a'),
-    };
-    expect(analyzeRelationshipStyle(choices, QUESTIONS)).toBe('warm_friend');
-  });
-
-  it('always returns one of the 10 defined relationship style keys', () => {
-    const choices = {
-      study: friends(2, 'x'),
-      play: friends(3, 'y'),
-      leader: friends(1, 'z'),
-    };
-    const result = analyzeRelationshipStyle(choices, QUESTIONS);
-    expect(Object.keys(RELATIONSHIP_STYLES)).toContain(result);
-  });
-
-  it('falls back to warm_friend for all-empty selections (low totals, few unique friends)', () => {
-    const choices = { study: [], play: [], support: [], leader: [], trust: [], avoid: [] };
-    expect(analyzeRelationshipStyle(choices, QUESTIONS)).toBe('warm_friend');
+  it('uses personality scores when given', () => {
+    const choices = { study: ['a', 'b'], play: ['c', 'd', 'e'], support: ['f', 'g'], leader: ['a', 'h'], trust: ['c', 'b'] };
+    const outgoingCurious = { extraversion: 4.8, agreeableness: 3.7, conscientiousness: 3.5, neuroticism: 3, openness: 4.9 };
+    expect(analyzeRelationshipStyle(choices, QUESTIONS, outgoingCurious)).toBe('active_explorer');
   });
 });

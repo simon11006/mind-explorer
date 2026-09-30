@@ -19,12 +19,15 @@ import {
 } from '../../data/test-results-repository.js';
 import { RELATIONSHIP_QUESTIONS } from '../../data/relationship-questions-bank.js';
 import {
-    RELATIONSHIP_STYLES, analyzeRelationshipStyle as analyzeRelationshipStylePure, getRelationshipStyleData,
+    RELATIONSHIP_STYLES, getRelationshipStyleData,
 } from '../../data/relationship-style-analysis.js';
+import {
+    classifyRelationshipStyle, extractBig5Scores, buildDecidedStylePromptSuffix, reconcileWithDecidedStyle,
+} from '../../data/relationship-style-classifier.js';
 import {
     generateDefaultBig5Scores, extractStudentNumberFromId, getParticipationText as getParticipationTextPure,
     getCurrentMonth, createStudentId, validateAllAnswers as validateAllAnswersPure,
-    isFriendRecommendationAvailable, getRecommendationPendingTexts,
+    isFriendRecommendationAvailable, getRecommendationPendingTexts, isRelationshipResultUnlocked,
 } from '../../data/relationship-helpers.js';
 import {
     buildDefaultAnalysisResult, getMissingRequiredFields, normalizeRelationshipStyleKey,
@@ -632,9 +635,11 @@ async function saveFriendRecommendationsToFirebase(resultId, friendRecommendatio
  * AI 기반 관계 스타일 분석
  */
 async function performRelationshipAnalysis(isReanalysis = false) {
+    // 스타일은 규칙으로 먼저 정하고, AI는 그 스타일에 맞는 글만 쓴다(AI에게 고르게 하면 한 유형으로 쏠렸다).
+    const decided = decideRelationshipStyle();
     try {
         console.log('🤖 AI 분석 시작' + (isReanalysis ? ' (재분석)' : ''));
-        const analysisPrompt = generateRelationshipAnalysisPrompt();
+        const analysisPrompt = generateRelationshipAnalysisPrompt(decided);
         console.log('🤖 AI 프롬프트 생성 완료');
         
         // 재분석 시에는 더 일관된 결과를 위해 temperature를 낮춤
@@ -686,7 +691,7 @@ async function performRelationshipAnalysis(isReanalysis = false) {
         }
         
         // 결과 검증 및 보완
-        const finalResult = validateAndEnhanceAnalysis(analysisResult);
+        const finalResult = reconcileWithDecidedStyle(validateAndEnhanceAnalysis(analysisResult), decided, generateDefaultAnalysis);
         console.log('🤖 최종 분석 결과:', finalResult);
         console.log('🤖 최종 선택된 스타일:', finalResult.relationshipStyle);
         return finalResult;
@@ -694,7 +699,7 @@ async function performRelationshipAnalysis(isReanalysis = false) {
     } catch (error) {
         console.error('🤖 AI 관계 분석 오류:', error);
         console.log('🤖 오류로 인한 기본 분석 사용');
-        const defaultResult = generateDefaultAnalysis();
+        const defaultResult = reconcileWithDecidedStyle(null, decided, generateDefaultAnalysis);
         console.log('🤖 기본 분석 결과:', defaultResult);
         return defaultResult;
     }
@@ -703,7 +708,7 @@ async function performRelationshipAnalysis(isReanalysis = false) {
 /**
  * 관계 분석 프롬프트 생성
  */
-function generateRelationshipAnalysisPrompt() {
+function generateRelationshipAnalysisPrompt(decided = decideRelationshipStyle()) {
     const currentUser = RelationshipModule.currentUser;
     const choices = RelationshipModule.answers;
     
@@ -712,15 +717,23 @@ function generateRelationshipAnalysisPrompt() {
     
     // 성격검사 결과 가져오기
     const personalityResult = RelationshipModule.personalityResult;
+    const styleSuffix = buildDecidedStylePromptSuffix(decided, getRelationshipStyleData(decided.style).name, currentLanguage);
     
     // 언어별 프롬프트 생성
     if (currentLanguage === 'en') {
-        return generateEnglishAnalysisPrompt(currentUser, choices, personalityResult);
+        return generateEnglishAnalysisPrompt(currentUser, choices, personalityResult) + styleSuffix;
     } else if (currentLanguage === 'th') {
-        return generateThaiAnalysisPrompt(currentUser, choices, personalityResult);
+        return generateThaiAnalysisPrompt(currentUser, choices, personalityResult) + styleSuffix;
     } else {
-        return generateKoreanAnalysisPrompt(currentUser, choices, personalityResult);
+        return generateKoreanAnalysisPrompt(currentUser, choices, personalityResult) + styleSuffix;
     }
+}
+
+function decideRelationshipStyle() {
+    return classifyRelationshipStyle({
+        choices: RelationshipModule.answers,
+        personalityScores: extractBig5Scores(RelationshipModule.personalityResult),
+    });
 }
 
 function generateKoreanAnalysisPrompt(currentUser, choices, personalityResult) {
@@ -912,18 +925,9 @@ ${JSON.stringify(choices, null, 2)}
 /**
  * 기본 분석 결과 생성 (AI 실패 시)
  */
-function generateDefaultAnalysis() {
-    const choices = RelationshipModule.answers;
-
-    const styleKey = window.analyzeRelationshipStyle ?
-        window.analyzeRelationshipStyle(choices) :
-        'balanced_harmonizer'; // 기본값
-
-    const style = window.getRelationshipStyleData ?
-        window.getRelationshipStyleData(styleKey) :
-        window.RELATIONSHIP_STYLES['balanced_harmonizer'];
-
-    return buildDefaultAnalysisResult(styleKey, style);
+function generateDefaultAnalysis(styleKey = decideRelationshipStyle().style) {
+    // ESM 이전 뒤 window.analyzeRelationshipStyle이 사라져 여기서 늘 균형잡힌조화자형이 나왔다 → 직접 import.
+    return buildDefaultAnalysisResult(styleKey, getRelationshipStyleData(styleKey));
 }
 
 /**
@@ -939,14 +943,12 @@ function validateAndEnhanceAnalysis(analysisResult) {
     analysisResult.relationshipStyle = normalizeRelationshipStyleKey(analysisResult.relationshipStyle);
 
     if (!Array.isArray(analysisResult.strengths)) {
-        const style = window.getRelationshipStyleData ?
-            window.getRelationshipStyleData(analysisResult.relationshipStyle) : null;
+        const style = getRelationshipStyleData(analysisResult.relationshipStyle);
         analysisResult.strengths = style?.abilities || DEFAULT_STRENGTHS;
     }
 
     if (!Array.isArray(analysisResult.missions)) {
-        const style = window.getRelationshipStyleData ?
-            window.getRelationshipStyleData(analysisResult.relationshipStyle) : null;
+        const style = getRelationshipStyleData(analysisResult.relationshipStyle);
         analysisResult.missions = style?.practiceMethods || DEFAULT_MISSIONS;
     }
 
@@ -2193,7 +2195,7 @@ async function showRelationshipResult() {
             participationStatus = await checkClassParticipationStatus();
         }
         
-        if (!participationStatus.allCompleted) {
+        if (!isRelationshipResultUnlocked({ recordMonth: targetMonth, currentMonth: getCurrentMonth(), allCompleted: participationStatus.allCompleted })) {
             const completedCount = participationStatus.completedCount;
             const totalCount = participationStatus.totalCount;
             alert(`아직 모든 친구들이 검사를 완료하지 않았습니다.\n모든 친구들이 완료하면 결과를 확인할 수 있어요!\n\n현재 완료: ${completedCount}/${totalCount}명`);
@@ -3446,87 +3448,6 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 });
-
-// ========== 10가지 관계 스타일 분석 시스템 ==========
-
-
-/**
- * 관계 스타일 분석 함수
- * 6가지 질문의 답변을 분석하여 10가지 타입 중 가장 적합한 타입을 반환
- */
-function analyzeRelationshipStyle(choices) {
-    return analyzeRelationshipStylePure(choices, RELATIONSHIP_QUESTIONS);
-}
-
-/**
- * 테스트용 함수 - 관계 스타일 분석 테스트
- */
-function testRelationshipStyleAnalysis() {
-    console.log('🧪 관계 스타일 분석 테스트 시작');
-    
-    // 테스트 케이스 1: 다리건설자형 (많은 다양한 친구들 선택)
-    const testChoices1 = {
-        study: [
-            {name: '김철수', id: '1'}, {name: '이영희', id: '2'}, 
-            {name: '박민수', id: '3'}, {name: '최지영', id: '4'}
-        ],
-        play: [
-            {name: '김철수', id: '1'}, {name: '정우진', id: '5'}, 
-            {name: '한소영', id: '6'}, {name: '임동현', id: '7'}
-        ],
-        support: [
-            {name: '이영희', id: '2'}, {name: '박민수', id: '3'}, 
-            {name: '김나영', id: '8'}
-        ],
-        leader: [
-            {name: '최지영', id: '4'}, {name: '정우진', id: '5'}, 
-            {name: '한소영', id: '6'}
-        ],
-        creative: [
-            {name: '임동현', id: '7'}, {name: '김나영', id: '8'}, 
-            {name: '이준호', id: '9'}
-        ],
-        kind: [
-            {name: '박민수', id: '3'}, {name: '최지영', id: '4'}, 
-            {name: '한소영', id: '6'}, {name: '김나영', id: '8'}
-        ]
-    };
-    
-    const result1 = analyzeRelationshipStyle(testChoices1);
-    console.log('테스트 1 결과:', result1, getRelationshipStyleData(result1).name);
-    
-    // 테스트 케이스 2: 따뜻한친구형 (적은 수의 깊은 관계)
-    const testChoices2 = {
-        study: [{name: '김철수', id: '1'}, {name: '이영희', id: '2'}],
-        play: [{name: '김철수', id: '1'}, {name: '박민수', id: '3'}],
-        support: [{name: '이영희', id: '2'}],
-        leader: [{name: '김철수', id: '1'}],
-        creative: [{name: '박민수', id: '3'}],
-        kind: [{name: '이영희', id: '2'}, {name: '박민수', id: '3'}]
-    };
-    
-    const result2 = analyzeRelationshipStyle(testChoices2);
-    console.log('테스트 2 결과:', result2, getRelationshipStyleData(result2).name);
-    
-    // 테스트 케이스 3: 유쾌한동반자형 (놀이 친구 많음)
-    const testChoices3 = {
-        study: [{name: '김철수', id: '1'}, {name: '이영희', id: '2'}],
-        play: [
-            {name: '김철수', id: '1'}, {name: '정우진', id: '5'}, 
-            {name: '한소영', id: '6'}, {name: '임동현', id: '7'}, 
-            {name: '김나영', id: '8'}
-        ],
-        support: [{name: '이영희', id: '2'}, {name: '박민수', id: '3'}],
-        leader: [{name: '정우진', id: '5'}],
-        creative: [{name: '한소영', id: '6'}, {name: '임동현', id: '7'}],
-        kind: [{name: '김나영', id: '8'}, {name: '박민수', id: '3'}]
-    };
-    
-    const result3 = analyzeRelationshipStyle(testChoices3);
-    console.log('테스트 3 결과:', result3, getRelationshipStyleData(result3).name);
-    
-    console.log('🧪 관계 스타일 분석 테스트 완료');
-}
 
 /**
  * 모든 필수 문항이 답변되었는지 검사

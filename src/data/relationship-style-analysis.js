@@ -1,8 +1,8 @@
 // 교우관계지도 "10가지 관계 스타일" 분석의 순수 함수 + 데이터 테이블.
-// relationship-module.js가 갖고 있던 로직을 그대로 옮긴 것이다(진행 상태 console.log만
-// 제거 — 기능에 영향 없음). RELATIONSHIP_QUESTIONS는 relationship-module.js 여러 곳에서
-// 화면 렌더링에 쓰여서 그대로 두고, analyzeRelationshipStyle은 questions를 매개변수로
-// 주입받는다.
+// 스타일 설명 테이블은 relationship-module.js에서 옮긴 것이고, 판정 규칙은
+// relationship-style-classifier.js가 맡는다.
+
+import { classifyRelationshipStyle } from './relationship-style-classifier.js';
 
 export const RELATIONSHIP_STYLES = {
   bridge_builder: {
@@ -279,182 +279,10 @@ export const RELATIONSHIP_STYLES = {
   },
 };
 
-// choices: { [questionId]: selectedFriend[] }, questions: relationship-module.js의 RELATIONSHIP_QUESTIONS
-export function analyzeRelationshipStyle(choices, questions) {
-  if (!choices || Object.keys(choices).length === 0) {
-    return 'balanced_harmonizer';
-  }
-
-  const styleScores = {
-    bridge_builder: 0,
-    reliable_supporter: 0,
-    creative_leader: 0,
-    warm_friend: 0,
-    growing_sprout: 0,
-    cheerful_companion: 0,
-    quiet_sage: 0,
-    active_explorer: 0,
-    caring_angel: 0,
-    balanced_harmonizer: 0,
-  };
-
-  let totalSelections = 0;
-  const uniqueFriends = new Set();
-  const categoryDistribution = {
-    academic: 0,
-    social: 0,
-    emotional: 0,
-  };
-
-  Object.entries(choices).forEach(([questionId, selectedFriends]) => {
-    const question = questions.find((q) => q.id === questionId);
-    if (!question || !selectedFriends) return;
-
-    const selectionCount = selectedFriends.length;
-    totalSelections += selectionCount;
-
-    selectedFriends.forEach((friend) => uniqueFriends.add(friend.id || friend.name));
-
-    if (question.category) {
-      categoryDistribution[question.category] += selectionCount;
-    }
-
-    switch (questionId) {
-      case 'study':
-        if (selectionCount >= 4) {
-          styleScores.reliable_supporter += 3;
-          styleScores.bridge_builder += 2;
-        }
-        if (selectionCount <= 2) {
-          styleScores.warm_friend += 2;
-          styleScores.quiet_sage += 1;
-        }
-        break;
-
-      case 'play':
-        if (selectionCount >= 4) {
-          styleScores.cheerful_companion += 3;
-          styleScores.active_explorer += 2;
-        }
-        if (selectionCount >= 3) {
-          styleScores.creative_leader += 2;
-        }
-        break;
-
-      case 'support':
-        if (selectionCount <= 2) {
-          styleScores.warm_friend += 3;
-          styleScores.quiet_sage += 1;
-        }
-        if (selectionCount >= 3) {
-          styleScores.caring_angel += 2;
-          styleScores.reliable_supporter += 2;
-        }
-        break;
-
-      case 'leader':
-        if (selectionCount >= 3) {
-          styleScores.creative_leader += 3;
-          styleScores.bridge_builder += 2;
-        }
-        if (selectionCount <= 1) {
-          styleScores.growing_sprout += 2;
-        }
-        break;
-
-      case 'creative':
-        if (selectionCount >= 3) {
-          styleScores.creative_leader += 3;
-          styleScores.active_explorer += 2;
-        }
-        if (selectionCount <= 2) {
-          styleScores.quiet_sage += 2;
-        }
-        break;
-
-      case 'kind':
-        if (selectionCount >= 4) {
-          styleScores.caring_angel += 3;
-          styleScores.bridge_builder += 2;
-        }
-        if (selectionCount <= 2) {
-          styleScores.warm_friend += 2;
-        }
-        break;
-    }
-  });
-
-  const uniqueFriendCount = uniqueFriends.size;
-  const averageSelectionsPerQuestion = totalSelections / Object.keys(choices).length;
-
-  if (uniqueFriendCount >= 15) {
-    styleScores.bridge_builder += 4;
-    styleScores.active_explorer += 2;
-  } else if (uniqueFriendCount >= 10) {
-    styleScores.cheerful_companion += 2;
-    styleScores.balanced_harmonizer += 3;
-  } else if (uniqueFriendCount <= 6) {
-    styleScores.warm_friend += 3;
-    styleScores.quiet_sage += 2;
-  }
-
-  if (averageSelectionsPerQuestion >= 4) {
-    styleScores.bridge_builder += 2;
-    styleScores.cheerful_companion += 2;
-  } else if (averageSelectionsPerQuestion <= 2) {
-    styleScores.growing_sprout += 3;
-    styleScores.quiet_sage += 2;
-  }
-
-  const maxCategory = Object.keys(categoryDistribution).reduce(
-    (a, b) => (categoryDistribution[a] > categoryDistribution[b] ? a : b),
-  );
-
-  switch (maxCategory) {
-    case 'academic':
-      styleScores.reliable_supporter += 2;
-      styleScores.quiet_sage += 1;
-      break;
-    case 'social':
-      styleScores.cheerful_companion += 2;
-      styleScores.active_explorer += 1;
-      break;
-    case 'emotional':
-      styleScores.caring_angel += 2;
-      styleScores.warm_friend += 1;
-      break;
-  }
-
-  const categoryValues = Object.values(categoryDistribution);
-  const isBalanced = Math.max(...categoryValues) - Math.min(...categoryValues) <= 2;
-  if (isBalanced) {
-    styleScores.balanced_harmonizer += 3;
-  }
-
-  if (totalSelections < 12 || uniqueFriendCount < 8) {
-    styleScores.growing_sprout += 2;
-  }
-
-  const maxScore = Math.max(...Object.values(styleScores));
-  const topStyles = Object.entries(styleScores)
-    .filter(([, score]) => score === maxScore)
-    .map(([style]) => style);
-
-  if (topStyles.length > 1) {
-    const priority = [
-      'bridge_builder', 'balanced_harmonizer', 'cheerful_companion',
-      'caring_angel', 'reliable_supporter', 'creative_leader',
-      'warm_friend', 'active_explorer', 'quiet_sage', 'growing_sprout',
-    ];
-
-    for (const style of priority) {
-      if (topStyles.includes(style)) {
-        return style;
-      }
-    }
-  }
-
-  return topStyles[0] || 'balanced_harmonizer';
+// 판정 기준은 relationship-style-classifier.js에 있다(2026-09-30 교체 — 옛 규칙은 지금 문항과
+// 맞지 않아 거의 항상 한 유형만 나왔다). questions 매개변수는 기존 호출부 호환용으로만 남긴다.
+export function analyzeRelationshipStyle(choices, _questions, personalityScores = null) {
+  return classifyRelationshipStyle({ choices, personalityScores }).style;
 }
 
 export function getRelationshipStyleData(styleKey) {
