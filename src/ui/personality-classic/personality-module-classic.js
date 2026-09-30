@@ -30,6 +30,7 @@ import {
     formatRecommendationCards as formatRecommendationCardsPure,
 } from '../../data/personality-recommendations.js';
 import { parseAIAnalysis } from '../../data/personality-teacher-report-parser.js';
+import { repairPersonalityAiResults } from '../../data/ai-text-completeness.js';
 
 const collection = (...args) => window.collection(...args);
 const query = (...args) => window.query(...args);
@@ -924,7 +925,7 @@ Analysis Points:
             try {
                 const description = await callGeminiWithRetry(prompt, {
                     temperature: 0.7,
-                    maxOutputTokens: 250  // 4-5문장에 적합한 토큰 수
+                    maxOutputTokens: 800  // 4-5문장. 250이면 한국어 글이 끝에서 잘렸다
                 });
                 descriptions[trait] = cleanMarkdownSymbols(description) || getDetailedPersonalityDescription(trait, score);
             } catch (error) {
@@ -1110,7 +1111,7 @@ Please respond in English.
 
         const analysis = await callGeminiWithRetry(prompt, {
             temperature: 0.8,
-            maxOutputTokens: 300
+            maxOutputTokens: 800 // 300이면 종합 분석이 첫 줄에서 잘렸다
         });
         
         return cleanMarkdownSymbols(analysis) || `${currentUser.name || ''}학생은 ${traitNames[topTraits[0]]}이 높은 특별한 성격을 가지고 있습니다. 이러한 성격 특성은 또래 관계 형성과 학교생활 적응에 긍정적인 영향을 미칩니다. 자신만의 고유한 성격적 강점을 인식하고 이를 바탕으로 지속적인 성장을 도모하는 것이 바람직합니다.`;
@@ -1481,7 +1482,11 @@ function formatRecommendationCards(text) {
  */
 function buildStudentBigFiveReportHTML(scores, analysis, options = {}) {
     const mode = options.mode || 'live';
-    const aiResults = options.aiResults;
+    // 토큰 한도로 문장 중간에서 끊겨 저장된 AI 글을 다듬는다(쓸 수 없으면 기본 문구).
+    const aiResults = repairPersonalityAiResults(options.aiResults, {
+        comprehensiveAnalysis: generatePersonalityAnalysisFallback(scores),
+        traitDescriptions: generateImprovedTraitDescriptionsFallback(scores),
+    });
     const useHardcodedFallback = options.useHardcodedFallback;
     const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
     const reportDateStr = new Date().toLocaleDateString('ko-KR');

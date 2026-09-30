@@ -172,6 +172,20 @@ describe('callGeminiAPI', () => {
     expect(body.generationConfig.maxOutputTokens).toBe(4000);
   });
 
+  it('turns thinking off by default on flash models so answers are not cut mid-sentence', async () => {
+    fetch.mockResolvedValue(makeOkResponse('ok'));
+    await callGeminiAPI('p', { maxRetries: 1, _forceApiKey: VALID_KEY, maxOutputTokens: 300 });
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.generationConfig.thinkingConfig).toEqual({ thinkingBudget: 0 });
+  });
+
+  it('leaves thinking alone on models that cannot turn it off', async () => {
+    fetch.mockResolvedValue(makeOkResponse('ok'));
+    await callGeminiAPI('p', { maxRetries: 1, model: 'gemini-2.5-pro', _forceApiKey: VALID_KEY });
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.generationConfig.thinkingConfig).toBeUndefined();
+  });
+
   it('uses specified model in request URL', async () => {
     fetch.mockResolvedValue(makeOkResponse('ok'));
     await callGeminiAPI('p', { maxRetries: 1, model: 'gemini-pro', _forceApiKey: VALID_KEY });

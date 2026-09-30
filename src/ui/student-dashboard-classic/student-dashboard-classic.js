@@ -22,6 +22,7 @@ import { buildStudentCacheUserKey, buildStudentInsightsCacheKey } from '../../da
 import { computeMonthGrid, mapEmotionsByDate } from '../../data/emotion-calendar-month.js';
 import { prepareEmotionChartData } from '../../data/emotion-chart-data.js';
 import { processMarkdownToHtml } from '../../data/markdown-to-html.js';
+import { getCurrentMonth, isRelationshipResultUnlocked, relationshipRecordMonth } from '../../data/relationship-helpers.js';
 import { getDefaultInsights as computeDefaultInsightsHtml } from '../../data/default-emotion-insights.js';
 
 const collection = (...args) => window.collection(...args);
@@ -3697,26 +3698,6 @@ async function loadRelationshipHistory() {
             docs: dedupedRelationshipDocs.slice(0, 10),
         };
         
-        // 🔧 디버깅: 모든 교우관계지도 결과 확인
-        console.log('🔧 전체 교우관계지도 데이터 확인 시작');
-        const allRelationshipQuery = window.query(
-            window.collection(window.db, 'relationshipResults'),
-            window.orderBy('testDate', 'desc'),
-            window.limit(50)
-        );
-        const allRelationshipSnapshot = await window.getDocs(allRelationshipQuery);
-        console.log('🔧 전체 교우관계지도 데이터:', {
-            총개수: allRelationshipSnapshot.size,
-            데이터목록: allRelationshipSnapshot.docs.map(doc => ({
-                id: doc.id,
-                studentId: doc.data().studentId,
-                school: doc.data().school,
-                grade: doc.data().grade,
-                class: doc.data().class,
-                testDate: doc.data().testDate
-            }))
-        });
-        
         console.log('🔍 쿼리 결과:', {
             isEmpty: relationshipSnapshot.empty,
             size: relationshipSnapshot.size,
@@ -3766,7 +3747,7 @@ async function loadRelationshipHistory() {
                 const isNew = index === 0 ? `<div class="new-badge" style="padding: 3px 4px !important; min-width: 40px !important; width: auto !important; display: inline-block !important; white-space: nowrap !important; max-width: fit-content !important; text-align: center !important;">NEW!</div>` : '';
 
                 // 해당 월의 반 전체 완료 상태 확인
-                const testMonth = testDate.toISOString().slice(0, 7); // YYYY-MM 형식
+                const testMonth = relationshipRecordMonth(data, testDate); // YYYY-MM 형식
                 console.log('🔍 검사 월 확인:', testMonth, 'for doc:', doc.id);
                 
                 const classParticipationStatus = await checkClassParticipationForMonth(testMonth);
@@ -3775,8 +3756,8 @@ async function loadRelationshipHistory() {
                 let statusMessage = '';
                 let buttonHtml = '';
                 
-                if (classParticipationStatus.allCompleted) {
-                    // 모든 학생이 완료한 경우
+                if (isRelationshipResultUnlocked({ recordMonth: testMonth, currentMonth: getCurrentMonth(), allCompleted: classParticipationStatus.allCompleted })) {
+                    // 모든 학생이 완료했거나 지난달 검사인 경우
                     console.log('✅ 모든 학생 완료됨 - 결과보기 버튼 활성화');
                     statusMessage = `<span class="status-icon">✓</span> ${window.t ? window.t('profile.testHistory.common.testCompleted') : '검사 완료!'}`;
                     buttonHtml = `<button class="test-card-btn" data-test-id="${doc.id}" data-test-type="relationship">${window.t ? window.t('profile.testHistory.common.viewResults') : '결과 보기'}</button>`;

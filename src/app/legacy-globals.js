@@ -86,7 +86,17 @@ async function delay(ms) {
   await new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+// gemini-2.5-flash는 사고(thinking) 모델이라, 사고예산을 따로 주지 않으면 사고 토큰이
+// maxOutputTokens를 먼저 써버려 답이 문장 중간에서 잘린다(2026-07~09 성격돋보기 결과지
+// 49건이 '권하진 학생은 아주 활'처럼 잘려 저장됨). 호출부가 따로 정하지 않으면 끈다.
+// pro 계열은 사고를 끌 수 없으므로(0 거부) 건드리지 않는다.
+function resolveThinkingBudget(options, model) {
+  if (Number.isFinite(options.thinkingBudget)) return options.thinkingBudget;
+  return /flash/i.test(model) ? 0 : undefined;
+}
+
 async function callGeminiWithKey({ prompt, options, apiKey, model }) {
+  const thinkingBudget = resolveThinkingBudget(options, model);
   const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -98,9 +108,7 @@ async function callGeminiWithKey({ prompt, options, apiKey, model }) {
         topP: options.topP || 0.95,
         maxOutputTokens: options.maxOutputTokens || 1024,
         ...(options.responseMimeType ? { responseMimeType: options.responseMimeType } : {}),
-        ...(Number.isFinite(options.thinkingBudget)
-          ? { thinkingConfig: { thinkingBudget: options.thinkingBudget } }
-          : {}),
+        ...(Number.isFinite(thinkingBudget) ? { thinkingConfig: { thinkingBudget } } : {}),
       },
     }),
   });

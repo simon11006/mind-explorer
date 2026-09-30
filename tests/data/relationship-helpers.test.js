@@ -4,6 +4,7 @@ import {
   getCurrentMonth, createStudentId, validateAllAnswers,
   requiredCompletedCount, isFriendRecommendationAvailable, getRecommendationPendingTexts,
   RECOMMENDATION_MIN_PARTICIPATION_RATE, RECOMMENDATION_MIN_COMPLETED_STUDENTS,
+  isRelationshipResultUnlocked, relationshipRecordMonth,
 } from '../../src/data/relationship-helpers.js';
 
 describe('generateDefaultBig5Scores', () => {
@@ -204,5 +205,24 @@ describe('getRecommendationPendingTexts', () => {
     expect(getRecommendationPendingTexts(10, 25, 'en').requirementText).toContain('more than 60%');
     expect(getRecommendationPendingTexts(10, 25, 'en').goalText).toContain('15 or more participants');
     expect(getRecommendationPendingTexts(10, 25, 'th').requirementText).toContain('60%');
+  });
+});
+
+describe('검사 기록의 교우관계 결과 잠금', () => {
+  it('이번 달은 반 친구들이 모두 마쳐야 열린다(기존 정책)', () => {
+    expect(isRelationshipResultUnlocked({ recordMonth: '2026-09', currentMonth: '2026-09', allCompleted: false })).toBe(false);
+    expect(isRelationshipResultUnlocked({ recordMonth: '2026-09', currentMonth: '2026-09', allCompleted: true })).toBe(true);
+  });
+
+  it('지난달 검사는 한 명이 빠졌어도 열린다(더 기다려도 끝나지 않으므로)', () => {
+    expect(isRelationshipResultUnlocked({ recordMonth: '2026-07', currentMonth: '2026-09', allCompleted: false })).toBe(true);
+    expect(isRelationshipResultUnlocked({ recordMonth: '2025-12', currentMonth: '2026-01', allCompleted: false })).toBe(true);
+  });
+
+  it('검사 달은 저장된 month를 우선하고, 없으면 한국 시간으로 계산한다', () => {
+    expect(relationshipRecordMonth({ month: '2026-03' }, new Date('2026-04-01T00:00:00Z'))).toBe('2026-03');
+    // 한국 시간 4월 1일 오전 8시 = UTC 3월 31일 23시
+    expect(relationshipRecordMonth({}, new Date('2026-03-31T23:00:00Z'))).toBe('2026-04');
+    expect(relationshipRecordMonth({}, new Date('invalid'))).toBe('');
   });
 });
