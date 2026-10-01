@@ -2,11 +2,12 @@ import { AppState } from '../../app/app-classic.js';
 import { buildPitrQuestionPrompt, buildPitrStudentAnalysisPrompt } from '../../data/pitr-prompts.js';
 import { parsePitrJson, normalizePitrStudentAnalysis } from '../../data/pitr-result-helpers.js';
 import { PITR_FALLBACK_AI_QUESTIONS } from '../../data/pitr-analysis.js';
+import { resolveActiveApiKey } from '../../data/active-api-key.js';
 
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
 export async function callPitrGemini(prompt, imageDataUrl, fetchImpl = fetch) {
-  const apiKey = AppState?.apiKey || (typeof window !== 'undefined' ? window.getActiveApiKey?.() : '');
+  const apiKey = await resolveActiveApiKey(AppState);
   if (!apiKey || !prompt || !imageDataUrl) return null;
   try {
     const base64 = imageDataUrl.includes(',') ? imageDataUrl.split(',')[1] : imageDataUrl;

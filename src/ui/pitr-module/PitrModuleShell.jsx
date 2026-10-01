@@ -5,6 +5,7 @@ import { PITR_FIXED_QUESTIONS, buildPitrFallbackAnalysis, buildPitrAnswerList } 
 import { buildPitrPayload, savePitrTest } from '../../data/pitr-repository.js';
 import { updateTestResult } from '../../data/test-results-repository.js';
 import { runPitrStudentAnalysis, generatePitrAiQuestions, callPitrGemini } from './pitr-flow-logic.js';
+import { canvasPointFromClient, canvasBitmapSize } from './canvas-point.js';
 import './pitr-module.css';
 
 const fsDeps = { db, collection, addDoc };
@@ -113,6 +114,7 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
   };
 
   const hasDrawnRef = useRef(false);
+  const syncSizeRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -121,12 +123,15 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
       const rect = canvas.getBoundingClientRect();
       if (rect.width < 100) return; // 숨겨진 상태(0) 또는 너무 좁으면 건너뜀
       if (hasDrawnRef.current) return; // 그림 시작 후에는 크기 유지
+      const size = canvasBitmapSize(rect);
+      if (canvas.width === size.width && canvas.height === size.height) return;
       const previous = [...strokes.current];
-      canvas.width = Math.max(320, Math.round(rect.width));
-      canvas.height = Math.max(320, Math.round(rect.height));
+      canvas.width = size.width;
+      canvas.height = size.height;
       strokes.current = previous;
       redraw();
     };
+    syncSizeRef.current = resize;
     resize();
     window.addEventListener('resize', resize);
     // KFD와 동일한 패턴: 부모가 display:none→block으로 전환될 때 캔버스를 재초기화한다
@@ -183,16 +188,16 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
   };
 
   const pointFromEvent = (event) => {
-    const rect = canvasRef.current.getBoundingClientRect();
-    return {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top,
-    };
+    const canvas = canvasRef.current;
+    return canvasPointFromClient(canvas, canvas.getBoundingClientRect(), event.clientX, event.clientY);
   };
 
   const handlePointerDown = (event) => {
     event.preventDefault();
     canvasRef.current.setPointerCapture?.(event.pointerId);
+    // 첫 획 직전에 한 번 더 크기를 맞춘다 — ResizeObserver가 아직 돌지 않았으면(화면 전환 직후)
+    // 비트맵이 초기값(300×150)인 채로 그리게 되어 선이 흐릿하게 늘어난다.
+    if (!hasDrawnRef.current) syncSizeRef.current?.();
     hasDrawnRef.current = true;
     drawing.current = true;
     currentStroke.current = {
@@ -310,17 +315,23 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
   );
 }
 
-function ResultReport({ test, onConfirm, onRetake }) {
+function ResultReport({ test, onConfirm, onRetake, fromHistory = false }) {
   const analysis = test?.analysis || {};
   const student = test?.student || getStudent();
   const studentReport = analysis.studentReport || {};
   const teacherReport = analysis.teacherReport || {};
   const qa = Array.isArray(test?.responses) ? test.responses : Object.values(test?.responses || {});
-  const [reflection, setReflection] = useState('');
+  // 검사 기록에서 다시 볼 때는 예전에 쓴 소감을 그대로 보여 준다(예전엔 빈칸이라 다시 써야 했다).
+  const savedReflection = String(test?.studentReflection || '');
+  const [reflection, setReflection] = useState(savedReflection);
   const [reflectionError, setReflectionError] = useState('');
   const [confirming, setConfirming] = useState(false);
 
   const handleConfirm = async () => {
+    if (fromHistory && reflection.trim() === savedReflection.trim()) {
+      onConfirm();
+      return;
+    }
     if (reflection.trim().length < 5) {
       setReflectionError('소감을 5자 이상 적어주세요.');
       return;
@@ -400,11 +411,24 @@ function ResultReport({ test, onConfirm, onRetake }) {
       </section>
 
       <div className="pitr-actions">
-        <button type="button" className="btn btn-secondary" onClick={onRetake}>🔄 다시 검사하기</button>
-        <button type="button" className="btn" onClick={handleConfirm} disabled={confirming}>{confirming ? '저장 중...' : '확인'}</button>
+        {fromHistory ? null : (
+          <button type="button" className="btn btn-secondary" onClick={onRetake}>🔄 다시 검사하기</button>
+        )}
+        <button type="button" className="btn" onClick={handleConfirm} disabled={confirming}>
+          {confirming ? '저장 중...' : fromHistory ? '검사 기록으로 돌아가기' : '확인'}
+        </button>
       </div>
     </div>
   );
+}
+
+// 검사 기록 탭으로 돌아간다(다른 검사 결과지의 '돌아가기'와 같은 동작).
+function goBackToRecords() {
+  const go = window.navigateToScreen || window.showScreen;
+  go?.('student-profile');
+  setTimeout(() => {
+    document.querySelector("#student-profile .tab-btn[data-tab='test-history']")?.click();
+  }, 100);
 }
 
 export function PitrModuleShell() {
@@ -418,6 +442,7 @@ export function PitrModuleShell() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [currentTest, setCurrentTest] = useState(null);
+  const [fromHistory, setFromHistory] = useState(false);
   const canvasRef = useRef(null);
 
   const allQuestions = [...PITR_FIXED_QUESTIONS, ...aiQuestions];
@@ -433,6 +458,7 @@ export function PitrModuleShell() {
     setSaving(false);
     setError('');
     setCurrentTest(null);
+    setFromHistory(false);
   };
 
   useEffect(() => {
@@ -443,6 +469,7 @@ export function PitrModuleShell() {
     window.showPitrResult = (testData) => {
       hideAllScreensExceptPitr();
       setCurrentTest(testData);
+      setFromHistory(true);
       setStep('result');
     };
     return () => {
@@ -539,7 +566,16 @@ export function PitrModuleShell() {
   };
 
   if (step === 'result') {
-    return <ResultReport test={currentTest} onConfirm={goBackToDashboard} onRetake={reset} />;
+    // key: 다른 회차 결과를 이어서 열 때 소감 입력칸이 이전 회차 값으로 남지 않게 한다.
+    return (
+      <ResultReport
+        key={currentTest?.id || 'new'}
+        test={currentTest}
+        fromHistory={fromHistory}
+        onConfirm={() => { if (fromHistory) goBackToRecords(); else goBackToDashboard(); reset(); }}
+        onRetake={reset}
+      />
+    );
   }
 
   const cls = (name) => `module-content${step === name ? '' : ' hidden'}`;

@@ -1,7 +1,8 @@
 import { createTestResult, fetchTestResult, queryTestResults } from './test-results-repository.js';
 
 export function buildPitrPayload({ student, drawingDataUrl, responses, analysis, now = new Date() }) {
-  const date = now.toISOString().slice(0, 10);
+  // 검사 날짜는 한국 시간 기준. toISOString()은 UTC라 오전 9시 전 검사가 전날로 저장됐다.
+  const date = new Date(now.getTime() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
   return {
     testType: 'pitr',
     student: {

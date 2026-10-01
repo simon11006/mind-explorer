@@ -10,6 +10,7 @@ import {
 } from '../../data/kfd-prompts.js';
 import { parseKfdJson, normalizeStudentAnalysis } from '../../data/kfd-result-helpers.js';
 import { AppState } from '../../app/app-classic.js';
+import { resolveActiveApiKey } from '../../data/active-api-key.js';
 
 // ---- A) 순수 오케스트레이션 함수 (callGemini 주입) ----
 
@@ -71,10 +72,11 @@ export const DEFAULT_STUDENT_ANALYSIS = {
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
 
 export async function callKfdGemini(prompt, imageDataUrl) {
-  if (!AppState?.apiKey) return null;
+  const apiKey = await resolveActiveApiKey(AppState);
+  if (!apiKey) return null;
   try {
     const base64 = imageDataUrl.includes(',') ? imageDataUrl.split(',')[1] : imageDataUrl;
-    const response = await fetch(`${GEMINI_API_URL}?key=${AppState.apiKey}`, {
+    const response = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
