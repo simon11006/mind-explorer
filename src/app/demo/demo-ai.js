@@ -7,6 +7,8 @@
  * 형식이 맞아야 화면이 깨지지 않고, 내용이 예시임이 드러나야 체험자가 오해하지 않는다.
  */
 
+import { demoDrawingTestText } from './demo-drawing-ai.js';
+
 export const DEMO_AI_NOTICE = '체험 모드에서는 AI가 실제로 분석하지 않고 예시 문장을 보여드려요. 실제 사용 시에는 학생의 기록을 바탕으로 이 자리에 맞춤 분석이 작성됩니다.';
 
 const SAMPLE_SENTENCES = [
@@ -80,6 +82,8 @@ function studentFacingText(prompt) {
 
 export function demoAiText(prompt) {
   const template = extractJsonTemplate(prompt);
+  const drawingTest = demoDrawingTestText(prompt, template);
+  if (drawingTest) return drawingTest;
   if (template) return JSON.stringify(fillTemplate(template));
   return studentFacingText(prompt) || DEMO_AI_NOTICE;
 }
