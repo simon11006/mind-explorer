@@ -62,26 +62,37 @@ describe('KfdHistoryCard', () => {
     expect(screen.getByText(/아직 완료한 우리 가족 그림탐험 검사가 없어요/)).toBeTruthy();
   });
 
-  it('shows a card with a 결과 보기 button when a test exists', () => {
+  it('shows every test as a card (newest first gets NEW) with the same date format as other tests', () => {
     useKfdHistory.mockReturnValue({
       loading: false,
-      test: { date: '2026-07-08', drawing: 'data:image/png;base64,x', analysis: { greeting: '안녕' } },
+      count: 2,
+      tests: [
+        { id: 'b', date: '2026-09-29', drawing: 'data:x', analysis: {} },
+        { id: 'a', date: '2026-07-08', drawing: 'data:x', analysis: {} },
+      ],
     });
-    render(<KfdHistoryCard />);
-    expect(screen.getByText('2026-07-08')).toBeTruthy();
-    expect(screen.getByRole('button', { name: '결과 보기' })).toBeTruthy();
+    const { container } = render(<KfdHistoryCard />);
+    expect(screen.getByText('2026.09.29')).toBeTruthy();
+    expect(screen.getByText('2026.07.08')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: '결과 보기' })).toHaveLength(2);
+    expect(container.querySelectorAll('.new-badge')).toHaveLength(1);
   });
 
-  it('opens a result modal on click and closes it again', () => {
-    useKfdHistory.mockReturnValue({
-      loading: false,
-      test: { date: '2026-07-08', drawing: 'data:image/png;base64,x', analysis: { greeting: '탐험 완료!' } },
-    });
-    render(<KfdHistoryCard />);
+  // 예전에는 카드 안의 작은 팝업으로만 떠서 다른 검사 결과지처럼 보이지 않았다.
+  it('opens the full-screen result (window.showKfdResult) instead of a small popup', () => {
+    const test = { id: 'b', date: '2026-09-29', drawing: 'data:x', analysis: { greeting: '탐험 완료!' } };
+    useKfdHistory.mockReturnValue({ loading: false, count: 1, tests: [test] });
+    window.showKfdResult = vi.fn();
+    const { container } = render(<KfdHistoryCard />);
     fireEvent.click(screen.getByRole('button', { name: '결과 보기' }));
-    expect(screen.getByText('탐험 완료!')).toBeTruthy();
+    expect(window.showKfdResult).toHaveBeenCalledWith(test);
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    delete window.showKfdResult;
+  });
 
-    fireEvent.click(screen.getByRole('button', { name: '닫기' }));
-    expect(screen.queryByText('탐험 완료!')).toBeNull();
+  it('still works with the older hook shape that only returns the latest test', () => {
+    useKfdHistory.mockReturnValue({ loading: false, test: { date: '2026-07-08', drawing: 'data:x' } });
+    render(<KfdHistoryCard />);
+    expect(screen.getByText('2026.07.08')).toBeTruthy();
   });
 });

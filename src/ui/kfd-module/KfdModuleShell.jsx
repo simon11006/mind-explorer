@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useKfdFlow } from './useKfdFlow.js';
 import { KfdCanvas } from './KfdCanvas.jsx';
 import { KFD_FIXED_QUESTIONS } from '../../data/kfd-prompts.js';
@@ -8,6 +8,7 @@ import { saveKfdTest } from '../../data/kfd-repository.js';
 import { updateTestResult } from '../../data/test-results-repository.js';
 import { AppState } from '../../app/app-classic.js';
 import { db, doc, updateDoc } from '../../app/firebase.js';
+import { openStudentModule } from '../student-home/open-module.js';
 
 const updateFsDeps = { db, doc, updateDoc };
 
@@ -37,12 +38,40 @@ export function KfdModuleShell() {
   const [reflection, setReflection] = useState('');
   const [reflectionError, setReflectionError] = useState('');
   const [confirming, setConfirming] = useState(false);
+  // 검사 기록에서 '결과 보기'로 들어온 지난 검사(없으면 방금 끝낸 검사를 보는 중).
+  const [viewTest, setViewTest] = useState(null);
 
   const allQuestions = [...KFD_FIXED_QUESTIONS, ...aiQuestions];
 
   const cls = (name) => `module-content${screen === name ? '' : ' hidden'}`;
 
   const goDashboard = () => window.showScreen?.('student-dashboard');
+
+  // 검사 기록 탭으로 돌아간다(다른 검사 결과지의 '돌아가기'와 같은 동작).
+  const goRecords = () => {
+    const go = window.navigateToScreen || window.showScreen;
+    go?.('student-profile');
+    setTimeout(() => {
+      document.querySelector("#student-profile .tab-btn[data-tab='test-history']")?.click();
+    }, 100);
+  };
+
+  // 검사 기록의 '결과 보기' → 다른 검사처럼 전체 화면 결과지로 연다(PITR의 showPitrResult와 같은 규약).
+  useEffect(() => {
+    window.showKfdResult = (test) => {
+      if (!test) return;
+      openStudentModule('kfd');
+      setViewTest(test);
+      setDrawing(test.drawing || null);
+      setAnalysis(test.analysis || DEFAULT_STUDENT_ANALYSIS);
+      setSavedTestId(test.id || null);
+      setReflection(test.studentReflection || '');
+      setReflectionError('');
+      setScreen('result');
+    };
+    return () => { delete window.showKfdResult; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleDrawingReady = (dataUrl) => {
     setDrawing(dataUrl);
@@ -125,9 +154,16 @@ export function KfdModuleShell() {
     setReflection('');
     setReflectionError('');
     setConfirming(false);
+    setViewTest(null);
   };
 
   const handleConfirm = async () => {
+    // 지난 검사를 다시 보는 중이고 소감을 고치지 않았다면 그대로 돌아간다.
+    if (viewTest && reflection.trim() === String(viewTest.studentReflection || '').trim()) {
+      goRecords();
+      handleReset();
+      return;
+    }
     if (reflection.trim().length < 5) {
       setReflectionError('소감을 5자 이상 적어주세요.');
       return;
@@ -142,7 +178,9 @@ export function KfdModuleShell() {
       console.error('KFD 소감 저장 오류:', err);
     } finally {
       setConfirming(false);
-      goDashboard();
+      if (viewTest) goRecords(); else goDashboard();
+      // 다음에 검사를 열면 결과 화면이 아니라 처음(안내)부터 시작하게 한다.
+      handleReset();
     }
   };
 
@@ -333,7 +371,7 @@ export function KfdModuleShell() {
               analysis={analysis}
               drawing={drawing}
               studentName={AppState?.currentUser?.name || ''}
-              date={new Date().toLocaleDateString('ko-KR')}
+              date={viewTest ? String(viewTest.date || '').replace(/-/g, '.') : new Date().toLocaleDateString('ko-KR')}
             />
             <section className="kfd-reflection-section">
               <h3>📝 나의 소감</h3>
@@ -348,8 +386,12 @@ export function KfdModuleShell() {
               {reflectionError && <p className="kfd-error">{reflectionError}</p>}
             </section>
             <div className="kfd-result-actions">
-              <button type="button" className="btn btn-secondary" onClick={handleReset}>🔄 다시 검사하기</button>
-              <button type="button" className="btn" onClick={handleConfirm} disabled={confirming}>{confirming ? '저장 중...' : '확인'}</button>
+              {viewTest ? null : (
+                <button type="button" className="btn btn-secondary" onClick={handleReset}>🔄 다시 검사하기</button>
+              )}
+              <button type="button" className="btn" onClick={handleConfirm} disabled={confirming}>
+                {confirming ? '저장 중...' : viewTest ? '검사 기록으로 돌아가기' : '확인'}
+              </button>
             </div>
           </>
         )}

@@ -12,20 +12,20 @@ const fsDeps = { db, collection, query, where, getDocs };
  * TestHistorySkeleton 안에 독립적으로 렌더되는 별도 섹션(KfdHistoryCard)에 공급한다.
  */
 export function useKfdHistory(userInfo) {
-  const [state, setState] = useState({ loading: true, test: null, count: 0 });
+  const [state, setState] = useState({ loading: true, test: null, tests: [], count: 0 });
 
   const fetchData = useCallback(async () => {
     if (!userInfo) {
-      setState({ loading: false, test: null, count: 0 });
+      setState({ loading: false, test: null, tests: [], count: 0 });
       return;
     }
     setState((s) => ({ ...s, loading: true }));
     try {
-      const { test, count } = await fetchKfdTestHistory(userInfo, fsDeps);
-      setState({ loading: false, test, count });
+      const { test, tests, count } = await fetchKfdTestHistory(userInfo, fsDeps);
+      setState({ loading: false, test, tests: tests || (test ? [test] : []), count });
     } catch (err) {
       console.error('KFD 검사 기록 조회 오류:', err);
-      setState({ loading: false, test: null, count: 0 });
+      setState({ loading: false, test: null, tests: [], count: 0 });
     }
   }, [userInfo]);
 

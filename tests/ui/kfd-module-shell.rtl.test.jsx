@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, waitFor, act } from '@testing-library/react';
 import { KFD_FIXED_QUESTIONS } from '../../src/data/kfd-prompts.js';
 
 // KfdModuleShell은 window.AppState가 아니라 app-classic.js가 export하는 실제 AppState
@@ -176,5 +176,53 @@ describe('KfdModuleShell', () => {
     expect(mockSaveKfdTest).not.toHaveBeenCalled();
 
     consoleErrorSpy.mockRestore();
+  });
+
+  describe('검사 기록에서 결과 보기(window.showKfdResult)', () => {
+    const past = {
+      id: 'past-1', date: '2026-09-29', drawing: 'data:image/png;base64,past',
+      analysis: { greeting: '지난 검사 인사말' }, studentReflection: '가족이랑 밥 먹는 게 좋았어요.',
+    };
+
+    it('전체 화면 결과지로 열리고, 지난 소감과 검사 날짜를 보여 준다', async () => {
+      const { container } = render(<KfdModuleShell />);
+      await waitFor(() => expect(typeof window.showKfdResult).toBe('function'));
+      act(() => window.showKfdResult(past));
+
+      expect(container.querySelector('#kfd-result').className).not.toContain('hidden');
+      expect(screen.getByText('지난 검사 인사말')).toBeTruthy();
+      expect(screen.getByText(/2026\.09\.29/)).toBeTruthy();
+      expect(container.querySelector('.kfd-reflection-textarea').value).toBe(past.studentReflection);
+      expect(screen.queryByText('🔄 다시 검사하기')).toBeNull(); // 지난 검사를 보는 중에는 숨긴다
+    });
+
+    it('소감을 고치지 않고 돌아가면 저장 없이 검사 기록으로 가고, 모듈은 처음 화면으로 되돌아간다', async () => {
+      const navigate = vi.fn();
+      window.navigateToScreen = navigate;
+      const { container } = render(<KfdModuleShell />);
+      await waitFor(() => expect(typeof window.showKfdResult).toBe('function'));
+      act(() => window.showKfdResult(past));
+
+      fireEvent.click(screen.getByText('검사 기록으로 돌아가기'));
+
+      expect(navigate).toHaveBeenCalledWith('student-profile');
+      expect(mockUpdateTestResult).not.toHaveBeenCalled();
+      expect(container.querySelector('#kfd-intro').className).not.toContain('hidden');
+      delete window.navigateToScreen;
+    });
+
+    it('소감을 고치면 그 검사 문서에 저장한다', async () => {
+      window.navigateToScreen = vi.fn();
+      const { container } = render(<KfdModuleShell />);
+      await waitFor(() => expect(typeof window.showKfdResult).toBe('function'));
+      act(() => window.showKfdResult(past));
+
+      fireEvent.change(container.querySelector('.kfd-reflection-textarea'), { target: { value: '다시 보니 더 따뜻했어요.' } });
+      fireEvent.click(screen.getByText('검사 기록으로 돌아가기'));
+
+      await waitFor(() => expect(mockUpdateTestResult).toHaveBeenCalledTimes(1));
+      expect(mockUpdateTestResult.mock.calls[0].slice(0, 3)).toEqual(['kfd', 'past-1', { studentReflection: '다시 보니 더 따뜻했어요.' }]);
+      delete window.navigateToScreen;
+    });
   });
 });

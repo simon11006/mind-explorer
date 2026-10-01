@@ -36,11 +36,9 @@ export async function fetchKfdTestHistory(user, deps) {
   const results = await queryTestResults('kfd', conditions, deps);
   // 그림 없는 빈 문서(오류/중복 저장 잔재)는 실제 검사를 가리지 않도록 제외.
   const valid = results.filter((t) => t && t.drawing);
-  const test = valid.reduce((latest, cur) => {
-    if (!latest) return cur;
-    return new Date(cur.timestamp) > new Date(latest.timestamp) ? cur : latest;
-  }, null);
-  return { test, count: valid.length };
+  // 최신순. 검사 기록 화면이 다른 검사들처럼 모든 회차를 보여 준다(예전엔 최신 1건만).
+  const tests = [...valid].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  return { test: tests[0] || null, tests, count: valid.length };
 }
 
 export async function fetchLatestKfdTest(user, deps) {

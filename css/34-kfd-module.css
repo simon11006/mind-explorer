@@ -247,8 +247,8 @@
   resize: vertical;
 }
 
-/* 학생 결과지 — #kfd-module(검사 직후)과 내 기록 모달(.kfd-history-modal-container)
-   양쪽에서 같은 KfdResultView를 쓰므로 스코프 없이 kfd-result-* 접두어로 통일. */
+/* 학생 결과지 — 검사 직후와 검사 기록의 '결과 보기' 모두 #kfd-module의 결과 화면에서
+   같은 KfdResultView를 쓴다. 스코프 없이 kfd-result-* 접두어로 통일. */
 .kfd-result-view {
   display: flex;
   flex-direction: column;

@@ -40,5 +40,6 @@ describe('kfd-repository', () => {
 
     expect(history.count).toBe(2);
     expect(history.test.id).toBe('latest');
+    expect(history.tests.map((t) => t.id)).toEqual(['latest', 'old']); // 최신순, 빈 문서 제외
   });
 });
