@@ -47,7 +47,7 @@ describe('체험 교실의 이번 달 교우관계 검사', () => {
       expect(kstMonthOf(r.testDate)).toBe(r.month);
       expect(kstMonthOf(r.createdAt)).toBe(r.month);
     });
-    expect(new Set(Object.values(db.relationshipResults).map((r) => r.month))).toEqual(new Set(['2026-10', '2026-09']));
+    expect(new Set(Object.values(db.relationshipResults).map((r) => r.month))).toEqual(new Set(['2026-10', '2026-09', '2026-03'])); // 이번 달·지난달·학년 초
   });
 });
 

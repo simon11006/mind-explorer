@@ -6,6 +6,7 @@ import { createFakeFirestore } from '../../src/app/demo/fake-firestore.js';
 import { EMOTION_CATALOG } from '../../src/data/emotion-catalog.js';
 import { buildNetworkModel } from '../../src/data/relationship-network.js';
 import { buildStudentEmotionProfiles } from '../../src/data/emotion-analysis-v2.js';
+import { getResearchPeriods, getMonthList } from '../../src/data/growth-trend-stats.js';
 import { computeBig5Scores } from '../../src/data/personality-scoring.js';
 import { PERSONALITY_ITEMS_V2 } from '../../src/data/personality-questions-bank.js';
 import { classSettingsDocId } from '../../src/data/class-settings.js';
@@ -102,9 +103,60 @@ describe('교우관계', () => {
     expect(new Set(mutualAvoid)).toEqual(new Set(['11-14']));
   });
 
-  it('지난달 자료도 있어 월별 비교가 된다', () => {
+  it('지난달·학년 초 자료도 있어 월별 비교가 된다', () => {
     const months = new Set(values('relationshipResults').map((r) => r.month));
-    expect(months).toEqual(new Set(['2026-08', '2026-09']));
+    expect(months).toEqual(new Set(['2026-03', '2026-08', '2026-09']));
+  });
+
+  // 교우관계 탭은 지난 검사의 순위 문서(relationship_rankings)와 견줘 순위 변동을 보여 준다.
+  // 체험에서는 지난달 화면을 연 적이 없으니 미리 넣어 둬야 "비교할 기록이 없다"고 나오지 않는다.
+  it('지난달 순위가 저장돼 있어 이번 달 순위 변동이 보인다', () => {
+    const doc = data.relationship_rankings['체험초_4_2_2026-08'];
+    expect(doc).toMatchObject({ school: DEMO_SCHOOL, grade: DEMO_GRADE, class: DEMO_CLASS, month: '2026-08' });
+    expect(Object.keys(doc.rankings).sort()).toEqual(['avoid', 'leader', 'play', 'study', 'support', 'trust']);
+    expect(doc.rankings.leader[4]).toBe(1); // 하윤이 리더 1위
+    expect(doc.rankings.avoid).toEqual({ 14: 1, 17: 1 }); // 표가 같으면 같은 순위
+    expect(doc.rankings.play[9]).toBeGreaterThan(1); // 지난달에는 은우를 고른 친구가 있었다
+    expect(data.relationship_rankings['체험초_4_2_2026-09']).toBeUndefined(); // 이번 달은 화면이 저장한다
+  });
+});
+
+// 달 단위 화면은 '이번 달'이 기준이다. 성장 추이 분석은 기본으로 학년 초(3월)와 이번 달을 견준다.
+describe('학년 초(3월) 기준 자료 — 성장 추이 분석', () => {
+  it.each([
+    ['2026-10-02T22:00', '2026-03', '2026-10'],
+    ['2026-12-01T08:30', '2026-03', '2026-12'],
+    ['2027-01-15T10:00', '2026-03', '2027-01'],
+  ])('%s: 사전(%s)·사후(%s) 달 모두 감정 기록과 교우관계 검사가 있다', (when, preMonth, postMonth) => {
+    const ds = buildDemoDataset({ now: Date.parse(`${when}:00+09:00`) });
+    const periods = getResearchPeriods(getMonthList(preMonth, postMonth), {});
+    expect(periods.preMonths).toEqual([preMonth]);
+    expect(periods.postMonths).toEqual([postMonth]);
+    const emotions = Object.values(ds.emotions);
+    const studentsIn = (month) => new Set(emotions.filter((e) => e.date.startsWith(month)).map((e) => e.studentNumber)).size;
+    expect(studentsIn(preMonth)).toBe(20);
+    expect(studentsIn(postMonth)).toBeGreaterThanOrEqual(14);
+    const relMonths = Object.values(ds.relationshipResults).map((r) => r.month);
+    expect(relMonths.filter((m) => m === preMonth)).toHaveLength(20);
+    expect(relMonths.filter((m) => m === postMonth)).toHaveLength(20);
+  });
+
+  it('학년 초 기록은 평일에만 있고, 최근 5주 기록과 날짜가 겹치지 않는다', () => {
+    const start = Object.entries(data.emotions).filter(([id]) => id.startsWith('demo-emo-start-')).map(([, e]) => e);
+    expect(start.length).toBeGreaterThan(200);
+    start.forEach((e) => {
+      expect(e.date.startsWith('2026-03-')).toBe(true);
+      expect([0, 6]).not.toContain(new Date(`${e.date}T00:00:00Z`).getUTCDay());
+    });
+  });
+
+  it('3~4월에 체험하면 학년 초가 곧 이번 달·지난달이라 따로 넣지 않는다', () => {
+    for (const when of ['2027-03-10T09:00', '2027-04-06T09:00']) {
+      const ds = buildDemoDataset({ now: Date.parse(`${when}:00+09:00`) });
+      expect(new Set(Object.values(ds.relationshipResults).map((r) => r.month)).size).toBe(2);
+      const dates = Object.values(ds.emotions).map((e) => `${e.studentNumber}/${e.date}`);
+      expect(new Set(dates).size).toBe(dates.length); // 같은 날 두 번 기록한 학생이 없다
+    }
   });
 });
 
@@ -126,6 +178,30 @@ describe('검사 결과', () => {
 
   it('학생 화면 구성 문서 ID가 앱 규칙과 같다(다르면 학생 홈에 활동이 안 뜬다)', () => {
     expect(Object.keys(data.classSettings)).toEqual([classSettingsDocId(DEMO_SCHOOL, DEMO_GRADE, DEMO_CLASS)]);
+  });
+});
+
+// 교사 '검사 결과' 탭은 이번 분기(3~5·6~8·9~11·12~2월) 검사만 보여 준다. 분기가 막 바뀐 날에도
+// 체험 학급의 검사가 이번 분기에 있어야 탭이 비지 않는다.
+describe('검사 날짜는 이번 분기 안이다', () => {
+  it.each([
+    ['2026-10-02T22:00', [9, 10, 11]],
+    ['2026-12-01T00:10', [12, 1, 2]],
+    ['2026-12-05T09:00', [12, 1, 2]],
+    ['2027-01-03T09:00', [12, 1, 2]],
+    ['2027-03-02T09:00', [3, 4, 5]],
+    ['2027-06-10T15:00', [6, 7, 8]],
+  ])('%s', (when, months) => {
+    const now = Date.parse(`${when}:00+09:00`);
+    const ds = buildDemoDataset({ now });
+    for (const coll of ['sct_tests', 'htp_tests', 'kfd_tests']) {
+      const tests = Object.values(ds[coll]);
+      expect(tests.length).toBeGreaterThan(0);
+      tests.forEach((t) => {
+        expect(months).toContain(Number(t.date.slice(5, 7)));
+        expect(t.date <= new Date(now + 9 * 3600e3).toISOString().slice(0, 10)).toBe(true); // 미래 날짜가 아니다
+      });
+    }
   });
 });
 

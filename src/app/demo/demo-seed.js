@@ -5,6 +5,8 @@
  *  - 실제 아이들의 데이터는 한 줄도 쓰지 않는다. 이름·문장은 모두 새로 지었고, 운영 DB에서는
  *    필드 이름과 타입(스키마)만 참고했다.
  *  - 날짜는 항상 '오늘'을 기준으로 만든다 → 언제 체험해도 최근 5주 기록처럼 보인다.
+ *    달 단위로 보는 화면(교우관계·성장 추이)은 '이번 달'이 기준이 되게 맞춘다 — 이번 달 검사,
+ *    견줄 지난달 순위, 학년 초(3월) 기준 자료를 함께 넣는다.
  *  - 고정 시드 난수라 같은 날 체험하면 같은 학급이 나온다.
  *  - 점수·관계 유형·해석 문구는 앱의 실제 함수로 계산해 화면과 모순이 없게 한다.
  *  - 학급에 이야기가 있다: 요즘 외로워하는 은우(9번), 서로 부딪히는 하은(14번)·예준(11번),
@@ -53,6 +55,25 @@ function kstMonth(ms) { return kstKey(ms).slice(0, 7); }
 // 한국 날짜 key의 hh:mm 시각 → 실제 순간(ms)
 function kstAt(key, hh, mm) { return Date.parse(`${key}T${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:00+09:00`); }
 function weekdayOfKey(key) { return new Date(`${key}T00:00:00Z`).getUTCDay(); }
+// 학년이 시작한 달(3월). 1~2월에는 지난해 3월이다.
+function schoolYearStartMonth(nowMs) {
+  const [year, month] = kstMonth(nowMs).split('-').map(Number);
+  return `${month >= 3 ? year : year - 1}-03`;
+}
+
+// 분기(3~5·6~8·9~11·12~2월)의 첫날. 교사 '검사 결과' 탭은 이번 분기에 본 검사만 보여 준다.
+function quarterStartMs(nowMs) {
+  const [year, month] = kstMonth(nowMs).split('-').map(Number);
+  const startMonth = month <= 2 ? 12 : month - (month % 3);
+  return Date.parse(`${month <= 2 ? year - 1 : year}-${String(startMonth).padStart(2, '0')}-01T00:00:00+09:00`);
+}
+// '며칠 전'에 본 검사가 지난 분기로 넘어가면(분기가 바뀐 뒤 3주쯤) 검사 결과 탭이 비어 보인다.
+// 그런 검사는 이번 분기 첫날~지금 사이로 당긴다.
+function withinThisQuarter(takenMs, nowMs) {
+  const start = quarterStartMs(nowMs);
+  if (takenMs >= start) return takenMs;
+  return start + ((start - takenMs) % Math.max(nowMs - start, 1));
+}
 
 // ── 학생 ────────────────────────────────────────────────────────────────
 const STUDENTS = [
@@ -194,7 +215,7 @@ function buildEmotions(rand, todayKey, nowMs) {
   const docs = {};
   let seq = 0;
   const keys = [];
-  for (let d = 34; d >= 0; d--) {
+  for (let d = EMOTION_WINDOW_DAYS; d >= 0; d--) {
     const key = kstKey(nowMs - d * DAY);
     const wd = weekdayOfKey(key);
     if (d !== 0 && (wd === 0 || wd === 6)) continue; // 주말은 기록 없음(오늘은 요일과 무관하게 채운다)
@@ -232,6 +253,41 @@ function buildEmotions(rand, todayKey, nowMs) {
       }
       seq += 1;
       docs[`demo-emo-${String(seq).padStart(4, '0')}`] = emotionRecord(n, key, ms, emotion, intensity, reason);
+    }
+  }
+  return docs;
+}
+
+// 학년 초(3월) 감정 기록. '성장 추이 분석'은 기본으로 학년 초와 이번 달을 견주는데, 최근 5주
+// 기록만 있으면 사전 집단이 0명이라 "분석 불가"만 보인다. 새 학급에 적응하던 때라 지금보다
+// 걱정·어색함이 조금 많다. 난수는 따로 써서 기존 가상 기록(최근 5주)이 달라지지 않게 한다.
+const EMOTION_WINDOW_DAYS = 34;
+const SCHOOL_START_SHIFT = { joy: 0.7, calm: 0.8, neutral: 1.3, worry: 2.2, sad: 1.5, anger: 1 };
+
+function buildSchoolStartEmotions(seed, nowMs) {
+  const docs = {};
+  const rand = mulberry32(seed + 303);
+  const month = schoolYearStartMonth(nowMs);
+  const windowStartKey = kstKey(nowMs - EMOTION_WINDOW_DAYS * DAY);
+  let seq = 0;
+  for (let day = 2; day <= 31; day += 1) {
+    const key = `${month}-${String(day).padStart(2, '0')}`;
+    if (key >= windowStartKey) break; // 최근 5주 기록과 겹치지 않게(3~4월에 체험할 때)
+    const wd = weekdayOfKey(key);
+    if (wd === 0 || wd === 6) continue;
+    for (const s of STUDENTS) {
+      const n = s.number;
+      if (rand() > (n === 17 ? 0.5 : 0.8)) continue;
+      const base = PROFILE_WEIGHTS[n] || DEFAULT_WEIGHTS;
+      const weights = Object.fromEntries(Object.entries(base).map(([family, w]) => [family, w * SCHOOL_START_SHIFT[family]]));
+      const family = pickWeighted(rand, weights);
+      const emotion = pick(rand, EMOTIONS_BY_FAMILY[family]).name;
+      const positive = family === 'joy' || family === 'calm';
+      const intensity = positive ? 2 + Math.floor(rand() * 4) : 2 + Math.floor(rand() * 2);
+      const reason = pick(rand, REASONS[family]);
+      const ms = kstAt(key, 8 + Math.floor(rand() * 2), Math.floor(rand() * 60));
+      seq += 1;
+      docs[`demo-emo-start-${String(seq).padStart(4, '0')}`] = emotionRecord(n, key, ms, emotion, intensity, reason);
     }
   }
   return docs;
@@ -333,6 +389,18 @@ function picksLastMonth(n) {
   return base;
 }
 const AVOID_LAST_MONTH = { 11: AVOID_THIS_MONTH[11], 5: AVOID_THIS_MONTH[5] };
+// 학년 초(3월): 아직 서로를 잘 몰라 고른 친구가 적다. 은우는 이때 두 명(3번·15번)에게 선택받았다
+// → 3월 2명, 지난달 1명, 이번 달 0명으로 점점 혼자가 되는 흐름이 성장 추이에 보인다.
+function picksAtSchoolStart(n) {
+  const base = PICKS_THIS_MONTH[n];
+  const picks = {
+    study: base.study.slice(0, 1), play: base.play.slice(0, 2), support: base.support.slice(0, 1),
+    leader: base.leader.slice(0, 1), trust: base.trust.slice(0, 1),
+  };
+  if (n === 3 || n === 15) picks.play = [1, 9];
+  return picks;
+}
+const AVOID_AT_SCHOOL_START = { 5: AVOID_THIS_MONTH[5] };
 
 function toChoices(picks, avoid) {
   const choices = {};
@@ -351,8 +419,8 @@ const FRIEND_RECS_FOR_DEMO_STUDENT = {
   ],
 };
 
-function buildRelationships(nowMs, personalityScoresByNumber) {
-  const docs = {};
+// 검사 회차: 이번 달(cur)·지난달(prev)·학년 초(start). [이름표, 달, 학생별 선택, 기피, 검사 시각]
+function relationshipRounds(nowMs) {
   const thisMonth = kstMonth(nowMs);
   const lastMonthMs = Date.parse(`${thisMonth}-01T12:00:00+09:00`) - 5 * DAY;
   const lastMonth = kstMonth(lastMonthMs);
@@ -361,10 +429,21 @@ function buildRelationships(nowMs, personalityScoresByNumber) {
   // 지난달 자료를 보여 주고 이번 달 이야기(은우가 선택받지 못함 등)가 사라졌다.
   const monthStartMs = Date.parse(`${thisMonth}-01T00:00:00+09:00`);
   const curBaseMs = Math.max(nowMs - 3 * DAY, Math.min(monthStartMs + 9 * 60 * 60 * 1000, nowMs - 3 * 60 * 60 * 1000), monthStartMs);
-  for (const [label, month, picksOf, avoidMap, baseMs] of [
+  const rounds = [
     ['cur', thisMonth, (n) => PICKS_THIS_MONTH[n], AVOID_THIS_MONTH, curBaseMs],
     ['prev', lastMonth, picksLastMonth, AVOID_LAST_MONTH, lastMonthMs - 6 * DAY],
-  ]) {
+  ];
+  // 3~4월에 체험하면 학년 초가 곧 이번 달·지난달이라 따로 넣지 않는다.
+  const startMonth = schoolYearStartMonth(nowMs);
+  if (startMonth < lastMonth) {
+    rounds.push(['start', startMonth, picksAtSchoolStart, AVOID_AT_SCHOOL_START, Date.parse(`${startMonth}-20T12:00:00+09:00`)]);
+  }
+  return rounds;
+}
+
+function buildRelationships(nowMs, personalityScoresByNumber) {
+  const docs = {};
+  for (const [label, month, picksOf, avoidMap, baseMs] of relationshipRounds(nowMs)) {
     for (const s of STUDENTS) {
       const n = s.number;
       const choices = toChoices(picksOf(n), avoidMap[n]);
@@ -386,6 +465,38 @@ function buildRelationships(nowMs, personalityScoresByNumber) {
         friendRecommendations: label === 'cur' && n === DEMO_STUDENT_NUMBER ? FRIEND_RECS_FOR_DEMO_STUDENT : null,
       };
     }
+  }
+  return docs;
+}
+
+// 지난 검사들의 주제별 순위. 교우관계 탭은 이 문서와 견줘 이번 달 순위 변동(↗️ ↘️)을 보여 준다.
+// 실제로는 교사가 그 달 화면을 열 때 저장되는데, 체험에서는 지난달을 연 적이 없으니 미리 넣어 둔다.
+// 순위 규칙은 화면과 같다(relationship-classic.js analyzeStudentSelections): 표가 같으면 같은 순위.
+function buildRelationshipRankings(nowMs) {
+  const docs = {};
+  const school = DEMO_SCHOOL.replace(/[^a-zA-Z0-9가-힣]/g, '');
+  for (const [label, month, picksOf, avoidMap, baseMs] of relationshipRounds(nowMs)) {
+    if (label === 'cur') continue; // 이번 달은 화면이 열릴 때 저장한다
+    const counts = { study: {}, play: {}, support: {}, trust: {}, leader: {}, avoid: {} };
+    for (const s of STUDENTS) {
+      const picks = { ...picksOf(s.number), avoid: (avoidMap[s.number] || []).map(([n]) => n) };
+      for (const [topic, targets] of Object.entries(picks)) {
+        for (const target of targets) counts[topic][target] = (counts[topic][target] || 0) + 1;
+      }
+    }
+    const rankings = {};
+    for (const [topic, byStudent] of Object.entries(counts)) {
+      const sorted = Object.entries(byStudent).sort((a, b) => b[1] - a[1]);
+      rankings[topic] = {};
+      let rank = 0;
+      sorted.forEach(([number, count], i) => {
+        if (i === 0 || count !== sorted[i - 1][1]) rank = i + 1;
+        rankings[topic][number] = rank;
+      });
+    }
+    docs[`${school}_${DEMO_GRADE}_${DEMO_CLASS}_${month}`] = {
+      ...scope, month, rankings, savedAt: new Date(baseMs + 30 * DAY).toISOString(),
+    };
   }
   return docs;
 }
@@ -427,7 +538,7 @@ function buildSct(rand, nowMs) {
       if (n === 6 && id === 28) answer = '틀릴까 봐 너무 걱정돼요.';
       responses[id] = { question, answer, category };
     }
-    const taken = nowMs - (6 + Math.floor(rand() * 15)) * DAY;
+    const taken = withinThisQuarter(nowMs - (6 + Math.floor(rand() * 15)) * DAY, nowMs);
     const worried = n === 9;
     const iso = new Date(taken).toISOString();
     docs[`demo-sct-${String(n).padStart(2, '0')}`] = {
@@ -514,7 +625,7 @@ function buildHtp(rand, nowMs) {
   const palette = [['#ffe8a3', '#7bc67b', '#8ecae6'], ['#cde8f6', '#5fa35f', '#f4a261'], ['#fbd3e9', '#90be6d', '#e76f51']];
   for (const [i, n] of [2, 4, 9, 12, 16].entries()) {
     const [h, t, p] = palette[i % palette.length];
-    const taken = nowMs - (8 + i * 3) * DAY;
+    const taken = withinThisQuarter(nowMs - (8 + i * 3) * DAY, nowMs);
     const iso = new Date(taken).toISOString();
     const answers = { house: qaFor(rand, 'house'), tree: qaFor(rand, 'tree'), person: qaFor(rand, 'person') };
     const info = { ...scope, name: nameOf(n), number: n };
@@ -557,7 +668,7 @@ function buildKfd(rand, nowMs) {
     omitted: ['없어요. 다 그렸어요.', '아빠가 출장 가셔서 못 그렸어요.'],
   };
   for (const [i, n] of [2, 10, 15].entries()) {
-    const taken = nowMs - (4 + i * 5) * DAY;
+    const taken = withinThisQuarter(nowMs - (4 + i * 5) * DAY, nowMs);
     const iso = new Date(taken).toISOString();
     const qa = KFD_FIXED_QUESTIONS.map((q) => ({ id: q.id, question: q.text, answer: pick(rand, answersPool[q.id] || ['잘 모르겠어요.']) }));
     // 아빠를 그렸다고 답해 놓고 '아빠가 출장이라 못 그렸다'가 함께 뽑히면 앞뒤가 안 맞는다.
@@ -787,7 +898,7 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
 
   const { counselingRequests, counselingRecords } = buildCounseling(todayKey, now);
   // rand를 쓰는 순서를 예전과 같게 둔다(감정 → 성격) — 순서가 바뀌면 가상 기록 전체가 달라진다.
-  const emotions = buildEmotions(rand, todayKey, now);
+  const emotions = { ...buildSchoolStartEmotions(seed, now), ...buildEmotions(rand, todayKey, now) };
   const personalityResults = buildPersonality(rand, now);
   // 교우관계 스타일은 실제 앱처럼 그 학생의 성격돋보기 점수와 친구 선택으로 판정한다.
   const personalityScoresByNumber = Object.fromEntries(
@@ -812,6 +923,7 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
     emotions,
     personalityResults,
     relationshipResults,
+    relationship_rankings: buildRelationshipRankings(now),
     sct_tests: sctTests,
     htp_tests: htpTests,
     kfd_tests: kfdTests,

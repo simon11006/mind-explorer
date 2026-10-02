@@ -81,7 +81,32 @@ function studentFacingText(prompt) {
   return null;
 }
 
+// 학생 '내 기록'의 "AI 감정 분석(최근 1개월)". 이 프롬프트에는 감정 분포가 JSON으로 들어 있는데
+// (예: {"행복해":2,"걱정돼":1}) 응답 틀이 아니라 자료다. 틀 채우기에 맡기면 그 숫자 JSON이 그대로
+// 화면에 찍힌다. 글로만 답하라는 프롬프트이므로 예시 글로 답한다.
+function monthlyEmotionInsightText(prompt) {
+  const text = String(prompt || '');
+  if (!/텍스트만 반환|Return text only|ส่งคืนเฉพาะข้อความ/.test(text)) return null;
+  if (!text.includes('재미있는 발견')) return DEMO_AI_NOTICE; // 다른 언어 화면
+  let opening = '안녕! 최근 한 달 동안 마음을 꾸준히 기록했구나 😊';
+  try {
+    const counts = JSON.parse(text.match(/감정 분포:\s*(\{[^\n]*\})/)[1]);
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    const total = entries.reduce((sum, [, count]) => sum + count, 0);
+    if (entries.length) opening = `안녕! 최근 한 달 동안 마음을 ${total}번이나 기록했구나. 그중에서 '${entries[0][0]}' 마음이 가장 자주 보였어 😊`;
+  } catch (_) { /* 분포를 못 읽으면 기본 인사말 */ }
+  return [
+    opening,
+    '🔍 재미있는 발견: 좋은 마음만이 아니라 걱정되거나 속상한 마음도 솔직하게 적었어. 여러 가지 마음을 잘 알아차리고 있다는 뜻이야.',
+    '💪 너의 감정 슈퍼파워: 내 마음을 꾸준히 들여다보고, 왜 그런 마음이 들었는지까지 적는 힘이 있어.',
+    '🌱 다음에 시도해볼 활동: 마음이 무거운 날에는 믿을 수 있는 사람에게 한 문장으로 이야기해 보자. 기분 좋은 날에는 그 이유를 친구와 나눠 보는 것도 좋아.',
+    '앞으로도 네 마음을 응원할게! (체험 모드 예시 분석 — 실제로는 AI가 내 기록을 읽고 써 줘요)',
+  ].join('\n\n');
+}
+
 export function demoAiText(prompt) {
+  const insight = monthlyEmotionInsightText(prompt);
+  if (insight) return insight;
   const template = extractJsonTemplate(prompt);
   const drawingTest = demoDrawingTestText(prompt, template);
   if (drawingTest) return drawingTest;

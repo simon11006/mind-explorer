@@ -46,6 +46,22 @@ describe('학생이 읽는 짧은 문장', () => {
     expect(text).toContain('체험 모드 예시');
   });
 
+  // 학생 '내 기록'의 AI 감정 분석: 프롬프트 안의 감정 분포 JSON은 자료이지 응답 틀이 아니다.
+  // 틀로 착각하면 {"편안해":2,"걱정돼":1} 같은 숫자 JSON이 그대로 화면에 찍힌다(2026-10-02).
+  it('최근 1개월 감정 분석은 숫자 JSON이 아니라 소제목이 있는 글로 답한다', () => {
+    const prompt = `초등학생의 최근 1개월간 감정 기록을 분석해서 인사이트를 제공해 주세요.
+- 총 기록 수: 5개
+- 감정 분포: {"편안해":1,"즐거워":3,"걱정돼":1}
+2. "재미있는 발견:" (굵은 글씨로 표시)
+- 텍스트만 반환해주세요`;
+    const text = demoAiText(prompt);
+    expect(text.trim().startsWith('{')).toBe(false);
+    expect(text).toContain("5번이나 기록");
+    expect(text).toContain("'즐거워' 마음이 가장 자주");
+    ['재미있는 발견:', '너의 감정 슈퍼파워:', '다음에 시도해볼 활동:', '체험 모드 예시'].forEach((part) => expect(text).toContain(part));
+    expect(text.split('\n\n')).toHaveLength(5);
+  });
+
   it('마음돌봄이 대화도 예시 답변', () => {
     expect(demoAiText("당신은 초등학생 전문 심리상담사 'AI 마음돌봄이'입니다.")).toContain('체험 모드 예시 답변');
   });
