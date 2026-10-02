@@ -28,6 +28,7 @@ import {
 } from '../../data/relationship-group-strategy.js';
 import {
     createOptimalGroups, findGroupSizeViolations, findPinViolations,
+    buildAvoidSeparationInstructions, retryToSeparateAvoidPairs,
 } from './group-formation.js';
 import {
     buildFallbackRoleAssignments,
@@ -6334,6 +6335,8 @@ ${studentsWithData.map(student => `
 
 ${buildManualPlacementInstructions({ groupSizes, pins, students })}
 
+${buildAvoidSeparationInstructions(validLinks)}
+
 **교육적 원칙:**
 1. 성격적 보완 관계 (외향적-내향적, 리더십-팔로워십 등)
 2. 기존 친구 관계 적절히 활용 (너무 친한 친구들만 모이지 않도록)
@@ -6603,6 +6606,14 @@ ${buildGroupFormationOutputContract({
             return await generateAIFallbackGroups(manualConfig);
         }
         } // while 루프 종료
+
+        // '같이 놀고 싶지 않은 짝'이 같은 모둠에 남아 있으면 그 짝을 짚어 다시 요청한다(group-formation.js).
+        parsedResult = await retryToSeparateAvoidPairs(parsedResult, {
+            links: validLinks, prompt, studentIds: students.map(s => s.id), groupSizes, groupSize, pins,
+            requestGroups: async (retryPrompt) => parseGeminiJsonResponse(await callGeminiAPI(retryPrompt, {
+                maxOutputTokens: 8000, maxRetries: 1, temperature: 0.2, responseMimeType: 'application/json', thinkingBudget: 1024
+            })),
+        });
         
         return {
             ...ensureDetailedGroupStrategy(parsedResult, {

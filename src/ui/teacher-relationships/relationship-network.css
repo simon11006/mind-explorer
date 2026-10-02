@@ -1012,3 +1012,18 @@
 .group-compat-badge--good { background: #dbeafe; color: #1e40af; }
 .group-compat-badge--fair { background: #fef3c7; color: #92400e; }
 .group-compat-badge--low { background: #fee2e2; color: #991b1b; }
+
+/* 모둠 카드 제목 줄 — 칸이 좁아도 '1모둠'은 한 줄로, 구성 방식('AI 구성'·'자동 구성')은
+   낱말마다 줄을 바꿔 두 줄로 보여 준다(min-content 폭 = 가장 긴 낱말 폭). */
+#teacher-dashboard .group-card .group-title {
+  white-space: nowrap;
+}
+
+#teacher-dashboard .group-card .group-title .balance-score {
+  flex: 0 0 auto;
+  width: min-content;
+  white-space: normal;
+  word-break: keep-all; /* 한글은 글자마다 줄이 바뀔 수 있어, 띄어쓰기에서만 바꾸게 한다 */
+  text-align: center;
+  line-height: 1.25;
+}
