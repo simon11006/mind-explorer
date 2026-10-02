@@ -9748,6 +9748,14 @@ async function initializeRelationshipMonthSelector() {
 
         console.log(`✅ 월 선택기 초기화 완료 (${availableMonths.length}개월)`);
         
+        // 🐛 수정(2026-10-03): 학생별 검사 현황 목록은 조회월 옵션이 채워지기 전에 먼저 그려진다.
+        // 그때는 선택된 달이 없어 getCurrentSelectedMonth()가 '오늘의 달'을 돌려주므로, 달이 바뀌면
+        // (9월 검사 → 10월에 접속) 화면에는 '2026년 09월'이 선택돼 있는데 목록은 10월 기준으로
+        // 조회돼 전원 '미완료'로 나왔다. 조회월이 정해진 지금 그 달 기준으로 다시 그린다.
+        updateStudentParticipationList().catch(error => {
+            console.error('❌ 학생별 참여 현황 다시 그리기 오류:', error);
+        });
+
     } catch (error) {
         console.error('❌ 교우관계 월 선택기 초기화 오류:', error);
         

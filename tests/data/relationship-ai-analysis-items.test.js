@@ -53,4 +53,16 @@ describe('교우관계 종합 분석 배선(classic)', () => {
   it('깨진 채 저장된 결과는 다시 쓰지 않는다(두 곳 모두)', () => {
     expect(source.split('!isBrokenSavedAnalysisHtml(savedAnalysis)').length - 1).toBe(2);
   });
+
+  // 9월에 검사하고 10월에 접속하면 조회월은 '9월'인데 학생 목록이 전원 '미완료'로 나왔다:
+  // 목록을 조회월 옵션이 채워지기 전에 그려 '오늘의 달' 기준으로 조회했기 때문.
+  it('조회월이 정해진 뒤 학생별 검사 현황을 그 달 기준으로 다시 그린다', () => {
+    const start = source.indexOf('async function initializeRelationshipMonthSelector()');
+    const end = source.indexOf('async function ', start + 10);
+    const body = source.slice(start, end);
+    const optionsFilled = body.indexOf('monthSelect.appendChild(option)');
+    const redraw = body.indexOf('updateStudentParticipationList()');
+    expect(optionsFilled).toBeGreaterThan(-1);
+    expect(redraw).toBeGreaterThan(optionsFilled);
+  });
 });
