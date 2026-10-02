@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
-import { computeGroupCompatibility, compatibilityLevel, describeCompatibility } from '../../src/data/group-compatibility.js';
+import { computeGroupCompatibility, compatibilityLevel, describeCompatibility, personalityPairScore } from '../../src/data/group-compatibility.js';
 import { decorateGroupCards, memberNumbersOfCard, watchGroupCompatibility } from '../../src/ui/teacher-relationships/group-compatibility-badges.js';
 
 const link = (source, target, type = 'play') => ({ source, target, type });
@@ -42,8 +42,55 @@ describe('모둠 궁합 점수', () => {
 
   it('점수대와 근거 문장', () => {
     expect([90, 70, 55, 30].map(compatibilityLevel)).toEqual(['high', 'good', 'fair', 'low']);
-    expect(describeCompatibility({ score: 67, mutual: 2, oneWay: 2, avoid: 1, totalPairs: 6 }))
-      .toBe('서로 고른 짝 2쌍 · 한쪽만 고른 짝 2쌍 · 같이 놀고 싶지 않다고 한 짝 1쌍 (모둠 안 6쌍 기준)');
+    const links = [link(1, 2), link(2, 1), link(3, 4), link(4, 3), link(1, 3), link(2, 4), link(1, 4, 'avoid')];
+    expect(describeCompatibility(computeGroupCompatibility([1, 2, 3, 4], links)))
+      .toBe('관계 67점(서로 고른 짝 2쌍 · 한쪽만 고른 짝 2쌍 · 같이 놀고 싶지 않다고 한 짝 1쌍) + 성격 궁합은 성격돋보기 결과가 없어 빼고 계산 — 모둠 안 6쌍 기준');
+  });
+});
+
+describe('성격 궁합을 합친 점수(관계 60% + 성격 40%)', () => {
+  const P = (extraversion, agreeableness, conscientiousness, neuroticism, openness) => ({ extraversion, agreeableness, conscientiousness, neuroticism, openness });
+  const kindCalm = P(3, 5, 4, 1, 4); // 다정하고 차분함
+  const prickly = P(3, 1, 4, 5, 4); // 다정함 낮고 예민함
+
+  it('두 사람 성격 궁합: 다정하고 차분한 짝이 높고, 예민하고 덜 다정한 짝이 낮다', () => {
+    const good = personalityPairScore(kindCalm, kindCalm);
+    const bad = personalityPairScore(prickly, prickly);
+    expect(good).toBeGreaterThan(0.9);
+    expect(bad).toBeLessThan(0.55);
+    expect(personalityPairScore(kindCalm, null)).toBeNull();
+    expect(personalityPairScore({ extraversion: 3 }, kindCalm)).toBeNull(); // 5요인이 다 있어야 한다
+  });
+
+  it('활발한 학생과 차분한 학생의 짝이, 둘 다 아주 활발한 짝보다 잘 맞는다(말할 기회가 고르게)', () => {
+    const loud = P(5, 3, 3, 3, 3);
+    const quiet = P(1, 3, 3, 3, 3);
+    expect(personalityPairScore(loud, quiet)).toBeGreaterThan(personalityPairScore(loud, loud));
+  });
+
+  it('같은 관계라도 성격이 잘 맞는 모둠의 점수가 더 높다', () => {
+    const links = [link(1, 2), link(2, 1)];
+    const good = computeGroupCompatibility([1, 2], links, { 1: kindCalm, 2: kindCalm });
+    const bad = computeGroupCompatibility([1, 2], links, { 1: prickly, 2: prickly });
+    expect(good.relationshipScore).toBe(100);
+    expect(bad.relationshipScore).toBe(100);
+    expect(good.score).toBeGreaterThan(bad.score);
+    expect(good.score).toBe(Math.round(60 + 0.4 * good.personalityScore));
+  });
+
+  it("'같이 놀고 싶지 않은 짝'은 성격이 잘 맞아도 0점", () => {
+    const result = computeGroupCompatibility([1, 2], [link(1, 2, 'avoid')], { 1: kindCalm, 2: kindCalm });
+    expect(result.score).toBe(0);
+  });
+
+  it('성격돋보기 결과가 없는 학생이 낀 짝은 관계만으로 계산한다', () => {
+    const links = [link(1, 2), link(2, 1)];
+    const partial = computeGroupCompatibility([1, 2, 3], links, { 1: kindCalm, 2: kindCalm });
+    expect(partial.personalityPairs).toBe(1); // 1-2 짝만 성격 점수가 있다
+    expect(describeCompatibility(partial)).toContain('결과가 있는 1쌍 기준');
+    const none = computeGroupCompatibility([1, 2], links, {});
+    expect(none.score).toBe(100);
+    expect(none.personalityScore).toBeNull();
   });
 });
 
@@ -75,6 +122,7 @@ describe('모둠 카드에 궁합 배지 붙이기', () => {
     expect(badge.textContent).toBe('궁합 100점');
     expect(badge.nextElementSibling.className).toBe('balance-score');
     expect(badge.title).toContain('서로 고른 짝 1쌍');
+    expect(badge.title).toContain('관계 100점');
     expect(second.querySelector('.group-compat-badge').textContent).toBe('궁합 0점');
     expect(second.querySelector('.group-compat-badge').className).toContain('--low');
   });
@@ -85,6 +133,20 @@ describe('모둠 카드에 궁합 배지 붙이기', () => {
     decorateGroupCards(el, []);
     expect(decorateGroupCards(el, [])).toBe(0); // 값이 같으면 건드리지 않는다
     expect(el.querySelectorAll('.group-compat-badge')).toHaveLength(2);
+  });
+
+  it('성격돋보기 점수를 불러오면 배지를 성격 궁합까지 합친 점수로 다시 계산한다', async () => {
+    const el = makeContainer();
+    document.body.appendChild(el);
+    const scores = { extraversion: 3, agreeableness: 5, conscientiousness: 4, neuroticism: 1, openness: 4 };
+    const stop = watchGroupCompatibility(el, () => [link(11, 12)], async () => ({ 11: scores, 12: scores }));
+    expect(el.querySelector('.group-compat-badge').textContent).toBe('궁합 75점'); // 아직 관계만
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const badge = el.querySelector('.group-compat-badge');
+    expect(badge.textContent).not.toBe('궁합 75점');
+    expect(badge.title).toMatch(/관계 75점.*성격 [0-9]+점/);
+    stop();
+    el.remove();
   });
 
   it('저장된 추천을 나중에 불러와도(카드가 뒤늦게 생겨도) 배지가 붙는다', async () => {

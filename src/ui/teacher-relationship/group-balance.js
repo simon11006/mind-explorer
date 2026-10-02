@@ -12,7 +12,7 @@
  *  1) 모둠 인원·수동 배치(교사가 지정한 것)
  *  2) 켜 둔 옵션: 남녀 비율, 학습 수준 — 모둠마다 고르게
  *  3) '같이 놀고 싶지 않은 짝'은 서로 다른 모둠
- *  4) 궁합 점수를 모둠끼리 고르게(낮은 모둠을 끌어올리는 쪽으로)
+ *  4) 궁합 점수(관계 60% + 성격 40%, group-compatibility.js)를 모둠끼리 고르게(낮은 모둠을 끌어올리는 쪽으로)
  */
 import { createOptimalGroups, findGenderQuotaViolations, findLearningLevelQuotaViolations } from './group-formation.js';
 import { buildLinkIndex, compatibilityFromIndex } from '../../data/group-compatibility.js';
@@ -30,6 +30,11 @@ export function evenGroupSizes(studentCount, groupSize) {
 }
 
 const idsOf = (group) => group.map((student) => student.id);
+
+// 학생 객체에 붙어 있는 성격돋보기 점수(personalityData)를 번호별로 모은다.
+const personalityOf = (students) => Object.fromEntries(
+  (students || []).filter((student) => student?.personalityData).map((student) => [student.id, student.personalityData]),
+);
 
 function evaluate(groups, { students, index, considerGender, considerLearningLevel }) {
   const asMembers = groups.map((members) => ({ members }));
@@ -106,7 +111,7 @@ export function composeBalancedGroups(students, {
 } = {}) {
   if (!Array.isArray(students) || students.length === 0) return [];
   const sizes = groupSizes || evenGroupSizes(students.length, groupSize);
-  const context = { students, index: buildLinkIndex(links), considerGender, considerLearningLevel };
+  const context = { students, index: buildLinkIndex(links, personalityOf(students)), considerGender, considerLearningLevel };
   const pinned = new Set((pins || []).map((pin) => pin.studentId));
 
   let best = null;
@@ -124,7 +129,7 @@ export function composeBalancedGroups(students, {
 
 // 확정한 배치의 요약 — AI에게 사실로 알려 주고(지어내지 않게), 화면 설명에도 쓴다.
 export function describeGroups(groups, links) {
-  const index = buildLinkIndex(links);
+  const index = buildLinkIndex(links, personalityOf(groups.flat()));
   return groups.map((group, i) => {
     const result = compatibilityFromIndex(idsOf(group), index);
     const count = (key, value) => group.filter((student) => student[key] === value).length;
@@ -132,6 +137,8 @@ export function describeGroups(groups, links) {
       groupNumber: i + 1,
       members: group,
       score: result.score,
+      relationshipScore: result.relationshipScore,
+      personalityScore: result.personalityScore,
       avoidPairs: result.avoid,
       mutualPairs: result.mutual,
       boys: count('gender', '남'),
@@ -149,6 +156,7 @@ export function buildFixedGroupInstructions(groups, { links = [], considerGender
       return `${student.id}번 ${student.name}(${student.gender || '미지정'}${level})`;
     }).join(', ');
     const facts = [`궁합 ${group.score ?? '-'}점`, `서로 고른 짝 ${group.mutualPairs}쌍`];
+    if (group.personalityScore != null) facts.push(`성격 궁합 ${group.personalityScore}점`);
     if (considerGender) facts.push(`남 ${group.boys}명·여 ${group.girls}명`);
     if (group.avoidPairs > 0) facts.push(`같이 놀고 싶지 않다고 한 짝 ${group.avoidPairs}쌍(분리할 수 없었음 — 지도 팁에 반영)`);
     return `- ${group.groupNumber}모둠: ${members} [${facts.join(', ')}]`;

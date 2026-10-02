@@ -103,6 +103,29 @@ describe('composeBalancedGroups', () => {
   });
 });
 
+describe('성격 궁합도 배치와 점수에 들어간다', () => {
+  const P = (extraversion, agreeableness, neuroticism) => ({ extraversion, agreeableness, conscientiousness: 3, neuroticism, openness: 3 });
+
+  it('학생에 성격돋보기 점수가 있으면 모둠 설명에 성격 궁합 점수가 나온다', () => {
+    const students = [1, 2, 3, 4].map((id) => ({ id, name: `학생${id}`, gender: '남', personalityData: P(3, 4, 2) }));
+    const [group] = describeGroups([students], []);
+    expect(group.relationshipScore).toBe(50);
+    expect(group.personalityScore).toBeGreaterThan(60);
+    expect(group.score).toBe(Math.round(0.6 * 50 + 0.4 * group.personalityScore));
+    expect(buildFixedGroupInstructions([students], { links: [] })).toMatch(/성격 궁합 \d+점/);
+  });
+
+  it('관계가 같다면, 예민한 학생들이 한 모둠에 몰리지 않게 나눈다', () => {
+    // 서로 아무도 고르지 않은 8명: 4명은 다정·차분, 4명은 예민 — 2개 모둠
+    const students = [];
+    for (let id = 1; id <= 8; id += 1) students.push({ id, name: `학생${id}`, gender: '남', personalityData: id <= 4 ? P(3, 5, 1) : P(3, 2, 5) });
+    const groups = composeBalancedGroups(students, { groupSize: 4, links: [] });
+    const scores = describeGroups(groups, []).map((g) => g.score);
+    expect(Math.abs(scores[0] - scores[1])).toBeLessThanOrEqual(3);
+    groups.forEach((group) => expect(group.filter((s) => s.id > 4).length).toBe(2));
+  });
+});
+
 describe('AI에게는 글만 쓰게 한다', () => {
   const { students, links } = makeClass();
   const fixed = composeBalancedGroups(students, { groupSize: 4, links, considerGender: true });
