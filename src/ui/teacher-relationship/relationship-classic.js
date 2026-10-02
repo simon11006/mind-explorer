@@ -28,8 +28,8 @@ import {
 } from '../../data/relationship-group-strategy.js';
 import {
     createOptimalGroups, findGroupSizeViolations, findPinViolations,
-    buildAvoidSeparationInstructions, retryToSeparateAvoidPairs,
 } from './group-formation.js';
+import { composeBalancedGroups, buildFixedGroupInstructions, applyFixedGroups } from './group-balance.js';
 import {
     buildFallbackRoleAssignments,
     buildRoleAnalysisOutputContract,
@@ -6281,6 +6281,12 @@ async function callGeminiForGroupFormation(manualConfig = null) {
         console.log('📚 모둠 구성용 학습수준 데이터 로드 완료');
     }
     
+    // 배치(누가 어느 모둠인지)는 계산으로 확정한다 — 옵션(남녀 비율·학습 수준), 금지 짝 분리,
+    // 모둠 간 궁합 균형을 AI는 지키지 못했다. AI는 이 배치에 대한 역할·설명 글만 쓴다(group-balance.js).
+    const fixedGroups = composeBalancedGroups(studentsWithData, {
+        groupSize, groupSizes, considerGender, considerLearningLevel, links: validLinks, pins,
+    });
+
     const prompt = `
 당신은 초등학교 교사를 위한 모둠 구성 전문가입니다. 다음 학생들의 교우관계 검사와 성격검사 결과를 바탕으로 최적의 모둠을 직접 구성해주세요.
 
@@ -6335,7 +6341,7 @@ ${studentsWithData.map(student => `
 
 ${buildManualPlacementInstructions({ groupSizes, pins, students })}
 
-${buildAvoidSeparationInstructions(validLinks)}
+${buildFixedGroupInstructions(fixedGroups, { links: validLinks, considerGender, considerLearningLevel })}
 
 **교육적 원칙:**
 1. 성격적 보완 관계 (외향적-내향적, 리더십-팔로워십 등)
@@ -6354,7 +6360,7 @@ ${considerLearningLevel ? '6. 학습수준 균형 고려 (각 모둠이 비슷�
 ${buildGroupFormationOutputContract({
     studentCount: students.length,
     groupSize,
-    groupSizes,
+    groupSizes: groupSizes || fixedGroups.map(group => group.length),
     positiveCount: validLinks.filter(link => link.type !== 'avoid').length,
     avoidCount: validLinks.filter(link => link.type === 'avoid').length,
     considerGender,
@@ -6451,6 +6457,12 @@ ${buildGroupFormationOutputContract({
             if (!parsedResult.groups || !Array.isArray(parsedResult.groups)) {
                 throw new Error('groups 배열이 없습니다');
             }
+
+            // 배치는 계산으로 확정한 것을 쓴다. AI 응답에서는 역할과 글만 가져온다.
+            parsedResult = applyFixedGroups(parsedResult, fixedGroups, {
+                links: validLinks,
+                fallbackRoles: (members) => assignFallbackGroupRoles(members, validLinks),
+            });
             
             // 🔧 추가: 모든 학생이 포함되었는지 검증
             const allStudentIds = students.map(s => s.id);
@@ -6607,14 +6619,6 @@ ${buildGroupFormationOutputContract({
         }
         } // while 루프 종료
 
-        // '같이 놀고 싶지 않은 짝'이 같은 모둠에 남아 있으면 그 짝을 짚어 다시 요청한다(group-formation.js).
-        parsedResult = await retryToSeparateAvoidPairs(parsedResult, {
-            links: validLinks, prompt, studentIds: students.map(s => s.id), groupSizes, groupSize, pins,
-            requestGroups: async (retryPrompt) => parseGeminiJsonResponse(await callGeminiAPI(retryPrompt, {
-                maxOutputTokens: 8000, maxRetries: 1, temperature: 0.2, responseMimeType: 'application/json', thinkingBudget: 1024
-            })),
-        });
-        
         return {
             ...ensureDetailedGroupStrategy(parsedResult, {
             studentCount: students.length,

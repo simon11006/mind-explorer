@@ -10,18 +10,22 @@
 
 const PAIR_SCORE = { mutual: 1, oneWay: 0.75, none: 0.5, avoid: 0 };
 
-export function computeGroupCompatibility(memberNumbers, links) {
-  const members = [...new Set((memberNumbers || []).map((n) => String(n)))];
-  const inGroup = new Set(members);
+// 학급 전체의 선택을 한 번만 정리해 두는 색인. 모둠을 여러 번 바꿔 보며 점수를 다시 낼 때
+// (모둠 구성 알고리즘) 매번 links 전체를 훑지 않게 한다.
+export function buildLinkIndex(links) {
   const positive = new Set();
   const avoid = new Set();
   (links || []).forEach((link) => {
     const source = String(link?.source);
     const target = String(link?.target);
-    if (!inGroup.has(source) || !inGroup.has(target) || source === target) return;
+    if (source === target) return;
     (link.type === 'avoid' ? avoid : positive).add(`${source}>${target}`);
   });
+  return { positive, avoid };
+}
 
+export function compatibilityFromIndex(memberNumbers, { positive, avoid }) {
+  const members = [...new Set((memberNumbers || []).map((n) => String(n)))];
   const counts = { mutual: 0, oneWay: 0, none: 0, avoid: 0 };
   for (let i = 0; i < members.length; i += 1) {
     for (let j = i + 1; j < members.length; j += 1) {
@@ -40,6 +44,10 @@ export function computeGroupCompatibility(memberNumbers, links) {
   if (totalPairs === 0) return { score: null, totalPairs: 0, ...counts };
   const sum = Object.entries(counts).reduce((acc, [kind, count]) => acc + PAIR_SCORE[kind] * count, 0);
   return { score: Math.round((sum / totalPairs) * 100), totalPairs, ...counts };
+}
+
+export function computeGroupCompatibility(memberNumbers, links) {
+  return compatibilityFromIndex(memberNumbers, buildLinkIndex(links));
 }
 
 // 점수대 — 배지 색과 설명에 쓴다.
