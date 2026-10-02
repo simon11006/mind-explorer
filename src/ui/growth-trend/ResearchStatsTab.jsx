@@ -17,6 +17,7 @@ import {
   buildQualitativeResults,
   buildParticipationResult,
 } from '../../data/research-analysis.js';
+import { summarizeGroupChange } from '../../data/growth-trend-summary.js';
 
 const INDIVIDUAL_METRICS = [
   {
@@ -281,15 +282,12 @@ function CompositionAnalysisTable({ results }) {
 }
 
 function SummaryNarrative({ validResults }) {
-  const meaningful = validResults.filter((result) => result.outcome);
-  const favorable = meaningful.filter((result) => result.significant && result.favorableChange === 'favorable');
-  const unfavorable = meaningful.filter((result) => result.significant && result.favorableChange === 'unfavorable');
-  const stable = meaningful.filter((result) => !result.significant);
+  const summary = summarizeGroupChange(validResults);
 
-  if (!meaningful.length) {
+  if (summary.kind === 'insufficient') {
     return <p>사전·사후에 모두 참여한 학생이 부족하여 집단 변화에 대한 통계적 결론을 내릴 수 없습니다.</p>;
   }
-  if (!favorable.length && !unfavorable.length) {
+  if (summary.kind === 'none') {
     return (
       <p>
         핵심 정서 지표에서 유의수준 α = .05를 충족하는 집단 변화는 확인되지 않았습니다.
@@ -297,10 +295,19 @@ function SummaryNarrative({ validResults }) {
       </p>
     );
   }
+  if (summary.kind === 'neutral') {
+    return (
+      <p>
+        분석한 {summary.analyzed}개 지표 중 <strong>{summary.labels.length}개</strong>({summary.labels.join(', ')})에서
+        통계적으로 유의한 집단 차이가 확인되었습니다. 증감 자체가 개선이나 악화를 뜻하지는 않으므로,
+        효과크기와 영역별 인원·비율 변화, 교실 관찰을 함께 해석해야 합니다.
+      </p>
+    );
+  }
   return (
     <p>
-      핵심 정서 지표 중 <strong>{favorable.length}개는 긍정 방향</strong>, <strong>{unfavorable.length}개는 주의 방향</strong>의
-      통계적으로 유의한 변화를 보였습니다. 유의하지 않은 지표는 {stable.length}개이며, 효과크기와 개인별 변화 분포를 함께 해석해야 합니다.
+      핵심 정서 지표 중 <strong>{summary.favorable}개는 긍정 방향</strong>, <strong>{summary.unfavorable}개는 주의 방향</strong>의
+      통계적으로 유의한 변화를 보였습니다. 유의하지 않은 지표는 {summary.stable}개이며, 효과크기와 개인별 변화 분포를 함께 해석해야 합니다.
     </p>
   );
 }
