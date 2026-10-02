@@ -356,8 +356,13 @@ function buildRelationships(nowMs, personalityScoresByNumber) {
   const thisMonth = kstMonth(nowMs);
   const lastMonthMs = Date.parse(`${thisMonth}-01T12:00:00+09:00`) - 5 * DAY;
   const lastMonth = kstMonth(lastMonthMs);
+  // 이번 달 검사는 반드시 이번 달 날짜여야 한다. '3일 전'으로만 잡으면 월초(1~3일)에는 검사일이
+  // 지난달로 넘어가, 조회월 목록(검사일 기준)과 month 필드(이번 달)가 어긋난다 → 교우관계 탭이
+  // 지난달 자료를 보여 주고 이번 달 이야기(은우가 선택받지 못함 등)가 사라졌다.
+  const monthStartMs = Date.parse(`${thisMonth}-01T00:00:00+09:00`);
+  const curBaseMs = Math.max(nowMs - 3 * DAY, Math.min(monthStartMs + 9 * 60 * 60 * 1000, nowMs - 3 * 60 * 60 * 1000), monthStartMs);
   for (const [label, month, picksOf, avoidMap, baseMs] of [
-    ['cur', thisMonth, (n) => PICKS_THIS_MONTH[n], AVOID_THIS_MONTH, nowMs - 3 * DAY],
+    ['cur', thisMonth, (n) => PICKS_THIS_MONTH[n], AVOID_THIS_MONTH, curBaseMs],
     ['prev', lastMonth, picksLastMonth, AVOID_LAST_MONTH, lastMonthMs - 6 * DAY],
   ]) {
     for (const s of STUDENTS) {

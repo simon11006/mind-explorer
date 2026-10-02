@@ -37,14 +37,21 @@ function evaluate(groups, { students, index, considerGender, considerLearningLev
     + (considerLearningLevel ? findLearningLevelQuotaViolations(students, asMembers).length : 0);
   let avoidPairs = 0;
   let unevenness = 0;
+  let lowest = Infinity;
+  let highest = -Infinity;
   groups.forEach((group) => {
     const result = compatibilityFromIndex(idsOf(group), index);
     avoidPairs += result.avoid;
+    const score = result.score ?? 50;
+    lowest = Math.min(lowest, score);
+    highest = Math.max(highest, score);
     // 100점에서 모자란 만큼을 제곱해 더한다 — 낮은 모둠일수록 크게 불리해지므로, 한 모둠을
     // 희생해 다른 모둠을 올리는 교환은 손해가 되고 낮은 모둠을 끌어올리는 교환이 이득이 된다.
-    const shortfall = 100 - (result.score ?? 50);
-    unevenness += shortfall * shortfall;
+    unevenness += (100 - score) ** 2;
   });
+  // 최고·최저 모둠의 차이도 같은 단위로 더한다 — 친한 친구가 한 모둠에만 몰려 그 모둠만 90점대이고
+  // 나머지는 60점대인 배치보다, 조금씩 나눠 가져 모두 70점대인 배치를 고르게 한다.
+  if (groups.length > 1) unevenness += (highest - lowest) ** 2;
   return { quotaViolations, avoidPairs, unevenness };
 }
 
@@ -55,24 +62,9 @@ function isBetter(a, b) {
   return a.unevenness < b.unevenness - 1e-9;
 }
 
-/**
- * 학생들을 모둠으로 나눈다. 반환: [[학생, …], …] (모둠 번호 순).
- * students: { id, name, gender, learningLevel?, personalityData? }
- */
-export function composeBalancedGroups(students, {
-  groupSize = 4, groupSizes = null, considerGender = false, considerLearningLevel = false, links = [], pins = [],
-} = {}) {
-  if (!Array.isArray(students) || students.length === 0) return [];
-  const sizes = groupSizes || evenGroupSizes(students.length, groupSize);
-  // 출발점: 옵션별 목표 인원을 지키며 한 자리씩 채우는 기존 알고리즘.
-  const groups = createOptimalGroups(students, { groupSizes: sizes, considerGender, considerLearningLevel, links, pins })
-    .map((group) => [...group.members]);
-
-  const context = { students, index: buildLinkIndex(links), considerGender, considerLearningLevel };
-  const pinned = new Set((pins || []).map((pin) => pin.studentId));
+// 한 출발 배치에서, 두 학생을 맞바꿔 보며 가장 나아지는 교환을 고르기를 더 나아질 수 없을 때까지 되풀이한다.
+function improveBySwapping(groups, context, pinned) {
   let current = evaluate(groups, context);
-
-  // 두 학생을 맞바꿔 보며 가장 나아지는 교환을 고르기를, 더 나아질 수 없을 때까지 되풀이한다.
   for (let round = 0; round < 300; round += 1) {
     let best = null;
     for (let gi = 0; gi < groups.length; gi += 1) {
@@ -98,8 +90,36 @@ export function composeBalancedGroups(students, {
     [groups[gi][ai], groups[gj][bi]] = [groups[gj][bi], groups[gi][ai]];
     current = best.result;
   }
+  return current;
+}
 
-  return groups;
+// 맞바꾸기는 출발 배치에 따라 더 좋은 배치를 못 찾고 멈출 수 있다. 학생 순서를 돌려 가며
+// 여러 출발 배치에서 시도하고 그중 가장 좋은 것을 고른다(순서가 정해져 있어 결과는 항상 같다).
+const START_VARIANTS = 6;
+
+/**
+ * 학생들을 모둠으로 나눈다. 반환: [[학생, …], …] (모둠 번호 순).
+ * students: { id, name, gender, learningLevel?, personalityData? }
+ */
+export function composeBalancedGroups(students, {
+  groupSize = 4, groupSizes = null, considerGender = false, considerLearningLevel = false, links = [], pins = [],
+} = {}) {
+  if (!Array.isArray(students) || students.length === 0) return [];
+  const sizes = groupSizes || evenGroupSizes(students.length, groupSize);
+  const context = { students, index: buildLinkIndex(links), considerGender, considerLearningLevel };
+  const pinned = new Set((pins || []).map((pin) => pin.studentId));
+
+  let best = null;
+  for (let variant = 0; variant < START_VARIANTS; variant += 1) {
+    const offset = Math.floor((students.length * variant) / START_VARIANTS);
+    const ordered = [...students.slice(offset), ...students.slice(0, offset)];
+    // 출발점: 옵션별 목표 인원을 지키며 한 자리씩 채우는 기존 알고리즘.
+    const groups = createOptimalGroups(ordered, { groupSizes: sizes, considerGender, considerLearningLevel, links, pins })
+      .map((group) => [...group.members]);
+    const result = improveBySwapping(groups, context, pinned);
+    if (!best || isBetter(result, best.result)) best = { groups, result };
+  }
+  return best.groups;
 }
 
 // 확정한 배치의 요약 — AI에게 사실로 알려 주고(지어내지 않게), 화면 설명에도 쓴다.
@@ -178,7 +198,7 @@ export function applyFixedGroups(aiResult, fixedGroups, { links = [], fallbackRo
       })),
       groupCharacteristics: sameMembers && aiGroup.groupCharacteristics
         ? aiGroup.groupCharacteristics
-        : `서로 고른 짝이 ${group.mutualPairs}쌍 있는 모둠입니다(궁합 ${group.score ?? '-'}점).${avoidNote}`,
+        : `${group.mutualPairs > 0 ? `서로 고른 짝이 ${group.mutualPairs}쌍 있어 편안하게 시작할 수 있는 모둠입니다` : '서로 고르지 않았던 친구들이 모여 새 관계를 만들 기회가 되는 모둠입니다'}(궁합 ${group.score ?? '-'}점).${avoidNote}`,
       teachingTips: sameMembers && Array.isArray(aiGroup.teachingTips) && aiGroup.teachingTips.length > 0
         ? aiGroup.teachingTips
         : ['첫 활동에서 역할을 분명히 정해 주세요.', '서로 고르지 않았던 친구와 짝 활동을 먼저 배치해 주세요.'],
