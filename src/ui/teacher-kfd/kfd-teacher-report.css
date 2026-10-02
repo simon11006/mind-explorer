@@ -70,10 +70,17 @@
   margin-bottom: var(--mte-space-2);
 }
 
+/* 그림은 보고서의 핵심 자료라 크게 보여 준다(예전 260px는 세부를 알아보기 어려웠다).
+   빗속의 사람 보고서(.pitr-teacher-drawing)와 같은 크기 규칙. */
 .kfd-report-drawing {
   display: block;
-  max-width: 260px;
   width: 100%;
+  max-width: 760px;
+  max-height: 520px;
+  object-fit: contain;
+  margin-left: auto;
+  margin-right: auto;
+  background: #fff;
   border: 1px solid var(--mte-border-subtle);
   border-radius: var(--mte-radius-sm);
   margin-bottom: var(--mte-space-3);

@@ -137,6 +137,34 @@ describe('TeacherTestsView (RTL)', () => {
     expect(container.textContent).toContain('빗속의 사람(PITR) 위험도');
   });
 
+  // 결과 칩에 '보기' 글자가 없어 눌러 볼 수 있다는 걸 모르는 선생님이 있었다.
+  it('explains above the table that result chips open the report and 생성 creates one', () => {
+    const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
+    const hint = container.querySelector('.test-status-hint');
+    expect(hint).toBeTruthy();
+    expect(hint.textContent).toContain('색깔 결과 버튼');
+    expect(hint.textContent).toContain('결과지가 열립니다');
+    expect(hint.textContent).toContain('생성');
+    // 표보다 위에 있어야 한다
+    const table = container.querySelector('.test-status-table-container');
+    expect(hint.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows 생성 (not a risk chip) for a PITR test whose teacher report is not generated yet', () => {
+    const students = [{ id: 's2', number: 2, name: '김온유', school: '한빛초', grade: 4, class: 1 }];
+    const { container } = render(
+      <TeacherTestsView
+        stats={{ ...SAMPLE_STATS, studentTestStatus: { 2: { sct: false, htp: false } } }}
+        priorityStudents={[]}
+        sortedStudents={students}
+        pitrStatuses={{ 2: { pitr: true, pitrTest: { id: 'p1' }, pitrReportGenerated: false, pitrRiskLevel: null } }}
+      />
+    );
+    const row = container.querySelector('tr[data-student-number="2"]');
+    expect(row.querySelector('button[title="PITR 교사용 보고서 생성"]')).toBeTruthy();
+    expect(row.querySelector('.risk-chip')).toBeNull();
+  });
+
   it('renders test-status-table with column headers', () => {
     const { container } = render(<TeacherTestsView stats={SAMPLE_STATS} priorityStudents={[]} sortedStudents={[]} />);
     const table = container.querySelector('.test-status-table');

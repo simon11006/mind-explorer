@@ -291,6 +291,26 @@
   color: var(--mte-text-secondary);
 }
 
+.mte-teacher-tests .test-status-hint {
+  margin: 0 0 var(--mte-space-3);
+  padding: var(--mte-space-2) var(--mte-space-3);
+  border-radius: var(--mte-radius-sm);
+  background: var(--mte-surface-subtle, #f1f7f6);
+  color: var(--mte-text-secondary);
+  font-size: var(--mte-font-size-sm);
+  line-height: 1.6;
+}
+
+.mte-teacher-tests .test-status-hint-chip {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: #8BC34A;
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--mte-font-size-xs);
+}
+
 .mte-teacher-tests .risk-legend-item {
   display: inline-flex;
   align-items: center;

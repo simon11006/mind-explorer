@@ -424,6 +424,11 @@ export function TeacherTestsView({
           </div>
         </h3>
         <RiskLegend />
+        <p className="test-status-hint">
+          <i className="bx bx-info-circle" aria-hidden="true" />{' '}
+          <span className="test-status-hint-chip">건강함</span> 같은 <strong>색깔 결과 버튼</strong>이나 <strong>보기</strong>를 누르면 결과지가 열립니다.
+          {' '}<strong>생성</strong>은 아직 보고서가 없는 검사이며, 누르면 AI가 교사용 보고서를 만듭니다.
+        </p>
         <div className="test-status-table-container">
           <table className="test-status-table">
             <thead>

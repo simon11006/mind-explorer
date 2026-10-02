@@ -10,6 +10,20 @@ function toTime(test) {
   return Number.isFinite(time) ? time : 0;
 }
 
+// 검사 한 건 → 검사 결과 표의 칸 상태.
+// 교사용 보고서(teacherAnalysis)는 교사가 '생성'을 눌러야 만들어진다. 예전에는 학생이 검사를
+// 마칠 때 함께 저장되는 기본 분석(analysis.teacherReport/riskSignals)만 있어도 '생성됨'으로 보고
+// 위험도 칩을 띄워서, 칩을 누르면 그제야 AI 분석이 시작됐다(결과가 없는데 결과처럼 보임).
+export function pitrStatusFromTest(test) {
+  const teacherAnalysis = test?.teacherAnalysis || null;
+  return {
+    pitr: true,
+    pitrTest: test,
+    pitrReportGenerated: !!teacherAnalysis,
+    pitrRiskLevel: teacherAnalysis?.riskLevel || null,
+  };
+}
+
 export function usePitrStatuses(sortedStudents) {
   const first = sortedStudents?.[0];
   const school = first?.school;
@@ -52,12 +66,7 @@ export function usePitrStatuses(sortedStudents) {
 
       const statuses = {};
       Object.entries(latestByNumber).forEach(([num, test]) => {
-        statuses[num] = {
-          pitr: true,
-          pitrTest: test,
-          pitrReportGenerated: !!(test.teacherAnalysis || test.analysis?.teacherReport),
-          pitrRiskLevel: test.teacherAnalysis?.riskLevel || (test.analysis?.riskSignals?.level === 'attention' ? 'attention' : 'normal'),
-        };
+        statuses[num] = pitrStatusFromTest(test);
       });
       setState({ loading: false, statuses });
     } catch (error) {
