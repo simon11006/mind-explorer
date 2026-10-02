@@ -9,6 +9,7 @@ import { updateTestResult } from '../../data/test-results-repository.js';
 import { AppState } from '../../app/app-classic.js';
 import { db, doc, updateDoc } from '../../app/firebase.js';
 import { openStudentModule } from '../student-home/open-module.js';
+import { returnToTeacherStudentDetail } from '../teacher-student-tests/return-to-detail.js';
 
 const updateFsDeps = { db, doc, updateDoc };
 
@@ -40,6 +41,8 @@ export function KfdModuleShell() {
   const [confirming, setConfirming] = useState(false);
   // 검사 기록에서 '결과 보기'로 들어온 지난 검사(없으면 방금 끝낸 검사를 보는 중).
   const [viewTest, setViewTest] = useState(null);
+  // 교사가 학생 상세(개별검사기록)에서 연 경우: 소감은 읽기 전용, 돌아갈 곳은 교사 대시보드.
+  const [teacherView, setTeacherView] = useState(false);
 
   const allQuestions = [...KFD_FIXED_QUESTIONS, ...aiQuestions];
 
@@ -58,9 +61,10 @@ export function KfdModuleShell() {
 
   // 검사 기록의 '결과 보기' → 다른 검사처럼 전체 화면 결과지로 연다(PITR의 showPitrResult와 같은 규약).
   useEffect(() => {
-    window.showKfdResult = (test) => {
+    window.showKfdResult = (test, options = {}) => {
       if (!test) return;
       openStudentModule('kfd');
+      setTeacherView(!!options.teacherView);
       setViewTest(test);
       setDrawing(test.drawing || null);
       setAnalysis(test.analysis || DEFAULT_STUDENT_ANALYSIS);
@@ -155,9 +159,18 @@ export function KfdModuleShell() {
     setReflectionError('');
     setConfirming(false);
     setViewTest(null);
+    setTeacherView(false);
   };
 
+  // 교사가 보던 학생 상세의 개별검사기록 탭으로 돌아간다(학생 목록이 아니라 바로 전 화면).
+  const goTeacherStudents = () => returnToTeacherStudentDetail();
+
   const handleConfirm = async () => {
+    if (teacherView) {
+      goTeacherStudents();
+      handleReset();
+      return;
+    }
     // 지난 검사를 다시 보는 중이고 소감을 고치지 않았다면 그대로 돌아간다.
     if (viewTest && reflection.trim() === String(viewTest.studentReflection || '').trim()) {
       goRecords();
@@ -370,16 +383,19 @@ export function KfdModuleShell() {
             <KfdResultView
               analysis={analysis}
               drawing={drawing}
-              studentName={AppState?.currentUser?.name || ''}
+              studentName={(teacherView ? viewTest?.studentInfo?.name : AppState?.currentUser?.name) || ''}
               date={viewTest ? String(viewTest.date || '').replace(/-/g, '.') : new Date().toLocaleDateString('ko-KR')}
             />
             <section className="kfd-reflection-section">
               <h3>📝 나의 소감</h3>
-              <p className="kfd-reflection-subtitle">결과를 보고 느낀 점이나 새롭게 알게 된 점을 자유롭게 적어주세요.</p>
+              <p className="kfd-reflection-subtitle">
+                {teacherView ? '학생이 결과를 보고 적은 소감입니다.' : '결과를 보고 느낀 점이나 새롭게 알게 된 점을 자유롭게 적어주세요.'}
+              </p>
               <textarea
                 className="kfd-reflection-textarea"
                 rows={4}
-                value={reflection}
+                readOnly={teacherView}
+                value={teacherView && !reflection ? '(아직 소감을 적지 않았어요)' : reflection}
                 onChange={(event) => setReflection(event.target.value)}
                 placeholder="예: 우리 가족이 함께 밥 먹는 모습을 그려서 마음이 따뜻해졌어요."
               />
@@ -390,7 +406,7 @@ export function KfdModuleShell() {
                 <button type="button" className="btn btn-secondary" onClick={handleReset}>🔄 다시 검사하기</button>
               )}
               <button type="button" className="btn" onClick={handleConfirm} disabled={confirming}>
-                {confirming ? '저장 중...' : viewTest ? '검사 기록으로 돌아가기' : '확인'}
+                {confirming ? '저장 중...' : teacherView ? '교사 대시보드로 돌아가기' : viewTest ? '검사 기록으로 돌아가기' : '확인'}
               </button>
             </div>
           </>

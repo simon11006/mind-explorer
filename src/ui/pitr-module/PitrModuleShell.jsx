@@ -6,6 +6,7 @@ import { buildPitrPayload, savePitrTest } from '../../data/pitr-repository.js';
 import { updateTestResult } from '../../data/test-results-repository.js';
 import { runPitrStudentAnalysis, generatePitrAiQuestions, callPitrGemini } from './pitr-flow-logic.js';
 import { canvasPointFromClient, canvasBitmapSize } from './canvas-point.js';
+import { returnToTeacherStudentDetail } from '../teacher-student-tests/return-to-detail.js';
 import './pitr-module.css';
 
 const fsDeps = { db, collection, addDoc };
@@ -315,7 +316,7 @@ function PitrCanvas({ onDirtyChange, canvasRef }) {
   );
 }
 
-function ResultReport({ test, onConfirm, onRetake, fromHistory = false }) {
+function ResultReport({ test, onConfirm, onRetake, fromHistory = false, teacherView = false }) {
   const analysis = test?.analysis || {};
   const student = test?.student || getStudent();
   const studentReport = analysis.studentReport || {};
@@ -328,7 +329,7 @@ function ResultReport({ test, onConfirm, onRetake, fromHistory = false }) {
   const [confirming, setConfirming] = useState(false);
 
   const handleConfirm = async () => {
-    if (fromHistory && reflection.trim() === savedReflection.trim()) {
+    if (teacherView || (fromHistory && reflection.trim() === savedReflection.trim())) {
       onConfirm();
       return;
     }
@@ -399,11 +400,14 @@ function ResultReport({ test, onConfirm, onRetake, fromHistory = false }) {
 
       <section className="pitr-reflection-section">
         <h3>📝 나의 소감</h3>
-        <p className="pitr-reflection-subtitle">결과를 보고 느낀 점이나 새롭게 알게 된 점을 자유롭게 적어주세요.</p>
+        <p className="pitr-reflection-subtitle">
+          {teacherView ? '학생이 결과를 보고 적은 소감입니다.' : '결과를 보고 느낀 점이나 새롭게 알게 된 점을 자유롭게 적어주세요.'}
+        </p>
         <textarea
           className="pitr-reflection-textarea"
           rows={4}
-          value={reflection}
+          readOnly={teacherView}
+          value={teacherView && !reflection ? '(아직 소감을 적지 않았어요)' : reflection}
           onChange={(event) => setReflection(event.target.value)}
           placeholder="예: 내가 우산이 필요하다고 답한 게 신기했어요. 힘들 때 도움을 요청해도 괜찮다는 걸 알게 됐어요."
         />
@@ -415,11 +419,16 @@ function ResultReport({ test, onConfirm, onRetake, fromHistory = false }) {
           <button type="button" className="btn btn-secondary" onClick={onRetake}>🔄 다시 검사하기</button>
         )}
         <button type="button" className="btn" onClick={handleConfirm} disabled={confirming}>
-          {confirming ? '저장 중...' : fromHistory ? '검사 기록으로 돌아가기' : '확인'}
+          {confirming ? '저장 중...' : teacherView ? '교사 대시보드로 돌아가기' : fromHistory ? '검사 기록으로 돌아가기' : '확인'}
         </button>
       </div>
     </div>
   );
+}
+
+// 교사가 보던 학생 상세의 개별검사기록 탭으로 돌아간다(학생 목록이 아니라 바로 전 화면).
+function goBackToTeacherStudents() {
+  returnToTeacherStudentDetail();
 }
 
 // 검사 기록 탭으로 돌아간다(다른 검사 결과지의 '돌아가기'와 같은 동작).
@@ -443,6 +452,7 @@ export function PitrModuleShell() {
   const [error, setError] = useState('');
   const [currentTest, setCurrentTest] = useState(null);
   const [fromHistory, setFromHistory] = useState(false);
+  const [teacherView, setTeacherView] = useState(false);
   const canvasRef = useRef(null);
 
   const allQuestions = [...PITR_FIXED_QUESTIONS, ...aiQuestions];
@@ -459,6 +469,7 @@ export function PitrModuleShell() {
     setError('');
     setCurrentTest(null);
     setFromHistory(false);
+    setTeacherView(false);
   };
 
   useEffect(() => {
@@ -466,10 +477,11 @@ export function PitrModuleShell() {
       hideAllScreensExceptPitr();
       reset();
     };
-    window.showPitrResult = (testData) => {
+    window.showPitrResult = (testData, options = {}) => {
       hideAllScreensExceptPitr();
       setCurrentTest(testData);
       setFromHistory(true);
+      setTeacherView(!!options.teacherView);
       setStep('result');
     };
     return () => {
@@ -572,7 +584,13 @@ export function PitrModuleShell() {
         key={currentTest?.id || 'new'}
         test={currentTest}
         fromHistory={fromHistory}
-        onConfirm={() => { if (fromHistory) goBackToRecords(); else goBackToDashboard(); reset(); }}
+        teacherView={teacherView}
+        onConfirm={() => {
+          if (teacherView) goBackToTeacherStudents();
+          else if (fromHistory) goBackToRecords();
+          else goBackToDashboard();
+          reset();
+        }}
         onRetake={reset}
       />
     );

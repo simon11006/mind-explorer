@@ -2196,8 +2196,38 @@
 
 .test-history-summary .test-type-summary {
     width: auto;
-    height: 76px;
+    /* 제목 두 줄 + 개수 한 줄이 들어가는 높이. 여섯 칸이 같은 높이로 정렬된다. */
+    height: auto;
+    min-height: 96px;
     padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-10px);
+}
+
+/* 통계 칸 제목은 뜻이 끊기지 않는 자리에서 두 줄로 나눈다(summary-title.jsx). */
+.test-type-summary-line {
+    display: block;
+    white-space: nowrap;
+}
+
+/* 비 내리는 날·우리 가족 그림 칸의 '결과 보기' 버튼 — 다른 검사 칸처럼 칸 색에 맞춘다
+   (예전엔 색 규칙이 없어 회색 기본 버튼으로 보였다). */
+.test-column.pitr-column .test-card-btn {
+    background: #5d9870;
+    color: white;
+}
+
+.test-column.pitr-column .test-card-btn:hover {
+    background: #47795a;
+    transform: translateY(-2px);
+}
+
+.test-column.kfd-column .test-card-btn {
+    background: #7c9a4b;
+    color: white;
+}
+
+.test-column.kfd-column .test-card-btn:hover {
+    background: #627c39;
+    transform: translateY(-2px);
 }
 
 /* 2개 컬럼 콘텐츠 */
@@ -2664,7 +2694,7 @@
     border-color: var(--mte-legacy-22c55e);
     color: var(--mte-legacy-15803d);
     margin-top: 0;
-    padding: var(--mte-legacy-space-10px) var(--mte-legacy-space-20px);
+    padding: var(--mte-legacy-space-8px) var(--mte-legacy-space-10px);
     border-radius: 20px;
     border-width: 2px;
     border-style: solid;

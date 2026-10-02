@@ -1,5 +1,6 @@
 import React from 'react';
 import { KfdHistoryCard } from '../kfd-history/KfdHistoryCard.jsx';
+import { SummaryTitle } from './summary-title.jsx';
 
 /*
  * student-dashboard.js의 loadTestHistory()가 #test-history에 매번 새로 만들던
@@ -33,27 +34,27 @@ export function TestHistorySkeleton({
         </div>
         <div className="test-history-summary">
           <div className="test-type-summary sct-summary">
-            <div className="test-type-summary-title">📝 {sct.summaryTitle}</div>
+            <SummaryTitle icon="📝" title={sct.summaryTitle} />
             <div className="test-type-summary-count" id="sct-total-count">0{itemsCountSuffix}</div>
           </div>
           <div className="test-type-summary htp-summary">
-            <div className="test-type-summary-title">🎨 {htp.summaryTitle}</div>
+            <SummaryTitle icon="🎨" title={htp.summaryTitle} />
             <div className="test-type-summary-count" id="htp-total-count">0{itemsCountSuffix}</div>
           </div>
           <div className="test-type-summary pitr-summary">
-            <div className="test-type-summary-title">☔ {pitr.summaryTitle}</div>
+            <SummaryTitle icon="☔" title={pitr.summaryTitle} />
             <div className="test-type-summary-count" id="pitr-total-count">0{itemsCountSuffix}</div>
           </div>
           <div className="test-type-summary kfd-summary">
-            <div className="test-type-summary-title">🏠 {kfd.summaryTitle}</div>
+            <SummaryTitle icon="🏠" title={kfd.summaryTitle} />
             <div className="test-type-summary-count" id="kfd-total-count" data-count-suffix={itemsCountSuffix}>0{itemsCountSuffix}</div>
           </div>
           <div className="test-type-summary personality-summary">
-            <div className="test-type-summary-title">🔍 {personality.summaryTitle}</div>
+            <SummaryTitle icon="🔍" title={personality.summaryTitle} />
             <div className="test-type-summary-count" id="personality-total-count">0{itemsCountSuffix}</div>
           </div>
           <div className="test-type-summary relationship-summary">
-            <div className="test-type-summary-title">🗺️ {relationship.summaryTitle}</div>
+            <SummaryTitle icon="🗺️" title={relationship.summaryTitle} />
             <div className="test-type-summary-count" id="relationship-total-count">0{itemsCountSuffix}</div>
           </div>
         </div>

@@ -1,0 +1,88 @@
+/* 교사용 '개별검사기록(학생용)' 탭 — 학생 검사 기록 화면(css/02-dashboards-s.css의
+   two-column-test-history-container 계열)을 그대로 쓰고, 교사 화면에만 필요한 것만 더한다. */
+
+.tst-root {
+  width: 100%;
+}
+
+.tst-note {
+  margin: 8px 0 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* 학생 화면은 버튼 색을 #sct-history 같은 id로 주는데, 여기서는 id를 쓰지 않으므로
+   (학생 화면과 id가 겹치면 안 된다) 열 클래스로 같은 색을 준다. */
+.tst-root .test-column.sct-column .test-card-btn {
+  background: #4caf50;
+  color: #fff;
+}
+
+.tst-root .test-column.htp-column .test-card-btn {
+  background: #8bc34a;
+  color: #fff;
+}
+
+.tst-root .test-column.personality-column .test-card-btn {
+  background: #14b8a6;
+  color: #fff;
+}
+
+.tst-root .test-column.relationship-column .test-card-btn {
+  background: #22c55e;
+  color: #fff;
+}
+
+.tst-root .test-card-btn:hover {
+  filter: brightness(0.92);
+  transform: translateY(-2px);
+}
+
+.tst-root .test-card {
+  position: relative;
+}
+
+.tst-new-badge {
+  padding: 3px 4px;
+  min-width: 40px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* 교사만 쓰는 기록 삭제 버튼 — 평소엔 숨기고 카드에 올리거나 키보드로 갔을 때 보인다. */
+.tst-delete-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: #f44336;
+  color: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 2;
+}
+
+.tst-root .test-card:hover .tst-delete-btn,
+.tst-delete-btn:focus-visible {
+  opacity: 1;
+}
+
+.tst-delete-btn:hover {
+  background: #d32f2f;
+  transform: scale(1.1);
+}
+
+@media (hover: none) {
+  .tst-delete-btn {
+    opacity: 1;
+  }
+}
