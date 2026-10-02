@@ -39,6 +39,7 @@ import {
     buildFallbackActivityAnalysis,
     normalizeActivityAnalysisResult,
 } from '../../data/relationship-activity-analysis.js';
+import { normalizeAnalysisItems, isBrokenSavedAnalysisHtml } from '../../data/relationship-ai-analysis-items.js';
 
 const TeacherDashboard = new Proxy({}, {
     get(_target, prop) {
@@ -8483,7 +8484,8 @@ async function initializeSummaryAndActions() {
         
         // Firebase에서 저장된 결과 확인
         const savedAnalysis = await loadRelationshipAIAnalysis('comprehensive');
-        if (savedAnalysis) {
+        // 예전에 "[object Object]"가 찍힌 채 저장된 결과는 버리고 다시 만든다.
+        if (savedAnalysis && !isBrokenSavedAnalysisHtml(savedAnalysis)) {
             console.log('✅ Firebase에서 저장된 AI 종합분석 결과 발견');
             window.RelationshipAICache.comprehensiveAnalysis = savedAnalysis;
             container.innerHTML = savedAnalysis;
@@ -8540,7 +8542,8 @@ async function generateAIComprehensiveAnalysis(forceRefresh = false) {
     if (!forceRefresh && !window.RelationshipAICache.comprehensiveAnalysis) {
         console.log('🔄 캐시에 없음 - Firebase에서 저장된 AI 종합 분석 결과 불러오기 시도');
         const savedAnalysis = await loadRelationshipAIAnalysis('comprehensive');
-        if (savedAnalysis) {
+        // 예전에 "[object Object]"가 찍힌 채 저장된 결과는 버리고 다시 만든다.
+        if (savedAnalysis && !isBrokenSavedAnalysisHtml(savedAnalysis)) {
             console.log('✅ Firebase에서 저장된 AI 종합 분석 결과 발견');
             window.RelationshipAICache.comprehensiveAnalysis = savedAnalysis;
             window.RelationshipAICache.lastDataHash = currentDataHash;
@@ -8730,6 +8733,7 @@ ${data.students.avoidDetails.map(d => `- ${d.from}번 학생이 ${d.to}번 학�
 - overallAssessment는 7~10문장으로 작성하고, 단순 요약이 아니라 학급 관계 구조의 원인과 지도 우선순위를 함께 설명하세요.
 - strengths는 최소 4개를 작성하고, 각각 관찰 근거와 교사가 유지하면 좋은 행동을 포함하세요.
 - concerns는 최소 4개를 작성하고, 위험 신호, 우선 개입 대상, 바로 실행할 지도 방안을 포함하세요.
+- strengths와 concerns의 각 항목은 객체나 배열이 아니라 한두 문장으로 된 문자열 하나로 작성하세요.
 - 학생 이름은 쓰지 말고 번호만 사용하세요. 진단처럼 단정하지 말고 교사의 관찰과 지도에 도움이 되는 표현으로 작성하세요.
 - JSON 문자열 안에는 큰따옴표를 쓰지 말고, 필요한 경우 작은따옴표나 괄호를 사용하세요.
 
@@ -8859,12 +8863,9 @@ function ensureRelationshipAnalysisQuality(analysis, data) {
     if (!analysis || typeof analysis !== 'object') return fallback;
 
     const overallAssessment = cleanLooseJsonText(analysis.overallAssessment || '');
-    const strengths = Array.isArray(analysis.strengths)
-        ? analysis.strengths.map(cleanLooseJsonText).filter(Boolean)
-        : [];
-    const concerns = Array.isArray(analysis.concerns)
-        ? analysis.concerns.map(cleanLooseJsonText).filter(Boolean)
-        : [];
+    // AI가 항목을 문자열 대신 객체로 주면 "[object Object]"가 찍혔다 → 안의 글을 꺼내 쓴다.
+    const strengths = normalizeAnalysisItems(analysis.strengths).map(cleanLooseJsonText).filter(Boolean);
+    const concerns = normalizeAnalysisItems(analysis.concerns).map(cleanLooseJsonText).filter(Boolean);
 
     return {
         overallAssessment: overallAssessment.length >= 350 ? overallAssessment : fallback.overallAssessment,
@@ -8954,7 +8955,7 @@ function extractArrayFieldLoose(text, fieldName) {
     const arrayText = `[${match[1]}]`;
     try {
         const parsed = JSON.parse(arrayText);
-        return Array.isArray(parsed) ? parsed.map(cleanLooseJsonText).filter(Boolean) : [];
+        return normalizeAnalysisItems(parsed).map(cleanLooseJsonText).filter(Boolean);
     } catch (_error) {
         return [...match[1].matchAll(/"([\s\S]*?)"\s*(?:,|$)/g)]
             .map((item) => cleanLooseJsonText(item[1]))
