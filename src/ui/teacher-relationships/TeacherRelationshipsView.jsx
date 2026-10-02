@@ -3,6 +3,7 @@ import { RelationshipNetworkPanel } from './RelationshipNetworkPanel.jsx';
 import { GroupFormationControls } from './GroupFormationControls.jsx';
 import { watchGroupCompatibility } from './group-compatibility-badges.js';
 import { loadClassPersonalityScores } from './class-personality.js';
+import { watchDisplayedGroupings } from '../teacher-relationship/group-regeneration.js';
 
 // 교사 학급 정보 — classic이 세팅하는 전역(TeacherDashboard.teacherInfo)에서 읽는다.
 // (app-classic import는 테스트 환경에서 부작용이 커서 피한다.)
@@ -78,11 +79,13 @@ function RelationshipDetailModalPolisher() {
 
 // 모둠 카드가 그려질 때마다(새로 만들든 저장된 추천을 불러오든) 제목 옆에 궁합 점수를 붙인다.
 function GroupCompatibilityWatcher() {
-  useEffect(() => watchGroupCompatibility(
-    document.getElementById('group-guide-content'),
-    undefined,
-    () => loadClassPersonalityScores(getTeacherClassInfo()),
-  ), []);
+  useEffect(() => {
+    const container = document.getElementById('group-guide-content');
+    const stopBadges = watchGroupCompatibility(container, undefined, () => loadClassPersonalityScores(getTeacherClassInfo()));
+    // 보여 준 배치를 기억해 둔다 → '모둠 생성'을 다시 누르면 이것들과 다른 배치를 만든다.
+    const stopHistory = watchDisplayedGroupings(container);
+    return () => { stopBadges(); stopHistory(); };
+  }, []);
   return null;
 }
 
@@ -254,9 +257,10 @@ export function TeacherRelationshipsView({
                 <GroupFormationControls onGenerate={onGenerateGroups} />
               </div>
               <p className="group-compat-note">
-                <strong>궁합 점수</strong>는 <strong>관계 궁합 60%</strong>(서로 고른 친구 짝이 많을수록 높고, 같이 놀고 싶지 않다고 한 짝은 0점)와
-                {' '}<strong>성격 궁합 40%</strong>(성격돋보기 결과로 본 함께 활동하기 잘 맞는 정도)를 합친 점수입니다.
-                점수에 마우스를 올리면 관계·성격 점수를 따로 볼 수 있어요.
+                <strong>궁합 점수</strong> = <strong>관계 궁합 × 60%</strong>(서로 고른 친구 짝이 많을수록 높고, 같이 놀고 싶지 않다고 한 짝은 0점)
+                {' '}+ <strong>성격 궁합 × 40%</strong>(성격돋보기 결과로 본 함께 활동하기 잘 맞는 정도).
+                예: 관계 67점, 성격 71점이면 67 × 0.6 + 71 × 0.4 = 69점. 점수에 마우스를 올리면 계산 근거를 볼 수 있어요.
+                {' '}<strong>모둠 생성</strong>을 다시 누르면 같은 조건을 지키는 다른 모둠을 보여 줍니다.
               </p>
               <div className="guide-content" id="group-guide-content" />
               <GroupCompatibilityWatcher />

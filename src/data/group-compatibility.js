@@ -1,11 +1,13 @@
-// 모둠 궁합 점수(0~100) = 관계 궁합 60% + 성격 궁합 40%.
-// 모둠 안의 모든 두 명 짝을 하나씩 보고 짝 점수를 낸 뒤 평균한다.
+// 모둠 궁합 점수(0~100) = 관계 궁합 × 60% + 성격 궁합 × 40%.
+// 관계 궁합과 성격 궁합은 각각 모둠 안의 모든 두 명 짝을 하나씩 보고 짝 점수를 낸 뒤 평균한 값이다.
+// 화면에 보이는 관계·성격 점수(반올림한 값)로 그대로 계산하므로 교사가 직접 검산할 수 있다
+// (예: 관계 67점 × 0.6 + 성격 71점 × 0.4 = 68.6 → 69점).
 //
 // [관계 궁합] 그 달 교우관계 검사에서 서로를 어떻게 골랐는가
 //   서로 고른 짝(둘 다 상대를 좋은 친구로 고름)           1.0
 //   한쪽만 고른 짝                                        0.75
 //   서로 고르지 않은 짝(아직 관계가 없을 뿐, 나쁜 건 아님)  0.5
-//   한 명이라도 '같이 놀고 싶지 않은 친구'로 고른 짝        0  ← 이 짝은 성격과 상관없이 전체 0점
+//   한 명이라도 '같이 놀고 싶지 않은 친구'로 고른 짝        0
 //
 // [성격 궁합] 성격돋보기 5요인(1~5점)으로 본, 함께 활동하기에 잘 맞는 정도
 //   다정함(친화성)   두 사람 평균이 높을수록 — 서로 배려해 갈등이 적다            30%
@@ -13,7 +15,7 @@
 //   활발함(외향성)   한 명은 활발하고 한 명은 차분할수록 — 말할 기회가 고르게 돈다 20%
 //   계획성(성실성)   비슷할수록 — 일하는 방식이 맞는다                           20%
 //   새로움(개방성)   비슷할수록 — 관심사가 통한다                               10%
-//   둘 중 한 명이라도 성격돋보기 결과가 없으면 그 짝은 관계 궁합만으로 계산한다.
+//   성격돋보기 결과가 둘 다 있는 짝만 평균한다. 그런 짝이 하나도 없으면 관계 궁합만으로 점수를 낸다.
 
 const PAIR_SCORE = { mutual: 1, oneWay: 0.75, none: 0.5, avoid: 0 };
 export const RELATIONSHIP_WEIGHT = 0.6;
@@ -61,7 +63,6 @@ export function buildLinkIndex(links, personalityById = null) {
 export function compatibilityFromIndex(memberNumbers, { positive, avoid, personality = new Map() }) {
   const members = [...new Set((memberNumbers || []).map((n) => String(n)))];
   const counts = { mutual: 0, oneWay: 0, none: 0, avoid: 0 };
-  let total = 0;
   let relationshipSum = 0;
   let personalitySum = 0;
   let personalityPairs = 0;
@@ -84,19 +85,28 @@ export function compatibilityFromIndex(memberNumbers, { positive, avoid, persona
         personalitySum += fit;
         personalityPairs += 1;
       }
-      if (kind === 'avoid') total += 0;
-      else total += fit == null ? relationship : RELATIONSHIP_WEIGHT * relationship + PERSONALITY_WEIGHT * fit;
     }
   }
 
   const totalPairs = counts.mutual + counts.oneWay + counts.none + counts.avoid;
   if (totalPairs === 0) {
-    return { score: null, relationshipScore: null, personalityScore: null, totalPairs: 0, personalityPairs: 0, ...counts };
+    return { score: null, exactScore: null, relationshipScore: null, personalityScore: null, totalPairs: 0, personalityPairs: 0, ...counts };
   }
+  const relationshipExact = (relationshipSum / totalPairs) * 100;
+  const personalityExact = personalityPairs > 0 ? (personalitySum / personalityPairs) * 100 : null;
+  const relationshipScore = Math.round(relationshipExact);
+  const personalityScore = personalityExact == null ? null : Math.round(personalityExact);
   return {
-    score: Math.round((total / totalPairs) * 100),
-    relationshipScore: Math.round((relationshipSum / totalPairs) * 100),
-    personalityScore: personalityPairs > 0 ? Math.round((personalitySum / personalityPairs) * 100) : null,
+    // 화면에 보이는 두 점수로 계산한다 → "관계 67 × 60% + 성격 71 × 40% = 69"가 그대로 맞는다.
+    score: personalityScore == null
+      ? relationshipScore
+      : Math.round(RELATIONSHIP_WEIGHT * relationshipScore + PERSONALITY_WEIGHT * personalityScore),
+    // 반올림하지 않은 값 — 모둠 배치를 비교할 때(group-balance.js) 미세한 차이까지 본다.
+    exactScore: personalityExact == null
+      ? relationshipExact
+      : RELATIONSHIP_WEIGHT * relationshipExact + PERSONALITY_WEIGHT * personalityExact,
+    relationshipScore,
+    personalityScore,
     totalPairs,
     personalityPairs,
     ...counts,
@@ -120,9 +130,11 @@ export function describeCompatibility(result) {
   if (!result || result.score == null) return '';
   const pairs = [`서로 고른 짝 ${result.mutual}쌍`, `한쪽만 고른 짝 ${result.oneWay}쌍`];
   if (result.avoid > 0) pairs.push(`같이 놀고 싶지 않다고 한 짝 ${result.avoid}쌍`);
-  const relationship = `관계 ${result.relationshipScore}점(${pairs.join(' · ')})`;
-  const personality = result.personalityScore == null
-    ? '성격 궁합은 성격돋보기 결과가 없어 빼고 계산'
-    : `성격 ${result.personalityScore}점${result.personalityPairs < result.totalPairs ? `(결과가 있는 ${result.personalityPairs}쌍 기준)` : ''}`;
-  return `${relationship} + ${personality} — 모둠 안 ${result.totalPairs}쌍 기준`;
+  const detail = `관계: ${pairs.join(' · ')} (모둠 안 ${result.totalPairs}쌍)`;
+  if (result.personalityScore == null) {
+    return `관계 ${result.relationshipScore}점 (성격돋보기 결과가 없어 관계만으로 계산) · ${detail}`;
+  }
+  const percent = (weight) => `${Math.round(weight * 100)}%`;
+  const partial = result.personalityPairs < result.totalPairs ? ` · 성격: 결과가 있는 ${result.personalityPairs}쌍 기준` : '';
+  return `관계 ${result.relationshipScore}점 × ${percent(RELATIONSHIP_WEIGHT)} + 성격 ${result.personalityScore}점 × ${percent(PERSONALITY_WEIGHT)} = ${result.score}점 · ${detail}${partial}`;
 }

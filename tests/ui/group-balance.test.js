@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  evenGroupSizes, composeBalancedGroups, describeGroups, buildFixedGroupInstructions, applyFixedGroups,
+  evenGroupSizes, composeBalancedGroups, describeGroups, buildFixedGroupInstructions, applyFixedGroups, groupingSignature, brokenPairs,
 } from '../../src/ui/teacher-relationship/group-balance.js';
 import { findGenderQuotaViolations, findLearningLevelQuotaViolations } from '../../src/ui/teacher-relationship/group-formation.js';
 
@@ -100,6 +100,70 @@ describe('composeBalancedGroups', () => {
     const { students, links } = makeClass();
     const ids = () => composeBalancedGroups(students, { groupSize: 4, links, considerGender: true }).map((g) => g.map((s) => s.id));
     expect(ids()).toEqual(ids());
+  });
+});
+
+// '모둠 생성'을 다시 눌러도 똑같은 모둠만 나오던 문제(2026-10-02). 다시 만들 때는 이미 보여 준
+// 배치를 빼고, 조건(옵션·금지 짝 분리)은 그대로 지키는 다른 배치를 고른다.
+describe('재생성 — 조건을 지키는 다른 배치', () => {
+  const options = { groupSize: 4, considerGender: true, considerLearningLevel: true };
+
+  it('배치의 지문은 모둠 번호·학생 순서와 상관없다', () => {
+    expect(groupingSignature([[{ id: 3 }, { id: 1 }], [{ id: 2 }, { id: 4 }]])).toBe(groupingSignature([[4, 2], [1, 3]]));
+    expect(groupingSignature([[1, 2], [3, 4]])).not.toBe(groupingSignature([[1, 3], [2, 4]]));
+  });
+
+  it('다시 만들 때마다 앞서 보여 준 배치와 다른 배치가 나오고, 조건은 계속 지킨다', () => {
+    const { students, links } = makeClass();
+    const seen = [];
+    let groups = composeBalancedGroups(students, { ...options, links });
+    const first = describeGroups(groups, links);
+    for (let round = 1; round <= 5; round += 1) {
+      seen.unshift(groupingSignature(groups)); // 최근 것부터
+      groups = composeBalancedGroups(students, { ...options, links, seed: 1000 + round, exclude: seen });
+      expect(seen).not.toContain(groupingSignature(groups));
+      // 두 학생만 맞바꾼 배치(갈라지는 짝이 많아야 7쌍)보다 더 많이 바뀐다
+      expect(brokenPairs(groups, seen[0])).toBeGreaterThan(7);
+      expect(groups.map((g) => g.length)).toEqual([5, 4, 4, 4]);
+      expect(groups.flat().map((s) => s.id).sort((a, b) => a - b)).toEqual(students.map((s) => s.id));
+      expect(findGenderQuotaViolations(students, asMembers(groups))).toEqual([]);
+      expect(findLearningLevelQuotaViolations(students, asMembers(groups))).toEqual([]);
+      const described = describeGroups(groups, links);
+      expect(described.reduce((sum, g) => sum + g.avoidPairs, 0)).toBe(0);
+      const scores = described.map((g) => g.score);
+      expect(Math.max(...scores) - Math.min(...scores)).toBeLessThanOrEqual(25);
+      // 가장 좋은 배치에서 평균 궁합이 크게 떨어지지 않는다
+      const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+      expect(mean(scores)).toBeGreaterThanOrEqual(mean(first.map((g) => g.score)) - 8);
+    }
+  });
+
+  it('갈라진 짝 세기: 같은 배치는 0, 두 학생을 맞바꾸면 그 둘의 옛 짝만큼', () => {
+    const previous = groupingSignature([[1, 2, 3, 4], [5, 6, 7, 8]]);
+    expect(brokenPairs([[4, 3, 2, 1], [8, 7, 6, 5]], previous)).toBe(0);
+    expect(brokenPairs([[1, 2, 3, 5], [4, 6, 7, 8]], previous)).toBe(6);
+  });
+
+  it('씨앗이 다르면 처음부터 다른 배치가 나올 수 있고, 씨앗이 같으면 같은 배치다', () => {
+    const { students, links } = makeClass();
+    const sign = (seed) => groupingSignature(composeBalancedGroups(students, { ...options, links, seed }));
+    expect(sign(7)).toBe(sign(7));
+  });
+
+  it('수동 배치한 학생은 재생성해도 지정한 모둠에 남는다', () => {
+    const { students, links } = makeClass();
+    const pins = [{ studentId: 1, groupNumber: 2 }, { studentId: 12, groupNumber: 2 }];
+    const base = composeBalancedGroups(students, { ...options, links, pins });
+    const again = composeBalancedGroups(students, { ...options, links, pins, seed: 5, exclude: [groupingSignature(base)] });
+    expect(again[1].map((s) => s.id)).toEqual(expect.arrayContaining([1, 12]));
+    expect(groupingSignature(again)).not.toBe(groupingSignature(base));
+  });
+
+  it('바꿀 여지가 없으면(모둠이 하나) 같은 배치를 그대로 돌려준다', () => {
+    const students = [1, 2, 3].map((id) => ({ id, name: `학생${id}`, gender: '남' }));
+    const base = composeBalancedGroups(students, { groupSize: 4, links: [] });
+    const again = composeBalancedGroups(students, { groupSize: 4, links: [], seed: 3, exclude: [groupingSignature(base)] });
+    expect(groupingSignature(again)).toBe(groupingSignature(base));
   });
 });
 

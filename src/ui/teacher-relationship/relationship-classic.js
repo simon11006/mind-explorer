@@ -30,6 +30,7 @@ import {
     createOptimalGroups, findGroupSizeViolations, findPinViolations,
 } from './group-formation.js';
 import { composeBalancedGroups, buildFixedGroupInstructions, applyFixedGroups } from './group-balance.js';
+import { nextGroupingVariation } from './group-regeneration.js';
 import {
     buildFallbackRoleAssignments,
     buildRoleAnalysisOutputContract,
@@ -6283,8 +6284,10 @@ async function callGeminiForGroupFormation(manualConfig = null) {
     
     // 배치(누가 어느 모둠인지)는 계산으로 확정한다 — 옵션(남녀 비율·학습 수준), 금지 짝 분리,
     // 모둠 간 궁합 균형을 AI는 지키지 못했다. AI는 이 배치에 대한 역할·설명 글만 쓴다(group-balance.js).
+    // 다시 생성할 때는 이미 보여 준 배치를 빼고, 조건을 지키는 다른 배치를 고른다(group-regeneration.js).
     const fixedGroups = composeBalancedGroups(studentsWithData, {
         groupSize, groupSizes, considerGender, considerLearningLevel, links: validLinks, pins,
+        ...nextGroupingVariation(),
     });
 
     const prompt = `

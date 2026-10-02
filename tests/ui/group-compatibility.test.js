@@ -44,7 +44,7 @@ describe('모둠 궁합 점수', () => {
     expect([90, 70, 55, 30].map(compatibilityLevel)).toEqual(['high', 'good', 'fair', 'low']);
     const links = [link(1, 2), link(2, 1), link(3, 4), link(4, 3), link(1, 3), link(2, 4), link(1, 4, 'avoid')];
     expect(describeCompatibility(computeGroupCompatibility([1, 2, 3, 4], links)))
-      .toBe('관계 67점(서로 고른 짝 2쌍 · 한쪽만 고른 짝 2쌍 · 같이 놀고 싶지 않다고 한 짝 1쌍) + 성격 궁합은 성격돋보기 결과가 없어 빼고 계산 — 모둠 안 6쌍 기준');
+      .toBe('관계 67점 (성격돋보기 결과가 없어 관계만으로 계산) · 관계: 서로 고른 짝 2쌍 · 한쪽만 고른 짝 2쌍 · 같이 놀고 싶지 않다고 한 짝 1쌍 (모둠 안 6쌍)');
   });
 });
 
@@ -78,9 +78,25 @@ describe('성격 궁합을 합친 점수(관계 60% + 성격 40%)', () => {
     expect(good.score).toBe(Math.round(60 + 0.4 * good.personalityScore));
   });
 
-  it("'같이 놀고 싶지 않은 짝'은 성격이 잘 맞아도 0점", () => {
+  it("'같이 놀고 싶지 않은 짝'은 관계 0점 — 성격이 잘 맞아도 성격 몫(40%)만 남는다", () => {
     const result = computeGroupCompatibility([1, 2], [link(1, 2, 'avoid')], { 1: kindCalm, 2: kindCalm });
-    expect(result.score).toBe(0);
+    expect(result.relationshipScore).toBe(0);
+    expect(result.score).toBe(Math.round(0.4 * result.personalityScore));
+    expect(result.score).toBeLessThanOrEqual(40);
+  });
+
+  // "궁합 68점의 근거가 관계 67점, 성격 71점"처럼 보이는 숫자로 검산이 안 되던 문제(2026-10-02).
+  // 예전에는 반올림 전 값으로 합산해 68이 나왔고, 설명에는 가중치(60%·40%)가 없었다.
+  it('궁합 점수는 화면에 보이는 관계·성격 점수로 그대로 검산된다', () => {
+    const pool = [kindCalm, prickly, P(5, 3, 2, 3, 4), P(2, 4, 5, 2, 3), P(4, 2, 3, 4, 5)];
+    const links = [link(1, 2), link(2, 1), link(3, 4), link(1, 3), link(2, 4), link(4, 5), link(5, 1, 'avoid')];
+    for (const members of [[1, 2, 3, 4], [1, 2, 3, 4, 5], [2, 3, 5], [1, 4]]) {
+      const personality = Object.fromEntries(members.map((n) => [n, pool[n - 1]]));
+      const result = computeGroupCompatibility(members, links, personality);
+      expect(result.score).toBe(Math.round(0.6 * result.relationshipScore + 0.4 * result.personalityScore));
+      expect(describeCompatibility(result))
+        .toContain(`관계 ${result.relationshipScore}점 × 60% + 성격 ${result.personalityScore}점 × 40% = ${result.score}점`);
+    }
   });
 
   it('성격돋보기 결과가 없는 학생이 낀 짝은 관계만으로 계산한다', () => {

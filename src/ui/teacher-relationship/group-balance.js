@@ -13,6 +13,10 @@
  *  2) 켜 둔 옵션: 남녀 비율, 학습 수준 — 모둠마다 고르게
  *  3) '같이 놀고 싶지 않은 짝'은 서로 다른 모둠
  *  4) 궁합 점수(관계 60% + 성격 40%, group-compatibility.js)를 모둠끼리 고르게(낮은 모둠을 끌어올리는 쪽으로)
+ *
+ * 재생성: 같은 조건이면 계산 결과가 늘 같아서, '모둠 생성'을 다시 눌러도 똑같은 모둠이 나왔다.
+ * seed(난수 씨앗)와 exclude(이미 보여 준 배치, 최근 것부터)를 주면, 1)~3)을 가장 좋은 배치만큼
+ * 지키면서 아직 보여 주지 않은 배치 가운데 궁합 균형이 비슷하게 좋고 직전 배치와 많이 다른 것을 고른다.
  */
 import { createOptimalGroups, findGenderQuotaViolations, findLearningLevelQuotaViolations } from './group-formation.js';
 import { buildLinkIndex, compatibilityFromIndex } from '../../data/group-compatibility.js';
@@ -47,7 +51,7 @@ function evaluate(groups, { students, index, considerGender, considerLearningLev
   groups.forEach((group) => {
     const result = compatibilityFromIndex(idsOf(group), index);
     avoidPairs += result.avoid;
-    const score = result.score ?? 50;
+    const score = result.exactScore ?? 50;
     lowest = Math.min(lowest, score);
     highest = Math.max(highest, score);
     // 100점에서 모자란 만큼을 제곱해 더한다 — 낮은 모둠일수록 크게 불리해지므로, 한 모둠을
@@ -101,30 +105,168 @@ function improveBySwapping(groups, context, pinned) {
 // 맞바꾸기는 출발 배치에 따라 더 좋은 배치를 못 찾고 멈출 수 있다. 학생 순서를 돌려 가며
 // 여러 출발 배치에서 시도하고 그중 가장 좋은 것을 고른다(순서가 정해져 있어 결과는 항상 같다).
 const START_VARIANTS = 6;
+// 재생성용: 무작위로 섞은 출발 배치 수. 아직 안 보여 준 배치가 안 나오면 EXTRA만큼 더 해 본다.
+const RANDOM_STARTS = 6;
+const EXTRA_RANDOM_STARTS = 8;
+
+function seededRandom(seed) {
+  let a = (Number(seed) || 1) >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffled(list, rand) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+// 배치의 지문 — 모둠 번호·학생 순서와 상관없이 "누가 누구와 같은 모둠인가"가 같으면 같다.
+// groups: [[학생 또는 학생 번호, …], …]
+export function groupingSignature(groups) {
+  return (groups || [])
+    .map((group) => group.map((member) => String(member?.id ?? member)).sort().join(','))
+    .filter(Boolean)
+    .sort()
+    .join('|');
+}
+
+// 출발 배치를 조금 흔든다 — 옵션(남녀·학습 수준) 목표 인원이 깨지지 않게 같은 범주끼리만 맞바꾼다.
+function shake(groups, rand, pinned, { considerGender, considerLearningLevel }) {
+  if (groups.length < 2) return;
+  const swaps = Math.max(2, Math.round(groups.flat().length / 3));
+  for (let done = 0, tries = 0; done < swaps && tries < swaps * 12; tries += 1) {
+    const gi = Math.floor(rand() * groups.length);
+    const gj = Math.floor(rand() * groups.length);
+    if (gi === gj || !groups[gi].length || !groups[gj].length) continue;
+    const ai = Math.floor(rand() * groups[gi].length);
+    const bi = Math.floor(rand() * groups[gj].length);
+    const a = groups[gi][ai];
+    const b = groups[gj][bi];
+    if (pinned.has(a.id) || pinned.has(b.id)) continue;
+    if (considerGender && a.gender !== b.gender) continue;
+    if (considerLearningLevel && a.learningLevel !== b.learningLevel) continue;
+    groups[gi][ai] = b;
+    groups[gj][bi] = a;
+    done += 1;
+  }
+}
+
+// 직전에 보여 준 배치에서 같은 모둠이던 두 학생 짝 가운데, 이 배치에서는 갈라진 짝의 수.
+// 클수록 "눈에 띄게 다른" 배치다(두 학생만 맞바꾼 배치는 이 값이 작다).
+export function brokenPairs(groups, previousSignature) {
+  const groupOf = new Map();
+  groups.forEach((group, i) => group.forEach((member) => groupOf.set(String(member?.id ?? member), i)));
+  let broken = 0;
+  String(previousSignature || '').split('|').filter(Boolean).forEach((group) => {
+    const ids = group.split(',');
+    for (let i = 0; i < ids.length; i += 1) {
+      for (let j = i + 1; j < ids.length; j += 1) {
+        if (groupOf.get(ids[i]) !== groupOf.get(ids[j])) broken += 1;
+      }
+    }
+  });
+  return broken;
+}
+
+// 궁합 균형이 가장 좋은 배치와 이 정도까지만 차이 나면 "비슷하게 좋은" 배치로 본다.
+const NEAR_BEST = 1.12;
+
+const sameHardConditions = (a, b) => a.quotaViolations === b.quotaViolations && a.avoidPairs === b.avoidPairs;
+
+// 마지막 수단: 가장 좋은 배치에서 두 학생만 맞바꿔, 조건(옵션·금지 짝)을 그대로 지키면서
+// 아직 보여 주지 않은 배치를 만든다. 그런 맞바꿈이 없으면 null.
+function nudgeToUnseen(best, context, pinned, excluded) {
+  const groups = best.groups.map((group) => [...group]);
+  let found = null;
+  for (let gi = 0; gi < groups.length; gi += 1) {
+    for (let gj = gi + 1; gj < groups.length; gj += 1) {
+      for (let ai = 0; ai < groups[gi].length; ai += 1) {
+        if (pinned.has(groups[gi][ai].id)) continue;
+        for (let bi = 0; bi < groups[gj].length; bi += 1) {
+          if (pinned.has(groups[gj][bi].id)) continue;
+          const a = groups[gi][ai];
+          const b = groups[gj][bi];
+          groups[gi][ai] = b;
+          groups[gj][bi] = a;
+          const result = evaluate(groups, context);
+          if (sameHardConditions(result, best.result) && !excluded.has(groupingSignature(groups))
+            && (!found || result.unevenness < found.result.unevenness)) {
+            found = { groups: groups.map((group) => [...group]), result };
+          }
+          groups[gi][ai] = a;
+          groups[gj][bi] = b;
+        }
+      }
+    }
+  }
+  return found;
+}
 
 /**
  * 학생들을 모둠으로 나눈다. 반환: [[학생, …], …] (모둠 번호 순).
  * students: { id, name, gender, learningLevel?, personalityData? }
+ * seed·exclude를 주지 않으면 같은 입력에 항상 같은 결과(가장 좋은 배치)다.
+ * seed: 난수 씨앗(재생성할 때마다 다른 값). exclude: 이미 보여 준 배치의 지문(groupingSignature) 목록.
  */
 export function composeBalancedGroups(students, {
   groupSize = 4, groupSizes = null, considerGender = false, considerLearningLevel = false, links = [], pins = [],
+  seed = null, exclude = [],
 } = {}) {
   if (!Array.isArray(students) || students.length === 0) return [];
   const sizes = groupSizes || evenGroupSizes(students.length, groupSize);
   const context = { students, index: buildLinkIndex(links, personalityOf(students)), considerGender, considerLearningLevel };
   const pinned = new Set((pins || []).map((pin) => pin.studentId));
 
-  let best = null;
-  for (let variant = 0; variant < START_VARIANTS; variant += 1) {
-    const offset = Math.floor((students.length * variant) / START_VARIANTS);
-    const ordered = [...students.slice(offset), ...students.slice(0, offset)];
+  const candidates = [];
+  const tryStart = (ordered, rand = null) => {
     // 출발점: 옵션별 목표 인원을 지키며 한 자리씩 채우는 기존 알고리즘.
     const groups = createOptimalGroups(ordered, { groupSizes: sizes, considerGender, considerLearningLevel, links, pins })
       .map((group) => [...group.members]);
-    const result = improveBySwapping(groups, context, pinned);
-    if (!best || isBetter(result, best.result)) best = { groups, result };
+    if (rand) shake(groups, rand, pinned, context);
+    const candidate = { groups, result: improveBySwapping(groups, context, pinned) };
+    candidates.push(candidate);
+    return candidate;
+  };
+  const bestOf = (list) => list.reduce((best, candidate) => (!best || isBetter(candidate.result, best.result) ? candidate : best), null);
+
+  for (let variant = 0; variant < START_VARIANTS; variant += 1) {
+    const offset = Math.floor((students.length * variant) / START_VARIANTS);
+    tryStart([...students.slice(offset), ...students.slice(0, offset)]);
   }
-  return best.groups;
+  const excluded = new Set(exclude || []);
+  if (seed == null && excluded.size === 0) return bestOf(candidates).groups;
+
+  // 재생성: 무작위 출발 배치를 더해 후보를 넓히고, 조건을 가장 좋은 배치만큼 지키는 후보 가운데
+  // 아직 보여 주지 않은 것 중 가장 좋은 것을 고른다.
+  const rand = seededRandom(seed ?? 1);
+  for (let i = 0; i < RANDOM_STARTS; i += 1) tryStart(shuffled(students, rand), rand);
+  const unseen = () => {
+    const best = bestOf(candidates);
+    return candidates.filter((candidate) => sameHardConditions(candidate.result, best.result)
+      && !excluded.has(groupingSignature(candidate.groups)));
+  };
+  for (let extra = 0; unseen().length === 0 && extra < EXTRA_RANDOM_STARTS; extra += 1) tryStart(shuffled(students, rand), rand);
+  const pool = unseen();
+  const best = bestOf(candidates);
+  if (pool.length === 0) return (nudgeToUnseen(best, context, pinned, excluded) || best).groups;
+  // 비슷하게 좋은 후보가 여럿이면 직전에 보여 준 배치와 가장 많이 달라진 것을 고른다
+  // (두 학생만 바뀐 배치보다 모둠이 눈에 띄게 새로 짜인 배치).
+  const latest = (exclude || [])[0];
+  const near = pool.filter((candidate) => candidate.result.unevenness <= best.result.unevenness * NEAR_BEST);
+  if (!latest || near.length === 0) return bestOf(pool).groups;
+  return near.reduce((chosen, candidate) => {
+    const gain = brokenPairs(candidate.groups, latest) - brokenPairs(chosen.groups, latest);
+    return gain > 0 || (gain === 0 && isBetter(candidate.result, chosen.result)) ? candidate : chosen;
+  }).groups;
 }
 
 // 확정한 배치의 요약 — AI에게 사실로 알려 주고(지어내지 않게), 화면 설명에도 쓴다.
