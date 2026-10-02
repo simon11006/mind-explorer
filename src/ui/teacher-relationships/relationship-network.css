@@ -985,3 +985,30 @@
         border-left: 0;
     }
 }
+
+/* ── AI 모둠 구성 추천: 모둠명 옆 궁합 점수 ─────────────────────────────── */
+.group-compat-note {
+  margin: 0 0 12px;
+  text-align: left;
+  color: #64748b;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+
+/* 제목 줄은 '모둠명 … AI 구성'으로 양끝 정렬이다. 배지는 모둠명 바로 옆에 붙이고
+   남는 공간은 배지 오른쪽으로 민다. */
+.group-compat-badge {
+  margin-left: 8px;
+  margin-right: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.group-compat-badge--high { background: #dcfce7; color: #166534; }
+.group-compat-badge--good { background: #dbeafe; color: #1e40af; }
+.group-compat-badge--fair { background: #fef3c7; color: #92400e; }
+.group-compat-badge--low { background: #fee2e2; color: #991b1b; }

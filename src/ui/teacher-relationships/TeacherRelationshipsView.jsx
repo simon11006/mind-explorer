@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { RelationshipNetworkPanel } from './RelationshipNetworkPanel.jsx';
 import { GroupFormationControls } from './GroupFormationControls.jsx';
+import { watchGroupCompatibility } from './group-compatibility-badges.js';
 
 // 교사 학급 정보 — classic이 세팅하는 전역(TeacherDashboard.teacherInfo)에서 읽는다.
 // (app-classic import는 테스트 환경에서 부작용이 커서 피한다.)
@@ -71,6 +72,12 @@ function RelationshipDetailModalPolisher() {
     return () => observer.disconnect();
   }, []);
 
+  return null;
+}
+
+// 모둠 카드가 그려질 때마다(새로 만들든 저장된 추천을 불러오든) 제목 옆에 궁합 점수를 붙인다.
+function GroupCompatibilityWatcher() {
+  useEffect(() => watchGroupCompatibility(document.getElementById('group-guide-content')), []);
   return null;
 }
 
@@ -241,7 +248,12 @@ export function TeacherRelationshipsView({
               <div className="group-formation-settings">
                 <GroupFormationControls onGenerate={onGenerateGroups} />
               </div>
+              <p className="group-compat-note">
+                <strong>궁합 점수</strong>는 모둠 안에서 서로 고른 친구 짝이 많을수록 높고, 같이 놀고 싶지 않다고 한 짝이 있으면 낮아집니다.
+                서로 모르는 친구끼리 모이면 50점 안팎입니다. 점수에 마우스를 올리면 근거를 볼 수 있어요.
+              </p>
               <div className="guide-content" id="group-guide-content" />
+              <GroupCompatibilityWatcher />
             </div>
 
             <div className="guide-container">
