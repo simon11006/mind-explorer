@@ -54,6 +54,13 @@ export function mountTeacherStudentTestHistory(container, opts = {}) {
     root = createRoot(el);
     roots.set(el, root);
   }
-  flushSync(() => root.render(React.createElement(TeacherStudentTestHistory, { loadDrawingTests: loadStudentDrawingTests, ...opts })));
+  // 호출부가 그림 검사 기록을 이미 조회해 넘겼으면(drawingTests) 다시 조회하지 않는다.
+  const props = opts.drawingTests ? opts : { loadDrawingTests: loadStudentDrawingTests, ...opts };
+  flushSync(() => root.render(React.createElement(TeacherStudentTestHistory, props)));
   return root;
+}
+
+// 학생 상세 화면(classic)이 '검사완료' 숫자에 6종을 모두 넣을 수 있게 조회 함수를 내어 준다.
+if (typeof window !== 'undefined') {
+  window.loadStudentDrawingTests = loadStudentDrawingTests;
 }

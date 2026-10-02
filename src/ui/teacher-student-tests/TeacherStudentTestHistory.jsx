@@ -14,7 +14,7 @@ import './teacher-student-tests.css';
  * 함께 있어서 #sct-history 같은 id가 겹치면 classic 코드의 getElementById가 엉뚱한 곳을 잡는다.
  *
  * SCT·HTP·성격·교우관계 기록은 classic이 이미 조회한 것을 받아 쓰고(results),
- * KFD·PITR은 loadDrawingTests로 여기서 조회한다.
+ * KFD·PITR은 받은 것(drawingTests)이 있으면 쓰고, 없으면 loadDrawingTests로 여기서 조회한다.
  */
 
 const KST_OFFSET = 9 * 60 * 60 * 1000;
@@ -124,13 +124,19 @@ function TestColumn({ type, tests, loading, studentName, onView, onDelete }) {
 export function TeacherStudentTestHistory({
   student = null,
   results = {},
+  drawingTests = null,
   loadDrawingTests = null,
   onView = defaultView,
   onDelete = defaultDelete,
 }) {
-  const [drawing, setDrawing] = useState({ loading: !!loadDrawingTests, kfd: [], pitr: [] });
+  const [loaded, setDrawing] = useState({ loading: !drawingTests && !!loadDrawingTests, kfd: [], pitr: [] });
+  // 이미 조회된 기록을 받았으면 그것을 쓴다(호출부가 '검사완료' 합계에도 같은 값을 쓴다).
+  const drawing = drawingTests
+    ? { loading: false, kfd: drawingTests.kfd || [], pitr: drawingTests.pitr || [] }
+    : loaded;
 
   useEffect(() => {
+    if (drawingTests) return undefined;
     if (!loadDrawingTests || !student) {
       setDrawing({ loading: false, kfd: [], pitr: [] });
       return undefined;
@@ -145,7 +151,7 @@ export function TeacherStudentTestHistory({
       });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [student?.school, student?.grade, student?.class, student?.number, loadDrawingTests]);
+  }, [student?.school, student?.grade, student?.class, student?.number, loadDrawingTests, drawingTests]);
 
   const lists = {
     sct: results.sct || [],

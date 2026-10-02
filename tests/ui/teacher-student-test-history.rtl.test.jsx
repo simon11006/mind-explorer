@@ -84,6 +84,17 @@ describe('TeacherStudentTestHistory', () => {
     expect(onDelete).toHaveBeenCalledWith('pitr', drawingTests.pitr[0], '권하진');
   });
 
+  // 학생 상세의 '검사완료' 숫자(6종 합계)와 같은 값을 쓰도록, 호출부가 조회한 기록을 그대로 받는다.
+  it('이미 조회된 그림 검사 기록을 받으면 다시 조회하지 않는다', () => {
+    const loadDrawingTests = vi.fn();
+    const { container } = render(
+      <TeacherStudentTestHistory student={student} results={results} drawingTests={drawingTests} loadDrawingTests={loadDrawingTests} />,
+    );
+    expect(loadDrawingTests).not.toHaveBeenCalled();
+    expect(container.querySelector('.kfd-column .test-card')).toBeTruthy();
+    expect(container.querySelector('.pitr-summary .test-type-summary-count').textContent).toBe('1개');
+  });
+
   it('기록이 없는 검사는 빈 상태 안내를 보여 준다', async () => {
     await renderHistory();
     expect(screen.getByText('아직 완료한 마음 그림여행 검사가 없어요')).toBeTruthy();

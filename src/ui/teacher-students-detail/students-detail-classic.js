@@ -124,6 +124,8 @@ async function showStudentDetailFull(student) {
     // 기본 데이터 로드
     const emotionHistory = await getStudentEmotionHistory(student);
     const testResults = await getStudentTestResults(student);
+    // 가족 그림(KFD)·비 내리는 날(PITR) — '검사완료' 숫자와 개별검사기록 탭이 함께 쓴다.
+    const drawingTests = await (window.loadStudentDrawingTests?.(student) ?? { kfd: [], pitr: [] });
     const recentEmotion = emotionHistory.length > 0 ? emotionHistory[0] : null;
 
     // 현재 월 기준 활동 점수 계산
@@ -263,7 +265,7 @@ async function showStudentDetailFull(student) {
                     <div class="quick-stat-item">
                         <div class="stat-icon">🧪</div>
                         <div class="stat-content">
-                            <div class="stat-value">${testResults.sct.length + testResults.htp.length + testResults.personality.length + testResults.relationship.length}</div>
+                            <div class="stat-value">${testResults.sct.length + testResults.htp.length + testResults.personality.length + testResults.relationship.length + drawingTests.kfd.length + drawingTests.pitr.length}</div>
                             <div class="stat-label">검사완료</div>
                         </div>
                     </div>
@@ -494,7 +496,7 @@ async function showStudentDetailFull(student) {
     ` });
 
     // 개별검사기록 탭(React)
-    window.mountTeacherStudentTestHistory?.(document.querySelector('#tests-tab .teacher-student-test-history-root'), { student, results: testResults });
+    window.mountTeacherStudentTestHistory?.(document.querySelector('#tests-tab .teacher-student-test-history-root'), { student, results: testResults, drawingTests });
 
     // 탭 전환 이벤트
     setupDetailTabEvents();
