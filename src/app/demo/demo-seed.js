@@ -22,9 +22,11 @@ import {
 import { RELATIONSHIP_QUESTIONS } from '../../data/relationship-questions-bank.js';
 import { analyzeRelationshipStyle, getRelationshipStyleData } from '../../data/relationship-style-analysis.js';
 import { buildDefaultAnalysisResult } from '../../data/relationship-analysis-fallback.js';
-import { KFD_FIXED_QUESTIONS } from '../../data/kfd-prompts.js';
+import { KFD_FIXED_QUESTIONS, KFD_FALLBACK_AI_QUESTIONS } from '../../data/kfd-prompts.js';
 import { classSettingsDocId } from '../../data/class-settings.js';
 import { buildDemoTeacherReports } from './demo-reports.js';
+import { DEMO_COMPLETED_STUDENTS, demoDrawingUrl, demoFamilyScene } from './demo-drawings.js';
+import { buildDemoPitr } from './demo-pitr.js';
 
 export const DEMO_SCHOOL = '체험초';
 export const DEMO_GRADE = '4';
@@ -525,7 +527,7 @@ const SCT_ITEMS = [
   [48, '나는 다른 사람들보다', 'self', ['상상력이 풍부해요.', '달리기가 빨라요.', '조금 더 조심스러워요.']],
 ];
 
-const SCT_STUDENTS = [1, 2, 3, 4, 6, 8, 9, 10, 12, 15, 16, 18];
+const SCT_STUDENTS = DEMO_COMPLETED_STUDENTS;
 
 function buildSct(rand, nowMs) {
   const docs = {};
@@ -576,36 +578,17 @@ function buildSct(rand, nowMs) {
   return docs;
 }
 
-// ── 그림 검사(HTP·KFD): 아이가 그린 듯한 간단한 SVG ─────────────────────
-function svgUrl(body, bg = '#fffdf7') {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="${bg}"/>${body}</svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-const stroke = 'stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
-function houseSvg(color) {
-  return svgUrl(`<path d="M110 150 L200 80 L290 150" fill="#e86a5a" ${stroke}/><rect x="125" y="150" width="150" height="110" fill="${color}" ${stroke}/><rect x="185" y="200" width="32" height="60" fill="#8d6e63" ${stroke}/><rect x="145" y="170" width="30" height="28" fill="#bde0fe" ${stroke}/><rect x="228" y="170" width="30" height="28" fill="#bde0fe" ${stroke}/><circle cx="340" cy="60" r="26" fill="#ffd166" ${stroke}/><path d="M30 262 L370 262" ${stroke}/>`);
-}
-function treeSvg(leaf) {
-  return svgUrl(`<rect x="185" y="160" width="30" height="100" fill="#8d6e63" ${stroke}/><circle cx="200" cy="120" r="70" fill="${leaf}" ${stroke}/><circle cx="175" cy="105" r="8" fill="#e63946"/><circle cx="228" cy="128" r="8" fill="#e63946"/><path d="M40 262 L360 262" ${stroke}/><path d="M60 250 q10 -20 20 0" fill="none" ${stroke}/>`);
-}
-function personSvg(shirt) {
-  return svgUrl(`<circle cx="200" cy="85" r="36" fill="#ffe0bd" ${stroke}/><circle cx="188" cy="80" r="3" fill="#333"/><circle cx="212" cy="80" r="3" fill="#333"/><path d="M186 96 q14 12 28 0" fill="none" ${stroke}/><rect x="170" y="122" width="60" height="80" rx="10" fill="${shirt}" ${stroke}/><path d="M170 135 L130 175 M230 135 L270 175 M185 202 L178 262 M215 202 L222 262" ${stroke}/>`);
-}
-function familySvg() {
-  const figure = (x, h, c) => `<circle cx="${x}" cy="${230 - h}" r="18" fill="#ffe0bd" ${stroke}/><rect x="${x - 18}" y="${248 - h}" width="36" height="${h - 10}" rx="8" fill="${c}" ${stroke}/>`;
-  return svgUrl(`${figure(90, 130, '#7fb3d5')}${figure(160, 120, '#f5b7b1')}${figure(235, 90, '#abebc6')}${figure(300, 70, '#f9e79f')}<rect x="60" y="240" width="280" height="14" fill="#d7bde2" ${stroke}/><circle cx="350" cy="50" r="22" fill="#ffd166" ${stroke}/>`);
-}
-
+// ── 그림 검사: 학생마다 다른 흑백 연필 그림 ────────────────────────────
 const HTP_QA = {
   house: [
-    ['이 집에는 어떤 사람들이 살고 있을 것 같아? 어떻게 알 수 있어?', ['엄마, 아빠, 나, 동생이요. 창문이 네 개라서요.', '할머니랑 강아지가 살아요.']],
+    ['이 집에는 어떤 사람들이 살고 있을 것 같아? 어떻게 알 수 있어?', ['엄마, 아빠, 나, 동생이 살아요.', '가족이 함께 사는 집이에요.']],
     ['이 집에서 가장 편안한 곳은 어디일까? 왜 그곳이 편안할 것 같아?', ['거실이요. 다 같이 모여서 TV를 봐요.', '내 방이요. 조용해서 좋아요.']],
-    ['이 집에서 가장 마음에 드는 부분은 어디야? 왜 그 부분이 좋아?', ['해가 비치는 창문이요.', '빨간 지붕이요. 멀리서도 보여요.']],
+    ['이 집에서 가장 마음에 드는 부분은 어디야? 왜 그 부분이 좋아?', ['해가 비치는 창문이요.', '지붕이요. 멀리서도 보여요.']],
   ],
   tree: [
     ['이 나무는 몇 살 정도로 보여? 어떤 부분을 보고 그 나이라고 생각해?', ['열 살쯤이요. 아직 크고 있어요.', '백 살이요. 줄기가 튼튼해요.']],
     ['이 나무가 말할 수 있다면 무엇을 말할까? 어떤 기분으로 그런 말을 할까?', ['"햇빛이 좋아!"라고 신나게 말할 것 같아요.', '"친구가 있었으면 좋겠어"라고 할 것 같아요.']],
-    ['이 나무 위에는 무엇이 살고 있을까? 왜 그런 것들이 살 것 같아?', ['새 가족이요. 열매가 많아서요.', '다람쥐요. 숨기 좋아서요.']],
+    ['이 나무 위에는 무엇이 살고 있을까? 왜 그런 것들이 살 것 같아?', ['새가 쉬러 올 것 같아요.', '작은 곤충이 살 수 있을 것 같아요.']],
   ],
   person: [
     ['이 사람은 지금 무엇을 생각하고 있을까? 어떤 표정이나 모습을 보고 그렇게 생각해?', ['놀러 갈 생각이요. 웃고 있어서요.', '친구를 기다리고 있어요.']],
@@ -622,29 +605,36 @@ function qaFor(rand, key) {
 
 function buildHtp(rand, nowMs) {
   const docs = {};
-  const palette = [['#ffe8a3', '#7bc67b', '#8ecae6'], ['#cde8f6', '#5fa35f', '#f4a261'], ['#fbd3e9', '#90be6d', '#e76f51']];
-  for (const [i, n] of [2, 4, 9, 12, 16].entries()) {
-    const [h, t, p] = palette[i % palette.length];
+  for (const [i, n] of DEMO_COMPLETED_STUDENTS.entries()) {
     const taken = withinThisQuarter(nowMs - (8 + i * 3) * DAY, nowMs);
     const iso = new Date(taken).toISOString();
     const answers = { house: qaFor(rand, 'house'), tree: qaFor(rand, 'tree'), person: qaFor(rand, 'person') };
+    answers.house[0].answer = demoFamilyScene(n).who;
+    if (n === 9) {
+      answers.tree[1].answer = '친구가 있었으면 좋겠다고 말할 것 같아요.';
+      answers.person[0].answer = '같이 놀 친구를 기다리고 있어요.';
+    }
+    if (n === 6) answers.person[0].answer = '시험을 잘 볼 수 있을지 걱정하고 있어요.';
+    if (n === 11 || n === 14) answers.person[0].answer = '친구랑 다툰 일이 생각나서 속상해요.';
     const info = { ...scope, name: nameOf(n), number: n };
     docs[`demo-htp-${String(n).padStart(2, '0')}`] = {
       studentId: docIdOf(n),
       studentInfo: info,
       student: info,
-      drawings: { house: houseSvg(h), tree: treeSvg(t), person: personSvg(p) },
+      drawings: Object.fromEntries(['house', 'tree', 'person'].map((part) => [part, demoDrawingUrl(part, n)])),
       answers,
       questionsAndAnswers: answers,
       analysis: {
         comprehensive: {
           overallMindState: n === 9
             ? '집과 가족에 대한 안정감은 있지만, 사람 그림과 대답에서 친구를 기다리는 마음과 외로움이 드러납니다.'
-            : '밝은 색과 안정된 구도로 그림을 그렸고, 가족과 주변 환경에 대해 긍정적인 감정을 표현했습니다.',
-          positiveFindings: ['집 그림에 문과 창문이 뚜렷해 가족과의 소통에 열려 있습니다.', '나무 줄기가 튼튼해 스스로를 지탱하는 힘이 느껴집니다.', '사람 그림의 웃는 표정에서 긍정적인 자기 이미지가 보입니다.', '해와 열매 같은 따뜻한 요소를 스스로 더했습니다.'],
+            : '집·나무·사람을 자신만의 선으로 표현했습니다. 그림과 함께 적어 준 이야기는 요즘 마음을 나누는 대화의 출발점이 될 수 있습니다.',
+          positiveFindings: ['집·나무·사람을 끝까지 그렸어요.', '그림 속 장면을 자기 말로 설명했어요.', '좋아하는 일과 편안한 장소를 떠올렸어요.'],
           challengingFindings: n === 9
             ? ['나무가 친구를 원한다고 답해 또래 관계의 아쉬움이 보입니다.', '사람이 누군가를 기다리고 있다고 표현했습니다.']
-            : ['세부 표현이 적은 편이라 이야기를 더 나눠 보면 좋겠습니다.'],
+            : n === 6 ? ['시험을 생각하며 걱정된다고 말했어요. 어떤 도움이 필요한지 함께 이야기해 볼 수 있어요.']
+              : [11, 14].includes(n) ? ['친구와 다툰 일이 속상하다고 말했어요. 마음을 가라앉힌 뒤 믿을 수 있는 어른과 이야기해도 괜찮아요.']
+                : ['그림에 담긴 이야기를 편한 만큼 더 나누어 볼 수 있어요.'],
           recommendations: ['그림 속 이야기를 친구에게 소개하는 활동', '가족과 함께 그림 전시회 열어 보기', '좋아하는 장소를 그려 보는 후속 활동'],
           encouragementLetter: `${nameOf(n)}아, 그림에서 너의 따뜻한 마음이 잘 느껴졌어. 네가 그린 집처럼 너도 주변 사람들에게 편안한 사람이야. 앞으로도 네 마음을 그림과 말로 자유롭게 표현해 줘!`,
         },
@@ -661,32 +651,37 @@ function buildHtp(rand, nowMs) {
 function buildKfd(rand, nowMs) {
   const docs = {};
   const answersPool = {
-    who: ['아빠, 엄마, 나, 동생이에요.', '엄마, 할머니, 나, 강아지예요.'],
-    doing: ['다 같이 저녁을 먹고 있어요.', '공원에서 소풍을 하고 있어요.'],
+    who: ['아빠, 엄마, 나, 동생이에요.'],
+    doing: ['다 같이 저녁을 먹고 있어요.', '식탁에 모여 밥을 먹으며 이야기하고 있어요.'],
     order: ['엄마를 제일 먼저 그렸어요. 제일 좋아해서요.', '저를 먼저 그렸어요.'],
     feelings: ['다들 행복해요. 저도 신나요.', '편안해 보여요.'],
-    omitted: ['없어요. 다 그렸어요.', '아빠가 출장 가셔서 못 그렸어요.'],
+    omitted: ['없어요. 다 그렸어요.'],
   };
-  for (const [i, n] of [2, 10, 15].entries()) {
+  for (const [i, n] of DEMO_COMPLETED_STUDENTS.entries()) {
     const taken = withinThisQuarter(nowMs - (4 + i * 5) * DAY, nowMs);
     const iso = new Date(taken).toISOString();
+    const scene = demoFamilyScene(n);
     const qa = KFD_FIXED_QUESTIONS.map((q) => ({ id: q.id, question: q.text, answer: pick(rand, answersPool[q.id] || ['잘 모르겠어요.']) }));
-    // 아빠를 그렸다고 답해 놓고 '아빠가 출장이라 못 그렸다'가 함께 뽑히면 앞뒤가 안 맞는다.
-    const who = qa.find((a) => a.id === 'who');
-    const omitted = qa.find((a) => a.id === 'omitted');
-    if (who && omitted && who.answer.includes('아빠') && omitted.answer.includes('아빠')) omitted.answer = answersPool.omitted[0];
+    qa.find((a) => a.id === 'who').answer = scene.who;
+    qa.find((a) => a.id === 'doing').answer = scene.doing;
+    qa.find((a) => a.id === 'order').answer = '저를 먼저 그렸어요. 제가 하는 일부터 생각났어요.';
+    if (n === 6) qa.find((a) => a.id === 'feelings').answer = '가족은 편안한데 저는 내일 시험 생각이 나서 조금 걱정돼요.';
+    if (n === 9) qa.find((a) => a.id === 'feelings').answer = '집에서는 편안해요. 학교에서도 이렇게 같이 이야기할 친구가 있으면 좋겠어요.';
+    if (n === 11 || n === 14) qa.find((a) => a.id === 'feelings').answer = '가족이랑 있을 때는 괜찮아요. 오늘 친구랑 다툰 일은 아직 속상해요.';
+    const extraAnswers = [scene.activity + '가 좋아요.', '가족과 함께 시간을 보내는 장면이에요.', scene.closeTo + ' 근처에 있어요.', '가족과 이야기하는 시간이 더 길면 좋겠어요.', '하던 일을 마치고 같이 쉬어요.'];
+    qa.push(...KFD_FALLBACK_AI_QUESTIONS.map((question, j) => ({ id: 'ai_' + (j + 1), question, answer: extraAnswers[j] })));
     docs[`demo-kfd-${String(n).padStart(2, '0')}`] = {
       studentId: docIdOf(n),
       studentInfo: { ...scope, name: nameOf(n), number: n },
-      drawing: familySvg(),
+      drawing: demoDrawingUrl('kfd', n),
       answers: qa,
       questionsAndAnswers: qa,
       studentReflection: '가족이랑 함께 있는 게 제일 좋아요.',
       analysis: {
         greeting: `${nameOf(n)}아, 가족 그림을 정성껏 그려 줘서 고마워!`,
-        heartMessage: '가족이 한자리에 모여 함께 무언가를 하는 모습에서 가족을 향한 너의 따뜻한 마음이 느껴졌어.',
-        familyStrengths: ['가족이 함께하는 시간을 소중히 여겨요.', '서로를 바라보며 웃는 모습에서 유대감이 느껴져요.'],
-        familyActivity: '이번 주말에 가족과 함께 요리를 하나 정해서 같이 만들어 보면 어떨까?',
+        heartMessage: `"${scene.doing}"라고 이야기해 줬구나. 네가 들려준 가족의 이야기가 소중해.`,
+        familyStrengths: ['가족이 함께하는 시간을 소중히 여겨요.', '가족에 대한 생각을 자기 말로 표현했어요.'],
+        familyActivity: `${scene.activity}부터 함께 해 볼까?`,
         cheerMessage: '너는 가족에게 소중한 사람이야. 오늘도 멋진 하루 보내!',
       },
       teacherAnalysis: null,
@@ -909,6 +904,7 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
   const sctTests = buildSct(rand, now);
   const htpTests = buildHtp(rand, now);
   const kfdTests = buildKfd(rand, now);
+  const pitrTests = buildDemoPitr({ students: Object.values(students), nowMs: now, withinThisQuarter });
   // 교사용 보고서는 미리 만들어 둔다(체험에는 AI가 없어 '생성'하면 틀만 채운 글이 나온다).
   const reports = buildDemoTeacherReports({
     students: Object.values(students), sctTests, htpTests, kfdTests, personalityResults, relationshipResults, nowMs: now,
@@ -927,6 +923,7 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
     sct_tests: sctTests,
     htp_tests: htpTests,
     kfd_tests: kfdTests,
+    pitr_tests: pitrTests,
     ai_analysis_results: reports.aiAnalysisResults,
     comprehensive_reports: reports.comprehensiveReports,
     personalityTeacherReports: reports.personalityTeacherReports,

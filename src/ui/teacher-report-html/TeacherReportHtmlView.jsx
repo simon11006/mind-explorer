@@ -1,4 +1,6 @@
 import React from 'react';
+import { isDemoMode } from '../../app/demo/demo-mode.js';
+import { prepareDemoReportHtml } from '../demo/demo-report-html.js';
 
 /*
  * Generic passthrough for teacher "full-screen report" bodies that classic JS
@@ -13,5 +15,5 @@ import React from 'react';
  * HTML today (no escaping) and a careless JSX port could change that.
  */
 export function TeacherReportHtmlView({ html = '' }) {
-  return <div className="teacher-report-html" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className="teacher-report-html" dangerouslySetInnerHTML={{ __html: prepareDemoReportHtml(html, isDemoMode()) }} />;
 }

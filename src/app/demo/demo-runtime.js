@@ -8,6 +8,7 @@ import { isDemoMode, getDemoRole, installIsolatedLocalStorage, loadDemoDb, saveD
 import { createFakeFirestore } from './fake-firestore.js';
 import { buildDemoDataset } from './demo-seed.js';
 import { installDemoAiFetch } from './demo-ai.js';
+import { refreshDemoDrawingSamples, DEMO_DRAWING_SEED_VERSION } from './demo-dataset-upgrade.js';
 
 function createDemoFirestore() {
   let saveTimer = null;
@@ -26,6 +27,9 @@ function createDemoFirestore() {
   }
   if (!restored) {
     fs.seed(buildDemoDataset());
+    fs.seed({ demoSeedState: { drawingSamples: { version: DEMO_DRAWING_SEED_VERSION } } });
+    saveDemoDb(fs.serialize());
+  } else if (refreshDemoDrawingSamples(fs)) {
     saveDemoDb(fs.serialize());
   }
   return fs;

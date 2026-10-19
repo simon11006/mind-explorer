@@ -14,6 +14,7 @@
  *  - 교우관계: relationshipTeacherReports (relationshipResultId로 최신 검사와 연결)
  */
 import { getRiskLevelFromScore } from '../../lib/risk-level.js';
+import { demoDrawingStyle, demoFamilyScene } from './demo-drawings.js';
 
 // 학생마다 한두 줄의 관찰 메모. 보고서 문장이 학생마다 달라지는 뼈대다.
 // good/watch는 문장 중간에 끼워 쓰는 짧은 말(강점 명사구 / 살펴볼 모습 꾸밈말).
@@ -164,7 +165,7 @@ function buildSctAnalysis(test, n, analysisDate) {
 }
 
 // ── HTP ─────────────────────────────────────────────────────────────────
-const HTP_SCORE = { 2: 8, 4: 8, 9: 4, 12: 7, 16: 9 };
+const HTP_SCORE = { 2: 8, 4: 8, 6: 6, 9: 4, 11: 6, 12: 7, 14: 6, 16: 9 };
 
 function htpAnswer(test, part, index) {
   return test.answers?.[part]?.[index]?.answer || '';
@@ -180,22 +181,22 @@ function buildHtpAnalysis(test, n, analysisDate) {
     recommendations: rec,
   });
   return {
-    houseInterpretation: `문과 창문이 또렷한 집을 그렸고, "${htpAnswer(test, 'house', 1)}"라고 답했습니다. 가정을 편안한 공간으로 느끼며 가족과의 소통 통로가 열려 있는 것으로 보입니다.`,
+    houseInterpretation: `집을 그린 뒤, "${htpAnswer(test, 'house', 1)}"라고 답했습니다. 편안한 장소에 대한 설명에서 가족과 집에 대한 경험을 더 탐색할 수 있습니다. 문이나 창문의 수만으로 소통 상태를 판단하지 않습니다.`,
     treeInterpretation: lonely
-      ? `줄기는 곧지만, 나무가 할 말을 묻자 '${htpAnswer(test, 'tree', 1)}'라고 답했습니다. 스스로를 지탱하는 힘은 있으나 곁에 누군가가 있기를 바라는 마음이 투사된 것으로 보입니다.`
-      : `줄기가 튼튼한 나무를 그렸고, 나무가 할 말을 묻자 '${htpAnswer(test, 'tree', 1)}'라고 답했습니다. 자신을 지탱하는 힘과 성장에 대한 기대가 느껴집니다.`,
+      ? `나무가 할 말을 묻자 '${htpAnswer(test, 'tree', 1)}'라고 답했습니다. 학생의 말에서는 곁에 누군가가 있기를 바라는 마음을 탐색할 수 있습니다. 가지나 줄기의 모양만으로 같은 결론을 내리지는 않습니다.`
+      : `나무를 그리고 할 말을 묻자 '${htpAnswer(test, 'tree', 1)}'라고 답했습니다. 나무의 형태보다 이 설명을 중심으로 바람과 기대를 더 물어볼 수 있습니다.`,
     personInterpretation: lonely
       ? `사람 그림에 대해 "${htpAnswer(test, 'person', 0)}"라고 답했습니다. 누군가를 기다리는 모습은 또래와 연결되고 싶은 마음을 보여 줍니다.`
-      : `웃는 표정의 사람을 그렸고 "${htpAnswer(test, 'person', 1)}"라고 답했습니다. 긍정적인 자기 이미지와 즐거운 관계 경험이 드러납니다.`,
-    developmentalLevel: domain('나이에 맞는 비율과 세부 표현을 갖추어 발달 수준이 적절합니다.', '형태와 비율은 나이에 맞게 표현했습니다.', '그림을 설명하는 기회를 주어 표현을 더 넓혀 주세요.'),
-    emotionalExpression: domain('밝은 색과 안정된 선으로 정서를 편안하게 표현합니다.', '색은 밝지만 인물 주변이 비어 있어 정서적 허전함이 느껴집니다.', lonely ? '감정 기록과 함께 요즘 마음을 짧게 나누는 시간을 가져 주세요.' : '좋아하는 활동을 그림일기로 남기게 해 주세요.'),
-    environmentalPerception: domain('집·나무·해 같은 요소를 조화롭게 배치해 주변 환경을 안정적으로 느낍니다.', '가정 환경은 안정적으로 느끼지만 학교 속 관계는 멀게 느끼는 것으로 보입니다.', lonely ? '학급에서 소속감을 느낄 수 있는 역할을 맡겨 주세요.' : '좋아하는 장소를 친구에게 소개하는 활동을 권합니다.'),
-    selfProjection: domain('사람 그림이 크고 표정이 밝아 자기 이미지가 건강합니다.', '사람 그림이 작고 혼자 서 있어 위축된 자기 이미지가 보입니다.', lonely ? '잘하는 것을 친구들 앞에서 보여 줄 작은 기회를 마련해 주세요.' : '자신의 강점을 말로 표현해 보게 해 주세요.'),
+      : `사람의 생각은 "${htpAnswer(test, 'person', 0)}", 행복할 때는 "${htpAnswer(test, 'person', 1)}"라고 답했습니다. 두 설명을 함께 읽으며 현재 부담과 편안해지는 조건을 탐색할 수 있습니다. 표정이나 크기만으로 자기상을 확정하지 않습니다.`,
+    developmentalLevel: domain('그림의 완성도는 시간·흥미·연습 경험의 영향을 받으므로 이 자료만으로 발달 수준을 판정하지 않습니다.', '작고 간단한 표현만으로 발달 지연이나 위축을 판단하지 않습니다.', '그림을 설명하는 기회를 주어 표현을 더 넓혀 주세요.'),
+    emotionalExpression: domain(`흑백 연필로 표현했으며 관찰할 표현 양상은 ${demoDrawingStyle(n)}입니다. 정서 경험은 학생의 설명을 통해 확인합니다.`, '그림의 여백과 작은 크기는 관찰 사실이고, 외로움의 근거는 학생이 친구를 기다린다고 설명한 답변입니다.', lonely ? '감정 기록과 함께 요즘 마음을 짧게 나누는 시간을 가져 주세요.' : '좋아하는 활동을 그림일기로 남기게 해 주세요.'),
+    environmentalPerception: domain('집에서 편안한 장소와 나무가 살아가는 이야기를 자기 말로 설명했습니다. 실제 생활에서 느끼는 편안함과 차이가 있는지 확인합니다.', '집은 편안하다는 답과 친구를 기다린다는 답이 함께 있습니다. 가정과 학교에서의 경험을 나누어 들어 봅니다.', lonely ? '학급에서 소속감을 느낄 수 있는 역할을 맡겨 주세요.' : '좋아하는 장소를 친구에게 소개하는 활동을 권합니다.'),
+    selfProjection: domain('사람의 생각과 좋아하는 활동에 대한 답변을 강점 대화에 활용할 수 있습니다. 그림의 크기는 자기 가치와 동일하지 않습니다.', '작은 사람 그림만으로 위축을 단정하지 않습니다. 친구와 연결되고 싶다는 답변에 주목해 실제 또래 경험을 확인합니다.', lonely ? '잘하는 것을 친구들 앞에서 보여 줄 작은 기회를 마련해 주세요.' : '자신의 강점을 말로 표현해 보게 해 주세요.'),
     formalAnalysis: { house: {}, tree: {}, person: {} },
     contentAnalysis: { house: {}, tree: {}, person: {} },
     overallAssessment: lonely
       ? `${name} 학생은 가정에서는 안정감을 느끼지만, 그림과 답변 곳곳에서 친구를 기다리는 마음과 외로움이 드러납니다. 최근 감정 기록(외로움·속상함)과도 일치하므로 또래 관계 지원을 우선 권합니다.`
-      : `${name} 학생은 ${NOTES[n].strength}. 그림 전반이 안정적이고 긍정적이며, 가족과 주변 환경을 편안하게 느끼고 있습니다.`,
+      : `${name} 학생은 ${NOTES[n].strength}. 가상 학급의 기존 기록에서는 이 강점과 함께 살펴볼 모습도 있습니다. ${NOTES[n].care}. 그림의 표현 양상은 ${demoDrawingStyle(n)}이며, 정서 상태는 학생 답변과 평소 관찰을 함께 확인해야 합니다.`,
     homeSupport: [],
     homeSupportSuggestions: lonely
       ? '1. 학교에서 누구와 이야기했는지 부담 없이 물어봐 주세요.\n2. 주말에 친구 한 명을 초대해 함께 노는 기회를 만들어 주세요.\n3. 아이가 외롭다고 말하면 해결책보다 공감을 먼저 해 주세요.'
@@ -306,41 +307,45 @@ function kfdAnswer(test, id) {
 function buildKfdTeacherAnalysis(test, n) {
   const name = test.studentInfo.name;
   const omitted = kfdAnswer(test, 'omitted');
-  const someoneMissing = /못 그렸|없어요\.?$/.test(omitted) && !/다 그렸/.test(omitted);
+  const scene = demoFamilyScene(n);
+  const feeling = kfdAnswer(test, 'feelings');
+  const needsConversation = [6, 9, 11, 14].includes(n);
   return {
-    summary: `${name} 학생은 가족이 "${kfdAnswer(test, 'doing')}"라고 설명하며 함께하는 장면을 그렸습니다. 가족 구성원 사이의 거리가 가깝고 표정이 밝아 가족을 정서적 지지의 원천으로 느끼는 것으로 보입니다.`,
+    summary: `${name} 학생은 "${kfdAnswer(test, 'doing')}"라고 그림을 설명했습니다. "${feeling}"라는 답을 함께 보면 가족과 지내는 경험 및 현재 마음을 더 탐색할 수 있습니다. 표현 양상은 ${scene.style}이며 그림의 완성도나 가족 수만으로 관계의 질을 판단하지 않습니다. 아래 내용은 학생의 설명과 평소 관찰을 함께 확인할 상담 가설입니다.`,
     areas: {
       actions: {
-        observed: `가족이 함께 하는 행동: "${kfdAnswer(test, 'doing')}"`,
-        interpretation: '가족이 같은 활동에 참여하는 모습은 협력적인 가족 분위기를 시사합니다.',
-        note: '가족과 함께한 활동을 학급 발표 주제로 활용해 볼 수 있습니다.',
+        observed: `${scene.observed}. 학생 설명: "${kfdAnswer(test, 'doing')}"`,
+        interpretation: '익숙하거나 기억에 남은 일상을 선택했을 수 있습니다. 같은 활동은 친밀감, 서로 다른 활동은 갈등이라고 곧바로 해석하지 않습니다.',
+        note: '실제로 자주 하는 일인지, 바라는 장면인지 먼저 물어봅니다.',
       },
       styles: {
-        observed: '인물들이 한 화면 안에 나란히 배치되고 구획을 나누지 않았습니다.',
-        interpretation: '가족 사이의 벽이 낮고 개방적인 관계로 느끼는 것으로 보입니다.',
-        note: '특이 양식이 없어 추가 확인은 필요하지 않습니다.',
+        observed: `흑백 연필 표현이며 ${scene.style}이 특징입니다.`,
+        interpretation: '선의 양·크기·덧그림에는 시간, 흥미, 그림 경험도 영향을 줍니다. 작은 그림이나 진한 선만으로 불안·위축을 확정할 수 없습니다.',
+        note: '시간이 충분했는지, 고치고 싶었던 부분이 무엇인지 학생에게 확인합니다.',
       },
       symbols: {
-        observed: '해·웃는 얼굴 같은 따뜻한 요소를 스스로 더해 그렸습니다.',
-        interpretation: '가정을 따뜻하고 안전한 곳으로 느끼는 마음이 드러납니다.',
-        note: '그림 속 상징에 대해 아이 스스로 설명하게 하면 대화의 문이 열립니다.',
+        observed: `장면은 ${scene.observed}으로 구성되어 있습니다.`,
+        interpretation: '사물과 배치는 일상 행동을 설명하기 위한 요소일 수 있으며, 상징적 의미는 학생의 말을 듣기 전에는 알 수 없습니다.',
+        note: '가장 이야기하고 싶은 물건이나 인물을 골라 설명하도록 합니다.',
       },
       dynamics: {
-        observed: `그린 순서: "${kfdAnswer(test, 'order')}"`,
-        interpretation: '먼저 그린 인물은 아이에게 정서적으로 중요한 사람일 가능성이 있습니다.',
-        note: '가정통신이나 상담 때 아이가 중요하게 여기는 가족을 함께 확인해 보세요.',
+        observed: `그린 순서: "${kfdAnswer(test, 'order')}" / 가까운 사람: "${kfdAnswer(test, 'ai_3')}"`,
+        interpretation: '먼저 떠오른 행동이나 배치 계획이 그린 순서에 영향을 주었을 수 있습니다. 순서를 애정의 순위로 해석하지 않습니다.',
+        note: '현재 가족과 함께하고 싶은 일과 혼자 쉬고 싶은 시간도 함께 물어봅니다.',
       },
       figures: {
         observed: `그린 사람: "${kfdAnswer(test, 'who')}" / 빠진 사람: "${omitted}"`,
-        interpretation: someoneMissing ? '빠진 가족은 부재 이유가 분명해(출장 등) 정서적 거리로 보기는 어렵습니다.' : '가족 구성원을 빠짐없이 그려 소속감이 안정적입니다.',
-        note: someoneMissing ? '부재 중인 가족에 대한 그리움이 있는지 가볍게 물어봐 주세요.' : '특별히 확인할 점은 없습니다.',
+        interpretation: '학생이 자신의 가족이라고 설명한 구성원을 기준으로 이해합니다. 가족 수, 한부모·조부모 동거 여부 자체는 적응이나 위험도의 근거가 아닙니다.',
+        note: '함께 사는 사람과 가깝게 지내는 사람을 학생의 표현으로 확인하고 특정 가족 형태를 전제하지 않습니다.',
       },
     },
-    strengths: [`${NOTES[n].strength}.`, '가족과 함께하는 시간을 즐겁게 기억합니다.'],
-    attentionPoints: [`${NOTES[n].care}.`],
-    homeConnection: ['가족 그림을 집에 가져가 그림 속 이야기를 함께 나눠 보도록 권해 주세요.', '주말에 가족이 함께할 작은 활동을 하나 정해 보도록 안내해 주세요.'],
-    riskLevel: 'good',
-    safetyNote: '그림검사는 아이를 이해하기 위한 참고 자료이며 진단이 아닙니다. 감정 기록과 평소 관찰을 함께 보고 판단해 주세요.',
+    strengths: [`가상 학급의 기존 기록에서 보이는 강점: ${NOTES[n].strength}.`, '자신의 가족과 일상 장면을 설명하고 원하는 시간을 말로 표현했습니다.'],
+    attentionPoints: needsConversation
+      ? [`학생 답변: "${feeling}"`, `${NOTES[n].care}. 이런 경험이 반복되는지 평소 모습과 함께 확인합니다.`]
+      : ['간단한 그림이나 가족 형태 자체에 의미를 부여하지 않고, 학생이 이 장면을 고른 이유를 먼저 확인합니다.'],
+    homeConnection: [`학생이 제안한 활동인 '${scene.activity}'를 가족의 상황과 가능한 시간에 맞게 선택하도록 권합니다.`, '함께하기 어려운 날에는 짧은 대화나 안부 나누기로 조정하고, 학생에게 참여를 강요하지 않습니다.'],
+    riskLevel: needsConversation ? 'normal' : 'good',
+    safetyNote: '그림검사는 진단이 아닙니다. 학생의 답변·감정 기록·교사 관찰을 함께 확인하세요.',
   };
 }
 
@@ -432,7 +437,7 @@ function buildRelationshipReport(facts, styleName) {
 
 // ── 조립 ────────────────────────────────────────────────────────────────
 export function buildDemoTeacherReports({ students, sctTests, htpTests, kfdTests, personalityResults, relationshipResults, nowMs }) {
-  const reportDate = nowIso(nowMs - 2 * 24 * 60 * 60 * 1000);
+  const reportDate = nowIso(nowMs);
   const nameByNumber = Object.fromEntries(students.map((s) => [s.number, s.name]));
   const nameByDocId = Object.fromEntries(students.map((s) => [`demo-s${String(s.number).padStart(2, '0')}`, s.name]));
 
