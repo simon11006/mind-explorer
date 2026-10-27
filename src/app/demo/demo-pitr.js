@@ -70,9 +70,9 @@ export function buildDemoPitr({ students, nowMs, withinThisQuarter }) {
     const analysis = {
       studentReport: {
         title: `${student.name}의 비 오는 날 마음 이야기`,
-        weatherSummary: `"${qa[2].answer}"라고 이야기해 줬구나. 어떤 마음이든 네 말로 들려줘서 고마워.`,
-        strengths: `"${qa[4].answer}"라고 말해 줬어. 나에게 필요한 것을 알아차리고 말하는 건 너를 지켜 주는 힘이야.`,
-        encouragement: '그림을 얼마나 자세히 그렸는지보다 네 이야기가 소중해. 마음이 무거운 날에는 믿을 수 있는 어른에게 도움을 청해도 괜찮아.',
+        weatherSummary: `"${qa[2].answer}"라고 이야기해 줬구나. 비 오는 장면 속 사람에게 네 마음을 담아 솔직하게 표현해 줬어. 어떤 마음이든 네 말로 들려줘서 고마워.`,
+        strengths: `"${qa[4].answer}"라고 말해 줬어. 나에게 필요한 것을 알아차리고 말하는 건 너를 지켜 주는 힘이야. 비가 그친 뒤에 하고 싶은 일까지 떠올린 걸 보면, 힘든 순간이 지나간다는 것도 알고 있구나.`,
+        encouragement: '그림을 얼마나 자세히 그렸는지보다 네 이야기가 소중해. 마음이 무거운 날에는 믿을 수 있는 어른에게 도움을 청해도 괜찮아. 비는 언젠가 그치고, 그동안 곁에서 우산이 되어 줄 사람들이 있다는 걸 기억해 줘.',
         nextSteps: ['오늘 마음을 한 문장으로 이야기하기', '도움을 청하고 싶은 사람 떠올리기', '나를 편안하게 하는 활동 하나 해 보기'],
       },
       teacherReport: { summary: report.summary, conversationStarters: report.conversationStarters, supportPlan: report.supportPlan },
