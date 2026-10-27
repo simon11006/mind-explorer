@@ -66,9 +66,11 @@ export function bindReasonControls({
 
   let inputBound = false;
   if (input && typeof input.addEventListener === 'function') {
+    // minLength는 숫자 또는 함수. 교사 설정은 연결 뒤에 비동기로 도착하므로 함수면 입력마다 다시 읽는다.
+    const currentMin = () => (typeof minLength === 'function' ? minLength() : minLength);
     input.addEventListener('input', function onReasonInput() {
       const value = this.value || '';
-      applyReasonCounterState({ documentRef: doc, length: value.length, minLength });
+      applyReasonCounterState({ documentRef: doc, length: value.length, minLength: currentMin() });
       onInput?.(value);
     });
     inputBound = true;

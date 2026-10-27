@@ -1643,7 +1643,7 @@ function updateEmotionIconSize(value) {
 function setupReasonInputListeners() {
     const bound = bindReasonControls({
         documentRef: document,
-        minLength: EmotionState.minReasonLength,
+        minLength: () => EmotionState.minReasonLength,
         onSubmit: submitEmotion,
         onCommonReason: selectCommonReason,
         onInput: function(value) {

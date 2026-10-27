@@ -69,4 +69,23 @@ describe('bindReasonControls', () => {
     ]);
     expect(submit.disabled).toBe(false);
   });
+
+  // 교사 설정(예: 50자)은 화면을 연 뒤 비동기로 불러온다. 연결할 때의 값(기본 30)을
+  // 붙잡아 두면 입력 중 카운터가 "30자"로 바뀌고 30자에서 버튼이 켜졌다(2026-10-28 확인).
+  it('reads the latest minimum on every input when minLength is a getter', () => {
+    const submit = element();
+    const input = element();
+    const counter = element();
+    const nodes = { 'submit-emotion': submit, 'emotion-reason-input': input, 'reason-char-counter': counter };
+    const doc = { getElementById: (id) => nodes[id] || null, createElement: () => element() };
+    const settings = { min: 30 };
+
+    bindReasonControls({ documentRef: doc, minLength: () => settings.min, onSubmit() {} });
+    settings.min = 50;
+    input.value = 'ㄱ'.repeat(35);
+    input.listeners.input.call(input);
+
+    expect(counter.textContent).toBe('35 / 50자 이상 입력해주세요');
+    expect(submit.disabled).toBe(true);
+  });
 });
