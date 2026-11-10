@@ -61,16 +61,14 @@ describe('RecordsViewManaged', () => {
 describe('PastCounselingRecordForm', () => {
   const students = [{ number: '1', name: '가' }, { number: '2', name: '나' }, { number: '3', name: '다' }];
 
-  it('학생·날짜·내용을 적어 바로 제출, 관련 학생에서 본인은 빠진다', async () => {
+  it('학생·날짜·내용을 적어 바로 제출한다', async () => {
     const onSubmit = vi.fn().mockResolvedValue();
     const { container } = render(
       <PastCounselingRecordForm today="2026-11-11" loadStudents={() => Promise.resolve(students)} onSubmit={onSubmit} />,
     );
     await waitFor(() => expect(container.querySelectorAll('#past-student option').length).toBe(4));
     fireEvent.change(container.querySelector('#past-student'), { target: { value: '2|나' } });
-    const chips = Array.from(container.querySelectorAll('.related-student-chip')).map((b) => b.textContent);
-    expect(chips).toEqual(['1번 가', '3번 다']);
-    fireEvent.click(screen.getByRole('button', { name: '3번 다' }));
+    fireEvent.change(screen.getByLabelText('관련 학생'), { target: { value: '3번 다' } });
 
     fireEvent.click(screen.getByRole('radio', { name: /학부모/ }));
     fireEvent.change(container.querySelector('[name="parentRelation"]'), { target: { value: '아버지' } });
@@ -87,5 +85,33 @@ describe('PastCounselingRecordForm', () => {
       relatedStudents: [{ number: '3', name: '다' }],
     });
     expect(container.querySelector('[name="date"]').getAttribute('max')).toBe('2026-11-11');
+  });
+});
+
+describe('PastCounselingRecordForm 날짜', () => {
+  it('달력에서 누른 날짜가 상담 날짜로 채워진다(오늘 이후는 고를 수 없음)', () => {
+    const { container } = render(<PastCounselingRecordForm today="2026-11-11" defaultDate="2026-11-05" />);
+    const date = container.querySelector('[name="date"]');
+    expect(date.value).toBe('2026-11-05');
+    expect(date.getAttribute('max')).toBe('2026-11-11');
+  });
+});
+
+describe('상담 기록 카드의 지도 내용', () => {
+  it('목록 카드에 교사 지도 내용과 관련 학생이 함께 보인다', () => {
+    resetRecordsViewState();
+    render(
+      <RecordsViewManaged
+        now={now}
+        buildViewModel={buildViewModel}
+        completedRecords={[{
+          id: 'g1', date: '2026-11-10', time: '12:30', studentNumber: '8', studentName: '윤승유', topic: '친구관계',
+          status: 'completed', summary: '장난 중 다툼', teacherOpinion: '서로 사과하도록 지도함',
+          relatedStudents: [{ number: '5', name: '김온유' }],
+        }]}
+      />,
+    );
+    expect(document.querySelector('.record-guidance').textContent).toBe('🧑‍🏫 지도 내용서로 사과하도록 지도함');
+    expect(screen.getByText('5번 김온유')).toBeTruthy();
   });
 });

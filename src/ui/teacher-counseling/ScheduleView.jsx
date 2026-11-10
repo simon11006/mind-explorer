@@ -1,5 +1,4 @@
 import React from 'react';
-import './records-view.css';
 
 /*
  * 캘린더 그리드 자체(renderMonthlyCalendar)는 날짜 클릭마다 alert/confirm만 띄우는
@@ -12,7 +11,6 @@ export function ScheduleView({
   onPrevMonth = () => window.changeMonth?.(-1),
   onNextMonth = () => window.changeMonth?.(1),
   onShowScheduleForm = () => window.handleShowScheduleForm?.(),
-  onAddPastRecord,
 }) {
   return (
     <div className="schedule-container">
@@ -48,11 +46,6 @@ export function ScheduleView({
           <button className="btn btn-primary" type="button" onClick={onShowScheduleForm}>
             ➕ 새 상담 예약
           </button>
-          {onAddPastRecord ? (
-            <button className="btn btn-outline" type="button" onClick={onAddPastRecord}>
-              ✍️ 지난 상담 바로 기록
-            </button>
-          ) : null}
         </div>
       </div>
 

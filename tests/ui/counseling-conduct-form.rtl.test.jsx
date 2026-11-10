@@ -3,7 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import React from 'react';
 import { render, fireEvent, cleanup, waitFor, screen } from '@testing-library/react';
 import { CounselingConductForm, CounselingEditForm, CounselingRecordExtras } from '../../src/ui/teacher-counseling/CounselingConductForm.jsx';
-import { buildCounselingConductUpdate, buildCounselingEditUpdate, getCounselingTimeSlots, formatRelatedStudents } from '../../src/data/counseling-view-model.js';
+import { buildCounselingConductUpdate, buildCounselingEditUpdate, getCounselingTimeSlots, formatRelatedStudents, parseRelatedStudentsText } from '../../src/data/counseling-view-model.js';
 
 afterEach(cleanup);
 
@@ -19,26 +19,20 @@ const students = [
 ];
 
 describe('CounselingConductForm', () => {
-  it('관련 학생 목록에서 본인을 빼고 번호순으로 보여준다', async () => {
-    render(<CounselingConductForm schedule={schedule} loadStudents={() => Promise.resolve(students)} />);
-    await waitFor(() => expect(screen.getByText('3번 김하늘')).toBeTruthy());
-    const chips = Array.from(document.querySelectorAll('.related-student-chip')).map((b) => b.textContent);
-    expect(chips).toEqual(['3번 김하늘', '12번 박지민']);
+  it('관련 학생은 한 줄 직접 입력 칸이다', () => {
+    const { container } = render(<CounselingConductForm schedule={schedule} />);
+    const input = screen.getByLabelText('관련 학생');
+    expect(input.tagName).toBe('INPUT');
+    expect(input.getAttribute('type')).toBe('text');
+    expect(container.querySelectorAll('.related-student-chip')).toHaveLength(0);
   });
 
   it('제출 시 요약·교사 의견·관련 학생을 onSubmit으로 넘긴다', async () => {
     const onSubmit = vi.fn().mockResolvedValue();
-    const { container } = render(
-      <CounselingConductForm schedule={schedule} isPastCounseling loadStudents={() => Promise.resolve(students)} onSubmit={onSubmit} />,
-    );
-    await waitFor(() => expect(screen.getByText('12번 박지민')).toBeTruthy());
+    const { container } = render(<CounselingConductForm schedule={schedule} isPastCounseling onSubmit={onSubmit} />);
     expect(container.textContent).toContain('(늦은 기록)');
 
-    fireEvent.click(screen.getByText('12번 박지민'));
-    const extra = screen.getByLabelText('관련 학생 직접 입력');
-    fireEvent.change(extra, { target: { value: '2반 이도윤' } });
-    fireEvent.click(screen.getByText('추가'));
-
+    fireEvent.change(screen.getByLabelText('관련 학생'), { target: { value: '12번 박지민, 2반 이도윤' } });
     fireEvent.change(container.querySelector('[name="summary"]'), { target: { value: '친구와 다툼' } });
     fireEvent.change(container.querySelector('[name="result"]'), { target: { value: 'improved' } });
     fireEvent.change(container.querySelector('[name="teacherOpinion"]'), { target: { value: '서로 사과하도록 지도함' } });
@@ -49,17 +43,11 @@ describe('CounselingConductForm', () => {
     expect(data.summary).toBe('친구와 다툼');
     expect(data.result).toBe('improved');
     expect(data.teacherOpinion).toBe('서로 사과하도록 지도함');
+    expect(data.relatedStudentsText).toBeUndefined();
     expect(data.relatedStudents).toEqual([
       { number: '12', name: '박지민' },
       { number: null, name: '2반 이도윤' },
     ]);
-  });
-
-  it('학생 목록 조회가 실패해도 직접 입력 칸은 남는다', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    render(<CounselingConductForm schedule={schedule} loadStudents={() => Promise.reject(new Error('x'))} />);
-    await waitFor(() => expect(screen.getByText(/학생 목록을 불러오지 못했습니다/)).toBeTruthy());
-    expect(screen.getByLabelText('관련 학생 직접 입력')).toBeTruthy();
   });
 
   it('일정 삭제·닫기 버튼이 콜백을 부른다', () => {
@@ -86,6 +74,18 @@ describe('CounselingRecordExtras', () => {
     expect(container.textContent).toContain('3번 김하늘');
     expect(container.textContent).toContain('교사 의견 및 지도 내용');
     expect(container.textContent).toContain('지도함');
+  });
+});
+
+describe('parseRelatedStudentsText', () => {
+  it('번호가 있으면 번호와 이름으로, 없으면 이름만', () => {
+    expect(parseRelatedStudentsText('3번 김하늘, 박지민\n12 이서연、 3번 김하늘')).toEqual([
+      { number: '3', name: '김하늘' },
+      { number: null, name: '박지민' },
+      { number: '12', name: '이서연' },
+    ]);
+    expect(parseRelatedStudentsText('')).toEqual([]);
+    expect(parseRelatedStudentsText('2반 이도윤')).toEqual([{ number: null, name: '2반 이도윤' }]);
   });
 });
 
@@ -122,13 +122,11 @@ describe('CounselingEditForm', () => {
     teacherOpinion: '기존 의견',
   };
 
-  it('저장된 값(시간·관련 학생·교사 의견)을 미리 채운다', async () => {
-    const { container } = render(<CounselingEditForm record={record} loadStudents={() => Promise.resolve(students)} />);
-    await waitFor(() => expect(screen.getByText('12번 박지민')).toBeTruthy());
+  it('저장된 값(시간·관련 학생·교사 의견)을 미리 채운다', () => {
+    const { container } = render(<CounselingEditForm record={record} />);
     expect(container.querySelector('[name="time"]').value).toBe('12:40');
     expect(container.querySelector('[name="teacherOpinion"]').value).toBe('기존 의견');
-    expect(screen.getByText('3번 김하늘').getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByLabelText('2반 이도윤 삭제')).toBeTruthy();
+    expect(screen.getByLabelText('관련 학생').value).toBe('3번 김하늘, 2반 이도윤');
   });
 
   it('추가 상담 필요일 때만 다음 상담 예정일이 보이고, 숨겨져도 값은 제출된다', async () => {
@@ -140,7 +138,7 @@ describe('CounselingEditForm', () => {
     expect(nextSection.hidden).toBe(false);
     fireEvent.change(container.querySelector('[name="result"]'), { target: { value: 'resolved' } });
 
-    fireEvent.click(screen.getByLabelText('2반 이도윤 삭제'));
+    fireEvent.change(screen.getByLabelText('관련 학생'), { target: { value: '3번 김하늘' } });
     fireEvent.change(container.querySelector('[name="teacherOpinion"]'), { target: { value: '새 의견' } });
     fireEvent.submit(container.querySelector('form'));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));

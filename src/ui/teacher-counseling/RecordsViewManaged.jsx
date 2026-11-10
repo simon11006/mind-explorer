@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { RecordsView } from './RecordsView.jsx';
-import { applyRecordsTypeFilter } from '../../data/counseling-view-model.js';
+import { applyRecordsTypeFilter, formatRelatedStudents } from '../../data/counseling-view-model.js';
 import {
   getPeriodLabel, getSchoolYearRangeLabel, isRecordInPeriod, shiftPeriod, switchPeriodMode,
   sortRecordsByDateTime, buildCounselingRecordsCsv, getCounselingCsvFileName, getCounseleeLabel,
@@ -59,6 +59,8 @@ export function RecordsViewManaged({
   const toCard = (r) => ({
     ...buildViewModel(r),
     counseleeLabel: isParentCounseling(r) ? getCounseleeLabel(r) : null,
+    relatedText: formatRelatedStudents(r.relatedStudents) || null,
+    teacherOpinion: r.teacherOpinion || null,
   });
 
   let groups = null;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { normalizeRelatedStudents, formatRelatedStudents, getCounselingTimeSlots } from '../../data/counseling-view-model.js';
+import { formatRelatedStudents, parseRelatedStudentsText, getCounselingTimeSlots } from '../../data/counseling-view-model.js';
 import { getCounseleeLabel, isParentCounseling } from '../../data/counseling-records-export.js';
 import './counseling-conduct-form.css';
 
@@ -56,7 +56,7 @@ export function CounseleeField({ defaultCounselee = 'student', defaultRelation =
   );
 }
 
-// 우리 반 학생 목록(주 상담 학생 제외, 번호순). loadStudents가 없으면 'idle'.
+// 우리 반 학생 목록(excludeNumber 제외, 번호순). '지난 상담 바로 기록'의 학생 선택에 쓴다. loadStudents가 없으면 'idle'.
 export function useClassStudents(loadStudents, excludeNumber) {
   const [students, setStudents] = useState([]);
   const [state, setState] = useState(loadStudents ? 'loading' : 'idle');
@@ -76,7 +76,7 @@ export function useClassStudents(loadStudents, excludeNumber) {
         setState('ready');
       })
       .catch((error) => {
-        console.error('관련 학생 목록 조회 오류:', error);
+        console.error('학생 목록 조회 오류:', error);
         if (alive) setState('error');
       });
     return () => { alive = false; };
@@ -85,87 +85,28 @@ export function useClassStudents(loadStudents, excludeNumber) {
   return { students, state };
 }
 
-const sameStudent = (a, b) => a.number === b.number && a.name === b.name;
-
-// 관련 학생 선택 칸(우리 반 칩 + 직접 입력). value/onChange로 제어한다.
-export function RelatedStudentsField({ students = [], state = 'idle', value = [], onChange }) {
-  const [extraName, setExtraName] = useState('');
-  const isSelected = (s) => value.some((r) => sameStudent(r, s));
-  const set = (next) => onChange?.(normalizeRelatedStudents(next));
-
-  const toggleStudent = (s) => set(isSelected(s) ? value.filter((r) => !sameStudent(r, s)) : [...value, s]);
-  const addExtra = () => {
-    const name = extraName.trim();
-    if (!name) return;
-    set([...value, { number: null, name }]);
-    setExtraName('');
-  };
-  // 우리 반 칩으로 표시되지 않는 항목(직접 입력·이전에 저장된 다른 반 학생)은 아래에 따로 보여준다.
-  const extras = value.filter((r) => !students.some((s) => sameStudent(s, r)));
-
+// 관련 학생 칸: 한 줄 직접 입력('3번 김하늘, 박지민'). 제출 시 readRelatedStudents로 배열로 바꾼다.
+export function RelatedStudentsField({ id = 'related-students', defaultValue = [] }) {
   return (
     <div className="form-section">
-      <span className="section-label">관련 학생</span>
-      {state === 'loading' ? <p className="form-hint">학생 목록을 불러오는 중...</p> : null}
-      {state === 'error' ? (
-        <p className="form-hint">학생 목록을 불러오지 못했습니다. 아래 칸에 직접 입력해주세요.</p>
-      ) : null}
-      {students.length > 0 ? (
-        <div className="related-student-chips" role="group" aria-label="관련 학생 선택">
-          {students.map((s) => {
-            const on = isSelected(s);
-            return (
-              <button
-                key={`${s.number}|${s.name}`}
-                type="button"
-                className={`related-student-chip${on ? ' is-selected' : ''}`}
-                aria-pressed={on}
-                onClick={() => toggleStudent(s)}
-              >
-                {s.number}번 {s.name}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-      <div className="related-student-extra">
-        <input
-          type="text"
-          value={extraName}
-          placeholder="다른 반 학생 등 직접 입력"
-          aria-label="관련 학생 직접 입력"
-          onChange={(e) => setExtraName(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') { e.preventDefault(); addExtra(); }
-          }}
-        />
-        <button type="button" className="related-student-add" onClick={addExtra}>추가</button>
-      </div>
-      {extras.length > 0 ? (
-        <div className="related-student-chips">
-          {extras.map((s) => {
-            const label = s.number ? `${s.number}번 ${s.name}` : s.name;
-            return (
-              <button
-                key={`${s.number ?? ''}|${s.name}`}
-                type="button"
-                className="related-student-chip is-selected"
-                aria-label={`${label} 삭제`}
-                onClick={() => set(value.filter((r) => !sameStudent(r, s)))}
-              >
-                {label} ✕
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-      {value.length > 0 ? (
-        <small className="form-hint">선택됨: {formatRelatedStudents(value)}</small>
-      ) : (
-        <small className="form-hint">친구관계 상담처럼 함께 관련된 학생이 있으면 선택해주세요</small>
-      )}
+      <label className="section-label" htmlFor={id}>관련 학생</label>
+      <input
+        id={id}
+        className="conduct-field-full"
+        type="text"
+        name="relatedStudentsText"
+        defaultValue={formatRelatedStudents(defaultValue)}
+        placeholder="예: 3번 김하늘, 박지민 (쉼표로 구분)"
+      />
     </div>
   );
+}
+
+// 폼 데이터의 relatedStudentsText를 relatedStudents 배열로 바꿔 넣는다.
+export function readRelatedStudents(data) {
+  const next = { ...data, relatedStudents: parseRelatedStudentsText(data.relatedStudentsText) };
+  delete next.relatedStudentsText;
+  return next;
 }
 
 export function CounselingConductForm({
@@ -175,20 +116,16 @@ export function CounselingConductForm({
   avatarHtml = '',
   emotionIcon = '',
   minNextDate = '',
-  loadStudents,
   onSubmit,
   onDeleteSchedule,
   onClose,
 }) {
-  const { students, state: studentsState } = useClassStudents(loadStudents, schedule.studentNumber);
-  const [related, setRelated] = useState([]);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (submitting) return;
-    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
-    data.relatedStudents = normalizeRelatedStudents(related);
+    const data = readRelatedStudents(Object.fromEntries(new FormData(event.currentTarget).entries()));
     setSubmitting(true);
     try {
       await onSubmit?.(data);
@@ -266,7 +203,7 @@ export function CounselingConductForm({
             studentName={schedule.studentName}
           />
 
-          <RelatedStudentsField students={students} state={studentsState} value={related} onChange={setRelated} />
+          <RelatedStudentsField id="conduct-related" />
 
           <div className="form-row">
             <div className="form-col">
@@ -378,9 +315,7 @@ export function CounselingRecordExtras({ record, variant = 'detail' }) {
  * - innerHTML 안의 <script>가 실행되지 않아 '추가 상담 필요'를 골라도 다음 상담 예정일이 안 보이던 문제
  * 다음 상담 예정일 입력은 숨겨져 있어도 항상 폼에 남겨 기존처럼 저장된 값을 보존한다.
  */
-export function CounselingEditForm({ record, avatarHtml = '', minNextDate = '', loadStudents, onSubmit, onClose }) {
-  const { students, state: studentsState } = useClassStudents(loadStudents, record.studentNumber);
-  const [related, setRelated] = useState(() => normalizeRelatedStudents(record.relatedStudents));
+export function CounselingEditForm({ record, avatarHtml = '', minNextDate = '', onSubmit, onClose }) {
   const [result, setResult] = useState(record.result || '');
   const [submitting, setSubmitting] = useState(false);
   const timeSlots = getCounselingTimeSlots(record.time);
@@ -388,8 +323,7 @@ export function CounselingEditForm({ record, avatarHtml = '', minNextDate = '', 
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (submitting) return;
-    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
-    data.relatedStudents = normalizeRelatedStudents(related);
+    const data = readRelatedStudents(Object.fromEntries(new FormData(event.currentTarget).entries()));
     setSubmitting(true);
     try {
       await onSubmit?.(data);
@@ -445,7 +379,7 @@ export function CounselingEditForm({ record, avatarHtml = '', minNextDate = '', 
           studentName={record.studentName}
         />
 
-        <RelatedStudentsField students={students} state={studentsState} value={related} onChange={setRelated} />
+        <RelatedStudentsField id="edit-related" defaultValue={record.relatedStudents} />
 
         <div className="form-row">
           <div className="form-group">

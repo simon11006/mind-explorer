@@ -95,7 +95,25 @@
   vertical-align: middle;
 }
 
-/* 월간 일정 탭의 '새 상담 예약' 옆 '지난 상담 바로 기록' 버튼 간격 */
-.quick-actions-top .btn + .btn {
-  margin-left: 8px;
+/* 상담 기록 카드: 상담 내용 아래에 관련 학생·교사 지도 내용 */
+.record-extra-line {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--mte-legacy-555);
+  white-space: pre-wrap;
+}
+
+.record-extra-label {
+  display: inline-block;
+  margin-right: 6px;
+  font-weight: 700;
+  color: var(--mte-legacy-333);
+}
+
+.record-guidance {
+  padding: 6px 10px;
+  border-left: 3px solid var(--mte-legacy-667eea);
+  border-radius: 4px;
+  background: var(--mte-legacy-rgba-102-126-234-0p1);
 }

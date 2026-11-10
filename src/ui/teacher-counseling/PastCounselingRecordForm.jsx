@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { CounseleeField, RelatedStudentsField, useClassStudents } from './CounselingConductForm.jsx';
-import { normalizeRelatedStudents, getCounselingTimeSlots } from '../../data/counseling-view-model.js';
+import { CounseleeField, RelatedStudentsField, readRelatedStudents, useClassStudents } from './CounselingConductForm.jsx';
+import { getCounselingTimeSlots } from '../../data/counseling-view-model.js';
 import './counseling-conduct-form.css';
 
 export const COUNSELING_TOPICS = [
@@ -16,29 +16,19 @@ export const COUNSELING_TOPICS = [
  * 이미 끝난 상담을 예약 없이 바로 기록하는 폼. 날짜·내용 등을 한 번에 적으면 완료된 상담 기록으로
  * 저장된다(저장은 onSubmit이 맡는다 — past-record.js의 savePastCounselingRecord).
  */
-export function PastCounselingRecordForm({ loadStudents, today = '', defaultTime = '', onSubmit, onClose }) {
+export function PastCounselingRecordForm({ loadStudents, today = '', defaultDate = '', defaultTime = '', onSubmit, onClose }) {
   const { students, state: studentsState } = useClassStudents(loadStudents, null);
   const [studentKey, setStudentKey] = useState('');
-  const [related, setRelated] = useState([]);
   const [result, setResult] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const timeSlots = getCounselingTimeSlots(defaultTime);
 
-  const selectedNumber = studentKey.split('|')[0];
   const selectedName = studentKey.split('|').slice(1).join('|');
-  const relatedCandidates = students.filter((s) => s.number !== selectedNumber);
-
-  const handleStudentChange = (value) => {
-    setStudentKey(value);
-    const num = value.split('|')[0];
-    setRelated((prev) => prev.filter((r) => r.number !== num));
-  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (submitting) return;
-    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
-    data.relatedStudents = normalizeRelatedStudents(related);
+    const data = readRelatedStudents(Object.fromEntries(new FormData(event.currentTarget).entries()));
     setSubmitting(true);
     try {
       await onSubmit?.(data);
@@ -61,7 +51,7 @@ export function PastCounselingRecordForm({ loadStudents, today = '', defaultTime
                 id="past-student"
                 name="student"
                 value={studentKey}
-                onChange={(e) => handleStudentChange(e.target.value)}
+                onChange={(e) => setStudentKey(e.target.value)}
                 required
               >
                 <option value="">
@@ -91,7 +81,7 @@ export function PastCounselingRecordForm({ loadStudents, today = '', defaultTime
           <div className="form-row past-record-when">
             <div className="form-col">
               <label htmlFor="past-date">상담 날짜 <span className="required">*</span></label>
-              <input id="past-date" type="date" name="date" defaultValue={today} max={today || undefined} required />
+              <input id="past-date" type="date" name="date" defaultValue={defaultDate || today} max={today || undefined} required />
             </div>
             <div className="form-col">
               <label htmlFor="past-time">상담 시간 <span className="required">*</span></label>
@@ -120,12 +110,7 @@ export function PastCounselingRecordForm({ loadStudents, today = '', defaultTime
             />
           </div>
 
-          <RelatedStudentsField
-            students={relatedCandidates}
-            state={studentsState}
-            value={related}
-            onChange={setRelated}
-          />
+          <RelatedStudentsField id="past-related" />
 
           <div className="form-row">
             <div className="form-col">

@@ -361,7 +361,6 @@ function showScheduleView(contentArea) {
         onPrevMonth: () => changeMonth(-1),
         onNextMonth: () => changeMonth(1),
         onShowScheduleForm: () => handleShowScheduleForm(),
-        onAddPastRecord: () => openPastCounselingRecord(),
     });
 }
 
@@ -526,8 +525,6 @@ function handleScheduleClick(scheduleId, status) {
  */
 function showConductCounselingModal(schedule, isPastCounseling = false) {
     showModal(isPastCounseling ? '상담 기록 작성 (늦은 기록)' : '상담 진행', '<div id="counseling-conduct-root"></div>', 'medium');
-    const filters = TeacherDashboard.filters || {};
-    const teacherInfo = TeacherDashboard.teacherInfo || {};
     window.mountCounselingConductForm(document.getElementById('counseling-conduct-root'), {
         schedule,
         isPastCounseling,
@@ -535,7 +532,6 @@ function showConductCounselingModal(schedule, isPastCounseling = false) {
         avatarHtml: getStudentAvatarWithStyle(schedule.studentName, schedule.studentNumber, 'student-emoji'),
         emotionIcon: schedule.originalEmotion ? getEmotionIcon(schedule.originalEmotion) : '',
         minNextDate: getCurrentDate(),
-        loadStudents: () => window.getStudentsByClass(filters.school || teacherInfo.school, filters.grade || teacherInfo.grade, filters.class || teacherInfo.class),
         onSubmit: (data) => submitCounselingConduct(data, schedule.id),
         onDeleteSchedule: () => deleteScheduledRecord(schedule.id),
         onClose: () => hideModal(),
@@ -725,9 +721,10 @@ function showRecordsView(contentArea) {
     });
 }
 
-// '지난 상담 바로 기록' — 저장 후 목록을 다시 불러와 상담 기록 탭을 보여준다.
-function openPastCounselingRecord() {
+// '지난 상담 바로 기록' — 저장 후 목록을 다시 불러와 returnView 탭(상담 기록/월간 일정)을 보여준다.
+function openPastCounselingRecord(date = '', returnView = 'records') {
     window.openPastCounselingRecordModal({
+        date,
         afterSave: async () => {
             const teacherInfo = TeacherDashboard.teacherInfo;
             await loadCounselingData(
@@ -736,7 +733,7 @@ function openPastCounselingRecord() {
                 TeacherDashboard.filters.class || teacherInfo.class
             );
             updateHeaderStats();
-            switchCounselingView('records');
+            switchCounselingView(returnView);
         },
     });
 }
@@ -1252,6 +1249,11 @@ function changeMonth(direction) {
 }
 
 function selectCalendarDate(dateStr) {
+    // 오늘 이전 날짜는 예약 대신 그 날짜로 '지난 상담 바로 기록'을 연다.
+    if (dateStr < getCurrentDate()) {
+        openPastCounselingRecord(dateStr, 'schedule');
+        return;
+    }
     const selectedDate = new Date(dateStr);
     CounselingState.selectedDate = selectedDate;
 
@@ -1984,13 +1986,10 @@ function editCounselingRecord(recordId) {
  */
 function showEditCounselingModal(record) {
     showModal('상담 기록 수정', '<div id="counseling-edit-root"></div>', 'large');
-    const filters = TeacherDashboard.filters || {};
-    const teacherInfo = TeacherDashboard.teacherInfo || {};
     window.mountCounselingEditForm(document.getElementById('counseling-edit-root'), {
         record,
         avatarHtml: getStudentAvatarWithStyle(record.studentName, record.studentNumber, 'schedule-avatar-slim'),
         minNextDate: new Date().toISOString().split('T')[0],
-        loadStudents: () => window.getStudentsByClass(filters.school || teacherInfo.school, filters.grade || teacherInfo.grade, filters.class || teacherInfo.class),
         onSubmit: (data) => submitEditCounseling(data, record.id),
         onClose: () => hideModal(),
     });

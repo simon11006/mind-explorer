@@ -39,7 +39,7 @@ export async function savePastCounselingRecord(data, {
   return { id, ...record };
 }
 
-export function openPastCounselingRecordModal({ afterSave } = {}) {
+export function openPastCounselingRecordModal({ afterSave, date = '' } = {}) {
   window.showModal('지난 상담 바로 기록', '<div id="counseling-past-record-root"></div>', 'medium');
   const el = document.getElementById('counseling-past-record-root');
   if (!el) return null;
@@ -49,6 +49,7 @@ export function openPastCounselingRecordModal({ afterSave } = {}) {
   flushSync(() => {
     root.render(React.createElement(PastCounselingRecordForm, {
       today: getLocalDateString(now),
+      defaultDate: date,
       loadStudents: () => window.getStudentsByClass(ctx.school, ctx.grade, ctx.classNum),
       onClose: () => window.hideModal(),
       onSubmit: async (data) => {

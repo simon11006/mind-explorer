@@ -51,6 +51,14 @@ function RecordCard({ record, onView, onScheduleFollowUp, onDelete }) {
 
         <div className="summary-content-horizontal">
           <p className="summary-text-horizontal">{record.summary || '상담 내용이 기록되지 않았습니다.'}</p>
+          {record.relatedText ? (
+            <p className="record-extra-line"><span className="record-extra-label">👥 관련 학생</span>{record.relatedText}</p>
+          ) : null}
+          {record.teacherOpinion ? (
+            <p className="record-extra-line record-guidance">
+              <span className="record-extra-label">🧑‍🏫 지도 내용</span>{record.teacherOpinion}
+            </p>
+          ) : null}
         </div>
       </div>
 

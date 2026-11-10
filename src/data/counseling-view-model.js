@@ -189,6 +189,19 @@ export function normalizeRelatedStudents(list) {
   return out;
 }
 
+// '3번 김하늘, 박지민' 같은 직접 입력을 [{ number, name }]으로. 쉼표·줄바꿈·、로 구분한다.
+export function parseRelatedStudentsText(text) {
+  const items = String(text ?? '')
+    .split(/[,，、\n]+/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .map((t) => {
+      const m = /^(\d+)\s*번?\s+(.+)$/.exec(t) || /^(\d+)번\s*(.+)$/.exec(t);
+      return m ? { number: m[1], name: m[2].trim() } : { number: null, name: t };
+    });
+  return normalizeRelatedStudents(items);
+}
+
 export function formatRelatedStudents(list) {
   return normalizeRelatedStudents(list)
     .map((s) => (s.number ? `${s.number}번 ${s.name}` : s.name))
