@@ -19,7 +19,6 @@ import {
     getConsultationStatus as getConsultationStatusPure, getUrgencyText as getUrgencyTextPure,
     getResultText as getResultTextPure, getTopicIcon as getTopicIconPure, getResultIcon as getResultIconPure,
     formatActualDate as formatActualDatePure, getTimeAgo as getTimeAgoPure,
-    applyRecordsTypeFilter as applyRecordsTypeFilterPure,
     buildCounselingRequestViewModel as buildCounselingRequestViewModelPure,
     buildCounselingRecordViewModel as buildCounselingRecordViewModelPure,
     buildCounselingConductUpdate, buildCounselingEditUpdate,
@@ -63,8 +62,7 @@ let CounselingState = {
     currentMonth: new Date().getMonth(),
     currentYear: new Date().getFullYear(),
     autoRefreshInterval: null,
-    isTabActive: false,
-    recordsFilterType: 'all' // 상담 기록 탭의 결과 필터(React 전환 시 재마운트 후에도 유지하기 위해 상태로 저장)
+    isTabActive: false
 };
 
 function mountTeacherCounselingViewIfAvailable(container, opts = {}) {
@@ -363,6 +361,7 @@ function showScheduleView(contentArea) {
         onPrevMonth: () => changeMonth(-1),
         onNextMonth: () => changeMonth(1),
         onShowScheduleForm: () => handleShowScheduleForm(),
+        onAddPastRecord: () => openPastCounselingRecord(),
     });
 }
 
@@ -701,19 +700,6 @@ function getTopicIcon(topic) {
     return getTopicIconPure(topic);
 }
 
-function getMonthlyCompletedRecords(year, month) {
-    return CounselingState.counselingRecords.filter(record => {
-        if (record.status !== 'completed') return false;
-        const recordDate = new Date(record.date);
-        return recordDate.getFullYear() === year && recordDate.getMonth() === month;
-    });
-}
-
-// filterRecordsByType의 switch와 동일한 규칙(records 탭 전용 — filterRecords의 this-week/this-month와는 다름).
-function applyRecordsTypeFilter(records, filterType) {
-    return applyRecordsTypeFilterPure(records, filterType);
-}
-
 // renderRecordCard와 동일한 계산을 React용 평범한 객체로 만든다.
 function buildCounselingRecordViewModel(record) {
     return buildCounselingRecordViewModelPure(record, {
@@ -723,29 +709,35 @@ function buildCounselingRecordViewModel(record) {
     });
 }
 
-// #counseling-content가 'records' 탭일 때의 진입점.
+// #counseling-content가 'records' 탭일 때의 진입점. 기간(월별/학년도)·필터·내려받기는 React(RecordsViewManaged)가 맡는다.
 function showRecordsView(contentArea) {
     if (!contentArea) return;
-    if (!CounselingState.recordsCurrentYear) {
-        const now = new Date();
-        CounselingState.recordsCurrentYear = now.getFullYear();
-        CounselingState.recordsCurrentMonth = now.getMonth();
-    }
-
-    const filterType = CounselingState.recordsFilterType || 'all';
-    const monthly = getMonthlyCompletedRecords(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth);
-    const filtered = applyRecordsTypeFilter(monthly, filterType)
-        .sort((a, b) => new Date(a.date) - new Date(b.date));
+    const teacherInfo = TeacherDashboard.teacherInfo || {};
+    const filters = TeacherDashboard.filters || {};
     window.mountTeacherCounselingRecords(contentArea, {
-        records: filtered.map(buildCounselingRecordViewModel),
-        monthName: getMonthName(CounselingState.recordsCurrentYear, CounselingState.recordsCurrentMonth),
-        filterType,
-        onPrevMonth: () => changeRecordsMonth(-1),
-        onNextMonth: () => changeRecordsMonth(1),
-        onFilterChange: (value) => filterRecordsByType(value),
+        completedRecords: CounselingState.counselingRecords.filter(r => r.status === 'completed'),
+        buildViewModel: buildCounselingRecordViewModel,
+        classLabel: `${filters.grade || teacherInfo.grade}학년${filters.class || teacherInfo.class}반`,
         onView: (id) => viewRecordDetailModal(id),
         onScheduleFollowUp: (id) => scheduleFollowUp(id),
         onDelete: (id) => deleteRecord(id),
+        onAddPastRecord: () => openPastCounselingRecord(),
+    });
+}
+
+// '지난 상담 바로 기록' — 저장 후 목록을 다시 불러와 상담 기록 탭을 보여준다.
+function openPastCounselingRecord() {
+    window.openPastCounselingRecordModal({
+        afterSave: async () => {
+            const teacherInfo = TeacherDashboard.teacherInfo;
+            await loadCounselingData(
+                TeacherDashboard.filters.school || teacherInfo.school,
+                TeacherDashboard.filters.grade || teacherInfo.grade,
+                TeacherDashboard.filters.class || teacherInfo.class
+            );
+            updateHeaderStats();
+            switchCounselingView('records');
+        },
     });
 }
 
@@ -2146,46 +2138,6 @@ async function submitEditCounseling(data, recordId) {
 }
 
 /**
- * 월 이름 반환 함수
- */
-function getMonthName(year, month) {
-    const monthNames = ['1월', '2월', '3월', '4월', '5월', '6월', 
-                       '7월', '8월', '9월', '10월', '11월', '12월'];
-    return `${year}년 ${monthNames[month]}`;
-}
-
-/**
- * 상담 기록 월 변경 함수
- */
-function changeRecordsMonth(direction) {
-    // 현재 월 업데이트
-    CounselingState.recordsCurrentMonth += direction;
-    
-    // 년도 경계 처리
-    if (CounselingState.recordsCurrentMonth < 0) {
-        CounselingState.recordsCurrentMonth = 11;
-        CounselingState.recordsCurrentYear--;
-    } else if (CounselingState.recordsCurrentMonth > 11) {
-        CounselingState.recordsCurrentMonth = 0;
-        CounselingState.recordsCurrentYear++;
-    }
-    
-    // 화면 새로고침
-    switchCounselingView('records');
-}
-
-/**
- * 상담 결과 타입별 필터링 함수
- */
-// showRecordsView가 필터를 그려준다. 이 함수는 선택값을 상태에 저장하고
-// (재마운트해도 선택이 유지되도록) 화면을 다시 그리기만 한다.
-function filterRecordsByType(filterType) {
-    CounselingState.recordsFilterType = filterType;
-    const contentArea = document.getElementById('counseling-content');
-    showRecordsView(contentArea);
-}
-
-/**
  * 예정된 상담 기록 삭제 (캘린더에서 호출)
  */
 async function deleteScheduledRecord(recordId) {
@@ -2483,8 +2435,6 @@ window.showDaySchedules = showDaySchedules;
 window.editCounselingRecord = editCounselingRecord;
 window.deleteScheduledRecord = deleteScheduledRecord;
 window.deleteCompletedRecord = deleteCompletedRecord;
-window.changeRecordsMonth = changeRecordsMonth;
-window.filterRecordsByType = filterRecordsByType;
 window.refreshCounselingData = refreshCounselingData;
 // 인라인 onclick="handleScheduleClick(...)"이 bare 식별자로 참조함(동작 동일하게 명시적 노출).
 window.handleScheduleClick = handleScheduleClick;

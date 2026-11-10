@@ -98,6 +98,7 @@ describe('buildCounselingConductUpdate', () => {
     }, { teacherName: '선생님', now });
     expect(u).toEqual({
       status: 'completed', summary: 's', result: 'follow-up', studentCondition: null, notes: null,
+      counselee: 'student', parentRelation: null,
       relatedStudents: [{ number: '3', name: '김하늘' }], teacherOpinion: '의견',
       followUpNeeded: true, nextDate: '2026-11-20', completedAt: now.toISOString(), updatedBy: '선생님',
     });

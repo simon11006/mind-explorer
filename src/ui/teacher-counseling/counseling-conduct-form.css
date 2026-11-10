@@ -64,3 +64,51 @@
 .counseling-extras-pre {
   white-space: pre-wrap;
 }
+
+.counselee-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.counselee-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1.5px solid var(--mte-legacy-e9ecef);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mte-legacy-555);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.counselee-option input {
+  margin: 0;
+}
+
+.counselee-option.is-selected {
+  border-color: var(--mte-legacy-667eea);
+  background: var(--mte-legacy-rgba-102-126-234-0p1);
+  color: var(--mte-legacy-333);
+  font-weight: 600;
+}
+
+.counselee-options .counselee-relation {
+  width: auto;
+  padding: 6px 10px;
+  border: 1.5px solid var(--mte-legacy-e9ecef);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.past-record-intro {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--mte-legacy-rgba-102-126-234-0p1);
+  color: var(--mte-legacy-555);
+  font-size: 0.9rem;
+}

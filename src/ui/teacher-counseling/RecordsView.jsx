@@ -1,4 +1,5 @@
 import React from 'react';
+import './records-view.css';
 
 const AVATAR_STYLE_BASE = {
   color: 'white',
@@ -26,7 +27,10 @@ function RecordCard({ record, onView, onScheduleFollowUp, onDelete }) {
             {record.avatarIcon}
           </div>
           <div className="student-details-horizontal">
-            <h4 className="student-name-horizontal">{record.studentNumber}번 {record.displayName}</h4>
+            <h4 className="student-name-horizontal">
+              {record.studentNumber}번 {record.displayName}
+              {record.counseleeLabel ? <span className="counselee-badge">👪 {record.counseleeLabel}</span> : null}
+            </h4>
             <span className="record-date-horizontal">{record.dateLabel} {record.time || '시간미기록'}</span>
           </div>
         </div>
@@ -82,39 +86,86 @@ const FILTER_OPTIONS = [
   { value: 'ongoing', label: '지속 관찰' },
 ];
 
+function RecordsGrid({ records, onView, onScheduleFollowUp, onDelete }) {
+  return (
+    <div className="records-grid">
+      {records.map((record) => (
+        <RecordCard key={record.id} record={record} onView={onView} onScheduleFollowUp={onScheduleFollowUp} onDelete={onDelete} />
+      ))}
+    </div>
+  );
+}
+
 export function RecordsView({
   records = [],
+  groups = null,
+  totalCount,
   monthName = '',
+  periodMode = 'month',
+  periodRange = '',
   filterType = 'all',
-  onPrevMonth = () => window.changeRecordsMonth?.(-1),
-  onNextMonth = () => window.changeRecordsMonth?.(1),
-  onFilterChange = (value) => window.filterRecordsByType?.(value),
+  onPrevMonth = () => {},
+  onNextMonth = () => {},
+  onPeriodModeChange,
+  onFilterChange = () => {},
+  onDownload,
+  onAddPastRecord,
   onView = (id) => window.viewRecordDetailModal?.(id),
   onScheduleFollowUp = (id) => window.scheduleFollowUp?.(id),
   onDelete = (id) => window.deleteRecord?.(id),
 }) {
+  const count = totalCount ?? records.length;
   const header = (
     <div className="records-header-with-nav">
       <div className="records-title-with-nav">
         <div className="records-nav-section">
-          <button className="nav-btn" type="button" onClick={onPrevMonth}>◀</button>
+          <button className="nav-btn" type="button" aria-label={periodMode === 'schoolYear' ? '이전 학년도' : '이전 달'} onClick={onPrevMonth}>◀</button>
           <div className="records-title-section">
-            <h3>📝 {monthName} 상담 기록{records.length > 0 ? ` (${records.length}건)` : ''}</h3>
+            <h3>📝 {monthName} 상담 기록{count > 0 ? ` (${count}건)` : ''}</h3>
+            {periodRange ? <span className="records-period-range">{periodRange}</span> : null}
           </div>
-          <button className="nav-btn" type="button" onClick={onNextMonth}>▶</button>
+          <button className="nav-btn" type="button" aria-label={periodMode === 'schoolYear' ? '다음 학년도' : '다음 달'} onClick={onNextMonth}>▶</button>
         </div>
-        <div className="records-filter">
-          <select value={filterType} onChange={(event) => onFilterChange(event.target.value)}>
-            {FILTER_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
+        <div className="records-toolbar">
+          {onPeriodModeChange ? (
+            <div className="records-period-toggle" role="group" aria-label="보기 단위">
+              <button
+                type="button"
+                className={periodMode === 'month' ? 'is-active' : ''}
+                aria-pressed={periodMode === 'month'}
+                onClick={() => onPeriodModeChange('month')}
+              >
+                월별
+              </button>
+              <button
+                type="button"
+                className={periodMode === 'schoolYear' ? 'is-active' : ''}
+                aria-pressed={periodMode === 'schoolYear'}
+                onClick={() => onPeriodModeChange('schoolYear')}
+              >
+                학년도 전체
+              </button>
+            </div>
+          ) : null}
+          <div className="records-filter">
+            <select value={filterType} onChange={(event) => onFilterChange(event.target.value)}>
+              {FILTER_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </div>
+          {onDownload ? (
+            <button type="button" className="records-tool-btn" onClick={onDownload}>⬇️ 내려받기</button>
+          ) : null}
+          {onAddPastRecord ? (
+            <button type="button" className="records-tool-btn primary" onClick={onAddPastRecord}>✍️ 지난 상담 바로 기록</button>
+          ) : null}
         </div>
       </div>
     </div>
   );
 
-  if (records.length === 0) {
+  if (count === 0) {
     return (
       <div className="records-container">
         {header}
@@ -130,11 +181,16 @@ export function RecordsView({
   return (
     <div className="records-container">
       {header}
-      <div className="records-grid">
-        {records.map((record) => (
-          <RecordCard key={record.id} record={record} onView={onView} onScheduleFollowUp={onScheduleFollowUp} onDelete={onDelete} />
-        ))}
-      </div>
+      {groups ? (
+        groups.map((g) => (
+          <section className="records-month-group" key={g.key}>
+            <h4 className="records-month-heading">{g.label} <span>({g.records.length}건)</span></h4>
+            <RecordsGrid records={g.records} onView={onView} onScheduleFollowUp={onScheduleFollowUp} onDelete={onDelete} />
+          </section>
+        ))
+      ) : (
+        <RecordsGrid records={records} onView={onView} onScheduleFollowUp={onScheduleFollowUp} onDelete={onDelete} />
+      )}
     </div>
   );
 }

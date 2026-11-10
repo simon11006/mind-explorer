@@ -1,0 +1,101 @@
+/* 상담 기록 탭 헤더의 도구줄(월별/학년도 전환, 결과 필터, 내려받기, 지난 상담 바로 기록)과 학년도 월 묶음. */
+
+.records-header-with-nav .records-title-with-nav {
+  flex-direction: column;
+  gap: 14px;
+}
+
+.records-period-range {
+  font-size: 0.85rem;
+  color: var(--mte-legacy-888);
+}
+
+.records-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.records-toolbar .records-filter {
+  position: static;
+  transform: none;
+}
+
+.records-period-toggle {
+  display: inline-flex;
+  border: 2px solid var(--mte-legacy-667eea);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.records-period-toggle button {
+  padding: 7px 14px;
+  border: none;
+  background: #fff;
+  color: var(--mte-legacy-667eea);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.records-period-toggle button.is-active {
+  background: var(--mte-legacy-667eea);
+  color: #fff;
+}
+
+.records-tool-btn {
+  padding: 8px 14px;
+  border: 2px solid var(--mte-legacy-ccc);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mte-legacy-333);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.records-tool-btn:hover {
+  border-color: var(--mte-legacy-667eea);
+}
+
+.records-tool-btn.primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--mte-legacy-667eea), var(--mte-legacy-764ba2));
+  color: #fff;
+}
+
+.records-month-group + .records-month-group {
+  margin-top: 24px;
+}
+
+.records-month-heading {
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--mte-legacy-e9ecef);
+  font-size: 1.05rem;
+  color: var(--mte-legacy-333);
+}
+
+.records-month-heading span {
+  font-weight: 500;
+  color: var(--mte-legacy-888);
+}
+
+.counselee-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fff4e5;
+  color: #b45309;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* 월간 일정 탭의 '새 상담 예약' 옆 '지난 상담 바로 기록' 버튼 간격 */
+.quick-actions-top .btn + .btn {
+  margin-left: 8px;
+}

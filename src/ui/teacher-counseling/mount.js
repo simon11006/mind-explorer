@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { TeacherCounselingView, TeacherCounselingViewManaged } from './TeacherCounselingView.jsx';
 import { RequestsView } from './RequestsView.jsx';
-import { RecordsView } from './RecordsView.jsx';
+import { RecordsViewManaged } from './RecordsViewManaged.jsx';
 import { ScheduleView } from './ScheduleView.jsx';
 import { CounselingConductForm, CounselingEditForm, CounselingRecordExtras } from './CounselingConductForm.jsx';
 import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
@@ -71,7 +71,7 @@ export function mountTeacherCounselingRecords(container, opts = {}) {
     recordsRoots.set(el, root);
   }
   flushSync(() => {
-    root.render(React.createElement(RecordsView, opts));
+    root.render(React.createElement(RecordsViewManaged, opts));
   });
   return root;
 }

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { normalizeRelatedStudents, formatRelatedStudents, getCounselingTimeSlots } from '../../data/counseling-view-model.js';
+import { getCounseleeLabel, isParentCounseling } from '../../data/counseling-records-export.js';
 import './counseling-conduct-form.css';
 
 /*
@@ -11,8 +12,52 @@ function sortByNumber(a, b) {
   return (parseInt(a.number, 10) || 0) - (parseInt(b.number, 10) || 0);
 }
 
+const PARENT_RELATION_OPTIONS = ['어머니', '아버지', '보호자'];
+
+// 상담 대상: 학생 본인 / 학부모(관계). 폼 이름 counselee, parentRelation으로 제출된다.
+export function CounseleeField({ defaultCounselee = 'student', defaultRelation = '어머니', studentName = '' }) {
+  const [counselee, setCounselee] = useState(defaultCounselee === 'parent' ? 'parent' : 'student');
+  return (
+    <div className="form-section">
+      <span className="section-label">상담 대상</span>
+      <div className="counselee-options" role="radiogroup" aria-label="상담 대상">
+        <label className={`counselee-option${counselee === 'student' ? ' is-selected' : ''}`}>
+          <input
+            type="radio"
+            name="counselee"
+            value="student"
+            checked={counselee === 'student'}
+            onChange={() => setCounselee('student')}
+          />
+          🧒 학생{studentName ? ` (${studentName})` : ''}
+        </label>
+        <label className={`counselee-option${counselee === 'parent' ? ' is-selected' : ''}`}>
+          <input
+            type="radio"
+            name="counselee"
+            value="parent"
+            checked={counselee === 'parent'}
+            onChange={() => setCounselee('parent')}
+          />
+          👪 학부모
+        </label>
+        {counselee === 'parent' ? (
+          <select
+            className="counselee-relation"
+            name="parentRelation"
+            aria-label="학부모 관계"
+            defaultValue={PARENT_RELATION_OPTIONS.includes(defaultRelation) ? defaultRelation : '어머니'}
+          >
+            {PARENT_RELATION_OPTIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 // 우리 반 학생 목록(주 상담 학생 제외, 번호순). loadStudents가 없으면 'idle'.
-function useClassStudents(loadStudents, excludeNumber) {
+export function useClassStudents(loadStudents, excludeNumber) {
   const [students, setStudents] = useState([]);
   const [state, setState] = useState(loadStudents ? 'loading' : 'idle');
 
@@ -215,6 +260,12 @@ export function CounselingConductForm({
             />
           </div>
 
+          <CounseleeField
+            defaultCounselee={schedule.counselee}
+            defaultRelation={schedule.parentRelation}
+            studentName={schedule.studentName}
+          />
+
           <RelatedStudentsField students={students} state={studentsState} value={related} onChange={setRelated} />
 
           <div className="form-row">
@@ -281,45 +332,41 @@ export function CounselingConductForm({
   );
 }
 
-/* 저장된 기록에서 새 칸(관련 학생, 교사 의견 및 지도 내용)을 보여주는 조각. 값이 없으면 아무것도 그리지 않는다. */
+/* 저장된 기록에서 새 칸(상담 대상이 학부모일 때, 관련 학생, 교사 의견 및 지도 내용)을 보여주는 조각.
+ * 값이 없으면 아무것도 그리지 않는다. */
 export function CounselingRecordExtras({ record, variant = 'detail' }) {
+  const counseleeText = isParentCounseling(record) ? getCounseleeLabel(record) : '';
   const relatedText = formatRelatedStudents(record?.relatedStudents);
   const opinion = record?.teacherOpinion;
-  if (!relatedText && !opinion) return null;
+  if (!counseleeText && !relatedText && !opinion) return null;
+
+  const rows = [
+    counseleeText ? { key: 'counselee', icon: '👪', title: '상담 대상', text: counseleeText } : null,
+    relatedText ? { key: 'related', icon: '👥', title: '관련 학생', text: relatedText } : null,
+    opinion ? { key: 'opinion', icon: '🧑‍🏫', title: '교사 의견 및 지도 내용', text: opinion, pre: true } : null,
+  ].filter(Boolean);
 
   if (variant === 'report') {
     return (
       <>
-        {relatedText ? (
-          <div className="report-item-row">
-            <div className="report-item-title">👥 관련 학생</div>
-            <div className="report-item-content">{relatedText}</div>
+        {rows.map((r) => (
+          <div className="report-item-row" key={r.key}>
+            <div className="report-item-title">{r.icon} {r.title}</div>
+            <div className={`report-item-content${r.pre ? ' counseling-extras-pre' : ''}`}>{r.text}</div>
           </div>
-        ) : null}
-        {opinion ? (
-          <div className="report-item-row">
-            <div className="report-item-title">🧑‍🏫 교사 의견 및 지도 내용</div>
-            <div className="report-item-content counseling-extras-pre">{opinion}</div>
-          </div>
-        ) : null}
+        ))}
       </>
     );
   }
 
   return (
     <>
-      {relatedText ? (
-        <div className="detail-item">
-          <strong>관련 학생:</strong>
-          <p>{relatedText}</p>
+      {rows.map((r) => (
+        <div className="detail-item" key={r.key}>
+          <strong>{r.title}:</strong>
+          <p className={r.pre ? 'counseling-extras-pre' : undefined}>{r.text}</p>
         </div>
-      ) : null}
-      {opinion ? (
-        <div className="detail-item">
-          <strong>교사 의견 및 지도 내용:</strong>
-          <p className="counseling-extras-pre">{opinion}</p>
-        </div>
-      ) : null}
+      ))}
     </>
   );
 }
@@ -391,6 +438,12 @@ export function CounselingEditForm({ record, avatarHtml = '', minNextDate = '', 
             required
           />
         </div>
+
+        <CounseleeField
+          defaultCounselee={record.counselee}
+          defaultRelation={record.parentRelation}
+          studentName={record.studentName}
+        />
 
         <RelatedStudentsField students={students} state={studentsState} value={related} onChange={setRelated} />
 

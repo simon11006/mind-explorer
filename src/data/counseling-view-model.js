@@ -195,11 +195,21 @@ export function formatRelatedStudents(list) {
     .join(', ');
 }
 
+// 상담 대상: 학생 본인(student) 또는 학부모(parent, 관계: 어머니/아버지/보호자 등).
+export function normalizeCounselee(data) {
+  if (data?.counselee === 'parent') {
+    const rel = String(data.parentRelation ?? '').trim();
+    return { counselee: 'parent', parentRelation: rel || null };
+  }
+  return { counselee: 'student', parentRelation: null };
+}
+
 export function buildCounselingConductUpdate(data, { teacherName, now = new Date() } = {}) {
   const teacherOpinion = String(data.teacherOpinion ?? '').trim();
   return {
     status: 'completed',
     summary: data.summary,
+    ...normalizeCounselee(data),
     result: data.result,
     studentCondition: data.studentCondition || null,
     notes: data.notes || null,
@@ -234,6 +244,7 @@ export function buildCounselingEditUpdate(data, { teacherName, now = new Date() 
     time: data.time,
     location: data.location,
     summary: data.summary,
+    ...normalizeCounselee(data),
     result: data.result,
     studentCondition: data.studentCondition || null,
     notes: data.notes || null,
