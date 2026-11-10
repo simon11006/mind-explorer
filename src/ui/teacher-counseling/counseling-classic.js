@@ -22,6 +22,7 @@ import {
     applyRecordsTypeFilter as applyRecordsTypeFilterPure,
     buildCounselingRequestViewModel as buildCounselingRequestViewModelPure,
     buildCounselingRecordViewModel as buildCounselingRecordViewModelPure,
+    buildCounselingConductUpdate,
 } from '../../data/counseling-view-model.js';
 
 // 상담 record/request Firestore 쓰기 경계.
@@ -522,124 +523,24 @@ function handleScheduleClick(scheduleId, status) {
 }
 
 /**
- * 상담 진행 모달 표시 (개선된 컴팩트 UI)
+ * 상담 진행 모달 표시 — 폼은 React(CounselingConductForm)가 그린다.
  */
 function showConductCounselingModal(schedule, isPastCounseling = false) {
-    const modalContent = `
-        <div class="counseling-conduct-container-v2">
-            <!-- 헤더 정보 (한 줄로 압축) -->
-            <div class="conduct-header">
-                <div class="student-basic">
-                    ${getStudentAvatarWithStyle(schedule.studentName, schedule.studentNumber, 'student-emoji')}
-                    <div class="student-info">
-                        <h3>${schedule.studentNumber}번 ${schedule.studentName}</h3>
-                        <span class="topic-label">${schedule.topic}</span>
-                    </div>
-                </div>
-                <div class="datetime-info">
-                    <div class="date-time">
-                        ${formatDateKorean(schedule.date)} ${schedule.time}
-                        ${isPastCounseling ? '<span style="color: #ff6b6b; font-size: 0.9em; margin-left: 8px;">(늦은 기록)</span>' : ''}
-                    </div>
-                    <div class="location">📍 ${schedule.location}</div>
-                </div>
-            </div>
-
-            <!-- 사전 준비사항 표시 -->
-            ${schedule.preparation ? `
-                <div class="preparation-info">
-                    <div class="prep-header">
-                        <span class="prep-icon">📋</span>
-                        <span class="prep-title">사전 준비사항</span>
-                    </div>
-                    <div class="prep-content">${schedule.preparation}</div>
-                </div>
-            ` : ''}
-
-            <!-- 추가 정보 (있는 경우만 표시) -->
-            ${(schedule.originalEmotion || schedule.originalReason) ? `
-                <div class="context-info">
-                    ${schedule.originalEmotion ? `
-                        <span class="context-item">
-                            <span class="context-icon">💭</span>
-                            <span class="context-text">감정: ${getEmotionIcon(schedule.originalEmotion)} ${schedule.originalEmotion}</span>
-                        </span>
-                    ` : ''}
-                    ${schedule.originalReason ? `
-                        <span class="context-item">
-                            <span class="context-icon">💬</span>
-                            <span class="context-text">"${schedule.originalReason}"</span>
-                        </span>
-                    ` : ''}
-                </div>
-            ` : ''}
-
-            <!-- 상담 기록 폼 (컴팩트 레이아웃) -->
-            <form onsubmit="submitCounselingConduct(event, '${schedule.id}')">
-                <div class="conduct-form">
-                    <!-- 상담 내용 (전체 폭) -->
-                    <div class="form-section">
-                        <label class="section-label">상담 내용 요약 <span class="required">*</span></label>
-                        <textarea name="summary" rows="3" 
-                                  placeholder="오늘 상담한 주요 내용을 간단히 작성해주세요" required></textarea>
-                    </div>
-
-                    <!-- 결과 및 평가 (2열) -->
-                    <div class="form-row">
-                        <div class="form-col">
-                            <label>상담 결과 <span class="required">*</span></label>
-                            <select name="result" required>
-                                <option value="">선택하세요</option>
-                                <option value="resolved">✅ 문제 해결됨</option>
-                                <option value="improved">📈 개선됨</option>
-                                <option value="ongoing">👀 지속 관찰 필요</option>
-                                <option value="follow-up">🔄 추가 상담 필요</option>
-                            </select>
-                        </div>
-                        <div class="form-col">
-                            <label>학생 상태</label>
-                            <select name="studentCondition">
-                                <option value="">선택하세요</option>
-                                <option value="excellent">😊 매우 좋음</option>
-                                <option value="good">🙂 좋음</option>
-                                <option value="normal">😐 보통</option>
-                                <option value="concern">😟 우려</option>
-                                <option value="serious">😰 심각</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- 메모 및 후속 조치 -->
-                    <div class="form-row">
-                        <div class="form-col">
-                            <label>추가 메모</label>
-                            <textarea name="notes" rows="2" 
-                                      placeholder="특이사항, 학부모 상담 필요 여부 등"></textarea>
-                        </div>
-                        <div class="form-col">
-                            <label>다음 상담 예정일</label>
-                            <input type="date" name="nextDate" min="${getCurrentDate()}">
-                            <small class="form-hint">추가 상담이 필요한 경우만</small>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="conduct-actions">
-                    <button type="submit" class="btn-conduct-primary">
-                        ✅ 상담 완료
-                    </button>
-                    <button type="button" class="btn-conduct-danger" onclick="deleteScheduledRecord('${schedule.id}')">
-                        🗑️ 일정 삭제
-                    </button>
-                    <button type="button" class="btn-conduct-cancel" onclick="hideModal()">
-                        닫기
-                    </button>
-                </div>
-            </form>
-        </div>
-    `;
-
-    showModal(isPastCounseling ? '상담 기록 작성 (늦은 기록)' : '상담 진행', modalContent, 'medium');
+    showModal(isPastCounseling ? '상담 기록 작성 (늦은 기록)' : '상담 진행', '<div id="counseling-conduct-root"></div>', 'medium');
+    const filters = TeacherDashboard.filters || {};
+    const teacherInfo = TeacherDashboard.teacherInfo || {};
+    window.mountCounselingConductForm(document.getElementById('counseling-conduct-root'), {
+        schedule,
+        isPastCounseling,
+        dateLabel: formatDateKorean(schedule.date),
+        avatarHtml: getStudentAvatarWithStyle(schedule.studentName, schedule.studentNumber, 'student-emoji'),
+        emotionIcon: schedule.originalEmotion ? getEmotionIcon(schedule.originalEmotion) : '',
+        minNextDate: getCurrentDate(),
+        loadStudents: () => window.getStudentsByClass(filters.school || teacherInfo.school, filters.grade || teacherInfo.grade, filters.class || teacherInfo.class),
+        onSubmit: (data) => submitCounselingConduct(data, schedule.id),
+        onDeleteSchedule: () => deleteScheduledRecord(schedule.id),
+        onClose: () => hideModal(),
+    });
 }
 
 /**
@@ -682,8 +583,10 @@ function showCompletedCounselingModal(schedule) {
                     <div class="detail-item">
                         <strong>특이사항:</strong>
                         <p>${schedule.notes}</p>
-                    </div>
+                        <div id="counseling-record-extras-root"></div>
+            </div>
                 ` : ''}
+                <div id="counseling-record-extras-root"></div>
             </div>
 
             <div class="form-actions">
@@ -706,17 +609,13 @@ function showCompletedCounselingModal(schedule) {
     `;
 
     showModal('상담 기록', modalContent, 'medium');
+    window.mountCounselingRecordExtras(document.getElementById('counseling-record-extras-root'), { record: schedule });
 }
 
 /**
  * 상담 진행 완료 제출 (오류 수정 버전)
  */
-async function submitCounselingConduct(event, scheduleId) {
-    event.preventDefault();
-
-    const formData = new FormData(event.target);
-    const data = Object.fromEntries(formData.entries());
-
+async function submitCounselingConduct(data, scheduleId) {
     showLoading('상담 기록 저장 중...');
 
     try {
@@ -730,17 +629,7 @@ async function submitCounselingConduct(event, scheduleId) {
         }
 
         // 문서가 존재하면 업데이트
-        const scheduleUpdate = {
-            status: 'completed',
-            summary: data.summary,
-            result: data.result,
-            studentCondition: data.studentCondition || null,
-            notes: data.notes || null,
-            followUpNeeded: data.result === 'follow-up',
-            nextDate: data.nextDate || null,
-            completedAt: new Date().toISOString(),
-            updatedBy: TeacherDashboard.teacherInfo?.name || 'Unknown'
-        };
+        const scheduleUpdate = buildCounselingConductUpdate(data, { teacherName: TeacherDashboard.teacherInfo?.name });
         await updateCounselingRecord(scheduleId, scheduleUpdate, {
             db: window.db, doc: window.doc, updateDoc: window.updateDoc,
         });
@@ -1934,6 +1823,8 @@ function viewRecordDetailModal(recordId) {
                 </div>
             ` : ''}
 
+            <div id="counseling-report-extras-root"></div>
+
             <!-- 사전 감정상태 (필요시만) -->
             ${record.originalEmotion ? `
                 <div class="report-item-row">
@@ -1985,6 +1876,7 @@ function viewRecordDetailModal(recordId) {
     `;
 
     showModal('', modalContent, 'large');
+    window.mountCounselingRecordExtras(document.getElementById('counseling-report-extras-root'), { record, variant: 'report' });
 }
 
 function scheduleFollowUp(recordId) {

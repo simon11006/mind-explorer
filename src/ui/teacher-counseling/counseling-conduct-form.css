@@ -1,0 +1,66 @@
+/* 상담 진행 폼(React)의 새 칸: 관련 학생 선택, 교사 의견 및 지도 내용. 기존 .conduct-form 규칙을 그대로 쓰고 새 요소만 정의한다. */
+
+.conduct-late-badge {
+  color: #ff6b6b;
+  font-size: 0.9em;
+  margin-left: 8px;
+}
+
+.conduct-form .conduct-field-full {
+  width: 100%;
+}
+
+.related-student-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 140px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+}
+
+.related-student-chip {
+  padding: 5px 10px;
+  border: 1.5px solid var(--mte-legacy-e9ecef);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--mte-legacy-555);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.related-student-chip:hover {
+  border-color: var(--mte-legacy-667eea);
+}
+
+.related-student-chip.is-selected {
+  background: var(--mte-legacy-667eea);
+  border-color: var(--mte-legacy-667eea);
+  color: #fff;
+}
+
+.related-student-extra {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.conduct-form .related-student-extra input {
+  flex: 1;
+  min-width: 0;
+}
+
+.related-student-add {
+  padding: 0 14px;
+  border: 1.5px solid var(--mte-legacy-667eea);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mte-legacy-667eea);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.counseling-extras-pre {
+  white-space: pre-wrap;
+}

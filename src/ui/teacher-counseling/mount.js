@@ -5,6 +5,7 @@ import { TeacherCounselingView, TeacherCounselingViewManaged } from './TeacherCo
 import { RequestsView } from './RequestsView.jsx';
 import { RecordsView } from './RecordsView.jsx';
 import { ScheduleView } from './ScheduleView.jsx';
+import { CounselingConductForm, CounselingRecordExtras } from './CounselingConductForm.jsx';
 import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
 
 // #tab-content는 today/tests/students/counseling/resource-share 탭이 전부 공유하는 노드라
@@ -113,4 +114,33 @@ export function unmountTeacherCounselingSchedule(container) {
     root.unmount();
     scheduleRoots.delete(el);
   }
+}
+
+// 모달(.modal-body) 안의 자리표시 div에 그리는 루트들. hideModal()이 innerHTML을 비우면
+// 노드째 사라지므로, 같은 노드에 다시 그릴 때만 기존 루트를 재사용한다.
+const modalRoots = new WeakMap();
+
+function renderIntoModalNode(container, element) {
+  const el = typeof container === 'string' ? document.getElementById(container) : container;
+  if (!el) {
+    console.warn('counseling modal mount: container not found:', container);
+    return null;
+  }
+  let root = modalRoots.get(el);
+  if (!root) {
+    root = createRoot(el);
+    modalRoots.set(el, root);
+  }
+  flushSync(() => {
+    root.render(element);
+  });
+  return root;
+}
+
+export function mountCounselingConductForm(container, opts = {}) {
+  return renderIntoModalNode(container, React.createElement(CounselingConductForm, opts));
+}
+
+export function mountCounselingRecordExtras(container, opts = {}) {
+  return renderIntoModalNode(container, React.createElement(CounselingRecordExtras, opts));
 }

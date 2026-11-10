@@ -170,3 +170,44 @@ export function buildCounselingRecordViewModel(record, deps = {}) {
     followUpNeeded: record.followUpNeeded,
   };
 }
+
+// 상담 진행(늦은 기록 포함) 폼 → counselingRecords 업데이트 payload.
+// relatedStudents: [{ number, name }] (주 상담 학생 외 관련 학생), teacherOpinion: 교사 의견 및 지도 내용.
+export function normalizeRelatedStudents(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const s of list) {
+    const name = String(s?.name ?? '').trim();
+    if (!name) continue;
+    const number = s?.number == null || s.number === '' ? null : String(s.number);
+    const key = `${number ?? ''}|${name}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ number, name });
+  }
+  return out;
+}
+
+export function formatRelatedStudents(list) {
+  return normalizeRelatedStudents(list)
+    .map((s) => (s.number ? `${s.number}번 ${s.name}` : s.name))
+    .join(', ');
+}
+
+export function buildCounselingConductUpdate(data, { teacherName, now = new Date() } = {}) {
+  const teacherOpinion = String(data.teacherOpinion ?? '').trim();
+  return {
+    status: 'completed',
+    summary: data.summary,
+    result: data.result,
+    studentCondition: data.studentCondition || null,
+    notes: data.notes || null,
+    relatedStudents: normalizeRelatedStudents(data.relatedStudents),
+    teacherOpinion: teacherOpinion || null,
+    followUpNeeded: data.result === 'follow-up',
+    nextDate: data.nextDate || null,
+    completedAt: now.toISOString(),
+    updatedBy: teacherName || 'Unknown',
+  };
+}
