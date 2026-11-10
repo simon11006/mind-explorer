@@ -211,3 +211,37 @@ export function buildCounselingConductUpdate(data, { teacherName, now = new Date
     updatedBy: teacherName || 'Unknown',
   };
 }
+
+// 상담 시간 선택지(08:30~17:00, 5분 단위). 저장된 시간이 목록에 없으면 앞에 넣어 그대로 유지한다.
+export function getCounselingTimeSlots(selected) {
+  const slots = [];
+  for (let hour = 8; hour <= 17; hour++) {
+    const startMinute = hour === 8 ? 30 : 0;
+    const endMinute = hour === 17 ? 0 : 55;
+    for (let minute = startMinute; minute <= endMinute; minute += 5) {
+      slots.push(`${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`);
+    }
+  }
+  if (selected && !slots.includes(selected)) slots.unshift(selected);
+  return slots;
+}
+
+// 상담 기록 수정 폼 → counselingRecords 업데이트 payload(기존 submitEditCounseling 필드 + 새 칸).
+export function buildCounselingEditUpdate(data, { teacherName, now = new Date() } = {}) {
+  const teacherOpinion = String(data.teacherOpinion ?? '').trim();
+  return {
+    date: data.date,
+    time: data.time,
+    location: data.location,
+    summary: data.summary,
+    result: data.result,
+    studentCondition: data.studentCondition || null,
+    notes: data.notes || null,
+    relatedStudents: normalizeRelatedStudents(data.relatedStudents),
+    teacherOpinion: teacherOpinion || null,
+    followUpNeeded: data.result === 'follow-up',
+    nextDate: data.nextDate || null,
+    updatedAt: now.toISOString(),
+    updatedBy: teacherName || 'Unknown',
+  };
+}

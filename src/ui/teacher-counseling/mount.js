@@ -5,7 +5,7 @@ import { TeacherCounselingView, TeacherCounselingViewManaged } from './TeacherCo
 import { RequestsView } from './RequestsView.jsx';
 import { RecordsView } from './RecordsView.jsx';
 import { ScheduleView } from './ScheduleView.jsx';
-import { CounselingConductForm, CounselingRecordExtras } from './CounselingConductForm.jsx';
+import { CounselingConductForm, CounselingEditForm, CounselingRecordExtras } from './CounselingConductForm.jsx';
 import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
 
 // #tab-content는 today/tests/students/counseling/resource-share 탭이 전부 공유하는 노드라
@@ -143,4 +143,8 @@ export function mountCounselingConductForm(container, opts = {}) {
 
 export function mountCounselingRecordExtras(container, opts = {}) {
   return renderIntoModalNode(container, React.createElement(CounselingRecordExtras, opts));
+}
+
+export function mountCounselingEditForm(container, opts = {}) {
+  return renderIntoModalNode(container, React.createElement(CounselingEditForm, opts));
 }

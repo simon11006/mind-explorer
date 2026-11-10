@@ -22,7 +22,7 @@ import {
     applyRecordsTypeFilter as applyRecordsTypeFilterPure,
     buildCounselingRequestViewModel as buildCounselingRequestViewModelPure,
     buildCounselingRecordViewModel as buildCounselingRecordViewModelPure,
-    buildCounselingConductUpdate,
+    buildCounselingConductUpdate, buildCounselingEditUpdate,
 } from '../../data/counseling-view-model.js';
 
 // 상담 record/request Firestore 쓰기 경계.
@@ -1988,162 +1988,33 @@ function editCounselingRecord(recordId) {
 }
 
 /**
- * 상담 기록 수정 모달 표시
+ * 상담 기록 수정 모달 표시 — 폼은 React(CounselingEditForm)가 그린다.
  */
 function showEditCounselingModal(record) {
-    const modalContent = `
-        <div class="counseling-conduct-container">
-            <div class="schedule-info-card-slim">
-                <div class="schedule-header-slim">
-                    ${getStudentAvatarWithStyle(record.studentName, record.studentNumber, 'schedule-avatar-slim')}
-                    <div class="schedule-title-slim">${record.studentNumber}번 ${record.studentName}</div>
-                </div>
-                <div class="schedule-info-slim">
-                    주제: ${record.topic}
-                </div>
-            </div>
-
-            <form id="edit-counseling-form" onsubmit="submitEditCounseling(event, '${record.id}')">
-                <!-- 상담 일시 수정 추가 -->
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="edit-date">상담 날짜 <span class="required">*</span></label>
-                        <input 
-                            type="date" 
-                            id="edit-date" 
-                            name="date" 
-                            value="${record.date}" 
-                            required>
-                    </div>
-                    <div class="form-group">
-                        <label for="edit-time">상담 시간 <span class="required">*</span></label>
-                        <select id="edit-time" name="time" required>
-                            ${getTimeOptions(record.time)}
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="edit-location">상담 장소 <span class="required">*</span></label>
-                    <input 
-                        type="text" 
-                        id="edit-location" 
-                        name="location" 
-                        value="${record.location || '교실'}" 
-                        required>
-                </div>
-
-                <div class="form-section">
-                    <label for="edit-summary">상담 내용 <span class="required">*</span></label>
-                    <textarea 
-                        id="edit-summary" 
-                        name="summary" 
-                        rows="4" 
-                        placeholder="상담에서 나눈 주요 내용을 기록해주세요"
-                        required>${record.summary || record.content || ''}</textarea>
-                </div>
-
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="edit-result">상담 결과 <span class="required">*</span></label>
-                        <select id="edit-result" name="result" required>
-                            <option value="">결과를 선택하세요</option>
-                            <option value="resolved" ${record.result === 'resolved' ? 'selected' : ''}>✅ 문제 해결됨</option>
-                            <option value="improved" ${record.result === 'improved' ? 'selected' : ''}>📈 개선됨</option>
-                            <option value="ongoing" ${record.result === 'ongoing' ? 'selected' : ''}>👀 지속 관찰 필요</option>
-                            <option value="follow-up" ${record.result === 'follow-up' ? 'selected' : ''}>🔄 추가 상담 필요</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="edit-condition">학생 상태</label>
-                        <select id="edit-condition" name="studentCondition">
-                            <option value="">상태를 선택하세요</option>
-                            <option value="excellent" ${record.studentCondition === 'excellent' ? 'selected' : ''}>😊 매우 좋음</option>
-                            <option value="good" ${record.studentCondition === 'good' ? 'selected' : ''}>🙂 좋음</option>
-                            <option value="normal" ${record.studentCondition === 'normal' ? 'selected' : ''}>😐 보통</option>
-                            <option value="concern" ${record.studentCondition === 'concern' ? 'selected' : ''}>😟 우려</option>
-                            <option value="serious" ${record.studentCondition === 'serious' ? 'selected' : ''}>😰 심각</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="form-section">
-                    <label for="edit-notes">추가 관찰사항</label>
-                    <textarea 
-                        id="edit-notes" 
-                        name="notes" 
-                        rows="3" 
-                        placeholder="특이사항이나 추가 관찰사항을 기록해주세요">${record.notes || ''}</textarea>
-                </div>
-
-                <div id="edit-followup-section" style="display: ${record.result === 'follow-up' ? 'block' : 'none'};">
-                    <div class="form-section">
-                        <label for="edit-next-date">다음 상담 예정일</label>
-                        <input 
-                            type="date" 
-                            id="edit-next-date" 
-                            name="nextDate" 
-                            value="${record.nextDate || ''}"
-                            min="${new Date().toISOString().split('T')[0]}">
-                    </div>
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">
-                        💾 수정 완료
-                    </button>
-                    <button type="button" class="btn btn-secondary" onclick="hideModal()">
-                        취소
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <script>
-            // 상담 결과 변경시 추가 상담 섹션 표시/숨김
-            document.getElementById('edit-result').addEventListener('change', function() {
-                const followUpSection = document.getElementById('edit-followup-section');
-                if (this.value === 'follow-up') {
-                    followUpSection.style.display = 'block';
-                } else {
-                    followUpSection.style.display = 'none';
-                }
-            });
-        </script>
-    `;
-
-    showModal('상담 기록 수정', modalContent, 'large');
+    showModal('상담 기록 수정', '<div id="counseling-edit-root"></div>', 'large');
+    const filters = TeacherDashboard.filters || {};
+    const teacherInfo = TeacherDashboard.teacherInfo || {};
+    window.mountCounselingEditForm(document.getElementById('counseling-edit-root'), {
+        record,
+        avatarHtml: getStudentAvatarWithStyle(record.studentName, record.studentNumber, 'schedule-avatar-slim'),
+        minNextDate: new Date().toISOString().split('T')[0],
+        loadStudents: () => window.getStudentsByClass(filters.school || teacherInfo.school, filters.grade || teacherInfo.grade, filters.class || teacherInfo.class),
+        onSubmit: (data) => submitEditCounseling(data, record.id),
+        onClose: () => hideModal(),
+    });
 }
 
 /**
  * 상담 기록 수정 제출
  */
-async function submitEditCounseling(event, recordId) {
-    event.preventDefault();
-
-    const formData = new FormData(event.target);
-    const data = Object.fromEntries(formData.entries());
-
+async function submitEditCounseling(data, recordId) {
     showLoading('상담 기록 수정 중...');
 
     try {
         const recordDoc = doc(window.db, "counselingRecords", recordId);
         
         // 수정할 데이터 준비
-        const updateData = {
-            date: data.date,
-            time: data.time,
-            location: data.location,
-            summary: data.summary,
-            result: data.result,
-            studentCondition: data.studentCondition || null,
-            notes: data.notes || null,
-            followUpNeeded: data.result === 'follow-up',
-            nextDate: data.nextDate || null,
-            updatedAt: new Date().toISOString(),
-            updatedBy: TeacherDashboard.teacherInfo?.name || 'Unknown'
-        };
+        const updateData = buildCounselingEditUpdate(data, { teacherName: TeacherDashboard.teacherInfo?.name });
         
         console.log('🔄 Firebase 업데이트 요청 데이터:', {
             recordId: recordId,
