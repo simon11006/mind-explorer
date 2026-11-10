@@ -2296,6 +2296,9 @@ window.generateClassEmotionAnalysis = generateClassEmotionAnalysis;
 window.scheduleFromToday = scheduleFromToday;
 window.submitNewScheduleFromToday = submitNewScheduleFromToday;
 window.submitScheduleFormWithStudent = submitScheduleFormWithStudent;
+// 인라인 onsubmit이 bare 식별자로 참조하는데 노출이 빠져 있어 저장이 안 되던 버그 수정.
+window.submitImmediateCounseling = submitImmediateCounseling;
+window.submitScheduleForm = submitScheduleForm;
 window.getStudentEmoji = getStudentEmoji;
 window.getEmotionIcon = getEmotionIcon;
 

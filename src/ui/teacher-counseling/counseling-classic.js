@@ -2725,6 +2725,9 @@ window.filterRecordsByType = filterRecordsByType;
 window.refreshCounselingData = refreshCounselingData;
 // 인라인 onclick="handleScheduleClick(...)"이 bare 식별자로 참조함(동작 동일하게 명시적 노출).
 window.handleScheduleClick = handleScheduleClick;
+// 인라인 onsubmit이 bare 식별자로 참조하는데 노출이 빠져 있어 저장이 안 되던 버그 수정.
+window.submitCounselingConduct = submitCounselingConduct;
+window.submitEditCounseling = submitEditCounseling;
 
 
 
