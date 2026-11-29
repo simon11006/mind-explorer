@@ -95,6 +95,63 @@
   vertical-align: middle;
 }
 
+/* 학생별 보기: 학생 선택 버튼. 칩 안의 span 이름에 'student'를 넣으면 전역 header span[class*="student"] 규칙(흰 글씨)에 걸린다. */
+.records-student-picker {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 1200px;
+}
+
+.records-student-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid var(--mte-legacy-ccc);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--mte-legacy-333);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.records-student-chip:hover {
+  border-color: var(--mte-legacy-667eea);
+}
+
+.records-student-chip.is-empty {
+  color: var(--mte-legacy-888);
+  font-weight: 500;
+}
+
+.records-student-chip.is-active {
+  border-color: var(--mte-legacy-667eea);
+  background: var(--mte-legacy-667eea);
+  color: #fff;
+}
+
+.records-pick-count,
+.records-pick-former {
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.records-student-loading,
+.records-related-hint {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  color: var(--mte-legacy-555);
+}
+
+.records-related-section {
+  margin-top: 32px;
+}
+
 /* 상담 기록 카드: 상담 내용 아래에 관련 학생·교사 지도 내용 */
 .record-extra-line {
   margin: 6px 0 0;

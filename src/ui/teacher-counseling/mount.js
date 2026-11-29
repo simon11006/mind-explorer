@@ -6,6 +6,7 @@ import { RequestsView } from './RequestsView.jsx';
 import { RecordsViewManaged } from './RecordsViewManaged.jsx';
 import { ScheduleView } from './ScheduleView.jsx';
 import { CounselingConductForm, CounselingEditForm, CounselingRecordExtras } from './CounselingConductForm.jsx';
+import { getCounselingClassContext } from './past-record.js';
 import { getOrCreateSharedRoot } from '../shared/dom-root-registry.js';
 
 // #tab-content는 today/tests/students/counseling/resource-share 탭이 전부 공유하는 노드라
@@ -59,6 +60,12 @@ export function unmountTeacherCounselingRequests(container) {
 // 'records' 탭도 같은 이유로 독립 루트를 쓴다 — 'requests'/'schedule'로 나갈 때 반드시 unmount.
 const recordsRoots = new WeakMap();
 
+// 학생별 보기의 명단. 참조가 바뀌면 다시 조회하므로 모듈에 하나만 둔다.
+function loadRecordsClassStudents() {
+  const { school, grade, classNum } = getCounselingClassContext();
+  return window.getStudentsByClass(school, grade, classNum);
+}
+
 export function mountTeacherCounselingRecords(container, opts = {}) {
   const el = typeof container === 'string' ? document.getElementById(container) : container;
   if (!el) {
@@ -71,7 +78,13 @@ export function mountTeacherCounselingRecords(container, opts = {}) {
     recordsRoots.set(el, root);
   }
   flushSync(() => {
-    root.render(React.createElement(RecordsViewManaged, opts));
+    // 학급이 바뀌면(관리자 필터) 이전 학급 명단이 남지 않도록 key로 새로 그린다.
+    const { school, grade, classNum } = getCounselingClassContext();
+    root.render(React.createElement(RecordsViewManaged, {
+      key: `${school}|${grade}|${classNum}`,
+      loadStudents: loadRecordsClassStudents,
+      ...opts,
+    }));
   });
   return root;
 }

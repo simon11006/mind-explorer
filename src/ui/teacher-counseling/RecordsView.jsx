@@ -104,9 +104,14 @@ function RecordsGrid({ records, onView, onScheduleFollowUp, onDelete }) {
   );
 }
 
+const DEFAULT_EMPTY = { title: '해당 조건의 상담 기록이 없어요', text: '다른 필터를 선택해보세요' };
+
 export function RecordsView({
   records = [],
   groups = null,
+  relatedRecords = [],
+  picker = null,
+  empty = DEFAULT_EMPTY,
   totalCount,
   monthName = '',
   periodMode = 'month',
@@ -123,16 +128,21 @@ export function RecordsView({
   onDelete = (id) => window.deleteRecord?.(id),
 }) {
   const count = totalCount ?? records.length;
+  const byStudent = periodMode === 'student';
   const header = (
     <div className="records-header-with-nav">
       <div className="records-title-with-nav">
         <div className="records-nav-section">
-          <button className="nav-btn" type="button" aria-label={periodMode === 'schoolYear' ? '이전 학년도' : '이전 달'} onClick={onPrevMonth}>◀</button>
+          {byStudent ? null : (
+            <button className="nav-btn" type="button" aria-label={periodMode === 'schoolYear' ? '이전 학년도' : '이전 달'} onClick={onPrevMonth}>◀</button>
+          )}
           <div className="records-title-section">
             <h3>📝 {monthName} 상담 기록{count > 0 ? ` (${count}건)` : ''}</h3>
             {periodRange ? <span className="records-period-range">{periodRange}</span> : null}
           </div>
-          <button className="nav-btn" type="button" aria-label={periodMode === 'schoolYear' ? '다음 학년도' : '다음 달'} onClick={onNextMonth}>▶</button>
+          {byStudent ? null : (
+            <button className="nav-btn" type="button" aria-label={periodMode === 'schoolYear' ? '다음 학년도' : '다음 달'} onClick={onNextMonth}>▶</button>
+          )}
         </div>
         <div className="records-toolbar">
           {onPeriodModeChange ? (
@@ -153,15 +163,25 @@ export function RecordsView({
               >
                 학년도 전체
               </button>
+              <button
+                type="button"
+                className={periodMode === 'student' ? 'is-active' : ''}
+                aria-pressed={periodMode === 'student'}
+                onClick={() => onPeriodModeChange('student')}
+              >
+                학생별
+              </button>
             </div>
           ) : null}
-          <div className="records-filter">
-            <select value={filterType} onChange={(event) => onFilterChange(event.target.value)}>
-              {FILTER_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
-          </div>
+          {onFilterChange ? (
+            <div className="records-filter">
+              <select value={filterType} onChange={(event) => onFilterChange(event.target.value)}>
+                {FILTER_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           {onDownload ? (
             <button type="button" className="records-tool-btn" onClick={onDownload}>⬇️ 내려받기</button>
           ) : null}
@@ -170,18 +190,30 @@ export function RecordsView({
           ) : null}
         </div>
       </div>
+      {picker}
     </div>
   );
+
+  const relatedSection = relatedRecords.length > 0 ? (
+    <section className="records-related-section">
+      <h4 className="records-month-heading">👥 관련 학생으로 적힌 상담 <span>({relatedRecords.length}건)</span></h4>
+      <p className="records-related-hint">다른 학생의 상담에 관련 학생으로 적힌 기록이에요. 내려받기에는 포함되지 않아요.</p>
+      <RecordsGrid records={relatedRecords} onView={onView} onScheduleFollowUp={onScheduleFollowUp} onDelete={onDelete} />
+    </section>
+  ) : null;
 
   if (count === 0) {
     return (
       <div className="records-container">
         {header}
-        <div className="empty-state">
-          <div className="empty-icon">📝</div>
-          <h3>해당 조건의 상담 기록이 없어요</h3>
-          <p>다른 필터를 선택해보세요</p>
-        </div>
+        {empty ? (
+          <div className="empty-state">
+            <div className="empty-icon">📝</div>
+            <h3>{empty.title}</h3>
+            <p>{empty.text}</p>
+          </div>
+        ) : null}
+        {relatedSection}
       </div>
     );
   }
@@ -199,6 +231,7 @@ export function RecordsView({
       ) : (
         <RecordsGrid records={records} onView={onView} onScheduleFollowUp={onScheduleFollowUp} onDelete={onDelete} />
       )}
+      {relatedSection}
     </div>
   );
 }
