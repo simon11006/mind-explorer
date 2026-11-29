@@ -57,3 +57,22 @@ export async function queryReportCacheDocs(collectionName, conditions = [], deps
   const snap = await fs.getDocs(q);
   return docsFromSnapshot(snap);
 }
+
+// 종합보고서 문서 ID. 문서 안에는 학교 정보가 없어서 이 ID로만 주인을 구분할 수 있다.
+// 네 값 중 하나라도 없으면 다른 학생의 보고서와 구분할 수 없으므로 null.
+export function comprehensiveReportId({ school, grade, class: cls, number } = {}) {
+  const parts = [String(school ?? '').replace(/[^a-zA-Z0-9가-힣]/g, ''), grade, cls, number]
+    .map((value) => String(value ?? '').trim());
+  return parts.every(Boolean) ? `comprehensive_${parts.join('_')}` : null;
+}
+
+// 이 학생의 종합보고서만 지운다. 번호(studentNumber)로 찾으면 다른 학교의 같은 번호 학생
+// 보고서까지 지워지므로 절대 번호만으로 조회하지 않는다. 지운 개수(0 또는 1)를 돌려준다.
+export async function deleteComprehensiveReportOf(studentInfo, deps) {
+  const id = comprehensiveReportId(studentInfo || {});
+  if (!id) return 0;
+  const { comprehensiveReport } = REPORT_CACHE_COLLECTIONS;
+  if (!await fetchReportCacheDoc(comprehensiveReport, id, deps)) return 0;
+  await deleteReportCacheDoc(comprehensiveReport, id, deps);
+  return 1;
+}

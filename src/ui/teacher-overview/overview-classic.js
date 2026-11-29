@@ -12,7 +12,7 @@
 
 import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey, callGeminiAPI as legacyCallGeminiAPI } from '../../app/legacy-globals.js';
-import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs } from '../../data/report-cache-repository.js';
+import { saveReportCacheDoc, fetchReportCacheDoc, deleteReportCacheDoc, queryReportCacheDocs, deleteComprehensiveReportOf } from '../../data/report-cache-repository.js';
 import { queryTestResults } from '../../data/test-results-repository.js';
 import { deletePersonalityTeacherReportsByStudentInfo, deletePersonalityTeacherReportsByResultId } from '../../data/personality-teacher-reports-repository.js';
 import {
@@ -1030,74 +1030,8 @@ window.forceRefreshTeacherDashboard = forceRefreshTeacherDashboard;
  */
 async function deleteComprehensiveReport(studentNumber, studentInfo = null) {
     try {
-        let deletedCount = 0;
-        
-        console.log(`🔍 ${studentInfo?.name || studentNumber} 학생의 모든 종합분석 보고서 Firestore에서 조회 중...`);
-        
-        // 🔧 Firestore에서 해당 학생의 모든 종합분석 보고서 직접 조회
-        // 다양한 패턴으로 조회 (기존 방식과 새 방식 모두 호환) — 조건 배열로 표현
-        const queryPatterns = [];
+        const deletedCount = await deleteComprehensiveReportOf(studentInfo, reportCacheDeps());
 
-        if (studentInfo) {
-            // 1. 새로운 방식: studentInfo 기반 조회
-            queryPatterns.push([
-                ["studentInfo.number", "==", studentInfo.number],
-                ["studentInfo.school", "==", studentInfo.school],
-                ["studentInfo.grade", "==", studentInfo.grade],
-                ["studentInfo.class", "==", studentInfo.class],
-            ]);
-
-            // 2. 기존 방식: studentNumber 기반 조회
-            queryPatterns.push([["studentNumber", "==", studentInfo.number]]);
-        } else {
-            // studentInfo가 없는 경우 studentNumber로만 조회
-            queryPatterns.push([["studentNumber", "==", studentNumber]]);
-        }
-
-        // 모든 패턴으로 조회하여 종합분석 보고서 수집
-        const allComprehensiveReports = [];
-        const foundDocIds = new Set();
-
-        for (const conditions of queryPatterns) {
-            try {
-                const docs = await queryReportCacheDocsPreferRepo("comprehensive_reports", conditions);
-                docs.forEach((reportData) => {
-                    if (!foundDocIds.has(reportData.id)) {
-                        allComprehensiveReports.push(reportData);
-                        foundDocIds.add(reportData.id);
-                        console.log(`📝 발견된 종합분석 보고서:`, reportData.id, reportData.date || reportData.createdAt);
-                    }
-                });
-            } catch (queryError) {
-                console.warn(`⚠️ 종합분석 보고서 조회 중 오류:`, queryError);
-            }
-        }
-        
-        console.log(`🔍 ${studentInfo?.name || studentNumber} 학생의 종합분석 보고서 ${allComprehensiveReports.length}개 발견`);
-        
-        // 발견된 모든 종합분석 보고서 삭제
-        if (allComprehensiveReports.length === 0) {
-            console.log(`ℹ️ 삭제할 종합분석 보고서가 없습니다.`);
-        } else {
-            console.log(`🗑️ 모든 종합분석 보고서 삭제 시작 (총 ${allComprehensiveReports.length}개)`);
-            
-            for (const report of allComprehensiveReports) {
-                try {
-                    console.log(`🗑️ 종합분석 보고서 삭제 중: ${report.id}`);
-                    await deleteReportCacheDocPreferRepo("comprehensive_reports", report.id);
-
-                    console.log(`✅ 종합 보고서 삭제 완료: ${report.id}`);
-                    deletedCount++;
-                } catch (deleteError) {
-                    if (deleteError.code === 'not-found') {
-                        console.log(`ℹ️ 문서 없음 (이미 삭제됨): ${report.id}`);
-                    } else {
-                        console.warn(`⚠️ 삭제 실패: ${report.id}`, deleteError);
-                    }
-                }
-            }
-        }
-        
         // 로컬 캐시에서도 관련 항목 모두 삭제
         if (window.OverviewModule?.state?.aiResults) {
             const cacheKeysToDelete = [
@@ -1403,18 +1337,8 @@ async function showProfessionalReport(studentNumber, forceRegenerate = false) {
     if (!comprehensiveResult && !forceRegenerate) {
         console.log(`🔍 종합 보고서 Firestore에서 로드 시도: 학생 ${studentNumber}`);
         
-        // 1. 새로운 학교별 고유 식별자로 시도
-        let existingReport = await loadComprehensiveReport(studentNumber, student);
-        
-        // 2. 찾지 못하면 기존 방식으로 시도 (호환성)
-        if (!existingReport) {
-            console.log(`⚠️ 새 방식으로 종합 보고서를 찾지 못함. 기존 방식으로 재시도...`);
-            existingReport = await loadComprehensiveReport(studentNumber, null); // studentInfo 없이 기존 방식
-            if (existingReport) {
-                console.log(`✅ 기존 방식으로 종합 보고서 발견 (호환성 모드)`);
-            }
-        }
-        
+        const existingReport = await loadComprehensiveReport(studentNumber, student);
+
         if (existingReport) {
             comprehensiveResult = {
                 riskLevel: existingReport.overallRiskLevel,
@@ -2080,8 +2004,7 @@ async function loadExistingAIResults(enableCaching = true) {
             // 3. 종합분석 보고서 로드
             const comprehensiveKey = `${studentNumber}_comprehensive`;
             if (!window.OverviewModule.state.aiResults[comprehensiveKey]) {
-                const comprehensiveReport = await loadComprehensiveReport(studentNumber, student) ||
-                                          await loadComprehensiveReport(studentNumber, null); // 호환성
+                const comprehensiveReport = await loadComprehensiveReport(studentNumber, student);
                 if (comprehensiveReport && enableCaching) {
                     window.OverviewModule.state.aiResults[comprehensiveKey] = {
                         riskLevel: comprehensiveReport.overallRiskLevel,
