@@ -44,10 +44,22 @@ describe('교사 설정', () => {
     expect(screen.queryByText(/자동으로 연결되어 있어/)).toBeNull();
   });
 
-  it('교사 키가 있으면 연결된 학급에서도 교사 키를 먼저 쓴다고 안내한다', async () => {
+  it('교사 키가 있어도 관리자 API에 이미 연결되어 있다고 알리고, 교사 키를 먼저 쓴다고 안내한다', async () => {
     setup({ connected: true, hasOwnKey: true }, { apiKey: 'sk-own' });
-    expect(await screen.findByText(/직접 입력한 API 키를 먼저 사용합니다/)).toBeTruthy();
-    expect(screen.getByText(/키를 지우면 자동으로 연결된 API를 사용합니다/)).toBeTruthy();
+    const message = await screen.findByText(/이미 관리자 API에 연결되어 있습니다.*직접 입력한 API 키를 먼저 사용합니다/);
+    expect(message.textContent).toContain('키를 지우면 연결된 관리자 API를 사용합니다');
+    expect(message.textContent).not.toContain('동의하면');
+  });
+
+  it('교사 키가 있고 연결된 학급이라도 동의 전에는 동의가 필요하다고 함께 알린다', async () => {
+    setup({ connected: true, hasOwnKey: true, consented: false }, { apiKey: 'sk-own' });
+    expect(await screen.findByText(/이미 관리자 API에 연결되어 있습니다.*먼저 사용합니다.*동의하면 사용할 수 있습니다/)).toBeTruthy();
+  });
+
+  it('연결되지 않은 학급에서 교사 키를 쓰면 관리자 API에 연결되어 있다고 하지 않는다', async () => {
+    setup({ hasOwnKey: true }, { apiKey: 'sk-own' });
+    const message = await screen.findByText(/직접 입력한 API 키를 사용합니다/);
+    expect(message.textContent).not.toContain('관리자 API에 연결');
   });
 
   it('연결된 학급에서 자기 키를 저장하거나 지우면 안내도 바뀐다', async () => {

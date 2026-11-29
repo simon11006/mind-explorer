@@ -5,8 +5,10 @@ import { AiKeySettings } from './AiKeySettings.jsx';
 function ConnectionStatus({ hasOwnKey, connected, consented }) {
   const needsConsent = consented ? '' : ' 아래에서 AI 사용에 동의하면 사용할 수 있습니다.';
   let message;
-  if (hasOwnKey) {
-    message = `직접 입력한 API 키를 먼저 사용합니다.${connected ? ' 키를 지우면 자동으로 연결된 API를 사용합니다.' : ''}${needsConsent}`;
+  if (hasOwnKey && connected) {
+    message = `이미 관리자 API에 연결되어 있습니다. 하지만 선생님이 직접 입력한 API 키를 먼저 사용합니다. 키를 지우면 연결된 관리자 API를 사용합니다.${needsConsent}`;
+  } else if (hasOwnKey) {
+    message = `선생님이 직접 입력한 API 키를 사용합니다.${needsConsent}`;
   } else if (connected) {
     message = consented
       ? 'API가 자동으로 연결되어 있어 AI 분석 기능을 사용할 수 있습니다. 원하면 선생님의 API 키를 입력해 먼저 사용할 수 있습니다.'
