@@ -982,6 +982,42 @@
     color: #991b1b;
 }
 
+.stx-ai-schools {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.stx-ai-school {
+    min-width: 0;
+    margin: 0 0 10px;
+    padding: 12px 14px;
+    border: 1px solid #d7dee8;
+    border-radius: 12px;
+}
+
+.stx-ai-school legend {
+    padding: 0 6px;
+}
+
+.stx-ai-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    font-size: 0.88rem;
+    cursor: pointer;
+}
+
+.stx-ai-class {
+    padding-left: 10px;
+}
+
+.stx-ai-count {
+    margin-right: auto;
+    align-self: center;
+    font-size: 0.85rem;
+}
+
 /* ---------- 위험 구역 ---------- */
 
 .stx-section-danger {

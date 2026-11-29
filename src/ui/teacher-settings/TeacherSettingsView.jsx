@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useSystemStatsData } from './useSystemStatsData.js';
-import { AiKeySettings } from './AiKeySettings.jsx';
+import { AiTeacherSettings } from './AiTeacherSettings.jsx';
+import { AiSharedKeySettings } from './AiSharedKeySettings.jsx';
 import { AiModelSettings } from './AiModelSettings.jsx';
 import './teacher-settings.css';
 
@@ -8,6 +9,15 @@ import './teacher-settings.css';
 const aiSetup = () => import('../../app/ai-gateway-setup.js');
 const testAiKey = async (...args) => (await aiSetup()).testAiKey(...args);
 const loadSavedAiModels = async () => (await aiSetup()).loadSavedAiModels();
+const loadSharedAiSettings = async () => (await aiSetup()).loadSharedAiSettings();
+const loadAiClassList = async () => (await aiSetup()).loadAiClassList();
+const saveSharedKey = async (apiKey) => (await aiSetup()).saveSharedKey(apiKey);
+const saveSharedClasses = async (classes) => (await aiSetup()).saveSharedClasses(classes);
+const agreeSharedAi = async () => (await aiSetup()).agreeSharedAi();
+const withdrawSharedAi = async () => (await aiSetup()).withdrawSharedAi();
+const loadTeacherAiState = async () => (await aiSetup()).loadTeacherAiState();
+const agreeTeacherAi = async () => (await aiSetup()).agreeTeacherAi();
+const withdrawTeacherAi = async () => (await aiSetup()).withdrawTeacherAi();
 const saveAiModelSettings = async (models) => (await aiSetup()).saveAiModelSettings(models);
 
 /*
@@ -99,11 +109,8 @@ const ADMIN_NAV = [
 ];
 
 function AdminSettings({
-  systemApiKey = '',
   systemStats = null,
   onRefreshStats = () => window.refreshSystemStats?.(),
-  onUpdateSystemApiKey = () => window.updateSystemApiKey?.(),
-  onTestApiKey = () => window.testApiKey?.(),
   onOpenDataReconnection = () => window.openStudentDataReconnectionModal?.(),
   onScanOrphaned = () => window.scanOrphanedData?.(),
   onUpdateCounselingNames = () => window.updateAllCounselingRecordNames?.(),
@@ -153,25 +160,16 @@ function AdminSettings({
           </div>
         </Section>
 
-        <Section id="stx-admin-api" icon="bx-key" title="AI 연동 (API 키)" description="시스템 기본 API 키와 AI 모델" active={activeTab === 'stx-admin-api'}>
-          <Field
-            id="system-api-key"
-            label="시스템 기본 API 키"
-            hint="교사 개인 API 키가 없을 때 사용됩니다. 변경 시 모든 모듈에 즉시 반영됩니다."
-          >
-            <input type="password" id="system-api-key" defaultValue={systemApiKey} placeholder="Gemini 또는 OpenAI API 키" />
-          </Field>
-          <div className="api-status" id="api-status">
-            <i className="bx bx-time" /> API 상태 확인 중...
-          </div>
-          <div className="stx-actions">
-            <button className="btn btn-secondary" type="button" onClick={onTestApiKey}>
-              <i className="bx bx-test-tube" /> 테스트
-            </button>
-            <button className="btn btn-primary" type="button" onClick={onUpdateSystemApiKey}>
-              <i className="bx bx-save" /> 저장
-            </button>
-          </div>
+        <Section id="stx-admin-api" icon="bx-key" title="AI 연동 (API 키)" description="관리자 API 키, 연결할 학급, AI 모델" active={activeTab === 'stx-admin-api'}>
+          <AiSharedKeySettings
+            loadSettings={loadSharedAiSettings}
+            loadClasses={loadAiClassList}
+            onAgree={agreeSharedAi}
+            onWithdraw={withdrawSharedAi}
+            onSaveKey={saveSharedKey}
+            onSaveClasses={saveSharedClasses}
+            testConnection={testAiKey}
+          />
           <AiModelSettings
             loadModels={loadSavedAiModels}
             onSave={saveAiModelSettings}
@@ -456,9 +454,9 @@ function TeacherSettings({
           </div>
         </Section>
 
-        <Section id="stx-api" icon="bx-code-alt" title="AI 연동 (API 키)" description="Gemini와 OpenAI 중 하나를 골라 API 키를 입력합니다" active={activeTab === 'stx-api'}>
+        <Section id="stx-api" icon="bx-code-alt" title="AI 연동 (API 키)" description="AI 연결 상태와 사용 동의, 선생님의 API 키를 관리합니다" active={activeTab === 'stx-api'}>
           <div className="stx-note">
-            <strong>API 키를 등록하면 아래 AI 분석에 교사 개인 키가 사용됩니다.</strong>
+            <strong>AI를 사용하면 아래 기능을 이용할 수 있습니다. 선생님의 API 키가 있으면 그 키를 먼저 사용합니다.</strong>
             <ul>
               <li><strong>감정 나침반</strong> — 학생 맞춤 감정 피드백, 학급 감정 분석, 활동 추천</li>
               <li><strong>생각 탐험수첩(SCT)</strong> — 문장완성 응답의 AI 해석과 교사용 분석</li>
@@ -468,9 +466,20 @@ function TeacherSettings({
               <li><strong>교우관계지도</strong> · <strong>성장 추이 분석</strong> — 관계망 종합 분석과 변화 보고서 문안</li>
               <li><strong>고민 망원경</strong> — 고민 작성·댓글·공감 기능은 API 키 없이 이용합니다.</li>
             </ul>
-            <span>키를 저장한 뒤 <strong>테스트</strong>를 눌러 연결 상태를 확인하세요.</span>
+            <span>직접 입력한 키는 <strong>테스트</strong>를 눌러 작동하는지 확인할 수 있습니다.</span>
           </div>
-          <AiKeySettings apiKey={user.apiKey || ''} onSave={onSaveApiKey} testConnection={testAiKey} />
+          <AiTeacherSettings
+            apiKey={user.apiKey || ''}
+            loadState={loadTeacherAiState}
+            onAgree={agreeTeacherAi}
+            onWithdraw={withdrawTeacherAi}
+            onSaveKey={async (apiKey) => {
+              const saved = await onSaveApiKey(apiKey);
+              if (saved) (await aiSetup()).clearAiAccess();
+              return saved;
+            }}
+            testConnection={testAiKey}
+          />
         </Section>
 
         <Section id="stx-danger" icon="bx-error-circle" title="계정 탈퇴" description="되돌릴 수 없는 작업" danger active={activeTab === 'stx-danger'}>
@@ -489,12 +498,9 @@ function TeacherSettings({
 export function TeacherSettingsView({
   isAdminMode = false,
   user = {},
-  systemApiKey = '',
   systemStats = null,
   // admin callbacks
   onRefreshStats = () => window.refreshSystemStats?.(),
-  onUpdateSystemApiKey = () => window.updateSystemApiKey?.(),
-  onTestApiKey = () => window.testApiKey?.(),
   onOpenDataReconnection = () => window.openStudentDataReconnectionModal?.(),
   onScanOrphaned = () => window.scanOrphanedData?.(),
   onUpdateCounselingNames = () => window.updateAllCounselingRecordNames?.(),
@@ -519,11 +525,8 @@ export function TeacherSettingsView({
   if (isAdminMode) {
     return (
       <AdminSettings
-        systemApiKey={systemApiKey}
         systemStats={systemStats}
         onRefreshStats={onRefreshStats}
-        onUpdateSystemApiKey={onUpdateSystemApiKey}
-        onTestApiKey={onTestApiKey}
         onOpenDataReconnection={onOpenDataReconnection}
         onScanOrphaned={onScanOrphaned}
         onUpdateCounselingNames={onUpdateCounselingNames}

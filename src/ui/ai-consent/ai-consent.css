@@ -1,0 +1,165 @@
+/* AI 사용 동의(설정·회원가입·로그인 안내에서 함께 사용) */
+
+.ai-consent-notice {
+    max-height: 260px;
+    margin: 10px 0;
+    padding: 12px 14px;
+    overflow-y: auto;
+    border: 1px solid #d7dee8;
+    border-radius: 12px;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 0.82rem;
+    line-height: 1.6;
+}
+
+.ai-consent-notice dt {
+    font-weight: 700;
+}
+
+.ai-consent-notice dd {
+    margin: 0 0 8px;
+}
+
+.ai-consent-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 0 0 10px;
+    font-size: 0.82rem;
+}
+
+.ai-consent-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    color: #1f2937;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    cursor: pointer;
+}
+
+.ai-consent-item input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+}
+
+.ai-consent-item strong {
+    color: #b91c1c;
+}
+
+.ai-consent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.ai-consent-done {
+    margin: 0 0 8px;
+    color: #065f46;
+    font-weight: 600;
+}
+
+.ai-consent-details summary {
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.ai-consent-error {
+    margin: 8px 0 0;
+    color: #991b1b;
+    font-size: 0.85rem;
+}
+
+.ai-consent-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+.ai-consent-dialog {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    max-height: 100%;
+    padding: 24px;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: #fff;
+    color: #1f2937;
+}
+
+.ai-consent-dialog h2 {
+    margin: 0 0 8px;
+    font-size: 1.25rem;
+}
+
+.ai-signup {
+    margin-bottom: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    background: #fafafa;
+}
+
+.ai-signup h4 {
+    margin: 0 0 6px;
+    color: #111827;
+    font-size: 1rem;
+}
+
+.ai-signup h4 span {
+    color: #6b7280;
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+
+.ai-signup p {
+    margin: 0 0 10px;
+    color: #4b5563;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.ai-signup-providers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0 0 12px;
+    padding: 0;
+    border: 0;
+}
+
+.ai-signup-providers legend,
+.ai-signup-key {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.ai-signup-providers label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-signup-input {
+    box-sizing: border-box;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.5rem;
+    background: #fff;
+}

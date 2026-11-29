@@ -220,7 +220,18 @@ function parseAiUrl(input) {
   }
 }
 
-export function createAiFetch({ fetchImpl, getModels }) {
+const BLOCKED_MESSAGES = {
+  'no-consent': 'AI 사용 동의가 필요합니다. 선생님이 설정의 ‘AI 연동’에서 동의해야 합니다.',
+  'no-key': 'AI를 사용하려면 API 키가 필요합니다. 선생님이 설정의 ‘AI 연동’에서 API 키를 입력해야 합니다.',
+  'no-user': 'AI를 사용하려면 로그인해야 합니다.',
+  error: 'AI 사용 동의와 API 키를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.',
+};
+
+/*
+ * getAccess: 로그인한 사용자가 쓸 키를 { status, apiKey }로 돌려준다(ai-access-repository.js).
+ * status가 'ready'가 아니면 학생 정보를 보내지 않는다. 생략하면 요청에 적힌 키를 쓴다(연결 확인용).
+ */
+export function createAiFetch({ fetchImpl, getModels, getAccess, onBlocked }) {
   const workingEfforts = new Map();
 
   return async function aiFetch(input, init) {
@@ -229,15 +240,23 @@ export function createAiFetch({ fetchImpl, getModels }) {
 
     const isRequest = typeof Request !== 'undefined' && input instanceof Request;
     const headers = new Headers(init?.headers || (isRequest ? input.headers : undefined));
-    const apiKey = clean(url.searchParams.get('key') || headers.get('x-goog-api-key'));
-    const provider = detectAiProvider(apiKey);
+    const requestKey = clean(url.searchParams.get('key') || headers.get('x-goog-api-key'));
     if (!url.pathname.endsWith(':generateContent')) {
-      if (provider === 'openai') throw new Error('OpenAI API 키로는 이 기능을 사용할 수 없습니다.');
+      if (detectAiProvider(requestKey) === 'openai') throw new Error('OpenAI API 키로는 이 기능을 사용할 수 없습니다.');
       return fetchImpl(input, init);
     }
 
     const rawBody = init?.body ?? (isRequest ? await input.clone().text() : '{}');
+    const access = getAccess ? await getAccess() : { status: 'ready', apiKey: requestKey };
+    if (access.status !== 'ready') {
+      const message = BLOCKED_MESSAGES[access.status] || BLOCKED_MESSAGES.error;
+      onBlocked?.(message);
+      return jsonResponse({ error: { code: 403, message, status: 'AI_BLOCKED' } }, 403);
+    }
+
     const models = await getModels();
+    const { apiKey } = access;
+    const provider = detectAiProvider(apiKey);
     const request = {
       apiKey,
       model: models[provider],

@@ -237,6 +237,45 @@ describe('OpenAI 요청', () => {
   });
 });
 
+describe('키와 동의 확인', () => {
+  const withAccess = (access) => createAiFetch({
+    fetchImpl: network, getModels: async () => models, getAccess: async () => access,
+  });
+
+  it('화면 코드가 보낸 키와 관계없이 확인된 키와 그 서비스를 쓴다', async () => {
+    network.mockResolvedValueOnce(openAiAnswer('답')).mockResolvedValueOnce(geminiAnswer());
+    await withAccess({ status: 'ready', apiKey: 'sk-allowed' })(GEMINI('m', 'AIza-old'), request());
+    expect(sent(0).url).toBe('https://api.openai.com/v1/responses');
+    expect(sent(0).headers.get('authorization')).toBe('Bearer sk-allowed');
+    await withAccess({ status: 'ready', apiKey: 'AIza-allowed' })(GEMINI('m', 'sk-old'), request());
+    expect(sent(1).url).toContain('generativelanguage.googleapis.com');
+    expect(sent(1).headers.get('x-goog-api-key')).toBe('AIza-allowed');
+  });
+
+  it.each([
+    ['no-consent', '동의'], ['no-key', 'API 키'], ['no-user', '로그인'], ['error', '확인하지 못'],
+  ])('%s 상태면 아무것도 보내지 않고 이유를 돌려준다', async (status, reason) => {
+    const onBlocked = vi.fn();
+    const aiFetch = createAiFetch({
+      fetchImpl: network, getModels: async () => models, getAccess: async () => ({ status, apiKey: '' }), onBlocked,
+    });
+    const response = await aiFetch(GEMINI('m', 'AIza-old'), request());
+    expect(network).not.toHaveBeenCalled();
+    expect(response.status).toBe(403);
+    const { error } = await response.json();
+    expect(error).toMatchObject({ code: 403, status: 'AI_BLOCKED' });
+    expect(error.message).toContain(reason);
+    expect(onBlocked).toHaveBeenCalledWith(error.message);
+  });
+
+  it('AI와 관계없는 요청에서는 확인하지 않는다', async () => {
+    network.mockResolvedValue(new Response('ok'));
+    const getAccess = vi.fn();
+    await createAiFetch({ fetchImpl: network, getModels: async () => models, getAccess })('https://example.com');
+    expect(getAccess).not.toHaveBeenCalled();
+  });
+});
+
 describe('다른 요청', () => {
   it('AI와 관계없는 요청은 그대로 보낸다', async () => {
     network.mockImplementation(async () => new Response('ok'));

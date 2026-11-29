@@ -1,10 +1,11 @@
 import { AppState } from './app-classic.js';
 import { isUsableApiKey } from '../services/ai-gateway.js';
+import { FALLBACK_GEMINI_API_KEY } from '../services/default-ai-key.js';
 import { showFindIdModal, showFindPasswordModal, hideFindModals } from './find-account-modals.js';
 
 export { showFindIdModal, showFindPasswordModal, hideFindModals };
 
-export const FALLBACK_GEMINI_API_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+export { FALLBACK_GEMINI_API_KEY };
 
 function parseCurrentUser() {
   try {
@@ -130,6 +131,12 @@ export async function callGeminiAPI(prompt, options = {}) {
       const response = await callGeminiWithKey({ prompt, options, apiKey, model });
 
       if (!response.ok) {
+        if (response.status === 403) {
+          // 동의나 키가 없어 앱이 막은 요청은 그 이유를 알려 준다.
+          const body = await response.json().catch(() => null);
+          if (body?.error?.status === 'AI_BLOCKED') throw new Error(body.error.message);
+        }
+
         if (response.status === 429) {
           const currentUser = parseCurrentUser();
           if (!hasTriedAdminFallback && currentUser.userType === 'teacher') {

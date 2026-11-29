@@ -1117,13 +1117,9 @@ async function renderSettingsTab() {
                 // 관리자 모드와 교사 모드 구분
         if (TeacherDashboard.isAdminMode) {
             // 관리자 설정 탭 React 렌더 (teacherInfo 전달 → TeacherSettingsViewManaged 자동 분기)
-            const systemApiKey = (AppState && AppState.apiKey) || '';
             window.mountTeacherSettingsView(contentArea, {
                     isAdminMode: true,
                     teacherInfo: currentUser,
-                    systemApiKey: systemApiKey,
-                    onUpdateSystemApiKey: updateSystemApiKey,
-                    onTestApiKey: testApiKey,
                     onOpenDataReconnection: openStudentDataReconnectionModal,
                     onScanOrphaned: scanOrphanedData,
                     onUpdateCounselingNames: updateAllCounselingRecordNames,
@@ -1144,7 +1140,6 @@ async function renderSettingsTab() {
 
             // 백그라운드에서 실제 데이터 로드 (시스템 통계는 React가 소유 — 스킵)
             setTimeout(() => {
-                checkApiStatusInBackground();
                 loadAdminAccountInBackground();
                 loadNoticeInBackground();
             }, 100);
@@ -2783,8 +2778,6 @@ window.deleteTeacherAccount = deleteTeacherAccount;
 // 관리자 전용 함수들
 // window.loadSystemStats removed: replaced by useSystemStatsData hook in TeacherSettingsViewManaged
 window.refreshSystemStats = refreshSystemStats;
-window.updateSystemApiKey = updateSystemApiKey;
-window.testApiKey = testApiKey;
 
 window.updateAdminAccount = updateAdminAccount;
 window.checkDataTypeStatus = checkDataTypeStatus;
@@ -2817,21 +2810,6 @@ async function loadSystemStatsInBackground() {
         
     } catch (error) {
         console.error('백그라운드 시스템 통계 로드 오류:', error);
-    }
-}
-
-/**
- * 백그라운드에서 API 상태 확인 (UI 업데이트 포함)
- */
-async function checkApiStatusInBackground() {
-    try {
-        const status = await checkApiStatusData();
-        const statusEl = document.getElementById('api-status');
-        if (statusEl) {
-            statusEl.innerHTML = status;
-        }
-    } catch (error) {
-        console.error('백그라운드 API 상태 확인 오류:', error);
     }
 }
 
@@ -2902,53 +2880,6 @@ async function loadSystemStatsData() {
 }
 
 /**
- * API 상태 데이터만 확인 (UI 업데이트 없이) - 최적화된 버전
- */
-async function checkApiStatusData() {
-    const apiKey = AppState.apiKey;
-
-    if (!apiKey) {
-        return '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 키가 설정되지 않았습니다';
-    }
-
-    try {
-        // 더 빠른 API 테스트를 위해 간단한 텍스트로 테스트하고 타임아웃 설정
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 3000); // 3초 타임아웃
-        
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: "ok" }] }],
-                generationConfig: {
-                    maxOutputTokens: 10, // 최소한의 토큰으로 빠른 응답
-                    thinkingConfig: { thinkingBudget: 0 }
-                }
-            }),
-            signal: controller.signal
-        });
-        
-        clearTimeout(timeoutId);
-
-        if (response.ok) {
-            return '<i class="bx bx-check-circle" style="color: #4caf50;"></i> API 키가 정상 작동합니다';
-        } else if (response.status === 403) {
-            return '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 키 권한이 없습니다';
-        } else if (response.status === 400) {
-            return '<i class="bx bx-warning" style="color: #ff9800;"></i> API 키는 유효하지만 요청에 문제가 있습니다';
-        } else {
-            return '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 키에 문제가 있습니다';
-        }
-    } catch (error) {
-        if (error.name === 'AbortError') {
-            return '<i class="bx bx-time" style="color: #ff9800;"></i> API 응답 시간 초과 (느린 네트워크)';
-        }
-        return '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 연결에 실패했습니다';
-    }
-}
-
-/**
  * 시스템 통계 새로고침 - 최적화된 버전
  */
 async function refreshSystemStats() {
@@ -2980,81 +2911,6 @@ async function refreshSystemStats() {
         if (emotionsEl) emotionsEl.innerHTML = '<span style="font-size: 0.9rem; color: #f44336;">오류</span>';
     }
 }
-
-/**
- * API 상태 확인
- */
-async function checkApiStatus() {
-    const apiStatus = document.getElementById('api-status');
-    const apiKey = AppState.apiKey;
-
-    if (!apiKey) {
-        apiStatus.innerHTML = '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 키가 설정되지 않았습니다';
-        return;
-    }
-
-    apiStatus.innerHTML = '<i class="bx bx-time"></i> API 상태 확인 중...';
-
-    try {
-        // 간단한 API 테스트 호출
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: "테스트" }] }]
-            })
-        });
-
-        if (response.ok) {
-            apiStatus.innerHTML = '<i class="bx bx-check-circle" style="color: #4caf50;"></i> API 키가 정상 작동합니다';
-        } else {
-            apiStatus.innerHTML = '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 키에 문제가 있습니다';
-        }
-    } catch (error) {
-        apiStatus.innerHTML = '<i class="bx bx-x-circle" style="color: #f44336;"></i> API 연결에 실패했습니다';
-    }
-}
-
-/**
- * 시스템 API 키 업데이트
- */
-async function updateSystemApiKey() {
-    try {
-        const newApiKey = document.getElementById('system-api-key').value.trim();
-        
-        if (!newApiKey) {
-            showNotification('API 키를 입력해주세요.', 'error');
-            return;
-        }
-
-        // 전역 AppState 업데이트
-        AppState.apiKey = newApiKey;
-        
-        // 🆕 모든 모듈에 새로운 기본 API 키 즉시 전파
-        if (typeof window.setGlobalApiKey === 'function') {
-            window.setGlobalApiKey(newApiKey);
-            console.log('🔑 관리자 설정: 새로운 기본 API 키가 모든 모듈에 전파되었습니다');
-        }
-        
-        showNotification('시스템 API 키가 업데이트되었습니다. 모든 모듈에 즉시 반영되었습니다.', 'success');
-        
-        // API 상태 다시 확인
-        await checkApiStatus();
-
-    } catch (error) {
-        console.error('API 키 업데이트 오류:', error);
-        showNotification('API 키 업데이트 중 오류가 발생했습니다.', 'error');
-    }
-}
-
-/**
- * API 키 테스트 (관리자용 - 기존 함수)
- */
-async function testApiKey() {
-    await checkApiStatus();
-}
-
-
 
 /**
  * 관리자 계정 업데이트
@@ -3202,8 +3058,6 @@ function setupAdminSettingsEvents() {
                 activeElement.id === 'admin-new-password' || 
                 activeElement.id === 'admin-confirm-password') {
                 updateAdminAccount();
-            } else if (activeElement.id === 'system-api-key') {
-                updateSystemApiKey();
             }
         }
     });

@@ -4,6 +4,7 @@
  * 메인 애플리케이션 JavaScript
  */
 
+import { mountAiSignupSettings, readSignupAi } from '../ui/ai-consent/mount.js';
 import { isUsableApiKey } from '../services/ai-gateway.js';
 import { clearAuthenticatedUser, setAuthenticatedUser } from './app-state.js';
 import { getDefaultLevel } from '../data/emotion-catalog.js';
@@ -1775,37 +1776,7 @@ function showTeacherRegister() {
                     </p>
                 </div>
 
-                <div style="margin-bottom: 1.5rem; border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1.25rem; background: #fafafa;">
-                    <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
-                        <span style="font-size: 1.3rem;">🔑</span>
-                        <h4 style="margin: 0; font-size: 1rem; color: #111827; font-weight: 700;">AI 분석용 API 키 (Gemini 또는 OpenAI 중 하나) <span style="font-size: 0.8rem; font-weight: 400; color: #9ca3af;">(선택)</span></h4>
-                    </div>
-
-                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
-                        <button type="button" onclick="window.open('https://aistudio.google.com/apikey', '_blank')"
-                                style="padding: 0.55rem 1rem; font-size: 0.88rem; border: 1.5px solid #4285f4; background: white; color: #4285f4; border-radius: 0.5rem; cursor: pointer; font-weight: 600; white-space: nowrap;">
-                            Gemini 키 발급받기
-                        </button>
-                        <button type="button" onclick="window.open('https://platform.openai.com/api-keys', '_blank')"
-                                style="padding: 0.55rem 1rem; font-size: 0.88rem; border: 1.5px solid #4285f4; background: white; color: #4285f4; border-radius: 0.5rem; cursor: pointer; font-weight: 600; white-space: nowrap;">
-                            OpenAI 키 발급받기
-                        </button>
-                        <span style="font-size: 0.78rem; color: #9ca3af;">← 새 창에서 열림</span>
-                    </div>
-
-                    <input type="password" id="modal-reg-teacher-api-key" autocomplete="off" placeholder="두 서비스 중 한 곳의 키만 붙여넣으세요"
-                        style="width: 100%; padding: 0.7rem 0.85rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-family: monospace; font-size: 0.88rem; background: white; box-sizing: border-box;">
-
-                    <p style="margin: 0.6rem 0 0; font-size: 0.82rem; color: #b45309; font-weight: 600; line-height: 1.5;">
-                        ⚠️ API 키가 없으면 AI 관련 분석 기능을 이용할 수 없습니다.
-                    </p>
-                    <p style="margin: 0.35rem 0 0; font-size: 0.78rem; color: #b45309; line-height: 1.5;">
-                        OpenAI로 만 13세 미만 등 스스로 동의할 수 없는 나이의 학생 개인정보를 처리하려면, 먼저 OpenAI에서 데이터 무보관(Zero Data Retention)을 적용해야 합니다.
-                    </p>
-                    <p style="margin: 0.35rem 0 0; font-size: 0.78rem; color: #6b7280; line-height: 1.5;">
-                        입력한 키는 가입 후 교사 대시보드 설정에 자동으로 등록되며, 나중에 설정에서 추가·변경할 수 있습니다.
-                    </p>
-                </div>
+                <div id="modal-reg-ai-settings"></div>
 
                 <!-- 동의 항목 (필수) -->
                 <div style="margin-bottom: 1.5rem; border: 1px solid #ddd; border-radius: 0.75rem; padding: 1rem 1.25rem;">
@@ -1872,6 +1843,7 @@ function showTeacherRegister() {
     `;
     
     showModal('교사 회원가입', registerContent, 'medium');
+    mountAiSignupSettings(document.getElementById('modal-reg-ai-settings'));
     
     // 폼 이벤트 리스너 추가
     const modalForm = document.getElementById('modal-teacher-register-form');
@@ -1962,7 +1934,6 @@ async function handleModalTeacherRegistration(event) {
     const passwordConfirm = document.getElementById('modal-reg-teacher-password-confirm').value;
     const grade = document.getElementById('modal-reg-teacher-grade').value;
     const className = document.getElementById('modal-reg-teacher-class').value;
-    const apiKey = document.getElementById('modal-reg-teacher-api-key').value.trim();
     const securityQuestion = document.getElementById('modal-reg-teacher-security-question').value;
     const securityAnswer = document.getElementById('modal-reg-teacher-security-answer').value.trim();
 
@@ -2003,9 +1974,10 @@ async function handleModalTeacherRegistration(event) {
         return;
     }
 
-    // API 키는 선택사항 — 입력한 경우에만 형식 검사
-    if (apiKey && !isUsableApiKey(apiKey)) {
-        alert('Gemini 또는 OpenAI API 키를 한 개만, 띄어쓰기 없이 입력해주세요.\n비워둘 수도 있습니다.');
+    // API 키는 선택사항 — 입력했으면 형식과 AI 사용 동의를 확인한다.
+    const { apiKey, consent: aiConsent, problem } = readSignupAi({ school, grade, class: className });
+    if (problem) {
+        alert(problem);
         return;
     }
 
@@ -2022,7 +1994,7 @@ async function handleModalTeacherRegistration(event) {
     try {
         showLoading('교사 계정을 생성하는 중...');
 
-        const result = await registerTeacher(id, password, name, school, grade, className, apiKey, securityQuestion, securityAnswer, neisData.atptCode, neisData.schulCode, email);
+        const result = await registerTeacher(id, password, name, school, grade, className, apiKey, securityQuestion, securityAnswer, neisData.atptCode, neisData.schulCode, email, aiConsent);
         
         if (result.success) {
             hideModal();
@@ -2325,7 +2297,7 @@ async function handleTeacherLogin() {
 }
 
 // 교사 회원가입 함수
-async function registerTeacher(id, password, name, school, grade, className, apiKey, securityQuestion, securityAnswer, neisAtptCode, neisSchulCode, email) {
+async function registerTeacher(id, password, name, school, grade, className, apiKey, securityQuestion, securityAnswer, neisAtptCode, neisSchulCode, email, aiConsent) {
     try {
         console.log("교사 회원가입 시도:", { id, name, school, grade, className });
 
@@ -2361,6 +2333,7 @@ async function registerTeacher(id, password, name, school, grade, className, api
             };
             
             if (apiKey) teacherData.apiKey = apiKey;
+            if (aiConsent) teacherData.aiConsent = aiConsent; // AI 사용 동의(선택)
             if (neisAtptCode) teacherData.neisAtptCode = neisAtptCode;
             if (neisSchulCode) teacherData.neisSchulCode = neisSchulCode;
 

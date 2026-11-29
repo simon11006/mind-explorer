@@ -2,11 +2,14 @@ import React, { useState } from 'react';
 import { AI_PROVIDERS, checkApiKey, detectAiProvider } from '../../services/ai-gateway.js';
 
 /*
- * 교사의 AI 키 설정. Gemini와 OpenAI 중 하나를 고르고 키도 하나만 저장한다.
+ * AI 키 설정(교사와 관리자가 함께 쓴다). Gemini와 OpenAI 중 하나를 고르고 키도 하나만 저장한다.
  * 저장된 키를 보고 어느 서비스인지 알 수 있어, 키 두 개가 함께 저장될 수 없다.
  * 모델은 관리자만 정하므로 여기에는 모델 설정을 넣지 않는다.
  */
-export function AiKeySettings({ apiKey = '', onSave, testConnection }) {
+export function AiKeySettings({
+  apiKey = '', onSave, testConnection, saveBlockedReason = '', id = 'settings-api-key',
+  hint = 'API 키는 한 개만 저장되고, AI 모델은 관리자가 정합니다.',
+}) {
   const [savedKey, setSavedKey] = useState(apiKey);
   const [provider, setProvider] = useState(detectAiProvider(apiKey));
   const [value, setValue] = useState(apiKey);
@@ -30,7 +33,7 @@ export function AiKeySettings({ apiKey = '', onSave, testConnection }) {
   const save = async () => {
     const key = value.trim();
     // 다른 서비스로 바꾸는 중에는 빈 칸을 저장해 쓰던 키를 실수로 지우지 않게 한다.
-    const problem = findProblem(key, switching);
+    const problem = findProblem(key, switching) || (key ? saveBlockedReason : '');
     if (problem) {
       setResult({ ok: false, message: problem });
       return;
@@ -70,15 +73,15 @@ export function AiKeySettings({ apiKey = '', onSave, testConnection }) {
     <>
       <fieldset className="stx-ai-providers">
         <legend>사용할 AI (하나만 선택)</legend>
-        {Object.entries(AI_PROVIDERS).map(([id, item]) => (
-          <label key={id} className={`stx-ai-provider${provider === id ? ' is-selected' : ''}`}>
+        {Object.entries(AI_PROVIDERS).map(([providerId, item]) => (
+          <label key={providerId} className={`stx-ai-provider${provider === providerId ? ' is-selected' : ''}`}>
             <input
               type="radio"
-              name="settings-ai-provider"
-              value={id}
-              checked={provider === id}
+              name={`${id}-provider`}
+              value={providerId}
+              checked={provider === providerId}
               disabled={busy !== ''}
-              onChange={() => selectProvider(id)}
+              onChange={() => selectProvider(providerId)}
             />
             <span>{item.label}</span>
           </label>
@@ -86,11 +89,11 @@ export function AiKeySettings({ apiKey = '', onSave, testConnection }) {
       </fieldset>
 
       <div className="stx-field">
-        <label htmlFor="settings-api-key">{label} API 키</label>
+        <label htmlFor={id}>{label} API 키</label>
         <div className="stx-field-control">
           <input
             type="password"
-            id="settings-api-key"
+            id={id}
             value={value}
             autoComplete="off"
             placeholder="API 키를 입력하세요"
@@ -98,7 +101,7 @@ export function AiKeySettings({ apiKey = '', onSave, testConnection }) {
           />
         </div>
         <p className="stx-field-hint">
-          API 키는 한 개만 저장되고, AI 모델은 관리자가 정합니다.{' '}
+          {hint}{' '}
           <a href={keyUrl} target="_blank" rel="noreferrer">{company}에서 키 만들기</a>
         </p>
       </div>

@@ -1,6 +1,7 @@
 // 학교 하나의 모든 기록을 찾아 이름을 바꾸거나 삭제한다. 교사(학급) 삭제도 같은 목록을 쓴다.
 // 먼저 모두 읽고, 하나라도 조회하지 못하면 아무것도 바꾸지 않는다.
 import { REPORT_CACHE_COLLECTIONS, comprehensiveReportId } from './report-cache-repository.js';
+import { planSharedClassChange } from './shared-ai-key-repository.js';
 import { StudentMoveBlockedError, normalize } from './student-identity.js';
 
 const MAX_BATCH_WRITES = 450;
@@ -235,9 +236,10 @@ export async function renameSchoolRecords(fromName, toName, deps) {
     return {};
   }
 
+  const sharedClassWrites = await planSharedClassChange(from, to, deps);
   await deps.setDoc(progressRef, { from, to });
   // 마지막 교사·학생 문서와 함께 지워, 중간에 멈추면 표시가 남게 한다.
-  units[units.length - 1].push({ kind: 'delete', ref: progressRef });
+  units[units.length - 1].push(...sharedClassWrites, { kind: 'delete', ref: progressRef });
   await commitUnits(units, deps);
   return countByCollection(records);
 }
@@ -261,7 +263,13 @@ export async function deleteSchoolRecords(schoolName, deps) {
     return [[{ kind: 'update', ref, data: { comments: kept } }]];
   });
 
-  await commitUnits([...commentUnits, ...records.map(({ ref }) => [{ kind: 'delete', ref }])], deps);
+  // 남겨 두면 나중에 같은 이름으로 만든 학교가 관리자 API에 자동으로 연결된다.
+  const sharedClassWrites = await planSharedClassChange(school, null, deps);
+  await commitUnits([
+    ...commentUnits,
+    ...(sharedClassWrites.length > 0 ? [sharedClassWrites] : []),
+    ...records.map(({ ref }) => [{ kind: 'delete', ref }]),
+  ], deps);
   return { ...countByCollection(records), comments };
 }
 

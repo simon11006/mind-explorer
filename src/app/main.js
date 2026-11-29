@@ -17,6 +17,7 @@ import '../../lang/module-integration.js';
 // 3. Core app (defines AppState, showScreen, login/logout)
 import './app-classic.js';
 import './student-session-watch.js';
+import './ai-consent-watch.js';
 
 // 4. Student feature modules
 import '../ui/student-dashboard-classic/student-dashboard-classic.js';
