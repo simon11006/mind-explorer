@@ -1,5 +1,5 @@
 // teacher/t-students-main.js(학생 관리)의 CRUD/캐스케이드 삭제/일괄등록 로직. 그대로 옮긴 것이다.
-import { deleteComprehensiveReportOf } from './report-cache-repository.js';
+import { deleteStudentAndRecords } from './student-deletion.js';
 import { clearReportCaches } from './student-linked-records.js';
 import { commitStudentMove, hasIdentityChanged, planStudentMove, planStudentRename } from './student-tests-move.js';
 
@@ -26,46 +26,65 @@ export function findDuplicateStudentNumber(students, studentId, newNumber, scope
     String(s.class) === String(scope.class));
 }
 
-// 학생 문서를 updateData로 바꾸고 관련 기록을 함께 옮긴다. 정보가 바뀌었으면 true.
-// 확인(읽기만) → 감정·고민 → 학생 문서·검사·상담·보고서(일괄 쓰기 하나) 순서다.
-async function applyStudentChange(currentStudent, updateData, deps) {
-  const pick = ({ id, school, grade, class: cls, number, name }) => ({ id, school, grade, class: cls, number, name });
-  const oldData = pick(currentStudent);
-  const newData = pick({ ...currentStudent, ...updateData });
-  const moved = hasIdentityChanged(oldData, newData);
+function readIdentity({ school, grade, class: cls, number, name }) {
+  return { school, grade, class: cls, number, name };
+}
 
-  if (!moved && newData.name === oldData.name) {
-    await deps.updateStudentById(currentStudent.id, updateData, deps);
-    return false;
+// 기록을 옮기거나 이름을 맞추기 위해 읽기만 한다. 바꿀 것이 없으면 null.
+export async function planStudentChange(currentStudent, updateData, deps) {
+  const oldData = readIdentity(currentStudent);
+  const newData = readIdentity({ ...currentStudent, ...updateData });
+  if (hasIdentityChanged(oldData, newData)) return planStudentMove(currentStudent, newData, deps);
+  // 학생 화면은 자료형까지 같은 값으로 기록을 찾으므로, 자료형만 바뀌어도 기록을 함께 맞춘다.
+  if (Object.keys(oldData).some((key) => oldData[key] !== newData[key])) {
+    return planStudentRename(currentStudent, newData, deps);
   }
+  return null;
+}
 
-  const plan = moved
-    ? await planStudentMove(currentStudent, newData, deps)
-    : await planStudentRename(currentStudent, newData.name, deps);
-  // 학생 정보를 마지막에 바꾼다. 중간에 실패해도 학생은 이전 정보로 남아, 다시 저장하면 이어서 옮겨진다.
+// 확인한 내용을 저장한다. 실패하면 학생은 이전 정보로 남아, 다시 저장하면 이어서 끝난다.
+export async function commitStudentChange(plan, updateData, deps) {
   try {
-    // 감정 기록·고민 글(검사·상담·보고서는 plan에 들어 있다).
-    if (typeof window !== 'undefined' && typeof window.updateStudentRelatedData === 'function') {
-      await window.updateStudentRelatedData(oldData, newData);
-    }
     await commitStudentMove(plan, updateData, deps);
   } catch (error) {
     error.userMessage = '학생의 기록을 모두 옮기지 못했습니다.\n인터넷 연결을 확인하고 같은 내용으로 다시 저장해주세요.';
     throw error;
   }
   clearReportCaches();
-  return true;
 }
 
-// 관리자의 '학생 이전'(학교·학년·반·번호 변경).
-export async function transferStudent(studentId, { school, grade, class: cls, number }, deps) {
-  const snapshot = await deps.getDoc(deps.doc(deps.db, 'students', studentId));
-  if (!snapshot.exists()) {
+// 학생 문서를 updateData로 바꾸고 본인 기록을 함께 옮긴다.
+// 반환: { changed, leftCount: 다른 학생의 것으로 보여 예전 번호에 둔 기록 수 }
+async function applyStudentChange(currentStudent, updateData, deps) {
+  const plan = await planStudentChange(currentStudent, updateData, deps);
+  if (!plan) {
+    await deps.updateStudentById(currentStudent.id, updateData, deps);
+    return { changed: false, leftCount: 0 };
+  }
+  await commitStudentChange(plan, updateData, deps);
+  return { changed: true, leftCount: plan.leftCount };
+}
+
+async function readStudent(studentId, deps) {
+  const snapshot = studentId ? await deps.getDoc(deps.doc(deps.db, 'students', studentId)) : null;
+  if (!snapshot?.exists()) {
     const error = new Error('학생 정보를 찾을 수 없습니다.');
     error.userMessage = error.message;
     throw error;
   }
-  await applyStudentChange({ ...snapshot.data(), id: studentId }, { school, grade, class: cls, number }, deps);
+  return { ...snapshot.data(), id: studentId };
+}
+
+// 관리자의 '학생 이전'(학교·학년·반·번호 변경).
+export async function transferStudent(studentId, { school, grade, class: cls, number }, deps) {
+  return applyStudentChange(await readStudent(studentId, deps), { school, grade, class: cls, number }, deps);
+}
+
+// 학생이 자기 이름을 바꿀 때. 반드시 학생 문서 ID로 찾아 다른 학생의 이름을 바꾸지 않는다.
+export async function renameStudent(studentId, name, deps) {
+  const student = await readStudent(studentId, deps);
+  if (student.name === name) return { changed: false, leftCount: 0 };
+  return applyStudentChange(student, { name }, deps);
 }
 
 // 학생 정보 수정 — 이름/번호/성별(+관리자만 학교/학년/반)/비밀번호(선택) 업데이트.
@@ -93,115 +112,19 @@ export async function saveStudentEdit(currentStudent, formValues, isAdminMode, d
     updateData.password = formValues.newPassword.trim();
   }
 
-  const relatedDataChanged = await applyStudentChange(currentStudent, updateData, deps);
+  const { changed: relatedDataChanged, leftCount } = await applyStudentChange(currentStudent, updateData, deps);
 
   return {
     passwordChanged: !!(formValues.newPassword && formValues.newPassword.trim() !== ''),
     relatedDataChanged,
+    leftCount,
   };
 }
 
-// SCT·HTP 외 검사 4종의 학생 정보 위치. prefix가 빈 값이면 문서 맨 위에 있다.
-const OTHER_TEST_FIELDS = [
-  { type: 'pitr', countKey: 'pitrTests', prefix: 'student.', numberField: 'number' },
-  { type: 'kfd', countKey: 'kfdTests', prefix: 'studentInfo.', numberField: 'number' },
-  { type: 'personality', countKey: 'personalityTests', prefix: '', numberField: 'studentNumber' },
-  { type: 'relationship', countKey: 'relationshipTests', prefix: '', numberField: 'studentNumber' },
-];
-
-// 값 하나라도 비어 있으면 조건이 느슨해져 다른 학생 기록까지 지울 수 있으므로 삭제하지 않는다.
-// 학년·반·번호는 문서마다 숫자/문자열이 섞여 있어 모든 조합으로 찾되, 네 값이 모두 같은 문서만 지운다.
-async function deleteOtherTests({ type, prefix, numberField }, student, deps) {
-  const { school, grade, class: cls, number } = student;
-  const numeric = [grade, cls, number].map((value) => parseInt(value, 10));
-  if (!school || numeric.some((value) => !Number.isFinite(value))) return 0;
-
-  let deleted = 0;
-  for (const castClass of [Number, String]) {
-    for (const castNumber of [Number, String]) {
-      const { deletedCount } = await deps.deleteTestResultsByConditions(type, [
-        [`${prefix}school`, '==', school],
-        [`${prefix}grade`, '==', castClass(numeric[0])],
-        [`${prefix}class`, '==', castClass(numeric[1])],
-        [`${prefix}${numberField}`, '==', castNumber(numeric[2])],
-      ], deps);
-      deleted += deletedCount;
-    }
-  }
-  return deleted;
-}
-
-// 학생 + 관련 데이터(검사 6종/종합보고서/감정/고민) 전부 삭제. 문자열/숫자 타입 혼재 대응(원본 그대로).
+// 학생과 본인 기록을 모두 삭제한다. 반환: 종류별 삭제한 문서 수.
 export async function deleteStudentCascade(student, deps) {
-  const { deleteTestResultsByConditions, deleteEmotionsByConditions, deleteStudentById } = deps;
-  const { school, grade, class: cls, number } = student;
-
-  const deletedCounts = {
-    sctTests: 0, htpTests: 0, pitrTests: 0, kfdTests: 0, personalityTests: 0, relationshipTests: 0,
-    comprehensiveReports: 0, emotions: 0, worryPosts: 0,
-  };
-
-  // 종합보고서는 번호로 찾으므로, 남겨 두면 이 번호를 새로 쓰는 학생에게 보인다.
-  // 가장 먼저 지우고, 실패하면 다른 기록과 학생을 그대로 둔 채 멈춰 다시 시도할 수 있게 한다.
-  deletedCounts.comprehensiveReports = await deleteComprehensiveReportOf(student, deps);
-
-  try {
-    const { deletedCount: sctStr } = await deleteTestResultsByConditions('sct', [
-      ['student.school', '==', school], ['student.grade', '==', String(grade)],
-      ['student.class', '==', String(cls)], ['student.number', '==', number],
-    ], deps);
-    const { deletedCount: sctNum } = await deleteTestResultsByConditions('sct', [
-      ['student.school', '==', school], ['student.grade', '==', parseInt(grade)],
-      ['student.class', '==', parseInt(cls)], ['student.number', '==', number],
-    ], deps);
-    deletedCounts.sctTests = sctStr + sctNum;
-  } catch (error) { console.warn('SCT 검사 결과 삭제 중 오류:', error); }
-
-  try {
-    const { deletedCount: htpStr } = await deleteTestResultsByConditions('htp', [
-      ['studentInfo.school', '==', school], ['studentInfo.grade', '==', String(grade)],
-      ['studentInfo.class', '==', String(cls)], ['studentInfo.number', '==', number],
-    ], deps);
-    const { deletedCount: htpNum } = await deleteTestResultsByConditions('htp', [
-      ['studentInfo.school', '==', school], ['studentInfo.grade', '==', parseInt(grade)],
-      ['studentInfo.class', '==', parseInt(cls)], ['studentInfo.number', '==', number],
-    ], deps);
-    deletedCounts.htpTests = htpStr + htpNum;
-  } catch (error) { console.warn('HTP 검사 결과 삭제 중 오류:', error); }
-
-  for (const test of OTHER_TEST_FIELDS) {
-    try {
-      deletedCounts[test.countKey] = await deleteOtherTests(test, student, deps);
-    } catch (error) { console.warn(`${test.type} 검사 결과 삭제 중 오류:`, error); }
-  }
-
-  try {
-    const { deletedCount: emoNum } = await deleteEmotionsByConditions([
-      ['school', '==', school], ['grade', '==', parseInt(grade)],
-      ['class', '==', parseInt(cls)], ['studentNumber', '==', number],
-    ], deps);
-    const { deletedCount: emoStr } = await deleteEmotionsByConditions([
-      ['school', '==', school], ['grade', '==', String(grade)],
-      ['class', '==', String(cls)], ['studentNumber', '==', number],
-    ], deps);
-    deletedCounts.emotions = emoNum + emoStr;
-  } catch (error) { console.warn('감정 기록 삭제 중 오류:', error); }
-
-  try {
-    const { deletedCount: worryNum } = await deleteTestResultsByConditions('worry', [
-      ['school', '==', school], ['grade', '==', parseInt(grade)],
-      ['class', '==', parseInt(cls)], ['studentNumber', '==', number],
-    ], deps);
-    const { deletedCount: worryStr } = await deleteTestResultsByConditions('worry', [
-      ['school', '==', school], ['grade', '==', String(grade)],
-      ['class', '==', String(cls)], ['studentNumber', '==', number],
-    ], deps);
-    deletedCounts.worryPosts = worryNum + worryStr;
-  } catch (error) { console.warn('고민 게시글 삭제 중 오류:', error); }
-
-  await deleteStudentById(student.id, deps);
+  const deletedCounts = await deleteStudentAndRecords(student, deps);
   clearReportCaches();
-
   return deletedCounts;
 }
 

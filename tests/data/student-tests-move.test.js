@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { createFakeFirestore } from '../../src/app/demo/fake-firestore.js';
 import { updateStudentById } from '../../src/data/students-repository.js';
 import { saveStudentEdit } from '../../src/data/student-management-repository.js';
@@ -48,13 +48,6 @@ function setup(...seeds) {
   };
   return { fs, read, all, edit };
 }
-
-let related;
-beforeEach(() => {
-  related = vi.fn().mockResolvedValue(undefined);
-  vi.stubGlobal('window', { updateStudentRelatedData: related });
-});
-afterEach(() => vi.unstubAllGlobals());
 
 describe('학생 번호·소속 변경 시 검사 6종 이동', () => {
   it('번호를 바꾸면 6종이 모두 따라가고 다른 학생의 기록은 그대로다', async () => {
@@ -157,13 +150,12 @@ describe('학생 번호·소속 변경 시 검사 6종 이동', () => {
     expect(read('relationshipResults').old).toEqual({ studentId: '한국초_4_1_10', month: '2025-05' });
   });
 
-  it('이름만 바꾸면 검사 기록은 그대로이고 기존 연결 갱신은 실행한다', async () => {
+  it('이름만 바꾸면 검사 기록은 그대로이고 이름은 저장된다', async () => {
     const { read, edit } = setup(testDocs(who(3), 'mine'));
     const before = COLLECTIONS.map(read);
     await edit({ name: '새이름' });
     expect(COLLECTIONS.map(read)).toEqual(before);
     expect(read('students').s3.name).toBe('새이름');
-    expect(related).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -172,7 +164,6 @@ describe('섞일 수 있으면 아무것도 바꾸지 않는다', () => {
     const before = all();
     await expect(edit(changes, options)).rejects.toMatchObject({ userMessage: expect.stringContaining(message) });
     expect(all()).toEqual(before);
-    expect(related).not.toHaveBeenCalled();
   };
 
   it.each(['school', 'grade', 'class', 'number'])('기존 %s 값이 비어 있으면 막는다', async (field) => {
@@ -245,7 +236,6 @@ describe('섞일 수 있으면 아무것도 바꾸지 않는다', () => {
     const before = ctx.all();
     await expect(ctx.edit({ number: '10' }, { deps: { getDocs } })).rejects.toThrow('network');
     expect(ctx.all()).toEqual(before);
-    expect(related).not.toHaveBeenCalled();
   });
 });
 
@@ -265,20 +255,17 @@ describe('본인 기록으로 확인되면 막지 않는다', () => {
 });
 
 describe('중간에 실패해도 다시 저장할 수 있다', () => {
-  it('감정·고민·상담 이동이 실패하면 학생과 검사는 이전 번호로 남고, 다시 저장하면 끝난다', async () => {
-    const { read, edit } = setup(testDocs(who(3), 'mine'));
-    related.mockRejectedValueOnce(new Error('network'));
-    await expect(edit({ number: '10' })).rejects.toMatchObject({ userMessage: expect.stringContaining('같은 내용으로') });
+  it('저장이 실패하면 학생과 검사는 이전 번호로 남고, 다시 저장하면 끝난다', async () => {
+    const { fs, read, edit } = setup(testDocs(who(3), 'mine'));
+    const writeBatch = () => ({ ...fs.writeBatch(), commit: async () => { throw new Error('network'); } });
+    await expect(edit({ number: '10' }, { deps: { writeBatch } }))
+      .rejects.toMatchObject({ userMessage: expect.stringContaining('같은 내용으로') });
     expect(read('students').s3.number).toBe(3);
     expect(read('sct_tests')['sct-mine'].student.number).toBe(3);
 
     await edit({ number: '10' });
     expect(read('students').s3.number).toBe(10);
     expect(read('sct_tests')['sct-mine'].student.number).toBe(10);
-    expect(related).toHaveBeenLastCalledWith(
-      expect.objectContaining({ id: 's3', number: 3 }),
-      expect.objectContaining({ id: 's3', number: 10 }),
-    );
   });
 
   it('학생 정보와 검사 기록은 하나의 일괄 쓰기로만 저장한다', async () => {

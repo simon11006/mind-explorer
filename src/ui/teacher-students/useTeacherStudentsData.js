@@ -9,9 +9,7 @@ import {
   sortStudentsList,
   computeStudentManagementStats,
 } from '../../data/student-row-view-model.js';
-import { createStudent, updateStudentById, deleteStudentById } from '../../data/students-repository.js';
-import { deleteEmotionsByConditions } from '../../data/emotions-repository.js';
-import { deleteTestResultsByConditions } from '../../data/test-results-repository.js';
+import { createStudent, updateStudentById } from '../../data/students-repository.js';
 import {
   findDuplicateStudentNumber,
   saveStudentEdit,
@@ -27,7 +25,7 @@ import { showModal } from '../../app/app-classic.js';
 import { STUDENT_STATUS_HELP_HTML } from '../../data/student-status-help-content.js';
 
 const fsDeps = { db, doc, collection, query, where, orderBy, limit, getDoc, getDocs, addDoc, updateDoc, deleteDoc, writeBatch };
-const crudDeps = { ...fsDeps, createStudent, updateStudentById, deleteStudentById, deleteEmotionsByConditions, deleteTestResultsByConditions };
+const crudDeps = { ...fsDeps, createStudent, updateStudentById };
 
 function getEmotionCategoryLocal(emotion) {
   return typeof window !== 'undefined' && typeof window.getEmotionCategory === 'function'
@@ -270,6 +268,9 @@ export function useTeacherStudentsData(teacherInfo, isAdminMode = false) {
       let successMessage = '학생 정보가 수정되었습니다.';
       if (result.passwordChanged) successMessage = '학생 정보와 비밀번호가 수정되었습니다.';
       if (result.relatedDataChanged) successMessage += '\n관련된 기존 데이터도 함께 업데이트되었습니다.';
+      if (result.leftCount > 0) {
+        successMessage += `\n다른 학생의 것일 수 있는 기록 ${result.leftCount}건은 섞이지 않도록 예전 번호에 그대로 두었습니다.`;
+      }
       notify(successMessage, 'success');
 
       closeEditModal();
@@ -298,7 +299,7 @@ export function useTeacherStudentsData(teacherInfo, isAdminMode = false) {
       return true;
     } catch (err) {
       console.error('학생 삭제 오류:', err);
-      notify('학생 삭제 중 오류가 발생했습니다.', 'error');
+      notify(err.userMessage || '학생 삭제 중 오류가 발생했습니다.', 'error');
       return false;
     }
   }, [allStudents, fetchRoster]);

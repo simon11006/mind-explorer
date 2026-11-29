@@ -1,8 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { createFakeFirestore } from '../../src/app/demo/fake-firestore.js';
-import { updateStudentById, deleteStudentById } from '../../src/data/students-repository.js';
-import { deleteTestResultsByConditions } from '../../src/data/test-results-repository.js';
-import { deleteEmotionsByConditions } from '../../src/data/emotions-repository.js';
+import { updateStudentById } from '../../src/data/students-repository.js';
 import { deleteStudentCascade, saveStudentEdit, transferStudent } from '../../src/data/student-management-repository.js';
 
 const SCHOOL = '한국 초';
@@ -22,9 +20,7 @@ function setup(...seeds) {
     Object.entries(JSON.parse(fs.serialize())).filter(([, docs]) => Object.keys(docs).length > 0),
   );
   const read = (collection) => all()[collection] || {};
-  const deps = {
-    ...fs, updateStudentById, deleteStudentById, deleteTestResultsByConditions, deleteEmotionsByConditions,
-  };
+  const deps = { ...fs, updateStudentById };
   const edit = (changes, { admin = false, deps: extra = {} } = {}) => {
     const student = { id: 's3', ...read('students').s3 };
     const form = { name: student.name, gender: student.gender, number: String(student.number), ...changes };
@@ -33,18 +29,12 @@ function setup(...seeds) {
   return { fs, all, read, edit, deps };
 }
 
-let related;
-beforeEach(() => {
-  related = vi.fn().mockResolvedValue(undefined);
-  vi.stubGlobal('window', { updateStudentRelatedData: related });
-});
 afterEach(() => vi.unstubAllGlobals());
 
 async function expectBlocked(ctx, action, message) {
   const before = ctx.all();
   await expect(action()).rejects.toMatchObject({ userMessage: expect.stringContaining(message) });
   expect(ctx.all()).toEqual(before);
-  expect(related).not.toHaveBeenCalled();
 }
 
 describe('상담 기록 이동', () => {
@@ -176,6 +166,7 @@ describe('교사용 보고서 이동', () => {
   });
 
   it('화면에 임시로 둔 보고서를 비운다', async () => {
+    vi.stubGlobal('window', {});
     window.OverviewModule = { state: { aiResults: { '3_comprehensive': {} } } };
     window.SCTModule = { state: { aiResults: { a: {} } } };
     await setup().edit({ number: '10' });
@@ -215,7 +206,7 @@ describe('한 번에 저장하고, 실패하면 다시 저장할 수 있다', ()
 describe('관리자의 학생 이전', () => {
   const target = { school: '새봄초', grade: '5', class: '2', number: 7 };
 
-  it('검사·상담·보고서를 함께 옮기고 감정·고민 이동에 학생 ID와 이름을 넘긴다', async () => {
+  it('검사·상담·보고서를 함께 옮긴다', async () => {
     const { read, deps } = setup({
       sct_tests: { sct1: { student: who(3) }, other: { student: who(5) } },
       counselingRecords: { c: counseling(3) },
@@ -227,10 +218,6 @@ describe('관리자의 학생 이전', () => {
     expect(read('sct_tests').other.student).toEqual(who(5));
     expect(read('counselingRecords').c).toMatchObject({ school: '새봄초', grade: '5', class: '2', studentNumber: '7' });
     expect(Object.keys(read('comprehensive_reports'))).toEqual(['comprehensive_새봄초_5_2_7']);
-    expect(related).toHaveBeenCalledWith(
-      { id: 's3', ...who(3) },
-      { id: 's3', name: '학생3', ...target },
-    );
   });
 
   it('그 번호를 쓰는 학생이나 주인을 모르는 기록이 있으면 막는다', async () => {
@@ -240,12 +227,12 @@ describe('관리자의 학생 이전', () => {
     await expectBlocked(left, () => transferStudent('s3', target, left.deps), '가족화 1건');
   });
 
-  it('없는 학생이면 이유를 알리고, 감정·고민 이동이 실패하면 학생은 이전 소속에 남는다', async () => {
+  it('없는 학생이면 이유를 알리고, 저장이 실패하면 학생은 이전 소속에 남는다', async () => {
     const ctx = setup();
     await expect(transferStudent('none', target, ctx.deps))
       .rejects.toMatchObject({ userMessage: expect.stringContaining('찾을 수 없습니다') });
-    related.mockRejectedValueOnce(new Error('network'));
-    await expect(transferStudent('s3', target, ctx.deps)).rejects.toThrow('network');
+    const writeBatch = () => ({ ...ctx.fs.writeBatch(), commit: async () => { throw new Error('network'); } });
+    await expect(transferStudent('s3', target, { ...ctx.deps, writeBatch })).rejects.toThrow('network');
     expect(ctx.read('students').s3).toMatchObject(who(3));
   });
 });
@@ -263,15 +250,18 @@ describe('학생 삭제', () => {
   it('본인 종합보고서만 지워, 그 번호를 새로 쓰는 학생에게 보이지 않게 한다', async () => {
     const { read, deps } = setup(seed);
     const counts = await deleteStudentCascade({ id: 's3', ...who(3) }, deps);
-    expect(counts.comprehensiveReports).toBe(1);
+    expect(counts.reports).toBe(1);
     expect(Object.keys(read('comprehensive_reports')).sort()).toEqual(['comprehensive_다른초_4_1_3', reportId(5)]);
     expect(Object.keys(read('students'))).toEqual(['s5']);
   });
 
-  it('종합보고서를 지우지 못하면 다른 기록과 학생을 지우기 전에 멈춘다', async () => {
+  it('종합보고서를 확인하지 못하면 아무것도 지우지 않는다', async () => {
     const { all, deps } = setup(seed);
     const before = all();
-    const getDoc = async () => { throw new Error('network'); };
+    const getDoc = async (ref) => {
+      if (ref.path.startsWith('comprehensive_reports/')) throw new Error('network');
+      return deps.getDoc(ref);
+    };
     await expect(deleteStudentCascade({ id: 's3', ...who(3) }, { ...deps, getDoc })).rejects.toThrow('network');
     expect(all()).toEqual(before);
   });

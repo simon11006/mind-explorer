@@ -5,7 +5,6 @@ import {
   generateRandomPassword,
   findDuplicateStudentNumber,
   saveStudentEdit,
-  deleteStudentCascade,
   formatDeleteSummary,
   parseStudentCsv,
   saveBulkStudents,
@@ -75,60 +74,6 @@ describe('saveStudentEdit', () => {
     const result = await saveStudentEdit(currentStudent, { name: '김철수', number: '1', gender: '남', newPassword: '999999' }, false, { updateStudentById });
     expect(updateStudentById).toHaveBeenCalledWith('s1', expect.objectContaining({ password: '999999' }), expect.anything());
     expect(result.passwordChanged).toBe(true);
-  });
-});
-
-describe('deleteStudentCascade', () => {
-  it('deletes across all test-type collections and the student doc, summing counts', async () => {
-    const deleteTestResultsByConditions = vi.fn().mockResolvedValue({ deletedCount: 1 });
-    const deleteEmotionsByConditions = vi.fn().mockResolvedValue({ deletedCount: 2 });
-    const deleteStudentById = vi.fn().mockResolvedValue(undefined);
-    const student = { id: 's1', school: 'S', grade: '4', class: '1', number: 5 };
-
-    const counts = await deleteStudentCascade(student, { ...createFakeFirestore(), deleteTestResultsByConditions, deleteEmotionsByConditions, deleteStudentById });
-
-    expect(counts.sctTests).toBe(2); // string + numeric pass, 1 each
-    expect(counts.emotions).toBe(4);
-    expect(deleteStudentById).toHaveBeenCalledWith('s1', expect.anything());
-  });
-
-  it('검사 6종을 모두 지우고, 항상 학교·학년·반·번호가 모두 같은 기록만 지운다', async () => {
-    const deleteTestResultsByConditions = vi.fn().mockResolvedValue({ deletedCount: 0 });
-    await deleteStudentCascade({ id: 's1', school: 'S', grade: '4', class: '1', number: 5 }, {
-      ...createFakeFirestore(),
-      deleteTestResultsByConditions,
-      deleteEmotionsByConditions: vi.fn().mockResolvedValue({ deletedCount: 0 }),
-      deleteStudentById: vi.fn(),
-    });
-    const calls = deleteTestResultsByConditions.mock.calls;
-    const types = new Set(calls.map(([type]) => type));
-    ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship'].forEach((type) => expect(types.has(type), type).toBe(true));
-
-    const fields = {
-      pitr: ['student.school', 'student.grade', 'student.class', 'student.number'],
-      kfd: ['studentInfo.school', 'studentInfo.grade', 'studentInfo.class', 'studentInfo.number'],
-      personality: ['school', 'grade', 'class', 'studentNumber'],
-      relationship: ['school', 'grade', 'class', 'studentNumber'],
-    };
-    Object.entries(fields).forEach(([type, expected]) => {
-      calls.filter(([t]) => t === type).forEach(([, conditions]) => {
-        expect(conditions.map(([field]) => field)).toEqual(expected);
-        expect(conditions.every(([, op]) => op === '==')).toBe(true);
-        expect(conditions.map(([, , value]) => String(value))).toEqual(['S', '4', '1', '5']);
-      });
-    });
-  });
-
-  it('학생 정보가 비어 있으면 추가된 검사 4종은 지우지 않는다', async () => {
-    const deleteTestResultsByConditions = vi.fn().mockResolvedValue({ deletedCount: 0 });
-    await deleteStudentCascade({ id: 's1', school: 'S', grade: '4', class: '', number: 5 }, {
-      ...createFakeFirestore(),
-      deleteTestResultsByConditions,
-      deleteEmotionsByConditions: vi.fn().mockResolvedValue({ deletedCount: 0 }),
-      deleteStudentById: vi.fn(),
-    });
-    const types = deleteTestResultsByConditions.mock.calls.map(([type]) => type);
-    ['pitr', 'kfd', 'personality', 'relationship'].forEach((type) => expect(types).not.toContain(type));
   });
 });
 

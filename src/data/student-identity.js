@@ -27,6 +27,10 @@ export function normalizeIdentity(info) {
   return Object.fromEntries(IDENTITY_KEYS.map((key) => [key, normalize(info?.[key])]));
 }
 
+export function isCompleteIdentity(identity) {
+  return IDENTITY_KEYS.every((key) => identity[key]);
+}
+
 export function sameIdentity(a, b) {
   return IDENTITY_KEYS.every((key) => a[key] === b[key]);
 }
