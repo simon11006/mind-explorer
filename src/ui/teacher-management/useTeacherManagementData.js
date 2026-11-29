@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { db, doc, collection, query, where, getDocs, addDoc, updateDoc, writeBatch } from '../../app/firebase.js';
+import { db, doc, collection, query, where, getDoc, getDocs, addDoc, updateDoc, writeBatch } from '../../app/firebase.js';
 import { createTeacher, updateTeacherById } from '../../data/teacher-settings-repository.js';
 import {
   computeTeacherStats,
@@ -17,7 +17,7 @@ import {
   buildIdChangeConfirmMessage,
 } from '../../data/teacher-management-repository.js';
 
-const fsDeps = { db, doc, collection, query, where, getDocs, addDoc, updateDoc, writeBatch, createTeacher, updateTeacherById };
+const fsDeps = { db, doc, collection, query, where, getDoc, getDocs, addDoc, updateDoc, writeBatch, createTeacher, updateTeacherById };
 
 function notify(message, type = 'info') {
   if (typeof window !== 'undefined' && typeof window.showNotification === 'function') {
@@ -201,7 +201,7 @@ export function useTeacherManagementData({ isAdminMode } = {}) {
       return true;
     } catch (error) {
       console.error('교사 정보 수정 실패:', error);
-      notify(error.message || '교사 정보 수정에 실패했습니다.', 'error');
+      notify(error.userMessage || error.message || '교사 정보 수정에 실패했습니다.', 'error');
       return false;
     }
   }, [editingTeacher, teachers, refetch, closeEditModal]);

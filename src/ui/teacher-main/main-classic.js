@@ -11,26 +11,18 @@
  */
 
 import { AppState, showModal } from '../../app/app-classic.js';
-import {
-    updateTeacherByUserId, updateTeacherById, queryTeachers, batchUpdateTeachersByConditions,
-    deleteTeacherById,
-} from '../../data/teacher-settings-repository.js';
+import { updateTeacherByUserId, updateTeacherById, queryTeachers } from '../../data/teacher-settings-repository.js';
 import {
     previewTeacherDelete, executeTeacherDeleteCascade, formatDeleteSummaryMessage,
 } from '../../data/teacher-management-repository.js';
-import {
-    updateStudentById, queryStudents, fetchStudentById, batchUpdateStudentsByConditions,
-    deleteStudentById,
-} from '../../data/students-repository.js';
+import { updateStudentById, queryStudents } from '../../data/students-repository.js';
 import { transferStudent } from '../../data/student-management-repository.js';
-import {
-    deleteEmotionsByConditions, queryEmotions, deleteEmotionById, batchUpdateEmotionsByConditions,
-} from '../../data/emotions-repository.js';
-import {
-    deleteTestResultsByConditions, queryTestResults, deleteTestResult, batchUpdateTestResultsByConditions,
-} from '../../data/test-results-repository.js';
-import { batchUpdateCounselingRecordsByConditions } from '../../data/counseling-records-repository.js';
-import { deleteWorryPost, updateWorryPost } from '../../data/worry-posts-repository.js';
+import { clearReportCaches } from '../../data/student-linked-records.js';
+import { commitReconnection, findReconnectable, syncCounselingNames } from '../../data/student-reconnection.js';
+import { deleteSchoolRecords, renameSchoolRecords } from '../../data/school-records.js';
+import { queryEmotions, deleteEmotionById } from '../../data/emotions-repository.js';
+import { queryTestResults, deleteTestResult } from '../../data/test-results-repository.js';
+import { deleteWorryPost } from '../../data/worry-posts-repository.js';
 import {
     saveSystemNotice, addNoticeHistory, deleteSystemNotice, updateSystemNotice,
     deleteNoticeHistoryEntry, updateNoticeHistoryEntry,
@@ -66,10 +58,6 @@ function teacherSettingsRepoDeps() {
     };
 }
 
-async function updateTeacherByUserIdPreferRepo(userId, payload) {
-    return updateTeacherByUserId(userId, payload, teacherSettingsRepoDeps());
-}
-
 // helper: 교사 존재 검증 + 업데이트를 원자적으로 수행.
 // extraConditions: [['field', 'op', 'value'], ...] — ID 조건 외의 추가 조건(예: 비밀번호 검증).
 // notFoundMessage: 빈 결과 시 사용자에게 보여줄 알림 메시지.
@@ -99,52 +87,9 @@ function cascadeDeleteDeps() {
     };
 }
 
-async function deleteEmotionsByConditionsPreferRepo(conditions) {
-    return deleteEmotionsByConditions(conditions, cascadeDeleteDeps());
-}
-
-async function deleteTestResultsByConditionsPreferRepo(type, conditions) {
-    return deleteTestResultsByConditions(type, conditions, cascadeDeleteDeps());
-}
-
-function batchUpdateDeps() {
-    return {
-        db: window.db,
-        collection: window.collection,
-        query: window.query,
-        where: window.where,
-        getDocs: window.getDocs,
-        updateDoc: window.updateDoc,
-    };
-}
-
-async function batchUpdateStudentsByConditionsPreferRepo(conditions, updateFn) {
-    return batchUpdateStudentsByConditions(conditions, updateFn, batchUpdateDeps());
-}
-
-async function batchUpdateEmotionsByConditionsPreferRepo(conditions, updateFn) {
-    return batchUpdateEmotionsByConditions(conditions, updateFn, batchUpdateDeps());
-}
-
-async function batchUpdateTestResultsByConditionsPreferRepo(type, conditions, updateFn) {
-    return batchUpdateTestResultsByConditions(type, conditions, updateFn, batchUpdateDeps());
-}
-
-async function batchUpdateTeachersByConditionsPreferRepo(conditions, updateFn) {
-    return batchUpdateTeachersByConditions(conditions, updateFn, batchUpdateDeps());
-}
-
-async function batchUpdateCounselingRecordsByConditionsPreferRepo(conditions, updateFn) {
-    return batchUpdateCounselingRecordsByConditions(conditions, updateFn, batchUpdateDeps());
-}
-
 // 읽기 전용 쿼리 helpers.
 async function queryStudentsPreferRepo(conditions = []) {
     return queryStudents(conditions, cascadeDeleteDeps());
-}
-
-async function fetchStudentByIdPreferRepo(docId) {
-    return fetchStudentById(docId, { db: window.db, doc: window.doc, getDoc: window.getDoc });
 }
 
 async function queryTeachersPreferRepo(conditions = []) {
@@ -172,16 +117,6 @@ async function deleteTestResultByIdPreferRepo(type, id) {
 async function deleteWorryPostByIdPreferRepo(id) {
     return deleteWorryPost(id, singleDeleteDeps());
 }
-async function updateWorryPostByIdPreferRepo(id, payload) {
-    return updateWorryPost(id, payload, { db: window.db, doc: window.doc, updateDoc: window.updateDoc });
-}
-async function deleteStudentByIdPreferRepo(docId) {
-    return deleteStudentById(docId, singleDeleteDeps());
-}
-async function deleteTeacherByIdPreferRepo(docId) {
-    return deleteTeacherById(docId, singleDeleteDeps());
-}
-
 // 공지(system/notice, noticeHistory) Firestore 쓰기 경계.
 function noticesRepoDeps() {
     return {
@@ -724,6 +659,7 @@ async function applyAdminFilters() {
 
     // 캐시 초기화
     TeacherDashboard.cache.clear();
+    clearReportCaches();
     
     // AI 전략 생성 플래그 초기화 (관리자 필터 적용 시)
     if (window.AnalysisModule && window.AnalysisModule.state) {
@@ -1861,60 +1797,22 @@ async function getStudentsByClass(school, grade, classNum) {
 
         let students = await queryStudentsPreferRepo(conditions);
 
-        // 숫자로 못 찾았으면 문자열로 다시 시도 (혹시 일부 데이터가 문자열인 경우 대비)
-        if (students.length === 0 && school && grade && classNum) {
-            console.log('🔍 숫자 검색 실패, 문자열 타입으로 재시도');
+        // 문자열로 저장된 학생도 함께 찾는다(같은 반에 자료형이 섞여 있을 수 있다)
+        if (school && grade && classNum) {
             const gradeStr = String(grade);
             const classStr = String(classNum);
 
             console.log('🔍 문자열 타입으로 검색 시도:', {grade: gradeStr, class: classStr});
-            students = await queryStudentsPreferRepo([
+            students = students.concat(await queryStudentsPreferRepo([
                 ['school', '==', school],
                 ['grade', '==', gradeStr],
                 ['class', '==', classStr],
-            ]);
+            ]));
         }
 
         console.log(`🔍 학생 목록 조회 결과: ${students.length}명`);
         if (students.length > 0) {
             console.log('🔍 찾은 학생들:', students.map(s => `${s.name}(${s.school} ${s.grade}학년 ${s.class}반 ${s.number}번)`));
-        } else {
-            // 학생이 없을 때 전체 학생 데이터 확인
-            console.log('🔍 학생이 없음. 전체 학생 데이터 확인 중...');
-            const allStudentDocs = await queryStudentsPreferRepo([]);
-            console.log(`🔍 데이터베이스 전체 학생 수: ${allStudentDocs.length}명`);
-
-            const allStudents = allStudentDocs.map(data => ({
-                name: data.name,
-                school: data.school,
-                grade: data.grade,
-                class: data.class,
-                number: data.number
-            }));
-
-            console.log('🔍 전체 학생 목록:', allStudents);
-            
-            // 각 학생의 데이터 타입도 상세히 확인
-            allStudents.forEach((student, index) => {
-                console.log(`🔍 학생 ${index + 1}:`, {
-                    name: student.name,
-                    school: student.school,
-                    grade: student.grade,
-                    gradeType: typeof student.grade,
-                    class: student.class,
-                    classType: typeof student.class,
-                    number: student.number
-                });
-            });
-            
-            // 특히 조회 조건과 일치하는 학생이 있는지 확인
-            const matchingStudents = allStudents.filter(s => {
-                const schoolMatch = !school || s.school === school;
-                const gradeMatch = !grade || s.grade == grade;
-                const classMatch = !classNum || s.class == classNum;
-                return schoolMatch && gradeMatch && classMatch;
-            });
-            console.log('🔍 조건에 맞는 학생들:', matchingStudents);
         }
 
         return students.sort((a, b) => {
@@ -4195,7 +4093,7 @@ async function deleteSchoolData(schoolName) {
         const studentCount = schoolStudentDocs.length;
         const teacherCount = schoolTeacherDocs.length;
         
-        if (!confirm(`⚠️ "${schoolName}" 학교의 모든 데이터를 삭제하시겠습니까?\n\n삭제될 데이터:\n📊 교사: ${teacherCount}명\n👥 학생: ${studentCount}명\n📝 모든 감정 기록\n📋 모든 검사 결과 (SCT, HTP, 성격돋보기, 교우관계지도)\n💭 모든 게시글 및 댓글\n\n⛔ 이 작업은 되돌릴 수 없습니다!`)) {
+        if (!confirm(`⚠️ "${schoolName}" 학교의 모든 데이터를 삭제하시겠습니까?\n\n삭제될 데이터:\n📊 교사: ${teacherCount}명\n👥 학생: ${studentCount}명\n📝 모든 감정 기록\n📋 모든 검사 결과와 보고서\n💬 모든 상담·AI 대화·배지·학습 기록\n💭 모든 게시글 및 댓글\n\n⛔ 이 작업은 되돌릴 수 없습니다!`)) {
             return;
         }
 
@@ -4212,212 +4110,18 @@ async function deleteSchoolData(schoolName) {
         // 로딩 표시
         showNotification('학교 데이터 삭제를 시작합니다. 잠시만 기다려주세요...', 'info');
         
-        let totalDeleted = 0;
-        let deletedCounts = {
-            teachers: 0,
-            students: 0,
-            emotions: 0,
-            sctTests: 0,
-            htpTests: 0,
-            personalityTests: 0,
-            relationshipTests: 0,
-            posts: 0,
-            comments: 0
-        };
-
-        console.log(`🗑️ "${schoolName}" 학교 삭제 작업 시작`);
-        console.log(`📊 삭제 예정: 교사 ${teacherCount}명, 학생 ${studentCount}명`);
-
-        // 1단계: 학생 관련 데이터 삭제
-        console.log('1️⃣ 학생 관련 데이터 삭제 시작...');
-        
-        for (const studentData of schoolStudentDocs) {
-            const studentNumber = studentData.number;
-            const studentGrade = studentData.grade;
-            const studentClass = studentData.class;
-            
-            console.log(`👥 학생 삭제 중: ${studentData.name} (${studentGrade}학년 ${studentClass}반 ${studentNumber}번)`);
-
-            // 학생의 감정 기록 삭제
-            try {
-                const studentEmotionConditions = [
-                    ['school', '==', schoolName],
-                    ['grade', '==', studentGrade],
-                    ['class', '==', studentClass],
-                    ['studentNumber', '==', studentNumber],
-                ];
-                const { deletedCount: emotionCount } = await deleteEmotionsByConditionsPreferRepo(studentEmotionConditions);
-                deletedCounts.emotions += emotionCount;
-                console.log(`  📝 감정 기록 ${emotionCount}개 삭제`);
-            } catch (error) {
-                console.warn(`학생 ${studentNumber}의 감정 기록 삭제 중 오류:`, error);
-            }
-
-            // 학생의 SCT 검사 결과 삭제
-            try {
-                const studentTestConditions = [
-                    ['school', '==', schoolName],
-                    ['grade', '==', studentGrade],
-                    ['class', '==', studentClass],
-                    ['studentNumber', '==', studentNumber],
-                ];
-                const { deletedCount: sctCount } = await deleteTestResultsByConditionsPreferRepo('sct', studentTestConditions);
-                deletedCounts.sctTests += sctCount;
-                console.log(`  📋 SCT 검사 ${sctCount}개 삭제`);
-            } catch (error) {
-                console.warn(`학생 ${studentNumber}의 SCT 검사 결과 삭제 중 오류:`, error);
-            }
-
-            // 학생의 HTP 검사 결과 삭제
-            try {
-                const studentTestConditions = [
-                    ['school', '==', schoolName],
-                    ['grade', '==', studentGrade],
-                    ['class', '==', studentClass],
-                    ['studentNumber', '==', studentNumber],
-                ];
-                const { deletedCount: htpCount } = await deleteTestResultsByConditionsPreferRepo('htp', studentTestConditions);
-                deletedCounts.htpTests += htpCount;
-                console.log(`  🎨 HTP 검사 ${htpCount}개 삭제`);
-            } catch (error) {
-                console.warn(`학생 ${studentNumber}의 HTP 검사 결과 삭제 중 오류:`, error);
-            }
-
-            // 학생의 성격돋보기 검사 결과 삭제
-            try {
-                const studentTestConditions = [
-                    ['school', '==', schoolName],
-                    ['grade', '==', studentGrade],
-                    ['class', '==', studentClass],
-                    ['studentNumber', '==', studentNumber],
-                ];
-                const { deletedCount: personalityCount } = await deleteTestResultsByConditionsPreferRepo('personality', studentTestConditions);
-                deletedCounts.personalityTests += personalityCount;
-                console.log(`  🔍 성격돋보기 검사 ${personalityCount}개 삭제`);
-            } catch (error) {
-                console.warn(`학생 ${studentNumber}의 성격돋보기 검사 결과 삭제 중 오류:`, error);
-            }
-
-            // 학생의 교우관계지도 검사 결과 삭제
-            try {
-                // 개별 필드로 저장된 경우 (먼저 삭제하면 studentId로도 매칭되는 동일 문서가 자연히 제외됨)
-                const { deletedCount: relByFields } = await deleteTestResultsByConditionsPreferRepo('relationship', [
-                    ['school', '==', schoolName],
-                    ['grade', '==', studentGrade],
-                    ['class', '==', studentClass],
-                    ['studentNumber', '==', studentNumber],
-                ]);
-
-                // studentId로 저장된 경우
-                const studentId = `${schoolName}_${studentGrade}_${studentClass}_${studentNumber}`;
-                const { deletedCount: relByStudentId } = await deleteTestResultsByConditionsPreferRepo('relationship', [
-                    ['studentId', '==', studentId],
-                ]);
-
-                deletedCounts.relationshipTests += relByFields + relByStudentId;
-                console.log(`  🤝 교우관계지도 검사 ${relByFields + relByStudentId}개 삭제`);
-            } catch (error) {
-                console.warn(`학생 ${studentNumber}의 교우관계지도 검사 결과 삭제 중 오류:`, error);
-            }
-
-            // 학생의 게시글 삭제 (고민 망원경)
-            try {
-                const studentPostDocs = await queryTestResultsPreferRepo('worry', [
-                    ['school', '==', schoolName],
-                    ['grade', '==', studentGrade],
-                    ['class', '==', studentClass],
-                    ['studentNumber', '==', studentNumber],
-                ]);
-
-                for (const postData of studentPostDocs) {
-                    // 게시글 내의 댓글 개수도 카운트 (댓글은 게시글 문서 내 comments 배열에 저장됨)
-                    const commentsCount = postData.comments ? postData.comments.length : 0;
-                    deletedCounts.comments += commentsCount;
-
-                    await deleteWorryPostByIdPreferRepo(postData.id);
-                    deletedCounts.posts++;
-                }
-                console.log(`  💭 게시글 ${studentPostDocs.length}개 및 관련 댓글 삭제`);
-            } catch (error) {
-                console.warn(`학생 ${studentNumber}의 게시글 삭제 중 오류:`, error);
-            }
-
-            // 학생 문서 삭제
-            await deleteStudentByIdPreferRepo(studentData.id);
-            deletedCounts.students++;
-            totalDeleted++;
-        }
-
-        // 2단계: 교사 데이터 삭제
-        console.log('2️⃣ 교사 데이터 삭제 시작...');
-
-        const schoolTeachersRef = collection(window.db, "teachers");
-        const schoolTeachersQuery = query(schoolTeachersRef, where("school", "==", schoolName));
-        const schoolTeachersSnapshot = await getDocs(schoolTeachersQuery);
-
-        for (const teacherDoc of schoolTeachersSnapshot.docs) {
-            const teacherData = teacherDoc.data();
-            console.log(`👨‍🏫 교사 삭제 중: ${teacherData.name} (${teacherData.id})`);
-
-            // 교사가 작성한 댓글 삭제 (모든 게시글에서 해당 교사 댓글 찾아서 제거)
-            try {
-                const allPosts = await queryTestResultsPreferRepo('worry', []);
-
-                let teacherCommentsDeleted = 0;
-
-                for (const postData of allPosts) {
-                    if (postData.comments && Array.isArray(postData.comments)) {
-                        // 해당 교사가 작성한 댓글을 제외한 새로운 댓글 배열 생성
-                        const originalCommentCount = postData.comments.length;
-                        const updatedComments = postData.comments.filter(comment => comment.authorId !== teacherData.id);
-
-                        // 댓글이 삭제된 경우에만 문서 업데이트
-                        if (updatedComments.length < originalCommentCount) {
-                            const deletedCount = originalCommentCount - updatedComments.length;
-                            teacherCommentsDeleted += deletedCount;
-
-                            await updateWorryPostByIdPreferRepo(postData.id, {
-                                comments: updatedComments
-                            });
-                        }
-                    }
-                }
-
-                deletedCounts.comments += teacherCommentsDeleted;
-                console.log(`  💬 교사 댓글 ${teacherCommentsDeleted}개 삭제`);
-            } catch (error) {
-                console.warn(`교사 ${teacherData.id}의 댓글 삭제 중 오류:`, error);
-            }
-
-            // 교사 문서 삭제
-            await deleteTeacherByIdPreferRepo(teacherDoc.id);
-            deletedCounts.teachers++;
-            totalDeleted++;
-        }
-
-        // 3단계: 잔여 데이터 정리 (학교명으로만 검색되는 데이터)
-        console.log('3️⃣ 잔여 데이터 정리 시작...');
-        
-        // 학교명으로만 저장된 감정 기록 정리
-        try {
-            const { deletedCount: remainingCount } = await deleteEmotionsByConditionsPreferRepo([['school', '==', schoolName]]);
-            deletedCounts.emotions += remainingCount;
-            console.log(`  📝 잔여 감정 기록 ${remainingCount}개 삭제`);
-        } catch (error) {
-            console.warn('잔여 감정 기록 삭제 중 오류:', error);
-        }
-
-        console.log('🎉 학교 삭제 작업 완료!');
-        console.log('📊 삭제 통계:', deletedCounts);
-
-        showNotification(`🎉 "${schoolName}" 학교 삭제 완료!\n\n삭제된 데이터:\n👨‍🏫 교사: ${deletedCounts.teachers}명\n👥 학생: ${deletedCounts.students}명\n📝 감정 기록: ${deletedCounts.emotions}개\n📋 생각탐험수첩 (SCT 검사): ${deletedCounts.sctTests}개\n🎨 마음그림여행 (HTP 검사): ${deletedCounts.htpTests}개\n🔍 성격돋보기 검사: ${deletedCounts.personalityTests}개\n🤝 교우관계지도 검사: ${deletedCounts.relationshipTests}개\n💭 게시글: ${deletedCounts.posts}개\n💬 댓글: ${deletedCounts.comments}개\n\n총 ${totalDeleted + deletedCounts.emotions + deletedCounts.sctTests + deletedCounts.htpTests + deletedCounts.personalityTests + deletedCounts.relationshipTests + deletedCounts.posts + deletedCounts.comments}개 항목이 삭제되었습니다.`, 'success');
+        const counts = await deleteSchoolRecords(schoolName, {
+            db: window.db, collection, doc, query, where, getDoc, getDocs, writeBatch,
+        });
+        const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
+        showNotification(`🎉 "${schoolName}" 학교 삭제 완료!\n\n👨‍🏫 교사: ${counts.teachers || 0}명\n👥 학생: ${counts.students || 0}명\n총 ${total}개 항목이 삭제되었습니다.`, 'success');
 
         // 📊 필터 업데이트 후 학교 목록 새로고침
         await refreshAdminFiltersAndTabs();
 
     } catch (error) {
         console.error('학교 삭제 중 오류:', error);
-        showNotification(`학교 삭제 중 오류가 발생했습니다: ${error.message}`, 'error');
+        showNotification(error.userMessage || `학교 삭제를 끝내지 못했습니다. 다시 시도해주세요: ${error.message}`, 'error');
     }
 }
 
@@ -4442,7 +4146,7 @@ async function deleteTeacherAccount() {
         const teacher = { docId: teacherDoc.id, ...teacherDoc.data() };
 
         const cascadeDeps = {
-            db: window.db, doc, collection, query, where, getDocs, writeBatch,
+            db: window.db, doc, collection, query, where, getDoc, getDocs, writeBatch,
         };
         const { targetStudents, confirmMessage } = await previewTeacherDelete(teacher, cascadeDeps);
 
@@ -5181,180 +4885,10 @@ async function handleSchoolRename(event) {
     try {
         showNotification('학교명을 변경하고 있습니다... 잠시만 기다려주세요.', 'info');
         
-        // 교사 데이터 업데이트 (기존 타입 보존)
-        await batchUpdateTeachersByConditionsPreferRepo([["school", "==", currentSchool]], (teacherData) => {
-            // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
-            const updateData = {
-                school: newSchool
-            };
-
-            // 기존 필드가 있는 경우에만 포함 (undefined 방지)
-            if (teacherData.grade !== undefined) {
-                updateData.grade = teacherData.grade;
-            }
-            if (teacherData.class !== undefined) {
-                updateData.class = teacherData.class;
-            }
-
-            console.log(`교사 ${teacherData.name}: 기존 타입 보존 (grade: ${typeof teacherData.grade}, class: ${typeof teacherData.class})`);
-            return updateData;
+        await renameSchoolRecords(currentSchool, newSchool, {
+            db: window.db, collection, doc, query, where, getDoc, getDocs, setDoc: window.setDoc, writeBatch,
         });
 
-        // 학생 데이터 업데이트 (기존 타입 보존)
-        await batchUpdateStudentsByConditionsPreferRepo([["school", "==", currentSchool]], (studentData) => {
-            // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
-            const updateData = {
-                school: newSchool
-            };
-
-            // 기존 필드가 있는 경우에만 포함 (undefined 방지)
-            if (studentData.grade !== undefined) {
-                updateData.grade = studentData.grade;
-            }
-            if (studentData.class !== undefined) {
-                updateData.class = studentData.class;
-            }
-            if (studentData.number !== undefined) {
-                updateData.number = studentData.number;
-            }
-
-            console.log(`학생 ${studentData.name}: 기존 타입 보존 (grade: ${typeof studentData.grade}, class: ${typeof studentData.class}, number: ${typeof studentData.number})`);
-            return updateData;
-        });
-
-        // 감정기록 업데이트 (기존 타입 보존)
-        await batchUpdateEmotionsByConditionsPreferRepo([["school", "==", currentSchool]], (emotionData) => {
-            // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
-            const updateData = {
-                school: newSchool
-            };
-
-            // 기존 필드가 있는 경우에만 포함 (undefined 방지)
-            if (emotionData.grade !== undefined) {
-                updateData.grade = emotionData.grade;
-            }
-            if (emotionData.class !== undefined) {
-                updateData.class = emotionData.class;
-            }
-            if (emotionData.studentNumber !== undefined) {
-                updateData.studentNumber = emotionData.studentNumber;
-            }
-
-            return updateData;
-        });
-
-        // 검사결과 업데이트 (SCT, HTP) - 기존 타입 보존
-        await batchUpdateTestResultsByConditionsPreferRepo('sct', [["school", "==", currentSchool]], (sctData) => {
-            // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
-            const updateData = {
-                school: newSchool
-            };
-
-            // 기존 필드가 있는 경우에만 포함 (undefined 방지)
-            if (sctData.grade !== undefined) {
-                updateData.grade = sctData.grade;
-            }
-            if (sctData.class !== undefined) {
-                updateData.class = sctData.class;
-            }
-            if (sctData.studentNumber !== undefined) {
-                updateData.studentNumber = sctData.studentNumber;
-            }
-
-            return updateData;
-        });
-
-        await batchUpdateTestResultsByConditionsPreferRepo('htp', [["school", "==", currentSchool]], (htpData) => {
-            // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
-            const updateData = {
-                school: newSchool
-            };
-
-            // 기존 필드가 있는 경우에만 포함 (undefined 방지)
-            if (htpData.grade !== undefined) {
-                updateData.grade = htpData.grade;
-            }
-            if (htpData.class !== undefined) {
-                updateData.class = htpData.class;
-            }
-            if (htpData.studentNumber !== undefined) {
-                updateData.studentNumber = htpData.studentNumber;
-            }
-
-            return updateData;
-        });
-
-        // 고민게시판 글 업데이트 (기존 타입 보존)
-        await batchUpdateTestResultsByConditionsPreferRepo('worry', [["school", "==", currentSchool]], (worryData) => {
-            // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
-            const updateData = {
-                school: newSchool
-            };
-
-            // 기존 필드가 있는 경우에만 포함 (undefined 방지)
-            if (worryData.grade !== undefined) {
-                updateData.grade = worryData.grade;
-            }
-            if (worryData.class !== undefined) {
-                updateData.class = worryData.class;
-            }
-            if (worryData.studentNumber !== undefined) {
-                updateData.studentNumber = worryData.studentNumber;
-            }
-
-            return updateData;
-        });
-
-        // 교우관계 데이터 업데이트 (기존 타입 보존)
-        // ⚠️ 의도적으로 직접 Firestore 코드 유지: 아래 컬렉션명("relationship_tests")은 실제 데이터가
-        // 저장되는 컬렉션명("relationshipResults")과 불일치하는 기존 버그. 동작 불변 규칙에 따라
-        // repository의 올바른 매핑(relationship → relationshipResults)으로 옮기면 기존(고장난) 동작이
-        // 바뀌게 되므로, 이 블록만은 마이그레이션하지 않고 그대로 둔다.
-        const relationshipRef = collection(window.db, "relationship_tests");
-        const relationshipQuery = query(relationshipRef, where("school", "==", currentSchool));
-        const relationshipSnapshot = await getDocs(relationshipQuery);
-        
-        const relationshipBatch = writeBatch(window.db);
-        relationshipSnapshot.forEach(doc => {
-            const relationshipData = doc.data();
-            // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
-            const updateData = {
-                school: newSchool
-            };
-            
-            // 기존 필드가 있는 경우에만 포함 (undefined 방지)
-            if (relationshipData.grade !== undefined) {
-                updateData.grade = relationshipData.grade;
-            }
-            if (relationshipData.class !== undefined) {
-                updateData.class = relationshipData.class;
-            }
-            
-            relationshipBatch.update(doc.ref, updateData);
-        });
-        await relationshipBatch.commit();
-        
-        // 상담기록 업데이트 (기존 타입 보존)
-        await batchUpdateCounselingRecordsByConditionsPreferRepo([["school", "==", currentSchool]], (counselingData) => {
-            // 🔒 기존 데이터 타입 완전 보존 - 학교명만 변경
-            const updateData = {
-                school: newSchool
-            };
-
-            // 기존 필드가 있는 경우에만 포함 (undefined 방지)
-            if (counselingData.grade !== undefined) {
-                updateData.grade = counselingData.grade;
-            }
-            if (counselingData.class !== undefined) {
-                updateData.class = counselingData.class;
-            }
-            if (counselingData.studentNumber !== undefined) {
-                updateData.studentNumber = counselingData.studentNumber;
-            }
-
-            return updateData;
-        });
-        
         hideModal();
         showNotification(`학교명이 성공적으로 "${newSchool}"로 변경되었습니다!`, 'success');
         
@@ -5363,67 +4897,7 @@ async function handleSchoolRename(event) {
         
     } catch (error) {
         console.error('학교명 변경 오류:', error);
-        showNotification('학교명 변경 중 오류가 발생했습니다.', 'error');
-    }
-}
-
-/**
- * 🔧 학생 관련 데이터 업데이트 (감정기록, 검사결과 등)
- */
-async function updateStudentRelatedData(oldData, newData) {
-    try {
-        // 감정기록 업데이트
-        await batchUpdateEmotionsByConditionsPreferRepo([
-            ["school", "==", oldData.school],
-            ["grade", "==", oldData.grade],
-            ["class", "==", oldData.class],
-            ["studentNumber", "==", oldData.number]
-        ], () => ({
-            school: newData.school,
-            grade: newData.grade,
-            class: newData.class,
-            studentNumber: newData.number
-        }));
-
-        // 고민게시판 글 업데이트 (작성자 정보) - 개선됨
-
-        // 1. authorId를 사용하여 해당 학생의 모든 게시글 찾기 (주 식별자)
-        await batchUpdateTestResultsByConditionsPreferRepo('worry', [
-            ["authorId", "==", oldData.id]
-        ], () => ({
-            school: newData.school,
-            grade: newData.grade,
-            class: newData.class,
-            authorName: newData.name // 작성자명도 업데이트
-            // authorId는 변경하지 않음 (학생 고유 식별자)
-        }));
-
-        // 2. 혹시 authorId 연결이 끊어진 데이터가 있을 경우를 대비한 추가 검색
-        // 기존 학교/학년/반/번호 조합으로 작성된 글 중 authorId가 다른 것들을 찾기
-        await batchUpdateTestResultsByConditionsPreferRepo('worry', [
-            ["school", "==", oldData.school],
-            ["grade", "==", oldData.grade],
-            ["class", "==", oldData.class],
-            ["studentNumber", "==", oldData.number]
-        ], (docData) => {
-            // authorId가 현재 학생과 다르면 재연결
-            if (docData.authorId !== oldData.id) {
-                return {
-                    school: newData.school,
-                    grade: newData.grade,
-                    class: newData.class,
-                    authorName: newData.name,
-                    authorId: newData.id // authorId 재연결
-                };
-            }
-            return null;
-        });
-
-        console.log('학생 관련 데이터 업데이트 완료 (감정기록, 고민게시판)');
-        
-    } catch (error) {
-        console.error('학생 관련 데이터 업데이트 오류:', error);
-        throw error;
+        showNotification(error.userMessage || '학교명 변경을 끝내지 못했습니다.\n같은 이름으로 다시 변경해주세요.', 'error');
     }
 }
 
@@ -5640,7 +5114,8 @@ async function scanOrphanedData() {
             const data = doc.data();
             
             // authorId가 있지만 해당 학생을 찾을 수 없는 경우
-            if (data.authorId && !studentIdMap.has(data.authorId)) {
+            if (data.authorId && !data.isTeacherPost && !studentIdMap.has(data.authorId)
+                && !studentMap.has(String(data.authorId).split('_').join('-'))) {
                 orphanedData.worryPosts.push({
                     id: doc.id,
                     type: '고민게시판 글',
@@ -6200,253 +5675,27 @@ async function previewReconnection() {
     `;
     previewDiv.style.display = 'block';
     
+    window.reconnectionPreviewData = null;
+
     try {
         // 현재 학생 정보 가져오기
         const studentSelect = document.getElementById('reconnect-student');
         const studentData = JSON.parse(studentSelect.selectedOptions[0].dataset.studentData);
         
-        const reconnectableData = {
-            emotions: [],
-            sctTests: [],
-            htpTests: [],
-            worryPosts: []
-        };
-        
-        // 1. 감정기록 검색 (다양한 데이터 타입으로 시도)
-        const emotionsRef = collection(window.db, "emotions");
-        
-        // 여러 타입으로 시도해서 데이터 찾기
-        const searchVariants = [
-            { grade: oldGrade, class: parseInt(oldClass), number: parseInt(oldNumber) },
-            { grade: oldGrade, class: oldClass, number: parseInt(oldNumber) },
-            { grade: oldGrade, class: parseInt(oldClass), number: oldNumber },
-            { grade: oldGrade, class: oldClass, number: oldNumber },
-            { grade: parseInt(oldGrade), class: parseInt(oldClass), number: parseInt(oldNumber) },
-            { grade: parseInt(oldGrade), class: oldClass, number: parseInt(oldNumber) },
-            { grade: oldGrade.toString(), class: parseInt(oldClass), number: parseInt(oldNumber) },
-            { grade: oldGrade.toString(), class: oldClass.toString(), number: parseInt(oldNumber) }
-        ];
-        
-        for (const variant of searchVariants) {
-            const emotionsQuery = query(emotionsRef,
-                where("school", "==", oldSchool),
-                where("grade", "==", variant.grade),
-                where("class", "==", variant.class),
-                where("studentNumber", "==", variant.number)
-            );
-            const emotionsSnapshot = await getDocs(emotionsQuery);
-            
-            emotionsSnapshot.forEach(doc => {
-                const data = doc.data();
-                // 중복 방지
-                if (!reconnectableData.emotions.find(item => item.id === doc.id)) {
-                    reconnectableData.emotions.push({
-                        id: doc.id,
-                        type: '감정기록',
-                        date: data.timestamp || data.createdAt,
-                        emotion: data.emotion,
-                        intensity: data.intensity
-                    });
-                }
-            });
-            
-            // 데이터를 찾았으면 더 이상 시도하지 않음
-            if (reconnectableData.emotions.length > 0) break;
-        }
-        
-        // 2. SCT 검사 검색 (다양한 데이터 타입과 구조로 시도)
-        const sctRef = collection(window.db, "sct_tests");
-        
-        for (const variant of searchVariants) {
-            // 방법 1: 직접 필드로 검색
-            const sctQuery1 = query(sctRef,
-                where("student.school", "==", oldSchool),
-                where("student.grade", "==", variant.grade),
-                where("student.class", "==", variant.class),
-                where("student.number", "==", variant.number)
-            );
-            const sctSnapshot1 = await getDocs(sctQuery1);
-            
-            sctSnapshot1.forEach(doc => {
-                const data = doc.data();
-                if (!reconnectableData.sctTests.find(item => item.id === doc.id)) {
-                    reconnectableData.sctTests.push({
-                        id: doc.id,
-                        type: 'SCT 검사',
-                        date: data.testDate || data.date || data.createdAt,
-                        status: data.status || '완료'
-                    });
-                }
-            });
-            
-            // 방법 2: 루트 레벨 필드로 검색 (구버전 호환)
-            if (reconnectableData.sctTests.length === 0) {
-                const sctQuery2 = query(sctRef,
-                    where("school", "==", oldSchool),
-                    where("grade", "==", variant.grade),
-                    where("class", "==", variant.class),
-                    where("studentNumber", "==", variant.number)
-                );
-                const sctSnapshot2 = await getDocs(sctQuery2);
-                
-                sctSnapshot2.forEach(doc => {
-                    const data = doc.data();
-                    if (!reconnectableData.sctTests.find(item => item.id === doc.id)) {
-                        reconnectableData.sctTests.push({
-                            id: doc.id,
-                            type: 'SCT 검사',
-                            date: data.testDate || data.date || data.createdAt,
-                            status: data.status || '완료'
-                        });
-                    }
-                });
-            }
-            
-            // 데이터를 찾았으면 더 이상 시도하지 않음
-            if (reconnectableData.sctTests.length > 0) break;
-        }
-        
-        // 3. HTP 검사 검색 (다양한 데이터 타입과 구조로 시도)
-        const htpRef = collection(window.db, "htp_tests");
-        
-        for (const variant of searchVariants) {
-            // 방법 1: studentInfo 객체 내 필드로 검색
-            const htpQuery1 = query(htpRef,
-                where("studentInfo.school", "==", oldSchool),
-                where("studentInfo.grade", "==", variant.grade),
-                where("studentInfo.class", "==", variant.class),
-                where("studentInfo.number", "==", variant.number)
-            );
-            const htpSnapshot1 = await getDocs(htpQuery1);
-            
-            htpSnapshot1.forEach(doc => {
-                const data = doc.data();
-                if (!reconnectableData.htpTests.find(item => item.id === doc.id)) {
-                    reconnectableData.htpTests.push({
-                        id: doc.id,
-                        type: 'HTP 검사',
-                        date: data.testDate || data.date || data.createdAt,
-                        status: data.status || '완료'
-                    });
-                }
-            });
-            
-            // 방법 2: 루트 레벨 필드로 검색 (구버전 호환)
-            if (reconnectableData.htpTests.length === 0) {
-                const htpQuery2 = query(htpRef,
-                    where("school", "==", oldSchool),
-                    where("grade", "==", variant.grade),
-                    where("class", "==", variant.class),
-                    where("studentNumber", "==", variant.number)
-                );
-                const htpSnapshot2 = await getDocs(htpQuery2);
-                
-                htpSnapshot2.forEach(doc => {
-                    const data = doc.data();
-                    if (!reconnectableData.htpTests.find(item => item.id === doc.id)) {
-                        reconnectableData.htpTests.push({
-                            id: doc.id,
-                            type: 'HTP 검사',
-                            date: data.testDate || data.date || data.createdAt,
-                            status: data.status || '완료'
-                        });
-                    }
-                });
-            }
-            
-            // 데이터를 찾았으면 더 이상 시도하지 않음
-            if (reconnectableData.htpTests.length > 0) break;
-        }
-        
-        // 4. 고민게시판 글 검색 - ⚠️ 매우 주의 깊게 처리
-        const worryRef = collection(window.db, "worryPosts");
-        
-        console.log('🚨 고민게시판 글 검색 - 안전 모드');
-        
-        // 현재 학생의 ID 확인
-        const reconnectStudentSelect = document.getElementById('reconnect-student');
-        const currentStudentId = reconnectStudentSelect?.value;
-        
-        if (currentStudentId) {
-            // 방법 1: authorId로 직접 검색 (가장 안전)
-            const worryQueryById = query(worryRef,
-                where("authorId", "==", currentStudentId)
-            );
-            const worrySnapshotById = await getDocs(worryQueryById);
-            
-            worrySnapshotById.forEach(doc => {
-                const data = doc.data();
-                if (!reconnectableData.worryPosts.find(item => item.id === doc.id)) {
-                    reconnectableData.worryPosts.push({
-                        id: doc.id,
-                        type: '고민게시판',
-                        title: data.title,
-                        date: data.createdAt,
-                        authorName: data.authorName,
-                        note: 'authorId 기반 연결 (안전)'
-                    });
-                }
-            });
-            
-            console.log(`authorId(${currentStudentId}) 기반으로 ${worrySnapshotById.size}건의 고민게시판 글 발견`);
-        }
-        
-        // 방법 2: 학교/학년/반 기반 검색은 매우 제한적으로만 수행
-        // 단, 추가 안전장치로 authorId가 현재 학생과 일치하는 경우만 포함
-        for (const variant of searchVariants) {
-            try {
-                const worryQueryByLocation = query(worryRef,
-                    where("school", "==", oldSchool),
-                    where("grade", "==", variant.grade),
-                    where("class", "==", variant.class),
-                    where("studentNumber", "==", variant.number)
-                );
-                const worryLocationSnapshot = await getDocs(worryQueryByLocation);
-                
-                worryLocationSnapshot.forEach(doc => {
-                    const data = doc.data();
-                    
-                    // 🛡️ 안전장치: authorId가 현재 재연결할 학생과 일치하는 경우만 포함
-                    if (data.authorId === currentStudentId) {
-                        // 이미 추가된 글이 아닌 경우만 추가
-                        if (!reconnectableData.worryPosts.find(item => item.id === doc.id)) {
-                            reconnectableData.worryPosts.push({
-                                id: doc.id,
-                                type: '고민게시판',
-                                title: data.title,
-                                date: data.createdAt,
-                                authorName: data.authorName,
-                                note: '위치 기반 연결 (안전 검증됨)'
-                            });
-                        }
-                    } else {
-                        console.warn(`🚨 안전장치 작동: authorId 불일치로 인해 제외됨 - 글 ID: ${doc.id}, 현재 authorId: ${data.authorId}, 예상 authorId: ${currentStudentId}`);
-                    }
-                });
-                
-                if (worryLocationSnapshot.size > 0) {
-                    console.log(`위치 기반으로 ${worryLocationSnapshot.size}건 발견, 안전 검증 후 포함됨`);
-                    break; // 데이터를 찾았으면 더 이상 시도하지 않음
-                }
-            } catch (error) {
-                console.warn('고민게시판 위치 기반 검색 실패:', error);
-            }
-        }
-        
-        console.log(`💭 최종 고민게시판 재연결 대상: ${reconnectableData.worryPosts.length}건`);
-        
-        // ⚠️ 경고: 학교/학년/반만으로 검색하는 것은 위험하므로 추가 검증 필수
-        
+        const reconnection = await findReconnectable(
+            studentId,
+            { school: oldSchool, grade: oldGrade, class: oldClass, number: oldNumber },
+            { db: window.db, collection, doc, query, where, getDoc, getDocs }
+        );
+        const { counts } = reconnection;
+
         // 결과 표시
-        const totalReconnectable = reconnectableData.emotions.length + 
-                                 reconnectableData.sctTests.length + 
-                                 reconnectableData.htpTests.length + 
-                                 reconnectableData.worryPosts.length;
-        
+        const totalReconnectable = Object.values(counts).reduce((sum, count) => sum + count, 0);
+
         if (totalReconnectable === 0) {
             previewContent.innerHTML = `
                 <div class="no-data-message">
-                    <p>해당 조건에 맞는 데이터를 찾을 수 없습니다.</p>
+                    <p>이 학생의 것으로 확인된 데이터를 찾을 수 없습니다.</p>
                     <p>학교, 학년, 반, 번호 정보를 다시 확인해주세요.</p>
                 </div>
             `;
@@ -6460,19 +5709,19 @@ async function previewReconnection() {
                 
                 <div class="preview-stats" style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; margin: 20px 0;">
                     <div class="stat-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
-                        <span class="stat-number" style="display: block; font-size: 24px; font-weight: bold; color: #4f46e5; margin-bottom: 5px;">${reconnectableData.emotions.length}</span>
+                        <span class="stat-number" style="display: block; font-size: 24px; font-weight: bold; color: #4f46e5; margin-bottom: 5px;">${counts.emotions}</span>
                         <span class="stat-label" style="font-size: 12px; color: #6b7280;">감정기록</span>
                     </div>
                     <div class="stat-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
-                        <span class="stat-number" style="display: block; font-size: 24px; font-weight: bold; color: #059669; margin-bottom: 5px;">${reconnectableData.sctTests.length}</span>
+                        <span class="stat-number" style="display: block; font-size: 24px; font-weight: bold; color: #059669; margin-bottom: 5px;">${counts.sct}</span>
                         <span class="stat-label" style="font-size: 12px; color: #6b7280;">SCT 검사</span>
                     </div>
                     <div class="stat-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
-                        <span class="stat-number" style="display: block; font-size: 24px; font-weight: bold; color: #dc2626; margin-bottom: 5px;">${reconnectableData.htpTests.length}</span>
+                        <span class="stat-number" style="display: block; font-size: 24px; font-weight: bold; color: #dc2626; margin-bottom: 5px;">${counts.htp}</span>
                         <span class="stat-label" style="font-size: 12px; color: #6b7280;">HTP 검사</span>
                     </div>
                     <div class="stat-item" style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
-                        <span class="stat-number" style="display: block; font-size: 24px; font-weight: bold; color: #7c3aed; margin-bottom: 5px;">${reconnectableData.worryPosts.length}</span>
+                        <span class="stat-number" style="display: block; font-size: 24px; font-weight: bold; color: #7c3aed; margin-bottom: 5px;">${counts.worryPosts}</span>
                         <span class="stat-label" style="font-size: 12px; color: #6b7280;">고민게시판</span>
                     </div>
                 </div>
@@ -6484,15 +5733,15 @@ async function previewReconnection() {
         // 전역에 미리보기 결과 저장
         window.reconnectionPreviewData = {
             studentData,
-            oldData: { school: oldSchool, grade: oldGrade, class: parseInt(oldClass), number: parseInt(oldNumber) },
-            reconnectableData
+            totalItems: totalReconnectable,
+            reconnection
         };
         
     } catch (error) {
         console.error('재연결 미리보기 오류:', error);
         previewContent.innerHTML = `
             <div class="error-text">
-                ❌ 미리보기 중 오류가 발생했습니다: ${error.message}
+                ❌ ${error.userMessage || `미리보기 중 오류가 발생했습니다: ${error.message}`}
             </div>
         `;
     }
@@ -6509,12 +5758,8 @@ async function handleStudentReconnection(event) {
         return;
     }
     
-    const { studentData, oldData, reconnectableData } = window.reconnectionPreviewData;
-    const totalItems = reconnectableData.emotions.length + 
-                      reconnectableData.sctTests.length + 
-                      reconnectableData.htpTests.length + 
-                      reconnectableData.worryPosts.length;
-    
+    const { studentData, totalItems, reconnection } = window.reconnectionPreviewData;
+
     if (totalItems === 0) {
         showNotification('재연결할 데이터가 없습니다.', 'warning');
         return;
@@ -6527,122 +5772,11 @@ async function handleStudentReconnection(event) {
     try {
         showNotification('데이터 재연결을 시작합니다...', 'info');
         
-        let reconnectedCount = 0;
-        
-        // 1. 감정기록 재연결
-        if (reconnectableData.emotions.length > 0) {
-            const emotionBatch = writeBatch(window.db);
-            
-            reconnectableData.emotions.forEach(emotion => {
-                const emotionRef = doc(window.db, "emotions", emotion.id);
-                emotionBatch.update(emotionRef, {
-                    school: studentData.school,
-                    grade: studentData.grade,
-                    class: studentData.class,
-                    studentNumber: studentData.number
-                });
-                reconnectedCount++;
-            });
-            
-            await emotionBatch.commit();
-            console.log(`감정기록 ${reconnectableData.emotions.length}건 재연결 완료`);
-        }
-        
-        // 2. SCT 검사 재연결
-        if (reconnectableData.sctTests.length > 0) {
-            const sctBatch = writeBatch(window.db);
-            
-            reconnectableData.sctTests.forEach(sct => {
-                const sctRef = doc(window.db, "sct_tests", sct.id);
-                sctBatch.update(sctRef, {
-                    // student 객체 내 필드 업데이트
-                    'student.school': studentData.school,
-                    'student.grade': studentData.grade,
-                    'student.class': studentData.class,
-                    'student.number': studentData.number,
-                    'student.name': studentData.name,
-                    // 루트 레벨 필드도 업데이트 (호환성)
-                    school: studentData.school,
-                    grade: studentData.grade,
-                    class: studentData.class,
-                    studentNumber: studentData.number
-                });
-                reconnectedCount++;
-            });
-            
-            await sctBatch.commit();
-            console.log(`SCT 검사 ${reconnectableData.sctTests.length}건 재연결 완료`);
-        }
-        
-        // 3. HTP 검사 재연결
-        if (reconnectableData.htpTests.length > 0) {
-            const htpBatch = writeBatch(window.db);
-            
-            reconnectableData.htpTests.forEach(htp => {
-                const htpRef = doc(window.db, "htp_tests", htp.id);
-                htpBatch.update(htpRef, {
-                    // studentInfo 객체 내 필드 업데이트
-                    'studentInfo.school': studentData.school,
-                    'studentInfo.grade': studentData.grade,
-                    'studentInfo.class': studentData.class,
-                    'studentInfo.number': studentData.number,
-                    'studentInfo.name': studentData.name,
-                    // 루트 레벨 필드도 업데이트 (호환성)
-                    school: studentData.school,
-                    grade: studentData.grade,
-                    class: studentData.class,
-                    studentNumber: studentData.number
-                });
-                reconnectedCount++;
-            });
-            
-            await htpBatch.commit();
-            console.log(`HTP 검사 ${reconnectableData.htpTests.length}건 재연결 완료`);
-        }
-        
-        // 4. 고민게시판 글 재연결 (강화된 안전 검증)
-        if (reconnectableData.worryPosts.length > 0) {
-            const worryBatch = writeBatch(window.db);
-            let safeReconnectionCount = 0;
-            
-            console.log('🛡️ 고민게시판 재연결 안전 검증 시작');
-            
-            // ⚠️ 강화된 안전 검증: authorId가 검증된 글만 재연결
-            for (const worry of reconnectableData.worryPosts) {
-                // 안전한 연결인지 확인 (authorId 기반 또는 안전 검증됨)
-                const isSafe = worry.note === 'authorId 기반 연결 (안전)' || 
-                              worry.note === '위치 기반 연결 (안전 검증됨)';
-                
-                if (isSafe) {
-                    const worryRef = doc(window.db, "worryPosts", worry.id);
-                    worryBatch.update(worryRef, {
-                        school: studentData.school,
-                        grade: studentData.grade,
-                        class: studentData.class,
-                        authorName: studentData.name
-                        // authorId는 이미 올바르므로 변경하지 않음
-                    });
-                    safeReconnectionCount++;
-                    console.log(`✅ 안전 재연결: ${worry.id} (${worry.note})`);
-                } else {
-                    console.warn(`🚨 위험한 재연결 시도 차단: ${worry.id} (${worry.note})`);
-                }
-            }
-            
-            if (safeReconnectionCount > 0) {
-                await worryBatch.commit();
-                console.log(`고민게시판 글 ${safeReconnectionCount}건 재연결 완료 (안전 검증됨)`);
-                reconnectedCount += safeReconnectionCount;
-            }
-            
-            if (safeReconnectionCount < reconnectableData.worryPosts.length) {
-                const blockedCount = reconnectableData.worryPosts.length - safeReconnectionCount;
-                console.warn(`⚠️ 안전하지 않아서 차단된 재연결: ${blockedCount}건`);
-            }
-        }
-        
+        await commitReconnection(reconnection, { db: window.db, doc, writeBatch });
+        window.reconnectionPreviewData = null;
+
         hideModal();
-        showNotification(`데이터 재연결이 완료되었습니다!\n\n총 ${reconnectedCount}건의 데이터가 ${studentData.name} 학생에게 연결되었습니다.`, 'success');
+        showNotification(`데이터 재연결이 완료되었습니다!\n\n총 ${totalItems}건의 데이터가 ${studentData.name} 학생에게 연결되었습니다.`, 'success');
         
         // 재연결 후 다시 스캔하여 결과 업데이트
         setTimeout(() => {
@@ -6651,7 +5785,7 @@ async function handleStudentReconnection(event) {
         
     } catch (error) {
         console.error('데이터 재연결 오류:', error);
-        showNotification(`데이터 재연결 중 오류가 발생했습니다: ${error.message}`, 'error');
+        showNotification('데이터 재연결을 끝내지 못했습니다.\n미리보기부터 다시 실행해주세요.', 'error');
     }
 }
 
@@ -6666,96 +5800,21 @@ async function updateAllCounselingRecordNames() {
     showLoading('상담기록 이름 업데이트 중...');
     
     try {
-        console.log('🔄 상담기록 이름 일괄 업데이트 시작');
-        
-        // 1. 모든 학생 정보 로드
-        const studentsRef = collection(window.db, "students");
-        const studentsSnapshot = await getDocs(studentsRef);
-        
-        const studentsMap = new Map();
-        studentsSnapshot.forEach(doc => {
-            const student = doc.data();
-            const key = `${student.school}_${student.grade}_${student.class}_${student.number}`;
-            studentsMap.set(key, {
-                id: doc.id,
-                name: student.name,
-                school: student.school,
-                grade: student.grade,
-                class: student.class,
-                number: student.number
-            });
+        const { total, updated, unchanged, unverified } = await syncCounselingNames({
+            db: window.db, collection, query, where, getDocs, writeBatch,
         });
-        
-        console.log(`✅ 학생 정보 로드 완료: ${studentsMap.size}명`);
-        
-        // 2. 모든 상담기록 로드
-        const counselingRef = collection(window.db, "counselingRecords");
-        const counselingSnapshot = await getDocs(counselingRef);
-        
-        console.log(`📋 상담기록 로드 완료: ${counselingSnapshot.size}건`);
-        
-        // 3. 이름이 다른 상담기록 찾기 및 업데이트
-        let updatedCount = 0;
-        let unchangedCount = 0;
-        let notFoundCount = 0;
-        
-        const batch = writeBatch(window.db);
-        let batchCount = 0;
-        const MAX_BATCH = 500; // Firestore batch 제한
-        
-        for (const recordDoc of counselingSnapshot.docs) {
-            const record = recordDoc.data();
-            
-            // 학생 정보 키 생성
-            const key = `${record.school}_${record.grade}_${record.class}_${record.studentNumber}`;
-            const student = studentsMap.get(key);
-            
-            if (!student) {
-                notFoundCount++;
-                console.warn(`⚠️ 학생을 찾을 수 없음: ${record.school} ${record.grade}학년 ${record.class}반 ${record.studentNumber}번`);
-                continue;
-            }
-            
-            // 이름이 다른 경우에만 업데이트
-            if (record.studentName !== student.name) {
-                batch.update(recordDoc.ref, {
-                    studentName: student.name,
-                    studentId: student.id, // studentId도 함께 업데이트
-                    updatedAt: new Date()
-                });
-                
-                console.log(`🔄 업데이트: ${record.studentNumber}번 "${record.studentName}" → "${student.name}"`);
-                updatedCount++;
-                batchCount++;
-                
-                // Batch 제한에 도달하면 커밋
-                if (batchCount >= MAX_BATCH) {
-                    await batch.commit();
-                    console.log(`✅ Batch 커밋 완료 (${batchCount}건)`);
-                    batchCount = 0;
-                }
-            } else {
-                unchangedCount++;
-            }
-        }
-        
-        // 남은 batch 커밋
-        if (batchCount > 0) {
-            await batch.commit();
-            console.log(`✅ 최종 Batch 커밋 완료 (${batchCount}건)`);
-        }
-        
+
         hideLoading();
         
         // 결과 표시
         const resultMessage = `
 상담기록 이름 업데이트 완료!
 
-✅ 업데이트됨: ${updatedCount}건
-⏭️ 변경 불필요: ${unchangedCount}건
-⚠️ 학생 정보 없음: ${notFoundCount}건
+✅ 업데이트됨: ${updated}건
+⏭️ 변경 불필요: ${unchanged}건
+⚠️ 학생 ID로 확인되지 않아 바꾸지 않음: ${unverified}건
 
-총 ${counselingSnapshot.size}건 중 ${updatedCount}건이 업데이트되었습니다.
+총 ${total}건 중 ${updated}건이 업데이트되었습니다.
         `.trim();
         
         alert(resultMessage);
@@ -6772,7 +5831,6 @@ async function updateAllCounselingRecordNames() {
 window.openStudentDataReconnectionModal = openStudentDataReconnectionModal;
 window.scanOrphanedData = scanOrphanedData;
 window.previewReconnection = previewReconnection;
-window.updateStudentRelatedData = updateStudentRelatedData;
 window.updateAllCounselingRecordNames = updateAllCounselingRecordNames;
 window.openOrphanedDataDeleteModal = openOrphanedDataDeleteModal;
 window.executeOrphanedDataDeletion = executeOrphanedDataDeletion;
