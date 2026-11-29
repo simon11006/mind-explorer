@@ -1,9 +1,11 @@
 // 관리자가 정한 AI 모델(system/aiModels). 교사와 학생은 읽기만 하고 바꿀 수 없는 화면을 쓴다.
 // 관리자 비밀번호가 있는 system/admin과 섞이지 않도록 다른 문서에 저장한다.
-export const DEFAULT_AI_MODELS = Object.freeze({
-  gemini: 'gemini-3.5-flash-lite',
-  openai: 'gpt-6.1-terra',
-});
+import { AI_MODEL_CATALOG } from './ai-model-catalog.js';
+
+// 관리자가 저장한 적이 없으면 목록에서 가장 저렴한 첫 번째 모델을 쓴다.
+export const DEFAULT_AI_MODELS = Object.freeze(Object.fromEntries(
+  Object.entries(AI_MODEL_CATALOG).map(([provider, { models }]) => [provider, models[0].id]),
+));
 
 const PROVIDERS = Object.keys(DEFAULT_AI_MODELS);
 

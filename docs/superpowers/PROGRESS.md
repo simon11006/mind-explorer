@@ -1,3 +1,13 @@
+# 2026-11-30 (8): 저렴한 기본 AI 모델과 관리자 요금 안내
+
+- **기본 모델**: OpenAI는 `gpt-6.1-terra` → **`gpt-6-luna`**, Gemini는 `gemini-3.5-flash-lite` → **`gemini-3.1-flash-lite`**로 바꿨다. 이미지를 읽을 수 있고 새 사용자도 쓸 수 있는 모델 중 확인한 날 가장 저렴한 것이다. 관리자가 저장한 모델이 있으면 그 설정을 유지한다.
+  - 더 저렴하지만 뺀 모델: `gpt-5-nano`(2026-12-11 종료 예정), `gemini-2.5-flash-lite`(기존 사용자만 가능). 종료 예정인 `gpt-5-mini`, `gpt-5.4-nano`, `gpt-4.1-mini`, `gpt-4o-mini`와 이미 종료된 `gpt-4.1-nano`도 넣지 않았다.
+  - **★ `gemini-3.1-flash-lite`는 이르면 2027-05-07에 종료된다.** 그전에 기본 모델과 관리자가 저장한 모델을 바꿔야 한다(구글 권장: `gemini-3.5-flash-lite`).
+- **모델 목록**(`src/data/ai-model-catalog.js`): Gemini와 OpenAI를 5개씩 저렴한 순서로 넣었다. 첫 번째 모델이 기본값이며 테스트로 확인한다. `gemini-3.6-flash`와 `gemini-3.8-flash`는 2027-01-01부터 오른 요금을 보여 준다. **요금은 자동으로 바뀌지 않으므로**, 고칠 때 공식 요금표와 종료 예정일을 확인하고 `AI_PRICES_CHECKED_AT`도 바꿀 것.
+- **관리자 화면**: 선택 목록과 요금표에 100만 토큰당 입력·출력 표준 요금을 표시한다. 목록에 없는 모델은 직접 입력할 수 있고, 이미 저장한 다른 모델도 그대로 유지한다. Gemini를 무료로 쓰면 보낸 내용이 제품 개선에 사용될 수 있다는 주의도 넣었다.
+- 출처(2026-11-30 확인): https://developers.openai.com/api/docs/pricing , https://developers.openai.com/api/docs/deprecations , https://aistudio.google.com/docs/pricing , https://aistudio.google.com/docs/deprecations
+- 검증: 문법 330파일 OK, Vitest 318파일/2,961개 통과, build OK. 체험 모드에서 선택 목록, 요금표, 직접 입력 칸 표시, 저장, PC·모바일 화면을 확인했다. 실제 API 키로는 요청하지 않아 새 기본 모델의 답변 품질, 그림 분석, 실제 비용은 확인하지 못했다.
+
 # 2026-11-30 (7): 관리자 API 학급 연결과 AI 사용 동의
 
 - **키 사용 순서**(`src/data/ai-access-repository.js`): ① 교사 키가 있으면 항상 먼저 쓴다. ② 없으면 관리자가 선택한 학급만 관리자 키를 쓴다. ③ 둘 다 없으면 쓸 수 없고 교사가 키를 입력해야 한다. 폐기된 예전 기본 키는 교사 키로 보지 않는다. 교사 키에 오류가 나도 관리자 키로 자동으로 바꾸지 않는다(정보를 받는 회사와 요금을 내는 사람이 달라지기 때문).

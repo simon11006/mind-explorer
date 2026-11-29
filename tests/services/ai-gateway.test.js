@@ -333,10 +333,9 @@ describe('연결 확인', () => {
 
   it('두 서비스의 이름과 키 발급 주소가 준비되어 있다', () => {
     expect(Object.keys(AI_PROVIDERS)).toEqual(['gemini', 'openai']);
-    Object.values(AI_PROVIDERS).forEach(({ label, keyUrl, models: suggestions }) => {
+    Object.values(AI_PROVIDERS).forEach(({ label, keyUrl }) => {
       expect(label).toBeTruthy();
       expect(keyUrl).toMatch(/^https:\/\//);
-      expect(suggestions.length).toBeGreaterThan(0);
     });
   });
 });

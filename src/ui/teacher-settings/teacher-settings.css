@@ -982,6 +982,36 @@
     color: #991b1b;
 }
 
+.stx-ai-prices {
+    margin: 0 0 20px;
+    overflow-x: auto;
+}
+
+.stx-ai-prices table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.stx-ai-prices caption {
+    padding: 6px 0;
+    text-align: left;
+    font-weight: 600;
+}
+
+.stx-ai-prices th,
+.stx-ai-prices td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+}
+
+.stx-ai-prices tbody th,
+.stx-ai-prices td:nth-child(2),
+.stx-ai-prices td:nth-child(3) {
+    white-space: nowrap;
+}
+
 .stx-ai-schools {
     max-height: 420px;
     overflow-y: auto;

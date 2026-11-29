@@ -12,13 +12,11 @@ export const AI_PROVIDERS = {
     label: 'Gemini',
     company: 'Google',
     keyUrl: 'https://aistudio.google.com/apikey',
-    models: ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-3.6-flash'],
   },
   openai: {
     label: 'OpenAI (ChatGPT)',
     company: 'OpenAI',
     keyUrl: 'https://platform.openai.com/api-keys',
-    models: ['gpt-6.1-terra', 'gpt-6-luna', 'gpt-6.2-sol'],
   },
 };
 
