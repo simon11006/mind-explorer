@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
+import { createFakeFirestore } from '../../src/app/demo/fake-firestore.js';
 import {
   generateDefaultPassword,
   generateRandomPassword,
@@ -35,19 +36,37 @@ describe('findDuplicateStudentNumber', () => {
 });
 
 describe('saveStudentEdit', () => {
+  const seedStudent = () => {
+    const { id, ...student } = currentStudent;
+    const fs = createFakeFirestore();
+    fs.seed({ students: { [id]: student } });
+    const saved = () => JSON.parse(fs.serialize()).students[id];
+    return { fs, saved };
+  };
+  const currentStudent = { id: 's1', name: '김철수', number: 1, gender: '남', school: 'S', grade: '4', class: '1' };
+
   it('updates only name/number/gender for a non-admin teacher', async () => {
-    const updateStudentById = vi.fn().mockResolvedValue(undefined);
-    const currentStudent = { id: 's1', name: '김철수', number: 1, gender: '남', school: 'S', grade: '4', class: '1' };
-    const result = await saveStudentEdit(currentStudent, { name: '김철수', number: '2', gender: '남' }, false, { updateStudentById });
-    expect(updateStudentById).toHaveBeenCalledWith('s1', { name: '김철수', number: 2, gender: '남' }, expect.anything());
+    const { fs, saved } = seedStudent();
+    const result = await saveStudentEdit(
+      currentStudent,
+      { name: '김철수', number: '2', gender: '남', school: 'T', grade: '5', class: '2' },
+      false,
+      fs,
+    );
+    expect(saved()).toMatchObject({ name: '김철수', number: 2, gender: '남', school: 'S', grade: '4', class: '1' });
+    expect(saved().updatedAt).toBeDefined();
     expect(result.relatedDataChanged).toBe(true); // number changed
   });
 
   it('allows school/grade/class changes only in admin mode', async () => {
-    const updateStudentById = vi.fn().mockResolvedValue(undefined);
-    const currentStudent = { id: 's1', name: '김철수', number: 1, gender: '남', school: 'S', grade: '4', class: '1' };
-    await saveStudentEdit(currentStudent, { name: '김철수', number: '1', gender: '남', school: 'T', grade: '5', class: '2' }, true, { updateStudentById });
-    expect(updateStudentById).toHaveBeenCalledWith('s1', expect.objectContaining({ school: 'T', grade: '5', class: '2' }), expect.anything());
+    const { fs, saved } = seedStudent();
+    await saveStudentEdit(
+      currentStudent,
+      { name: '김철수', number: '1', gender: '남', school: 'T', grade: '5', class: '2', newPassword: '999999' },
+      true,
+      fs,
+    );
+    expect(saved()).toMatchObject({ school: 'T', grade: '5', class: '2', number: 1, password: '999999' });
   });
 
   it('includes password only when a new one is provided', async () => {

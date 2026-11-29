@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { db, doc, collection, query, where, orderBy, limit, getDocs, addDoc, updateDoc, deleteDoc } from '../../app/firebase.js';
+import { db, doc, collection, query, where, orderBy, limit, getDoc, getDocs, addDoc, updateDoc, deleteDoc, writeBatch } from '../../app/firebase.js';
 import { fetchBatchStudentEmotions, fetchBatchStudentTests } from '../../data/student-batch-repository.js';
 import {
   buildStudentRowViewModel,
@@ -26,7 +26,7 @@ import {
 import { showModal } from '../../app/app-classic.js';
 import { STUDENT_STATUS_HELP_HTML } from '../../data/student-status-help-content.js';
 
-const fsDeps = { db, doc, collection, query, where, orderBy, limit, getDocs, addDoc, updateDoc, deleteDoc };
+const fsDeps = { db, doc, collection, query, where, orderBy, limit, getDoc, getDocs, addDoc, updateDoc, deleteDoc, writeBatch };
 const crudDeps = { ...fsDeps, createStudent, updateStudentById, deleteStudentById, deleteEmotionsByConditions, deleteTestResultsByConditions };
 
 function getEmotionCategoryLocal(emotion) {
@@ -277,7 +277,7 @@ export function useTeacherStudentsData(teacherInfo, isAdminMode = false) {
       return true;
     } catch (err) {
       console.error('학생 수정 오류:', err);
-      notify('학생 정보 수정 중 오류가 발생했습니다.', 'error');
+      notify(err.userMessage || '학생 정보 수정 중 오류가 발생했습니다.', 'error');
       return false;
     }
   }, [editingStudent, allStudents, isAdminMode, closeEditModal, fetchRoster]);

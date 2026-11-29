@@ -5405,32 +5405,6 @@ async function updateStudentRelatedData(oldData, newData) {
             studentNumber: newData.number
         }));
 
-        // SCT 검사결과 업데이트
-        await batchUpdateTestResultsByConditionsPreferRepo('sct', [
-            ["school", "==", oldData.school],
-            ["grade", "==", oldData.grade],
-            ["class", "==", oldData.class],
-            ["studentNumber", "==", oldData.number]
-        ], () => ({
-            school: newData.school,
-            grade: newData.grade,
-            class: newData.class,
-            studentNumber: newData.number
-        }));
-
-        // HTP 검사결과 업데이트
-        await batchUpdateTestResultsByConditionsPreferRepo('htp', [
-            ["school", "==", oldData.school],
-            ["grade", "==", oldData.grade],
-            ["class", "==", oldData.class],
-            ["studentNumber", "==", oldData.number]
-        ], () => ({
-            school: newData.school,
-            grade: newData.grade,
-            class: newData.class,
-            studentNumber: newData.number
-        }));
-
         // 고민게시판 글 업데이트 (작성자 정보) - 개선됨
 
         // 1. authorId를 사용하여 해당 학생의 모든 게시글 찾기 (주 식별자)
@@ -5501,28 +5475,6 @@ async function updateStudentRelatedData(oldData, newData) {
             return null;
         });
 
-        // 교우관계 데이터 업데이트
-        // ⚠️ 의도적으로 직접 Firestore 코드 유지: 아래 컬렉션명("relationship_tests")은 실제 데이터가
-        // 저장되는 컬렉션명("relationshipResults")과 불일치하는 기존 버그. handleSchoolRename과
-        // 동일한 이유로 이 블록은 마이그레이션하지 않고 그대로 둔다.
-        const relationshipRef = collection(window.db, "relationship_tests");
-        const relationshipQuery = query(relationshipRef,
-            where("school", "==", oldData.school),
-            where("grade", "==", oldData.grade),
-            where("class", "==", oldData.class)
-        );
-        const relationshipSnapshot = await getDocs(relationshipQuery);
-        
-        const relationshipBatch = writeBatch(window.db);
-        relationshipSnapshot.forEach(doc => {
-            relationshipBatch.update(doc.ref, {
-                school: newData.school,
-                grade: newData.grade,
-                class: newData.class
-            });
-        });
-        await relationshipBatch.commit();
-        
         console.log('학생 관련 데이터 업데이트 완료 (고민게시판, 상담기록, 교우관계 포함)');
         
     } catch (error) {

@@ -1,4 +1,5 @@
 // teacher/t-students-main.js(학생 관리)의 CRUD/캐스케이드 삭제/일괄등록 로직. 그대로 옮긴 것이다.
+import { commitStudentMove, hasIdentityChanged, planStudentMove } from './student-tests-move.js';
 
 export function generateDefaultPassword() {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -60,24 +61,39 @@ export async function saveStudentEdit(currentStudent, formValues, isAdminMode, d
     updateData.password = formValues.newPassword.trim();
   }
 
-  await updateStudentById(currentStudent.id, updateData, deps);
-
   const anyChanged = schoolChanged || gradeChanged || classChanged || numberChanged || nameChanged;
+  const oldData = {
+    id: currentStudent.id, school: currentStudent.school, grade: currentStudent.grade,
+    class: currentStudent.class, number: currentStudent.number, name: currentStudent.name,
+  };
+  const newData = {
+    id: currentStudent.id,
+    school: updateData.school || oldData.school,
+    grade: updateData.grade || oldData.grade,
+    class: updateData.class || oldData.class,
+    number: updateData.number || oldData.number,
+    name: updateData.name || oldData.name,
+  };
+  // 감정 기록·고민 글·상담 기록(검사 6종은 student-tests-move.js가 옮긴다).
+  const updateRelatedData = async () => {
+    if (anyChanged && typeof window !== 'undefined' && typeof window.updateStudentRelatedData === 'function') {
+      await window.updateStudentRelatedData(oldData, newData);
+    }
+  };
 
-  if (anyChanged && typeof window !== 'undefined' && typeof window.updateStudentRelatedData === 'function') {
-    const oldData = {
-      id: currentStudent.id, school: currentStudent.school, grade: currentStudent.grade,
-      class: currentStudent.class, number: currentStudent.number, name: currentStudent.name,
-    };
-    const newData = {
-      id: currentStudent.id,
-      school: updateData.school || oldData.school,
-      grade: updateData.grade || oldData.grade,
-      class: updateData.class || oldData.class,
-      number: updateData.number || oldData.number,
-      name: updateData.name || oldData.name,
-    };
-    await window.updateStudentRelatedData(oldData, newData);
+  if (hasIdentityChanged(oldData, { ...newData, number: newNumber })) {
+    const plan = await planStudentMove(currentStudent, { ...newData, number: newNumber }, deps);
+    // 학생 정보를 마지막에 바꾼다. 중간에 실패해도 학생은 이전 번호로 남아, 다시 저장하면 이어서 옮겨진다.
+    try {
+      await updateRelatedData();
+      await commitStudentMove(plan, updateData, deps);
+    } catch (error) {
+      error.userMessage = '학생의 기록을 모두 옮기지 못했습니다.\n인터넷 연결을 확인하고 같은 내용으로 다시 저장해주세요.';
+      throw error;
+    }
+  } else {
+    await updateStudentById(currentStudent.id, updateData, deps);
+    await updateRelatedData();
   }
 
   return {

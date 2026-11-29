@@ -3,8 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 
 vi.mock('../../src/app/firebase.js', () => ({
-  db: {}, doc: vi.fn(), collection: vi.fn(), query: vi.fn(), where: vi.fn(), orderBy: vi.fn(), limit: vi.fn(), getDocs: vi.fn(),
-  addDoc: vi.fn(), updateDoc: vi.fn(), deleteDoc: vi.fn(),
+  db: {}, doc: vi.fn(), collection: vi.fn(), query: vi.fn(), where: vi.fn(), orderBy: vi.fn(), limit: vi.fn(), getDoc: vi.fn(), getDocs: vi.fn(),
+  addDoc: vi.fn(), updateDoc: vi.fn(), deleteDoc: vi.fn(), writeBatch: vi.fn(),
 }));
 
 vi.mock('../../src/data/student-batch-repository.js', () => ({
@@ -112,5 +112,18 @@ describe('useTeacherStudentsData', () => {
   it('exposes refetch function', () => {
     const { result } = renderHook(() => useTeacherStudentsData(TEACHER_INFO));
     expect(typeof result.current.refetch).toBe('function');
+  });
+
+  it('학생 번호 변경이 막히면 이유를 알리고 수정 창을 닫지 않는다', async () => {
+    window.showNotification = vi.fn();
+    window.getStudentsByClass.mockResolvedValue([{ ...STUDENTS[0], school: '처인초', grade: '4', class: '' }]);
+    const { result } = renderHook(() => useTeacherStudentsData(TEACHER_INFO));
+    await act(async () => {});
+    act(() => result.current.openEditModal('s1'));
+    let saved;
+    await act(async () => { saved = await result.current.saveEdit({ name: '권율', number: '9', gender: '남' }); });
+    expect(saved).toBe(false);
+    expect(window.showNotification).toHaveBeenCalledWith(expect.stringContaining('비어 있는 값'), 'error');
+    expect(result.current.editingStudent?.id).toBe('s1');
   });
 });
