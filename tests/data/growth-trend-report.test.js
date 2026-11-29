@@ -116,3 +116,22 @@ describe('buildAcademicReport — 영역별 인원·비율 변화 문단', () =>
     expect(report.fullText).not.toContain('영역별 인원·비율 변화');
   });
 });
+
+describe('buildAcademicReport — 두 시점에 모두 참여한 학생만 분석', () => {
+  it('동일 학생 기준과 실제 측정 월을 밝히고, 집단 비교 문구와 없는 자료 문단은 넣지 않는다', () => {
+    const report = buildAcademicReport({
+      analysisTarget: '마음초 4학년 1반', prePeriod: '2026년 3월', postPeriod: '2026년 11월',
+      pairedN: 8, comparisons: [], pairedOnly: true, reliability: null,
+      qualitative: { sct: { preCount: 8, postCount: 8 }, htp: null },
+      measurementPlan: [{ id: 'sct', label: 'SCT', preMonth: '2026-04', postMonth: '2026-10', keys: new Set(['a', 'b']) }],
+    });
+    expect(report.method).toContain('SCT 2026년 4월→2026년 10월(두 시점 모두 참여 2명)');
+    expect(report.method).not.toContain('부분중첩');
+    expect(report.validation).toContain('동일 학생만 분석');
+    expect(report.qualitativeText).toContain('SCT 자료는 사전 8건');
+    expect(report.qualitativeText).not.toContain('HTP');
+    expect(report.fullText).not.toContain('척도 신뢰도');
+    expect(report.fullText).not.toContain('집단 사전·사후 결과');
+    expect(report.limitations).toContain('단일집단 사전·사후 비교');
+  });
+});

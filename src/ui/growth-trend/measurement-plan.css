@@ -1,0 +1,25 @@
+/* 사전·사후 분석: 실제 비교한 달 표기와 분석 대상 선택. */
+
+.ppa-section-heading .ppa-measured-months {
+  margin: 6px 0 0;
+  color: #147d75;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ppa-include-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: #294663;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.ppa-include-all input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}

@@ -495,7 +495,7 @@ export function exactMcNemar(preFlags, postFlags) {
   };
 }
 
-function canonicalStudentKey(record, students) {
+export function canonicalStudentKey(record, students) {
   const studentId = record?.studentId;
   const matched = studentId ? students.find((student) => student.id === studentId) : null;
   const source = matched || record?.student || record?.studentInfo || record || {};
@@ -505,9 +505,13 @@ function canonicalStudentKey(record, students) {
   return `${grade || ''}-${classNum || ''}-${number || ''}`;
 }
 
-function latestByStudent(records, month, students, getMonthFromDate) {
+export function getTestRecordDate(record) {
+  return record.date || record.createdAt || record.timestamp;
+}
+
+export function latestByStudent(records, month, students, getMonthFromDate) {
   const selected = new Map();
-  records.filter((record) => getMonthFromDate(record.date || record.createdAt || record.timestamp) === month)
+  records.filter((record) => getMonthFromDate(getTestRecordDate(record)) === month)
     .sort((a, b) => String(a.timestamp || a.createdAt || a.date || '').localeCompare(String(b.timestamp || b.createdAt || b.date || '')))
     .forEach((record) => selected.set(canonicalStudentKey(record, students), record));
   return selected;
@@ -627,7 +631,7 @@ function formatStatusDistribution(counts) {
 }
 
 export function buildQualitativeResults({ sctTests, htpTests, preMonth, postMonth, getMonthFromDate }) {
-  const inMonth = (records, month) => records.filter((record) => getMonthFromDate(record.date || record.createdAt || record.timestamp) === month);
+  const inMonth = (records, month) => records.filter((record) => getMonthFromDate(getTestRecordDate(record)) === month);
   const preSct = inMonth(sctTests, preMonth);
   const postSct = inMonth(sctTests, postMonth);
   const preHtp = inMonth(htpTests, preMonth);

@@ -142,7 +142,7 @@ export function GrowthTrend({
         <div className="header-top">
           <div>
             <h2 className="page-title"><i className="bx bx-trending-up" />성장 추이 분석</h2>
-            <div className="page-subtitle">학급 구성 변화를 포함한 두 시점의 집단 차이를 분석하고, 지속 재학생의 개인 내 변화를 보조적으로 확인합니다.</div>
+            <div className="page-subtitle">두 시점에 모두 참여한 학생의 변화를 실제로 측정한 달과 함께 비교합니다.</div>
           </div>
           <div className="growth-trend-report-actions">
             <button className="report-btn" type="button" onClick={onExportPDF}>
