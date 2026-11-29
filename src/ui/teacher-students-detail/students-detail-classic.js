@@ -4957,32 +4957,6 @@ async function loadAIChatRecords(studentId, studentName, targetDate = null) {
             }
         }
         
-        // Firebase에서 해당 학생의 AI 상담 기록 조회 (디버깅 강화)
-        console.log('🔍 검색할 studentId:', studentId);
-        
-        // 먼저 모든 AI 상담 기록을 가져와서 구조 확인
-        const allSessionsQuery = window.query(
-            window.collection(window.db, 'aiChatSessions'),
-            window.limit(10) // 최근 10개만 샘플로
-        );
-        
-        const allSnapshot = await window.getDocs(allSessionsQuery);
-        console.log('📋 전체 AI 상담 기록 샘플:');
-        allSnapshot.forEach((doc, index) => {
-            const data = doc.data();
-            console.log(`${index + 1}. 문서 ID: ${doc.id}`);
-            console.log('   데이터 구조:', {
-                studentId: data.studentId,
-                studentName: data.studentName,
-                startTime: data.startTime,
-                keys: Object.keys(data)
-            });
-        });
-        
-        // 이제 해당 학생의 기록 검색 (두 가지 방법으로 시도)
-        console.log('🔍 검색 시도 1: 원본 studentId =', studentId);
-        console.log('🔍 검색 시도 2: 패턴 studentId =', searchStudentId);
-        
         // 먼저 패턴 ID로 검색
         let sessionsQuery = window.query(
             window.collection(window.db, 'aiChatSessions'),
@@ -4998,17 +4972,6 @@ async function loadAIChatRecords(studentId, studentName, targetDate = null) {
             sessionsQuery = window.query(
                 window.collection(window.db, 'aiChatSessions'),
                 window.where('studentId', '==', studentId),
-                window.limit(20)
-            );
-            querySnapshot = await window.getDocs(sessionsQuery);
-        }
-        
-        // 여전히 찾지 못했으면 studentName으로 검색
-        if (querySnapshot.empty && studentName) {
-            console.log('🔄 studentId로 찾지 못함, studentName으로 재시도...', studentName);
-            sessionsQuery = window.query(
-                window.collection(window.db, 'aiChatSessions'),
-                window.where('studentName', '==', studentName),
                 window.limit(20)
             );
             querySnapshot = await window.getDocs(sessionsQuery);
