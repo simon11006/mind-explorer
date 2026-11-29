@@ -21,6 +21,12 @@ describe('EMOTION_CONTENT — 학습 콘텐츠', () => {
     }
   });
 
+  it('서로 다른 감정이 같은 상황 예시를 쓰지 않는다(퀴즈 정답이 둘이 되지 않게)', () => {
+    const examples = Object.values(EMOTION_CONTENT).flatMap((content) => content.examples);
+    const duplicated = examples.filter((example, index) => examples.indexOf(example) !== index);
+    expect(duplicated).toEqual([]);
+  });
+
   it('getEmotionContent: 없는 이름은 빈 기본값', () => {
     expect(getEmotionContent('없는감정')).toEqual({ meaning: '', examples: [] });
   });

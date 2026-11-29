@@ -241,10 +241,15 @@
 .el-story-scene {
   display: grid;
   grid-template-columns: minmax(0, 1.45fr) minmax(250px, 0.8fr);
+  background: #eef5f4;
 }
 
+/* 비율(aspect-ratio)은 장면마다 다르다(emotion-scene-images.js). 높이를 따로 정하면 그림이 찌그러진다. */
 .el-scene-illustration {
-  min-height: 320px;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 380px;
   background-repeat: no-repeat;
   background-color: #eef5f4;
 }
@@ -295,7 +300,6 @@
   box-shadow: 0 6px 18px rgba(34, 55, 82, 0.08);
 }
 
-.el-story-scene.is-compact .el-scene-illustration { min-height: 190px; }
 .el-story-scene.is-compact .el-scene-dialogue { padding: 16px 18px; }
 .el-story-scene.is-compact .el-scene-setting { margin-bottom: 7px; }
 .el-story-scene.is-compact .el-story-lines { margin: 5px 0 0; }
@@ -376,7 +380,7 @@
 
 @media (max-width: 680px) {
   .el-story-scene { grid-template-columns: 1fr; }
-  .el-scene-illustration { min-height: 235px; }
+  .el-scene-illustration { max-width: 320px; }
   .el-scene-dialogue { padding: 19px; }
   .el-scene-setting { margin-bottom: 14px; }
   .el-label-options { grid-template-columns: 1fr; }
@@ -384,5 +388,5 @@
   .el-label-image { width: 58px; height: 58px; }
   .el-mission-progress li { gap: 3px; font-size: 0.7rem; }
   .el-story-scene.is-compact { grid-template-columns: 1fr; }
-  .el-story-scene.is-compact .el-scene-illustration { min-height: 180px; }
+  .el-story-scene.is-compact .el-scene-illustration { max-width: 200px; }
 }

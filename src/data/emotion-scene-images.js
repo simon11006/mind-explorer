@@ -7,6 +7,15 @@ const LEVEL_6 = '/assets/emotion-scenes/level-6-scenes.png';
 const LEVEL_7 = '/assets/emotion-scenes/level-7-scenes.png';
 const LEVEL_8 = '/assets/emotion-scenes/level-8-scenes.png';
 
+// 모음 그림 한 칸의 가로/세로 비율(기본은 정사각형). 화면 칸에 맞춰 늘리면 표정이 찌그러진다.
+const CELL_RATIOS = {
+  [LEVEL_1]: 0.8,
+  [LEVEL_2]: 0.89,
+  [LEVEL_8]: 0.75,
+};
+// 모음 그림은 칸 경계가 조금씩 달라 옆 장면이나 흰 선이 보이므로 살짝 확대해 가장자리를 가린다.
+const SHEET_ZOOM = 1.05;
+
 const SCENES = {
   '행복해': [LEVEL_1, 5, 2, 0, 0],
   '기대돼': [LEVEL_1, 5, 2, 1, 0],
@@ -34,7 +43,7 @@ const SCENES = {
   '설레': [LEVEL_4, 3, 2, 0, 0],
   '서운해': [LEVEL_4, 3, 2, 1, 0],
   '불안해': [LEVEL_4, 3, 2, 2, 0],
-  '든든해': [LEVEL_4, 3, 2, 0, 1],
+  '든든해': ['/assets/emotion-scenes/reassured.webp', 1, 1, 0, 0],
   '분해': [LEVEL_4, 3, 2, 1, 1],
   '집중돼': [LEVEL_4, 3, 2, 2, 1],
   '자랑스러워': [LEVEL_5, 3, 2, 0, 0],
@@ -42,13 +51,13 @@ const SCENES = {
   '부끄러워': [LEVEL_5, 3, 2, 2, 0],
   '차분해': [LEVEL_5, 3, 2, 0, 1],
   '답답해': [LEVEL_5, 3, 2, 1, 1],
-  '놀라워': [LEVEL_5, 3, 2, 2, 1],
+  '놀라워': ['/assets/emotion-scenes/amazed.webp', 1, 1, 0, 0],
   '고마워': [LEVEL_6, 3, 2, 0, 0],
   '미안해': [LEVEL_6, 3, 2, 1, 0],
-  '당황스러워': [LEVEL_6, 3, 2, 2, 0],
-  '안정돼': [LEVEL_6, 3, 2, 0, 1],
+  '당황스러워': ['/assets/emotion-scenes/flustered.webp', 1, 1, 0, 0],
+  '안정돼': ['/assets/emotion-scenes/settled.webp', 1, 1, 0, 0],
   '불공평해': [LEVEL_6, 3, 2, 1, 1],
-  '심심해': [LEVEL_6, 3, 2, 2, 1],
+  '심심해': ['/assets/emotion-scenes/bored-nothing-to-do.webp', 1, 1, 0, 0],
   '기뻐': [LEVEL_7, 3, 2, 0, 0],
   '쓸쓸해': [LEVEL_7, 3, 2, 1, 0],
   '조마조마해': [LEVEL_7, 3, 2, 2, 0],
@@ -68,14 +77,17 @@ export function getEmotionScene(name) {
   const scene = SCENES[name];
   if (!scene) return null;
   const [src, columns, rows, column, row] = scene;
-  const x = columns === 1 ? 0 : (column / (columns - 1)) * 100;
-  const y = rows === 1 ? 0 : (row / (rows - 1)) * 100;
+  const zoom = columns * rows > 1 ? SHEET_ZOOM : 1;
+  const position = (index, count) => (count * zoom === 1
+    ? 0
+    : ((index * zoom + (zoom - 1) / 2) / (count * zoom - 1)) * 100);
   return {
     src,
     style: {
+      aspectRatio: String(CELL_RATIOS[src] || 1),
       backgroundImage: `url(${src})`,
-      backgroundSize: `${columns * 100}% ${rows * 100}%`,
-      backgroundPosition: `${x}% ${y}%`,
+      backgroundSize: `${columns * zoom * 100}% ${rows * zoom * 100}%`,
+      backgroundPosition: `${position(column, columns)}% ${position(row, rows)}%`,
     },
   };
 }
