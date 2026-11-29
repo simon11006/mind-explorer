@@ -214,6 +214,8 @@ export function buildStudentRowViewModel(student, emotionData, testStatus, statu
       ? {
           sct: buildTest(testStatus.sct, true),
           htp: buildTest(testStatus.htp, true),
+          pitr: buildTest(testStatus.pitr, true),
+          kfd: buildTest(testStatus.kfd, true),
           personality: buildTest(testStatus.personality, true),
           relationship: buildTest(testStatus.relationship, false),
         }

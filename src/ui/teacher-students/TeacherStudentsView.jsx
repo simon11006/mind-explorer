@@ -3,6 +3,7 @@ import { useTeacherStudentsData } from './useTeacherStudentsData.js';
 import { AddStudentModal } from './AddStudentModal.jsx';
 import { EditStudentModal } from './EditStudentModal.jsx';
 import { StatusTooltip } from './StatusTooltip.jsx';
+import './teacher-students.css';
 
 function Header({ needsFilter = false, onShowBulkUpload = () => window.showBulkUploadModal?.() }) {
   return (
@@ -52,7 +53,16 @@ function LoadingCell() {
 
 // teacher/t-students-main.js의 openTeacherTestReport() React 이전 — 검사결과 탭의
 // selectedTest 메커니즘으로 분기 목록 없이 교사용 보고서를 바로 연다.
+// 빗속의 사람·가족화 보고서는 탭 화면을 바꿔 열리므로, 닫으면 학생 관리로 돌아오게 한다.
 function openTeacherTestReport(testType, testId) {
+  if (testId && testType === 'pitr') {
+    window.openPitrTeacherReport?.(testId, { returnTab: 'students' });
+    return;
+  }
+  if (testId && testType === 'kfd') {
+    window.openKfdTeacherReport?.(testId, { returnTab: 'students' });
+    return;
+  }
   if (!testId || typeof window.TeacherDashboard?.showTab !== 'function') {
     alert('교사용 보고서를 열 수 없습니다. 페이지를 새로고침 해주세요.');
     return;
@@ -95,6 +105,8 @@ function RelationshipCell({ test, studentNumber }) {
 const TEST_TITLES = {
   sct: 'SCT 교사용 보고서 바로 열기',
   htp: 'HTP 교사용 보고서 바로 열기',
+  pitr: '빗속의 사람(PITR) 교사용 보고서 열기 (없으면 새로 생성)',
+  kfd: '가족화(KFD) 교사용 보고서 열기 (없으면 새로 생성)',
   personality: '성격검사 교사용 보고서 바로 열기',
 };
 
@@ -115,7 +127,7 @@ function StudentRow({ row, onShowTooltip, onHideTooltip, onShowStudentDetail, on
       </td>
       <td className="text-center">{row.loading ? <LoadingCell /> : (row.lastDateLabel || '기록 없음')}</td>
       <td className="text-center">{row.loading ? <LoadingCell /> : <span className="count-badge">{row.totalCount}회</span>}</td>
-      {['sct', 'htp', 'personality'].map((type) => (
+      {['sct', 'htp', 'pitr', 'kfd', 'personality'].map((type) => (
         <td className="text-center test-col" key={type}>
           {row.loading ? <LoadingCell /> : (
             <TestCell test={row.tests?.[type] ? { ...row.tests[type], testType: type, title: TEST_TITLES[type] } : null} />
@@ -156,7 +168,7 @@ function StudentRow({ row, onShowTooltip, onHideTooltip, onShowStudentDetail, on
 function EmptyStudentsRow() {
   return (
     <tr className="students-empty-row">
-      <td colSpan={12}>
+      <td colSpan={14}>
         <div className="students-empty-state">
           <span className="students-empty-icon">👥</span>
           <p className="students-empty-title">등록된 학생이 없습니다</p>
@@ -259,6 +271,8 @@ export function TeacherStudentsView({
               <th className="text-center">감정 기록</th>
               <th className="text-center test-col">SCT</th>
               <th className="text-center test-col">HTP</th>
+              <th className="text-center test-col">빗속의<br />사람</th>
+              <th className="text-center test-col">가족화</th>
               <th className="text-center test-col">성격검사</th>
               <th className="text-center test-col">교우관계</th>
               <th className="text-center">

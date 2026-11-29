@@ -90,12 +90,51 @@ export async function fetchBatchStudentEmotions(students, deps) {
   }
 }
 
+// 그림 검사 2종(빗속의 사람·가족화). 학생 정보 위치가 다르고, 그림이 없는 빈 문서(오류·중복 저장
+// 잔재)는 실시한 것으로 보지 않는다(검사결과 탭의 usePitrStatuses/useKfdStatuses와 같은 기준).
+const DRAWING_TESTS = [
+  {
+    type: 'pitr', collection: 'pitr_tests', path: 'student', label: '빗속의 사람',
+    hasDrawing: (data) => Boolean(data.drawing?.pitr || data.drawings?.pitr),
+  },
+  {
+    type: 'kfd', collection: 'kfd_tests', path: 'studentInfo', label: '가족화',
+    hasDrawing: (data) => Boolean(data.drawing),
+  },
+];
+
+async function collectDrawingTest(test, { students, testData, calculateTestStatus, fs }) {
+  const { school, grade, class: classNum } = students[0];
+  const ref = fs.collection(fs.db, test.collection);
+  // 학년·반이 숫자로 저장된 문서와 문자열로 저장된 문서가 섞여 있을 수 있어 둘 다 조회한다.
+  for (const cast of [(value) => parseInt(value, 10), String]) {
+    const snapshot = await fs.getDocs(fs.query(
+      ref,
+      fs.where(`${test.path}.school`, '==', school),
+      fs.where(`${test.path}.grade`, '==', cast(grade)),
+      fs.where(`${test.path}.class`, '==', cast(classNum)),
+    ));
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      const student = students.find((s) => String(s.number) === String(data[test.path]?.number));
+      const date = data.date || data.createdAt || data.completedAt;
+      if (!student || !date || !test.hasDrawing(data)) return;
+      const current = testData[student.id][test.type];
+      // 같은 날 다시 검사했으면 저장 시각이 늦은 것을 쓴다.
+      const savedAt = String(data.createdAt || data.completedAt || date);
+      if (!current.date || date > current.date || (date === current.date && savedAt > current.savedAt)) {
+        testData[student.id][test.type] = { date, savedAt, status: calculateTestStatus(date), id: doc.id };
+      }
+    });
+  }
+}
+
 /**
- * 한 반 학생들의 4종 검사(SCT/HTP/성격/교우관계) 최신 실시 데이터를 배치로 로드.
+ * 한 반 학생들의 6종 검사(SCT/HTP/빗속의 사람/가족화/성격/교우관계) 최신 실시 데이터를 배치로 로드.
  * @param {Array} students
  * @param {Object} deps Firestore 원시
  * @param {Object} helpers { calculateTestStatus }
- * @returns {Object} { [studentId]: { sct, htp, personality, relationship } }
+ * @returns {Object} { [studentId]: { sct, htp, pitr, kfd, personality, relationship } }
  */
 export async function fetchBatchStudentTests(students, deps, helpers = {}) {
   if (!students || students.length === 0) return {};
@@ -115,6 +154,8 @@ export async function fetchBatchStudentTests(students, deps, helpers = {}) {
       testData[student.id] = {
         sct: { date: null, status: 'no-test' },
         htp: { date: null, status: 'no-test' },
+        pitr: { date: null, status: 'no-test' },
+        kfd: { date: null, status: 'no-test' },
         personality: { date: null, status: 'no-test' },
         relationship: { date: null, status: 'no-test' }
       };
@@ -204,6 +245,14 @@ export async function fetchBatchStudentTests(students, deps, helpers = {}) {
       });
     } catch (htpError) {
       console.warn('HTP 검사 데이터 조회 오류:', htpError);
+    }
+
+    for (const test of DRAWING_TESTS) {
+      try {
+        await collectDrawingTest(test, { students, testData, calculateTestStatus, fs });
+      } catch (error) {
+        console.warn(`${test.label} 검사 데이터 조회 오류:`, error);
+      }
     }
 
     // 성격검사 데이터 조회 (평면 필드 → studentInfo 폴백 병합)

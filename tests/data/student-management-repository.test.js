@@ -72,12 +72,50 @@ describe('deleteStudentCascade', () => {
     expect(counts.emotions).toBe(4);
     expect(deleteStudentById).toHaveBeenCalledWith('s1', expect.anything());
   });
+
+  it('검사 6종을 모두 지우고, 항상 학교·학년·반·번호가 모두 같은 기록만 지운다', async () => {
+    const deleteTestResultsByConditions = vi.fn().mockResolvedValue({ deletedCount: 0 });
+    await deleteStudentCascade({ id: 's1', school: 'S', grade: '4', class: '1', number: 5 }, {
+      deleteTestResultsByConditions,
+      deleteEmotionsByConditions: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+      deleteStudentById: vi.fn(),
+    });
+    const calls = deleteTestResultsByConditions.mock.calls;
+    const types = new Set(calls.map(([type]) => type));
+    ['sct', 'htp', 'pitr', 'kfd', 'personality', 'relationship'].forEach((type) => expect(types.has(type), type).toBe(true));
+
+    const fields = {
+      pitr: ['student.school', 'student.grade', 'student.class', 'student.number'],
+      kfd: ['studentInfo.school', 'studentInfo.grade', 'studentInfo.class', 'studentInfo.number'],
+      personality: ['school', 'grade', 'class', 'studentNumber'],
+      relationship: ['school', 'grade', 'class', 'studentNumber'],
+    };
+    Object.entries(fields).forEach(([type, expected]) => {
+      calls.filter(([t]) => t === type).forEach(([, conditions]) => {
+        expect(conditions.map(([field]) => field)).toEqual(expected);
+        expect(conditions.every(([, op]) => op === '==')).toBe(true);
+        expect(conditions.map(([, , value]) => String(value))).toEqual(['S', '4', '1', '5']);
+      });
+    });
+  });
+
+  it('학생 정보가 비어 있으면 추가된 검사 4종은 지우지 않는다', async () => {
+    const deleteTestResultsByConditions = vi.fn().mockResolvedValue({ deletedCount: 0 });
+    await deleteStudentCascade({ id: 's1', school: 'S', grade: '4', class: '', number: 5 }, {
+      deleteTestResultsByConditions,
+      deleteEmotionsByConditions: vi.fn().mockResolvedValue({ deletedCount: 0 }),
+      deleteStudentById: vi.fn(),
+    });
+    const types = deleteTestResultsByConditions.mock.calls.map(([type]) => type);
+    ['pitr', 'kfd', 'personality', 'relationship'].forEach((type) => expect(types).not.toContain(type));
+  });
 });
 
 describe('formatDeleteSummary', () => {
   it('sums all deleted counts into the message', () => {
     const msg = formatDeleteSummary({ sctTests: 1, htpTests: 2, emotions: 3, worryPosts: 4 });
     expect(msg).toContain('10개');
+    expect(formatDeleteSummary({ sctTests: 1, pitrTests: 2, kfdTests: 3 })).toContain('6개');
   });
 });
 

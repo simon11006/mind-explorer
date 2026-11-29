@@ -32,7 +32,16 @@ function renderView(node) {
   if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+// 보고서를 닫을 때 돌아갈 탭(없으면 검사 결과). 열 때마다 새로 정해 이전 값이 남지 않게 한다.
+let returnTab = null;
+
 function closeKfdTeacherReport() {
+  if (returnTab && typeof window.TeacherDashboard?.showTab === 'function') {
+    const tab = returnTab;
+    returnTab = null;
+    window.TeacherDashboard.showTab(tab);
+    return;
+  }
   if (typeof window.goBackToTestsTab === 'function') {
     window.goBackToTestsTab();
   } else if (typeof window.showTestsOverview === 'function') {
@@ -81,8 +90,9 @@ function ErrorOverlay({ message, onClose }) {
  * 교사용 KFD 상세 리포트를 연다. 캐시된 teacherAnalysis가 있으면 즉시 보여주고(재생성 없음),
  * 없으면 AI 분석을 생성한 뒤 Firestore에 캐시하고 보여준다. 실패 시 에러 화면을 표시한다.
  */
-export async function openKfdTeacherReport(testId) {
+export async function openKfdTeacherReport(testId, options = {}) {
   if (!testId) return;
+  returnTab = options.returnTab || null;
 
   renderView(React.createElement(LoadingOverlay));
 

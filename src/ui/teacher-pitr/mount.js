@@ -24,7 +24,16 @@ function render(node) {
   if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
+// 보고서를 닫을 때 돌아갈 탭(없으면 검사 결과). 열 때마다 새로 정해 이전 값이 남지 않게 한다.
+let returnTab = null;
+
 export function closePitrTeacherReport() {
+  if (returnTab && typeof window.TeacherDashboard?.showTab === 'function') {
+    const tab = returnTab;
+    returnTab = null;
+    window.TeacherDashboard.showTab(tab);
+    return;
+  }
   if (typeof window.goBackToTestsTab === 'function') {
     window.goBackToTestsTab();
   } else if (typeof window.showTestsOverview === 'function') {
@@ -58,8 +67,9 @@ function ErrorOverlay({ message }) {
   );
 }
 
-export async function openPitrTeacherReport(testId) {
+export async function openPitrTeacherReport(testId, options = {}) {
   if (!testId) return;
+  returnTab = options.returnTab || null;
   render(React.createElement(LoadingOverlay));
   const fsDeps = { db, doc, getDoc, updateDoc };
   try {

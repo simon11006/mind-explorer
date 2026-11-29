@@ -77,4 +77,37 @@ describe('TeacherStudentsView (RTL)', () => {
     fireEvent.click(uploadBtn);
     expect(onShowBulkUpload).toHaveBeenCalledTimes(1);
   });
+
+  it('심리검사 6가지를 모두 보여주고, 빗속의 사람·가족화 날짜를 누르면 그 보고서를 연다', () => {
+    const tests = {
+      sct: { dateLabel: '09.01', reportId: 'sct1' },
+      htp: { dateLabel: '09.02', reportId: 'htp1' },
+      pitr: { dateLabel: '09.03', reportId: 'pitr1' },
+      kfd: { dateLabel: '09.04', reportId: 'kfd1' },
+      personality: { dateLabel: '09.05', reportId: 'p1' },
+      relationship: { dateLabel: '09.06', reportId: null },
+    };
+    window.openPitrTeacherReport = vi.fn();
+    window.openKfdTeacherReport = vi.fn();
+    const { container, getByText } = render(
+      <TeacherStudentsView students={[{ ...SAMPLE_STUDENTS[0], tests }]} studentCount={1} />,
+    );
+    expect(Array.from(container.querySelectorAll('th.test-col')).map((th) => th.textContent))
+      .toEqual(['SCT', 'HTP', '빗속의사람', '가족화', '성격검사', '교우관계']);
+    expect(Array.from(container.querySelectorAll('td.test-col')).map((td) => td.textContent))
+      .toEqual(['09.01', '09.02', '09.03', '09.04', '09.05', '09.06']);
+
+    fireEvent.click(getByText('09.03'));
+    fireEvent.click(getByText('09.04'));
+    expect(window.openPitrTeacherReport).toHaveBeenCalledWith('pitr1', { returnTab: 'students' });
+    expect(window.openKfdTeacherReport).toHaveBeenCalledWith('kfd1', { returnTab: 'students' });
+    delete window.openPitrTeacherReport;
+    delete window.openKfdTeacherReport;
+  });
+
+  it('학생이 없을 때 안내 칸이 표 전체 너비를 차지한다', () => {
+    const { container } = render(<TeacherStudentsView students={[]} />);
+    expect(container.querySelector('.students-empty-row td').colSpan)
+      .toBe(container.querySelectorAll('thead th').length);
+  });
 });

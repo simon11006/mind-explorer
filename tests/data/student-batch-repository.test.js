@@ -146,4 +146,38 @@ describe('student-batch-repository: fetchBatchStudentTests', () => {
     expect(result.doc1.sct).toEqual({ date: null, status: 'no-test' });
     expect(result.doc1.relationship).toEqual({ date: null, status: 'no-test' });
   });
+
+  it('빗속의 사람·가족화의 최신 검사를 각 저장 위치에서 찾는다(숫자·문자열 문서 모두)', async () => {
+    const who = { number: '1', school: '한국초', grade: 4, class: 1 };
+    const deps = fakeDeps({
+      pitr_tests: [
+        snap([{ id: 'pitrOld', data: { date: '2026-05-01', student: who, drawing: { pitr: 'img' } } }]),
+        snap([{ id: 'pitrNew', data: { date: '2026-06-01', student: who, drawings: { pitr: 'img' } } }]),
+      ],
+      kfd_tests: [snap([
+        { id: 'kfdMorning', data: { date: '2026-06-02', createdAt: '2026-06-02T01:00', studentInfo: who, drawing: 'img' } },
+        { id: 'kfdAgain', data: { date: '2026-06-02', createdAt: '2026-06-02T05:00', studentInfo: who, drawing: 'img' } },
+      ])],
+    });
+    const result = await fetchBatchStudentTests([student()], deps, { calculateTestStatus: () => 'ok' });
+    expect(result.doc1.pitr).toMatchObject({ date: '2026-06-01', id: 'pitrNew', status: 'ok' });
+    expect(result.doc1.kfd).toMatchObject({ date: '2026-06-02', id: 'kfdAgain' });
+    expect(deps.where).toHaveBeenCalledWith('student.grade', '==', '4');
+    expect(deps.where).toHaveBeenCalledWith('studentInfo.grade', '==', 4);
+  });
+
+  it('그림이 없는 빈 문서는 실시한 검사로 보지 않고, 한 검사의 조회 오류가 다른 검사를 막지 않는다', async () => {
+    const who = { number: 1 };
+    const deps = fakeDeps({
+      pitr_tests: [snap([{ id: 'empty', data: { date: '2026-06-01', student: who } }])],
+      kfd_tests: [snap([{ id: 'kfd1', data: { date: '2026-06-02', studentInfo: who, drawing: 'img' } }])],
+    });
+    const getDocs = deps.getDocs;
+    deps.getDocs = vi.fn((q) => (q.ref.name === 'htp_tests' ? Promise.reject(new Error('x')) : getDocs(q)));
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const result = await fetchBatchStudentTests([student()], deps, { calculateTestStatus: () => 'ok' });
+    console.warn.mockRestore();
+    expect(result.doc1.pitr).toEqual({ date: null, status: 'no-test' });
+    expect(result.doc1.kfd.id).toBe('kfd1');
+  });
 });

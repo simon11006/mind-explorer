@@ -1,0 +1,21 @@
+/* 검사 열이 6개로 늘어 좁은 화면에서는 표가 넘친다. 관리 버튼이 잘리지 않게 표만 가로로 스크롤한다. */
+.students-management .student-table-container {
+  overflow-x: auto;
+}
+
+.students-management .student-table th {
+  white-space: nowrap;
+}
+
+/* 열이 늘어난 만큼 좌우 여백을 줄여 넓은 화면에서는 스크롤 없이 보이게 한다. */
+.students-management .student-table th,
+.students-management .student-table td {
+  padding-right: 6px;
+  padding-left: 6px;
+}
+
+.students-management .student-table .test-col {
+  width: 68px;
+  min-width: 68px;
+  max-width: 76px;
+}

@@ -86,12 +86,45 @@ export async function saveStudentEdit(currentStudent, formValues, isAdminMode, d
   };
 }
 
-// 학생 + 관련 데이터(SCT/HTP/감정/고민) 전부 삭제. 문자열/숫자 타입 혼재 대응(원본 그대로).
+// SCT·HTP 외 검사 4종의 학생 정보 위치. prefix가 빈 값이면 문서 맨 위에 있다.
+const OTHER_TEST_FIELDS = [
+  { type: 'pitr', countKey: 'pitrTests', prefix: 'student.', numberField: 'number' },
+  { type: 'kfd', countKey: 'kfdTests', prefix: 'studentInfo.', numberField: 'number' },
+  { type: 'personality', countKey: 'personalityTests', prefix: '', numberField: 'studentNumber' },
+  { type: 'relationship', countKey: 'relationshipTests', prefix: '', numberField: 'studentNumber' },
+];
+
+// 값 하나라도 비어 있으면 조건이 느슨해져 다른 학생 기록까지 지울 수 있으므로 삭제하지 않는다.
+// 학년·반·번호는 문서마다 숫자/문자열이 섞여 있어 모든 조합으로 찾되, 네 값이 모두 같은 문서만 지운다.
+async function deleteOtherTests({ type, prefix, numberField }, student, deps) {
+  const { school, grade, class: cls, number } = student;
+  const numeric = [grade, cls, number].map((value) => parseInt(value, 10));
+  if (!school || numeric.some((value) => !Number.isFinite(value))) return 0;
+
+  let deleted = 0;
+  for (const castClass of [Number, String]) {
+    for (const castNumber of [Number, String]) {
+      const { deletedCount } = await deps.deleteTestResultsByConditions(type, [
+        [`${prefix}school`, '==', school],
+        [`${prefix}grade`, '==', castClass(numeric[0])],
+        [`${prefix}class`, '==', castClass(numeric[1])],
+        [`${prefix}${numberField}`, '==', castNumber(numeric[2])],
+      ], deps);
+      deleted += deletedCount;
+    }
+  }
+  return deleted;
+}
+
+// 학생 + 관련 데이터(검사 6종/감정/고민) 전부 삭제. 문자열/숫자 타입 혼재 대응(원본 그대로).
 export async function deleteStudentCascade(student, deps) {
   const { deleteTestResultsByConditions, deleteEmotionsByConditions, deleteStudentById } = deps;
   const { school, grade, class: cls, number } = student;
 
-  const deletedCounts = { sctTests: 0, htpTests: 0, emotions: 0, worryPosts: 0 };
+  const deletedCounts = {
+    sctTests: 0, htpTests: 0, pitrTests: 0, kfdTests: 0, personalityTests: 0, relationshipTests: 0,
+    emotions: 0, worryPosts: 0,
+  };
 
   try {
     const { deletedCount: sctStr } = await deleteTestResultsByConditions('sct', [
@@ -116,6 +149,12 @@ export async function deleteStudentCascade(student, deps) {
     ], deps);
     deletedCounts.htpTests = htpStr + htpNum;
   } catch (error) { console.warn('HTP 검사 결과 삭제 중 오류:', error); }
+
+  for (const test of OTHER_TEST_FIELDS) {
+    try {
+      deletedCounts[test.countKey] = await deleteOtherTests(test, student, deps);
+    } catch (error) { console.warn(`${test.type} 검사 결과 삭제 중 오류:`, error); }
+  }
 
   try {
     const { deletedCount: emoNum } = await deleteEmotionsByConditions([
@@ -147,7 +186,7 @@ export async function deleteStudentCascade(student, deps) {
 }
 
 export function formatDeleteSummary(deletedCounts) {
-  const total = deletedCounts.sctTests + deletedCounts.htpTests + deletedCounts.emotions + deletedCounts.worryPosts;
+  const total = Object.values(deletedCounts).reduce((sum, count) => sum + (count || 0), 0);
   return `학생이 삭제되었습니다.\n삭제된 관련 데이터: ${total}개`;
 }
 
