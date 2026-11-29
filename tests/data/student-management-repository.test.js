@@ -85,7 +85,7 @@ describe('deleteStudentCascade', () => {
     const deleteStudentById = vi.fn().mockResolvedValue(undefined);
     const student = { id: 's1', school: 'S', grade: '4', class: '1', number: 5 };
 
-    const counts = await deleteStudentCascade(student, { deleteTestResultsByConditions, deleteEmotionsByConditions, deleteStudentById });
+    const counts = await deleteStudentCascade(student, { ...createFakeFirestore(), deleteTestResultsByConditions, deleteEmotionsByConditions, deleteStudentById });
 
     expect(counts.sctTests).toBe(2); // string + numeric pass, 1 each
     expect(counts.emotions).toBe(4);
@@ -95,6 +95,7 @@ describe('deleteStudentCascade', () => {
   it('검사 6종을 모두 지우고, 항상 학교·학년·반·번호가 모두 같은 기록만 지운다', async () => {
     const deleteTestResultsByConditions = vi.fn().mockResolvedValue({ deletedCount: 0 });
     await deleteStudentCascade({ id: 's1', school: 'S', grade: '4', class: '1', number: 5 }, {
+      ...createFakeFirestore(),
       deleteTestResultsByConditions,
       deleteEmotionsByConditions: vi.fn().mockResolvedValue({ deletedCount: 0 }),
       deleteStudentById: vi.fn(),
@@ -121,6 +122,7 @@ describe('deleteStudentCascade', () => {
   it('학생 정보가 비어 있으면 추가된 검사 4종은 지우지 않는다', async () => {
     const deleteTestResultsByConditions = vi.fn().mockResolvedValue({ deletedCount: 0 });
     await deleteStudentCascade({ id: 's1', school: 'S', grade: '4', class: '', number: 5 }, {
+      ...createFakeFirestore(),
       deleteTestResultsByConditions,
       deleteEmotionsByConditions: vi.fn().mockResolvedValue({ deletedCount: 0 }),
       deleteStudentById: vi.fn(),

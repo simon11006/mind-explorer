@@ -1,18 +1,18 @@
-// 학생의 학교·학년·반·번호가 바뀔 때 검사 6종의 기록을 새 정보로 옮긴다.
+// 학생의 학교·학년·반·번호가 바뀔 때 검사 6종·상담 기록·교사용 보고서를 새 정보로 옮긴다.
 //
 // 검사 기록은 대부분 학생 문서 ID가 아니라 학교·학년·반·번호로 찾으므로, 잘못 옮기면 다른 학생의
 // 심리검사 결과가 섞인다. 그래서 순서를 둘로 나눈다.
 //  1) planStudentMove: 읽기만 한다. 섞일 수 있으면 StudentMoveBlockedError로 멈춘다.
-//  2) commitStudentMove: 학생 문서와 검사 기록을 일괄 쓰기 하나로 저장한다(전부 되거나 전부 안 됨).
+//  2) commitStudentMove: 학생 문서와 모든 기록을 일괄 쓰기 하나로 저장한다(전부 되거나 전부 안 됨).
 import { getTestResultCollection } from './test-results-repository.js';
+import { planCounselingMove, planReportMove } from './student-linked-records.js';
+import {
+  ALL_PLACES, FLAT, IDENTITY_KEYS, STUDENT, STUDENT_INFO, StudentMoveBlockedError, belongsToAnotherStudent,
+  compositeId, identityConditions, isCompositeId, keepType, normalize, normalizeIdentity, placeData,
+  placeMatches, queryDocs, sameIdentity,
+} from './student-identity.js';
 
-const IDENTITY_KEYS = ['school', 'grade', 'class', 'number'];
-
-// 문서 안에서 학생 정보가 있을 수 있는 곳. prefix가 빈 값이면 문서 맨 위다.
-const FLAT = { prefix: '', numberFields: ['studentNumber', 'number'] };
-const STUDENT = { prefix: 'student', numberFields: ['number'] };
-const STUDENT_INFO = { prefix: 'studentInfo', numberFields: ['number'] };
-const ALL_PLACES = [FLAT, STUDENT, STUDENT_INFO];
+export { StudentMoveBlockedError, hasIdentityChanged } from './student-identity.js';
 
 // searchIn: 화면이 그 검사의 주인을 찾을 때 보는 위치.
 const TESTS = [
@@ -25,94 +25,6 @@ const TESTS = [
 ];
 
 const MAX_BATCH_WRITES = 500;
-
-export class StudentMoveBlockedError extends Error {
-  constructor(message) {
-    super(message);
-    this.name = 'StudentMoveBlockedError';
-    this.userMessage = message;
-  }
-}
-
-// 4와 '4'를 같은 값으로 비교하기 위한 글자 형태. 빈 값은 ''가 된다.
-function normalize(value) {
-  if (value === undefined || value === null || Number.isNaN(value)) return '';
-  return String(value).trim();
-}
-
-function normalizeIdentity(info) {
-  return Object.fromEntries(IDENTITY_KEYS.map((key) => [key, normalize(info?.[key])]));
-}
-
-function sameIdentity(a, b) {
-  return IDENTITY_KEYS.every((key) => a[key] === b[key]);
-}
-
-export function hasIdentityChanged(oldInfo, newInfo) {
-  return !sameIdentity(normalizeIdentity(oldInfo), normalizeIdentity(newInfo));
-}
-
-function isDigits(text) {
-  return /^\d+$/.test(text);
-}
-
-// Firestore의 ==는 자료형까지 비교하므로 숫자와 문자열을 모두 찾는다.
-function storedVariants(text) {
-  return isDigits(text) ? [Number(text), text] : [text];
-}
-
-function keepType(text, original) {
-  return typeof original === 'number' && isDigits(text) ? Number(text) : text;
-}
-
-function compositeId(identity) {
-  return IDENTITY_KEYS.map((key) => identity[key]).join('_');
-}
-
-function isCompositeId(value) {
-  return typeof value === 'string' && /_[^_]+_[^_]+_\d+$/.test(value);
-}
-
-function placeData(data, place) {
-  return place.prefix ? data[place.prefix] : data;
-}
-
-function placeMatches(data, place, identity) {
-  const info = placeData(data, place);
-  if (!info || typeof info !== 'object') return false;
-  const number = place.numberFields.map((field) => normalize(info[field])).find(Boolean) || '';
-  return sameIdentity(normalizeIdentity({ ...info, number }), identity);
-}
-
-function identityConditions(identity, prefix, numberField) {
-  const path = (field) => (prefix ? `${prefix}.${field}` : field);
-  const sets = [];
-  for (const grade of storedVariants(identity.grade)) {
-    for (const cls of storedVariants(identity.class)) {
-      for (const number of storedVariants(identity.number)) {
-        sets.push([
-          [path('school'), identity.school],
-          [path('grade'), grade],
-          [path('class'), cls],
-          [path(numberField), number],
-        ]);
-      }
-    }
-  }
-  return sets;
-}
-
-async function queryDocs(collectionName, conditionSets, deps) {
-  const ref = deps.collection(deps.db, collectionName);
-  const snapshots = await Promise.all(conditionSets.map((conditions) => (
-    deps.getDocs(deps.query(ref, ...conditions.map(([field, value]) => deps.where(field, '==', value))))
-  )));
-  const found = new Map();
-  snapshots.forEach((snapshot) => snapshot.docs.forEach((docSnap) => {
-    found.set(docSnap.id, { id: docSnap.id, ref: docSnap.ref, data: docSnap.data() });
-  }));
-  return [...found.values()];
-}
 
 async function findTests(test, identity, deps) {
   const conditionSets = test.searchIn.flatMap((place) => (
@@ -155,26 +67,6 @@ function hasConflictingId({ data }, oldIdentity) {
   return IDENTITY_KEYS.some((key) => normalize(flat[key]) && normalize(flat[key]) !== oldIdentity[key]);
 }
 
-// 예전 번호 변경 때 남은 다른 학생의 기록인지, 문서에 적힌 학생 문서 ID와 이름으로 확인한다.
-// 이름만 다르면 개명·오타 수정일 수 있으므로, 그 이름의 다른 학생이 실제로 있을 때만 남의 기록으로 본다.
-async function belongsToAnotherStudent({ data }, student, deps) {
-  const { studentId } = data;
-  if (studentId === student.id) return false;
-  if (typeof studentId === 'string' && studentId && !studentId.includes('/') && !isCompositeId(studentId)) {
-    const owner = await deps.getDoc(deps.doc(deps.db, 'students', studentId));
-    if (owner.exists()) return true;
-  }
-
-  const names = ALL_PLACES.map((place) => normalize(placeData(data, place)?.name)).filter(Boolean);
-  if (names.length === 0 || names.includes(normalize(student.name))) return false;
-  const sameName = await queryDocs(
-    'students',
-    [...new Set(names)].map((name) => [['school', normalize(student.school)], ['name', name]]),
-    deps,
-  );
-  return sameName.some((found) => found.id !== student.id);
-}
-
 function requireDeps(deps) {
   for (const key of ['db', 'collection', 'doc', 'query', 'where', 'getDoc', 'getDocs', 'writeBatch']) {
     if (!deps?.[key]) throw new Error(`Missing Firestore dependency: ${key}`);
@@ -215,11 +107,21 @@ export async function planStudentMove(student, newInfo, deps) {
     return { test, current, target: target.filter(({ data }) => data.studentId !== student.id) };
   }));
 
-  const occupied = results.filter(({ target }) => target.length > 0);
+  const movedTests = Object.fromEntries(results.map(({ test, current }) => [test.type, current]));
+  const [counseling, reports] = await Promise.all([
+    planCounselingMove(student, newInfo.name || student.name, oldIdentity, newIdentity, deps),
+    planReportMove(student, oldIdentity, newIdentity, movedTests, deps),
+  ]);
+
+  const occupied = [
+    ...results.map(({ test, target }) => ({ label: test.label, count: target.length })),
+    { label: '상담 기록', count: counseling.occupied },
+    { label: '종합보고서', count: reports.occupied },
+  ].filter(({ count }) => count > 0);
   if (occupied.length > 0) {
-    const summary = occupied.map(({ test, target }) => `${test.label} ${target.length}건`).join(', ');
+    const summary = occupied.map(({ label, count }) => `${label} ${count}건`).join(', ');
     throw new StudentMoveBlockedError(
-      `새 번호에 다른 학생의 것일 수 있는 검사 기록이 있어 변경하지 않았습니다.\n(${summary})\n기록이 섞이지 않도록 다른 번호를 선택하거나 관리자에게 문의해주세요.`,
+      `새 번호에 다른 학생의 것일 수 있는 기록이 있어 변경하지 않았습니다.\n(${summary})\n기록이 섞이지 않도록 다른 번호를 선택하거나 관리자에게 문의해주세요.`,
     );
   }
 
@@ -233,12 +135,26 @@ export async function planStudentMove(student, newInfo, deps) {
     }
   }
 
-  const writes = results.flatMap(({ current }) => current.map(({ ref, data }) => ({
-    ref,
-    update: buildTestUpdate(data, oldIdentity, newIdentity),
-  })));
+  const writes = [
+    ...results.flatMap(({ current }) => current.map(({ ref, data }) => ({
+      kind: 'update', ref, data: buildTestUpdate(data, oldIdentity, newIdentity),
+    }))),
+    ...counseling.writes,
+    ...reports.writes,
+  ];
   if (writes.length + 1 > MAX_BATCH_WRITES) {
-    throw new StudentMoveBlockedError('옮길 검사 기록이 너무 많아 한 번에 안전하게 저장할 수 없습니다.\n관리자에게 문의해주세요.');
+    throw new StudentMoveBlockedError('옮길 기록이 너무 많아 한 번에 안전하게 저장할 수 없습니다.\n관리자에게 문의해주세요.');
+  }
+  return { studentId: student.id, writes };
+}
+
+// 이름만 바꿀 때: 본인 상담 기록에 저장된 이름도 맞춘다.
+export async function planStudentRename(student, newName, deps) {
+  requireDeps(deps);
+  const identity = normalizeIdentity(student);
+  const { writes } = await planCounselingMove(student, newName, identity, identity, deps);
+  if (writes.length + 1 > MAX_BATCH_WRITES) {
+    throw new StudentMoveBlockedError('바꿀 상담 기록이 너무 많아 한 번에 안전하게 저장할 수 없습니다.\n관리자에게 문의해주세요.');
   }
   return { studentId: student.id, writes };
 }
@@ -246,6 +162,9 @@ export async function planStudentMove(student, newInfo, deps) {
 export async function commitStudentMove(plan, studentUpdate, deps) {
   const batch = deps.writeBatch(deps.db);
   batch.update(deps.doc(deps.db, 'students', plan.studentId), { ...studentUpdate, updatedAt: new Date() });
-  plan.writes.forEach(({ ref, update }) => batch.update(ref, update));
+  plan.writes.forEach(({ kind, ref, data }) => {
+    if (kind === 'delete') batch.delete(ref);
+    else batch[kind](ref, data);
+  });
   await batch.commit();
 }

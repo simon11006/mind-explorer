@@ -22,6 +22,7 @@ import {
     updateStudentById, queryStudents, fetchStudentById, batchUpdateStudentsByConditions,
     deleteStudentById,
 } from '../../data/students-repository.js';
+import { transferStudent } from '../../data/student-management-repository.js';
 import {
     deleteEmotionsByConditions, queryEmotions, deleteEmotionById, batchUpdateEmotionsByConditions,
 } from '../../data/emotions-repository.js';
@@ -83,10 +84,6 @@ async function validateAndUpdateTeacherPreferRepo(userId, extraConditions, updat
 
 async function updateTeacherByIdPreferRepo(docId, payload) {
     return updateTeacherById(docId, payload, teacherSettingsRepoDeps());
-}
-
-async function updateStudentByIdPreferRepo(docId, payload) {
-    return updateStudentById(docId, payload, teacherSettingsRepoDeps());
 }
 
 // cascade 삭제/조회 공용 deps (query + deleteDoc 필요; orderBy는 정렬 조회에서만 사용)
@@ -5142,27 +5139,10 @@ async function handleStudentTransfer(event) {
     try {
         showNotification('학생 소속을 변경하고 있습니다...', 'info');
         
-        // 기존 학생 정보 가져오기
-        const studentRef = doc(window.db, "students", studentId);
-        const studentDoc = await getDoc(studentRef);
-        
-        if (!studentDoc.exists()) {
-            throw new Error('학생 정보를 찾을 수 없습니다.');
-        }
-        
-        const oldData = studentDoc.data();
-        
-        // 학생 정보 업데이트
-        await updateStudentByIdPreferRepo(studentId, { school: newSchool, grade: newGrade, class: newClass, number: newNumber });
-
-        // 관련 데이터 업데이트 (감정기록, 검사결과 등)
-        await updateStudentRelatedData(oldData, {
-            school: newSchool,
-            grade: newGrade,
-            class: newClass,
-            number: newNumber
+        await transferStudent(studentId, { school: newSchool, grade: newGrade, class: newClass, number: newNumber }, {
+            db: window.db, collection, doc, query, where, getDoc, getDocs, updateDoc, writeBatch, updateStudentById,
         });
-        
+
         hideModal();
         showNotification('학생 소속이 성공적으로 변경되었습니다!', 'success');
         
@@ -5171,7 +5151,7 @@ async function handleStudentTransfer(event) {
         
     } catch (error) {
         console.error('학생 이전 오류:', error);
-        showNotification('학생 소속 변경 중 오류가 발생했습니다.', 'error');
+        showNotification(error.userMessage || '학생 소속 변경 중 오류가 발생했습니다.', 'error');
     }
 }
 
@@ -5439,43 +5419,7 @@ async function updateStudentRelatedData(oldData, newData) {
             return null;
         });
 
-        // 상담기록 업데이트 (학생 이름과 번호)
-
-        // 1. 학생 ID로 상담기록 찾기 (가장 정확한 방법)
-        if (oldData.id) {
-            await batchUpdateCounselingRecordsByConditionsPreferRepo([
-                ["studentId", "==", oldData.id]
-            ], () => ({
-                school: newData.school,
-                grade: newData.grade,
-                class: newData.class,
-                studentNumber: newData.number,
-                studentName: newData.name // 학생 이름 업데이트
-            }));
-        }
-
-        // 2. 학교/학년/반/번호 조합으로 상담기록 찾기 (studentId가 없는 경우 대비)
-        await batchUpdateCounselingRecordsByConditionsPreferRepo([
-            ["school", "==", oldData.school],
-            ["grade", "==", oldData.grade],
-            ["class", "==", oldData.class],
-            ["studentNumber", "==", oldData.number]
-        ], (docData) => {
-            // studentId가 없거나 현재 학생과 다른 경우 업데이트
-            if (!docData.studentId || docData.studentId !== oldData.id) {
-                return {
-                    school: newData.school,
-                    grade: newData.grade,
-                    class: newData.class,
-                    studentNumber: newData.number,
-                    studentName: newData.name,
-                    studentId: newData.id // studentId 재연결
-                };
-            }
-            return null;
-        });
-
-        console.log('학생 관련 데이터 업데이트 완료 (고민게시판, 상담기록, 교우관계 포함)');
+        console.log('학생 관련 데이터 업데이트 완료 (감정기록, 고민게시판)');
         
     } catch (error) {
         console.error('학생 관련 데이터 업데이트 오류:', error);

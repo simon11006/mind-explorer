@@ -1,5 +1,7 @@
 // teacher/t-students-main.js(학생 관리)의 CRUD/캐스케이드 삭제/일괄등록 로직. 그대로 옮긴 것이다.
-import { commitStudentMove, hasIdentityChanged, planStudentMove } from './student-tests-move.js';
+import { deleteComprehensiveReportOf } from './report-cache-repository.js';
+import { clearReportCaches } from './student-linked-records.js';
+import { commitStudentMove, hasIdentityChanged, planStudentMove, planStudentRename } from './student-tests-move.js';
 
 export function generateDefaultPassword() {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -24,10 +26,51 @@ export function findDuplicateStudentNumber(students, studentId, newNumber, scope
     String(s.class) === String(scope.class));
 }
 
+// 학생 문서를 updateData로 바꾸고 관련 기록을 함께 옮긴다. 정보가 바뀌었으면 true.
+// 확인(읽기만) → 감정·고민 → 학생 문서·검사·상담·보고서(일괄 쓰기 하나) 순서다.
+async function applyStudentChange(currentStudent, updateData, deps) {
+  const pick = ({ id, school, grade, class: cls, number, name }) => ({ id, school, grade, class: cls, number, name });
+  const oldData = pick(currentStudent);
+  const newData = pick({ ...currentStudent, ...updateData });
+  const moved = hasIdentityChanged(oldData, newData);
+
+  if (!moved && newData.name === oldData.name) {
+    await deps.updateStudentById(currentStudent.id, updateData, deps);
+    return false;
+  }
+
+  const plan = moved
+    ? await planStudentMove(currentStudent, newData, deps)
+    : await planStudentRename(currentStudent, newData.name, deps);
+  // 학생 정보를 마지막에 바꾼다. 중간에 실패해도 학생은 이전 정보로 남아, 다시 저장하면 이어서 옮겨진다.
+  try {
+    // 감정 기록·고민 글(검사·상담·보고서는 plan에 들어 있다).
+    if (typeof window !== 'undefined' && typeof window.updateStudentRelatedData === 'function') {
+      await window.updateStudentRelatedData(oldData, newData);
+    }
+    await commitStudentMove(plan, updateData, deps);
+  } catch (error) {
+    error.userMessage = '학생의 기록을 모두 옮기지 못했습니다.\n인터넷 연결을 확인하고 같은 내용으로 다시 저장해주세요.';
+    throw error;
+  }
+  clearReportCaches();
+  return true;
+}
+
+// 관리자의 '학생 이전'(학교·학년·반·번호 변경).
+export async function transferStudent(studentId, { school, grade, class: cls, number }, deps) {
+  const snapshot = await deps.getDoc(deps.doc(deps.db, 'students', studentId));
+  if (!snapshot.exists()) {
+    const error = new Error('학생 정보를 찾을 수 없습니다.');
+    error.userMessage = error.message;
+    throw error;
+  }
+  await applyStudentChange({ ...snapshot.data(), id: studentId }, { school, grade, class: cls, number }, deps);
+}
+
 // 학생 정보 수정 — 이름/번호/성별(+관리자만 학교/학년/반)/비밀번호(선택) 업데이트.
 // 반환값: 변경 여부 플래그(관련 데이터 자동 업데이트 트리거 판단용).
 export async function saveStudentEdit(currentStudent, formValues, isAdminMode, deps) {
-  const { updateStudentById } = deps;
   const newNumber = parseInt(formValues.number);
 
   const updateData = {
@@ -36,69 +79,25 @@ export async function saveStudentEdit(currentStudent, formValues, isAdminMode, d
     gender: formValues.gender,
   };
 
-  let schoolChanged = false;
-  let gradeChanged = false;
-  let classChanged = false;
-
   if (isAdminMode) {
     const newSchool = formValues.school;
     const newGrade = formValues.grade;
     const newClass = formValues.class;
-
-    schoolChanged = !!(newSchool && newSchool !== currentStudent.school);
-    gradeChanged = !!(newGrade && newGrade != currentStudent.grade);
-    classChanged = !!(newClass && newClass != currentStudent.class);
 
     if (newSchool) updateData.school = newSchool;
     if (newGrade) updateData.grade = String(newGrade);
     if (newClass) updateData.class = String(newClass);
   }
 
-  const nameChanged = updateData.name !== currentStudent.name;
-  const numberChanged = updateData.number !== currentStudent.number;
-
   if (formValues.newPassword && formValues.newPassword.trim() !== '') {
     updateData.password = formValues.newPassword.trim();
   }
 
-  const anyChanged = schoolChanged || gradeChanged || classChanged || numberChanged || nameChanged;
-  const oldData = {
-    id: currentStudent.id, school: currentStudent.school, grade: currentStudent.grade,
-    class: currentStudent.class, number: currentStudent.number, name: currentStudent.name,
-  };
-  const newData = {
-    id: currentStudent.id,
-    school: updateData.school || oldData.school,
-    grade: updateData.grade || oldData.grade,
-    class: updateData.class || oldData.class,
-    number: updateData.number || oldData.number,
-    name: updateData.name || oldData.name,
-  };
-  // 감정 기록·고민 글·상담 기록(검사 6종은 student-tests-move.js가 옮긴다).
-  const updateRelatedData = async () => {
-    if (anyChanged && typeof window !== 'undefined' && typeof window.updateStudentRelatedData === 'function') {
-      await window.updateStudentRelatedData(oldData, newData);
-    }
-  };
-
-  if (hasIdentityChanged(oldData, { ...newData, number: newNumber })) {
-    const plan = await planStudentMove(currentStudent, { ...newData, number: newNumber }, deps);
-    // 학생 정보를 마지막에 바꾼다. 중간에 실패해도 학생은 이전 번호로 남아, 다시 저장하면 이어서 옮겨진다.
-    try {
-      await updateRelatedData();
-      await commitStudentMove(plan, updateData, deps);
-    } catch (error) {
-      error.userMessage = '학생의 기록을 모두 옮기지 못했습니다.\n인터넷 연결을 확인하고 같은 내용으로 다시 저장해주세요.';
-      throw error;
-    }
-  } else {
-    await updateStudentById(currentStudent.id, updateData, deps);
-    await updateRelatedData();
-  }
+  const relatedDataChanged = await applyStudentChange(currentStudent, updateData, deps);
 
   return {
     passwordChanged: !!(formValues.newPassword && formValues.newPassword.trim() !== ''),
-    relatedDataChanged: anyChanged,
+    relatedDataChanged,
   };
 }
 
@@ -132,15 +131,19 @@ async function deleteOtherTests({ type, prefix, numberField }, student, deps) {
   return deleted;
 }
 
-// 학생 + 관련 데이터(검사 6종/감정/고민) 전부 삭제. 문자열/숫자 타입 혼재 대응(원본 그대로).
+// 학생 + 관련 데이터(검사 6종/종합보고서/감정/고민) 전부 삭제. 문자열/숫자 타입 혼재 대응(원본 그대로).
 export async function deleteStudentCascade(student, deps) {
   const { deleteTestResultsByConditions, deleteEmotionsByConditions, deleteStudentById } = deps;
   const { school, grade, class: cls, number } = student;
 
   const deletedCounts = {
     sctTests: 0, htpTests: 0, pitrTests: 0, kfdTests: 0, personalityTests: 0, relationshipTests: 0,
-    emotions: 0, worryPosts: 0,
+    comprehensiveReports: 0, emotions: 0, worryPosts: 0,
   };
+
+  // 종합보고서는 번호로 찾으므로, 남겨 두면 이 번호를 새로 쓰는 학생에게 보인다.
+  // 가장 먼저 지우고, 실패하면 다른 기록과 학생을 그대로 둔 채 멈춰 다시 시도할 수 있게 한다.
+  deletedCounts.comprehensiveReports = await deleteComprehensiveReportOf(student, deps);
 
   try {
     const { deletedCount: sctStr } = await deleteTestResultsByConditions('sct', [
@@ -197,6 +200,7 @@ export async function deleteStudentCascade(student, deps) {
   } catch (error) { console.warn('고민 게시글 삭제 중 오류:', error); }
 
   await deleteStudentById(student.id, deps);
+  clearReportCaches();
 
   return deletedCounts;
 }
