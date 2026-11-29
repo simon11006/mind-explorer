@@ -1,9 +1,10 @@
 import { AppState } from './app-classic.js';
+import { isUsableApiKey } from '../services/ai-gateway.js';
 import { showFindIdModal, showFindPasswordModal, hideFindModals } from './find-account-modals.js';
 
 export { showFindIdModal, showFindPasswordModal, hideFindModals };
 
-const FALLBACK_GEMINI_API_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
+export const FALLBACK_GEMINI_API_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
 
 function parseCurrentUser() {
   try {
@@ -11,10 +12,6 @@ function parseCurrentUser() {
   } catch (_error) {
     return {};
   }
-}
-
-function validGeminiKey(apiKey) {
-  return typeof apiKey === 'string' && apiKey.trim() !== '' && apiKey.startsWith('AIza');
 }
 
 export async function getActiveApiKey() {
@@ -26,7 +23,7 @@ export async function getActiveApiKey() {
   const systemApiKey = AppState.apiKey;
 
   if (currentUser.userType === 'admin') {
-    return validGeminiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
+    return isUsableApiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
   }
 
   if (currentUser.userType === 'teacher') {
@@ -37,15 +34,15 @@ export async function getActiveApiKey() {
           currentUser.grade,
           currentUser.class
         );
-        if (validGeminiKey(teacherApiKey)) return teacherApiKey.trim();
+        if (isUsableApiKey(teacherApiKey)) return teacherApiKey.trim();
       }
 
-      if (validGeminiKey(currentUser.apiKey)) return currentUser.apiKey.trim();
-      if (validGeminiKey(systemApiKey)) return systemApiKey.trim();
+      if (isUsableApiKey(currentUser.apiKey)) return currentUser.apiKey.trim();
+      if (isUsableApiKey(systemApiKey)) return systemApiKey.trim();
       return FALLBACK_GEMINI_API_KEY;
     } catch (error) {
       console.warn('교사 API 키 조회 실패, 시스템 기본 키 사용:', error);
-      return validGeminiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
+      return isUsableApiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
     }
   }
 
@@ -57,19 +54,19 @@ export async function getActiveApiKey() {
           currentUser.grade,
           currentUser.class
         );
-        if (validGeminiKey(teacherApiKey) && teacherApiKey !== FALLBACK_GEMINI_API_KEY) {
+        if (isUsableApiKey(teacherApiKey) && teacherApiKey !== FALLBACK_GEMINI_API_KEY) {
           return teacherApiKey.trim();
         }
       }
 
-      if (validGeminiKey(systemApiKey)) return systemApiKey.trim();
+      if (isUsableApiKey(systemApiKey)) return systemApiKey.trim();
       return FALLBACK_GEMINI_API_KEY;
     } catch (_error) {
-      return validGeminiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
+      return isUsableApiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
     }
   }
 
-  return validGeminiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
+  return isUsableApiKey(systemApiKey) ? systemApiKey.trim() : FALLBACK_GEMINI_API_KEY;
 }
 
 function shouldRetryGeminiError(error) {

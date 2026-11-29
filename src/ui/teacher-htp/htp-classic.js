@@ -23,13 +23,6 @@ const HTP_GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/mod
 function validateAPIKey() {
     if (!HTP_GEMINI_API_KEY || HTP_GEMINI_API_KEY.trim() === '' || HTP_GEMINI_API_KEY === 'your-api-key-here') {
         console.error('❌ Gemini API 키가 설정되지 않았습니다!');
-        console.error('현재 API 키:', HTP_GEMINI_API_KEY ? HTP_GEMINI_API_KEY.substring(0, 10) + '...' : '없음');
-        return false;
-    }
-
-    if (!HTP_GEMINI_API_KEY.startsWith('AIza')) {
-        console.error('❌ Gemini API 키 형식이 올바르지 않습니다!');
-        console.error('API 키는 "AIza"로 시작해야 합니다. 현재:', HTP_GEMINI_API_KEY.substring(0, 10));
         return false;
     }
 
@@ -54,7 +47,6 @@ async function callHTPGeminiAPI(prompt, maxTokens = 4000, drawingImages = [], re
     // 🆕 통일된 API 키 관리 함수 사용
     try {
         HTP_GEMINI_API_KEY = await getActiveApiKey();
-        console.log('✅ 통일된 API 키 관리 시스템 사용 (HTP AI 분석):', HTP_GEMINI_API_KEY.substring(0, 10) + '...');
     } catch (error) {
         console.warn('API 키 조회 실패, 기본 키 사용:', error);
         HTP_GEMINI_API_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';
@@ -62,7 +54,6 @@ async function callHTPGeminiAPI(prompt, maxTokens = 4000, drawingImages = [], re
     
     console.log('API URL:', HTP_GEMINI_API_URL);
     console.log('API Key 존재:', !!HTP_GEMINI_API_KEY);
-    console.log('사용 API Key:', HTP_GEMINI_API_KEY.substring(0, 10) + '...');
     console.log('프롬프트 길이:', prompt.length);
     console.log('전달된 그림 수:', drawingImages.length);
 

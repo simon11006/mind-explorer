@@ -4,6 +4,7 @@
  * 메인 애플리케이션 JavaScript
  */
 
+import { isUsableApiKey } from '../services/ai-gateway.js';
 import { clearAuthenticatedUser, setAuthenticatedUser } from './app-state.js';
 import { getDefaultLevel } from '../data/emotion-catalog.js';
 import { bestCompletedLevel } from '../data/emotion-learning-progress.js';
@@ -1239,14 +1240,12 @@ function determineActiveApiKey(teacherData) {
     const HARDCODED_FALLBACK_KEY = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg'; // 최종 대체 API 키
     
     // 교사 개인 API 키가 있고 유효한 경우 (1순위)
-    if (teacherData && teacherData.apiKey && teacherData.apiKey.trim() && teacherData.apiKey.startsWith('AIza')) {
-        console.log('✅ 교사 개인 API 키 사용:', teacherData.apiKey.substring(0, 10) + '...');
+    if (isUsableApiKey(teacherData?.apiKey)) {
         return teacherData.apiKey.trim();
     } else {
         // 관리자가 설정한 기본 API 키 확인 (2순위)
         const adminSetApiKey = AppState.apiKey;
-        if (adminSetApiKey && adminSetApiKey.trim() && adminSetApiKey.startsWith('AIza')) {
-            console.log('🔧 관리자 설정 기본 API 키 사용:', adminSetApiKey.substring(0, 10) + '...');
+        if (isUsableApiKey(adminSetApiKey)) {
             return adminSetApiKey.trim();
         } else {
             console.log('📋 하드코딩된 대체 API 키 사용 (교사 개인 키 & 관리자 설정 키 없음)');
@@ -1260,7 +1259,6 @@ function determineActiveApiKey(teacherData) {
  * @param {string} apiKey - 설정할 API 키
  */
 function setGlobalApiKey(apiKey) {
-    console.log('🔑 전역 API 키 설정:', apiKey.substring(0, 10) + '...');
     
     // AppState에도 업데이트 (관리자 설정 기본 키인 경우)
     if (!AppState.apiKey || AppState.apiKey !== apiKey) {
@@ -1780,22 +1778,29 @@ function showTeacherRegister() {
                 <div style="margin-bottom: 1.5rem; border: 1px solid #e5e7eb; border-radius: 0.75rem; padding: 1.25rem; background: #fafafa;">
                     <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem;">
                         <span style="font-size: 1.3rem;">🔑</span>
-                        <h4 style="margin: 0; font-size: 1rem; color: #111827; font-weight: 700;">AI 분석용 Gemini API 키 <span style="font-size: 0.8rem; font-weight: 400; color: #9ca3af;">(선택)</span></h4>
+                        <h4 style="margin: 0; font-size: 1rem; color: #111827; font-weight: 700;">AI 분석용 API 키 (Gemini 또는 OpenAI 중 하나) <span style="font-size: 0.8rem; font-weight: 400; color: #9ca3af;">(선택)</span></h4>
                     </div>
 
                     <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
                         <button type="button" onclick="window.open('https://aistudio.google.com/apikey', '_blank')"
                                 style="padding: 0.55rem 1rem; font-size: 0.88rem; border: 1.5px solid #4285f4; background: white; color: #4285f4; border-radius: 0.5rem; cursor: pointer; font-weight: 600; white-space: nowrap;">
-                            Google AI Studio에서 키 발급받기
+                            Gemini 키 발급받기
+                        </button>
+                        <button type="button" onclick="window.open('https://platform.openai.com/api-keys', '_blank')"
+                                style="padding: 0.55rem 1rem; font-size: 0.88rem; border: 1.5px solid #4285f4; background: white; color: #4285f4; border-radius: 0.5rem; cursor: pointer; font-weight: 600; white-space: nowrap;">
+                            OpenAI 키 발급받기
                         </button>
                         <span style="font-size: 0.78rem; color: #9ca3af;">← 새 창에서 열림</span>
                     </div>
 
-                    <input type="text" id="modal-reg-teacher-api-key" placeholder="AIzaSyB... 형식의 키를 붙여넣으세요"
+                    <input type="password" id="modal-reg-teacher-api-key" autocomplete="off" placeholder="두 서비스 중 한 곳의 키만 붙여넣으세요"
                         style="width: 100%; padding: 0.7rem 0.85rem; border: 1px solid #d1d5db; border-radius: 0.5rem; font-family: monospace; font-size: 0.88rem; background: white; box-sizing: border-box;">
 
                     <p style="margin: 0.6rem 0 0; font-size: 0.82rem; color: #b45309; font-weight: 600; line-height: 1.5;">
                         ⚠️ API 키가 없으면 AI 관련 분석 기능을 이용할 수 없습니다.
+                    </p>
+                    <p style="margin: 0.35rem 0 0; font-size: 0.78rem; color: #b45309; line-height: 1.5;">
+                        OpenAI로 만 13세 미만 등 스스로 동의할 수 없는 나이의 학생 개인정보를 처리하려면, 먼저 OpenAI에서 데이터 무보관(Zero Data Retention)을 적용해야 합니다.
                     </p>
                     <p style="margin: 0.35rem 0 0; font-size: 0.78rem; color: #6b7280; line-height: 1.5;">
                         입력한 키는 가입 후 교사 대시보드 설정에 자동으로 등록되며, 나중에 설정에서 추가·변경할 수 있습니다.
@@ -1999,8 +2004,8 @@ async function handleModalTeacherRegistration(event) {
     }
 
     // API 키는 선택사항 — 입력한 경우에만 형식 검사
-    if (apiKey && !apiKey.startsWith('AIza')) {
-        alert('올바른 API 키 형식이 아닙니다.\nGoogle Gemini API 키는 "AIza"로 시작합니다. 비워두거나 다시 확인해주세요.');
+    if (apiKey && !isUsableApiKey(apiKey)) {
+        alert('Gemini 또는 OpenAI API 키를 한 개만, 띄어쓰기 없이 입력해주세요.\n비워둘 수도 있습니다.');
         return;
     }
 
@@ -2527,10 +2532,8 @@ async function getTeacherApiKey(school, grade, className) {
 
         if (!querySnapshot.empty) {
             const teacherData = querySnapshot.docs[0].data();
-            console.log('🔍 해당 학급 교사 정보 찾음:', teacherData);
             
             if (teacherData.apiKey && teacherData.apiKey.trim() !== '' && teacherData.apiKey !== defaultApiKey) {
-                console.log('✅ 교사 개인 API 키 확인됨:', teacherData.apiKey.substring(0, 10) + '...');
                 return teacherData.apiKey;
             } else {
                 console.log('📋 교사가 개인 API 키를 설정하지 않음, 기본 키 사용');

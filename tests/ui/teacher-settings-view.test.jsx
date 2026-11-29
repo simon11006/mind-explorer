@@ -36,7 +36,7 @@ describe('TeacherSettingsView — teacher mode', () => {
   it('renders AI 연동(API 키) section', () => {
     const { container } = render(<TeacherSettingsView isAdminMode={false} />);
     expect(container.textContent).toContain('AI 연동 (API 키)');
-    expect(container.textContent).toContain('AI 분석에 사용할 Gemini API 키를 관리합니다');
+    expect(container.textContent).toContain('Gemini와 OpenAI 중 하나를 골라 API 키를 입력합니다');
     expect(container.textContent).toContain('감정 나침반');
     expect(container.textContent).toContain('생각 탐험수첩(SCT)');
     expect(container.textContent).toContain('마음 그림여행(HTP)');

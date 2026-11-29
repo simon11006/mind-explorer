@@ -130,8 +130,9 @@ export function demoGeminiResponseBody(prompt) {
 function promptFromRequestBody(body) {
   try {
     const parsed = typeof body === 'string' ? JSON.parse(body) : body;
-    return (parsed?.contents || [])
-      .flatMap((c) => c.parts || [])
+    // Gemini는 contents[].parts, OpenAI는 input[].content에 글이 있다.
+    return [...(parsed?.contents || []), ...(parsed?.input || [])]
+      .flatMap((c) => c.parts || c.content || [])
       .map((p) => p.text || '')
       .join('\n');
   } catch (_) {
@@ -151,6 +152,13 @@ export function installDemoAiFetch(win = window) {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
+    }
+    if (url.startsWith('https://api.openai.com/')) {
+      const text = demoAiText(promptFromRequestBody(init.body));
+      return new Response(JSON.stringify({
+        status: 'completed',
+        output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text }] }],
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
     }
     return originalFetch(input, init);
   };

@@ -4,6 +4,8 @@ import './demo/demo-runtime.js';
 
 // 1. Firebase must initialise first — classic scripts read window.db
 import './firebase-bootstrap.js';
+// 모든 AI 요청이 공용 코드를 거치게 한다(Gemini·OpenAI)
+import './ai-gateway-setup.js';
 
 // 2. Shared utilities and language layer
 import './legacy-utils-classic.js';

@@ -175,7 +175,6 @@ window.SCTModule.api = {
             let currentApiKey;
             try {
                 currentApiKey = await getActiveApiKey();
-                console.log('✅ 통일된 API 키 관리 시스템 사용 (SCT AI 분석):', currentApiKey.substring(0, 10) + '...');
             } catch (error) {
                 console.warn('API 키 조회 실패, 기본 키 사용:', error);
                 currentApiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';

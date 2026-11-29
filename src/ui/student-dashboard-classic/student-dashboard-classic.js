@@ -2004,7 +2004,6 @@ async function generateEmotionInsights(emotions) {
     let apiKey;
     try {
         apiKey = await getActiveApiKey();
-        console.log("✅ 통일된 API 키 관리 시스템 사용 (학생 대시보드):", apiKey.substring(0, 10) + '...');
     } catch (error) {
         console.warn('API 키 조회 실패, 기본 키 사용:', error);
         apiKey = 'AIzaSyB-1GOStpQlaJWjsz6MVOUs_TT-QqropGg';

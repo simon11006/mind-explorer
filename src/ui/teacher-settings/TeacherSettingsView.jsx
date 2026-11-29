@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
 import { useSystemStatsData } from './useSystemStatsData.js';
+import { AiKeySettings } from './AiKeySettings.jsx';
+import { AiModelSettings } from './AiModelSettings.jsx';
 import './teacher-settings.css';
+
+// AI 연결 코드는 앱의 fetch를 감싸므로, 화면만 그릴 때(테스트 등) 실행되지 않게 쓸 때 불러온다.
+const aiSetup = () => import('../../app/ai-gateway-setup.js');
+const testAiKey = async (...args) => (await aiSetup()).testAiKey(...args);
+const loadSavedAiModels = async () => (await aiSetup()).loadSavedAiModels();
+const saveAiModelSettings = async (models) => (await aiSetup()).saveAiModelSettings(models);
 
 /*
  * 교사/관리자 설정 화면 (2026-07-11 재설계).
@@ -145,13 +153,13 @@ function AdminSettings({
           </div>
         </Section>
 
-        <Section id="stx-admin-api" icon="bx-key" title="AI 연동 (API 키)" description="시스템 기본 Gemini API 키" active={activeTab === 'stx-admin-api'}>
+        <Section id="stx-admin-api" icon="bx-key" title="AI 연동 (API 키)" description="시스템 기본 API 키와 AI 모델" active={activeTab === 'stx-admin-api'}>
           <Field
             id="system-api-key"
             label="시스템 기본 API 키"
             hint="교사 개인 API 키가 없을 때 사용됩니다. 변경 시 모든 모듈에 즉시 반영됩니다."
           >
-            <input type="password" id="system-api-key" defaultValue={systemApiKey} placeholder="Google Gemini API 키" />
+            <input type="password" id="system-api-key" defaultValue={systemApiKey} placeholder="Gemini 또는 OpenAI API 키" />
           </Field>
           <div className="api-status" id="api-status">
             <i className="bx bx-time" /> API 상태 확인 중...
@@ -164,6 +172,11 @@ function AdminSettings({
               <i className="bx bx-save" /> 저장
             </button>
           </div>
+          <AiModelSettings
+            loadModels={loadSavedAiModels}
+            onSave={saveAiModelSettings}
+            testConnection={testAiKey}
+          />
         </Section>
 
         <Section id="stx-admin-notice" icon="bx-bell" title="안내 팝업 관리" description="로그인 시 학생·교사에게 표시되는 공지 팝업" active={activeTab === 'stx-admin-notice'}>
@@ -339,8 +352,7 @@ function TeacherSettings({
   onSaveClassSettings = () => window.saveClassSettings?.(),
   onUpdateSecurity = () => window.updateSecuritySettings?.(),
   onChangePassword = () => window.changePassword?.(),
-  onTestTeacherApiKey = () => window.testTeacherApiKey?.(),
-  onUpdateApiKey = () => window.updateApiKey?.(),
+  onSaveApiKey = async () => false,
 }) {
   const readonly = !isAdminMode;
   const navItems = isAdminMode
@@ -444,12 +456,9 @@ function TeacherSettings({
           </div>
         </Section>
 
-        <Section id="stx-api" icon="bx-code-alt" title="AI 연동 (API 키)" description="AI 분석에 사용할 Gemini API 키를 관리합니다" active={activeTab === 'stx-api'}>
-          <Field id="settings-api-key" label="Gemini API 키">
-            <input type="password" id="settings-api-key" defaultValue={user.apiKey || ''} placeholder="API 키를 입력하세요" />
-          </Field>
+        <Section id="stx-api" icon="bx-code-alt" title="AI 연동 (API 키)" description="Gemini와 OpenAI 중 하나를 골라 API 키를 입력합니다" active={activeTab === 'stx-api'}>
           <div className="stx-note">
-            <strong>Google AI Studio에서 발급한 Gemini API 키를 등록하면, 아래 AI 분석 요청에 교사 개인 키가 사용됩니다.</strong>
+            <strong>API 키를 등록하면 아래 AI 분석에 교사 개인 키가 사용됩니다.</strong>
             <ul>
               <li><strong>감정 나침반</strong> — 학생 맞춤 감정 피드백, 학급 감정 분석, 활동 추천</li>
               <li><strong>생각 탐험수첩(SCT)</strong> — 문장완성 응답의 AI 해석과 교사용 분석</li>
@@ -461,15 +470,7 @@ function TeacherSettings({
             </ul>
             <span>키를 저장한 뒤 <strong>테스트</strong>를 눌러 연결 상태를 확인하세요.</span>
           </div>
-          <div id="api-test-result" className="api-test-result stx-result-slot" style={{ display: 'none' }} />
-          <div className="stx-actions">
-            <button className="btn btn-secondary" type="button" onClick={onTestTeacherApiKey} id="test-api-btn">
-              <i className="bx bx-test-tube" /> 테스트
-            </button>
-            <button className="btn btn-primary" type="button" onClick={onUpdateApiKey}>
-              <i className="bx bx-key" /> 저장
-            </button>
-          </div>
+          <AiKeySettings apiKey={user.apiKey || ''} onSave={onSaveApiKey} testConnection={testAiKey} />
         </Section>
 
         <Section id="stx-danger" icon="bx-error-circle" title="계정 탈퇴" description="되돌릴 수 없는 작업" danger active={activeTab === 'stx-danger'}>
@@ -513,8 +514,7 @@ export function TeacherSettingsView({
   onSaveClassSettings = () => window.saveClassSettings?.(),
   onUpdateSecurity = () => window.updateSecuritySettings?.(),
   onChangePassword = () => window.changePassword?.(),
-  onTestTeacherApiKey = () => window.testTeacherApiKey?.(),
-  onUpdateApiKey = () => window.updateApiKey?.(),
+  onSaveApiKey = async () => false,
 }) {
   if (isAdminMode) {
     return (
@@ -549,8 +549,7 @@ export function TeacherSettingsView({
       onSaveClassSettings={onSaveClassSettings}
       onUpdateSecurity={onUpdateSecurity}
       onChangePassword={onChangePassword}
-      onTestTeacherApiKey={onTestTeacherApiKey}
-      onUpdateApiKey={onUpdateApiKey}
+      onSaveApiKey={onSaveApiKey}
     />
   );
 }

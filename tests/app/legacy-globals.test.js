@@ -54,10 +54,15 @@ describe('getActiveApiKey', () => {
     expect(await getActiveApiKey()).toBe(FALLBACK_KEY);
   });
 
-  it('admin: returns fallback when system apiKey does not start with AIza', async () => {
+  it('admin: returns fallback when system apiKey contains whitespace', async () => {
     setUser({ userType: 'admin' });
-    mockAppState.apiKey = 'bad-key';
+    mockAppState.apiKey = 'bad key';
     expect(await getActiveApiKey()).toBe(FALLBACK_KEY);
+  });
+
+  it.each(['sk-proj-openai', 'AQ.new-gemini-key'])('OpenAI 키와 새 형식의 Gemini 키도 쓴다: %s', async (apiKey) => {
+    setUser({ userType: 'teacher', apiKey, school: 'A초', grade: '5', class: '2' });
+    expect(await getActiveApiKey()).toBe(apiKey);
   });
 
   it('teacher: returns own apiKey when valid', async () => {

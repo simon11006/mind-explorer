@@ -213,7 +213,6 @@ async function callGeminiAPI(prompt, options = {}) {
     
     console.log('API URL:', API_URL);
     console.log('API Key 존재:', !!API_KEY);
-    console.log('API Key 앞 10자:', API_KEY ? API_KEY.substring(0, 10) + '...' : 'null');
     console.log('프롬프트 길이:', prompt.length);
     console.log('프롬프트 내용 (처음 500자):', prompt.substring(0, 500));
     console.log('설정된 maxOutputTokens:', maxTokens);

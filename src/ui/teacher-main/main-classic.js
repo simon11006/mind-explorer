@@ -11,6 +11,7 @@
  */
 
 import { AppState, showModal } from '../../app/app-classic.js';
+import { FALLBACK_GEMINI_API_KEY } from '../../app/legacy-globals.js';
 import { updateTeacherByUserId, updateTeacherById, queryTeachers } from '../../data/teacher-settings-repository.js';
 import {
     previewTeacherDelete, executeTeacherDeleteCascade, formatDeleteSummaryMessage,
@@ -1169,8 +1170,7 @@ async function renderSettingsTab() {
                     onSaveClassSettings: saveClassSettings,
                     onUpdateSecurity: updateSecuritySettings,
                     onChangePassword: changePassword,
-                    onTestTeacherApiKey: testTeacherApiKey,
-                    onUpdateApiKey: updateApiKey,
+                    onSaveApiKey: updateApiKey,
                 });
 
             // 교사 설정 관련 이벤트 바인딩
@@ -2064,16 +2064,8 @@ async function updateSecuritySettings() {
 /**
  * API 키 업데이트
  */
-async function updateApiKey() {
+async function updateApiKey(apiKey) {
     try {
-        const apiKey = document.getElementById('settings-api-key')?.value?.trim();
-
-        // API 키는 선택사항 — 빈 값이면 제거 허용. 입력한 경우에만 형식 검사.
-        if (apiKey && !apiKey.startsWith('AIza')) {
-            showNotification('올바른 API 키 형식이 아닙니다. Google Gemini API 키는 "AIza"로 시작합니다.', 'error');
-            return;
-        }
-
         // 현재 사용자 정보 가져오기
         const currentUser = TeacherDashboard.teacherInfo || AppState.currentUser;
 
@@ -2083,18 +2075,22 @@ async function updateApiKey() {
         };
 
         const ok = await validateAndUpdateTeacherPreferRepo(currentUser.id, [], updateData, '교사 정보를 찾을 수 없습니다.');
-        if (!ok) return;
+        if (!ok) return false;
 
-        // 로컬 상태 업데이트
+        // 로컬 상태 업데이트 — 지금 화면과 새로고침한 뒤에도 바로 새 키를 쓴다.
         Object.assign(currentUser, updateData);
         TeacherDashboard.teacherInfo = currentUser;
         AppState.currentUser = currentUser;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+        window.setGlobalApiKey(apiKey || FALLBACK_GEMINI_API_KEY);
 
         showNotification(apiKey ? 'API 키가 성공적으로 저장되었습니다!' : 'API 키가 제거되었습니다.', 'success');
+        return true;
 
     } catch (error) {
         console.error('API 키 업데이트 오류:', error);
         showNotification('API 키 업데이트 중 오류가 발생했습니다.', 'error');
+        return false;
     }
 }
 
@@ -3049,214 +3045,6 @@ async function updateSystemApiKey() {
         console.error('API 키 업데이트 오류:', error);
         showNotification('API 키 업데이트 중 오류가 발생했습니다.', 'error');
     }
-}
-
-/**
- * 교사 개인 API 키 테스트
- */
-async function testTeacherApiKey() {
-    const testBtn = document.getElementById('test-api-btn');
-    const resultDiv = document.getElementById('api-test-result');
-    const apiKeyInput = document.getElementById('settings-api-key');
-    
-    if (!apiKeyInput) {
-        console.error('API 키 입력 필드를 찾을 수 없습니다.');
-        return;
-    }
-    
-    const apiKey = apiKeyInput.value.trim();
-    
-    if (!apiKey) {
-        showApiTestResult(resultDiv, 'error', '❌ 테스트할 API 키를 입력해주세요.');
-        return;
-    }
-    
-    // 테스트 시작
-    testBtn.disabled = true;
-    testBtn.innerHTML = '<i class="bx bx-loader-alt bx-spin"></i> 테스트 중...';
-    showApiTestResult(resultDiv, 'loading', '🔄 API 키를 테스트하고 있습니다...');
-    
-    try {
-        const testResult = await performApiKeyTest(apiKey);
-        
-        if (testResult.success) {
-            showApiTestResult(resultDiv, 'success', `✅ API 키가 정상적으로 작동합니다!<br><small>응답 시간: ${testResult.responseTime}ms</small>`);
-        } else {
-            let errorMessage = '❌ API 키 테스트 실패: ';
-            
-            switch (testResult.errorType) {
-                case 'invalid_key':
-                    errorMessage += '잘못된 API 키입니다. 키를 다시 확인해주세요.';
-                    break;
-                case 'quota_exceeded':
-                    errorMessage += 'API 사용 한도가 초과되었습니다. 잠시 후 다시 시도하거나 새로운 API 키를 사용해주세요.';
-                    break;
-                case 'permission_denied':
-                    errorMessage += 'API 키 권한이 없습니다. Gemini API가 활성화되어 있는지 확인해주세요.';
-                    break;
-                case 'network_error':
-                    errorMessage += '네트워크 연결 오류입니다. 인터넷 연결을 확인해주세요.';
-                    break;
-                default:
-                    errorMessage += testResult.error || '알 수 없는 오류가 발생했습니다.';
-            }
-            
-            showApiTestResult(resultDiv, 'error', errorMessage);
-        }
-        
-    } catch (error) {
-        console.error('API 키 테스트 중 오류:', error);
-        showApiTestResult(resultDiv, 'error', '❌ 테스트 중 오류가 발생했습니다: ' + error.message);
-    } finally {
-        // 테스트 완료
-        testBtn.disabled = false;
-        testBtn.innerHTML = '<i class="bx bx-test-tube"></i> 테스트';
-    }
-}
-
-/**
- * API 키 실제 테스트 수행
- */
-async function performApiKeyTest(apiKey) {
-    const startTime = Date.now();
-    
-    try {
-        const testPrompt = "안녕하세요. 이것은 API 키 테스트입니다. '테스트 성공'이라고 간단히 답변해주세요.";
-        const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
-        
-        const response = await fetch(`${API_URL}?key=${apiKey}`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                contents: [{
-                    parts: [{
-                        text: testPrompt
-                    }]
-                }],
-                generationConfig: {
-                    maxOutputTokens: 50,
-                    temperature: 0.1,
-                    thinkingConfig: { thinkingBudget: 0 }
-                }
-            })
-        });
-        
-        const responseTime = Date.now() - startTime;
-        
-        if (response.ok) {
-            const data = await response.json();
-            if (data.candidates && data.candidates[0] && data.candidates[0].content) {
-                return {
-                    success: true,
-                    responseTime: responseTime,
-                    response: data.candidates[0].content.parts[0].text
-                };
-            } else {
-                return {
-                    success: false,
-                    errorType: 'invalid_response',
-                    error: '응답 형식이 올바르지 않습니다.'
-                };
-            }
-        } else {
-            const errorText = await response.text();
-            let errorType = 'unknown';
-            
-            switch (response.status) {
-                case 400:
-                    errorType = 'invalid_key';
-                    break;
-                case 401:
-                case 403:
-                    errorType = 'permission_denied';
-                    break;
-                case 429:
-                    errorType = 'quota_exceeded';
-                    break;
-                case 500:
-                case 502:
-                case 503:
-                    errorType = 'server_error';
-                    break;
-            }
-            
-            return {
-                success: false,
-                errorType: errorType,
-                error: `HTTP ${response.status}: ${errorText}`,
-                responseTime: responseTime
-            };
-        }
-        
-    } catch (error) {
-        const responseTime = Date.now() - startTime;
-        
-        if (error.name === 'TypeError' && error.message.includes('fetch')) {
-            return {
-                success: false,
-                errorType: 'network_error',
-                error: '네트워크 연결 오류',
-                responseTime: responseTime
-            };
-        }
-        
-        return {
-            success: false,
-            errorType: 'unknown',
-            error: error.message,
-            responseTime: responseTime
-        };
-    }
-}
-
-/**
- * API 테스트 결과 UI 표시
- */
-function showApiTestResult(resultDiv, type, message) {
-    if (!resultDiv) return;
-    
-    resultDiv.style.display = 'block';
-    resultDiv.className = `api-test-result ${type}`;
-    
-    let bgColor, borderColor, textColor;
-    
-    switch (type) {
-        case 'success':
-            bgColor = '#d4edda';
-            borderColor = '#c3e6cb';
-            textColor = '#155724';
-            break;
-        case 'error':
-            bgColor = '#f8d7da';
-            borderColor = '#f5c6cb';
-            textColor = '#721c24';
-            break;
-        case 'loading':
-            bgColor = '#d1ecf1';
-            borderColor = '#bee5eb';
-            textColor = '#0c5460';
-            break;
-        default:
-            bgColor = '#f8f9fa';
-            borderColor = '#dee2e6';
-            textColor = '#495057';
-    }
-    
-    resultDiv.style.cssText = `
-        display: block;
-        padding: 12px 15px;
-        margin-bottom: 15px;
-        border: 1px solid ${borderColor};
-        border-radius: 6px;
-        background-color: ${bgColor};
-        color: ${textColor};
-        font-size: 14px;
-        line-height: 1.4;
-    `;
-    
-    resultDiv.innerHTML = message;
 }
 
 /**

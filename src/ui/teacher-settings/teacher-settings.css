@@ -929,6 +929,59 @@
     padding-left: 18px;
 }
 
+/* ---------- AI 선택·연결 확인 ---------- */
+
+.stx-ai-providers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+}
+
+.stx-ai-providers legend {
+    margin-bottom: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.stx-ai-provider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid #d7dee8;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.stx-ai-provider.is-selected {
+    border-color: #0f766e;
+    background: #f0fdfa;
+}
+
+.stx-note p {
+    margin: 4px 0 0;
+}
+
+.stx-ai-result {
+    margin: 10px 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+}
+
+.stx-ai-result.is-ok {
+    background: #ecfdf5;
+    color: #065f46;
+}
+
+.stx-ai-result.is-error {
+    background: #fef2f2;
+    color: #991b1b;
+}
+
 /* ---------- 위험 구역 ---------- */
 
 .stx-section-danger {

@@ -554,7 +554,7 @@ export function PitrModuleShell() {
         ? {
             ...fallbackAnalysis,
             studentReport: aiStudentReport,
-            model: 'gemini-2.5-flash+fallback-teacher-v1',
+            model: 'ai+fallback-teacher-v1',
           }
         : fallbackAnalysis;
       const payload = buildPitrPayload({
