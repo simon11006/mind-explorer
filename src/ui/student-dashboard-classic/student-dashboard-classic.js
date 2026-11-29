@@ -4,6 +4,7 @@
  * 학생 대시보드, 프로필 및 기록 화면 관리
  */
 
+import { renameStudent } from '../../data/student-management-repository.js';
 import { AppState } from '../../app/app-classic.js';
 import { getActiveApiKey } from '../../app/legacy-globals.js';
 import { recentEmotionDiaryEntries } from '../../data/emotion-diary.js';
@@ -225,21 +226,12 @@ async function saveUserTheme() {
 
     try {
         // 학생 문서 찾기
-        const studentsRef = collection(window.db, "students");
-        const studentQuery = query(studentsRef, 
-            where("school", "==", AppState.currentUser.school),
-            where("grade", "==", AppState.currentUser.grade),
-            where("class", "==", AppState.currentUser.class),
-            where("number", "==", AppState.currentUser.number)
-        );
-        const studentSnapshot = await getDocs(studentQuery);
+        const studentDoc = await getDoc(doc(window.db, "students", AppState.currentUser.id));
 
-        if (studentSnapshot.empty) {
+        if (!studentDoc.exists()) {
             showAlert('학생 정보를 찾을 수 없습니다.');
             return;
         }
-
-        const studentDoc = studentSnapshot.docs[0];
 
         // 학생 문서에 설정 정보 업데이트
         await updateDoc(studentDoc.ref, {
@@ -416,21 +408,12 @@ async function changeStudentPasswordFromProfile() {
 
     try {
         // 학생 정보 가져오기
-        const studentsRef = collection(window.db, "students");
-        const studentQuery = query(studentsRef, 
-            where("school", "==", AppState.currentUser.school),
-            where("grade", "==", AppState.currentUser.grade),
-            where("class", "==", AppState.currentUser.class),
-            where("number", "==", AppState.currentUser.number)
-        );
-        const studentSnapshot = await getDocs(studentQuery);
+        const studentDoc = await getDoc(doc(window.db, "students", AppState.currentUser.id));
 
-        if (studentSnapshot.empty) {
+        if (!studentDoc.exists()) {
             showAlert('학생 정보를 찾을 수 없습니다.');
             return;
         }
-
-        const studentDoc = studentSnapshot.docs[0];
         const studentData = studentDoc.data();
 
         if (studentData.password !== currentPassword) {
@@ -3929,60 +3912,7 @@ async function checkClassParticipationForMonth(targetMonth) {
                 console.log(`  ${index + 1}. ID: ${doc.id}, 학교: ${data.school}, 학년: ${data.grade}, 반: ${data.class}, 역할: ${data.role}`);
             });
         } else {
-            console.log('❌ 조회된 학생이 없음. 전체 users 컬렉션에서 샘플 확인...');
-            
-            // 전체 users 컬렉션에서 샘플 데이터 확인
-            try {
-                console.log('🔍 한국초 학생들 확인 중...');
-                
-                // 한국초 학생들만 조회 (students 컬렉션)
-                const koreanSchoolQuery = window.query(
-                    window.collection(window.db, 'students'),
-                    window.where('school', '==', '한국초')
-                );
-                const koreanSchoolSnapshot = await window.getDocs(koreanSchoolQuery);
-                console.log(`🔍 한국초 전체 학생 수: ${koreanSchoolSnapshot.size}개`);
-                
-                if (koreanSchoolSnapshot.size > 0) {
-                    console.log('🔍 한국초 학생들:');
-                    koreanSchoolSnapshot.docs.forEach((doc, index) => {
-                        const data = doc.data();
-                        console.log(`  ${index + 1}. ID: ${doc.id}, 학년: ${data.grade} (${typeof data.grade}), 반: ${data.class} (${typeof data.class}), 번호: ${data.number} (${typeof data.number}), 역할: ${data.role}`);
-                    });
-                }
-                
-                // 현재 사용자와 정확히 같은 조건으로 테스트
-                console.log('🔍 현재 사용자 조건으로 직접 테스트...');
-                const testQuery = window.query(
-                    window.collection(window.db, 'students'),
-                    window.where('school', '==', currentUser.school),
-                    window.where('grade', '==', gradeValue),
-                    window.where('class', '==', classValue)
-                );
-                const testSnapshot = await window.getDocs(testQuery);
-                console.log(`🔍 현재 사용자 조건 테스트 결과: ${testSnapshot.size}개`);
-                
-                if (testSnapshot.size > 0) {
-                    testSnapshot.docs.forEach((doc, index) => {
-                        const data = doc.data();
-                        console.log(`  매칭 ${index + 1}. ID: ${doc.id}, 이름: ${data.name}, 학년: ${data.grade}, 반: ${data.class}, 번호: ${data.number}`);
-                    });
-                }
-                
-                // 전체 샘플도 확인
-                const allUsersQuery = window.query(
-                    window.collection(window.db, 'students'),
-                    window.limit(10)
-                );
-                const allUsersSnapshot = await window.getDocs(allUsersQuery);
-                console.log('🔍 전체 students 샘플 (10개):');
-                allUsersSnapshot.docs.forEach((doc, index) => {
-                    const data = doc.data();
-                    console.log(`  ${index + 1}. ID: ${doc.id}, 학교: ${data.school}, 학년: ${data.grade}, 반: ${data.class}, 역할: ${data.role}, 번호: ${data.number}`);
-                });
-            } catch (sampleError) {
-                console.error('샘플 데이터 조회 오류:', sampleError);
-            }
+            console.log('❌ 조회된 학생이 없음');
         }
 
         // users 컬렉션 조회가 실패한 경우 대안 방법 사용
@@ -4160,242 +4090,11 @@ async function saveUserName() {
             throw new Error('사용자 정보 또는 데이터베이스 연결이 없습니다.');
         }
         
-        // 현재 사용자 정보 로깅 (디버깅용)
-        console.log('현재 사용자 정보:', {
-            id: AppState.currentUser.id,
-            school: AppState.currentUser.school,
-            grade: AppState.currentUser.grade,
-            class: AppState.currentUser.class,
-            number: AppState.currentUser.number,
-            studentNumber: AppState.currentUser.studentNumber,
-            name: AppState.currentUser.name
+        await renameStudent(AppState.currentUser.id, newName, {
+            db: window.db, collection: window.collection, doc: window.doc, query: window.query, where: window.where,
+            getDoc: window.getDoc, getDocs: window.getDocs, writeBatch: window.writeBatch
         });
-        
-        let userDoc = null;
-        
-        // 방법 1: AppState.currentUser.id가 있는 경우 직접 문서 참조 (교사 대시보드 방식)
-        if (AppState.currentUser.id) {
-            try {
-                console.log('방법 1: ID로 직접 문서 참조 시도:', AppState.currentUser.id);
-                
-                // users 컬렉션에서 직접 문서 참조
-                const userRef = window.doc(window.db, "users", AppState.currentUser.id);
-                const userSnapshot = await window.getDoc(userRef);
-                
-                if (userSnapshot.exists()) {
-                    userDoc = userSnapshot;
-                    console.log('방법 1 성공: ID로 사용자 찾음');
-                    console.log('찾은 사용자 데이터:', userSnapshot.data());
-                } else {
-                    console.log('방법 1 실패: 해당 ID의 문서가 존재하지 않음');
-                }
-            } catch (error) {
-                console.log('방법 1 실패:', error);
-            }
-        }
-        
-        // 방법 2: students 컬렉션에서도 확인 (교사 대시보드에서 사용하는 컬렉션)
-        if (!userDoc && AppState.currentUser.id) {
-            try {
-                console.log('방법 2: students 컬렉션에서 ID로 직접 문서 참조 시도');
-                
-                const studentRef = window.doc(window.db, "students", AppState.currentUser.id);
-                const studentSnapshot = await window.getDoc(studentRef);
-                
-                if (studentSnapshot.exists()) {
-                    userDoc = studentSnapshot;
-                    console.log('방법 2 성공: students 컬렉션에서 사용자 찾음');
-                    console.log('찾은 사용자 데이터:', studentSnapshot.data());
-                } else {
-                    console.log('방법 2 실패: students 컬렉션에 해당 ID의 문서가 존재하지 않음');
-                }
-            } catch (error) {
-                console.log('방법 2 실패:', error);
-            }
-        }
-        
-        // 방법 3: users 컬렉션에서 쿼리로 검색
-        if (!userDoc) {
-            try {
-                console.log('방법 3: users 컬렉션에서 쿼리 검색 시도');
-                
-                const userQuery = window.query(
-                    window.collection(window.db, 'users'),
-                    window.where('school', '==', AppState.currentUser.school),
-                    window.where('grade', '==', AppState.currentUser.grade),
-                    window.where('class', '==', AppState.currentUser.class),
-                    window.where('number', '==', AppState.currentUser.number)
-                );
-                
-                const querySnapshot = await window.getDocs(userQuery);
-                if (!querySnapshot.empty) {
-                    userDoc = querySnapshot.docs[0];
-                    console.log('방법 3 성공: users 컬렉션에서 쿼리로 사용자 찾음');
-                    console.log('찾은 사용자 데이터:', querySnapshot.docs[0].data());
-                }
-            } catch (error) {
-                console.log('방법 3 실패:', error);
-            }
-        }
-        
-        // 방법 4: students 컬렉션에서 쿼리로 검색
-        if (!userDoc) {
-            try {
-                console.log('방법 4: students 컬렉션에서 쿼리 검색 시도');
-                
-                const studentQuery = window.query(
-                    window.collection(window.db, 'students'),
-                    window.where('school', '==', AppState.currentUser.school),
-                    window.where('grade', '==', AppState.currentUser.grade),
-                    window.where('class', '==', AppState.currentUser.class),
-                    window.where('number', '==', AppState.currentUser.number)
-                );
-                
-                const querySnapshot = await window.getDocs(studentQuery);
-                if (!querySnapshot.empty) {
-                    userDoc = querySnapshot.docs[0];
-                    console.log('방법 4 성공: students 컬렉션에서 쿼리로 사용자 찾음');
-                    console.log('찾은 사용자 데이터:', querySnapshot.docs[0].data());
-                }
-            } catch (error) {
-                console.log('방법 4 실패:', error);
-            }
-        }
-        
-        // 방법 5: 모든 컬렉션에서 전체 검색 (최후의 방법)
-        if (!userDoc) {
-            console.log('방법 5: 전체 검색 시작');
-            
-            const collections = ['users', 'students'];
-            for (const collectionName of collections) {
-                if (userDoc) break;
-                
-                try {
-                    console.log(`${collectionName} 컬렉션에서 전체 검색 시작`);
-                    
-                    const allQuery = window.query(
-                        window.collection(window.db, collectionName),
-                        window.where('school', '==', AppState.currentUser.school),
-                        window.where('grade', '==', AppState.currentUser.grade),
-                        window.where('class', '==', AppState.currentUser.class)
-                    );
-                    
-                    const allSnapshot = await window.getDocs(allQuery);
-                    console.log(`${collectionName} 컬렉션에서 해당 학급 전체 사용자 수: ${allSnapshot.docs.length}`);
-                    
-                    allSnapshot.forEach((doc, index) => {
-                        const userData = doc.data();
-                        console.log(`${collectionName} 사용자 ${index + 1}:`, userData);
-                        
-                        // 다양한 방식으로 매칭 시도
-                        const isMatch = 
-                            userData.number == AppState.currentUser.number ||
-                            userData.studentNumber == AppState.currentUser.number ||
-                            (userData.name === AppState.currentUser.name && userData.number == AppState.currentUser.number);
-                        
-                        if (isMatch && !userDoc) {
-                            userDoc = doc;
-                            console.log(`${collectionName} 전체 검색 성공: 매칭되는 사용자 찾음`, userData);
-                        }
-                    });
-                } catch (error) {
-                    console.log(`${collectionName} 전체 검색 실패:`, error);
-                }
-            }
-        }
-        
-        if (!userDoc) {
-            // 상세한 오류 정보 제공
-            const errorMsg = `사용자 정보를 찾을 수 없습니다.\n현재 정보: ${AppState.currentUser.school} ${AppState.currentUser.grade}학년 ${AppState.currentUser.class}반 ${AppState.currentUser.number}번\n관리자에게 문의해주세요.`;
-            throw new Error(errorMsg);
-        }
-        
-        // 사용자 문서 업데이트 (교사 대시보드 방식 사용)
-        console.log('사용자 문서 업데이트 시도');
-        await window.updateDoc(userDoc.ref, {
-            name: newName
-        });
-        console.log('사용자 문서 업데이트 완료');
-        
-        // 관련 데이터 업데이트 (상담기록 등)
-        try {
-            console.log('🔗 관련 데이터 업데이트 시작 (이름 변경)');
-            
-            // 기존 데이터
-            const oldData = {
-                id: AppState.currentUser.id,
-                school: AppState.currentUser.school,
-                grade: AppState.currentUser.grade,
-                class: AppState.currentUser.class,
-                number: AppState.currentUser.number,
-                name: AppState.currentUser.name
-            };
-            
-            // 새 데이터 (이름만 변경)
-            const newData = {
-                id: AppState.currentUser.id,
-                school: AppState.currentUser.school,
-                grade: AppState.currentUser.grade,
-                class: AppState.currentUser.class,
-                number: AppState.currentUser.number,
-                name: newName
-            };
-            
-            // 상담기록 업데이트
-            const counselingRef = window.collection(window.db, "counselingRecords");
-            
-            // 1. 학생 ID로 상담기록 찾기
-            if (oldData.id) {
-                const counselingQueryById = window.query(counselingRef,
-                    window.where("studentId", "==", oldData.id)
-                );
-                const counselingSnapshot = await window.getDocs(counselingQueryById);
-                
-                const counselingBatch = window.writeBatch(window.db);
-                counselingSnapshot.forEach(doc => {
-                    counselingBatch.update(doc.ref, {
-                        studentName: newName // 학생 이름 업데이트
-                    });
-                });
-                
-                if (counselingSnapshot.size > 0) {
-                    await counselingBatch.commit();
-                    console.log(`✅ 상담기록 ${counselingSnapshot.size}개 업데이트 완료`);
-                }
-            }
-            
-            // 2. 학교/학년/반/번호 조합으로 상담기록 찾기 (studentId가 없는 경우 대비)
-            const counselingQueryByLocation = window.query(counselingRef,
-                window.where("school", "==", oldData.school),
-                window.where("grade", "==", oldData.grade),
-                window.where("class", "==", oldData.class),
-                window.where("studentNumber", "==", oldData.number)
-            );
-            const counselingLocationSnapshot = await window.getDocs(counselingQueryByLocation);
-            
-            if (counselingLocationSnapshot.size > 0) {
-                const counselingBatch2 = window.writeBatch(window.db);
-                counselingLocationSnapshot.forEach(doc => {
-                    const docData = doc.data();
-                    // studentId가 없거나 현재 학생과 다른 경우 업데이트
-                    if (!docData.studentId || docData.studentId !== oldData.id) {
-                        counselingBatch2.update(doc.ref, {
-                            studentName: newName,
-                            studentId: newData.id // studentId 재연결
-                        });
-                    }
-                });
-                await counselingBatch2.commit();
-                console.log(`✅ 추가 상담기록 ${counselingLocationSnapshot.size}개 업데이트 완료`);
-            }
-            
-            console.log('✅ 관련 데이터 업데이트 완료');
-        } catch (relatedDataError) {
-            console.error('관련 데이터 업데이트 오류:', relatedDataError);
-            // 이름은 변경되었지만 관련 데이터 업데이트 실패 - 경고만 표시
-            console.warn('⚠️ 상담기록 업데이트 실패, 하지만 이름은 변경됨');
-        }
-        
+
         // AppState 업데이트
         AppState.currentUser.name = newName;
         

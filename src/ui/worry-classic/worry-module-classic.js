@@ -6,7 +6,7 @@
 // 렌더링은 src/ui/worry-board/*.jsx가 소유한다.
 
 import { AppState } from '../../app/app-classic.js';
-import { queryStudents } from '../../data/students-repository.js';
+import { refreshStudentUser } from '../../data/student-session.js';
 import { mountWorryBoardApp } from '../worry-board/mount.js';
 
 // ================================
@@ -175,7 +175,9 @@ async function initWorryView() {
 
         if (!isStudent) {
             try {
-                const refreshedUserData = await refreshUserInfo(userData);
+                const refreshedUserData = await refreshStudentUser(userData, {
+                    db: window.db, doc: window.doc, getDoc: window.getDoc, storage: localStorage
+                });
                 if (refreshedUserData) {
                     const refreshedHasStudentInfo = refreshedUserData.school && refreshedUserData.grade && refreshedUserData.class && refreshedUserData.number;
                     const refreshedIsNotTeacher = refreshedUserData.isTeacher !== true;
@@ -252,96 +254,6 @@ function goBackFromWorry() {
     setTimeout(() => {
         window.isScreenTransitioning = false;
     }, 100);
-}
-
-/**
- * 🔄 최신 사용자 정보 가져오기 (학교명 변경 대응)
- */
-async function refreshUserInfo(userData) {
-    if (userData && (userData.isAdmin || userData.isTeacher)) {
-        return userData;
-    }
-
-    if (!userData || !userData.school || !userData.grade || !userData.class || !userData.number) {
-        return userData;
-    }
-
-    try {
-        const studentDocs = await queryStudents([
-            ['school', '==', userData.school],
-            ['grade', '==', userData.grade],
-            ['class', '==', userData.class],
-            ['number', '==', userData.number]
-        ], {
-            db: window.db, collection: window.collection,
-            query: window.query, where: window.where, getDocs: window.getDocs
-        });
-
-        if (studentDocs.length > 0) {
-            const latestStudentData = studentDocs[0];
-            const hasChanges =
-                userData.school !== latestStudentData.school ||
-                userData.grade !== latestStudentData.grade ||
-                userData.class !== latestStudentData.class ||
-                userData.name !== latestStudentData.name;
-
-            if (hasChanges) {
-                const updatedUserData = {
-                    ...userData,
-                    school: latestStudentData.school,
-                    grade: latestStudentData.grade,
-                    class: latestStudentData.class,
-                    name: latestStudentData.name,
-                    number: latestStudentData.number || latestStudentData.studentNumber,
-                    isTeacher: false,
-                    isAdmin: false
-                };
-
-                if (AppState) {
-                    AppState.currentUser = updatedUserData;
-                }
-                currentUser = updatedUserData;
-                localStorage.setItem('currentUser', JSON.stringify(updatedUserData));
-                return updatedUserData;
-            }
-            return userData;
-        }
-
-        const nameDocs = await queryStudents([
-            ['name', '==', userData.name],
-            ['number', '==', userData.number]
-        ], {
-            db: window.db, collection: window.collection,
-            query: window.query, where: window.where, getDocs: window.getDocs
-        });
-
-        if (nameDocs.length > 0) {
-            const latestStudentData = nameDocs[0];
-            const updatedUserData = {
-                ...userData,
-                school: latestStudentData.school,
-                grade: latestStudentData.grade,
-                class: latestStudentData.class,
-                name: latestStudentData.name,
-                number: latestStudentData.number || latestStudentData.studentNumber,
-                isTeacher: false,
-                isAdmin: false
-            };
-
-            if (AppState) {
-                AppState.currentUser = updatedUserData;
-            }
-            currentUser = updatedUserData;
-            localStorage.setItem('currentUser', JSON.stringify(updatedUserData));
-            return updatedUserData;
-        }
-
-        return userData;
-
-    } catch (error) {
-        console.error('🔄 사용자 정보 업데이트 오류:', error);
-        return userData;
-    }
 }
 
 // 전역 함수 내보내기

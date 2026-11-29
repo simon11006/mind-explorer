@@ -26,7 +26,7 @@ vi.mock('firebase/storage', () => ({
   getStorage: sdk.getStorage, ref: vi.fn(), uploadBytes: vi.fn(), getDownloadURL: vi.fn(), deleteObject: vi.fn(),
 }));
 vi.mock('firebase/firestore', () => {
-  const names = ['collection', 'query', 'where', 'getDoc', 'setDoc', 'addDoc', 'updateDoc', 'deleteDoc', 'doc',
+  const names = ['collection', 'query', 'where', 'getDoc', 'onSnapshot', 'setDoc', 'addDoc', 'updateDoc', 'deleteDoc', 'doc',
     'writeBatch', 'increment', 'arrayUnion', 'orderBy', 'limit', 'startAfter', 'endBefore'];
   return { ...Object.fromEntries(names.map((n) => [n, vi.fn()])), getDocs: sdk.getDocs, getFirestore: sdk.getFirestore };
 });
@@ -75,6 +75,7 @@ describe('체험 모드', () => {
     expect(fb.app).toBeNull();
     expect(fb.db.__fake).toBe(true);
     expect(fb.getDocs).toBe(window.__MTE_DEMO__.firestore.getDocs);
+    expect(fb.onSnapshot).toBe(window.__MTE_DEMO__.firestore.onSnapshot);
   });
 
   it('?demo=student 주소로 들어와도 체험 모드가 된다', async () => {

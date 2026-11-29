@@ -2171,9 +2171,6 @@ async function handleStudentLogin() {
     showLoading('로그인 중...');
 
     try {
-        // 디버깅을 위한 로그 추가
-        console.log('학생 로그인 시도:', { school, grade, className, number, password });
-        
         const result = await studentLogin(school, grade, className, number, password);
 
         if (result.success) {
@@ -2183,50 +2180,8 @@ async function handleStudentLogin() {
             localStorage.setItem('selectedLanguage', currentLanguageFromSelector);
             console.log('🌐 로그인 시 언어 설정 저장:', currentLanguageFromSelector, '(studentLanguage, selectedLanguage)');
 
-            // 🔄 학교명 변경 대응: 로그인 직후 최신 학생 정보 가져오기
-            let studentData = result.data;
-            
-            try {
-                console.log('🔄 로그인 시 최신 학생 정보 조회 중...');
-                const studentsRef = window.collection(window.db, "students");
-                
-                // 먼저 기본 정보로 검색
-                let studentQuery = window.query(studentsRef,
-                    window.where("school", "==", school),
-                    window.where("grade", "==", grade),
-                    window.where("class", "==", className),
-                    window.where("number", "==", number)
-                );
-                let studentSnapshot = await window.getDocs(studentQuery);
-                
-                // 숫자형으로도 검색 시도
-                if (studentSnapshot.empty) {
-                    const numberInt = parseInt(number);
-                    studentQuery = window.query(studentsRef,
-                        window.where("school", "==", school),
-                        window.where("grade", "==", grade),
-                        window.where("class", "==", className),
-                        window.where("number", "==", numberInt)
-                    );
-                    studentSnapshot = await window.getDocs(studentQuery);
-                }
-                
-                // 최신 정보로 업데이트
-                if (!studentSnapshot.empty) {
-                    const latestStudentData = studentSnapshot.docs[0].data();
-                    studentData = {
-                        ...latestStudentData,
-                        id: studentSnapshot.docs[0].id
-                    };
-                    console.log('🔄 최신 학생 정보로 업데이트됨:', studentData);
-                } else {
-                    console.log('🔄 최신 정보 조회 실패, 기존 정보 사용');
-                }
-            } catch (error) {
-                console.error('🔄 최신 학생 정보 조회 오류:', error);
-                console.log('🔄 기존 정보로 로그인 계속 진행');
-            }
-            
+            const studentData = result.data;
+
             setAuthenticatedUser(AppState, studentData, { userType: 'student' });
 
             const teacherApiKey = await getTeacherApiKey(studentData.school, studentData.grade, studentData.class);
@@ -2474,69 +2429,6 @@ async function studentLogin(school, grade, className, number, password) {
                 return { success: false, message: "비밀번호가 일치하지 않습니다." };
             }
         } else {
-            // 🔄 학교명 변경 대응: 이름과 번호로 학생 재검색
-            console.log('기본 검색 실패, 이름과 번호로 재검색 시작');
-            
-            try {
-                // 이름과 번호로 학생 검색 (학교명이 변경된 경우 대비)
-                const nameQuery = window.query(studentsRef,
-                    window.where("grade", "==", grade),
-                    window.where("class", "==", className),
-                    window.where("number", "==", number)
-                );
-                const nameSnapshot = await window.getDocs(nameQuery);
-                
-                if (nameSnapshot.empty) {
-                    // 숫자형 번호로도 검색
-                    const numberInt = parseInt(number);
-                    const nameNumberQuery = window.query(studentsRef,
-                        window.where("grade", "==", grade),
-                        window.where("class", "==", className),
-                        window.where("number", "==", numberInt)
-                    );
-                    const nameNumberSnapshot = await window.getDocs(nameNumberQuery);
-                    
-                    if (!nameNumberSnapshot.empty) {
-                        const studentDoc = nameNumberSnapshot.docs[0];
-                        const studentData = studentDoc.data();
-                        if (studentData.password === password) {
-                            console.log('🔄 숫자형 번호로 학생 찾음 (학교명 변경 가능성):', studentData);
-                            return { success: true, data: {...studentData, id: studentDoc.id} };
-                        } else {
-                            return { success: false, message: "비밀번호가 일치하지 않습니다." };
-                        }
-                    }
-                } else {
-                    const studentDoc = nameSnapshot.docs[0];
-                    const studentData = studentDoc.data();
-                    if (studentData.password === password) {
-                        console.log('🔄 학년/반/번호로 학생 찾음 (학교명 변경 가능성):', studentData);
-                        return { success: true, data: {...studentData, id: studentDoc.id} };
-                    } else {
-                        return { success: false, message: "비밀번호가 일치하지 않습니다." };
-                    }
-                }
-            } catch (error) {
-                console.error('재검색 중 오류:', error);
-            }
-            
-            // 디버깅을 위한 로그
-            console.log('학생 검색 조건:', { school, grade, className, number: number, numberInt: parseInt(number) });
-            
-            // 해당 반의 모든 학생 조회
-            const allStudentsQ = window.query(studentsRef, 
-                window.where("school", "==", school),
-                window.where("grade", "==", grade),
-                window.where("class", "==", className)
-            );
-            const allStudentsSnapshot = await window.getDocs(allStudentsQ);
-            
-            console.log('해당 반 전체 학생 수:', allStudentsSnapshot.size);
-            allStudentsSnapshot.forEach(doc => {
-                const data = doc.data();
-                console.log('등록된 학생:', { number: data.number, name: data.name, numberType: typeof data.number });
-            });
-            
             return { success: false, message: "학생 정보를 찾을 수 없습니다." };
         }
     } catch (error) {

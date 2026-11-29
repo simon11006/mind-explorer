@@ -224,7 +224,6 @@ import {
 } from './teacher-settings-repository.js';
 import {
   fetchStudentByClassIdentity,
-  fetchStudentByNameNumber,
   fetchStudentById,
   queryStudents,
   updateStudentById,

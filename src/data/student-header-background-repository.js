@@ -1,17 +1,10 @@
-import { queryStudents } from './students-repository.js';
 import { resolveStudentHeaderBackground } from './student-header-backgrounds.js';
 
-export async function saveStudentHeaderBackground(identity, backgroundId, deps) {
+// 번호로 찾으면 번호가 겹치는 다른 학생의 문서가 바뀔 수 있으므로 학생 문서 ID로만 저장한다.
+export async function saveStudentHeaderBackground(student, backgroundId, deps) {
   if (!deps?.updateDoc) throw new Error('Missing Firestore dependency: updateDoc');
-  const background = resolveStudentHeaderBackground(backgroundId);
-  const students = await queryStudents([
-    ['school', '==', identity.school],
-    ['grade', '==', identity.grade],
-    ['class', '==', identity.class],
-    ['number', '==', identity.number],
-  ], deps);
-  const student = students[0];
   if (!student?.id) throw new Error('Student not found');
+  const background = resolveStudentHeaderBackground(backgroundId);
   await deps.updateDoc(deps.doc(deps.db, 'students', student.id), {
     headerBackground: background.id,
     updatedAt: new Date(),

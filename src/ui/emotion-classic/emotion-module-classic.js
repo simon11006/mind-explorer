@@ -13,7 +13,7 @@ import {
     updateCounselingRecordStatus, queryCounselingRecords,
 } from '../../data/counseling-records-repository.js';
 import { saveCounselingRequest } from '../../data/counseling-requests-repository.js';
-import { fetchStudentByClassIdentity, fetchStudentByNameNumber } from '../../data/students-repository.js';
+import { refreshStudentUser } from '../../data/student-session.js';
 import { fetchTeacherMinReasonLength } from '../../data/teacher-settings-repository.js';
 import { getEmotionContent } from '../../data/emotion-content.js';
 import { emotionsForLevel } from '../../data/emotion-catalog.js';
@@ -1307,20 +1307,6 @@ async function createEmotionButtons() {
 
     EmotionState.isButtonsCreated = true;
 
-    if (currentUser && !currentUser.isAdmin && !currentUser.isTeacher) {
-        refreshStudentInfoInEmotion(currentUser).then(updatedUser => {
-            if (updatedUser && updatedUser !== currentUser) {
-                console.log("🔄 백그라운드 사용자 정보 업데이트 완료");
-                if (updatedUser.grade !== currentUser.grade) {
-                    console.log("🔄 학년 변경 감지, 감정 버튼 재생성");
-                    createEmotionButtons();
-                }
-            }
-        }).catch(error => {
-            console.warn("⚠️ 백그라운드 사용자 정보 업데이트 실패:", error);
-        });
-    }
-
     console.log("🎨 React 감정 그리드 생성 완료");
     return;
 
@@ -2110,113 +2096,6 @@ function addCounselingTopicStyles() {
     `;
 }
 
-// 🔄 최신 학생 정보 가져오기 함수 (학교명 변경 대응)
-async function refreshStudentInfoInEmotion(userData) {
-    if (!userData || userData.isAdmin || userData.isTeacher) {
-        return userData; // 관리자나 교사는 업데이트 불필요
-    }
-    
-    if (!userData.school || !userData.grade || !userData.class || !userData.number) {
-        console.log('🔄 감정모듈: 학생 정보 업데이트 - 필요한 정보가 부족함');
-        return userData;
-    }
-    
-    try {
-        console.log('🔄 감정모듈: 학생 최신 정보 조회 시작:', {
-            school: userData.school,
-            grade: userData.grade,
-            class: userData.class,
-            number: userData.number
-        });
-        
-        const studentDeps = {
-            db: window.db,
-            collection: window.collection,
-            query: window.query,
-            where: window.where,
-            getDocs: window.getDocs
-        };
-        // 기존 사용자 정보로 학생 문서 찾기
-        let latestStudentData = await fetchStudentByClassIdentity(userData, studentDeps);
-        
-        if (latestStudentData) {
-            console.log('🔄 감정모듈: 기존 정보로 학생 찾음:', latestStudentData);
-            
-            // 정보가 변경되었는지 확인
-            const hasChanges = 
-                userData.school !== latestStudentData.school ||
-                userData.grade !== latestStudentData.grade ||
-                userData.class !== latestStudentData.class ||
-                userData.name !== latestStudentData.name;
-            
-            if (hasChanges) {
-                console.log('🔄 감정모듈: 학생 정보 변경 감지됨, 업데이트 적용');
-                
-                // 업데이트된 사용자 정보 생성
-                const updatedUserData = {
-                    ...userData,
-                    school: latestStudentData.school,
-                    grade: latestStudentData.grade,
-                    class: latestStudentData.class,
-                    name: latestStudentData.name,
-                    number: latestStudentData.number || latestStudentData.studentNumber
-                };
-                
-                // 전역 상태 업데이트
-                if (AppState) {
-                    AppState.currentUser = updatedUserData;
-                }
-                
-                // 로컬스토리지 업데이트
-                localStorage.setItem('currentUser', JSON.stringify(updatedUserData));
-                
-                console.log('🔄 감정모듈: 학생 정보 업데이트 완료:', updatedUserData);
-                return updatedUserData;
-            } else {
-                console.log('🔄 감정모듈: 학생 정보 변경사항 없음');
-                return userData;
-            }
-        } else {
-            // 기존 정보로 찾을 수 없는 경우, 이름과 번호로 다시 검색
-            console.log('🔄 감정모듈: 기존 정보로 학생을 찾을 수 없음, 이름으로 재검색');
-            
-            latestStudentData = await fetchStudentByNameNumber(userData, studentDeps);
-
-            if (latestStudentData) {
-                console.log('🔄 감정모듈: 이름으로 학생 찾음 (학교/학급 변경됨):', latestStudentData);
-                
-                // 업데이트된 사용자 정보 생성
-                const updatedUserData = {
-                    ...userData,
-                    school: latestStudentData.school,
-                    grade: latestStudentData.grade,
-                    class: latestStudentData.class,
-                    name: latestStudentData.name,
-                    number: latestStudentData.number || latestStudentData.studentNumber
-                };
-                
-                // 전역 상태 업데이트
-                if (AppState) {
-                    AppState.currentUser = updatedUserData;
-                }
-                
-                // 로컬스토리지 업데이트
-                localStorage.setItem('currentUser', JSON.stringify(updatedUserData));
-                
-                console.log('🔄 감정모듈: 학생 정보 업데이트 완료 (학교/학급 변경):', updatedUserData);
-                return updatedUserData;
-            } else {
-                console.log('🔄 감정모듈: 학생 정보를 찾을 수 없음');
-                return userData;
-            }
-        }
-        
-    } catch (error) {
-        console.error('🔄 감정모듈: 학생 정보 업데이트 오류:', error);
-        return userData;
-    }
-}
-
 // 현재 사용자 정보 가져오기 (최신 정보 업데이트 포함)
 async function getCurrentUserInfo() {
     let userData = null;
@@ -2238,13 +2117,9 @@ async function getCurrentUserInfo() {
     
     // 🔄 학생인 경우 최신 정보 확인
     if (userData && !userData.isAdmin && !userData.isTeacher) {
-        try {
-            const updatedUserData = await refreshStudentInfoInEmotion(userData);
-            return updatedUserData;
-        } catch (error) {
-            console.log('🔄 감정모듈: 사용자 정보 업데이트 건너뜀:', error);
-            return userData;
-        }
+        return refreshStudentUser(userData, {
+            db: window.db, doc: window.doc, getDoc: window.getDoc, storage: localStorage
+        });
     }
 
     return userData;

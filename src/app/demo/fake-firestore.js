@@ -230,7 +230,12 @@ export function createFakeFirestore({ onChange } = {}) {
     return store.get(path);
   }
 
-  function changed() { if (onChange) onChange(); }
+  const listeners = new Set(); // 문서 하나를 실시간으로 보는 화면들(onSnapshot)
+
+  function changed() {
+    if (onChange) onChange();
+    [...listeners].forEach((notify) => notify());
+  }
 
   function makeCollectionRef(path) {
     const segments = path.split('/');
@@ -317,6 +322,22 @@ export function createFakeFirestore({ onChange } = {}) {
   async function getDoc(ref) {
     const parentPath = ref.parent.path;
     return new FakeDocumentSnapshot(ref, coll(parentPath).get(ref.id));
+  }
+
+  // 앱은 문서 하나만 실시간으로 본다. 실제 SDK처럼 처음 한 번과 내용이 바뀔 때만 알린다.
+  function onSnapshot(ref, next) {
+    if (!ref || ref.type !== 'document') throw new Error('fake-firestore: onSnapshot에는 문서를 넘겨야 합니다');
+    const read = () => coll(ref.parent.path).get(ref.id);
+    let last = read();
+    const notify = () => {
+      const current = read();
+      if (JSON.stringify(current) === JSON.stringify(last)) return;
+      last = current;
+      next(new FakeDocumentSnapshot(ref, current));
+    };
+    listeners.add(notify);
+    queueMicrotask(() => { if (listeners.has(notify)) next(new FakeDocumentSnapshot(ref, read())); });
+    return () => listeners.delete(notify);
   }
 
   // setDoc: merge면 중첩 맵끼리 합치고(배열은 통째로 교체), 아니면 문서를 새로 쓴다.
@@ -438,7 +459,7 @@ export function createFakeFirestore({ onChange } = {}) {
   return {
     db,
     collection, doc, query, where, orderBy, limit, limitToLast, startAfter, endBefore,
-    getDocs, getDoc, addDoc, setDoc, updateDoc, deleteDoc, writeBatch,
+    getDocs, getDoc, onSnapshot, addDoc, setDoc, updateDoc, deleteDoc, writeBatch,
     increment, arrayUnion, arrayRemove, deleteField, serverTimestamp,
     Timestamp: FakeTimestamp,
     seed, serialize, hydrate, count,

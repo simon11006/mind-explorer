@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { db, collection, query, where, getDocs, doc, updateDoc } from '../../app/firebase.js';
+import { db, doc, updateDoc } from '../../app/firebase.js';
 import { STUDENT_HEADER_BACKGROUNDS, resolveStudentHeaderBackground } from '../../data/student-header-backgrounds.js';
 import { saveStudentHeaderBackground } from '../../data/student-header-background-repository.js';
 
-const fsDeps = { db, collection, query, where, getDocs, doc, updateDoc };
+const fsDeps = { db, doc, updateDoc };
 
 function updateStoredUser(student, backgroundId) {
   if (student) student.headerBackground = backgroundId;

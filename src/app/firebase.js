@@ -14,6 +14,7 @@ import {
   where as sdkWhere,
   getDocs as sdkGetDocs,
   getDoc as sdkGetDoc,
+  onSnapshot as sdkOnSnapshot,
   setDoc as sdkSetDoc,
   addDoc as sdkAddDoc,
   updateDoc as sdkUpdateDoc,
@@ -72,6 +73,7 @@ export const query = pick('query', sdkQuery);
 export const where = pick('where', sdkWhere);
 export const getDocs = pick('getDocs', sdkGetDocs);
 export const getDoc = pick('getDoc', sdkGetDoc);
+export const onSnapshot = pick('onSnapshot', sdkOnSnapshot);
 export const setDoc = pick('setDoc', sdkSetDoc);
 export const addDoc = pick('addDoc', sdkAddDoc);
 export const updateDoc = pick('updateDoc', sdkUpdateDoc);

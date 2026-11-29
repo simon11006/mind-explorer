@@ -34,19 +34,8 @@ export function studentClassIdentityConditions({ school, grade, class: cls, numb
   ];
 }
 
-export function studentNameNumberConditions({ name, number }) {
-  return [
-    ['name', '==', name],
-    ['number', '==', number],
-  ];
-}
-
 export async function fetchStudentByClassIdentity(args, deps) {
   return fetchFirstStudentByConditions(studentClassIdentityConditions(args), deps);
-}
-
-export async function fetchStudentByNameNumber(args, deps) {
-  return fetchFirstStudentByConditions(studentNameNumberConditions(args), deps);
 }
 
 export async function fetchStudentById(docId, deps) {

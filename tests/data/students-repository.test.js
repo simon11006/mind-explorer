@@ -4,11 +4,9 @@ import {
   batchUpdateStudentsByConditions,
   createStudent,
   fetchStudentByClassIdentity,
-  fetchStudentByNameNumber,
   fetchStudentById,
   queryStudents,
   studentClassIdentityConditions,
-  studentNameNumberConditions,
   updateStudentById,
 } from '../../src/data/students-repository.js';
 
@@ -47,13 +45,6 @@ describe('students repository', () => {
     ]);
   });
 
-  it('builds name and number conditions', () => {
-    expect(studentNameNumberConditions({ name: 'Min', number: 5 })).toEqual([
-      ['name', '==', 'Min'],
-      ['number', '==', 5],
-    ]);
-  });
-
   it('fetches a student by class identity', async () => {
     const deps = fakeDeps({ name: 'Min' });
 
@@ -68,17 +59,6 @@ describe('students repository', () => {
       ['school', '==', 'Alpha'],
       ['grade', '==', 3],
       ['class', '==', 2],
-      ['number', '==', 5],
-    ]);
-  });
-
-  it('fetches a student by name and number', async () => {
-    const deps = fakeDeps({ school: 'Alpha' });
-
-    await expect(fetchStudentByNameNumber({ name: 'Min', number: 5 }, deps))
-      .resolves.toEqual({ id: 'student-doc', school: 'Alpha' });
-    expect(deps.where.mock.calls).toEqual([
-      ['name', '==', 'Min'],
       ['number', '==', 5],
     ]);
   });

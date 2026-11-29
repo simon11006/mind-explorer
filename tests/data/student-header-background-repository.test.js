@@ -1,29 +1,23 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { createFakeFirestore } from '../../src/app/demo/fake-firestore.js';
 import { saveStudentHeaderBackground } from '../../src/data/student-header-background-repository.js';
 
-function depsWithStudent() {
-  return {
-    db: {},
-    collection: vi.fn(() => ({})),
-    query: vi.fn(() => ({})),
-    where: vi.fn((...args) => args),
-    getDocs: vi.fn(async () => ({
-      forEach: (callback) => callback({ id: 'student-1', data: () => ({ name: '권율' }) }),
-    })),
-    doc: vi.fn((...args) => args),
-    updateDoc: vi.fn(async () => undefined),
-  };
-}
+const place = { school: 'A초', grade: '4', class: '1', number: 2 };
 
 describe('student header background repository', () => {
-  it('saves a validated background id to the matched student document', async () => {
-    const deps = depsWithStudent();
-    await expect(saveStudentHeaderBackground(
-      { school: 'A초', grade: '4', class: '1', number: '2' }, 'space', deps,
-    )).resolves.toBe('space');
-    expect(deps.updateDoc).toHaveBeenCalledWith(
-      expect.any(Array),
-      expect.objectContaining({ headerBackground: 'space', updatedAt: expect.any(Date) }),
-    );
+  it('번호가 겹치는 학생이 있어도 본인 문서에만 저장한다', async () => {
+    const fs = createFakeFirestore();
+    fs.seed({ students: { a: place, b: place } });
+    await expect(saveStudentHeaderBackground({ id: 'b', ...place }, 'space', fs)).resolves.toBe('space');
+    const { students } = JSON.parse(fs.serialize());
+    expect(students.a).toEqual(place);
+    expect(students.b.headerBackground).toBe('space');
+  });
+
+  it('학생 문서 ID가 없으면 저장하지 않는다', async () => {
+    const fs = createFakeFirestore();
+    fs.seed({ students: { a: place } });
+    await expect(saveStudentHeaderBackground(place, 'space', fs)).rejects.toThrow('Student not found');
+    expect(JSON.parse(fs.serialize()).students.a).toEqual(place);
   });
 });
