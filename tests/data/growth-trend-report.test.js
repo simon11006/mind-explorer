@@ -126,6 +126,7 @@ describe('buildAcademicReport — 두 시점에 모두 참여한 학생만 분�
       measurementPlan: [{ id: 'sct', label: 'SCT', preMonth: '2026-04', postMonth: '2026-10', keys: new Set(['a', 'b']) }],
     });
     expect(report.method).toContain('SCT 2026년 4월→2026년 10월(두 시점 모두 참여 2명)');
+    expect(report.method).toContain('80% 이상이 참여한 달을 우선');
     expect(report.method).not.toContain('부분중첩');
     expect(report.validation).toContain('동일 학생만 분석');
     expect(report.qualitativeText).toContain('SCT 자료는 사전 8건');

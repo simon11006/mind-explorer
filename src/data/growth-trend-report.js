@@ -124,8 +124,9 @@ function buildMeasurementText(plan) {
   if (!plan.length) return '';
   const rows = plan.map((item) => `${item.label} ${formatMonth(item.preMonth)}→${formatMonth(item.postMonth)}`
     + `(두 시점 모두 참여 ${item.keys.size}명)`);
-  return ' 기준 월에 비교할 자료가 없으면 기준 기간 안에서 사전은 기준 월 이후, 사후는 기준 월 이전의 가장 가까운 달을 사용하되, '
-    + '3명 이상을 비교할 수 있는 달을 우선하였다. '
+  return ' 실제 측정 월은 기준 기간 안에서 현재 명단의 전체 학생 중 80% 이상이 참여한 달을 우선하여, '
+    + '사전은 기준 월 이후, 사후는 기준 월 이전의 가장 가까운 달로 정하였다. 80% 이상 참여한 달이 없는 시점은 '
+    + '비교할 자료가 있는 가장 가까운 달을 사용하였다. 감정 기록은 한 달에 2건 이상 기록한 학생을 참여한 것으로 보았다. '
     + `자료별 실제 측정 월은 ${rows.join(', ')}이다.`;
 }
 

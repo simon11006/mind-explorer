@@ -202,10 +202,12 @@ describe('ResearchStatsTab', () => {
         }}
       />,
     );
-    const row = (id) => container.querySelector(`[data-source="${id}"]`).textContent;
-    expect(row('emotion')).toBe('감정 기록2026년 4월 (기준 2026년 3월)2026년 5월 (기준 2026년 6월)3명');
-    expect(row('personality')).toBe('성격돋보기2026년 3월2026년 5월 (기준 2026년 6월)3명');
-    expect(row('sct')).toBe('생각 탐험수첩(SCT)2026년 4월 (기준 2026년 3월)2026년 6월3명');
+    const row = (id) => Array.from(container.querySelectorAll(`[data-source="${id}"] .ppa-plan-value`)).map((e) => e.textContent).join(' | ');
+    expect(row('emotion')).toBe('2026년 4월 (기준 2026년 3월) | 2026년 5월 (기준 2026년 6월) | 3명');
+    expect(row('personality')).toBe('2026년 3월 | 2026년 5월 (기준 2026년 6월) | 3명');
+    expect(row('sct')).toBe('2026년 4월 (기준 2026년 3월) | 2026년 6월 | 3명');
+    expect(container.querySelector('[data-source="sct"]').textContent).toContain('참여 3/3명 (100%)');
+    expect(container.querySelector('.ppa-measurement-plan').textContent).not.toContain('80% 미만');
     expect(container.querySelector('[data-source="htp"]')).toBeNull();
 
     const section = (title) => Array.from(container.querySelectorAll('.ppa-section'))
@@ -218,6 +220,14 @@ describe('ResearchStatsTab', () => {
     expect(sct.textContent).not.toContain('HTP');
     expect(container.querySelector('.ppa-paper-section').textContent)
       .toContain('감정 기록 2026년 4월→2026년 5월(두 시점 모두 참여 3명)');
+  });
+
+  it('80% 이상 참여한 달이 없어 다른 달을 쓴 경우 80% 미만이라고 표시한다', () => {
+    const absent = [4, 5].map((n) => ({ id: `s${n}`, studentId: `s${n}`, name: `학생${n}`, grade: 4, class: 1 }));
+    const { container } = render(
+      <ResearchStatsTab {...props} data={{ ...props.data, studentData: [...students, ...absent] }} />,
+    );
+    expect(container.querySelector('[data-source="emotion"]').textContent).toContain('참여 3/5명 (60%) · 80% 미만');
   });
 
   it('두 시점을 비교할 학생이 한 명도 없으면 안내만 보여준다', () => {

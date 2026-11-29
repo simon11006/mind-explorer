@@ -7,6 +7,17 @@
   font-weight: 700;
 }
 
+.ppa-plan-rate {
+  display: block;
+  margin-top: 3px;
+  color: #5f7083;
+}
+
+.ppa-plan-rate.is-low {
+  color: #b45309;
+  font-weight: 700;
+}
+
 .ppa-include-all {
   display: flex;
   align-items: center;

@@ -1,8 +1,24 @@
 import React from 'react';
+import { meetsParticipation } from '../../data/pre-post-plan.js';
 import './measurement-plan.css';
 
 function monthText(month, baseMonth, formatMonth) {
   return month === baseMonth ? formatMonth(month) : `${formatMonth(month)} (기준 ${formatMonth(baseMonth)})`;
+}
+
+function MeasuredMonthCell({ month, baseMonth, count, total, formatMonth }) {
+  // 80%에 못 미치는 달(79.6% 등)이 반올림돼 80%로 보이지 않게 내림한다.
+  const percent = total ? Math.floor((count * 100) / total) : null;
+  return (
+    <td>
+      <span className="ppa-plan-value">{monthText(month, baseMonth, formatMonth)}</span>
+      {total ? (
+        <small className={`ppa-plan-rate${meetsParticipation(count, total) ? '' : ' is-low'}`}>
+          {`참여 ${count}/${total}명 (${percent}%)${meetsParticipation(count, total) ? '' : ' · 80% 미만'}`}
+        </small>
+      ) : null}
+    </td>
+  );
 }
 
 /* 각 분석 제목 아래에 실제로 비교한 달과 같은 학생 수를 표기한다. */
@@ -26,8 +42,9 @@ export function MeasurementPlanSection({ plan, usable, preMonth, postMonth, form
           <span className="ppa-kicker">실제 측정 시점</span>
           <h3>자료별로 비교한 달</h3>
           <p>
-            기준 월에 비교할 자료가 없으면 사전은 그 이후, 사후는 그 이전에서 가장 가까운 달을 사용합니다.
-            일부 학생만 참여한 달보다 3명 이상 비교할 수 있는 달을 먼저 고릅니다.
+            전체 학생(현재 명단)의 80% 이상이 참여한 달을 먼저 고르고, 그중 사전은 기준 월 이후, 사후는 기준 월 이전에서
+            가장 가까운 달을 사용합니다. 80% 이상인 달이 없으면 비교할 수 있는 가장 가까운 달을 사용합니다.
+            감정 기록은 한 달에 2건 이상 남긴 학생을 참여한 것으로 셉니다.
           </p>
         </div>
       </div>
@@ -45,9 +62,21 @@ export function MeasurementPlanSection({ plan, usable, preMonth, postMonth, form
             {usable.map((item) => (
               <tr key={item.id} data-source={item.id}>
                 <th scope="row">{item.label}</th>
-                <td>{monthText(item.preMonth, preMonth, formatMonth)}</td>
-                <td>{monthText(item.postMonth, postMonth, formatMonth)}</td>
-                <td>{item.keys.size}명</td>
+                <MeasuredMonthCell
+                  month={item.preMonth}
+                  baseMonth={preMonth}
+                  count={item.preCount}
+                  total={item.totalStudents}
+                  formatMonth={formatMonth}
+                />
+                <MeasuredMonthCell
+                  month={item.postMonth}
+                  baseMonth={postMonth}
+                  count={item.postCount}
+                  total={item.totalStudents}
+                  formatMonth={formatMonth}
+                />
+                <td><span className="ppa-plan-value">{item.keys.size}명</span></td>
               </tr>
             ))}
           </tbody>

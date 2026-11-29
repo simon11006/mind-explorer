@@ -3,6 +3,7 @@ import { resolveMeasurementPair, buildMeasurementPlan, pairedTestRecords } from 
 
 const range = { preMonth: '2026-03', postMonth: '2026-11' };
 const entries = (month, keys) => keys.map((key) => ({ key, month }));
+const ten = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
 const getMonthFromDate = (date) => String(date || '').slice(0, 7);
 
 describe('resolveMeasurementPair', () => {
@@ -24,19 +25,45 @@ describe('resolveMeasurementPair', () => {
     expect(pair).toMatchObject({ preMonth: '2026-04', postMonth: '2026-09' });
   });
 
-  it('한두 명만 검사한 달 때문에 학급 대부분이 빠지지 않게 3명 이상 비교되는 달을 먼저 고른다', () => {
+  it('더 가까운 달이 있어도 전체 학생의 80% 이상이 참여한 달을 먼저 고른다', () => {
     const pair = resolveMeasurementPair([
-      ...entries('2026-03', ['a']), ...entries('2026-04', ['a', 'b', 'c']), ...entries('2026-11', ['a', 'b', 'c']),
-    ], range);
-    expect(pair.preMonth).toBe('2026-04');
-    expect(pair.keys.size).toBe(3);
+      ...entries('2026-03', ten.slice(0, 7)), ...entries('2026-04', ten.slice(0, 8)),
+      ...entries('2026-09', ten.slice(1, 9)), ...entries('2026-11', ten.slice(0, 5)),
+    ], { ...range, rosterKeys: new Set(ten) });
+    expect(pair).toMatchObject({ preMonth: '2026-04', postMonth: '2026-09', preCount: 8, postCount: 8 });
+    expect(pair.keys.size).toBe(7);
   });
 
-  it('3명 이상인 달이 없으면 한 명이라도 비교되는 가장 가까운 달을 쓴다', () => {
+  it('80% 이상인 달이 여럿이면 그중 기준 월에 가장 가까운 달을 쓴다', () => {
+    const pair = resolveMeasurementPair(
+      ['2026-04', '2026-05', '2026-08', '2026-10'].flatMap((month) => entries(month, ten)),
+      { ...range, rosterKeys: new Set(ten) },
+    );
+    expect(pair).toMatchObject({ preMonth: '2026-04', postMonth: '2026-10' });
+  });
+
+  it('한쪽 시점에만 80% 이상인 달이 있으면 그 시점은 그 달을, 다른 시점은 가장 가까운 달을 쓴다', () => {
+    const pair = resolveMeasurementPair([
+      ...entries('2026-03', ten.slice(0, 3)), ...entries('2026-04', ten),
+      ...entries('2026-10', ten.slice(0, 2)), ...entries('2026-11', ten.slice(0, 2)),
+    ], { ...range, rosterKeys: new Set(ten) });
+    expect(pair).toMatchObject({ preMonth: '2026-04', postMonth: '2026-11' });
+  });
+
+  it('80% 이상인 달이 없으면 한 명이라도 비교되는 가장 가까운 달을 쓴다', () => {
     const pair = resolveMeasurementPair([
       ...entries('2026-03', ['x']), ...entries('2026-05', ['a']), ...entries('2026-10', ['a']),
-    ], range);
+    ], { ...range, rosterKeys: new Set(ten) });
     expect(pair).toMatchObject({ preMonth: '2026-05', postMonth: '2026-10' });
+  });
+
+  it('명단에 없는 학생(전출 등)은 참여율에 넣지 않는다', () => {
+    const left = ['z1', 'z2', 'z3'];
+    const pair = resolveMeasurementPair([
+      ...entries('2026-03', [...ten.slice(0, 7), ...left]), ...entries('2026-04', ten.slice(0, 8)),
+      ...entries('2026-11', ten),
+    ], { ...range, rosterKeys: new Set(ten) });
+    expect(pair).toMatchObject({ preMonth: '2026-04', preCount: 8 });
   });
 
   it('같은 학생이 없거나 한 달에만 자료가 있으면 비교하지 않는다', () => {
@@ -86,6 +113,22 @@ describe('buildMeasurementPlan', () => {
     });
     expect([...get(plan, 'emotion').keys]).toEqual(['4-2-2']);
     expect([...get(plan, 'personality').keys]).toEqual(['4-2-2']);
+  });
+
+  it('참여율은 현재 명단을 기준으로 하고, 감정 기록이 학생 문서 id로 저장돼 있어도 명단과 맞춘다', () => {
+    const students = [1, 2, 3, 4, 5].map((number) => ({ id: `doc${number}`, grade: 4, class: 2, number }));
+    const byId = (number, month) => emotion(number, month).map((e) => ({ ...e, studentId: `doc${number}` }));
+    const plan = buildMeasurementPlan({
+      ...base,
+      students,
+      emotionData: [
+        ...[1, 2, 3].flatMap((n) => byId(n, '2026-03')), ...[1, 2, 3, 4].flatMap((n) => byId(n, '2026-04')),
+        ...[1, 2, 3, 4, 5].flatMap((n) => byId(n, '2026-11')),
+      ],
+    });
+    expect(get(plan, 'emotion')).toMatchObject({
+      preMonth: '2026-04', postMonth: '2026-11', preCount: 4, postCount: 5, totalStudents: 5,
+    });
   });
 
   it('비교할 학생이 없어도 두 달의 자료가 있으면 학급 전체 분석용 월은 알려준다', () => {

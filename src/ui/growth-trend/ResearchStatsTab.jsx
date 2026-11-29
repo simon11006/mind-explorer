@@ -571,7 +571,7 @@ export function ResearchStatsTab({
           <div>
             <span className="ppa-kicker">분석 설계</span>
             <h3 id="ppa-period-title">사전·사후 측정 월 지정</h3>
-            <p>비교할 기준 월을 지정합니다. 그 달에 비교할 자료가 없으면 사전은 이후, 사후는 이전의 가장 가까운 달을 찾아 실제 측정 월을 표기합니다.</p>
+            <p>비교할 기준 월을 지정합니다. 전체 학생의 80% 이상이 참여한 달 중 사전은 기준 월 이후, 사후는 기준 월 이전의 가장 가까운 달을 찾아 표기합니다.</p>
           </div>
           <button type="button" className="ppa-run-button" onClick={applyPeriod} disabled={applying}>
             <i className="bx bx-play-circle" /> {applying ? '분석 중' : '분석 실행'}
@@ -1026,7 +1026,7 @@ export function ResearchStatsTab({
           <section className="ppa-method-section">
             <h3><i className="bx bx-shield-quarter" /> 분석 기준과 해석 유의사항</h3>
             <ul>
-              <li>기준 월에 비교할 자료가 없으면 기준 기간 안에서 가장 가까운 달을 자료별로 사용하고 실제 측정 월을 표기했습니다.</li>
+              <li>자료별로 현재 명단의 80% 이상이 참여한 달 중 기준 월에 가장 가까운 달을 사용하고, 그런 달이 없으면 비교할 수 있는 가장 가까운 달을 사용했습니다.</li>
               <li>{includeAll
                 ? '주 분석에는 실제 측정 월에 감정 기록이 2건 이상 있는 학생을 시점별 학급 집단으로 각각 포함했습니다.'
                 : '두 시점에 모두 자료가 있는 학생만 비교했습니다. 감정 기록은 두 달 모두 2건 이상 있는 학생만 포함했습니다.'}</li>
