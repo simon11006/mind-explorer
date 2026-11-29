@@ -173,6 +173,7 @@ export function RecordsView({
               </button>
             </div>
           ) : null}
+          {picker}
           {onFilterChange ? (
             <div className="records-filter">
               <select value={filterType} onChange={(event) => onFilterChange(event.target.value)}>
@@ -190,7 +191,6 @@ export function RecordsView({
           ) : null}
         </div>
       </div>
-      {picker}
     </div>
   );
 

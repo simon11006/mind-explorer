@@ -128,7 +128,7 @@ export function RecordsViewManaged({
 
     let empty = { title: '해당 조건의 상담 기록이 없어요', text: '다른 필터를 선택해보세요' };
     if (!selected) {
-      empty = { title: '학생을 선택해주세요', text: '학생을 누르면 그 학생의 상담 기록이 모두 보여요' };
+      empty = { title: '학생을 선택해주세요', text: '위에서 학생을 고르면 그 학생의 상담 기록이 모두 보여요' };
     } else if (selected.records.length === 0) {
       empty = { title: '아직 상담 기록이 없어요', text: `${selected.name} 학생의 상담을 기록하면 여기에 모여요` };
     }

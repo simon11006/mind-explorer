@@ -95,53 +95,26 @@
   vertical-align: middle;
 }
 
-/* 학생별 보기: 학생 선택 버튼. 칩 안의 span 이름에 'student'를 넣으면 전역 header span[class*="student"] 규칙(흰 글씨)에 걸린다. */
-.records-student-picker {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  max-width: 1200px;
-}
-
-.records-student-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 6px 12px;
-  border: 2px solid var(--mte-legacy-ccc);
+/* 학생별 보기: 학생 선택 칸(누르면 스크롤 목록이 열린다) */
+.records-toolbar .records-pick-select {
+  width: auto;
+  min-width: 200px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 2px solid var(--mte-legacy-667eea);
   border-radius: 8px;
   background: #fff;
   color: var(--mte-legacy-333);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.records-student-chip:hover {
-  border-color: var(--mte-legacy-667eea);
+.records-toolbar .records-pick-select:disabled {
+  cursor: default;
+  opacity: 0.7;
 }
 
-.records-student-chip.is-empty {
-  color: var(--mte-legacy-888);
-  font-weight: 500;
-}
-
-.records-student-chip.is-active {
-  border-color: var(--mte-legacy-667eea);
-  background: var(--mte-legacy-667eea);
-  color: #fff;
-}
-
-.records-pick-count,
-.records-pick-former {
-  font-size: 0.8rem;
-  font-weight: 500;
-}
-
-.records-student-loading,
 .records-related-hint {
   margin: 0 0 12px;
   font-size: 0.88rem;
