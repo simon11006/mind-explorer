@@ -1,5 +1,5 @@
 // 앱의 fetch를 AI 공용 코드로 감싼다. AI를 쓰는 코드보다 먼저 실행되어야 한다(main.js 순서 참고).
-// 체험 모드에서는 먼저 설치된 가짜 AI(demo-ai.js)가 안쪽에 있어 실제 AI로 요청하지 않는다.
+// 체험 모드에서는 관리자 키를 브라우저로 전달하지 않고 체험 전용 서버를 통해 실제 AI를 쓴다.
 import {
   collection, db, doc, getDoc, getDocs, isDemoFirestore, query, setDoc, updateDoc, where,
 } from './firebase.js';
@@ -12,6 +12,7 @@ import {
   withdrawSharedAiConsent,
 } from '../data/shared-ai-key-repository.js';
 import { createAiFetch, testAiConnection } from '../services/ai-gateway.js';
+import { createDemoAiFetch } from './demo/demo-live-ai.js';
 
 const deps = { collection, db, doc, getDoc, getDocs, query, setDoc, updateDoc, where };
 const baseFetch = window.fetch.bind(window);
@@ -40,11 +41,10 @@ function notifyBlocked(message) {
   window.showNotification?.(message, 'warning');
 }
 
-window.fetch = createAiFetch({
+window.fetch = isDemoFirestore ? createDemoAiFetch({ fetchImpl: baseFetch }) : createAiFetch({
   fetchImpl: baseFetch,
   getModels: modelLoader.get,
-  // 체험 모드는 가상 학생과 가짜 AI만 쓰므로 동의와 키를 확인하지 않는다.
-  getAccess: isDemoFirestore ? undefined : accessResolver.resolve,
+  getAccess: accessResolver.resolve,
   onBlocked: notifyBlocked,
 });
 

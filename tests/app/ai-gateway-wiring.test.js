@@ -6,7 +6,7 @@ import { testAiConnection } from '../../src/services/ai-gateway.js';
 const read = (path) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 
 describe('AI 공용 코드 연결', () => {
-  it('체험용 가짜 AI 다음, 화면 코드보다 먼저 설치된다', () => {
+  it('체험 저장소 초기화 다음, 화면 코드보다 먼저 설치된다', () => {
     const main = read('src/app/main.js');
     const order = ['./demo/demo-runtime.js', './ai-gateway-setup.js', './app-classic.js', '../ui/', '../../relationship-report.js']
       .map((path) => main.indexOf(`import '${path}`));
@@ -38,7 +38,7 @@ describe('AI 공용 코드 연결', () => {
   });
 });
 
-describe('체험 모드의 AI', () => {
+describe('오프라인 테스트에서만 쓰는 예시 응답 유틸', () => {
   it.each([['Gemini', 'AIza-demo'], ['OpenAI', 'sk-demo']])('%s 키를 입력해도 실제 AI로 요청하지 않는다', async (_name, apiKey) => {
     const realFetch = vi.fn();
     const win = { fetch: realFetch };

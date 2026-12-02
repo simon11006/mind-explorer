@@ -72,7 +72,8 @@ describe('앱 연결', () => {
 
   it('실제 앱의 모든 AI 요청은 동의와 키를 확인한다', () => {
     const setupCode = read('src/app/ai-gateway-setup.js');
-    expect(setupCode).toContain('getAccess: isDemoFirestore ? undefined : accessResolver.resolve');
+    expect(setupCode).toContain('getAccess: accessResolver.resolve');
+    expect(setupCode).toContain('isDemoFirestore ? createDemoAiFetch');
   });
 
   it('가입할 때 키와 동의 기록을 함께 저장하고 예전 키 입력 칸은 쓰지 않는다', () => {
