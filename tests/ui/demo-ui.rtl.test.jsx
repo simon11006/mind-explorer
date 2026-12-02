@@ -55,6 +55,13 @@ describe('체험 표시줄', () => {
 });
 
 describe('체험 안내', () => {
+  it('처인초등학교·가상 이름·실제 AI 연결을 안내한다', () => {
+    const { container } = render(<DemoGuide role="teacher" onClose={() => {}} />);
+    expect(container.textContent).toContain('처인초등학교');
+    expect(container.textContent).toContain('실제 AI');
+    expect(container.textContent).toContain('이름, 답변과 기록은 모두 새로 만든 가상 자료');
+    expect(container.textContent).not.toContain('AI 분석은 체험에서 예시 문장');
+  });
   it('역할별 안내를 보여주고 Esc나 시작 버튼으로 닫힌다', () => {
     const onClose = vi.fn();
     const { getByRole, getByText } = render(<DemoGuide role="student" onClose={onClose} />);
@@ -66,6 +73,13 @@ describe('체험 안내', () => {
 });
 
 describe('체험 화면 제어', () => {
+  it('관리자 실제 AI의 모델과 실패 상태를 체험 표시줄에 보여준다', async () => {
+    const { container } = render(<DemoRoot role="student" login={() => Promise.resolve(true)} loadAiStatus={() => Promise.resolve({ status: 'ready', model: 'configured-model' })} />);
+    await act(async () => {});
+    expect(container.textContent).toContain('실제 AI · configured-model');
+    await act(async () => { window.dispatchEvent(new CustomEvent('mte-demo-ai-error', { detail: '실제 AI 연결 실패' })); });
+    expect(container.textContent).toContain('실제 AI 연결 실패');
+  });
   it('로그인되는 동안 준비 화면을 보이고, 끝나면 표시줄과 첫 안내를 띄운다', async () => {
     let finish;
     const login = vi.fn(() => new Promise((resolve) => { finish = resolve; }));

@@ -1,5 +1,5 @@
 /*
- * 체험용 가상 학급 "체험초등학교 4학년 2반".
+ * 처인초등학교 4학년 2반을 배경으로 새로 지은 가상 학급(실제 재학생 자료 아님).
  *
  * 원칙
  *  - 실제 아이들의 데이터는 한 줄도 쓰지 않는다. 이름·문장은 모두 새로 지었고, 운영 DB에서는
@@ -27,8 +27,9 @@ import { classSettingsDocId } from '../../data/class-settings.js';
 import { buildDemoTeacherReports } from './demo-reports.js';
 import { DEMO_COMPLETED_STUDENTS, demoDrawingUrl, demoFamilyScene } from './demo-drawings.js';
 import { buildDemoPitr } from './demo-pitr.js';
+import { applyRealDemoReports } from './demo-real-reports.js';
 
-export const DEMO_SCHOOL = '체험초';
+export const DEMO_SCHOOL = '처인초등학교';
 export const DEMO_GRADE = '4';
 export const DEMO_CLASS = '2';
 export const DEMO_TEACHER = { id: 'demo', password: 'demo', name: '김하늘' };
@@ -330,7 +331,7 @@ function buildPersonality(rand, nowMs) {
     });
     const scores = computeBig5Scores(items, answers);
     const rounded = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, Math.round(v * 100) / 100]));
-    const taken = nowMs - (10 + Math.floor(rand() * 12)) * DAY;
+    const taken = withinThisQuarter(nowMs - (10 + Math.floor(rand() * 12)) * DAY, nowMs);
     docs[`demo-per-${String(n).padStart(2, '0')}`] = {
       ...scope,
       studentNumber: n,
@@ -869,7 +870,7 @@ function buildClassSettings(nowMs) {
   return {
     [id]: {
       ...scope,
-      studentHomeItems: ['personality', 'sct', 'relationship', 'htp', 'kfd', 'worry', 'emotion-learning']
+      studentHomeItems: ['personality', 'sct', 'relationship', 'htp', 'pitr', 'kfd', 'worry', 'emotion-learning']
         .map((moduleId) => ({ type: 'module', moduleId })),
       studentHomeLinks: [],
       updatedAt: new Date(nowMs - 20 * DAY).toISOString(),
@@ -885,7 +886,7 @@ function buildBadges() {
 }
 
 // ── 조립 ────────────────────────────────────────────────────────────────
-export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
+export function buildDemoDataset({ now = Date.now(), seed = 20260930, useAiReports = true } = {}) {
   const rand = mulberry32(seed);
   const todayKey = kstKey(now);
   const createdAt = new Date(now - 200 * DAY).toISOString();
@@ -896,7 +897,7 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
       id: DEMO_TEACHER.id,
       password: DEMO_TEACHER.password,
       name: DEMO_TEACHER.name,
-      apiKey: '',
+      apiKey: 'demo-managed-ai', // 실제 키는 서버에서만 읽는다. 기존 검사 화면의 연결 여부 확인용.
       minReasonLength: 5,
       securityQuestion: 'pet',
       securityAnswer: '체험',
@@ -933,7 +934,7 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
   const htpTests = buildHtp(rand, now);
   const kfdTests = buildKfd(rand, now);
   const pitrTests = buildDemoPitr({ students: Object.values(students), nowMs: now, withinThisQuarter });
-  // 교사용 보고서는 미리 만들어 둔다(체험에는 AI가 없어 '생성'하면 틀만 채운 글이 나온다).
+  // 저장 스키마를 조립한 뒤 반환할 때 실제 AI로 생성한 보고서를 적용한다.
   const reports = buildDemoTeacherReports({
     students: Object.values(students), sctTests, htpTests, kfdTests, personalityResults, relationshipResults, nowMs: now,
   });
@@ -941,7 +942,7 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
     kfdTests[id] = { ...kfdTests[id], teacherAnalysis, teacherReportGeneratedAt: reports.reportDate };
   });
 
-  return {
+  const dataset = {
     teachers,
     students,
     emotions,
@@ -963,6 +964,7 @@ export function buildDemoDataset({ now = Date.now(), seed = 20260930 } = {}) {
     student_badges: buildBadges(),
     classSettings: buildClassSettings(now),
   };
+  return useAiReports ? applyRealDemoReports(dataset) : dataset;
 }
 
 export const DEMO_STUDENTS = STUDENTS;

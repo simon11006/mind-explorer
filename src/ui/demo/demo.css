@@ -57,6 +57,13 @@
   flex-wrap: wrap;
 }
 
+.mte-demo-bar__ai {
+  max-width: min(460px, 80vw);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+  color: #fef3c7;
+}
+
 .mte-demo-bar__btn {
   padding: 6px 12px;
   border: 1px solid rgba(255, 255, 255, 0.35);

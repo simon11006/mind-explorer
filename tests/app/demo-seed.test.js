@@ -22,9 +22,10 @@ beforeAll(() => { data = buildDemoDataset({ now: NOW }); });
 const values = (coll) => Object.values(data[coll]);
 
 describe('실제 데이터와 섞이지 않는다', () => {
-  it('가상 학교 이름만 쓴다', () => {
+  it('요청한 학교명을 쓰되 학생과 기록은 가상 시드에서만 만든다', () => {
     const json = JSON.stringify(data);
-    expect(json).not.toMatch(/처인초|행복초|한국초/);
+    expect(DEMO_SCHOOL).toBe('처인초등학교');
+    expect(json).not.toMatch(/체험초|행복초|한국초/);
     expect(values('students').every((s) => s.school === DEMO_SCHOOL)).toBe(true);
   });
 
@@ -111,13 +112,13 @@ describe('교우관계', () => {
   // 교우관계 탭은 지난 검사의 순위 문서(relationship_rankings)와 견줘 순위 변동을 보여 준다.
   // 체험에서는 지난달 화면을 연 적이 없으니 미리 넣어 둬야 "비교할 기록이 없다"고 나오지 않는다.
   it('지난달 순위가 저장돼 있어 이번 달 순위 변동이 보인다', () => {
-    const doc = data.relationship_rankings['체험초_4_2_2026-08'];
+    const doc = data.relationship_rankings['처인초등학교_4_2_2026-08'];
     expect(doc).toMatchObject({ school: DEMO_SCHOOL, grade: DEMO_GRADE, class: DEMO_CLASS, month: '2026-08' });
     expect(Object.keys(doc.rankings).sort()).toEqual(['avoid', 'leader', 'play', 'study', 'support', 'trust']);
     expect(doc.rankings.leader[4]).toBe(1); // 하윤이 리더 1위
     expect(doc.rankings.avoid).toEqual({ 14: 1, 17: 1 }); // 표가 같으면 같은 순위
     expect(doc.rankings.play[9]).toBeGreaterThan(1); // 지난달에는 은우를 고른 친구가 있었다
-    expect(data.relationship_rankings['체험초_4_2_2026-09']).toBeUndefined(); // 이번 달은 화면이 저장한다
+    expect(data.relationship_rankings['처인초등학교_4_2_2026-09']).toBeUndefined(); // 이번 달은 화면이 저장한다
   });
 });
 

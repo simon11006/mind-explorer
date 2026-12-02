@@ -7,8 +7,7 @@
 import { isDemoMode, getDemoRole, installIsolatedLocalStorage, loadDemoDb, saveDemoDb } from './demo-mode.js';
 import { createFakeFirestore } from './fake-firestore.js';
 import { buildDemoDataset } from './demo-seed.js';
-import { installDemoAiFetch } from './demo-ai.js';
-import { refreshDemoDrawingSamples, DEMO_DRAWING_SEED_VERSION } from './demo-dataset-upgrade.js';
+import { refreshDemoDrawingSamples, refreshDemoSchool, DEMO_DRAWING_SEED_VERSION } from './demo-dataset-upgrade.js';
 
 function createDemoFirestore() {
   let saveTimer = null;
@@ -29,8 +28,10 @@ function createDemoFirestore() {
     fs.seed(buildDemoDataset());
     fs.seed({ demoSeedState: { drawingSamples: { version: DEMO_DRAWING_SEED_VERSION } } });
     saveDemoDb(fs.serialize());
-  } else if (refreshDemoDrawingSamples(fs)) {
-    saveDemoDb(fs.serialize());
+  } else {
+    const schoolChanged = refreshDemoSchool(fs, window.localStorage);
+    const samplesChanged = refreshDemoDrawingSamples(fs);
+    if (schoolChanged || samplesChanged) saveDemoDb(fs.serialize());
   }
   return fs;
 }
@@ -38,7 +39,6 @@ function createDemoFirestore() {
 function init() {
   if (typeof window === 'undefined' || !isDemoMode()) return null;
   installIsolatedLocalStorage(window);
-  installDemoAiFetch(window);
   const fs = createDemoFirestore();
   document.documentElement.dataset.demoRole = getDemoRole();
   window.__MTE_DEMO__ = { role: getDemoRole(), firestore: fs };

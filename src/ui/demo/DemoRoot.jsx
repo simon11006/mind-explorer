@@ -11,6 +11,7 @@ import { switchDemoRole, exitDemo } from '../../app/demo/demo-mode.js';
 import { DEMO_SCHOOL, DEMO_GRADE, DEMO_CLASS, DEMO_TEACHER, DEMO_STUDENT_NUMBER, DEMO_STUDENT_PASSWORD } from '../../app/demo/demo-seed.js';
 import { DemoBar } from './DemoBar.jsx';
 import { DemoGuide } from './DemoGuide.jsx';
+import { fetchDemoAiStatus } from '../../app/demo/demo-live-ai.js';
 import './demo.css';
 
 const DASHBOARD_ID = { teacher: 'teacher-dashboard', student: 'student-dashboard' };
@@ -79,9 +80,20 @@ function writeGuideSeen(role) {
   try { localStorage.setItem(`${GUIDE_SEEN_KEY}:${role}`, '1'); } catch (_) { /* 무시 */ }
 }
 
-export function DemoRoot({ role, login = autoLogin, onExit = exitDemo, watchIntervalMs = 800 }) {
+export function DemoRoot({ role, login = autoLogin, onExit = exitDemo, watchIntervalMs = 800, loadAiStatus = fetchDemoAiStatus }) {
   const [phase, setPhase] = useState('loading'); // loading | ready | failed
   const [guideOpen, setGuideOpen] = useState(false);
+  const [aiStatus, setAiStatus] = useState('실제 AI 연결 확인 중');
+
+  useEffect(() => {
+    let cancelled = false;
+    loadAiStatus().then((state) => {
+      if (!cancelled) setAiStatus(state.status === 'ready' ? `실제 AI · ${state.model}` : '관리자 AI 설정이 필요해요');
+    }).catch(() => { if (!cancelled) setAiStatus('실제 AI 연결을 확인하지 못했어요'); });
+    const onError = (event) => setAiStatus(event.detail);
+    window.addEventListener('mte-demo-ai-error', onError);
+    return () => { cancelled = true; window.removeEventListener('mte-demo-ai-error', onError); };
+  }, [loadAiStatus]);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,6 +146,7 @@ export function DemoRoot({ role, login = autoLogin, onExit = exitDemo, watchInte
       {phase !== 'loading' ? (
         <DemoBar
           role={role}
+          aiStatus={aiStatus}
           onSwitchRole={() => switchDemoRole(role === 'teacher' ? 'student' : 'teacher')}
           onShowGuide={() => setGuideOpen(true)}
           onExit={() => onExit()}

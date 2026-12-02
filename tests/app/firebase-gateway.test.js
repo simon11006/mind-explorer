@@ -112,7 +112,7 @@ describe('체험 모드', () => {
   it('가상 학급이 준비돼 있다', async () => {
     window.sessionStorage.setItem('mte-demo-role', 'student');
     const fb = await import('../../src/app/firebase.js');
-    const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'students'), fb.where('school', '==', '체험초')));
+    const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'students'), fb.where('school', '==', '처인초등학교')));
     expect(snap.size).toBe(20);
   });
 });

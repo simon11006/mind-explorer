@@ -9,7 +9,8 @@ import { queryPitrTestsByStudent } from '../../src/data/pitr-repository.js';
 import { prepareDemoReportHtml } from '../../src/ui/demo/demo-report-html.js';
 
 const now = Date.parse('2026-10-19T10:00:00+09:00');
-const data = buildDemoDataset({ now });
+// 이 파일은 창작 입력·그림 원본의 정합성을 검증한다. 실제 AI 출력 형식은 demo-real-reports에서 별도 검증한다.
+const data = buildDemoDataset({ now, useAiReports: false });
 const values = (name) => Object.values(data[name]);
 
 describe('학생별 흑백 그림과 완성된 보고서', () => {

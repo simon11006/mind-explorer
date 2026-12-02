@@ -3,7 +3,7 @@ import { showFindIdModal, showFindPasswordModal } from '../../app/find-account-m
 import { startDemo } from '../../app/demo/demo-mode.js';
 import './login.css';
 
-// 로그인 없이 앱을 둘러보는 체험 입구. 가상 학급(체험초등학교 4학년 2반)으로 들어가며
+// 로그인 없이 앱을 둘러보는 체험 입구. 처인초등학교를 배경으로 만든 가상 학급으로 들어가며
 // 실제 학교 데이터와는 연결되지 않는다(src/app/demo 참고).
 function DemoEntry({ onStart = startDemo }) {
   return (
@@ -29,7 +29,7 @@ function DemoEntry({ onStart = startDemo }) {
           <span aria-hidden="true">🧒</span> 학생으로 체험
         </button>
       </div>
-      <p className="login-demo-note">가상의 우리 반으로 체험해요 · 실제 학교 데이터와 연결되지 않아요</p>
+      <p className="login-demo-note">처인초등학교 가상 학급 · 모든 이름과 기록은 가상이며 실제 학교 데이터와 연결되지 않아요</p>
     </section>
   );
 }

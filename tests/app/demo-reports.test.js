@@ -6,7 +6,8 @@ import { buildDemoDataset } from '../../src/app/demo/demo-seed.js';
  * 체험에는 AI가 없어 생성하면 틀만 채운 글이 나오므로, 완료된 검사마다 보고서를 미리 만들어
  * 둔다. 각 화면이 보고서를 찾는 열쇠(문서 ID, 연결 ID)와 글의 품질을 여기서 고정한다.
  */
-const db = buildDemoDataset({ now: Date.parse('2026-09-30T03:00:00Z') });
+// 보고서 원형의 연결 키와 창작 시나리오를 검증한다. 실제 AI 출력은 별도 회귀 테스트를 쓴다.
+const db = buildDemoDataset({ now: Date.parse('2026-09-30T03:00:00Z'), useAiReports: false });
 const allText = JSON.stringify({
   a: db.ai_analysis_results, c: db.comprehensive_reports, p: db.personalityTeacherReports,
   r: db.relationshipTeacherReports, k: Object.values(db.kfd_tests).map((t) => t.teacherAnalysis),
@@ -15,11 +16,11 @@ const allText = JSON.stringify({
 describe('체험 교사용 보고서', () => {
   it('SCT·HTP 검사마다 앱이 찾는 문서 ID로 분석 결과가 있다', () => {
     Object.entries(db.sct_tests).forEach(([id, t]) => {
-      const doc = db.ai_analysis_results[`체험초_4_2_${t.student.number}_${id}_sct`];
+      const doc = db.ai_analysis_results[`처인초등학교_4_2_${t.student.number}_${id}_sct`];
       expect(doc?.analysisResult?.familyRelations?.analysis).toBeTruthy();
     });
     Object.entries(db.htp_tests).forEach(([id, t]) => {
-      const doc = db.ai_analysis_results[`체험초_4_2_${t.studentInfo.number}_${id}_htp`];
+      const doc = db.ai_analysis_results[`처인초등학교_4_2_${t.studentInfo.number}_${id}_htp`];
       expect(doc?.analysisResult?.houseInterpretation).toBeTruthy();
     });
   });
@@ -28,7 +29,7 @@ describe('체험 교사용 보고서', () => {
     const htpNumbers = Object.values(db.htp_tests).map((t) => t.studentInfo.number);
     const sctNumbers = new Set(Object.values(db.sct_tests).map((t) => t.student.number));
     htpNumbers.filter((n) => sctNumbers.has(n)).forEach((n) => {
-      const doc = db.comprehensive_reports[`comprehensive_체험초_4_2_${n}`];
+      const doc = db.comprehensive_reports[`comprehensive_처인초등학교_4_2_${n}`];
       expect(doc.report.overallScore).toBeGreaterThan(0);
       expect(doc.comprehensiveData).toBe(doc.report);
     });
@@ -60,7 +61,7 @@ describe('체험 교사용 보고서', () => {
   it('이야기가 있는 학생은 보고서도 그 이야기와 맞는다', () => {
     const eunwooSct = Object.values(db.ai_analysis_results).find((d) => d.testType === 'sct' && d.analysisResult.studentInfo.number === 9);
     expect(eunwooSct.analysisResult.riskLevel).toBe('attention');
-    expect(db.comprehensive_reports['comprehensive_체험초_4_2_9'].report.overallRiskLevel).toBe('attention');
+    expect(db.comprehensive_reports['comprehensive_처인초등학교_4_2_9'].report.overallRiskLevel).toBe('attention');
     const eunwooRel = Object.values(db.relationshipTeacherReports).find((r) => r.studentNumber === 9);
     expect(eunwooRel.facts.incoming).toHaveLength(0); // 누구에게도 선택받지 못한 학생
     expect(eunwooRel.report.headline).toContain('선택받지 못했습니다');
